@@ -22,6 +22,7 @@ import re
 import struct
 import subprocess
 from wide10_codegen_refs import resolve_relative_jump_table
+from wide10_retired_route import identify as identify_retired_route
 
 DEFAULT_SEEDS = (r"readMinimalDistance", r"distancePrefixForDecode")
 DEFAULT_TARGETS = (r"^br\.decoder\.wide10_(?:object|kernel|distance|block)\.", r"^vort_br_decode_wide10(?:_layout)?$")
@@ -425,7 +426,8 @@ EXPECTED_SCALAR_SHA = "d0ccbbb298d08c2e420970b5fdd9610ceb6d918282c3fe8d61d934d15
 
 def is_declared_target(image, item, targets):
     return any(re.search(pattern, name) for pattern in targets for name in item.names) or (
-        image.elf_sha256 == EXPECTED_SCALAR_SHA and EXPECTED_RETIRED_ROUTE in item.names)
+        image.elf_sha256 == EXPECTED_SCALAR_SHA and EXPECTED_RETIRED_ROUTE in item.names) or (
+        item.key in getattr(image, "verified_retired_routes", {}))
 
 
 def scope(image, seeds, targets):
@@ -606,7 +608,7 @@ def focused_reference_followup(report):
     return results
 
 
-def compare_paths(scalar, object_path, seeds=DEFAULT_SEEDS, targets=DEFAULT_TARGETS, basis_report=None):
+def compare_paths(scalar, object_path, seeds=DEFAULT_SEEDS, targets=DEFAULT_TARGETS, basis_report=None, retired_native_route=None):
     basis = json.loads(Path(basis_report).read_text()) if basis_report else None
     if basis:
         for role, path in (("scalar", scalar), ("object", object_path)):
@@ -615,6 +617,28 @@ def compare_paths(scalar, object_path, seeds=DEFAULT_SEEDS, targets=DEFAULT_TARG
                 raise ValueError("Current ELF differs from sealed basis report: " + role)
     left, left_identity = load_image(scalar)
     right, right_identity = load_image(object_path)
+    retired_proof = None
+    if retired_native_route:
+        matches = [item for item in left.functions if retired_native_route in item.names]
+        if len(matches) != 1:
+            raise ValueError("Requested retired specialization is not one complete symbol instance")
+        retired = matches[0]
+        dwarf, observation = tool_observe(scalar, "readelf", ["--debug-dump=info", "-W"])
+        retired_proof, reason = identify_retired_route(dwarf, retired_native_route, retired.address, retired.size)
+        if retired_proof is None:
+            raise ValueError("Retired specialization is unproved: " + reason)
+        callers = direct_callers(left).get(retired.key, [])
+        if len(callers) != 1:
+            raise ValueError("Retired specialization does not have exactly one observed direct caller")
+        caller = left.by_key[callers[0]["caller"]]
+        if not any(re.fullmatch(r"br\.processWideExternalLiteralLookupMetaBlock__anon_[0-9]+", name) for name in caller.names):
+            raise ValueError("Retired specialization caller is outside the intended wide10 setup")
+        retired_proof.update({"elf_sha256": left.elf_sha256,
+                              "raw_body_sha256": sha(left.bytes_at(retired.address, retired.size)),
+                              "dwarf_observation": observation,
+                              "observed_caller": {**callers[0], "names": caller.names,
+                                                  "raw_body_sha256": sha(left.bytes_at(caller.address, caller.size))}})
+        left.verified_retired_routes = {retired.key: retired_proof}
     report = compare_images(left, right, seeds, targets)
     for path, identity in ((scalar, left_identity), (object_path, right_identity)):
         final_hash = sha(Path(path).read_bytes())
@@ -625,6 +649,10 @@ def compare_paths(scalar, object_path, seeds=DEFAULT_SEEDS, targets=DEFAULT_TARG
     helper = Path(__file__).with_name("wide10_codegen_refs.py")
     report["comparison_tool"] = {"path": str(Path(__file__).resolve()), "sha256": sha(Path(__file__).read_bytes()),
         "focused_helper": {"path": str(helper.resolve()), "sha256": sha(helper.read_bytes())}}
+    if retired_proof:
+        retired_helper = Path(__file__).with_name("wide10_retired_route.py")
+        report["verified_retired_native_route"] = retired_proof
+        report["comparison_tool"]["retired_route_helper"] = {"path": str(retired_helper.resolve()), "sha256": sha(retired_helper.read_bytes())}
     if basis_report:
         report["sealed_basis_report"] = {"path": str(Path(basis_report).resolve()), "sha256": sha(Path(basis_report).read_bytes())}
     report["first_five_non_target_actual_instruction_differences"] = review_report(report)["first_five_non_target_actual_instruction_differences"]
@@ -697,9 +725,10 @@ def main():
     parser.add_argument("--seed", action="append", help="additional seed regex (default seeds are retained)")
     parser.add_argument("--target", action="append", help="declared target regex; defaults retained and reported")
     parser.add_argument("--basis-report", type=Path, help="require exact ELF paths/hashes from an immutable preceding report")
+    parser.add_argument("--retired-native-route", help="one exact native symbol; require DWARF false/false, standard types and one wide10 setup caller")
     parser.add_argument("--review", action="store_true", help="bounded partial report with actual changed instructions; explicitly omits full rodata payloads")
     args = parser.parse_args()
-    report = compare_paths(args.scalar, args.object_path, DEFAULT_SEEDS + tuple(args.seed or ()), DEFAULT_TARGETS + tuple(args.target or ()), args.basis_report)
+    report = compare_paths(args.scalar, args.object_path, DEFAULT_SEEDS + tuple(args.seed or ()), DEFAULT_TARGETS + tuple(args.target or ()), args.basis_report, args.retired_native_route)
     output = review_report(report) if args.review else report
     print(json.dumps(output, indent=2, sort_keys=True))
 

@@ -37,6 +37,28 @@ pub fn register(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.b
     probe.lto = .none;
     b.step("build-br-wide10-decode-compare", "Build experimental independently compiled wide10 decoder comparison").dependOn(&b.addInstallArtifact(probe, .{}).step);
 
+    const scalar_control = b.addExecutable(.{
+        .name = "vort-br-wide10-scalar-compare",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/br_wide10_scalar_compare.zig"),
+            .target = target,
+            .optimize = .ReleaseFast,
+            .link_libc = true,
+            .imports = &.{
+                .{ .name = "vort", .module = vort },
+                .{ .name = "benchmark_provenance", .module = provenance },
+                .{ .name = "libzstd_runtime", .module = b.createModule(.{ .root_source_file = b.path("tools/zstd/libzstd_runtime.zig"), .target = target, .optimize = .ReleaseFast }) },
+                .{ .name = "libbrotli_runtime", .module = b.createModule(.{ .root_source_file = b.path("tools/br/libbrotli_runtime.zig"), .target = target, .optimize = .ReleaseFast }) },
+            },
+        }),
+    });
+    scalar_control.lto = .none;
+    const scalar_install = b.addInstallArtifact(scalar_control, .{});
+    b.step("build-br-wide10-scalar-compare", "Build scalar control with the same imported decoder harness").dependOn(&scalar_install.step);
+    const matched = b.step("build-br-wide10-matched-compare", "Build scalar and object controls with identical imported harness names");
+    matched.dependOn(&scalar_install.step);
+    matched.dependOn(&b.addInstallFile(probe.getEmittedBin(), "bin/vort-br-wide10-matched-object-compare").step);
+
     const smoke = b.addExecutable(.{
         .name = "vort-br-wide10-smoke",
         .root_module = b.createModule(.{
