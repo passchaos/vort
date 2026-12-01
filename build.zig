@@ -805,6 +805,8 @@ pub fn build(b: *std.Build) void {
     wasm_check_step.dependOn(zlib_or_gzip_auto_gates.compile_wasm);
     const gzip_direct_chunk_gates = @import("build/gzip_direct_chunks.zig").register(b, target, optimize, vort_mod_releasefast);
     wasm_check_step.dependOn(gzip_direct_chunk_gates.compile_wasm);
+    const raw_direct_chunk_gates = @import("build/raw_direct_chunks.zig").register(b, target, optimize, vort_mod_releasefast);
+    wasm_check_step.dependOn(raw_direct_chunk_gates.compile_wasm);
     wasm_check_step.dependOn(@import("build/gzip_header_events.zig").register(b, target, optimize));
     const zstd_prefix_stable_gates = @import("build/zstd_prefix_stable.zig").register(b, target, optimize, vort_mod_releasefast);
     wasm_check_step.dependOn(zstd_prefix_stable_gates.compile_wasm);
@@ -8134,6 +8136,7 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(br_prefix_decode_gates.compile_all);
     check_step.dependOn(zlib_or_gzip_auto_gates.compile_all);
     check_step.dependOn(gzip_direct_chunk_gates.compile_all);
+    check_step.dependOn(raw_direct_chunk_gates.compile_all);
     check_step.dependOn(zstd_prefix_stable_gates.compile_all);
     check_step.dependOn(zstd_compressed_workspace_gates.compile_all);
     check_step.dependOn(zstd_history_workspace_gates.compile_all);

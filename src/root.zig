@@ -3667,6 +3667,12 @@ pub const decodeRawDeflate = deflate.decodeRawAuto;
 pub const decodeRawDeflateWithDictionary = deflate.decodeRawAutoWithDictionary;
 pub const decodeRawDeflateChunks = deflate.decodeRawChunks;
 pub const decodeRawDeflateChunksWithDictionary = deflate.decodeRawChunksWithDictionary;
+pub const decodeRawDeflateChunksInto = deflate.decodeRawChunksInto;
+pub const decodeRawDeflateChunksIntoWithDictionary = deflate.decodeRawChunksIntoWithDictionary;
+
+test "root raw direct chunk consumers" {
+    try @import("tests/deflate_direct_raw_chunks.zig").contracts(@This());
+}
 pub const decodeRawDeflateAlloc = deflate.decodeRawAutoAlloc;
 pub const decodeRawDeflateAllocPartial = deflate.decodeRawAutoAllocPartial;
 pub const decodeRawDeflateAllocExactSize = deflate.decodeRawAutoAllocExactSize;

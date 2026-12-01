@@ -7,6 +7,12 @@ Correctness, compatibility, safety, deterministic behavior and explicit
 resource ownership remain hard constraints, but feature breadth is no longer a
 substitute for competitive throughput, ratio, latency or memory evidence.
 
+Current user priority is decoder functionality and whole-operation performance
+for Deflate, Zstd and Brotli, toward surpassing leading reference decoders.
+The [direct raw chunk decoder](formats/raw-deflate-direct-chunks.md) closes the
+remaining raw caller-output join-scratch gap; matched current-source decoder
+throughput, weak rows and resource comparisons follow before new encoder work.
+
 The first architecture wave removes repeated work before adding more isolated
 micro-kernels:
 
@@ -21,7 +27,8 @@ micro-kernels:
 5. split the Deflate, Zstd and Brotli mega translation units along those hot
    dataflow boundaries.
 
-Codec P0 work is Deflate reusable matcher/workspace plus direct wrapper sinks,
+Encoder P0 work, deferred behind decoder milestones, remains Deflate reusable
+matcher/workspace plus direct wrapper sinks,
 Zstd policy separation plus `BlockPlan`/winner-only emission and direct options
 decode, and Brotli q8+ candidate graphs that replace repeated complete wire
 materialization. The

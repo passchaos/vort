@@ -26,6 +26,7 @@ const decode_output_alias = @import("deflate/decoder/output_alias.zig");
 const gzip_tail = @import("deflate/decoder/gzip_tail.zig");
 const decode_chunk_join = @import("deflate/decode/chunk_join.zig");
 const decode_direct_borrows = @import("deflate/decode/direct_borrows.zig");
+const decode_direct_raw = @import("deflate/decode/direct_raw.zig");
 const decode_append_borrows = @import("deflate/decode/append_borrows.zig");
 const appendReadsAlias = decode_append_borrows.needsStaging;
 const dynamic_optimal = @import("deflate/dynamic_optimal.zig");
@@ -5688,6 +5689,21 @@ test "Deflate direct chunk borrow contracts" {
 
 pub fn decodeRawChunks(chunks: []const []const u8, compressed_scratch: []u8, output: []u8) Error!DecodeResult {
     return decodeRawChunksWithDictionary(chunks, compressed_scratch, output, "");
+}
+
+/// Decode the first raw stream directly across borrowed compressed spans.
+/// Output must be disjoint from all spans, their descriptors and dictionary.
+/// The result reports the exact stream boundary for caller handoff.
+pub fn decodeRawChunksInto(chunks: []const []const u8, output: []u8) Error!DecodeResult {
+    return decodeRawChunksIntoWithDictionary(chunks, output, "");
+}
+
+pub fn decodeRawChunksIntoWithDictionary(chunks: []const []const u8, output: []u8, dictionary: []const u8) Error!DecodeResult {
+    return decode_direct_raw.decode(@This(), decodeRawAutoWithDictionaryFromReader, chunks, dictionary, output);
+}
+
+test "Deflate raw direct chunk consumers" {
+    try @import("deflate/decode/tests/direct_raw_chunks.zig").contracts(@This());
 }
 
 pub fn decodeRawChunksWithDictionary(chunks: []const []const u8, compressed_scratch: []u8, output: []u8, dictionary: []const u8) Error!DecodeResult {
