@@ -1,0 +1,31 @@
+{
+  "schema": "vort.br.wide10-isolation-checkpoint.v1",
+  "base_revision": "be46ed2e6bc73fd3f87b47763f9304ded084d8b2",
+  "correctness_control_commit": "e3c9c86f",
+  "window_admission_commit": "2edf3625",
+  "observed_utc": "2026-12-01T10:03:52.995262+00:00",
+  "goal_priority": "decoder functionality and end-to-end performance first",
+  "isolation_proved": false,
+  "performance_authorized": false,
+  "performance_samples": 0,
+  "cache_added": false,
+  "native_tests": 23,
+  "actual_wasi_tests": 23,
+  "differential_scenarios": 55,
+  "invalid_request_scenarios": 19,
+  "error_status_roundtrips": 33,
+  "final_public_real_streams": 72,
+  "machine_report_basis": "before final window-admission guard; exact comparison source retained separately",
+  "latest_machine_report_sha256": "05f993653008154bd8fe54d73d8b27171d8e13e47b6b24248ff0869a0f312553",
+  "observed_family_multiset_mismatches": 13,
+  "decodeStreamInto_normalized_body_equal_in_machine_basis": true,
+  "raw_parent_full_gate_session": 32709,
+  "raw_parent_full_gate_terminal_observed": false,
+  "push_pending_raw_parent_full_gate": true,
+  "remaining_proof": [
+    "prefix-parser relative-table index bounds",
+    "private object helper instance ownership",
+    "complete caller/dependency and root namespace mapping",
+    "remaining inline/indirect and embedded pointer semantics"
+  ]
+}

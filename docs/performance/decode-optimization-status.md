@@ -4,6 +4,23 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## 2026-12-01 independently compiled Brotli wide10 correctness control
+
+The [independent object control](br/wide10-object-isolation-20261201/README.md)
+preserves the standard header and current single packed-distance slot. Its
+checked adapter lends local written/ring state and publishes error progress,
+restoring the public `decodeStreamInto` body/frame changed by direct opaque
+borrows. Native and actual WASI each pass 23/23 with 55 three-way scenarios,
+19 invalid requests and 33 status mappings; all 72 frozen public streams pass.
+Standard-window admission rejects widths outside 10...24 before mutation.
+
+Three relative jump tables and the full static-dictionary OBJECT now have
+matching bounded reference proofs. The complete instance/caller scope remains
+unknown: prefix-parser tables, private object helper ownership, harness
+namespaces and remaining indirect/inline references need closure. Retain the
+negative scalar-graph control and exact source variants. No cache or performance
+samples are added; the normal package keeps its scalar route.
+
 ## 2026-11-25 Deflate copy-before-prefetch rejection
 
 The [copy handoff screen](deflate/copy-handoff-20261125/README.md) moves only

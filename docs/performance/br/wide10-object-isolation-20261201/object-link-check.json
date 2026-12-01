@@ -1,0 +1,15 @@
+{
+  "ELF": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-br-wide10-decode-compare",
+  "ELF_sha256": "d580ab158833c5a6febbd08fd62eeda69c1b10c21695f70912c27c70d30b2d7e",
+  "functions": [
+    {
+      "symbol": "000000000111b440 <br.processWideExternalLiteralLookupMetaBlock__anon_35324>:",
+      "object_calls": [
+        "111bd11:\tcall   108d600 <vort_br_decode_wide10_layout>",
+        "111beb3:\tcall   108cd40 <vort_br_decode_wide10>"
+      ]
+    }
+  ],
+  "wrapper_object_call_present": true,
+  "scope": "static linked call-site confirmation; no execution or timing"
+}

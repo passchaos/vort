@@ -1,0 +1,22 @@
+{
+  "machine-original.json.gz": {
+    "uncompressed_sha256": "7f251890d3605476342b7601a7aee66fbc8f96eebf78753ee6dac308eb8824b1",
+    "uncompressed_bytes": 33142957,
+    "origin": "/tmp/vort-br-wide10-codegen-20261201/report.json"
+  },
+  "machine-reference-followup.json.gz": {
+    "uncompressed_sha256": "0542dbc1767487f3bd35703a6e2fd91867f4cdb707687b29524c2aab0d03df30",
+    "uncompressed_bytes": 34489213,
+    "origin": "/tmp/vort-br-wide10-codegen-followup-20261201/report.json"
+  },
+  "machine-inline-progress.json.gz": {
+    "uncompressed_sha256": "53db0e1daf4257a90f922ff9742b943efbee13d3ca4660ebcb4645f4b408ba1c",
+    "uncompressed_bytes": 34500420,
+    "origin": "/tmp/vort-br-wide10-final-codegen-20261201/report.json"
+  },
+  "machine-adapter.json.gz": {
+    "uncompressed_sha256": "05f993653008154bd8fe54d73d8b27171d8e13e47b6b24248ff0869a0f312553",
+    "uncompressed_bytes": 34499973,
+    "origin": "/tmp/vort-br-wide10-adapter-codegen-20261201/report.json"
+  }
+}

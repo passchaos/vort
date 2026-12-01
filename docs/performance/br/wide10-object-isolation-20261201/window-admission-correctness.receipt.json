@@ -1,0 +1,52 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "8-15",
+    "zig",
+    "build",
+    "-j2",
+    "test-br-wide10-object",
+    "test-br-wide10-object-wasm",
+    "build-br-wide10-smoke",
+    "-Doptimize=ReleaseSafe",
+    "--summary",
+    "all"
+  ],
+  "cwd": "/tmp/vort-br-wide10-isolation-20261201",
+  "session": 25116,
+  "actual_exit_code": 0,
+  "build_steps": "24/24",
+  "native_tests": 23,
+  "actual_wasi_tests": 23,
+  "differential_scenarios": 55,
+  "participants": [
+    "scalar reference",
+    "actual C object",
+    "production adapter"
+  ],
+  "invalid_opaque_requests": 19,
+  "error_status_roundtrips": 33,
+  "scope": "valid progress, error progress, backing buffers and guards, header and reader state; no timing",
+  "observed_utc": "2026-12-01T10:03:52.204668+00:00",
+  "source_sha256": {
+    "build.zig": "1c96368ff12e2e0ba8af30485d36f682e8c540d84b0b28e333265aac0d508ed1",
+    "build/br_wide10_object.zig": "861f3531988b658dae032f6c8c72e49b44163329573b11b28985b50f3721517b",
+    "src/br.zig": "f27f872012e118df85daf9ed226eab3e3e30cbc42c344ca14e8d3b428c583740",
+    "src/br/decoder/decode_types.zig": "d461259a06ed7d326f18fbe9319eaae221d4ce09451caf570189fa3bdbc7154c",
+    "src/br/decoder/wide10_abi.zig": "efdd4b4355f88baf1bc672d88ce2fe4e8746a2139392d7c0b543717baa57d501",
+    "src/br/decoder/wide10_adapter.zig": "619621f9461bdc7d4780033ce9640211954cee40e18fb4a040896209a3e936d4",
+    "src/br/decoder/wide10_block.zig": "8c7e0032cff3d3359371815757817afb0d2447af101ab4bb4a1444bdd7cdea49",
+    "src/br/decoder/wide10_distance.zig": "c0b6f20f72e16088ee465f72e4e03dac55d915d0b39ac11125bca60a2e0ef28f",
+    "src/br/decoder/wide10_kernel.zig": "4ec2398eaddd9b6ea3be0783f5df5579033cc32741afdc25c0918c9c76a7afd5",
+    "src/br/decoder/wide10_object.zig": "0a0b9a8176e934c73ae1b8912acc8051c713943f3110c01eb561c86380843bf7",
+    "src/br/decoder/wide10_tests.zig": "dc8d4d2f5ff7f294389fd7179745e0efce2d65ef020ccbb6f13fee253f5267fd",
+    "src/br_wide10_object.zig": "32492521cc9864fec945c331e0a0b0d4abe27a557d57b913d84a32cac5bdeec2",
+    "src/br_wide10_test_runner.zig": "b85f2fc784ce26c39ac6e54fddb1feef6fe28cfba3fc456b6578a861e4ef90ed",
+    "src/br_wide10_tests.zig": "fa22f99198d77aa076ee793cf41b035c4b77895e9b929e91dfb015850117a7b8"
+  },
+  "window_bits_range": [
+    10,
+    24
+  ]
+}
