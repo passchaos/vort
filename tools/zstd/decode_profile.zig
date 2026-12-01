@@ -2,6 +2,7 @@ const std = @import("std");
 const vort = @import("vort");
 const libzstd = @import("libzstd_runtime.zig");
 const benchmark_provenance = @import("benchmark_provenance");
+const decode_shape = @import("decode_shape.zig");
 
 const Case = struct { name: []const u8, payload: []const u8, level: c_int = 1 };
 const max_file_input_size = 256 * 1024 * 1024;
@@ -15,6 +16,7 @@ const Options = struct {
     input_level: c_int = 1,
     reusable: bool = false,
     reference_library_path: ?[]const u8 = null,
+    shape_only: bool = false,
 };
 
 pub fn main(init: std.process.Init) !void {
@@ -54,6 +56,7 @@ pub fn main(init: std.process.Init) !void {
         const name = options.input_name orelse std.fs.path.basename(path);
         if (name.len == 0 or std.mem.indexOfAny(u8, name, ",\r\n") != null)
             return error.InvalidCaseName;
+        if (options.shape_only) return decode_shape.run(init, runtime, name, payload, encoded_input.?, provenance);
         return try runCases(
             init,
             runtime,
@@ -275,10 +278,14 @@ fn parseOptions(args: *std.process.Args.Iterator) !Options {
             options.reusable = true
         else if (std.mem.eql(u8, arg, "--libzstd"))
             options.reference_library_path = args.next() orelse return error.MissingCorpusPath
+        else if (std.mem.eql(u8, arg, "--shape-only"))
+            options.shape_only = true
         else
             return error.UnknownArgument;
     }
     if (options.iterations == 0) return error.InvalidBlockPlan;
+    if (options.shape_only and (options.input_path == null or options.encoded_input_path == null or
+        options.only_case != null or options.csv_path != null or options.reusable)) return error.InvalidCaseSelection;
     return options;
 }
 

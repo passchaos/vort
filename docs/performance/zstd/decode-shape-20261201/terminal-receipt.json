@@ -1,0 +1,22 @@
+{
+  "schema": "vort.zstd.decode-shape-terminal.v1",
+  "time_utc": "2026-12-01T13:50:42.550472+00:00",
+  "source_unchanged": true,
+  "fixtures_unchanged": true,
+  "results": {
+    "shape_build_and_run": 0,
+    "frozen_72_frame_replay": 0,
+    "path_smoke": 0,
+    "compare_build": 0,
+    "cold_perf_record": 0,
+    "prepared_perf_record": 0,
+    "cold_physical_export": 0,
+    "prepared_physical_export": 0,
+    "profile_evidence_validation": 0,
+    "hotspot_reduction": 0,
+    "zig_format_check": 0,
+    "python_compile": 0,
+    "diff_check": 0
+  },
+  "performance_acceptance": false
+}

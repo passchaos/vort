@@ -1,0 +1,670 @@
+{
+  "schema": "vort.zstd.decode-shape-hotspots.v1",
+  "performance_acceptance": false,
+  "sample_scope": "period-weighted physical self samples of whole paired process",
+  "wall_time_scope": "profiled two-pair diagnostic; not a throughput gate",
+  "rows": {
+    "cold": {
+      "sample_count": 2784,
+      "total_period": 13374993469,
+      "provenance": {
+        "provenance_version": 1,
+        "optimize": "ReleaseFast",
+        "zig_version": "0.16.0",
+        "target_arch": "x86_64",
+        "target_os": "linux",
+        "target_abi": "gnu",
+        "target_cpu": "skylake+pku+sgx",
+        "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+        "cpu_affinity": "15",
+        "affinity_cpu_count": 1,
+        "benchmark_threads": 1,
+        "codec_thread_policy": "single",
+        "executable_sha256": "7a1cddaaee9374d2941f723f3463227a6a1737d995dca70eb13c18e05e6d3b61",
+        "command": "zig-out/bin/vort-decode-compare --codec zstd --input /tmp/vort-current-decode-matrix-20261111/fixtures/mozilla.1048576.plain --encoded-input /tmp/vort-current-decode-matrix-20261111/fixtures/mozilla.1048576.zstd.3.wire --iterations 1000 --rounds 2 --warmup 2 --lifecycle cold --reference /tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0 --output /tmp/vort-zstd-shape-20261201/cold.paired.json"
+      },
+      "symbols": [
+        {
+          "symbol": "ZSTD_decompressBlock_internal",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 3764024222,
+          "self_percent": 28.142250915666597
+        },
+        {
+          "symbol": "zstd.tryDecodeAllFseSplitDenseHuffmanSequencesNative__anon_56757",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 3383296781,
+          "self_percent": 25.295689219151125
+        },
+        {
+          "symbol": "compiler_rt.memcpy.memcpyFast",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 1093261040,
+          "self_percent": 8.17391830907368
+        },
+        {
+          "symbol": "compiler_rt.memset",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 1079816921,
+          "self_percent": 8.073401482421314
+        },
+        {
+          "symbol": "zstd.decodeAllFseRawSequences__anon_55037",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 559301958,
+          "self_percent": 4.181698924162667
+        },
+        {
+          "symbol": "ZSTD_buildFSETable",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 456644171,
+          "self_percent": 3.4141636933011648
+        },
+        {
+          "symbol": "zstd.sequence.small.compact_no_low.buildAssumeValid__anon_55919",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 354847262,
+          "self_percent": 2.6530649366106243
+        },
+        {
+          "symbol": "zstd.sequence.normalized_counts.parse",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 303787250,
+          "self_percent": 2.271307651133478
+        },
+        {
+          "symbol": "zstd.decodeFourStreamHuffmanReservoirNative",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 283072388,
+          "self_percent": 2.1164301026097196
+        },
+        {
+          "symbol": "HUF_decompress4X1_usingDTable_internal_fast_c_loop",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 279505258,
+          "self_percent": 2.0897599587455917
+        },
+        {
+          "symbol": "zstd.decodePredefinedOffsetFsePredefinedRaw",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 259975114,
+          "self_percent": 1.9437401192199415
+        },
+        {
+          "symbol": "zstd.sequence.fse_builder.buildMapped__anon_55950",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 222226911,
+          "self_percent": 1.6615104262672593
+        },
+        {
+          "symbol": "FSE_readNCount_bmi2",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 188521188,
+          "self_percent": 1.4095048976057185
+        },
+        {
+          "symbol": "__memmove_avx_unaligned_erms",
+          "dso": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "period": 139077047,
+          "self_percent": 1.039828896532525
+        },
+        {
+          "symbol": "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 115289007,
+          "self_percent": 0.8619743050133971
+        },
+        {
+          "symbol": "zstd.readModeSequence",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 111144333,
+          "self_percent": 0.8309860730594425
+        },
+        {
+          "symbol": "zstd.decodeLinearZstdHuffmanTree",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 81623160,
+          "self_percent": 0.610266914815194
+        },
+        {
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 72615265,
+          "self_percent": 0.5429181342652961
+        },
+        {
+          "symbol": "zstd.executeSplitHuffmanSequenceCold",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 71840765,
+          "self_percent": 0.5371274772321162
+        },
+        {
+          "symbol": "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_54639",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 58755900,
+          "self_percent": 0.4392966631062809
+        },
+        {
+          "symbol": "zstd.decodeLiteralOnlyCompressedBlockIntoBuffer__anon_54330",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 58506066,
+          "self_percent": 0.4374287444371686
+        },
+        {
+          "symbol": "HUF_readDTableX1_wksp",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 48155095,
+          "self_percent": 0.36003826926429433
+        },
+        {
+          "symbol": "zstd.decodeLargeFourStreamHuffmanNative",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 33150419,
+          "self_percent": 0.24785372102674033
+        },
+        {
+          "symbol": "zstd.readUngroupedSequenceFields",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 29410957,
+          "self_percent": 0.2198951129820548
+        },
+        {
+          "symbol": "zstd.parseLiteralsSection",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 29120787,
+          "self_percent": 0.21772561659558892
+        },
+        {
+          "symbol": "zstd.readInitialSequenceState",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 24684417,
+          "self_percent": 0.1845564789038029
+        },
+        {
+          "symbol": "zstd.parseLiteralsHeader",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 24277821,
+          "self_percent": 0.18151650732592967
+        },
+        {
+          "symbol": "zstd.buildFseTable",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 19411256,
+          "self_percent": 0.145130956848619
+        },
+        {
+          "symbol": "ZSTD_buildSeqTable.constprop.0",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 19219001,
+          "self_percent": 0.1436935355859799
+        },
+        {
+          "symbol": "ZSTD_decodeLiteralsBlock",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 19130831,
+          "self_percent": 0.14303432031081464
+        },
+        {
+          "symbol": "zstd.parseSequenceModeSpecInto",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 19113240,
+          "self_percent": 0.14290279875126569
+        },
+        {
+          "symbol": "zstd.readFseSequenceTableInto__anon_55774",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 19072616,
+          "self_percent": 0.14259906776183265
+        },
+        {
+          "symbol": "zstd.decodeRawOrRleFrameIntoWithOptionsInternal",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 18373847,
+          "self_percent": 0.13737462408924636
+        },
+        {
+          "symbol": "FSE_decompress_wksp_bmi2",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 14662669,
+          "self_percent": 0.10962748530669955
+        },
+        {
+          "symbol": "zstd.sequence.large.fse_table.buildNoLowProbabilityAssumeValid__anon_55933",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 14520134,
+          "self_percent": 0.108561802543337
+        },
+        {
+          "symbol": "HUF_decompress4X1_usingDTable_internal_fast.constprop.0",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 14511513,
+          "self_percent": 0.1084973464370968
+        },
+        {
+          "symbol": "zstd.nextBlockMayUsePreviousSequenceTables",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 14436354,
+          "self_percent": 0.10793540971410548
+        },
+        {
+          "symbol": "_dl_relocate_object",
+          "dso": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "period": 12760622,
+          "self_percent": 0.09540656621310534
+        },
+        {
+          "symbol": "FSE_buildDTable_internal",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 9546450,
+          "self_percent": 0.07137536195532627
+        },
+        {
+          "symbol": "HUF_readStats_wksp",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 9167213,
+          "self_percent": 0.06853994374836431
+        },
+        {
+          "symbol": "memchr",
+          "dso": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "period": 7122786,
+          "self_percent": 0.053254500770478094
+        },
+        {
+          "symbol": "__memset_avx2_unaligned_erms",
+          "dso": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "period": 5006488,
+          "self_percent": 0.037431704259174615
+        },
+        {
+          "symbol": "zstd.readHuffmanLiteralSymbolFromCursor",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 4878763,
+          "self_percent": 0.036476750521843564
+        },
+        {
+          "symbol": "ZSTD_decodeSeqHeaders",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 4840181,
+          "self_percent": 0.036188286829585144
+        },
+        {
+          "symbol": "ZSTD_freeDDict",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 4768026,
+          "self_percent": 0.03564880993064506
+        },
+        {
+          "symbol": "_int_free",
+          "dso": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "period": 4759146,
+          "self_percent": 0.03558241737486115
+        },
+        {
+          "symbol": "ZSTD_decompressMultiFrame",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 4679428,
+          "self_percent": 0.03498639465391727
+        },
+        {
+          "symbol": "ZSTD_decompress_usingDDict",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 4584547,
+          "self_percent": 0.0342770036533167
+        },
+        {
+          "symbol": "[unknown]",
+          "dso": "[unknown]",
+          "period": 4316960,
+          "self_percent": 0.03227635220911075
+        },
+        {
+          "symbol": "cfree@GLIBC_2.2.5",
+          "dso": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "period": 176659,
+          "self_percent": 0.0013208155982240503
+        },
+        {
+          "symbol": "sched_setaffinity@@GLIBC_2.3.4",
+          "dso": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "period": 2081,
+          "self_percent": 1.5558886102062438e-05
+        },
+        {
+          "symbol": "_start",
+          "dso": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "period": 1155,
+          "self_percent": 8.635518235407073e-06
+        }
+      ]
+    },
+    "prepared": {
+      "sample_count": 2794,
+      "total_period": 13316470116,
+      "provenance": {
+        "provenance_version": 1,
+        "optimize": "ReleaseFast",
+        "zig_version": "0.16.0",
+        "target_arch": "x86_64",
+        "target_os": "linux",
+        "target_abi": "gnu",
+        "target_cpu": "skylake+pku+sgx",
+        "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+        "cpu_affinity": "15",
+        "affinity_cpu_count": 1,
+        "benchmark_threads": 1,
+        "codec_thread_policy": "single",
+        "executable_sha256": "7a1cddaaee9374d2941f723f3463227a6a1737d995dca70eb13c18e05e6d3b61",
+        "command": "zig-out/bin/vort-decode-compare --codec zstd --input /tmp/vort-current-decode-matrix-20261111/fixtures/mozilla.1048576.plain --encoded-input /tmp/vort-current-decode-matrix-20261111/fixtures/mozilla.1048576.zstd.3.wire --iterations 1000 --rounds 2 --warmup 2 --lifecycle prepared --reference /tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0 --output /tmp/vort-zstd-shape-20261201/prepared.paired.json"
+      },
+      "symbols": [
+        {
+          "symbol": "ZSTD_decompressBlock_internal",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 3645349950,
+          "self_percent": 27.374746597599017
+        },
+        {
+          "symbol": "zstd.tryDecodeAllFseSplitDenseHuffmanSequencesNative__anon_56757",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 3359365119,
+          "self_percent": 25.227144203655417
+        },
+        {
+          "symbol": "compiler_rt.memcpy.memcpyFast",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 1217103684,
+          "self_percent": 9.139837159530934
+        },
+        {
+          "symbol": "compiler_rt.memset",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 986654654,
+          "self_percent": 7.409280728340426
+        },
+        {
+          "symbol": "ZSTD_buildFSETable",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 494962467,
+          "self_percent": 3.7169194440296374
+        },
+        {
+          "symbol": "zstd.decodeAllFseRawSequences__anon_55037",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 488805513,
+          "self_percent": 3.670683812917438
+        },
+        {
+          "symbol": "zstd.sequence.small.compact_no_low.buildAssumeValid__anon_55919",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 377098962,
+          "self_percent": 2.831823739437587
+        },
+        {
+          "symbol": "zstd.sequence.normalized_counts.parse",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 354293801,
+          "self_percent": 2.660568438285376
+        },
+        {
+          "symbol": "zstd.decodePredefinedOffsetFsePredefinedRaw",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 293822535,
+          "self_percent": 2.2064596130994687
+        },
+        {
+          "symbol": "HUF_decompress4X1_usingDTable_internal_fast_c_loop",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 285677543,
+          "self_percent": 2.1452948154537803
+        },
+        {
+          "symbol": "zstd.sequence.fse_builder.buildMapped__anon_55950",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 246406559,
+          "self_percent": 1.8503894564666779
+        },
+        {
+          "symbol": "__memmove_avx_unaligned_erms",
+          "dso": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "period": 212993207,
+          "self_percent": 1.5994719707596121
+        },
+        {
+          "symbol": "zstd.decodeFourStreamHuffmanReservoirNative",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 184084251,
+          "self_percent": 1.3823802358766168
+        },
+        {
+          "symbol": "FSE_readNCount_bmi2",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 154251713,
+          "self_percent": 1.1583528642073364
+        },
+        {
+          "symbol": "zstd.readModeSequence",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 142499814,
+          "self_percent": 1.0701020072037235
+        },
+        {
+          "symbol": "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 119477330,
+          "self_percent": 0.8972147195107332
+        },
+        {
+          "symbol": "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_54639",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 89634847,
+          "self_percent": 0.6731126658881018
+        },
+        {
+          "symbol": "zstd.decodeLinearZstdHuffmanTree",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 74797200,
+          "self_percent": 0.5616893917715453
+        },
+        {
+          "symbol": "zstd.executeSplitHuffmanSequenceCold",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 71975685,
+          "self_percent": 0.5405012317304704
+        },
+        {
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 71328355,
+          "self_percent": 0.5356401086673681
+        },
+        {
+          "symbol": "zstd.decodeLargeFourStreamHuffmanNative",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 37785525,
+          "self_percent": 0.2837503082337109
+        },
+        {
+          "symbol": "zstd.readInitialSequenceState",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 37484112,
+          "self_percent": 0.2814868480421257
+        },
+        {
+          "symbol": "zstd.decodeLiteralOnlyCompressedBlockIntoBuffer__anon_54330",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 32940659,
+          "self_percent": 0.24736779877139628
+        },
+        {
+          "symbol": "zstd.parseSequenceModeSpecInto",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 28743186,
+          "self_percent": 0.21584688547053096
+        },
+        {
+          "symbol": "zstd.readHuffmanLiteralSymbolFromCursor",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 28543881,
+          "self_percent": 0.21435020505699906
+        },
+        {
+          "symbol": "zstd.parseLiteralsSection",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 28284537,
+          "self_percent": 0.2124026619187586
+        },
+        {
+          "symbol": "zstd.decodeRawOrRleZstandardFrameIntoBufferWithSequenceWorkspace",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 23603792,
+          "self_percent": 0.1772526187074124
+        },
+        {
+          "symbol": "HUF_readDTableX1_wksp",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 23592898,
+          "self_percent": 0.1771708102408661
+        },
+        {
+          "symbol": "zstd.readFseSequenceTableInto__anon_55774",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 23409958,
+          "self_percent": 0.1757970227550954
+        },
+        {
+          "symbol": "zstd.readUngroupedSequenceFields",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 23210577,
+          "self_percent": 0.17429977161974805
+        },
+        {
+          "symbol": "ZSTD_buildSeqTable.constprop.0",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 19484057,
+          "self_percent": 0.14631547872877756
+        },
+        {
+          "symbol": "FSE_buildDTable_internal",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 19244810,
+          "self_percent": 0.14451885396323597
+        },
+        {
+          "symbol": "zstd.buildFseTable",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 19235031,
+          "self_percent": 0.1444454185864821
+        },
+        {
+          "symbol": "HUF_readStats_wksp",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 14481876,
+          "self_percent": 0.10875161265596761
+        },
+        {
+          "symbol": "zstd.sequence.large.fse_table.buildNoLowProbabilityAssumeValid__anon_55933",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 14137501,
+          "self_percent": 0.10616552942970611
+        },
+        {
+          "symbol": "do_lookup_x",
+          "dso": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "period": 11623404,
+          "self_percent": 0.08728592411313454
+        },
+        {
+          "symbol": "FSE_decompress_wksp_bmi2",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 9896252,
+          "self_percent": 0.07431588036314113
+        },
+        {
+          "symbol": "_dl_debug_initialize",
+          "dso": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "period": 7717458,
+          "self_percent": 0.05795423211086039
+        },
+        {
+          "symbol": "__memset_avx2_unaligned_erms",
+          "dso": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "period": 5016619,
+          "self_percent": 0.037672288198750466
+        },
+        {
+          "symbol": "ZSTD_initFseState",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 4915107,
+          "self_percent": 0.0369099840812499
+        },
+        {
+          "symbol": "HUF_DecompressFastArgs_init",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 4908532,
+          "self_percent": 0.03686060913471583
+        },
+        {
+          "symbol": "zstd.initHuffmanLiteralDecodeStateInto",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 4877282,
+          "self_percent": 0.036625937335599545
+        },
+        {
+          "symbol": "ZSTD_decodeLiteralsBlock",
+          "dso": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+          "period": 4825745,
+          "self_percent": 0.03623892035924575
+        },
+        {
+          "symbol": "zstd.parseLiteralsHeader",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 4672595,
+          "self_percent": 0.03508884080613665
+        },
+        {
+          "symbol": "compare.decodeOnce__anon_5293",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 4672010,
+          "self_percent": 0.03508444775005719
+        },
+        {
+          "symbol": "compare.measureChecked",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 4475139,
+          "self_percent": 0.03360604545361486
+        },
+        {
+          "symbol": "mem.eqlBytes",
+          "dso": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+          "period": 3817184,
+          "self_percent": 0.028665133978813036
+        },
+        {
+          "symbol": "cfree@GLIBC_2.2.5",
+          "dso": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "period": 178540,
+          "self_percent": 0.001340745696455104
+        },
+        {
+          "symbol": "[unknown]",
+          "dso": "[unknown]",
+          "period": 105339,
+          "self_percent": 0.00079104296470754
+        },
+        {
+          "symbol": "sched_setaffinity@@GLIBC_2.3.4",
+          "dso": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "period": 2121,
+          "self_percent": 1.5927644349620676e-05
+        },
+        {
+          "symbol": "_start",
+          "dso": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "period": 1200,
+          "self_percent": 9.011397086065447e-06
+        }
+      ]
+    }
+  }
+}
