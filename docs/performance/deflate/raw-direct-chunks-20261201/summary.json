@@ -1,0 +1,16 @@
+{
+  "schema": "vort.deflate.raw-direct-final.v1",
+  "feature_commit": "be46ed2e",
+  "whole_gate_exit_code": 0,
+  "whole_gate_steps": "432/432",
+  "whole_gate_passed_tests": 6087,
+  "whole_gate_skipped_tests": 2,
+  "source_unchanged": true,
+  "source_files": 2257,
+  "differential_cases": 31,
+  "differential_executions": 148,
+  "frozen_rows": 72,
+  "frozen_children": 144,
+  "direct_repeated_calls": 288,
+  "performance_claim": null
+}

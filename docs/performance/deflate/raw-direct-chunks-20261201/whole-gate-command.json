@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0-7",
+    "zig",
+    "build",
+    "-j2",
+    "test",
+    "check",
+    "check-wasm",
+    "-Doptimize=ReleaseSafe",
+    "--summary",
+    "all"
+  ],
+  "cwd": "/tmp/vort-decode-priority-20261201",
+  "started_utc": "2026-12-01T07:51:45.862381+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0-7",
+    "zig",
+    "build",
+    "-j2",
+    "test",
+    "check",
+    "check-wasm",
+    "-Doptimize=ReleaseSafe",
+    "--summary",
+    "all"
+  ],
+  "cwd": "/tmp/vort-decode-priority-20261201",
+  "started_utc": "2026-12-01T07:51:45.862381+00:00",
+  "finished_utc": "2026-12-01T12:16:01.650300+00:00",
+  "actual_exit_code": 0,
+  "source_unchanged": true,
+  "source_files": 2257,
+  "source_manifest_sha256": "e59a30f4f01845d0f86abee1d04dbc46da41e114d1c9a7e2934aa285575f611a"
+}
