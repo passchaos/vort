@@ -19775,7 +19775,7 @@ noinline fn processWideExternalLiteralLookupMetaBlock(
     if (auxiliary_tail_lookups)
         return processWideExternalLiteralLookupCompressedPayload(true, wideAuxiliaryUsesFixedNineBitPeek(capacity), &fast_reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups[0..header.literal_tree_count]);
     if (comptime linked_wide10_object) {
-        return wide10_adapter.decode(&fast_reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups[0..header.literal_tree_count]);
+        return wide10_adapter.decodePrepared(&fast_reader, output, written, meta_block_end, last_distances, window_bits, header, &literal_lookups);
     }
     return processWideExternalLiteralLookupCompressedPayload(false, false, &fast_reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups[0..header.literal_tree_count]);
 }

@@ -209,6 +209,18 @@ pub fn contracts(comptime Codec: type) !void {
     try pair(Codec, .{ .kind = .invalid_literal, .expected_status = .invalid_huffman_code, .expected_written = 0 });
     try pair(Codec, .{ .kind = .invalid_command, .expected_status = .invalid_huffman_code, .expected_written = 0 });
     try invalidRequests();
+    try undersizedAdapterLookup();
+}
+
+fn undersizedAdapterLookup() !void {
+    const case: Case = .{};
+    var expected = try State.init(case);
+    defer expected.deinit();
+    var adapted = try State.init(case);
+    defer adapted.deinit();
+    try t.expectError(error.InvalidStreamState, adapter.decode(&adapted.reader, adapted.output(case), &adapted.written, case.meta_end, &adapted.ring, case.window_bits, adapted.header, adapted.lookups[0..0]));
+    try compareState(&expected, &adapted);
+    try expectGuards(&adapted, case);
 }
 
 fn pair(comptime Codec: type, case: Case) !void {
