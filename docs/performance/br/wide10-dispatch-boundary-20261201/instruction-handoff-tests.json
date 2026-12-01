@@ -1,0 +1,6 @@
+{
+  "tests_passed": 3,
+  "scope": "one precise CALL target binding; rejects other instruction, extent, target, and byte changes",
+  "whole_isolation_proved": false,
+  "performance_authorized": false
+}
