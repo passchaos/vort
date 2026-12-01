@@ -26,7 +26,8 @@ fn processRequest(request: *const abi.Request) types.Error!void {
     if (!isAligned(request.reader, FastReader) or
         !isAligned(request.header, types.MinimalCompressedHeader) or
         !isAligned(request.literal_lookups, kernel.ExternalLiteralLookup) or
-        request.window_bits > 31 or request.meta_block_end > request.output_len)
+        request.window_bits < 10 or request.window_bits > 24 or
+        request.meta_block_end > request.output_len)
         return error.InvalidStreamState;
 
     const reader: *FastReader = @ptrCast(@alignCast(request.reader));

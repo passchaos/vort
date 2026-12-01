@@ -38,6 +38,7 @@ const Case = struct {
     input: []const u8 = &.{},
     bit_len: usize = 0,
     start_bit: u3 = 0,
+    window_bits: u5 = 10,
     meta_end: usize = 1,
     prefix: []const u8 = "",
     expected_status: abi.Status = .ok,
@@ -147,7 +148,7 @@ const State = struct {
     }
 
     fn request(self: *State, case: Case) abi.Request {
-        return abi.makeRequest(&self.reader, self.output(case), &self.written, case.meta_end, &self.ring, 10, self.header, &self.lookups);
+        return abi.makeRequest(&self.reader, self.output(case), &self.written, case.meta_end, &self.ring, case.window_bits, self.header, &self.lookups);
     }
 };
 
@@ -186,6 +187,7 @@ pub fn contracts(comptime Codec: type) !void {
         .expected_written = if (available == 11) 1 else 0,
     });
     try pair(Codec, .{ .kind = .implicit_copy, .prefix = "abcd", .meta_end = 6, .expected_payload = "abcdab" });
+    try pair(Codec, .{ .kind = .implicit_copy, .window_bits = 24, .prefix = "abcd", .meta_end = 6, .expected_payload = "abcdab" });
     try pair(Codec, .{ .kind = .packed_distance, .input = &.{0xf1}, .bit_len = 1, .prefix = "abcd", .meta_end = 6, .expected_payload = "abcdcd" });
     try pair(Codec, .{ .kind = .packed_distance, .input = &.{0xf1}, .prefix = "abcd", .meta_end = 6, .expected_status = .truncated_frame, .expected_written = 4 });
     try pair(Codec, .{ .kind = .packed_copy_limit, .input = &.{0xf1}, .bit_len = 1, .prefix = "abcd", .meta_end = 6, .expected_status = .corrupt_frame, .expected_written = 4 });
@@ -218,13 +220,13 @@ fn pair(comptime Codec: type, case: Case) !void {
     var adapted = try State.init(case);
     defer adapted.deinit();
     const reference_status = blk: {
-        Codec.wide10_object_test_support.reference(&reference.reader, reference.output(case), &reference.written, case.meta_end, &reference.ring, 10, reference.header, &reference.lookups) catch |err| break :blk abi.fromError(err);
+        Codec.wide10_object_test_support.reference(&reference.reader, reference.output(case), &reference.written, case.meta_end, &reference.ring, case.window_bits, reference.header, &reference.lookups) catch |err| break :blk abi.fromError(err);
         break :blk abi.Status.ok;
     };
     var request = object.request(case);
     const object_status: abi.Status = @enumFromInt(vort_br_decode_wide10(&request));
     const adapter_status = blk: {
-        adapter.decode(&adapted.reader, adapted.output(case), &adapted.written, case.meta_end, &adapted.ring, 10, adapted.header, &adapted.lookups) catch |err| break :blk abi.fromError(err);
+        adapter.decode(&adapted.reader, adapted.output(case), &adapted.written, case.meta_end, &adapted.ring, case.window_bits, adapted.header, &adapted.lookups) catch |err| break :blk abi.fromError(err);
         break :blk abi.Status.ok;
     };
     try t.expectEqual(case.expected_status, reference_status);
@@ -424,4 +426,24 @@ fn invalidRequests() !void {
     const before = raw;
     try t.expectEqual(@intFromEnum(abi.Status.invalid_stream_state), vort_br_decode_wide10(@ptrCast(&raw[1])));
     try t.expectEqualSlices(u8, &before, &raw);
+    // The typed adapter accepts u5, but this standard-window object must reject
+    // values outside 10..24 before any payload progress or publication.
+    for ([_]u5{ 0, 1, 3, 4, 9, 25, 31 }) |window_bits| {
+        const invalid_case: Case = .{ .window_bits = window_bits };
+        var expected = try State.init(invalid_case);
+        defer expected.deinit();
+        var object = try State.init(invalid_case);
+        defer object.deinit();
+        var adapted = try State.init(invalid_case);
+        defer adapted.deinit();
+        var request = object.request(invalid_case);
+        const request_before = request;
+        try t.expectEqual(@intFromEnum(abi.Status.invalid_stream_state), vort_br_decode_wide10(&request));
+        try t.expectEqualDeep(request_before, request);
+        try t.expectError(error.InvalidStreamState, adapter.decode(&adapted.reader, adapted.output(invalid_case), &adapted.written, invalid_case.meta_end, &adapted.ring, invalid_case.window_bits, adapted.header, &adapted.lookups));
+        try compareState(&expected, &object);
+        try compareState(&expected, &adapted);
+        try expectGuards(&object, invalid_case);
+        try expectGuards(&adapted, invalid_case);
+    }
 }

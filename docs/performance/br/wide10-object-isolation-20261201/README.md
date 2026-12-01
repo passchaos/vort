@@ -32,12 +32,19 @@ do not establish complete caller-graph or whole-program isolation.
 
 ## Functional checks
 
-Actual Native and WASI linked tests each pass 23/23 (combined build: 15/15,
-exit 0). All 54 scenarios compare the scalar reference, C object and production
+Actual Native and WASI linked tests each pass 23/23 (final combined build with
+the public smoke executable: 24/24, exit 0). All 55 scenarios compare the scalar
+reference, C object and production
 adapter: status, reader/header state, written bytes, distance ring, complete
 backing buffers and guards. The copy-limit case verifies ring publication even
-when `CorruptFrame` occurs after a distance update. Twelve invalid opaque
-requests and all 33 error mappings remain covered.
+when `CorruptFrame` occurs after a distance update. Nineteen invalid request
+scenarios and all 33 error mappings remain covered.
+
+The object accepts only standard RFC window widths 10...24 before payload
+mutation. Invalid widths below four would otherwise underflow the backward
+distance limit calculation. The tests include valid copies at widths 10 and
+24, plus unchanged-state object/adapter rejection at widths 0, 1, 3, 4, 9,
+25 and 31; the original opaque width-32 case remains covered.
 
 The final public adapter also passes all 72 frozen Brotli streams, checking
 complete plaintext, guards and fixture immutability without timing. Earlier
@@ -66,3 +73,8 @@ be reported wholesale as an algorithm regression. Keep performance sampling
 unauthorized until the relevant isolation proof is complete. Then freeze the
 main compilation input before changing the kernel cache and control link
 placement separately.
+
+The archived machine adapter comparison predates the final window-admission
+guard. Its exact source overlay is preserved separately; it is not a claim
+about a newly measured current-source ranking. Functional receipts identify
+the post-guard source, and all experiments remain untimed.
