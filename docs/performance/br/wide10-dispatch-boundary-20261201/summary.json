@@ -1,0 +1,15 @@
+{
+  "feature_commit": "32588732",
+  "setup_bytes_both": 2395,
+  "setup_instructions_both": 442,
+  "expected_handoff_offset": 2273,
+  "expected_handoff_call_bytes": "e87a000000",
+  "native_tests": 23,
+  "actual_wasi_tests": 23,
+  "real_public_streams": 72,
+  "lookup_short_rejection": true,
+  "cache_added": false,
+  "performance_authorized": false,
+  "relro_reference_shape_proved": true,
+  "relro_target_closure_proved": false
+}

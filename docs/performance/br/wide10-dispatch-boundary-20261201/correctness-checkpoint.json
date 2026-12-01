@@ -1,0 +1,23 @@
+{
+  "source_worktree": "/tmp/vort-br-dispatch-boundary-20261201",
+  "observed_utc": "2026-12-01T11:32:00.483858+00:00",
+  "source_sha256": {
+    "src/br.zig": "0c8613a7f99159bd5475c79b7eb8b5162b1500aa2cac28c400148aae3b2b890b",
+    "src/br/decoder/wide10_adapter.zig": "3aa24c2ad1b3f4c9f30499d5e7a276d6180ac857a4dc3782c5cddff5bb93ffd6",
+    "src/br/decoder/wide10_tests.zig": "95d7ad0a1e32f6b49dcdf20415332430fdfe7321278abfef60cb62e0006b7c8e"
+  },
+  "build_session": 94928,
+  "build_exit_code": 0,
+  "build_steps": "13/13",
+  "native_wasi_session": 92385,
+  "native_wasi_exit_code": 0,
+  "native_wasi_build_steps": "24/24",
+  "native_tests": 23,
+  "actual_wasi_tests": 23,
+  "triple_cases": 55,
+  "invalid_geometry_cases": 19,
+  "undersized_lookup_rejection": true,
+  "error_status_roundtrips": 33,
+  "performance_authorized": false,
+  "cache_added": false
+}
