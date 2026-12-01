@@ -36,7 +36,7 @@ pub inline fn execute(
     if (literal_offset > section.regenerated_size) return error.CorruptFrame;
     try copy_literals(block, section, literal_offset, output, written, section.regenerated_size - literal_offset);
     if (continuation.retainsState()) {
-        frame_state.previous_tables = table_snapshot(state.spec);
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = table_snapshot(state.spec);
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }

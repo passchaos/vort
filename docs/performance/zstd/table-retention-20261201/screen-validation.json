@@ -1,0 +1,18 @@
+{
+  "schema": "vort.zstd.table-retention-screen-validation.v1",
+  "rows": 18,
+  "raw_reports": 216,
+  "external_pairs": 108,
+  "source_verified_live": true,
+  "target_geomean": 1.041613432746814,
+  "target_95_interval": [
+    1.0321353476857222,
+    1.0509097808807362
+  ],
+  "target_weakest": 1.039095300343739,
+  "matrix_geomean": 1.0081606787341055,
+  "control_min": 0.9906162496873328,
+  "controls_below_floor": [],
+  "performance_acceptance": false,
+  "reason": "declared known-weak-row 1.20x repair gate unmet; dedicated-host acceptance missing"
+}

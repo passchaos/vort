@@ -3326,3 +3326,26 @@ preserved in [the portable package](br/assignment-round-20261127/README.md).
 This candidate contributes no production speedup. Historical q8 recovery and
 three-codec industry leadership remain unresolved; the next priority is a
 measured reduction in repeated search/planning and losing-wire work.
+
+
+## Zstd successor-table retention candidate (2026-12-01)
+
+The [isolated retention experiment](zstd/table-retention-20261201/README.md)
+proves that the current Mozilla 1 MiB/L3 baseline executes 42 cold and 46
+prepared unnecessary table snapshots. Real ELF callsites account for
+1,037,736/1,136,568 B of removable memcpy lengths. The candidate keeps only
+eight policy-required snapshots per frame; repcodes and Huffman continuation
+semantics remain covered by Native/x86/actual WASI and 72 frozen-frame gates.
+
+The whole-call 18-row screen completes 108 balanced external pairs / 216
+verified children. Primary cold/prepared GM speedups are 1.04414/1.03910x;
+fixed-target GM is 1.04161x with 95% interval [1.03214,1.05091]. All-row GM
+is 1.00816x, and no control point estimate is below 0.98 (weakest 0.99062).
+These are development-host observations, not dedicated-host acceptance or
+reference parity. The declared 1.20 weak-row repair gate is unmet, and some
+control intervals extend below 0.98. The verified candidate remains isolated,
+with performance acceptance false; the production line has not adopted it.
+
+The next decoder cost target is the dominant dense Huffman/FSE executor.
+The actual removed-work result does not justify retrying isolated FSE fill
+or grouped-reader edits. Three-codec industry leadership remains unresolved.

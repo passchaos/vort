@@ -12745,9 +12745,8 @@ fn decodeRawOrRleZstandardFrameIntoBuffer(
             },
             2 => {
                 if (frame.len - offset.* < block_len) return error.TruncatedFrame;
-                const retain_split_sequence_tables = !last and
+                frame_state.retain_sequence_tables = !last and
                     nextBlockMayUsePreviousSequenceTables(frame, offset.* + block_len);
-                frame_state.retain_sequence_tables = retain_split_sequence_tables;
                 decodeLiteralOnlyCompressedBlockIntoBufferSelected(
                     frame[offset.*..][0..block_len],
                     frame_output,
@@ -12829,6 +12828,8 @@ noinline fn decodeRawOrRleZstandardFrameIntoBufferWithSequenceWorkspace(
                 if (frame.len - offset.* < block_len) return error.TruncatedFrame;
                 if (use_sequence_cache and sequence_workspace == null)
                     sequence_workspace = decoder.sequenceWorkspace();
+                frame_state.retain_sequence_tables = !last and
+                    nextBlockMayUsePreviousSequenceTables(frame, offset.* + block_len);
                 if (sequence_workspace) |workspace| {
                     decodeLiteralOnlyCompressedBlockIntoBufferWithSequenceWorkspaceSelected(
                         frame[offset.*..][0..block_len],
@@ -14503,6 +14504,10 @@ const SymbolMode = enum(u2) {
     repeat = 3,
 };
 
+test "Zstd successor table retention lookahead contracts" {
+    try @import("zstd/sequence/table_retention_tests.zig").check(nextBlockMayUsePreviousSequenceTables);
+}
+
 const SequenceModeSpec = struct {
     ll_mode: SymbolMode,
     of_mode: SymbolMode,
@@ -14622,6 +14627,8 @@ const SequenceFrameState = struct {
     previous_tables: ?SequenceTables = null,
     repeated_offsets: [3]usize = initial_repeated_offsets,
     previous_huffman_tree: ?StdZstdHuffmanTree = null,
+    // A complete independent successor can discard entropy tables while the
+    // current block still commits its repeat offsets and Huffman history.
     retain_sequence_tables: bool = true,
 };
 
@@ -15463,7 +15470,7 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
         try copyLiteralsFromSection(block, section, literal_offset, output, written, last_literals);
     }
     if (continuation.retainsState()) {
-        frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -15556,7 +15563,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
                 &state,
                 allow_wildcopy,
             )) {
-                if (continuation.retainsState()) frame_state.previous_tables = spec.tables();
+                if (continuation.retainsState() and frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
                 return;
             }
         } else if (section.regenerated_size <= split_huffman_literal_capacity) {
@@ -15570,7 +15577,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
                 &state,
                 allow_wildcopy,
             )) {
-                if (continuation.retainsState()) frame_state.previous_tables = spec.tables();
+                if (continuation.retainsState() and frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
                 return;
             }
         } else if (try tryDecodeAllFseSplitWideHuffmanSequences(
@@ -15583,7 +15590,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
             &state,
             allow_wildcopy,
         )) {
-            if (continuation.retainsState()) frame_state.previous_tables = spec.tables();
+            if (continuation.retainsState() and frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
             return;
         }
     }
@@ -15738,7 +15745,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
         try copyLiteralsFromSection(block, section, literal_offset, output, written, last_literals);
     }
     if (continuation.retainsState()) {
-        frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -16077,7 +16084,7 @@ noinline fn decodeAllFseRawSequences(
     state.remaining = remaining;
     state.reader = reader;
     if (continuation.retainsState()) {
-        frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -16231,7 +16238,7 @@ inline fn decodeAllFseHuffmanSequencesImpl(
     try copyLiteralsFromHuffmanStateFast(&huffman_state, &section, literal_offset, output[written.*..][0..last_literals]);
     written.* += last_literals;
     if (continuation.retainsState()) {
-        frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -16444,7 +16451,7 @@ inline fn tryDecodeMediumSplitHuffmanSequencesImpl(
     state.ml_state = ml_state;
     state.of_state = of_state;
     if (continuation.retainsState()) {
-        frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
     return true;
@@ -17402,7 +17409,7 @@ noinline fn tryDecodeGenericSplitHuffmanSequences(
     @memcpy(output[written.*..][0..last_literals], literals[literal_offset..][0..last_literals]);
     written.* += last_literals;
     if (continuation.retainsState()) {
-        frame_state.previous_tables = state.spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = state.spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
     return true;
@@ -17502,7 +17509,7 @@ noinline fn decodeFseFseRleSequences(
     @memcpy(output[written.*..][0..last_literals], literals[literal_offset..]);
     written.* += last_literals;
     if (continuation.retainsState()) {
-        frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -17579,7 +17586,7 @@ noinline fn decodeFseRleRleRawSequences(
     @memcpy(output[written.*..][0..last_literals], literals[literal_offset..]);
     written.* += last_literals;
     if (continuation.retainsState()) {
-        frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -18359,6 +18366,9 @@ const RawMixedTestSupport = struct {
     pub const Reader = ReverseBitReader;
     pub const resolveOffset = resolveSequenceOffset;
     pub const execute = decodePredefinedOffsetFsePredefinedRaw;
+    pub const executeBlock = decodeRleSequencesCompressedBlockIntoBuffer;
+    pub const executeRawAll = decodeAllFseRawSequences;
+    pub const executeMedium = tryDecodeMediumSplitHuffmanSequences;
     pub const copyLiterals = copyLiteralsFromSection;
     pub const copyMatch = copyMatchFromHistory;
     pub const tables = SequenceModeSpec.tables;
@@ -45237,10 +45247,39 @@ test "zstd sequence emitter reuses compressed FSE tables across blocks" {
     try std.testing.expect(try emitBestSequenceCompressedBlock(std.testing.allocator, &second, payload.items, true, &literal_lens, &offsets, &match_lens, &literal_ends, payload.items.len));
     try std.testing.expect(!nextBlockMayUsePreviousSequenceTables(second.items, 0));
     const without_repeat_len = second.items.len;
+    const paired_payload = try std.testing.allocator.alloc(u8, payload.items.len * 2);
+    defer std.testing.allocator.free(paired_payload);
+    @memcpy(paired_payload[0..payload.items.len], payload.items);
+    @memcpy(paired_payload[payload.items.len..], payload.items);
+    // Independent entropy tables still share the frame's repeat offsets.
+    // Rebase the standalone candidate with those offsets while withholding
+    // previous tables so the second block cannot choose Repeat_Mode.
+    var independent_state = state;
+    independent_state.previous_tables = null;
+    var independent_second: std.ArrayList(u8) = .empty;
+    defer independent_second.deinit(std.testing.allocator);
+    try independent_second.appendSlice(std.testing.allocator, second.items);
+    try std.testing.expect(try prepareSequenceCandidateForFrame(std.testing.allocator, &independent_second, payload.items, true, &independent_state));
+    try std.testing.expect(!nextBlockMayUsePreviousSequenceTables(independent_second.items, 0));
+    var independent_frame: std.ArrayList(u8) = .empty;
+    defer independent_frame.deinit(std.testing.allocator);
+    try emitFrameHeader(std.testing.allocator, &independent_frame, paired_payload.len, .{ .content_checksum = false });
+    try independent_frame.appendSlice(std.testing.allocator, first.items);
+    try independent_frame.appendSlice(std.testing.allocator, independent_second.items);
+    const independent_decoded = try decodeNativeFrameAlloc(std.testing.allocator, independent_frame.items);
+    defer std.testing.allocator.free(independent_decoded);
+    try std.testing.expectEqualSlices(u8, paired_payload, independent_decoded);
+    try @import("zstd/sequence/table_retention_tests.zig").checkFrameDecoders(decodeFrameInto, NativeFrameDecoder, independent_frame.items, paired_payload);
     try std.testing.expect(try prepareSequenceCandidateForFrame(std.testing.allocator, &second, payload.items, true, &state));
     try std.testing.expect(second.items.len < without_repeat_len);
     try std.testing.expect(nextBlockMayUsePreviousSequenceTables(second.items, 0));
     try frame.appendSlice(std.testing.allocator, second.items);
+    var direct_repeat_frame: std.ArrayList(u8) = .empty;
+    defer direct_repeat_frame.deinit(std.testing.allocator);
+    try emitFrameHeader(std.testing.allocator, &direct_repeat_frame, paired_payload.len, .{ .content_checksum = false });
+    try direct_repeat_frame.appendSlice(std.testing.allocator, first.items);
+    try direct_repeat_frame.appendSlice(std.testing.allocator, second.items);
+    try @import("zstd/sequence/table_retention_tests.zig").checkFrameDecoders(decodeFrameInto, NativeFrameDecoder, direct_repeat_frame.items, paired_payload);
 
     const first_block = try inspectNativeFrameFirstBlock(frame.items);
     try std.testing.expect(nextBlockMayUsePreviousSequenceTables(frame.items, first_block.next_header_offset));
@@ -45271,6 +45310,7 @@ test "zstd sequence emitter reuses compressed FSE tables across blocks" {
     const std_decoded = try decodeFrameAlloc(std.testing.allocator, frame.items);
     defer std.testing.allocator.free(std_decoded);
     try std.testing.expectEqualSlices(u8, decoded, std_decoded);
+    try @import("zstd/sequence/table_retention_tests.zig").checkFrameDecoders(decodeFrameInto, NativeFrameDecoder, frame.items, decoded);
 }
 
 test "zstd sequence repeat planner handles predefined and RLE tables" {

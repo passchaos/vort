@@ -3,6 +3,7 @@
 //! block loop remain independent oracles for fields and committed progress.
 const std = @import("std");
 const predefined = @import("predefined.zig");
+const decode_policy = @import("decode_policy.zig");
 
 const initial_offsets = [3]usize{ 1, 4, 8 };
 
@@ -15,18 +16,26 @@ const Coverage = struct {
     truncations: usize = 0,
     executor_pairs: usize = 0,
     executor_errors: usize = 0,
+    generic_executor_pairs: usize = 0,
+    direct_executor_pairs: usize = 0,
+    kernel_retention_pairs: usize = 0,
+    kernel_retention_errors: usize = 0,
     public_decodes: usize = 0,
 };
 
-fn expectState(expected: anytype, actual: @TypeOf(expected)) !void {
+fn expectReader(expected: anytype, actual: @TypeOf(expected)) !void {
     try std.testing.expect(expected.spec == actual.spec);
     try std.testing.expectEqual(expected.reader.remaining_bits, actual.reader.remaining_bits);
     try std.testing.expectEqualSlices(u8, expected.reader.bytes, actual.reader.bytes);
     try std.testing.expectEqual(expected.remaining, actual.remaining);
+    try std.testing.expectEqual(expected.repeated_offsets, actual.repeated_offsets);
+}
+
+fn expectState(expected: anytype, actual: @TypeOf(expected)) !void {
+    try expectReader(expected, actual);
     try std.testing.expectEqual(expected.ll_state, actual.ll_state);
     try std.testing.expectEqual(expected.of_state, actual.of_state);
     try std.testing.expectEqual(expected.ml_state, actual.ml_state);
-    try std.testing.expectEqual(expected.repeated_offsets, actual.repeated_offsets);
 }
 
 fn compareRead(comptime Support: type, expected: *Support.State, actual: *Support.State, coverage: *Coverage) !?anyerror {
@@ -108,23 +117,40 @@ fn Prepared(comptime Support: type) type {
     };
 }
 
-fn prepare(comptime Support: type) !Prepared(Support) {
-    const hex = std.mem.trim(u8, @embedFile("../testdata/libzstd-numbered-json.frame.hex"), " \r\n\t");
-    const frame = try std.testing.allocator.alloc(u8, hex.len / 2);
+fn prepare(comptime Support: type, comptime fixture_path: []const u8) !Prepared(Support) {
+    const hex = @embedFile(fixture_path);
+    var tokens = std.mem.tokenizeAny(u8, hex, " \r\n\t");
+    var frame_len: usize = 0;
+    while (tokens.next()) |token| {
+        if (token.len & 1 != 0) return error.InvalidLength;
+        frame_len = try std.math.add(usize, frame_len, token.len / 2);
+    }
+    const frame = try std.testing.allocator.alloc(u8, frame_len);
     errdefer std.testing.allocator.free(frame);
-    _ = try std.fmt.hexToBytes(frame, hex);
+    tokens.reset();
+    var frame_offset: usize = 0;
+    while (tokens.next()) |token| {
+        const length = token.len / 2;
+        _ = try std.fmt.hexToBytes(frame[frame_offset..][0..length], token);
+        frame_offset += length;
+    }
+    try std.testing.expectEqual(frame.len, frame_offset);
     const header = try Support.firstBlock(frame);
     const block = frame[header.payload_offset..][0..header.payload_len];
     var frame_state: Support.FrameState = .{};
     const section = try Support.Codec.parseLiterals(block, &frame_state);
     var offset = section.sequence_payload_offset;
     const spec = try Support.Codec.parseSequenceModes(block, &offset, section.sequence_count);
-    try std.testing.expect(spec.ll_mode == .predefined and spec.of_mode == .compressed and spec.ml_mode == .predefined);
-    try std.testing.expectEqual(@as(usize, 39), section.sequence_count);
     const literals = try std.testing.allocator.alloc(u8, section.regenerated_size);
     errdefer std.testing.allocator.free(literals);
-    var huffman = (try Support.Codec.initHuffmanState(block, section)) orelse return error.TestUnexpectedResult;
-    try Support.Codec.copyHuffmanLiterals(&huffman, &section, 0, literals);
+    if (try Support.Codec.initHuffmanState(block, section)) |initialized_huffman| {
+        var huffman = initialized_huffman;
+        try Support.Codec.copyHuffmanLiterals(&huffman, &section, 0, literals);
+    } else {
+        var written: usize = 0;
+        try Support.copyLiterals(block, section, 0, literals, &written, literals.len);
+        try std.testing.expectEqual(literals.len, written);
+    }
     var state = try Support.initState(&spec, section.sequence_count, try Support.Reader.init(block[spec.bitstream_offset..]), initial_offsets);
     var output_len = section.regenerated_size;
     while (state.remaining != 0) {
@@ -264,13 +290,26 @@ fn syntheticReaderCases(comptime Support: type, coverage: *Coverage) !void {
 }
 
 fn expectFrame(expected: anytype, actual: @TypeOf(expected)) !void {
+    // Compare defined metadata and active entries, never object padding or
+    // unused Huffman/FSE slots that may still contain undefined bytes.
     try std.testing.expectEqual(expected.repeated_offsets, actual.repeated_offsets);
+    try std.testing.expectEqual(expected.previous_huffman_tree == null, actual.previous_huffman_tree == null);
+    if (expected.previous_huffman_tree) |tree| {
+        const other = actual.previous_huffman_tree.?;
+        try std.testing.expectEqual(tree.max_bit_count, other.max_bit_count);
+        try std.testing.expectEqual(tree.symbol_count_minus_one, other.symbol_count_minus_one);
+        const count = @as(usize, tree.symbol_count_minus_one) + 1;
+        try std.testing.expectEqualSlices(@TypeOf(tree.nodes[0]), tree.nodes[0..count], other.nodes[0..count]);
+    }
     try std.testing.expectEqual(expected.previous_tables == null, actual.previous_tables == null);
     if (expected.previous_tables) |tables| {
         const mapped = actual.previous_tables.?;
         try std.testing.expectEqual(tables.ll_mode, mapped.ll_mode);
         try std.testing.expectEqual(tables.of_mode, mapped.of_mode);
         try std.testing.expectEqual(tables.ml_mode, mapped.ml_mode);
+        try std.testing.expectEqual(tables.literal_rle, mapped.literal_rle);
+        try std.testing.expectEqual(tables.offset_rle, mapped.offset_rle);
+        try std.testing.expectEqual(tables.match_rle, mapped.match_rle);
         inline for (.{ "literal_fse", "offset_fse", "match_fse" }) |field| {
             const table = @field(tables, field);
             const other = @field(mapped, field);
@@ -292,67 +331,208 @@ fn executeGeneric(comptime Support: type, block: []const u8, section: Support.Se
     if (literal_offset > section.regenerated_size) return error.CorruptFrame;
     try Support.copyLiterals(block, section, literal_offset, output, written, section.regenerated_size - literal_offset);
     if (continuation.retainsState()) {
+        // Keep the scalar oracle's historical unconditional snapshot. Retention
+        // policy is checked independently against its completed block state.
         frame_state.previous_tables = Support.tables(state.spec);
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
 
-fn compareExecutor(comptime Support: type, initialized: Support.State, block: []const u8, section: Support.Section, prefix: []const u8, frame_start: usize, dictionary: []const u8, limit: usize, continuation: Support.Continuation, expected_error: ?anyerror, coverage: *Coverage) !void {
+const Executor = enum { raw_mixed, generic_block, raw_all_fse, medium };
+
+fn executeActual(comptime Support: type, comptime executor: Executor, block: []const u8, section: Support.Section, output: []u8, written: *usize, frame_start: usize, dictionary: []const u8, frame_state: *Support.FrameState, continuation: Support.Continuation, state: *Support.State) !void {
+    switch (executor) {
+        .raw_mixed => try Support.execute(block, section, output, written, frame_start, dictionary, frame_state, continuation, state),
+        .generic_block => try Support.executeBlock(block, section, output, written, frame_start, dictionary, frame_state, continuation, false),
+        .raw_all_fse => try Support.executeRawAll(block, section, state.spec, output, written, frame_start, frame_state, continuation, state, false, false, false),
+        .medium => try std.testing.expect(try Support.executeMedium(section, output, written, frame_start, frame_state, continuation, state)),
+    }
+}
+
+fn compareExecutor(comptime Support: type, comptime executor: Executor, initialized: Support.State, block: []const u8, section: Support.Section, prefix: []const u8, frame_start: usize, dictionary: []const u8, limit: usize, continuation: Support.Continuation, frame_initial: Support.FrameState, expected_error: ?anyerror, coverage: *Coverage) !void {
     const expected_storage = try std.testing.allocator.alloc(u8, limit + 2);
     defer std.testing.allocator.free(expected_storage);
     const actual_storage = try std.testing.allocator.alloc(u8, limit + 2);
     defer std.testing.allocator.free(actual_storage);
-    @memset(expected_storage, 0xa5);
-    @memset(actual_storage, 0xa5);
-    expected_storage[0] = 0xd3;
-    expected_storage[limit + 1] = 0xd3;
-    actual_storage[0] = 0xd3;
-    actual_storage[limit + 1] = 0xd3;
-    const expected_output = expected_storage[1 .. limit + 1];
-    const actual_output = actual_storage[1 .. limit + 1];
-    @memcpy(expected_output[0..prefix.len], prefix);
-    @memcpy(actual_output[0..prefix.len], prefix);
-    var expected_written = prefix.len;
-    var actual_written = prefix.len;
-    var expected_state = initialized;
-    var actual_state = initialized;
-    var expected_frame: Support.FrameState = .{ .repeated_offsets = .{ 101, 103, 107 } };
-    var actual_frame = expected_frame;
-    const scalar = executeGeneric(Support, block, section, expected_output, &expected_written, frame_start, dictionary, &expected_frame, continuation, &expected_state);
-    const specialized = Support.execute(block, section, actual_output, &actual_written, frame_start, dictionary, &actual_frame, continuation, &actual_state);
-    if (scalar) |_| {
-        try specialized;
-        try std.testing.expect(expected_error == null);
-    } else |err| {
-        try std.testing.expectError(err, specialized);
-        const required = expected_error orelse return err;
-        try std.testing.expectEqual(required, err);
-        coverage.executor_errors += 1;
+    const sentinel_spec = syntheticSpec(Support, 85, 4);
+    inline for (.{ true, false }) |retain_tables| {
+        inline for (.{ false, true }) |seed_tables| {
+            @memset(expected_storage, 0xa5);
+            @memset(actual_storage, 0xa5);
+            expected_storage[0] = 0xd3;
+            expected_storage[limit + 1] = 0xd3;
+            actual_storage[0] = 0xd3;
+            actual_storage[limit + 1] = 0xd3;
+            const expected_output = expected_storage[1 .. limit + 1];
+            const actual_output = actual_storage[1 .. limit + 1];
+            @memcpy(expected_output[0..prefix.len], prefix);
+            @memcpy(actual_output[0..prefix.len], prefix);
+            var expected_written = prefix.len;
+            var actual_written = prefix.len;
+            var expected_state = initialized;
+            var actual_state = initialized;
+            var initial_frame = frame_initial;
+            try std.testing.expect(initial_frame.retain_sequence_tables);
+            if (seed_tables) initial_frame.previous_tables = Support.tables(&sentinel_spec);
+            var expected_frame = initial_frame;
+            var actual_frame = initial_frame;
+            // The true case uses the field's default, while the oracle always
+            // retains tables on a successful continuing block.
+            if (!retain_tables) actual_frame.retain_sequence_tables = false;
+            const scalar = executeGeneric(Support, block, section, expected_output, &expected_written, frame_start, dictionary, &expected_frame, continuation, &expected_state);
+            const raw_hits = Support.blockHits.*;
+            const actual = executeActual(Support, executor, block, section, actual_output, &actual_written, frame_start, dictionary, &actual_frame, continuation, &actual_state);
+            if (scalar) |_| {
+                try actual;
+                try std.testing.expect(expected_error == null);
+                try std.testing.expectEqual(limit, expected_written);
+                if (continuation.retainsState()) try std.testing.expect(expected_frame.previous_tables != null);
+            } else |err| {
+                try std.testing.expectError(err, actual);
+                const required = expected_error orelse return err;
+                try std.testing.expectEqual(required, err);
+                try expectFrame(&initial_frame, &actual_frame);
+                coverage.executor_errors += 1;
+            }
+            try std.testing.expectEqual(retain_tables, actual_frame.retain_sequence_tables);
+            try std.testing.expectEqual(expected_written, actual_written);
+            switch (executor) {
+                .raw_mixed => try expectState(&expected_state, &actual_state),
+                .generic_block => {
+                    try std.testing.expectEqual(raw_hits, Support.blockHits.*);
+                    coverage.generic_executor_pairs += 1;
+                },
+                .raw_all_fse, .medium => {
+                    // Successful kernels consume the same reader and repcodes;
+                    // their final FSE indices need not be normalized like the
+                    // scalar reader's last sequence (which has no transition).
+                    try expectReader(&expected_state, &actual_state);
+                    coverage.direct_executor_pairs += 1;
+                },
+            }
+            if (!retain_tables) {
+                // Only table storage differs from the full scalar snapshot;
+                // repcodes, Huffman state and all committed output agree.
+                expected_frame.previous_tables = initial_frame.previous_tables;
+            }
+            try expectFrame(&expected_frame, &actual_frame);
+            try std.testing.expectEqualSlices(u8, expected_storage, actual_storage);
+            try std.testing.expectEqual(@as(u8, 0xd3), actual_storage[0]);
+            try std.testing.expectEqual(@as(u8, 0xd3), actual_storage[limit + 1]);
+            coverage.executor_pairs += 1;
+        }
     }
-    try std.testing.expectEqual(expected_written, actual_written);
-    try expectState(&expected_state, &actual_state);
-    try expectFrame(&expected_frame, &actual_frame);
-    try std.testing.expectEqualSlices(u8, expected_storage, actual_storage);
-    try std.testing.expectEqual(@as(u8, 0xd3), actual_storage[0]);
-    try std.testing.expectEqual(@as(u8, 0xd3), actual_storage[limit + 1]);
-    coverage.executor_pairs += 1;
+}
+
+fn compareKernelRetention(comptime Support: type, comptime executor: Executor, prepared: *const Prepared(Support), frame_initial: Support.FrameState, limit: usize, continuation: Support.Continuation, coverage: *Coverage) !void {
+    const retained_storage = try std.testing.allocator.alloc(u8, limit + 2);
+    defer std.testing.allocator.free(retained_storage);
+    const discarded_storage = try std.testing.allocator.alloc(u8, limit + 2);
+    defer std.testing.allocator.free(discarded_storage);
+    const initialized = try Support.initState(&prepared.spec, prepared.section.sequence_count, try Support.Reader.init(prepared.block[prepared.spec.bitstream_offset..]), initial_offsets);
+    const sentinel_spec = syntheticSpec(Support, 85, 4);
+    inline for (.{ false, true }) |seed_tables| {
+        @memset(retained_storage, 0xa5);
+        @memset(discarded_storage, 0xa5);
+        retained_storage[0] = 0xd3;
+        retained_storage[limit + 1] = 0xd3;
+        discarded_storage[0] = 0xd3;
+        discarded_storage[limit + 1] = 0xd3;
+        var initial_frame = frame_initial;
+        if (seed_tables) initial_frame.previous_tables = Support.tables(&sentinel_spec);
+        var retained_frame = initial_frame;
+        var discarded_frame = initial_frame;
+        discarded_frame.retain_sequence_tables = false;
+        var retained_state = initialized;
+        var discarded_state = initialized;
+        var retained_written: usize = 0;
+        var discarded_written: usize = 0;
+        // Error progress is an existing kernel contract. Compare the same
+        // implementation across retention modes rather than a scalar failure.
+        const retained = executeActual(Support, executor, prepared.block, prepared.section, retained_storage[1 .. limit + 1], &retained_written, 0, &.{}, &retained_frame, continuation, &retained_state);
+        const discarded = executeActual(Support, executor, prepared.block, prepared.section, discarded_storage[1 .. limit + 1], &discarded_written, 0, &.{}, &discarded_frame, continuation, &discarded_state);
+        if (retained) |_| {
+            try discarded;
+            try std.testing.expectEqual(prepared.output_len, limit);
+            try std.testing.expectEqual(limit, retained_written);
+        } else |err| {
+            try std.testing.expectError(err, discarded);
+            try std.testing.expectEqual(error.OutputTooSmall, err);
+            try std.testing.expect(limit < prepared.output_len);
+            try expectFrame(&initial_frame, &retained_frame);
+            try expectFrame(&initial_frame, &discarded_frame);
+            coverage.kernel_retention_errors += 1;
+        }
+        try std.testing.expect(retained_frame.retain_sequence_tables);
+        try std.testing.expect(!discarded_frame.retain_sequence_tables);
+        try std.testing.expectEqual(retained_written, discarded_written);
+        try expectState(&retained_state, &discarded_state);
+        retained_frame.previous_tables = initial_frame.previous_tables;
+        try expectFrame(&retained_frame, &discarded_frame);
+        try std.testing.expectEqualSlices(u8, retained_storage, discarded_storage);
+        try std.testing.expectEqual(@as(u8, 0xd3), retained_storage[0]);
+        try std.testing.expectEqual(@as(u8, 0xd3), retained_storage[limit + 1]);
+        coverage.kernel_retention_pairs += 1;
+    }
+}
+
+fn directExecutorCases(comptime Support: type, comptime executor: Executor, prepared: *const Prepared(Support), coverage: *Coverage) !void {
+    try std.testing.expect(prepared.spec.ll_mode == .compressed and prepared.spec.of_mode == .compressed and prepared.spec.ml_mode == .compressed);
+    switch (executor) {
+        .raw_all_fse => try std.testing.expect(prepared.section.kind == .raw),
+        .medium => {
+            try std.testing.expect(prepared.section.kind == .compressed);
+            try std.testing.expect(prepared.section.huffman_streams == .four);
+            try std.testing.expect(prepared.section.regenerated_size <= 4096);
+            try std.testing.expectEqual(@as(usize, 1834), prepared.section.sequence_count);
+        },
+        else => @compileError("direct kernel fixture expected"),
+    }
+    const initial_frame: Support.FrameState = .{ .repeated_offsets = initial_offsets, .previous_huffman_tree = prepared.section.huffman_tree };
+    const initialized = try Support.initState(&prepared.spec, prepared.section.sequence_count, try Support.Reader.init(prepared.block[prepared.spec.bitstream_offset..]), initial_offsets);
+    try std.testing.expect(prepared.output_len > 7);
+    inline for (.{ Support.Continuation.terminal, Support.Continuation.followed_by_block }) |continuation| {
+        try compareExecutor(Support, executor, initialized, prepared.block, prepared.section, &.{}, 0, &.{}, prepared.output_len, continuation, initial_frame, null, coverage);
+        for ([_]usize{ 0, 1, 7, prepared.output_len - 1, prepared.output_len }) |limit| {
+            try compareKernelRetention(Support, executor, prepared, initial_frame, limit, continuation, coverage);
+        }
+    }
 }
 
 fn fixtureExecutorCases(comptime Support: type, prepared: *const Prepared(Support), coverage: *Coverage) !void {
     const initialized = try Support.initState(&prepared.spec, prepared.section.sequence_count, try Support.Reader.init(prepared.block[prepared.spec.bitstream_offset..]), initial_offsets);
     const section = prepared.rawSection();
+    const initial_frame: Support.FrameState = .{ .repeated_offsets = .{ 101, 103, 107 }, .previous_huffman_tree = prepared.section.huffman_tree };
     inline for (.{ Support.Continuation.terminal, Support.Continuation.followed_by_block }) |continuation| {
-        try compareExecutor(Support, initialized, prepared.literals, section, &.{}, 0, &.{}, prepared.output_len, continuation, null, coverage);
+        try compareExecutor(Support, .raw_mixed, initialized, prepared.literals, section, &.{}, 0, &.{}, prepared.output_len, continuation, initial_frame, null, coverage);
     }
     // Every short output length covers literal and match admission boundaries
     // and verifies committed reader/sequence/repcodes on the failure path.
     for (0..prepared.output_len) |limit| {
-        try compareExecutor(Support, initialized, prepared.literals, section, &.{}, 0, &.{}, limit, .followed_by_block, error.OutputTooSmall, coverage);
+        inline for (.{ Support.Continuation.terminal, Support.Continuation.followed_by_block }) |continuation| {
+            try compareExecutor(Support, .raw_mixed, initialized, prepared.literals, section, &.{}, 0, &.{}, limit, continuation, initial_frame, error.OutputTooSmall, coverage);
+        }
     }
     var prefix: [17]u8 = undefined;
     for (&prefix, 0..) |*byte, index| byte.* = @truncate(index * 19 + 7);
-    try compareExecutor(Support, initialized, prepared.literals, section, &prefix, 0, &.{}, prefix.len + prepared.output_len, .followed_by_block, null, coverage);
-    try compareExecutor(Support, initialized, prepared.literals, section, &prefix, prefix.len, "dictionary history", prefix.len + prepared.output_len, .terminal, null, coverage);
+    try compareExecutor(Support, .raw_mixed, initialized, prepared.literals, section, &prefix, 0, &.{}, prefix.len + prepared.output_len, .followed_by_block, initial_frame, null, coverage);
+    try compareExecutor(Support, .raw_mixed, initialized, prepared.literals, section, &prefix, prefix.len, "dictionary history", prefix.len + prepared.output_len, .terminal, initial_frame, null, coverage);
+}
+
+fn genericExecutorCases(comptime Support: type, prepared: *const Prepared(Support), coverage: *Coverage) !void {
+    // The original Huffman fixture reaches the production generic loop: it is
+    // neither raw-mixed nor all-FSE, and lies below the split policy threshold.
+    try std.testing.expect(prepared.section.kind == .compressed);
+    try std.testing.expect(prepared.section.huffman_tree != null);
+    try std.testing.expect(!decode_policy.preferGenericSplit(prepared.section.regenerated_size, prepared.section.sequence_count));
+    const initial_frame: Support.FrameState = .{ .repeated_offsets = initial_offsets, .previous_huffman_tree = prepared.section.huffman_tree };
+    const initialized = try Support.initState(&prepared.spec, prepared.section.sequence_count, try Support.Reader.init(prepared.block[prepared.spec.bitstream_offset..]), initial_offsets);
+    inline for (.{ Support.Continuation.terminal, Support.Continuation.followed_by_block }) |continuation| {
+        try compareExecutor(Support, .generic_block, initialized, prepared.block, prepared.section, &.{}, 0, &.{}, prepared.output_len, continuation, initial_frame, null, coverage);
+        for (0..prepared.output_len) |limit| {
+            try compareExecutor(Support, .generic_block, initialized, prepared.block, prepared.section, &.{}, 0, &.{}, limit, continuation, initial_frame, error.OutputTooSmall, coverage);
+        }
+    }
 }
 
 fn syntheticExecutorCases(comptime Support: type, coverage: *Coverage) !void {
@@ -404,11 +584,12 @@ fn syntheticExecutorCases(comptime Support: type, coverage: *Coverage) !void {
             .sequence_payload_offset = 0,
         };
         const limit = case.prefix.len + literals.len + ml.base + case.ml_extra;
+        const initial_frame: Support.FrameState = .{ .repeated_offsets = .{ 101, 103, 107 } };
         inline for (.{ Support.Continuation.terminal, Support.Continuation.followed_by_block }) |continuation| {
-            try compareExecutor(Support, initialized, literals, section, case.prefix, case.frame_start, case.dictionary, limit, continuation, case.expected_error, coverage);
+            try compareExecutor(Support, .raw_mixed, initialized, literals, section, case.prefix, case.frame_start, case.dictionary, limit, continuation, initial_frame, case.expected_error, coverage);
         }
         if (case.expected_error == null) {
-            try compareExecutor(Support, initialized, literals, section, case.prefix, case.frame_start, case.dictionary, limit - 1, .followed_by_block, error.OutputTooSmall, coverage);
+            try compareExecutor(Support, .raw_mixed, initialized, literals, section, case.prefix, case.frame_start, case.dictionary, limit - 1, .followed_by_block, initial_frame, error.OutputTooSmall, coverage);
         }
     }
 }
@@ -457,17 +638,31 @@ fn publicAdmission(comptime Support: type, prepared: *const Prepared(Support), c
 
 pub fn check(comptime Support: type) !void {
     var coverage: Coverage = .{};
-    var prepared = try prepare(Support);
+    var prepared = try prepare(Support, "../testdata/libzstd-numbered-json.frame.hex");
     defer prepared.deinit();
+    try std.testing.expect(prepared.spec.ll_mode == .predefined and prepared.spec.of_mode == .compressed and prepared.spec.ml_mode == .predefined);
+    try std.testing.expectEqual(@as(usize, 39), prepared.section.sequence_count);
     try fixtureReaderCases(Support, &prepared, &coverage);
     try syntheticReaderCases(Support, &coverage);
     try fixtureExecutorCases(Support, &prepared, &coverage);
+    try genericExecutorCases(Support, &prepared, &coverage);
+    var raw_all = try prepare(Support, "../testdata/libzstd-all-fse-raw.frame.hex");
+    defer raw_all.deinit();
+    try directExecutorCases(Support, .raw_all_fse, &raw_all, &coverage);
+    var medium = try prepare(Support, "../testdata/libzstd-large-json-128k.frame.hex");
+    defer medium.deinit();
+    try directExecutorCases(Support, .medium, &medium, &coverage);
     try syntheticExecutorCases(Support, &coverage);
     try publicAdmission(Support, &prepared, &coverage);
     try std.testing.expect(coverage.grouped_candidates != 0);
-    std.debug.print("raw_mixed sequence_pairs={d} reader_errors={d} init_errors={d} grouped={d} mutations={d} truncations={d} executor_pairs={d} executor_errors={d} public_decodes={d}\n", .{
-        coverage.sequence_pairs, coverage.reader_errors, coverage.initialization_errors, coverage.grouped_candidates,
-        coverage.bit_mutations,  coverage.truncations,   coverage.executor_pairs,        coverage.executor_errors,
+    try std.testing.expect(coverage.generic_executor_pairs != 0);
+    try std.testing.expectEqual(@as(usize, 16), coverage.direct_executor_pairs);
+    try std.testing.expectEqual(@as(usize, 40), coverage.kernel_retention_pairs);
+    try std.testing.expectEqual(@as(usize, 32), coverage.kernel_retention_errors);
+    std.debug.print("raw_mixed sequence_pairs={d} reader_errors={d} init_errors={d} grouped={d} mutations={d} truncations={d} executor_pairs={d} executor_errors={d} generic_pairs={d} direct_pairs={d} retention_pairs={d} retention_errors={d} public_decodes={d}\n", .{
+        coverage.sequence_pairs,         coverage.reader_errors,         coverage.initialization_errors,  coverage.grouped_candidates,
+        coverage.bit_mutations,          coverage.truncations,           coverage.executor_pairs,         coverage.executor_errors,
+        coverage.generic_executor_pairs, coverage.direct_executor_pairs, coverage.kernel_retention_pairs, coverage.kernel_retention_errors,
         coverage.public_decodes,
     });
 }

@@ -1,0 +1,44 @@
+{
+  "schema": "vort.zstd.table-retention-terminal.v1",
+  "time_utc": "2026-12-01T14:26:48.363107+00:00",
+  "status": "verified_experimental_candidate",
+  "performance_acceptance": false,
+  "results": {
+    "native_x86_actual_wasi_focused": {
+      "exit_code": 0,
+      "tests_per_target": 19
+    },
+    "full_zstd_native": {
+      "exit_code": 0,
+      "tests_passed": 1491
+    },
+    "frozen_frame_replay": {
+      "exit_code": 0,
+      "frames": 72,
+      "decode_calls": 288
+    },
+    "interleaved_screen": {
+      "exit_code": 0,
+      "rows": 18,
+      "external_pairs": 108,
+      "raw_reports": 216
+    },
+    "independent_arithmetic_validation": {
+      "exit_code": 0
+    },
+    "baseline_and_candidate_debugger_proof": {
+      "status": "passed",
+      "times_valid_for_performance": false
+    },
+    "zig_format_python_node_diff": {
+      "exit_code": 0
+    }
+  },
+  "source_digest": "c15f9b99e38fbb3ef18f28d1c3e84b3dd1e22c0142f17083c4d8b92d27f3e07a",
+  "snapshot_memcpy_lengths": {
+    "baseline_cold": 1235400,
+    "baseline_prepared": 1334232,
+    "candidate_both": 197664
+  },
+  "scope": "Experimental source only; production performance adoption gates are unmet"
+}

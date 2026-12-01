@@ -813,6 +813,8 @@ pub fn build(b: *std.Build) void {
     wasm_check_step.dependOn(zstd_prefix_stable_gates.compile_wasm);
     const zstd_compressed_workspace_gates = @import("build/zstd_compressed_workspace.zig").register(b, target, optimize, vort_mod_releasefast);
     wasm_check_step.dependOn(zstd_compressed_workspace_gates.compile_wasm);
+    const zstd_table_retention_gates = @import("build/zstd_table_retention.zig").register(b, target, optimize);
+    wasm_check_step.dependOn(zstd_table_retention_gates.compile_wasm);
     const zstd_history_workspace_gates = @import("build/zstd_history_workspace.zig").register(b, target, optimize, vort_mod_releasefast);
     wasm_check_step.dependOn(zstd_history_workspace_gates.compile_wasm);
     const zstd_source_reverse_gates = @import("build/zstd_source_reverse.zig").register(b, target, optimize);
@@ -8140,6 +8142,7 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(raw_direct_chunk_gates.compile_all);
     check_step.dependOn(zstd_prefix_stable_gates.compile_all);
     check_step.dependOn(zstd_compressed_workspace_gates.compile_all);
+    check_step.dependOn(zstd_table_retention_gates.compile_all);
     check_step.dependOn(zstd_history_workspace_gates.compile_all);
     check_step.dependOn(zstd_source_reverse_gates.all);
     check_step.dependOn(&zstd_parallel_frame_tests.step);
