@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "python3",
+    "tools/br/wide10_codegen.py",
+    "--scalar",
+    "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-decode-compare",
+    "--object",
+    "/tmp/vort-br-wide10-stack-20261201/object-adapter-final.elf",
+    "--object-input",
+    "/tmp/vort-br-wide10-boundary-20261201/.zig-cache/o/0a2718a89aca449ecf2ec4f168cf7486/vort-br-wide10-object-x86_64.o"
+  ],
+  "actual_exit_code": 0,
+  "performance_authorized": false
+}

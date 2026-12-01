@@ -1,0 +1,51 @@
+{
+  "build_exit_code": 0,
+  "build_steps": "11/11",
+  "build_session": 22743,
+  "argv": [
+    "taskset",
+    "-c",
+    "8-15",
+    "zig",
+    "build",
+    "-j2",
+    "build-br-wide10-matched-compare",
+    "-Doptimize=ReleaseFast",
+    "--summary",
+    "all"
+  ],
+  "cwd": "/tmp/vort-br-wide10-isolation-20261201",
+  "observed_utc": "2026-12-01T10:26:08.166061+00:00",
+  "timed": false,
+  "performance_authorized": false,
+  "sides": {
+    "scalar": {
+      "path": "/tmp/vort-br-wide10-matched-harness-20261201/scalar.elf",
+      "sha256": "b4cd873d8abf343ceff71d4e6294c0ae73f6e2f49c7704682f1337cebe877dc2",
+      "help_exit_code": 0,
+      "symbols": [
+        "00000000010ed480 00000000000021db t br.decodeStreamInto",
+        "0000000001071e60 000000000000c092 t decode.compare.main",
+        "000000000106d3d0 0000000000004756 t decode.compare.measureChecked"
+      ]
+    },
+    "object": {
+      "path": "/tmp/vort-br-wide10-matched-harness-20261201/object.elf",
+      "sha256": "729b669bf6d3cd2671cf4b1214b63be230411d63632d4443b6905ea659200247",
+      "help_exit_code": 0,
+      "symbols": [
+        "0000000001114e80 00000000000021db t br.decodeStreamInto",
+        "0000000001099860 000000000000c092 t decode.compare.main",
+        "0000000001094dd0 0000000000004756 t decode.compare.measureChecked",
+        "000000000108cd40 00000000000008b9 T vort_br_decode_wide10"
+      ]
+    }
+  },
+  "sealed_original_object_sha256": "d580ab158833c5a6febbd08fd62eeda69c1b10c21695f70912c27c70d30b2d7e",
+  "source_sha256": {
+    "build/br_wide10_object.zig": "babe1e55a125872a2524fec2677db77753096d7c734f90041a60a1553fe3c4f5",
+    "tools/br_wide10_scalar_compare.zig": "3959f2e42e81dcbfef8301c0669495821f4902cb9dae70d2d131d026f54d3152",
+    "tools/br_wide10_compare.zig": "ccd4a09170601f1a93dac38ea0af1a55c531081ad6d53f38f2947586b5b9f2df",
+    "tools/decode/compare.zig": "f99cbe58f1603cfb987211bdbb542d4423d6a5b80b85fe692d503df42e42d7fb"
+  }
+}

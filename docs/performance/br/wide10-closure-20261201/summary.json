@@ -1,0 +1,61 @@
+{
+  "schema": "vort.br.wide10.closure-followup.v1",
+  "observed_utc": "2026-12-01T11:02:19.074766+00:00",
+  "goal_priority": "decoder first",
+  "isolation_proved": false,
+  "performance_authorized": false,
+  "cache_added": false,
+  "codec_timing_samples": 0,
+  "matched_harness_build_exit_code": 0,
+  "matched_harness_build_steps": "11/11",
+  "untimed_help_exits": [
+    0,
+    0
+  ],
+  "scope_instance_counts": [
+    67,
+    67
+  ],
+  "matched_observed_body_multiset_mismatches": 4,
+  "remaining_families": [
+    [
+      "br.processWideExternalLiteralLookupMetaBlock__anon_#"
+    ],
+    [
+      "decode.compare.main"
+    ],
+    [
+      "decode.compare.measureChecked"
+    ],
+    [
+      "main",
+      "start.main"
+    ]
+  ],
+  "prefix_tables_proved_on_each_side": 4,
+  "exact_private_object_functions": 15,
+  "tests": {
+    "existing_codegen": 31,
+    "retired_native_route": 8,
+    "prefix_proof": 35,
+    "object_membership": 33
+  },
+  "original_source_control_sha256": "d0ccbbb298d08c2e420970b5fdd9610ceb6d918282c3fe8d61d934d159d6bdd1",
+  "original_object_control_sha256": "d580ab158833c5a6febbd08fd62eeda69c1b10c21695f70912c27c70d30b2d7e",
+  "current_linked_object_sha256": "729b669bf6d3cd2671cf4b1214b63be230411d63632d4443b6905ea659200247",
+  "current_input_object_sha256": "5ee10ca43806f9ac30ccd4cc07720ddbb62183075cf8b374921cd37fa43f5e46",
+  "raw_total_gate_session": 32709,
+  "raw_total_gate_terminal_observed": false,
+  "source_sha256": {
+    "tools/br/wide10_codegen.py": "a77496e4b67a489afb68d8457b15aa6b7cbbc525f7fb0d0cda590a1b44b5fa2a",
+    "tools/br/wide10_codegen_refs.py": "7b46a56a5fc559551e5dd07f5ade122d29002382b118c738a90bf3071a4ba321",
+    "tools/br/wide10_codegen_tests.py": "afc3cec2b8dbb3527b1479fad22bc079eddf2b591cb31ec0a895d12502e202dd",
+    "tools/br/wide10_retired_route.py": "b33dd533db0830ee7651e12bccd5042025c311a334cbd1c2ab61b92435c5d79d",
+    "tools/br/wide10_retired_route_tests.py": "7c6b3b382c1dfe182866d3523c0f756df23c8948ff00e44c5e4c0677a6361be1",
+    "tools/br/wide10_prefix_refs.py": "bc753c9016f23cab1b61c360be15f58ad30a56a3b8d7f41312784c575686d22a",
+    "tools/br/wide10_prefix_refs_tests.py": "58bd04296c765517235a13fbe4b0b278153cff7024c247bc84c5859a5eb85da1",
+    "tools/br/wide10_membership_elf.py": "5631fe8966c1cea072384bf8a20035de56e02f8a57469d39465e2ae0b3207787",
+    "tools/br/wide10_object_membership.py": "1db2f9f915dc0a7c8241c1c74157a5305d65c61efe7c141ad34c0fb0c2b82129",
+    "tools/br/wide10_object_membership_tests.py": "53e4fdebc991a3f76d914a22419ff361c54e46cdbad59e5d18c7200ae60e53ed"
+  }
+}

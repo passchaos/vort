@@ -1,0 +1,8 @@
+{
+  "cache_source": "/tmp/vort-br-wide10-isolation-20261201/.zig-cache/o/5d37a92c43b8401eede787a4a08166cd/vort-br-wide10-decode-compare",
+  "preserved": "/tmp/vort-br-wide10-matched-harness-20261201/original-object-control.elf",
+  "sha256": "d580ab158833c5a6febbd08fd62eeda69c1b10c21695f70912c27c70d30b2d7e",
+  "installed_path": "/tmp/vort-br-wide10-isolation-20261201/zig-out/bin/vort-br-wide10-decode-compare",
+  "restored_sha256": "d580ab158833c5a6febbd08fd62eeda69c1b10c21695f70912c27c70d30b2d7e",
+  "reason": "matched-harness build reused the old installation name; new pair is now frozen separately"
+}

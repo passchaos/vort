@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "python3",
+    "tools/br/wide10_codegen.py",
+    "--scalar",
+    "/tmp/vort-br-wide10-matched-harness-20261201/scalar.elf",
+    "--object",
+    "/tmp/vort-br-wide10-matched-harness-20261201/object.elf",
+    "--retired-native-route",
+    "br.processWideExternalLiteralLookupCompressedPayloadNative__anon_38324",
+    "--object-input",
+    "/tmp/vort-br-wide10-isolation-20261201/.zig-cache/o/7e405458c10b9a2885af726352604826/vort-br-wide10-object-x86_64.o"
+  ],
+  "actual_exit_code": 0,
+  "performance_authorized": false
+}

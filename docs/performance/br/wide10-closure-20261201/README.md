@@ -60,3 +60,33 @@ helpers must be based on its exact code contribution and relocation records.
 Matching a family name or ignoring an extra instance is insufficient. Preserve
 the object/text/data identities and keep unknown indirect/inline/global proof
 gaps explicit.
+
+## Integrated mechanical results
+
+The completed prefix component independently validates all four logical tables
+on each side. The original-source comparison now covers 67/67 non-target
+instances, with matching prefix-parser bodies and their direct caller mappings.
+It retains six observed mismatches, including the old harness namespace pairs.
+
+The current matched comparison also covers 67/67 instances and retains only four
+body-multiset mismatches: shared wide10 setup, `decode.compare.main`,
+`decode.compare.measureChecked`, and startup `main`/`start.main`. The setup is an
+actual dispatch-body change; harness/startup references remain unresolved. The
+four families must not be described collectively as algorithm regressions or
+as target-only changes. Full isolation and performance release remain unknown.
+
+Current object membership is independently proved for all 15 exact functions,
+whole code/data contributions, 64 relocation fields and four merge entries.
+The current artifact has a 2,233-byte C entry, versus 2,231 bytes in the prior
+profile. Its profile is bound to the current linked ELF hash; other geometry
+and relocation checks remain enforced. `objdump -z` prevents zero-byte gaps
+from disappearing in the observation, and continuity is checked byte by byte.
+The large Debug object that was initially considered is a rejected artifact;
+its complete decoded coverage does not establish membership in the linked
+ReleaseFast binary.
+
+The integrated tools pass 107 pure-data tests: 31 normalization, 8 exact-route,
+35 prefix-bound and 33 object-membership cases. Source/proof hashes and the full
+original instructions, CFG, data bytes, relocation expressions and negative
+artifact diagnostics are retained in this directory. No codec timing samples
+are recorded.
