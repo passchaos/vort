@@ -1,0 +1,10 @@
+{
+  "schema": "vort.zstd.dense-production-restoration.v1",
+  "production_parent": "2a4850f2",
+  "production_function_bodies_restored": true,
+  "experimental_kernel_in_release_probe": false,
+  "release_probe_sha256": "8e693b00ab4adb861ffcda31f13530d867452ea1a72ed8c067550bdc3253c87e",
+  "remaining_root_diff": "private support and contract test only",
+  "new_kernel_role": "test-only oracle, not a production route",
+  "performance_acceptance": false
+}

@@ -3349,3 +3349,28 @@ with performance acceptance false; the production line has not adopted it.
 The next decoder cost target is the dominant dense Huffman/FSE executor.
 The actual removed-work result does not justify retrying isolated FSE fill
 or grouped-reader edits. Three-codec industry leadership remains unresolved.
+
+
+## Zstd dense preparation boundary rejected (2026-12-02)
+
+The [dense boundary experiment](zstd/dense-boundary-20261202/README.md)
+passes Native/x86/actual WASI14/14 contracts,72 frozen frames/288 full decodes
+and the screened source's complete1492-test ReleaseSafe codec regression.
+The private hot ABI returns Error!void with216B local frame; a corrected
+pointer-owned section chain borrows the actual caller tree. The first
+by-value attempt instead copied1152B and was stopped before timing.
+
+Two18-row fixed screens preserve216 external AB/BA pairs and432 verified
+child reports. Relative to original2a4850f2 baseline, target GM is1.00188179x
+with95% interval[0.99219555,1.01194677], all-row GM1.00198980x, and XML64K L3
+cold/prepared controls fall below0.98. Relative to pure extraction, target
+GM1.02099646x remains below1.03 and Sao1M L3 cold falls below0.98. No samples
+were filtered or retried, and no dedicated-host/product claim is released.
+
+The candidate is rejected and production function bodies restored to2a4850f2.
+New error/progress/alias witnesses and the compact kernel remain test-only
+oracles; the experimental executor is absent from the ReleaseFast public
+probe. Source overlays, frozen ELFs, codegen proof and full raw data preserve
+this negative result. Smaller hot frames and improved source boundaries did
+not establish end-to-end improvement; do not retry this shape as a presumed
+win. Decoder-first work and three-codec industry leadership remain active.

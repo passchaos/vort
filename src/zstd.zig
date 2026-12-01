@@ -68,6 +68,7 @@ const checksum_mod = @import("checksum.zig");
 const dictionary_mod = @import("dictionary.zig");
 const sequence_predefined = @import("zstd/sequence/predefined.zig");
 const sequence_bit_reader = @import("zstd/sequence/bit_reader.zig");
+const dense_executor = @import("zstd/sequence/dense_executor.zig");
 const sequence_field_group = @import("zstd/sequence/field_group.zig");
 const sequence_transition_group = @import("zstd/sequence/transition_group.zig");
 const sequence_decode_policy = @import("zstd/sequence/decode_policy.zig");
@@ -16526,6 +16527,61 @@ noinline fn readUngroupedSequenceFields(
         fields.of_state_delta = try reader.readSequenceField(of_state_bits);
     }
     return fields;
+}
+
+const DenseExecutorSupport = struct {
+    pub const capacity = split_huffman_literal_capacity;
+    pub const Section = LiteralOnlySection;
+    pub const FrameState = SequenceFrameState;
+    pub const Continuation = sequence_continuation.Context;
+    pub const State = SequenceDecodeState;
+    pub const Reader = ReverseBitReader;
+    pub const Spec = SequenceModeSpec;
+    pub const decodeHuffman = decodeLargeFourStreamHuffman;
+    pub const word = SequenceFseTable.symbolWordUnchecked;
+    pub const base = sequenceSymbolBase;
+    pub const extraBits = sequenceSymbolAdditionalBits;
+    pub const stateBits = sequenceSymbolStateBits;
+    pub const nextState = sequenceSymbolNextState;
+    pub const readUngrouped = readUngroupedSequenceFields;
+    pub const resolveOffset = resolveSequenceOffset;
+    pub const coldSequence = executeSplitHuffmanSequenceCold;
+    pub const group = sequence_field_group;
+    pub const transitions = sequence_transition_group;
+    pub const literalCopy = literal_copy;
+    pub const matchCopy = sequence_match_copy;
+
+    pub inline fn recordDecoded() void {
+        if (builtin.is_test) test_atomic_counter.add(&test_split_huffman_decode_hits, 1);
+    }
+
+    pub inline fn recordGrouped() void {
+        if (builtin.is_test) test_atomic_counter.add(&test_split_huffman_field_group_hits, 1);
+    }
+};
+
+fn denseBoundaryValueAdapter(section: LiteralOnlySection, output: []u8, written: *usize, frame_output_start: usize, frame_state: *SequenceFrameState, continuation: sequence_continuation.Context, state: *SequenceDecodeState, comptime allow_wildcopy: bool) Error!bool {
+    return dense_executor.testCandidate(DenseExecutorSupport, section, output, written, frame_output_start, frame_state, continuation, state, allow_wildcopy, true);
+}
+
+const DenseBoundaryTestSupport = struct {
+    pub const Core = DenseExecutorSupport;
+    pub const Codec = ParallelCodecSupport;
+    pub const firstBlock = inspectNativeFrameFirstBlock;
+    pub const initState = initSequenceDecodeState;
+    pub const reference = dense_executor.reference;
+    pub const referencePrepared = dense_executor.referencePrepared;
+    pub const candidate = denseBoundaryValueAdapter;
+    pub const executePrepared = dense_executor.execute;
+    pub const Cursor = dense_executor.Cursor(Core);
+};
+
+test "Zstd dense execution boundary output and failure contracts" {
+    const decoded_hits = test_split_huffman_decode_hits;
+    const grouped_hits = test_split_huffman_field_group_hits;
+    defer test_split_huffman_decode_hits = decoded_hits;
+    defer test_split_huffman_field_group_hits = grouped_hits;
+    try @import("zstd/sequence/dense_boundary_tests.zig").check(DenseBoundaryTestSupport);
 }
 
 noinline fn tryDecodeAllFseSplitDenseHuffmanSequencesNative(

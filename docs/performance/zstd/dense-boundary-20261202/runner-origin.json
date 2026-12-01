@@ -1,0 +1,8 @@
+{
+  "basis": "docs/performance/zstd/table-retention-20261201",
+  "source_sha256": {
+    "screen.py": "cbd95bca5f593abb288115f93b3f152c8beb32513dc35f37fabe6297adaeb89a",
+    "verify.py": "cf3315f64d4f4055ae25dc55e3a7b4b34e251c51fef31a9bf482bb75e19d94c5"
+  },
+  "changes": "Codec topic/schema naming only; fixed 18 rows and six balanced pairs unchanged"
+}

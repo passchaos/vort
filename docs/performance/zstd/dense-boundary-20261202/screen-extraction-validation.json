@@ -1,0 +1,26 @@
+{
+  "schema": "vort.zstd.dense-boundary-screen-validation.v1",
+  "rows": 18,
+  "raw_reports": 216,
+  "external_pairs": 108,
+  "source_verified_live": false,
+  "target_geomean": 1.020996456712963,
+  "target_95_interval": [
+    1.012116045243949,
+    1.0290919816495725
+  ],
+  "target_weakest": 1.016416694712908,
+  "matrix_geomean": 1.0168632086481935,
+  "control_min": 0.9733394007070918,
+  "controls_below_floor": [
+    "zstd/sao/1048576/3/cold"
+  ],
+  "performance_acceptance": false,
+  "reason": "declared known-weak-row 1.20x repair gate unmet; dedicated-host acceptance missing",
+  "rejection_reasons": [
+    "target gain below the declared 1.03 minimum",
+    "known weak-row 1.20 repair gate unmet",
+    "control point estimates below 0.98",
+    "dedicated-host acceptance missing"
+  ]
+}

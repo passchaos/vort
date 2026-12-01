@@ -1,0 +1,49 @@
+{
+  "schema": "vort.zstd.dense-boundary-terminal.v1",
+  "time_utc": "2026-12-01T17:44:12.942556+00:00",
+  "status": "rejected_candidate_production_restored",
+  "performance_acceptance": false,
+  "results": {
+    "screened_candidate_native_x86_wasi": {
+      "exit_code": 0,
+      "tests_per_target": 14
+    },
+    "screened_candidate_full_zstd": {
+      "exit_code": 0,
+      "tests": 1492
+    },
+    "screened_frozen_replay": {
+      "exit_code": 0,
+      "frames": 72,
+      "decode_calls": 288
+    },
+    "baseline_screen": {
+      "exit_code": 0,
+      "rows": 18,
+      "raw_reports": 216
+    },
+    "extraction_screen": {
+      "exit_code": 0,
+      "rows": 18,
+      "raw_reports": 216
+    },
+    "independent_verifiers": {
+      "exit_code": 0
+    },
+    "restored_native_x86_actual_wasi": {
+      "exit_code": 0,
+      "tests_per_target": 14
+    },
+    "restored_full_zstd": {
+      "exit_code": 0,
+      "tests": 1492
+    },
+    "restored_release_probe": {
+      "exit_code": 0,
+      "experimental_hot_symbol_absent": true
+    }
+  },
+  "screened_source_digest": "61b50ef90064d22167ed1b414fdb9f54bfe0f74e5f71a3be37e58674a342905e",
+  "production_restored_to": "2a4850f2",
+  "remaining_changes": "test support, test-only oracles, gates and negative evidence"
+}
