@@ -6,22 +6,33 @@ pub fn Owner(comptime Stats: type) type {
     return struct {
         const Self = @This();
         pub const Selected = struct { wire: []u8, stats: Stats };
-        baseline: []const u8,
+        baseline: ?[]const u8,
+        baseline_reference: profile.CandidateRef,
         owned: ?[]u8 = null,
         stats: Stats,
 
         pub fn init(baseline: []const u8, stats: Stats) Self {
-            return .{ .baseline = baseline, .stats = stats };
+            return .{ .baseline = baseline, .baseline_reference = .{ .bytes = baseline.len }, .stats = stats };
+        }
+
+        pub fn initReference(reference: profile.CandidateRef, stats: Stats) Self {
+            return .{ .baseline = null, .baseline_reference = reference, .stats = stats };
         }
 
         pub fn current(self: *const Self) []const u8 {
-            return self.owned orelse self.baseline;
+            return self.owned orelse self.baseline orelse unreachable;
+        }
+
+        pub fn currentReference(self: *const Self, comptime traced: bool, trace: profile.Recorder(traced)) profile.CandidateRef {
+            if (self.owned) |wire| return trace.reference(wire);
+            if (self.baseline) |wire| return trace.reference(wire);
+            return self.baseline_reference;
         }
 
         /// Consumes the candidate regardless of outcome; the borrowed baseline
         /// is never released. Equality keeps the earliest retained candidate.
         pub fn consider(self: *Self, comptime traced: bool, trace: profile.Recorder(traced), allocator: std.mem.Allocator, candidate: []u8, stats: Stats, comptime release: anytype) void {
-            if (trace.prefer(candidate, self.current())) {
+            if (trace.preferReferences(trace.reference(candidate), self.currentReference(traced, trace))) {
                 if (self.owned) |wire| release(traced, trace, allocator, wire);
                 self.owned = candidate;
                 self.stats = stats;

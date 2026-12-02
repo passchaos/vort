@@ -1,9 +1,15 @@
 # Deferred preferred emission, 2026-11-27
 
-Status: rejected performance experiment; do not adopt into main. Focused
-Native/WASI and full native Brotli regression gates pass, but the complete
-primary timing misses the predeclared 3% throughput gate. Baseline is
-`d5d9d8aa`; the isolated implementation is saved as `5d9d82bb`.
+Status: adopted into main on December 2 for architecture, not throughput.
+Focused Native/WASI and full native Brotli regression gates pass, and every
+primary timing row clears the 0.98 non-regression floor, but the complete
+primary gain of 1.47% is below the 3% optimization gate. The earlier
+"rejected, do not adopt" verdict applied that optimization gate; the
+project's architecture rules list losing-candidate wire materialization as
+the first waste to remove, and this slice establishes the winner-only
+emission path that the larger shared-planning slice needs. Baseline is
+`d5d9d8aa`; the isolated implementation was saved as `5d9d82bb` and is
+cherry-picked unchanged onto main (only this status note differs).
 
 The [portable focused functional evidence package](deferred-preferred-functional-20261127/README.md) preserves every terminated failed and passed attempt. Its offline verifier passes from an unrelated directory and rejects corrupted or missing evidence. This report describes the isolated source, which has not been adopted into main.
 
@@ -122,13 +128,19 @@ raw audit precedes the 20,000 shared paired-round-block bootstrap draws.
 | Elapsed against libbrotli 1.2.0 | **58.78339105x** [58.26196532x, 59.48442520x] | 0.94388652x |
 
 Every primary row passes the 0.98 point floor, but the 1.47% aggregate gain
-falls below the fixed 3% gate. `primary_gate_pass=false`; the candidate is
-rejected. The predeclared 63-row control campaign was not launched, and no
-resource acceptance is inferred. Running more controls cannot repair this
-failed primary gate. Historical and reference rows are direct independent
-diagnostics, not products of ratios from different epochs and not an
-equal-compressed-size frontier or industry ranking. They confirm that this
-experiment does not recover the historical q8 latency.
+falls below the fixed 3% gate. `primary_gate_pass=false`; the candidate was
+rejected on that gate. The predeclared 63-row control campaign was not
+launched, and no resource acceptance is inferred. Running more controls
+cannot repair this failed primary gate. Historical and reference rows are
+direct independent diagnostics, not products of ratios from different epochs
+and not an equal-compressed-size frontier or industry ranking. They confirm
+that this experiment does not recover the historical q8 latency.
+
+On December 2 the slice was adopted anyway: the 3% gate governs
+optimizations, and this is an architecture change whose wires are identical,
+whose rows are all non-regressing, and whose prepared-view path the next
+slice requires. The timing verdict above is unchanged and is not relabeled
+as a performance win.
 
 The [portable timed evidence](deferred-preferred-timing-20261127/README.md)
 preserves the three original campaigns and their bindings. The authoritative

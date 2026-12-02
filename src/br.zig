@@ -40,6 +40,7 @@ const literal_model_result = @import("br/encoder/literal_model/build_result.zig"
 const counting_writer = @import("br/encoder/counting_writer.zig");
 const weighted_payload = @import("br/encoder/weighted_payload.zig");
 const context_candidate_group = @import("br/encoder/context_candidate_group.zig");
+const command_group_selection = @import("br/encoder/command_group_selection.zig");
 const prepared_literal_emission = @import("br/encoder/prepared_literal_emission.zig");
 const fast_fragment = @import("br/encoder/fast_fragment.zig");
 const fast_fragment_one_pass = @import("br/encoder/fast_fragment_one_pass.zig");
@@ -11031,6 +11032,7 @@ const SharedCommandCandidateGroupStrategy = struct {
 };
 
 fn encodeFinalCommandCandidateGroupRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, wire_options: LazyWireOptions) Error![]u8 {
+    const initial_group_stats = stats.*;
     if (comptime builtin.is_test) {
         if (wire_options.shared_common != null) test_shared_command_candidate_groups += 1;
     }
@@ -11048,6 +11050,12 @@ fn encodeFinalCommandCandidateGroupRecorded(comptime trace_enabled: bool, trace:
         inline for (comptime std.meta.fieldNames(literal_model_owner.Counters)) |field|
             @field(test_literal_model_counters, field) += @field(literal_models.counters, field);
     };
+    const materialized = if (comptime builtin.is_test) test_disable_deferred_preferred else false;
+    if (!materialized) {
+        var preferred = try encodePreferredCommandPlanRecordedImpl(true, trace_enabled, trace, allocator, input, commands, null, stats, scoped_options);
+        defer preferred.close(trace_enabled, trace, allocator, freeQualityRecorded);
+        return finishDeferredPreferredGroupRecorded(trace_enabled, trace, allocator, input, commands, stats, scoped_options, &preferred, initial_group_stats);
+    }
     const baseline = try encodePreferredCommandPlanAllocRecorded(trace_enabled, trace, allocator, input, commands, null, stats, scoped_options);
     errdefer freeQualityRecorded(trace_enabled, trace, allocator, baseline.encoded);
     if (try encodeEntropySplitCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, stats, scoped_options, baseline)) |split_candidate| {
@@ -11055,6 +11063,33 @@ fn encodeFinalCommandCandidateGroupRecorded(comptime trace_enabled: bool, trace:
         return split_candidate;
     }
     return baseline.encoded;
+}
+
+fn finishDeferredPreferredGroupRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, scoped_options: LazyWireOptions, preferred: *PreferredChoice, initial_group_stats: encoder_stats.PlannedEncodeStats) Error![]u8 {
+    if (try encodeEntropySplitCandidateWithReferenceRecorded(trace_enabled, trace, allocator, input, commands, stats, scoped_options, preferred.shape, preferred.reference)) |split| {
+        if (comptime builtin.is_test) {
+            if (std.meta.activeTag(preferred.artifact) == .prepared_frame_view) {
+                test_deferred_preferred_split_winners += 1;
+            }
+        }
+        return split;
+    }
+    if (preferred.takeWire()) |wire| return wire;
+    const view = switch (preferred.artifact) {
+        .prepared_frame_view => |frame| frame,
+        else => return error.InvalidBlockPlan,
+    };
+    var emit_stats = preferred.stats;
+    const wire = emitDeferredPreferredFrameRecorded(trace_enabled, trace, allocator, input, commands, &emit_stats, view, preferred.reference) catch |err| {
+        // The old preferred emitter committed selected stats only after
+        // success. Preserve that initial checkpoint for this late error;
+        // split-planning errors keep their existing preferred checkpoint.
+        stats.* = initial_group_stats;
+        return err;
+    };
+    preferred.artifact = .empty;
+    stats.* = emit_stats;
+    return wire;
 }
 
 /// Experimental planner-backed encoder for the built-in RFC 7932 static
@@ -11975,6 +12010,53 @@ fn encodeCommandPlanAlloc(allocator: std.mem.Allocator, input: []const u8, comma
     return encodeCommandPlanWithOptionsAlloc(allocator, input, commands, io, stats, .{});
 }
 
+const PreferredShape = command_group_selection.Shape;
+const PreferredFrameView = struct {
+    common: *const prepared_command_distance.Prepared,
+    model: *const literal_model_owner.Model,
+    options: CommandPlanEncodeOptions,
+    key: prepared_literal.Key,
+    header_bits: @import("io/bit_count.zig").BitCount,
+    payload_bits: @import("io/bit_count.zig").BitCount,
+    wire_len: usize,
+};
+const PreferredChoice = command_group_selection.Choice(encoder_stats.PlannedEncodeStats, PreferredFrameView);
+var test_disable_deferred_preferred = false;
+var test_deferred_preferred_views: usize = 0;
+var test_deferred_preferred_late_emits: usize = 0;
+var test_deferred_preferred_split_winners: usize = 0;
+const DeferredAllocationFailpoint = struct {
+    fail_index: *usize,
+    alloc_index: *const usize,
+    fn arm(self: @This()) void {
+        self.fail_index.* = self.alloc_index.*;
+    }
+};
+var test_deferred_preferred_late_failpoint: ?DeferredAllocationFailpoint = null;
+var test_deferred_preferred_split_failpoint: ?DeferredAllocationFailpoint = null;
+
+noinline fn emitDeferredPreferredFrameRecorded(comptime traced: bool, trace: quality_profile.Recorder(traced), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, view: PreferredFrameView, reference: quality_profile.CandidateRef) Error![]u8 {
+    if (view.options.prepared_common != view.common or
+        !view.key.matches(input, view.options) or !view.model.key.matches(input, view.options) or
+        !view.common.matches(view.options, commands) or reference.bytes != view.wire_len)
+        return error.InvalidBlockPlan;
+    var state: prepared_literal.State = undefined;
+    try state.capture(input, view.options, view.model.normalized_context, view.model.alphabets, view.model.lengths, view.header_bits, view.payload_bits);
+    if (state.wire_len != view.wire_len) return error.InvalidBlockPlan;
+    if (comptime builtin.is_test) if (test_deferred_preferred_late_failpoint) |failpoint| failpoint.arm();
+    const wire = try emitPreparedCommandPlanWithOptionsRecorded(traced, trace, allocator, input, commands, null, stats, view.options, &state, reference);
+    if (comptime builtin.is_test) test_deferred_preferred_late_emits += 1;
+    return wire;
+}
+
+fn PreferredResult(comptime deferred: bool) type {
+    return if (deferred) PreferredChoice else PreferredCommandPlan;
+}
+fn preferredOwnedResult(comptime deferred: bool, comptime traced: bool, trace: quality_profile.Recorder(traced), plan: PreferredCommandPlan, stats: encoder_stats.PlannedEncodeStats) PreferredResult(deferred) {
+    if (deferred) return PreferredChoice.owned(PreferredShape.from(plan), trace.reference(plan.encoded), stats, plan.encoded);
+    return plan;
+}
+
 const PreferredCommandPlan = struct {
     encoded: []u8,
     use_recent_distances: bool,
@@ -11998,6 +12080,10 @@ var test_context_primary_cold_success_calls: usize = 0;
 var test_context_primary_recent_max: usize = 0;
 
 fn encodePreferredCommandPlanAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, io: ?std.Io, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions) Error!PreferredCommandPlan {
+    return encodePreferredCommandPlanRecordedImpl(false, trace_enabled, trace, allocator, input, commands, io, stats, options);
+}
+
+fn encodePreferredCommandPlanRecordedImpl(comptime deferred: bool, comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, io: ?std.Io, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions) Error!PreferredResult(deferred) {
     var profile_scope = trace.begin(.preferred_context, input.len, commands.len);
     defer profile_scope.finish();
     errdefer |err| profile_scope.failure(err);
@@ -12045,9 +12131,14 @@ fn encodePreferredCommandPlanAllocRecorded(comptime trace_enabled: bool, trace: 
         common.* = prepared_command_distance.Prepared.init(primary_options, commands);
         primary_options.prepared_common = common;
         if (prepared_literal.supported(primary_options) and prepared_command_distance.supported(primary_options, common.has_exact_commands)) {
-            if (comptime builtin.is_test) if (test_materialize_context_primary)
-                return context_candidate_group.encode(PreparedContextGroupStrategy, trace_enabled, trace, allocator, input, commands, io, stats, options, primary_options);
-            return context_candidate_group.encodePreparedPrimary(PreparedContextGroupStrategy, trace_enabled, trace, allocator, input, commands, io, stats, options, primary_options);
+            if (comptime builtin.is_test) if (test_materialize_context_primary) {
+                const result = try context_candidate_group.encode(PreparedContextGroupStrategy, trace_enabled, trace, allocator, input, commands, io, stats, options, primary_options);
+                return preferredOwnedResult(deferred, trace_enabled, trace, result, stats.*);
+            };
+            if (comptime deferred) if (options.shared_common != null and options.shared_literal_models != null)
+                return context_candidate_group.encodeDeferredPreferred(PreparedContextGroupStrategy, trace_enabled, trace, allocator, input, commands, io, stats, options, primary_options);
+            const result = try context_candidate_group.encodePreparedPrimary(PreparedContextGroupStrategy, trace_enabled, trace, allocator, input, commands, io, stats, options, primary_options);
+            return preferredOwnedResult(deferred, trace_enabled, trace, result, stats.*);
         }
     }
     const initial_stats = stats.*;
@@ -12133,7 +12224,7 @@ fn encodePreferredCommandPlanAllocRecorded(comptime trace_enabled: bool, trace: 
     }
     if (!use_recent_distances and !explicit_literal_contexts) {
         stats.* = selected_stats;
-        return .{
+        return preferredOwnedResult(deferred, trace_enabled, trace, .{
             .encoded = selected,
             .use_recent_distances = false,
             .literal_context_candidate = selected_context,
@@ -12141,14 +12232,14 @@ fn encodePreferredCommandPlanAllocRecorded(comptime trace_enabled: bool, trace: 
             .alternate_literal_context_count = @intCast(alternate_context_count),
             .alternate_plain_literals = alternate_plain,
             .literal_split_utf8_cutoff = literal_split_utf8_cutoff,
-        };
+        }, stats.*);
     }
     // A result below this conservative ratio already wins by far more than the
     // few-byte regressions observed when switching command/literal alphabets.
     // Avoid materializing the explicit baseline in that common ratio-mode case.
     if (!explicit_literal_contexts and byteRatioAtMost(selected.len, input.len, 80)) {
         stats.* = selected_stats;
-        return .{
+        return preferredOwnedResult(deferred, trace_enabled, trace, .{
             .encoded = selected,
             .use_recent_distances = use_recent_distances,
             .literal_context_candidate = selected_context,
@@ -12156,7 +12247,7 @@ fn encodePreferredCommandPlanAllocRecorded(comptime trace_enabled: bool, trace: 
             .alternate_literal_context_count = @intCast(alternate_context_count),
             .alternate_plain_literals = alternate_plain,
             .literal_split_utf8_cutoff = literal_split_utf8_cutoff,
-        };
+        }, stats.*);
     }
     var baseline_stats = initial_stats;
     const baseline = try encodeCommandPlanWithOptionsAllocRecorded(trace_enabled, trace, allocator, input, commands, io, &baseline_stats, .{
@@ -12174,7 +12265,7 @@ fn encodePreferredCommandPlanAllocRecorded(comptime trace_enabled: bool, trace: 
     if (trace.prefer(selected, baseline)) {
         freeQualityRecorded(trace_enabled, trace, allocator, baseline);
         stats.* = selected_stats;
-        return .{
+        return preferredOwnedResult(deferred, trace_enabled, trace, .{
             .encoded = selected,
             .use_recent_distances = use_recent_distances,
             .literal_context_candidate = selected_context,
@@ -12182,11 +12273,11 @@ fn encodePreferredCommandPlanAllocRecorded(comptime trace_enabled: bool, trace: 
             .alternate_literal_context_count = @intCast(alternate_context_count),
             .alternate_plain_literals = alternate_plain,
             .literal_split_utf8_cutoff = literal_split_utf8_cutoff,
-        };
+        }, stats.*);
     }
     freeQualityRecorded(trace_enabled, trace, allocator, selected);
     stats.* = baseline_stats;
-    return .{ .encoded = baseline, .use_recent_distances = false };
+    return preferredOwnedResult(deferred, trace_enabled, trace, .{ .encoded = baseline, .use_recent_distances = false }, stats.*);
 }
 
 const PreparedContextGroupStrategy = struct {
@@ -12196,6 +12287,29 @@ const PreparedContextGroupStrategy = struct {
     pub const UserOptions = LazyWireOptions;
     pub const State = prepared_literal.State;
     pub const Result = PreferredCommandPlan;
+    pub const DeferredResult = PreferredChoice;
+    pub fn tryRetainFrame(input: []const u8, commands: []const command_plan.Command, user: UserOptions, selected: Options, state: *const State, reference: quality_profile.CandidateRef) ?PreferredFrameView {
+        const common = user.shared_common orelse return null;
+        if (selected.prepared_common != common or !selected.use_recent_distances or
+            !state.matches(input, selected) or reference.bytes != state.wire_len or
+            !common.matches(selected, commands)) return null;
+        const owner = user.shared_literal_models orelse return null;
+        if (!owner.matchesGroup(input, commands)) return null;
+        for (owner.slots[0..owner.len]) |*model| {
+            if (!model.key.matches(input, selected) or model.alphabets.len != state.tree_count or
+                model.lengths.len != state.tree_count) continue;
+            const same_context = if (model.normalized_context) |context|
+                if (state.normalized_context) |other| literal_context_split.Candidate.eql(context, other) else false
+            else
+                state.normalized_context == null;
+            if (!same_context) continue;
+            var options = selected;
+            options.prepared_literal = null;
+            if (comptime builtin.is_test) test_deferred_preferred_views += 1;
+            return .{ .common = common, .model = model, .options = options, .key = state.key, .header_bits = state.header_bits, .payload_bits = state.payload_bits, .wire_len = state.wire_len };
+        }
+        return null;
+    }
     pub const primary = encodeCommandPlanWithOptionsAllocRecorded;
     pub const prepare = prepareCommandPlanWithOptionsRecorded;
     pub const emit = emitPreparedCommandPlanWithOptionsRecorded;
@@ -12234,6 +12348,11 @@ fn encodeEntropySplitCandidateAlloc(allocator: std.mem.Allocator, input: []const
 }
 
 fn encodeEntropySplitCandidateAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: PreferredCommandPlan) Error!?[]u8 {
+    return encodeEntropySplitCandidateWithReferenceRecorded(trace_enabled, trace, allocator, input, commands, stats, options, PreferredShape.from(baseline), trace.reference(baseline.encoded));
+}
+
+fn encodeEntropySplitCandidateWithReferenceRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: PreferredShape, baseline_reference: quality_profile.CandidateRef) Error!?[]u8 {
+    if (comptime builtin.is_test) if (test_deferred_preferred_split_failpoint) |failpoint| failpoint.arm();
     var profile_scope = trace.begin(.split_planning, input.len, commands.len);
     defer profile_scope.finish();
     errdefer |err| profile_scope.failure(err);
@@ -12336,7 +12455,7 @@ fn encodeEntropySplitCandidateAllocRecorded(comptime trace_enabled: bool, trace:
             options,
             baseline,
             split,
-            baseline.encoded,
+            baseline_reference,
         )
     else if (symbol_splits.adaptive_command) |*adaptive_command|
         try encodeEntropyAdaptiveCommandSplitWireCandidateAllocRecorded(
@@ -12362,7 +12481,7 @@ fn encodeEntropySplitCandidateAllocRecorded(comptime trace_enabled: bool, trace:
             baseline,
             &symbol_splits.adaptive_distance.?,
         );
-    var selection = @import("br/encoder/entropy_wire_selection.zig").Owner(encoder_stats.PlannedEncodeStats).init(baseline.encoded, baseline_stats);
+    var selection = @import("br/encoder/entropy_wire_selection.zig").Owner(encoder_stats.PlannedEncodeStats).initReference(baseline_reference, baseline_stats);
     errdefer selection.deinit(trace_enabled, trace, allocator, freeQualityRecorded);
     if (candidate) |wire| selection.consider(trace_enabled, trace, allocator, wire, candidate_stats, freeQualityRecorded);
     if (options.try_distance_context_trees and options.metadata.len == 0 and
@@ -12438,7 +12557,7 @@ fn encodeEntropySplitCandidateAllocRecorded(comptime trace_enabled: bool, trace:
             options,
             baseline,
             split,
-            selection.current(),
+            selection.currentReference(trace_enabled, trace),
         );
         if (adaptive_literal_candidate) |wire| {
             selection.consider(trace_enabled, trace, allocator, wire, adaptive_literal_stats, freeQualityRecorded);
@@ -12608,11 +12727,11 @@ fn chooseAdaptiveLiteralSplitAlloc(
     };
 }
 
-fn encodeEntropySplitWireCandidateAlloc(allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: PreferredCommandPlan, literal_split: ?literal_block_split.Result, command_split: ?command_block_split.Result, distance_split: ?distance_block_split.Result) Error![]u8 {
+fn encodeEntropySplitWireCandidateAlloc(allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: anytype, literal_split: ?literal_block_split.Result, command_split: ?command_block_split.Result, distance_split: ?distance_block_split.Result) Error![]u8 {
     return encodeEntropySplitWireCandidateAllocRecorded(false, .{}, allocator, input, commands, stats, options, baseline, literal_split, command_split, distance_split);
 }
 
-fn encodeEntropySplitWireCandidateAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: PreferredCommandPlan, literal_split: ?literal_block_split.Result, command_split: ?command_block_split.Result, distance_split: ?distance_block_split.Result) Error![]u8 {
+fn encodeEntropySplitWireCandidateAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: anytype, literal_split: ?literal_block_split.Result, command_split: ?command_block_split.Result, distance_split: ?distance_block_split.Result) Error![]u8 {
     return encodeEntropySplitWireCandidateInternalAllocRecorded(
         trace_enabled,
         trace,
@@ -12638,13 +12757,13 @@ fn encodeEntropyAdaptiveCommandSplitWireCandidateAlloc(
     commands: []const command_plan.Command,
     stats: *encoder_stats.PlannedEncodeStats,
     options: LazyWireOptions,
-    baseline: PreferredCommandPlan,
+    baseline: anytype,
     adaptive_command_split: *const block_split_plan.Plan,
 ) Error![]u8 {
     return encodeEntropyAdaptiveCommandSplitWireCandidateAllocRecorded(false, .{}, allocator, input, commands, stats, options, baseline, adaptive_command_split);
 }
 
-fn encodeEntropyAdaptiveCommandSplitWireCandidateAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: PreferredCommandPlan, adaptive_command_split: *const block_split_plan.Plan) Error![]u8 {
+fn encodeEntropyAdaptiveCommandSplitWireCandidateAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: anytype, adaptive_command_split: *const block_split_plan.Plan) Error![]u8 {
     return encodeEntropySplitWireCandidateInternalAllocRecorded(
         trace_enabled,
         trace,
@@ -12670,13 +12789,13 @@ fn encodeEntropyAdaptiveDistanceSplitWireCandidateAlloc(
     commands: []const command_plan.Command,
     stats: *encoder_stats.PlannedEncodeStats,
     options: LazyWireOptions,
-    baseline: PreferredCommandPlan,
+    baseline: anytype,
     adaptive_distance_split: *const block_split_plan.Plan,
 ) Error![]u8 {
     return encodeEntropyAdaptiveDistanceSplitWireCandidateAllocRecorded(false, .{}, allocator, input, commands, stats, options, baseline, adaptive_distance_split);
 }
 
-fn encodeEntropyAdaptiveDistanceSplitWireCandidateAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: PreferredCommandPlan, adaptive_distance_split: *const block_split_plan.Plan) Error![]u8 {
+fn encodeEntropyAdaptiveDistanceSplitWireCandidateAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: anytype, adaptive_distance_split: *const block_split_plan.Plan) Error![]u8 {
     return encodeEntropySplitWireCandidateInternalAllocRecorded(
         trace_enabled,
         trace,
@@ -12702,14 +12821,14 @@ fn encodeEntropyAdaptiveCombinedSplitWireCandidateAlloc(
     commands: []const command_plan.Command,
     stats: *encoder_stats.PlannedEncodeStats,
     options: LazyWireOptions,
-    baseline: PreferredCommandPlan,
+    baseline: anytype,
     adaptive_command_split: *const block_split_plan.Plan,
     adaptive_distance_split: *const block_split_plan.Plan,
 ) Error![]u8 {
     return encodeEntropyAdaptiveCombinedSplitWireCandidateAllocRecorded(false, .{}, allocator, input, commands, stats, options, baseline, adaptive_command_split, adaptive_distance_split);
 }
 
-fn encodeEntropyAdaptiveCombinedSplitWireCandidateAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: PreferredCommandPlan, adaptive_command_split: *const block_split_plan.Plan, adaptive_distance_split: *const block_split_plan.Plan) Error![]u8 {
+fn encodeEntropyAdaptiveCombinedSplitWireCandidateAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: anytype, adaptive_command_split: *const block_split_plan.Plan, adaptive_distance_split: *const block_split_plan.Plan) Error![]u8 {
     return encodeEntropySplitWireCandidateInternalAllocRecorded(
         trace_enabled,
         trace,
@@ -12735,13 +12854,13 @@ fn encodeEntropyAdaptiveLiteralSplitWireCandidateAlloc(
     commands: []const command_plan.Command,
     stats: *encoder_stats.PlannedEncodeStats,
     options: LazyWireOptions,
-    baseline: PreferredCommandPlan,
+    baseline: anytype,
     adaptive_literal_split: *const block_split_plan.Plan,
 ) Error![]u8 {
     return encodeEntropyAdaptiveLiteralSplitWireCandidateAllocRecorded(false, .{}, allocator, input, commands, stats, options, baseline, adaptive_literal_split);
 }
 
-fn encodeEntropyAdaptiveLiteralSplitWireCandidateAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: PreferredCommandPlan, adaptive_literal_split: *const block_split_plan.Plan) Error![]u8 {
+fn encodeEntropyAdaptiveLiteralSplitWireCandidateAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: anytype, adaptive_literal_split: *const block_split_plan.Plan) Error![]u8 {
     return encodeEntropySplitWireCandidateInternalAllocRecorded(
         trace_enabled,
         trace,
@@ -12824,7 +12943,11 @@ fn sharedCommandModelMatches(common: *const prepared_command_distance.Prepared, 
         common.key.matches(options, commands);
 }
 
-fn encodeCountedAdaptiveLiteralCandidateRecorded(comptime traced: bool, trace: quality_profile.Recorder(traced), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: PreferredCommandPlan, split: *const block_split_plan.Plan, incumbent: []const u8) Error!?[]u8 {
+fn preferredIncumbentReference(comptime traced: bool, trace: quality_profile.Recorder(traced), incumbent: anytype) quality_profile.CandidateRef {
+    return if (@TypeOf(incumbent) == quality_profile.CandidateRef) incumbent else trace.reference(incumbent);
+}
+
+fn encodeCountedAdaptiveLiteralCandidateRecorded(comptime traced: bool, trace: quality_profile.Recorder(traced), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: anytype, split: *const block_split_plan.Plan, incumbent: anytype) Error!?[]u8 {
     const wire_options: CommandPlanEncodeOptions = .{ .disable_literal_context_modeling = literal_context_policy.disabled(options), .use_recent_distances = baseline.use_recent_distances, .adaptive_literal_split = split, .large_window = options.large_window, .window_bits = options.window_bits, .metadata = options.metadata, .compound_dictionary_size = options.compound_dictionary_size, .initial_output_pos = options.initial_output_pos, .starting_last_distances = options.starting_last_distances };
     const materialized = if (comptime builtin.is_test) test_materialize_adaptive_literal else false;
     if (materialized or !countedAdaptiveLiteralSupported(input, commands, wire_options))
@@ -12854,7 +12977,7 @@ fn encodeCountedAdaptiveLiteralCandidateRecorded(comptime traced: bool, trace: q
     stats.distance_symbol_count = state.commonPlan().distance_alphabet.len;
     const reference = scope.evaluated(state.wire_len);
     scope.finish();
-    if (!trace.preferReferences(reference, trace.reference(incumbent))) return null;
+    if (!trace.preferReferences(reference, preferredIncumbentReference(traced, trace, incumbent))) return null;
     var emit_scope = trace.begin(.wire, input.len, commands.len);
     defer emit_scope.finish();
     errdefer |err| emit_scope.failure(err);
@@ -12876,13 +12999,13 @@ fn encodeEntropyAdaptiveLiteralContextWireCandidateAlloc(
     commands: []const command_plan.Command,
     stats: *encoder_stats.PlannedEncodeStats,
     options: LazyWireOptions,
-    baseline: PreferredCommandPlan,
+    baseline: anytype,
     joint: *const literal_entropy_plan.Plan,
 ) Error![]u8 {
     return encodeEntropyAdaptiveLiteralContextWireCandidateAllocRecorded(false, .{}, allocator, input, commands, stats, options, baseline, joint);
 }
 
-fn encodeEntropyAdaptiveLiteralContextWireCandidateAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: PreferredCommandPlan, joint: *const literal_entropy_plan.Plan) Error![]u8 {
+fn encodeEntropyAdaptiveLiteralContextWireCandidateAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: anytype, joint: *const literal_entropy_plan.Plan) Error![]u8 {
     return encodeEntropySplitWireCandidateInternalAllocRecorded(
         trace_enabled,
         trace,
@@ -12908,7 +13031,7 @@ fn encodeEntropySplitWireCandidateInternalAlloc(
     commands: []const command_plan.Command,
     stats: *encoder_stats.PlannedEncodeStats,
     options: LazyWireOptions,
-    baseline: PreferredCommandPlan,
+    baseline: anytype,
     literal_split: ?literal_block_split.Result,
     adaptive_literal_split: ?*const block_split_plan.Plan,
     joint_literal: ?*const literal_entropy_plan.Plan,
@@ -12934,9 +13057,10 @@ var test_adaptive_distance_shared_counters: AdaptiveDistanceSharedTestCounters =
 fn useCountedAdaptiveDistanceContexts(
     input: []const u8,
     commands: []const command_plan.Command,
-    baseline: PreferredCommandPlan,
+    baseline_input: anytype,
     options: CommandPlanEncodeOptions,
 ) bool {
+    const baseline = PreferredShape.from(baseline_input);
     if (comptime builtin.is_test) if (test_disable_counted_adaptive_distance_contexts) return false;
     return input.len >= 64 * 1024 and baseline.use_recent_distances and
         (baseline.alternate_literal_context_count != 0 or baseline.alternate_plain_literals) and
@@ -12953,8 +13077,9 @@ fn encodeCountedAdaptiveDistanceContextsRecorded(
     commands: []const command_plan.Command,
     stats: *encoder_stats.PlannedEncodeStats,
     options: CommandPlanEncodeOptions,
-    baseline: PreferredCommandPlan,
+    baseline_input: anytype,
 ) Error![]u8 {
+    const baseline = PreferredShape.from(baseline_input);
     const initial_stats = stats.*;
     errdefer stats.* = initial_stats;
     if (comptime builtin.is_test) test_adaptive_distance_shared_counters.prepares += 1;
@@ -13048,7 +13173,8 @@ fn encodeCountedAdaptiveDistanceContextsRecorded(
     return encoded;
 }
 
-fn encodeEntropySplitWireCandidateInternalAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: PreferredCommandPlan, literal_split: ?literal_block_split.Result, adaptive_literal_split: ?*const block_split_plan.Plan, joint_literal: ?*const literal_entropy_plan.Plan, command_split: ?command_block_split.Result, adaptive_command_split: ?*const block_split_plan.Plan, distance_split: ?distance_block_split.Result, adaptive_distance_split: ?*const block_split_plan.Plan) Error![]u8 {
+fn encodeEntropySplitWireCandidateInternalAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline_input: anytype, literal_split: ?literal_block_split.Result, adaptive_literal_split: ?*const block_split_plan.Plan, joint_literal: ?*const literal_entropy_plan.Plan, command_split: ?command_block_split.Result, adaptive_command_split: ?*const block_split_plan.Plan, distance_split: ?distance_block_split.Result, adaptive_distance_split: ?*const block_split_plan.Plan) Error![]u8 {
+    const baseline = PreferredShape.from(baseline_input);
     var profile_scope = trace.begin(.other, input.len, commands.len);
     defer profile_scope.finish();
     errdefer |err| profile_scope.failure(err);
@@ -29244,7 +29370,7 @@ const AdaptiveDistanceCountedTestAdapter = struct {
         input: []const u8,
         commands: []const command_plan.Command,
         stats: *Stats,
-        baseline: PreferredCommandPlan,
+        baseline: anytype,
         split: *const block_split_plan.Plan,
     ) Error![]u8 {
         return encodeEntropyAdaptiveDistanceSplitWireCandidateAlloc(
@@ -29263,7 +29389,7 @@ const AdaptiveDistanceCountedTestAdapter = struct {
         input: []const u8,
         commands: []const command_plan.Command,
         stats: *Stats,
-        baseline: PreferredCommandPlan,
+        baseline: anytype,
         split: *const block_split_plan.Plan,
         profile: *quality_profile.Profile,
     ) Error![]u8 {
@@ -46227,4 +46353,223 @@ test "Brotli q11 64 KiB command-state opt-in lowers a 64 KiB XML wire" {
     const decoded = try decodeStreamAlloc(std.testing.allocator, smaller);
     defer std.testing.allocator.free(decoded);
     try std.testing.expectEqualSlices(u8, payload.items, decoded);
+}
+
+const DeferredPreferredTestCodec = struct {
+    pub const PublicOptions = PlannedEncodeOptions;
+    pub const GroupOptions = LazyWireOptions;
+    pub const Command = command_plan.Command;
+    pub const Stats = encoder_stats.PlannedEncodeStats;
+    pub const Profile = QualityQ8Profile;
+    pub const MemoryProfile = EncodeMemoryProfile;
+    pub const decode = decodeStreamAlloc;
+    pub const Counters = struct { views: usize, late_emits: usize, split_winners: usize };
+    pub const PublicResult = struct { wire: []u8, counters: Counters };
+    pub const GroupResult = struct { wire: []u8, stats: Stats, counters: Counters };
+    fn resetCounters() void {
+        test_deferred_preferred_views = 0;
+        test_deferred_preferred_late_emits = 0;
+        test_deferred_preferred_split_winners = 0;
+    }
+    fn captureCounters() Counters {
+        return .{ .views = test_deferred_preferred_views, .late_emits = test_deferred_preferred_late_emits, .split_winners = test_deferred_preferred_split_winners };
+    }
+    pub fn groupOptions(public_options: PublicOptions) Error!GroupOptions {
+        const schedule = try resolvedQualitySchedule(public_options);
+        var result = qualityWireOptions(schedule, public_options, try resolvedPlannedWindowBits(public_options));
+        result.reuse_literal_models = schedule.quality == .q8 and public_options.mode == .generic and
+            public_options.window_bits == 16 and !public_options.large_window and public_options.metadata.len == 0 and
+            public_options.hq == null and !public_options.shared_dictionary.hasSerializedStatic() and
+            try plannedSharedDictionarySize(public_options.shared_dictionary) == 0 and
+            schedule.optimal.command_state_max_input_len == 0;
+        return result;
+    }
+    pub fn encodePublic(allocator: std.mem.Allocator, input: []const u8, options: PublicOptions, disable_deferred: bool) Error!PublicResult {
+        const previous = test_disable_deferred_preferred;
+        test_disable_deferred_preferred = disable_deferred;
+        defer test_disable_deferred_preferred = previous;
+        resetCounters();
+        const wire = try encodePlannedStreamWithOptionsAlloc(allocator, input, options);
+        return .{ .wire = wire, .counters = captureCounters() };
+    }
+    pub fn encodeGroup(allocator: std.mem.Allocator, input: []const u8, commands: []const Command, options: GroupOptions, initial: Stats, disable_deferred: bool) Error!GroupResult {
+        const previous = test_disable_deferred_preferred;
+        test_disable_deferred_preferred = disable_deferred;
+        defer test_disable_deferred_preferred = previous;
+        resetCounters();
+        std.debug.print("deferred_preferred_group_options disabled={any} window={d} npostfix={d} high={d} alphabet={d} prepared_capacity={d} optimize_same_last_requested={any} force_recent={any} has_copy={any} exact_commands={any}\n", .{ disable_deferred, options.window_bits, options.distance_parameters.npostfix, options.distance_parameters.ndirect_high, options.distance_parameters.alphabetSize(), prepared_command_distance.distance_capacity, options.optimize_same_last_distance, options.force_recent_distances, for (commands) |command| {
+            if (command.has_copy) break true;
+        } else false, commandsHaveExactEncoding(commands) });
+        var stats = initial;
+        const trace: quality_profile.Recorder(false) = .{};
+        const wire = try @import("br/encoder/command_candidate_group.zig").encode(SharedCommandCandidateGroupStrategy, false, trace, allocator, input, commands, &stats, options);
+        return .{ .wire = wire, .stats = stats, .counters = captureCounters() };
+    }
+    pub fn profileGroup(allocator: std.mem.Allocator, input: []const u8, commands: []const Command, options: GroupOptions, initial: Stats, profile: *Profile, disable_deferred: bool) Error!GroupResult {
+        const previous = test_disable_deferred_preferred;
+        test_disable_deferred_preferred = disable_deferred;
+        defer test_disable_deferred_preferred = previous;
+        resetCounters();
+        profile.reset();
+        var stats = initial;
+        const trace: quality_profile.Recorder(true) = .{ .io = std.testing.io, .profile = profile };
+        const wire = try @import("br/encoder/command_candidate_group.zig").encode(SharedCommandCandidateGroupStrategy, true, trace, allocator, input, commands, &stats, options);
+        trace.returned(wire);
+        return .{ .wire = wire, .stats = stats, .counters = captureCounters() };
+    }
+    pub const model_capacity = literal_model_owner.capacity;
+    pub const prepared_distance_capacity = prepared_command_distance.distance_capacity;
+    pub const MissResult = struct { wire: []u8, stats: Stats, counters: Counters, capacity_misses: usize, prefilled_slots: usize, builder_capacity_refused: bool, builder_requests: usize, builder_counters_unchanged: bool };
+    const BuilderRequests = struct {
+        backing: std.mem.Allocator,
+        requests: usize = 0,
+        fn allocator(self: *@This()) std.mem.Allocator {
+            return .{ .ptr = self, .vtable = &vtable };
+        }
+        const vtable: std.mem.Allocator.VTable = .{ .alloc = alloc, .resize = resize, .remap = remap, .free = free };
+        fn alloc(raw: *anyopaque, len: usize, alignment: std.mem.Alignment, ret: usize) ?[*]u8 {
+            const self: *@This() = @ptrCast(@alignCast(raw));
+            self.requests += 1;
+            return self.backing.rawAlloc(len, alignment, ret);
+        }
+        fn resize(raw: *anyopaque, memory: []u8, alignment: std.mem.Alignment, len: usize, ret: usize) bool {
+            const self: *@This() = @ptrCast(@alignCast(raw));
+            self.requests += 1;
+            return self.backing.rawResize(memory, alignment, len, ret);
+        }
+        fn remap(raw: *anyopaque, memory: []u8, alignment: std.mem.Alignment, len: usize, ret: usize) ?[*]u8 {
+            const self: *@This() = @ptrCast(@alignCast(raw));
+            self.requests += 1;
+            return self.backing.rawRemap(memory, alignment, len, ret);
+        }
+        fn free(raw: *anyopaque, memory: []u8, alignment: std.mem.Alignment, ret: usize) void {
+            const self: *@This() = @ptrCast(@alignCast(raw));
+            self.requests += 1;
+            self.backing.rawFree(memory, alignment, ret);
+        }
+    };
+    pub fn capacityMissGroup(allocator: std.mem.Allocator, input: []const u8, commands: []const Command, requested: GroupOptions, disable_deferred: bool) !MissResult {
+        const previous = test_disable_deferred_preferred;
+        test_disable_deferred_preferred = disable_deferred;
+        defer test_disable_deferred_preferred = previous;
+        resetCounters();
+        var models = literal_model_owner.Owner.init(input, commands);
+        defer models.deinit(allocator);
+        const common_options: CommandPlanEncodeOptions = .{ .use_recent_distances = true };
+        var common = prepared_command_distance.Prepared.init(common_options, commands);
+        for (0..literal_model_owner.capacity) |index| {
+            var options: CommandPlanEncodeOptions = .{ .use_recent_distances = true, .prepared_common = &common, .shared_literal_models = &models };
+            options.initial_previous = .{ @intCast(index + 1), @intCast(index + 7) };
+            var state: prepared_literal.State = undefined;
+            var staged: Stats = .{};
+            _ = try prepareCommandPlanWithOptionsRecorded(false, .{}, allocator, input, commands, null, &staged, options, &state);
+            std.debug.print("deferred_preferred_capacity stage=prefill disabled={any} index={d} models_len={d} state_ready={any} counters={any}\n", .{ disable_deferred, index, models.len, state.ready, models.counters });
+        }
+        if (models.len != literal_model_owner.capacity) return error.TestUnexpectedResult;
+        // The actual builder refuses a full owner before Owner.capture. Check
+        // that observable directly without manufacturing a group miss counter.
+        const known = &models.slots[0];
+        if (known.normalized_context != null or known.key.raw_context != null or known.key.utf8)
+            return error.TestUnexpectedResult;
+        const capture_options: CommandPlanEncodeOptions = .{ .use_recent_distances = true };
+        if (!literal_model_owner.supported(capture_options) or !models.matchesGroup(input, commands))
+            return error.TestUnexpectedResult;
+        for (models.slots[0..models.len]) |*slot| if (slot.key.matches(input, capture_options))
+            return error.TestUnexpectedResult;
+        var frequencies: [1][256]u32 = @splat(@splat(0));
+        for (commands) |command| {
+            if (command.insert_start > input.len or command.insert_len > input.len - command.insert_start) return error.InvalidBlockPlan;
+            for (input[command.insert_start..][0..command.insert_len]) |symbol| frequencies[0][symbol] += 1;
+        }
+        var builder = BuilderRequests{ .backing = allocator };
+        const before_builder = models.counters;
+        const before_slots = models.len;
+        const builder_result = try literal_model_result.capture(&models, builder.allocator(), input, commands, capture_options, known.normalized_context, &frequencies, known.alphabets, known.lengths);
+        const counters_unchanged = std.meta.eql(before_builder, models.counters);
+        if (builder_result != null or builder.requests != 0 or !counters_unchanged or models.len != before_slots)
+            return error.TestUnexpectedResult;
+        std.debug.print("deferred_preferred_capacity stage=builder-full-refusal disabled={any} models_len={d} requests={d} owner_counters_unchanged={any} counters={any}\n", .{ disable_deferred, models.len, builder.requests, counters_unchanged, models.counters });
+        var options = requested;
+        options.reuse_literal_models = false;
+        options.shared_literal_models = &models;
+        options.shared_common = &common;
+        var stats: Stats = .{};
+        const wire = try encodeFinalCommandCandidateGroupRecorded(false, .{}, allocator, input, commands, &stats, options);
+        std.debug.print("deferred_preferred_capacity stage=group-return disabled={any} bytes={d} models_len={d} counters={any} deferred={any}\n", .{ disable_deferred, wire.len, models.len, models.counters, captureCounters() });
+        return .{ .wire = wire, .stats = stats, .counters = captureCounters(), .capacity_misses = models.counters.capacity_misses, .prefilled_slots = before_slots, .builder_capacity_refused = builder_result == null, .builder_requests = builder.requests, .builder_counters_unchanged = counters_unchanged };
+    }
+    fn invalidView(allocator: std.mem.Allocator, input: []const u8, commands: []const Command, view: PreferredFrameView, reference: quality_profile.CandidateRef) !void {
+        var stats: Stats = .{};
+        if (emitDeferredPreferredFrameRecorded(false, .{}, allocator, input, commands, &stats, view, reference)) |wire| {
+            allocator.free(wire);
+            return error.TestUnexpectedResult;
+        } else |err| if (err != error.InvalidBlockPlan) return err;
+    }
+    pub fn viewKeys(allocator: std.mem.Allocator, input: []const u8, commands: []const Command) !void {
+        var models = literal_model_owner.Owner.init(input, commands);
+        defer models.deinit(allocator);
+        const common_options: CommandPlanEncodeOptions = .{ .use_recent_distances = true };
+        var common = prepared_command_distance.Prepared.init(common_options, commands);
+        const options: CommandPlanEncodeOptions = .{ .use_recent_distances = true, .prepared_common = &common, .shared_literal_models = &models };
+        var state: prepared_literal.State = undefined;
+        var stats: Stats = .{};
+        const reference = try prepareCommandPlanWithOptionsRecorded(false, .{}, allocator, input, commands, null, &stats, options, &state);
+        const user: GroupOptions = .{ .shared_common = &common, .shared_literal_models = &models };
+        const view = PreparedContextGroupStrategy.tryRetainFrame(input, commands, user, options, &state, reference) orelse return error.TestUnexpectedResult;
+        var wrong = view;
+        wrong.key.input_len += 1;
+        try invalidView(allocator, input, commands, wrong, reference);
+        const model = @constCast(view.model);
+        const model_key = model.key;
+        model.key.input_len += 1;
+        defer model.key = model_key;
+        try invalidView(allocator, input, commands, view, reference);
+        model.key = model_key;
+        const common_key = common.key;
+        common.key.window_bits = if (common.key.window_bits == 16) 15 else 16;
+        defer common.key = common_key;
+        try invalidView(allocator, input, commands, view, reference);
+        common.key = common_key;
+        wrong = view;
+        wrong.header_bits += 8;
+        try invalidView(allocator, input, commands, wrong, reference);
+    }
+    pub const Checkpoint = struct { err: anyerror, initial: Stats, preferred: Stats, after: Stats };
+    pub fn failureCheckpoint(failing: *std.testing.FailingAllocator, input: []const u8, commands: []const Command, split_failure: bool) !Checkpoint {
+        const allocator = failing.allocator();
+        var models = literal_model_owner.Owner.init(input, commands);
+        defer models.deinit(allocator);
+        const initial: Stats = .{ .literal_symbol_count = 999 };
+        var preferred_stats = initial;
+        const common_options: CommandPlanEncodeOptions = .{ .use_recent_distances = true };
+        var common = prepared_command_distance.Prepared.init(common_options, commands);
+        const options: CommandPlanEncodeOptions = .{ .use_recent_distances = true, .literal_context_candidate = literal_context_split.Candidate.suffix(literal_context.mode_utf8, 56, 0), .prepared_common = &common, .shared_literal_models = &models };
+        var state: prepared_literal.State = undefined;
+        const reference = try prepareCommandPlanWithOptionsRecorded(false, .{}, allocator, input, commands, null, &preferred_stats, options, &state);
+        const group_options: GroupOptions = .{ .shared_common = &common, .shared_literal_models = &models, .try_adaptive_literal_split = split_failure };
+        const view = PreparedContextGroupStrategy.tryRetainFrame(input, commands, group_options, options, &state, reference) orelse return error.TestUnexpectedResult;
+        var choice = PreferredChoice.prepared(.{ .use_recent_distances = true, .literal_context_candidate = options.literal_context_candidate }, reference, preferred_stats, view);
+        defer choice.close(false, .{}, allocator, freeQualityRecorded);
+        const saved_late = test_deferred_preferred_late_failpoint;
+        const saved_split = test_deferred_preferred_split_failpoint;
+        defer {
+            test_deferred_preferred_late_failpoint = saved_late;
+            test_deferred_preferred_split_failpoint = saved_split;
+        }
+        const failpoint: DeferredAllocationFailpoint = .{ .fail_index = &failing.fail_index, .alloc_index = &failing.alloc_index };
+        if (split_failure) test_deferred_preferred_split_failpoint = failpoint else test_deferred_preferred_late_failpoint = failpoint;
+        var after = preferred_stats;
+        if (finishDeferredPreferredGroupRecorded(false, .{}, allocator, input, commands, &after, group_options, &choice, initial)) |wire| {
+            allocator.free(wire);
+            return error.TestUnexpectedResult;
+        } else |err| return .{ .err = err, .initial = initial, .preferred = preferred_stats, .after = after };
+    }
+};
+
+test "Brotli deferred preferred public wire and error checkpoints" {
+    try @import("br/encoder/deferred_preferred_tests.zig").run(DeferredPreferredTestCodec);
+}
+
+test "Brotli deferred preferred context controller ownership" {
+    try @import("br/encoder/deferred_preferred_context_tests.zig").run();
 }
