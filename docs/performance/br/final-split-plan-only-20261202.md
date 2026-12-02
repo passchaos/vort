@@ -26,11 +26,36 @@ the preferred wins, and the q8 route is still 3.04x slower than historical
 
 ## Boundary
 
-Give the split candidate a plan-only mode that computes its exact wire size
+Two split shapes already have plan-only paths. `encodeCountedAdaptiveLiteralCandidateRecorded`
+prepares a `prepared_adaptive_literal.Prepared`, reads `state.wire_len`,
+compares it with the incumbent through `preferReferences`, and returns null
+without writing when the candidate loses. `encodeCountedAdaptiveDistanceContextsRecorded`
+does the same through `prepared_adaptive_distance` for a standalone adaptive
+distance split with alternate literal contexts.
+
+The gap is the **combined adaptive command+distance split**. Both counted
+eligibility predicates exclude it: `countedAdaptiveLiteralSupported` requires
+`adaptive_command_split == null and adaptive_distance_split == null`, and
+`countedAdaptiveDistanceSupported` requires `adaptive_command_split == null`.
+When `has_adaptive_combined` is true, the candidate falls to
+`encodeEntropySplitWireCandidateInternalAllocRecorded`, which materializes a
+complete wire through `encodeCommandPlanWithOptionsAllocRecorded` and then
+materializes up to three alternate-context wires and a plain-literal wire
+beside it. The source comment records that this combined candidate beat the
+legacy split wire in every measured planned-q9 call, so it is the shape that
+most often reaches selection against the prepared preferred, and today it is
+always materialized whether or not it wins.
+
+Give the combined split a plan-only mode that computes its exact wire size
 from the same plans the emitter consumes, without writing bytes:
 
 - literal split plan, adaptive literal plan, joint literal context plan and
   symbol split plans are already cached by `SplitPlanOwner` and reused;
+- `prepared_adaptive_distance.Prepared` already retains command symbols,
+  distance encodings, command and distance trees and the distance split code
+  for one adaptive distance split; the combined shape additionally needs the
+  command split code, per-command-block-type command trees or their context
+  map, and the command split header bits;
 - the plan must retain the finalized histograms, tree kinds, code lengths,
   block counts, block-count code lengths, context mode, and each block's
   exact header and payload bit counts, with independent byte rounding per
