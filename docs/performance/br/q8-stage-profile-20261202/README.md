@@ -84,6 +84,26 @@ assignment (224 ms), trial init (74 ms) and cost preparation (56 ms), with
 threshold cannot reach the k-means rounds, and the scoring phase is already
 partially pruned, which is why a stronger incumbent for LSB6 bought so little.
 
+## Where the wires come from
+
+Attributing every wire event to its parent stage:
+
+| Parent stage | Wires | Exclusive ms | Per corpus-round |
+| --- | ---: | ---: | ---: |
+| preferred_context | 402 | 390 | 11.2 |
+| other (under split_planning) | 87 | 89 | 2.4 |
+| other (under other) | 168 | 73 | 4.7 |
+| split_planning | 114 | 33 | 3.2 |
+| distance_parameters | 9 | 4 | 0.2 |
+
+Two thirds of wire time is the context group's plain baseline under
+`preferred_context`. That one was already tried as a counted path on
+November 3 and reverted at 1.0102: plain counting costs about the same as
+its physical emission, and a winning plain adds a second emission pass. It
+is cost-optimal as a materialization and should not be deferred again. The
+final split cascade is the 114 wires under `split_planning`; the rest is the
+feedback rounds and the short-match loop.
+
 ## Constraints for the next slice
 
 - A per-tree payload lower bound in the style of `suffixPayloadBounds`
