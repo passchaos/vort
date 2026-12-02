@@ -1,5 +1,9 @@
 const std = @import("std");
 
+test "Zstd direct caller-buffer borrow contracts" {
+    try @import("zstd/decode/direct_borrow_tests.zig").check(@This());
+}
+
 test "Zstd incremental encoder skippable borrows serial receiver" {
     try @import("zstd/incremental/encoder/skippable_borrow_tests.zig").serialReceiver(@This());
 }
@@ -1229,6 +1233,7 @@ pub const encodedFrameBoundWithLevelAndOptionsAndPrefix = prefix_facade.levelBou
 pub const encodeFrameAppendWithLevelAndOptionsAndPrefix = prefix_facade.levelAppend;
 pub const encodeFrameIntoSliceWithLevelAndOptionsAndPrefix = prefix_facade.levelInto;
 const formatted_decode = @import("zstd/frame/formatted_decode.zig");
+const direct_decode_borrows = @import("zstd/decode/borrow_admission.zig");
 const decode_budget = @import("zstd/decode/budget.zig");
 const decode_operation = @import("zstd/decode/operation.zig");
 const huffman_lookup = @import("zstd/literals/huffman_lookup.zig");
@@ -5201,6 +5206,10 @@ const FormattedFrameDecoder = struct {
         return decoded_len;
     }
 
+    pub fn borrowConflict(frame: []const u8, output: []const u8, options: Options) zstd.Error!bool {
+        return direct_decode_borrows.conflict(frame, output, options);
+    }
+
     pub fn decode(frame: []const u8, output: []u8, options: Options) zstd.Error!usize {
         return decodeRawOrRleFrameIntoWithOptionsInternal(frame, output, options);
     }
@@ -5245,6 +5254,7 @@ pub fn decodeFrameAppendLimited(allocator: std.mem.Allocator, out: *std.ArrayLis
 }
 
 pub fn decodeFrameInto(frame: []const u8, output: []u8) Error!usize {
+    try direct_decode_borrows.validateInputOutput(frame, output);
     if (try raw_frame.tryDecode(frame, output)) |written| return written;
     return try decodeNativeFrameInto(frame, output);
 }
@@ -5761,6 +5771,7 @@ pub fn decodeRawOrRleFrameAllocExactSize(allocator: std.mem.Allocator, frame: []
 }
 
 pub fn decodeRawOrRleFrameIntoExactSize(frame: []const u8, output: []u8, expected_output_len: usize) Error!usize {
+    try direct_decode_borrows.validateInputOutput(frame, output);
     if (output.len < expected_output_len) return error.OutputTooSmall;
     const written = decodeRawOrRleFrameInto(frame, output[0..expected_output_len]) catch |err| switch (err) {
         error.OutputTooSmall => return error.SizeMismatch,
@@ -5771,6 +5782,7 @@ pub fn decodeRawOrRleFrameIntoExactSize(frame: []const u8, output: []u8, expecte
 }
 
 pub fn decodeRawOrRleFrameIntoLimited(frame: []const u8, output: []u8, max_output_len: usize) Error!usize {
+    try direct_decode_borrows.validateInputOutput(frame, output);
     return try decodeRawOrRleFrameIntoLimitedWithDictionaryInternal(frame, output, max_output_len, null);
 }
 
@@ -5806,6 +5818,7 @@ pub fn decodeRawOrRleFrameIntoWithDictionaryExactSize(
     dictionary: NativeDictionary,
     expected_output_len: usize,
 ) Error!usize {
+    try direct_decode_borrows.validate(frame, output, FrameDecodeOptions{ .dictionary = dictionary });
     if (output.len < expected_output_len) return error.OutputTooSmall;
     const written = decodeRawOrRleFrameIntoWithDictionary(frame, output[0..expected_output_len], dictionary) catch |err| switch (err) {
         error.OutputTooSmall => return error.SizeMismatch,
@@ -5821,6 +5834,7 @@ pub fn decodeRawOrRleFrameIntoWithDictionaryLimited(
     dictionary: NativeDictionary,
     max_output_len: usize,
 ) Error!usize {
+    try direct_decode_borrows.validate(frame, output, FrameDecodeOptions{ .dictionary = dictionary });
     return try decodeRawOrRleFrameIntoLimitedWithDictionaryInternal(frame, output, max_output_len, dictionary);
 }
 
@@ -5859,6 +5873,7 @@ pub fn decodeRawOrRleFrameIntoWithDictionarySetExactSize(
     dictionary_set: NativeDictionarySet,
     expected_output_len: usize,
 ) Error!usize {
+    try direct_decode_borrows.validate(frame, output, FrameDecodeOptions{ .dictionary_set = dictionary_set });
     if (output.len < expected_output_len) return error.OutputTooSmall;
     const written = decodeRawOrRleFrameIntoWithDictionarySet(frame, output[0..expected_output_len], dictionary_set) catch |err| switch (err) {
         error.OutputTooSmall => return error.SizeMismatch,
@@ -5874,6 +5889,7 @@ pub fn decodeRawOrRleFrameIntoWithDictionarySetLimited(
     dictionary_set: NativeDictionarySet,
     max_output_len: usize,
 ) Error!usize {
+    try direct_decode_borrows.validate(frame, output, FrameDecodeOptions{ .dictionary_set = dictionary_set });
     const decoded_len = try stream_count.toLocal(try decodedRawOrRleFrameSizeLimitedWithDictionarySet(frame, max_output_len, dictionary_set));
     if (output.len < decoded_len) return error.OutputTooSmall;
     const written = decodeRawOrRleFrameIntoWithDictionarySet(frame, output[0..decoded_len], dictionary_set) catch |err| switch (err) {
@@ -5929,10 +5945,20 @@ pub fn decodeRawOrRleFrameAppend(allocator: std.mem.Allocator, out: *std.ArrayLi
     return try decodeRawOrRleFrameAppendWithDictionaryInternal(allocator, out, frame, null);
 }
 
+fn appendAliasedNativeFrame(allocator: std.mem.Allocator, out: *std.ArrayList(u8), frame: []const u8, options: FrameDecodeOptions, decoded_len: usize) Error!?usize {
+    const allocation = out.items.ptr[0..out.capacity];
+    if (!try direct_decode_borrows.conflict(frame, allocation, options)) return null;
+    const decoded = try formatted_decode.ownedSized(FormattedFrameDecoder, allocator, frame, options, decoded_len);
+    defer allocator.free(decoded);
+    try out.appendSlice(allocator, decoded);
+    return decoded.len;
+}
+
 pub fn decodeRawOrRleFrameAppendExactSize(allocator: std.mem.Allocator, out: *std.ArrayList(u8), frame: []const u8, expected_output_len: usize) Error!usize {
     const decoded_len = try stream_count.toLocal(try decodedRawOrRleFrameSize(frame));
     if (decoded_len != expected_output_len) return error.SizeMismatch;
     const start = out.items.len;
+    if (try appendAliasedNativeFrame(allocator, out, frame, FrameDecodeOptions{}, expected_output_len)) |written| return written;
     try out.ensureUnusedCapacity(allocator, expected_output_len);
     const slot = out.addManyAsSliceAssumeCapacity(expected_output_len);
     const written = decodeRawOrRleFrameInto(frame, slot) catch |err| switch (err) {
@@ -5965,6 +5991,7 @@ pub fn decodeRawOrRleFrameAppendExactSizeWithDictionary(allocator: std.mem.Alloc
     const decoded_len = try stream_count.toLocal(try decodedRawOrRleFrameSizeWithDictionary(frame, dictionary));
     if (decoded_len != expected_output_len) return error.SizeMismatch;
     const start = out.items.len;
+    if (try appendAliasedNativeFrame(allocator, out, frame, FrameDecodeOptions{ .dictionary = dictionary }, expected_output_len)) |written| return written;
     try out.ensureUnusedCapacity(allocator, expected_output_len);
     const slot = out.addManyAsSliceAssumeCapacity(expected_output_len);
     const written = decodeRawOrRleFrameIntoWithDictionary(frame, slot, dictionary) catch |err| switch (err) {
@@ -5991,6 +6018,7 @@ pub fn decodeRawOrRleFrameAppendWithDictionarySet(
     dictionary_set: NativeDictionarySet,
 ) Error!usize {
     const decoded_len = try stream_count.toLocal(try decodedRawOrRleFrameSizeWithDictionarySet(frame, dictionary_set));
+    if (try appendAliasedNativeFrame(allocator, out, frame, FrameDecodeOptions{ .dictionary_set = dictionary_set }, decoded_len)) |written| return written;
     try out.ensureUnusedCapacity(allocator, decoded_len);
     const start = out.items.len;
     const slot = out.addManyAsSliceAssumeCapacity(decoded_len);
@@ -6008,6 +6036,7 @@ pub fn decodeRawOrRleFrameAppendWithDictionarySet(
 pub fn decodeRawOrRleFrameAppendExactSizeWithDictionarySet(allocator: std.mem.Allocator, out: *std.ArrayList(u8), frame: []const u8, dictionary_set: NativeDictionarySet, expected_output_len: usize) Error!usize {
     const decoded_len = try stream_count.toLocal(try decodedRawOrRleFrameSizeWithDictionarySet(frame, dictionary_set));
     if (decoded_len != expected_output_len) return error.SizeMismatch;
+    if (try appendAliasedNativeFrame(allocator, out, frame, FrameDecodeOptions{ .dictionary_set = dictionary_set }, expected_output_len)) |written| return written;
     try out.ensureUnusedCapacity(allocator, expected_output_len);
     const start = out.items.len;
     const slot = out.addManyAsSliceAssumeCapacity(expected_output_len);
@@ -6035,6 +6064,7 @@ fn decodeRawOrRleFrameAppendWithDictionaryInternal(
     dictionary: ?NativeDictionary,
 ) Error!usize {
     const decoded_len = try stream_count.toLocal(try rawOrRleDecodedSizeLimitedWithDictionary(frame, std.math.maxInt(Count), dictionary));
+    if (try appendAliasedNativeFrame(allocator, out, frame, FrameDecodeOptions{ .dictionary = dictionary }, decoded_len)) |written| return written;
     try out.ensureUnusedCapacity(allocator, decoded_len);
     const start = out.items.len;
     const slot = out.addManyAsSliceAssumeCapacity(decoded_len);
@@ -6076,6 +6106,7 @@ pub fn decodeRawOrRleFrameAppendLimitedWithDictionarySet(
     dictionary_set: NativeDictionarySet,
 ) Error!usize {
     const decoded_len = try stream_count.toLocal(try decodedRawOrRleFrameSizeLimitedWithDictionarySet(frame, max_output_len, dictionary_set));
+    if (try appendAliasedNativeFrame(allocator, out, frame, FrameDecodeOptions{ .dictionary_set = dictionary_set }, decoded_len)) |written| return written;
     try out.ensureUnusedCapacity(allocator, decoded_len);
     const start = out.items.len;
     const slot = out.addManyAsSliceAssumeCapacity(decoded_len);
@@ -6113,6 +6144,7 @@ fn decodeRawOrRleFrameAppendLimitedWithOptionsInternal(
     options: FrameDecodeOptions,
 ) Error!usize {
     const decoded_len = try stream_count.toLocal(try FormattedFrameDecoder.size(frame, options));
+    if (try appendAliasedNativeFrame(allocator, out, frame, options, decoded_len)) |written| return written;
     try out.ensureUnusedCapacity(allocator, decoded_len);
     const start = out.items.len;
     const slot = out.addManyAsSliceAssumeCapacity(decoded_len);
@@ -6218,6 +6250,7 @@ pub const decodedNativeFrameSizeLimitedWithDictionarySet = decodedRawOrRleFrameS
 /// embedded/streaming callers preflight capacity and stay allocation-free while
 /// still receiving exact checksum, size, and unsupported-feature errors.
 pub fn decodeRawOrRleFrameInto(frame: []const u8, output: []u8) Error!usize {
+    try direct_decode_borrows.validateInputOutput(frame, output);
     if ((!builtin.is_test or !test_disable_small_predefined_offset_fse) and
         frame.len <= 4096 and output.len <= 4096)
         if (try tryDecodeSmallPredefinedOffsetFseFrame(frame, output)) |written| return written;
@@ -6237,6 +6270,7 @@ pub fn decodeRawOrRleFrameIntoWithDictionarySet(
     output: []u8,
     dictionary_set: NativeDictionarySet,
 ) Error!usize {
+    try direct_decode_borrows.validate(frame, output, FrameDecodeOptions{ .dictionary_set = dictionary_set });
     var offset: usize = 0;
     var written: usize = 0;
     while (offset < frame.len) {
@@ -6488,6 +6522,7 @@ fn decodeRawOrRleFrameIntoWithOptionsInternal(
     output: []u8,
     options: FrameDecodeOptions,
 ) Error!usize {
+    try direct_decode_borrows.validate(frame, output, options);
     var offset: usize = 0;
     var written: usize = 0;
     while (offset < frame.len) {
@@ -6513,6 +6548,7 @@ fn decodeRawOrRleFrameIntoWithReusableDecoder(
     output: []u8,
     decoder: *NativeFrameDecoder,
 ) Error!usize {
+    try direct_decode_borrows.validateInputOutput(frame, output);
     var offset: usize = 0;
     var written: usize = 0;
     while (offset < frame.len) {
@@ -9604,6 +9640,7 @@ pub const NativeFrameDecoder = struct {
 
     pub fn decodeIntoSlice(self: *NativeFrameDecoder, frame: []const u8, output: []u8) Error!usize {
         if (self.hasDecodePolicy()) return self.decodeIntoSliceWithOptions(frame, output, self.configuredOptions(.{}));
+        try direct_decode_borrows.validateInputOutput(frame, output);
         if (try raw_frame.tryDecode(frame, output)) |written| return written;
         return try decodeRawOrRleFrameIntoWithReusableDecoder(frame, output, self);
     }

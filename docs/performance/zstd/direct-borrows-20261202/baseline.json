@@ -1,0 +1,43 @@
+{
+  "schema": "vort.zstd.direct-borrow-baseline.v1",
+  "baseline_revision": "67300469",
+  "wire_hex": "28b52ffd00003d000000015400020107",
+  "dictionary": "ABCDEFGH",
+  "output_span": [
+    5,
+    9
+  ],
+  "dictionary_span": [
+    0,
+    8
+  ],
+  "backing": "ABCDEFGHxx",
+  "expected_output": "EFGH",
+  "reference": {
+    "path": "/tmp/vort-reference-zstd-20261111.uibb6y27/build/lib/libzstd.so.1.6.0",
+    "version": "1.6.0",
+    "sha256": "ff67de9643e7cc0ce88265af3a6f4503c09ef107c094186980484751914ac9c8",
+    "actual_output": "EFGH",
+    "actual_written": 4
+  },
+  "vort_observed": {
+    "direct": {
+      "written": 4,
+      "output": "EEEE"
+    },
+    "reusable": {
+      "written": 4,
+      "output": "EEEE"
+    },
+    "options_into_staged": {
+      "written": 4,
+      "output": "EFGH"
+    },
+    "options_append_spare": {
+      "written": 4,
+      "output": "EEEE"
+    }
+  },
+  "baseline_test_exit": 1,
+  "reason": "positive expected full-output regression fails; returns success with corrupt dictionary aliases"
+}

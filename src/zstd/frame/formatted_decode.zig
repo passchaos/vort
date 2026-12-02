@@ -51,11 +51,16 @@ pub fn append(comptime Codec: type, allocator: std.mem.Allocator, out: *std.Arra
     if (out.capacity - out.items.len >= size) {
         const start = out.items.len;
         const target = out.items.ptr[start..][0..size];
-        const written = Codec.decode(frame, target, entry.forward(options)) catch |err|
-            return @errorCast(entry.mapError(err));
-        if (written != size) return error.SizeMismatch;
-        out.items.len = start + size;
-        return size;
+        // Direct publication cannot overwrite borrowed frame/dictionary/catalog
+        // bytes that the decoder still needs. Aliases use the existing complete
+        // staging path below, inside the same charged operation scope.
+        if (!try Codec.borrowConflict(frame, target, options)) {
+            const written = Codec.decode(frame, target, entry.forward(options)) catch |err|
+                return @errorCast(entry.mapError(err));
+            if (written != size) return error.SizeMismatch;
+            out.items.len = start + size;
+            return size;
+        }
     }
     const decoded = ownedSized(Codec, entry.allocator(), frame, entry.forward(options), size) catch |err|
         return @errorCast(entry.mapError(err));

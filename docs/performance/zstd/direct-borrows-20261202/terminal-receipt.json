@@ -1,0 +1,44 @@
+{
+  "schema": "vort.zstd.direct-borrows-terminal.v1",
+  "time_utc": "2026-12-02T02:09:59.889964+00:00",
+  "status": "functional_fix_verified",
+  "baseline_revision": "67300469",
+  "results": {
+    "baseline_observation": {
+      "exit_code": 1,
+      "expected": "EFGH",
+      "actual_direct_reusable_append": "EEEE",
+      "actual_staged": "EFGH"
+    },
+    "pinned_libzstd_reference": {
+      "exit_code": 0,
+      "output": "EFGH"
+    },
+    "native_x86_actual_wasi": {
+      "exit_code": 0,
+      "tests_per_target": 21,
+      "refusals": 171,
+      "append_controls": 74,
+      "publication_failures": 80,
+      "allocation_free_controls": 73
+    },
+    "full_zstd": {
+      "exit_code": 0,
+      "tests_passed": 1499
+    },
+    "frozen_replay": {
+      "exit_code": 0,
+      "frames": 72,
+      "decode_calls": 288
+    },
+    "public_root_export_smoke": {
+      "exit_code": 0
+    },
+    "source_unchanged": true,
+    "format_syntax_diff": {
+      "exit_code": 0
+    }
+  },
+  "source_digest": "c1882339d184bf9dd7df68b70a69262dfc713206c8ae79b341d0eafb1c523865",
+  "industry_leadership": false
+}

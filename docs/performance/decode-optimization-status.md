@@ -3374,3 +3374,29 @@ probe. Source overlays, frozen ELFs, codegen proof and full raw data preserve
 this negative result. Smaller hot frames and improved source boundaries did
 not establish end-to-end improvement; do not retry this shape as a presumed
 win. Decoder-first work and three-codec industry leadership remain active.
+
+
+## Zstd contiguous decode borrow admission (2026-12-02)
+
+The [direct-borrow functional fix](zstd/direct-borrows-20261202/README.md)
+closes a reproduced silent corruption: independent libzstd1.6.0 and staged
+options decode produce EFGH, but default/direct/reusable dictionary alias and
+options-spare append returned length4 with EEEE. Direct APIs now reject
+frame/output or complete dictionary/catalog/output overlap before writes with
+InvalidBlockPlan, including unused offered tails; descriptor byte overflow is
+checked before dereference. Existing source admission shares the same validator.
+
+Allocator-backed options publication remains alias-safe. Conflicting spare
+append uses staging in the existing charged scope. Default allocating append
+also protects borrowed frames/dictionaries/catalogs before output growth, so
+old allocation relocation cannot invalidate unread source. Non-overlapping
+pre-reserved calls retain the allocation-free direct path; budget/OOM refuses
+without list length or existing-prefix publication.
+
+Native/x86/actual WASI each pass21 focused tests:171 refusals,74 append
+successes,80 publication failures and73 no-allocation controls. Full codec
+ReleaseSafe passes1499/1499;72 frozen frames/288 complete decode calls and the
+named public-root export smoke also pass. No performance or industry-leading
+claim follows from this functional hardening. Direct methods do not promise
+allocation-free arbitrary in-place margin layouts; explicit options APIs cover
+allocator-backed alias publication.
