@@ -1,6 +1,8 @@
 # Mega translation unit split plan, 2026-12-02
 
-Status: plan; no production code moved yet. The architecture rules cap
+Status: plan with Stage 1 steps 1 and 2 landed (`19f611d2`, `84de6d1a`);
+`br.zig` is down from 46,664 to 38,842 lines with no production code moved.
+The architecture rules cap
 facades at 2,000 lines, production modules at 1,500, and require an explicit
 split plan for any file above 3,000. Three codec facades exceed that by an
 order of magnitude, and every edit inside them pays a whole-library
@@ -9,7 +11,7 @@ ReleaseSafe compile of two to three hours before a gate can run.
 | File | Lines | Inline test lines | Test blocks | Production lines |
 | --- | ---: | ---: | ---: | ---: |
 | `src/zstd.zig` | 50,218 | not yet measured | not yet measured | — |
-| `src/br.zig` | 46,664 | ~17,030 | 462 | ~29,634 |
+| `src/br.zig` | 46,664 → 38,842 | ~17,030 | 462 | ~29,634 |
 | `src/deflate.zig` | 23,936 | not yet measured | not yet measured | — |
 | `src/root.zig` | 12,630 | not yet measured | not yet measured | — |
 | `src/lz4.zig` | 10,736 | not yet measured | not yet measured | — |
@@ -33,19 +35,26 @@ test "Brotli metadata quota contracts" {
 }
 ```
 
-Order by size and cohesion, largest first, one commit per group so a
-compile break is attributable:
+The measured shape after two steps: of 462 blocks, 49 use `@This()`, 80 a
+relative `@import`, 9 a relative `@embedFile`, and 268 touch a private item.
+Those 406 stay in place until a test-support struct or a path fix exists for
+them. The remaining 105 public-only blocks are out.
 
-1. The 1,357-line metadata quota block and the eight 250-520-line static
-   dictionary upstream-window blocks (~5,000 lines) into
-   `br/encoder/metadata_quota_tests.zig` and `br/dictionary/tests/`.
-2. The remaining `test "br …"` decoder and dictionary blocks (~4,000 lines)
-   into `br/decode/tests/` and `br/dictionary/tests/`.
-3. The encoder contract blocks (`Brotli q8 quality profile`, `q11 64 KiB
-   command-state`, `adaptive distance split writes off-grid`, distance
-   context planner, ~3,000 lines) into `br/encoder/*_tests.zig`.
-4. The remaining small blocks (~5,000 lines) grouped by the subsystem they
-   exercise.
+1. **Landed.** The 27 contiguous static dictionary upstream-window blocks
+   (5,095 lines) into `br/static_dictionary_upstream_tests.zig`, one
+   function per test through the importing module's helper.
+2. **Landed.** The 105 public-only blocks (2,835 lines) into
+   `br/public_api_tests.zig`, every public reference qualified through
+   `br.`, discovered by the existing test import block.
+3. Next: the 49 `@This()` hook blocks need no move; they are already one
+   line each. The 80 relative-`@import` blocks are mostly hooks too.
+4. Then the 268 private-touching blocks, grouped by the subsystem they
+   exercise, each behind a small test-support struct that exposes only the
+   private items that group needs. Start with the serialized dictionary
+   group (~2,100 lines, 18 blocks) and the encoder contract group.
+5. The 9 `@embedFile` blocks move last, with their paths rewritten relative
+   to the new file and a check that the embedded payload is still the
+   intended one.
 
 A block that reads a private item gets that item exposed through the
 relevant test codec, never by making the production item `pub`. Every stage
