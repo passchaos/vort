@@ -37,6 +37,15 @@ pub fn run(comptime C: type) !void {
         late += new.counters.late_emits;
         split += new.counters.split_winners;
         std.debug.print("deferred_preferred_public case={s} wire={d} views={d} late_emits={d} physical_split_winners={d}\n", .{ fixture.name, new.wire.len, new.counters.views, new.counters.late_emits, new.counters.split_winners });
+        std.debug.print("split_candidate_kinds case={s} legacy={d}/{d} adaptive_literal={d}/{d} adaptive_command={d}/{d} adaptive_distance={d}/{d} (won/taken)\n", .{ fixture.name, new.counters.split_won[0], new.counters.split_taken[0], new.counters.split_won[1], new.counters.split_taken[1], new.counters.split_won[2], new.counters.split_taken[2], new.counters.split_won[3], new.counters.split_taken[3] });
+        var taken_total: usize = 0;
+        var won_total: usize = 0;
+        for (new.counters.cascade_taken, new.counters.cascade_won) |t, w| {
+            taken_total += t;
+            won_total += w;
+        }
+        std.debug.print("split_cascade case={s} materialized={d} replaced={d} losers={d}\n", .{ fixture.name, taken_total, won_total, taken_total - won_total });
+        std.debug.print("split_cascade_sites case={s} taken={any} won={any}\n", .{ fixture.name, new.counters.cascade_taken, new.counters.cascade_won });
     }
     // A result cannot pass only through the existing materialized fallbacks.
     try std.testing.expect(views > 0);

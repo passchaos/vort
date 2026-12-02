@@ -12025,6 +12025,25 @@ var test_disable_deferred_preferred = false;
 var test_deferred_preferred_views: usize = 0;
 var test_deferred_preferred_late_emits: usize = 0;
 var test_deferred_preferred_split_winners: usize = 0;
+/// Which split-candidate branch produced the first entropy candidate in each
+/// command group, and whether that candidate won selection. Test-only.
+pub const SplitCandidateKind = enum { legacy, adaptive_literal, adaptive_command, adaptive_distance };
+var test_split_candidate_taken: [4]usize = .{ 0, 0, 0, 0 };
+var test_split_candidate_won: [4]usize = .{ 0, 0, 0, 0 };
+/// Per-site materialization and win counts for every candidate the split
+/// cascade offers to `selection`. Test-only; site order follows source order.
+pub const split_cascade_sites = 24;
+var test_split_cascade_taken: [split_cascade_sites]usize = @splat(0);
+var test_split_cascade_won: [split_cascade_sites]usize = @splat(0);
+inline fn considerCounted(comptime site: u8, selection: anytype, comptime traced: bool, trace: quality_profile.Recorder(traced), allocator: std.mem.Allocator, wire: []u8, stats: encoder_stats.PlannedEncodeStats) void {
+    selection.consider(traced, trace, allocator, wire, stats, freeQualityRecorded);
+    if (comptime builtin.is_test) {
+        test_split_cascade_taken[site] += 1;
+        if (selection.owned) |owned| {
+            if (owned.ptr == wire.ptr) test_split_cascade_won[site] += 1;
+        }
+    }
+}
 const DeferredAllocationFailpoint = struct {
     fail_index: *usize,
     alloc_index: *const usize,
@@ -12442,10 +12461,13 @@ fn encodeEntropySplitCandidateWithReferenceRecorded(comptime trace_enabled: bool
     // beat the legacy split wire in every measured planned-q9 call, so the
     // legacy candidate is not materialized when the combined one exists.
     const has_adaptive_combined = symbol_splits.adaptive_command != null and symbol_splits.adaptive_distance != null;
-    const candidate: ?[]u8 = if (has_legacy_split and !has_adaptive_combined)
-        try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &candidate_stats, options, baseline, literal_split, command_split, distance_split)
-    else if (adaptive_literal) |*split|
-        try encodeCountedAdaptiveLiteralCandidateRecorded(
+    var split_kind: SplitCandidateKind = .adaptive_distance;
+    const candidate: ?[]u8 = if (has_legacy_split and !has_adaptive_combined) blk: {
+        split_kind = .legacy;
+        break :blk try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &candidate_stats, options, baseline, literal_split, command_split, distance_split);
+    } else if (adaptive_literal) |*split| blk: {
+        split_kind = .adaptive_literal;
+        break :blk try encodeCountedAdaptiveLiteralCandidateRecorded(
             trace_enabled,
             trace,
             allocator,
@@ -12456,9 +12478,10 @@ fn encodeEntropySplitCandidateWithReferenceRecorded(comptime trace_enabled: bool
             baseline,
             split,
             baseline_reference,
-        )
-    else if (symbol_splits.adaptive_command) |*adaptive_command|
-        try encodeEntropyAdaptiveCommandSplitWireCandidateAllocRecorded(
+        );
+    } else if (symbol_splits.adaptive_command) |*adaptive_command| blk: {
+        split_kind = .adaptive_command;
+        break :blk try encodeEntropyAdaptiveCommandSplitWireCandidateAllocRecorded(
             trace_enabled,
             trace,
             allocator,
@@ -12468,22 +12491,26 @@ fn encodeEntropySplitCandidateWithReferenceRecorded(comptime trace_enabled: bool
             options,
             baseline,
             adaptive_command,
-        )
-    else
-        try encodeEntropyAdaptiveDistanceSplitWireCandidateAllocRecorded(
-            trace_enabled,
-            trace,
-            allocator,
-            input,
-            commands,
-            &candidate_stats,
-            options,
-            baseline,
-            &symbol_splits.adaptive_distance.?,
         );
+    } else try encodeEntropyAdaptiveDistanceSplitWireCandidateAllocRecorded(
+        trace_enabled,
+        trace,
+        allocator,
+        input,
+        commands,
+        &candidate_stats,
+        options,
+        baseline,
+        &symbol_splits.adaptive_distance.?,
+    );
     var selection = @import("br/encoder/entropy_wire_selection.zig").Owner(encoder_stats.PlannedEncodeStats).initReference(baseline_reference, baseline_stats);
     errdefer selection.deinit(trace_enabled, trace, allocator, freeQualityRecorded);
-    if (candidate) |wire| selection.consider(trace_enabled, trace, allocator, wire, candidate_stats, freeQualityRecorded);
+    if (candidate) |wire| considerCounted(0, &selection, trace_enabled, trace, allocator, wire, candidate_stats);
+    if (comptime builtin.is_test) {
+        const kind_index = @intFromEnum(split_kind);
+        test_split_candidate_taken[kind_index] += 1;
+        if (selection.owned != null) test_split_candidate_won[kind_index] += 1;
+    }
     if (options.try_distance_context_trees and options.metadata.len == 0 and
         options.window_bits >= 10 and
         options.window_bits <= @as(u5, if (options.large_window) 30 else 24))
@@ -12513,37 +12540,37 @@ fn encodeEntropySplitCandidateWithReferenceRecorded(comptime trace_enabled: bool
                 .distance_context_trees = true,
             },
         );
-        selection.consider(trace_enabled, trace, allocator, distance_context_candidate, distance_context_stats, freeQualityRecorded);
+        considerCounted(1, &selection, trace_enabled, trace, allocator, distance_context_candidate, distance_context_stats);
     }
     if (literal_splits.three != null) if (literal_splits.two) |two_literal| {
         var two_literal_stats = baseline_stats;
         const two_literal_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &two_literal_stats, options, baseline, two_literal, command_split, distance_split);
-        selection.consider(trace_enabled, trace, allocator, two_literal_candidate, two_literal_stats, freeQualityRecorded);
+        considerCounted(2, &selection, trace_enabled, trace, allocator, two_literal_candidate, two_literal_stats);
     };
     if (literal_splits.clustered) |clustered_literal| {
         var clustered_literal_stats = baseline_stats;
         const clustered_literal_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &clustered_literal_stats, options, baseline, clustered_literal, command_split, distance_split);
-        selection.consider(trace_enabled, trace, allocator, clustered_literal_candidate, clustered_literal_stats, freeQualityRecorded);
+        considerCounted(3, &selection, trace_enabled, trace, allocator, clustered_literal_candidate, clustered_literal_stats);
     }
     if (literal_splits.alternating_four) |alternating_literal| {
         var alternating_literal_stats = baseline_stats;
         const alternating_literal_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &alternating_literal_stats, options, baseline, alternating_literal, command_split, distance_split);
-        selection.consider(trace_enabled, trace, allocator, alternating_literal_candidate, alternating_literal_stats, freeQualityRecorded);
+        considerCounted(4, &selection, trace_enabled, trace, allocator, alternating_literal_candidate, alternating_literal_stats);
     }
     if (literal_splits.reuse_first_four) |reused_literal| {
         var reused_literal_stats = baseline_stats;
         const reused_literal_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &reused_literal_stats, options, baseline, reused_literal, command_split, distance_split);
-        selection.consider(trace_enabled, trace, allocator, reused_literal_candidate, reused_literal_stats, freeQualityRecorded);
+        considerCounted(5, &selection, trace_enabled, trace, allocator, reused_literal_candidate, reused_literal_stats);
     }
     if (literal_splits.four) |four_literal| {
         var four_literal_stats = baseline_stats;
         const four_literal_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &four_literal_stats, options, baseline, four_literal, command_split, distance_split);
-        selection.consider(trace_enabled, trace, allocator, four_literal_candidate, four_literal_stats, freeQualityRecorded);
+        considerCounted(6, &selection, trace_enabled, trace, allocator, four_literal_candidate, four_literal_stats);
     }
     if (literal_splits.dynamic) |dynamic_literal| {
         var dynamic_literal_stats = baseline_stats;
         const dynamic_literal_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &dynamic_literal_stats, options, baseline, dynamic_literal, command_split, distance_split);
-        selection.consider(trace_enabled, trace, allocator, dynamic_literal_candidate, dynamic_literal_stats, freeQualityRecorded);
+        considerCounted(7, &selection, trace_enabled, trace, allocator, dynamic_literal_candidate, dynamic_literal_stats);
     }
     if (has_legacy_split) if (adaptive_literal) |*split| {
         var adaptive_literal_stats = baseline_stats;
@@ -12560,7 +12587,7 @@ fn encodeEntropySplitCandidateWithReferenceRecorded(comptime trace_enabled: bool
             selection.currentReference(trace_enabled, trace),
         );
         if (adaptive_literal_candidate) |wire| {
-            selection.consider(trace_enabled, trace, allocator, wire, adaptive_literal_stats, freeQualityRecorded);
+            considerCounted(8, &selection, trace_enabled, trace, allocator, wire, adaptive_literal_stats);
         }
     };
     if (joint_literal) |*joint| {
@@ -12576,62 +12603,62 @@ fn encodeEntropySplitCandidateWithReferenceRecorded(comptime trace_enabled: bool
             baseline,
             joint,
         );
-        selection.consider(trace_enabled, trace, allocator, joint_candidate, joint_stats, freeQualityRecorded);
+        considerCounted(9, &selection, trace_enabled, trace, allocator, joint_candidate, joint_stats);
     }
     if (symbol_splits.command.clustered) |clustered| {
         var clustered_stats = baseline_stats;
         const clustered_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &clustered_stats, options, baseline, literal_split, clustered, distance_split);
-        selection.consider(trace_enabled, trace, allocator, clustered_candidate, clustered_stats, freeQualityRecorded);
+        considerCounted(10, &selection, trace_enabled, trace, allocator, clustered_candidate, clustered_stats);
     }
     if (symbol_splits.command.alternating_four) |alternating| {
         var alternating_stats = baseline_stats;
         const alternating_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &alternating_stats, options, baseline, literal_split, alternating, distance_split);
-        selection.consider(trace_enabled, trace, allocator, alternating_candidate, alternating_stats, freeQualityRecorded);
+        considerCounted(11, &selection, trace_enabled, trace, allocator, alternating_candidate, alternating_stats);
     }
     if (symbol_splits.command.reuse_first_four) |reused| {
         var reused_stats = baseline_stats;
         const reused_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &reused_stats, options, baseline, literal_split, reused, distance_split);
-        selection.consider(trace_enabled, trace, allocator, reused_candidate, reused_stats, freeQualityRecorded);
+        considerCounted(12, &selection, trace_enabled, trace, allocator, reused_candidate, reused_stats);
     }
     if (symbol_splits.command.four) |four| {
         var four_stats = baseline_stats;
         const four_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &four_stats, options, baseline, literal_split, four, distance_split);
-        selection.consider(trace_enabled, trace, allocator, four_candidate, four_stats, freeQualityRecorded);
+        considerCounted(13, &selection, trace_enabled, trace, allocator, four_candidate, four_stats);
     }
     if (symbol_splits.command.dynamic) |dynamic| {
         var dynamic_stats = baseline_stats;
         const dynamic_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &dynamic_stats, options, baseline, literal_split, dynamic, distance_split);
-        selection.consider(trace_enabled, trace, allocator, dynamic_candidate, dynamic_stats, freeQualityRecorded);
+        considerCounted(14, &selection, trace_enabled, trace, allocator, dynamic_candidate, dynamic_stats);
     }
     if (distance_splits.three != null) if (distance_splits.two) |two_distance| {
         var two_distance_stats = baseline_stats;
         const two_distance_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &two_distance_stats, options, baseline, literal_split, command_split, two_distance);
-        selection.consider(trace_enabled, trace, allocator, two_distance_candidate, two_distance_stats, freeQualityRecorded);
+        considerCounted(15, &selection, trace_enabled, trace, allocator, two_distance_candidate, two_distance_stats);
     };
     if (distance_splits.clustered) |clustered_distance| {
         var clustered_distance_stats = baseline_stats;
         const clustered_distance_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &clustered_distance_stats, options, baseline, literal_split, command_split, clustered_distance);
-        selection.consider(trace_enabled, trace, allocator, clustered_distance_candidate, clustered_distance_stats, freeQualityRecorded);
+        considerCounted(16, &selection, trace_enabled, trace, allocator, clustered_distance_candidate, clustered_distance_stats);
     }
     if (distance_splits.alternating_four) |alternating_distance| {
         var alternating_distance_stats = baseline_stats;
         const alternating_distance_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &alternating_distance_stats, options, baseline, literal_split, command_split, alternating_distance);
-        selection.consider(trace_enabled, trace, allocator, alternating_distance_candidate, alternating_distance_stats, freeQualityRecorded);
+        considerCounted(17, &selection, trace_enabled, trace, allocator, alternating_distance_candidate, alternating_distance_stats);
     }
     if (distance_splits.reuse_first_four) |reused_distance| {
         var reused_distance_stats = baseline_stats;
         const reused_distance_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &reused_distance_stats, options, baseline, literal_split, command_split, reused_distance);
-        selection.consider(trace_enabled, trace, allocator, reused_distance_candidate, reused_distance_stats, freeQualityRecorded);
+        considerCounted(18, &selection, trace_enabled, trace, allocator, reused_distance_candidate, reused_distance_stats);
     }
     if (distance_splits.four) |four_distance| {
         var four_distance_stats = baseline_stats;
         const four_distance_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &four_distance_stats, options, baseline, literal_split, command_split, four_distance);
-        selection.consider(trace_enabled, trace, allocator, four_distance_candidate, four_distance_stats, freeQualityRecorded);
+        considerCounted(19, &selection, trace_enabled, trace, allocator, four_distance_candidate, four_distance_stats);
     }
     if (distance_splits.dynamic) |dynamic_distance| {
         var dynamic_distance_stats = baseline_stats;
         const dynamic_distance_candidate = try encodeEntropySplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, &dynamic_distance_stats, options, baseline, literal_split, command_split, dynamic_distance);
-        selection.consider(trace_enabled, trace, allocator, dynamic_distance_candidate, dynamic_distance_stats, freeQualityRecorded);
+        considerCounted(20, &selection, trace_enabled, trace, allocator, dynamic_distance_candidate, dynamic_distance_stats);
     }
     // This later standalone adaptive command wire is subsumed by the combined
     // command+distance candidate whenever both plans exist, so skip its
@@ -12651,11 +12678,13 @@ fn encodeEntropySplitCandidateWithReferenceRecorded(comptime trace_enabled: bool
             baseline,
             adaptive_command,
         );
-        selection.consider(trace_enabled, trace, allocator, adaptive_candidate, adaptive_stats, freeQualityRecorded);
+        considerCounted(21, &selection, trace_enabled, trace, allocator, adaptive_candidate, adaptive_stats);
     };
     if (has_legacy_split or adaptive_literal != null or symbol_splits.adaptive_command != null) if (symbol_splits.adaptive_distance) |*adaptive_distance| {
         var adaptive_stats = baseline_stats;
-        const adaptive_candidate = try encodeEntropyAdaptiveDistanceSplitWireCandidateAllocRecorded(
+        // The counted path emits only when the selected plan beats the
+        // incumbent; a losing plan never owns wire bytes.
+        const adaptive_candidate = try encodeEntropyAdaptiveDistanceSplitCountedRecorded(
             trace_enabled,
             trace,
             allocator,
@@ -12665,8 +12694,9 @@ fn encodeEntropySplitCandidateWithReferenceRecorded(comptime trace_enabled: bool
             options,
             baseline,
             adaptive_distance,
+            selection.currentReference(trace_enabled, trace),
         );
-        selection.consider(trace_enabled, trace, allocator, adaptive_candidate, adaptive_stats, freeQualityRecorded);
+        if (adaptive_candidate) |wire| considerCounted(22, &selection, trace_enabled, trace, allocator, wire, adaptive_stats);
     };
     if (symbol_splits.adaptive_command) |*adaptive_command| if (symbol_splits.adaptive_distance) |*adaptive_distance| {
         var combined_stats = baseline_stats;
@@ -12682,7 +12712,7 @@ fn encodeEntropySplitCandidateWithReferenceRecorded(comptime trace_enabled: bool
             adaptive_command,
             adaptive_distance,
         );
-        selection.consider(trace_enabled, trace, allocator, combined_candidate, combined_stats, freeQualityRecorded);
+        considerCounted(23, &selection, trace_enabled, trace, allocator, combined_candidate, combined_stats);
     };
     const selected = selection.take() orelse return null;
     stats.* = selected.stats;
@@ -13063,12 +13093,14 @@ fn useCountedAdaptiveDistanceContexts(
     const baseline = PreferredShape.from(baseline_input);
     if (comptime builtin.is_test) if (test_disable_counted_adaptive_distance_contexts) return false;
     return input.len >= 64 * 1024 and baseline.use_recent_distances and
-        (baseline.alternate_literal_context_count != 0 or baseline.alternate_plain_literals) and
         countedAdaptiveDistanceSupported(options, commands) and
         prepared_adaptive_distance.bounded(commands.len, options.adaptive_distance_split.?) and
         prepared_literal.supported(options);
 }
 
+/// Prepares every alternate literal context without writing, then emits only
+/// the selected one. With an incumbent reference, a selected plan that does
+/// not beat it releases its prepared state and returns null instead of a wire.
 fn encodeCountedAdaptiveDistanceContextsRecorded(
     comptime trace_enabled: bool,
     trace: quality_profile.Recorder(trace_enabled),
@@ -13078,7 +13110,8 @@ fn encodeCountedAdaptiveDistanceContextsRecorded(
     stats: *encoder_stats.PlannedEncodeStats,
     options: CommandPlanEncodeOptions,
     baseline_input: anytype,
-) Error![]u8 {
+    incumbent: ?quality_profile.CandidateRef,
+) Error!?[]u8 {
     const baseline = PreferredShape.from(baseline_input);
     const initial_stats = stats.*;
     errdefer stats.* = initial_stats;
@@ -13156,6 +13189,12 @@ fn encodeCountedAdaptiveDistanceContextsRecorded(
             selected_reference = plain_reference;
         }
     }
+    if (incumbent) |reference| {
+        if (!trace.preferReferences(selected_reference, reference)) {
+            stats.* = initial_stats;
+            return null;
+        }
+    }
     const encoded = try emitPreparedAdaptiveDistanceCommandPlanRecorded(
         trace_enabled,
         trace,
@@ -13173,16 +13212,11 @@ fn encodeCountedAdaptiveDistanceContextsRecorded(
     return encoded;
 }
 
-fn encodeEntropySplitWireCandidateInternalAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline_input: anytype, literal_split: ?literal_block_split.Result, adaptive_literal_split: ?*const block_split_plan.Plan, joint_literal: ?*const literal_entropy_plan.Plan, command_split: ?command_block_split.Result, adaptive_command_split: ?*const block_split_plan.Plan, distance_split: ?distance_block_split.Result, adaptive_distance_split: ?*const block_split_plan.Plan) Error![]u8 {
-    const baseline = PreferredShape.from(baseline_input);
-    var profile_scope = trace.begin(.other, input.len, commands.len);
-    defer profile_scope.finish();
-    errdefer |err| profile_scope.failure(err);
-
-    const initial_stats = stats.*;
-    const primary_options: CommandPlanEncodeOptions = .{
-        // Literal block splitting disables context trees, while command and
-        // distance splitting retain the winning context candidate.
+/// Wire options for one split candidate. Literal block splitting disables
+/// context trees, while command and distance splitting retain the winning
+/// context candidate.
+fn splitCandidatePrimaryOptions(options: LazyWireOptions, baseline: PreferredShape, literal_split: ?literal_block_split.Result, adaptive_literal_split: ?*const block_split_plan.Plan, joint_literal: ?*const literal_entropy_plan.Plan, command_split: ?command_block_split.Result, adaptive_command_split: ?*const block_split_plan.Plan, distance_split: ?distance_block_split.Result, adaptive_distance_split: ?*const block_split_plan.Plan) CommandPlanEncodeOptions {
+    return .{
         .shared_literal_models = options.shared_literal_models,
         .use_recent_distances = baseline.use_recent_distances,
         .disable_literal_context_modeling = literal_context_policy.disabled(options),
@@ -13201,12 +13235,38 @@ fn encodeEntropySplitWireCandidateInternalAllocRecorded(comptime trace_enabled: 
         .initial_output_pos = options.initial_output_pos,
         .starting_last_distances = options.starting_last_distances,
     };
+}
+
+/// Standalone adaptive distance candidate with compare-before-emit. When the
+/// counted path is eligible, the selected plan is emitted only if it beats
+/// `incumbent`; otherwise the materialized path runs as before.
+fn encodeEntropyAdaptiveDistanceSplitCountedRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline_input: anytype, adaptive_distance_split: *const block_split_plan.Plan, incumbent: quality_profile.CandidateRef) Error!?[]u8 {
+    const baseline = PreferredShape.from(baseline_input);
+    const primary_options = splitCandidatePrimaryOptions(options, baseline, null, null, null, null, null, null, adaptive_distance_split);
     if (useCountedAdaptiveDistanceContexts(input, commands, baseline, primary_options)) {
         var counted_options = primary_options;
         if (options.shared_common) |common| {
             if (sharedCommandModelMatches(common, commands, counted_options)) counted_options.prepared_common = common;
         }
-        return encodeCountedAdaptiveDistanceContextsRecorded(trace_enabled, trace, allocator, input, commands, stats, counted_options, baseline);
+        return encodeCountedAdaptiveDistanceContextsRecorded(trace_enabled, trace, allocator, input, commands, stats, counted_options, baseline, incumbent);
+    }
+    return try encodeEntropyAdaptiveDistanceSplitWireCandidateAllocRecorded(trace_enabled, trace, allocator, input, commands, stats, options, baseline, adaptive_distance_split);
+}
+
+fn encodeEntropySplitWireCandidateInternalAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline_input: anytype, literal_split: ?literal_block_split.Result, adaptive_literal_split: ?*const block_split_plan.Plan, joint_literal: ?*const literal_entropy_plan.Plan, command_split: ?command_block_split.Result, adaptive_command_split: ?*const block_split_plan.Plan, distance_split: ?distance_block_split.Result, adaptive_distance_split: ?*const block_split_plan.Plan) Error![]u8 {
+    const baseline = PreferredShape.from(baseline_input);
+    var profile_scope = trace.begin(.other, input.len, commands.len);
+    defer profile_scope.finish();
+    errdefer |err| profile_scope.failure(err);
+
+    const initial_stats = stats.*;
+    const primary_options = splitCandidatePrimaryOptions(options, baseline, literal_split, adaptive_literal_split, joint_literal, command_split, adaptive_command_split, distance_split, adaptive_distance_split);
+    if (useCountedAdaptiveDistanceContexts(input, commands, baseline, primary_options)) {
+        var counted_options = primary_options;
+        if (options.shared_common) |common| {
+            if (sharedCommandModelMatches(common, commands, counted_options)) counted_options.prepared_common = common;
+        }
+        return (try encodeCountedAdaptiveDistanceContextsRecorded(trace_enabled, trace, allocator, input, commands, stats, counted_options, baseline, null)) orelse error.InvalidBlockPlan;
     }
     var selected_stats = initial_stats;
     var selected = try encodeCommandPlanWithOptionsAllocRecorded(trace_enabled, trace, allocator, input, commands, null, &selected_stats, primary_options);
@@ -46363,16 +46423,20 @@ const DeferredPreferredTestCodec = struct {
     pub const Profile = QualityQ8Profile;
     pub const MemoryProfile = EncodeMemoryProfile;
     pub const decode = decodeStreamAlloc;
-    pub const Counters = struct { views: usize, late_emits: usize, split_winners: usize };
+    pub const Counters = struct { views: usize, late_emits: usize, split_winners: usize, split_taken: [4]usize, split_won: [4]usize, cascade_taken: [split_cascade_sites]usize, cascade_won: [split_cascade_sites]usize };
     pub const PublicResult = struct { wire: []u8, counters: Counters };
     pub const GroupResult = struct { wire: []u8, stats: Stats, counters: Counters };
     fn resetCounters() void {
         test_deferred_preferred_views = 0;
         test_deferred_preferred_late_emits = 0;
         test_deferred_preferred_split_winners = 0;
+        test_split_candidate_taken = .{ 0, 0, 0, 0 };
+        test_split_candidate_won = .{ 0, 0, 0, 0 };
+        test_split_cascade_taken = @splat(0);
+        test_split_cascade_won = @splat(0);
     }
     fn captureCounters() Counters {
-        return .{ .views = test_deferred_preferred_views, .late_emits = test_deferred_preferred_late_emits, .split_winners = test_deferred_preferred_split_winners };
+        return .{ .views = test_deferred_preferred_views, .late_emits = test_deferred_preferred_late_emits, .split_winners = test_deferred_preferred_split_winners, .split_taken = test_split_candidate_taken, .split_won = test_split_candidate_won, .cascade_taken = test_split_cascade_taken, .cascade_won = test_split_cascade_won };
     }
     pub fn groupOptions(public_options: PublicOptions) Error!GroupOptions {
         const schedule = try resolvedQualitySchedule(public_options);
