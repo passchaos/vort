@@ -99,16 +99,32 @@ pub fn Encoder(comptime Codec: type) type {
             var prepared: Codec.SequencePrepareResult = .{ .ready = false };
             if (records.items.len != 0 and try Codec.writeSequences(allocator, candidate, block, last, records.items, scratch, block_scratch, state))
                 prepared = try Codec.prepareSequencesFromRecords(allocator, candidate, block, last, state, scratch, records.items);
-            var next_huffman = state.previous_huffman_plan;
-            if (!try Codec.writeHuffman(allocator, fallback, block, last, &next_huffman))
-                try Codec.writeRaw(allocator, fallback, block, last);
-            if (prepared.ready and candidate.items.len <= fallback.items.len) {
-                try Codec.commitSequencesPrepared(allocator, out, candidate.items, last, state, prepared.final_offsets);
-                state.previous_huffman_plan = null;
-                countReferences(profile, source, records.items);
+            const prepare_fallback = if (@hasDecl(Codec, "use_prepared_fallback")) Codec.use_prepared_fallback else false;
+            if (comptime prepare_fallback) {
+                const plan = try Codec.prepareFallback(block, if (state.previous_huffman_plan) |*previous| previous else null);
+                if (prepared.ready and candidate.items.len <= plan.wireBytes()) {
+                    try Codec.commitSequencesPrepared(allocator, out, candidate.items, last, state, prepared.final_offsets);
+                    state.previous_huffman_plan = null;
+                    countReferences(profile, source, records.items);
+                } else {
+                    try Codec.writeFallbackPrepared(allocator, fallback, block, last, &plan);
+                    try out.appendSlice(allocator, fallback.items);
+                    if (plan.nextHuffman()) |next| state.previous_huffman_plan = next;
+                }
             } else {
-                try out.appendSlice(allocator, fallback.items);
-                if (blockType(fallback.items) == 2) state.previous_huffman_plan = next_huffman;
+                // Independent legacy reference: retain its materialized tree,
+                // streams, payload and complete fallback arbitration.
+                var next_huffman = state.previous_huffman_plan;
+                if (!try Codec.writeHuffman(allocator, fallback, block, last, &next_huffman))
+                    try Codec.writeRaw(allocator, fallback, block, last);
+                if (prepared.ready and candidate.items.len <= fallback.items.len) {
+                    try Codec.commitSequencesPrepared(allocator, out, candidate.items, last, state, prepared.final_offsets);
+                    state.previous_huffman_plan = null;
+                    countReferences(profile, source, records.items);
+                } else {
+                    try out.appendSlice(allocator, fallback.items);
+                    if (blockType(fallback.items) == 2) state.previous_huffman_plan = next_huffman;
+                }
             }
             countBlock(profile, out.items[output_start..]);
         }

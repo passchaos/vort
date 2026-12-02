@@ -34,7 +34,7 @@ off the managed ledger path:
   The four policy reads combine into one branch.
 - `build/codec_encode_plans.zig` is split into `deflate_stream_resources.zig`
   and `zstd_huffman_fallback.zig` over a shared `codec_test_gate.zig`, so the
-  Deflate increment can be committed without the rejected Zstd prototype.
+  Deflate increment commits independently of the Zstd fallback prototype.
 
 The failure-progress oracle now accepts every raw byte as either delivered
 past the header or retained in the wrapper's own pending list. The former

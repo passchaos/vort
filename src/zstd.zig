@@ -2112,59 +2112,86 @@ const IncrementalEncoderCodec = struct {
 
 const IncrementalBlockEmitter = incremental_block_emitter.Emitter(IncrementalEncoderCodec);
 
-const ControlledEncoderCodec = struct {
-    pub const Error = zstd.Error;
-    pub const Options = NativeFrameOptions;
-    pub const Dictionary = NativeDictionary;
-    pub const State = LiteralOnlyEncoderState;
-    pub const SequenceScratch = LargeSequenceScratch;
-    pub const BlockScratch = NativeBlockEncodeScratch;
-    pub const SequencePrepareResult = struct {
-        ready: bool,
-        /// Final repcodes already computed while preparing the candidate.
-        final_offsets: ?[3]usize = null,
-    };
-    pub fn writeHeader(allocator: std.mem.Allocator, out: *std.ArrayList(u8), input_len: usize, options: Options) zstd.Error!void {
-        try emitFrameHeader(allocator, out, try checkedUsizeToU64(input_len), options);
-    }
-    pub fn blockSize(options: Options) zstd.Error!usize {
-        return nativeBlockSizeMax(options);
-    }
-    pub fn matchWindow(options: Options, frame_offset: Count, block_len: usize, last: bool) zstd.Error!usize {
-        return (try nativeMatchWindowLenForBlock(options, frame_offset, block_len, last)) orelse try nativeEncoderWindowLen(options);
-    }
-    pub fn ensureState(state: *State, dictionary: ?ControlledEncoderCodec.Dictionary) zstd.Error!void {
-        try ensureEncoderSequenceState(state, dictionary);
-    }
-    pub fn clearBlockScratch(scratch: *BlockScratch) void {
-        scratch.clearRetainingCapacity();
-    }
-    pub fn rle(block: []const u8) bool {
-        return rleByte(block) != null;
-    }
-    pub fn writeRaw(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool) zstd.Error!void {
-        try emitBlock(allocator, out, block, last);
-    }
-    pub fn writeHuffman(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, plan: *?SmallHuffmanLiteralPlan) zstd.Error!bool {
-        return emitSmallHuffmanLiteralBlock(allocator, out, block, last, plan);
-    }
-    pub fn writeSequences(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, records: []const controlled_source.Record, scratch: *SequenceScratch, block_scratch: *BlockScratch, state: *State) zstd.Error!bool {
-        if (records.len == 0 or records.len > max_large_native_sequence_count) return false;
-        const count = records.len;
-        try scratch.values.resize(allocator, std.math.mul(usize, count, 4) catch return error.IntegerOverflow);
-        const literal_lens = scratch.values.items[0..count];
-        const offsets = scratch.values.items[count .. count * 2];
-        const match_lens = scratch.values.items[count * 2 .. count * 3];
-        const literal_ends = scratch.values.items[count * 3 .. count * 4];
-        for (records, 0..) |record, index| {
-            literal_lens[index] = record.literal_len;
-            offsets[index] = record.distance;
-            match_lens[index] = record.match_len;
-            literal_ends[index] = record.match_end;
+const ControlledEncoderCodec = ControlledEncoderCodecFor(true);
+
+fn ControlledEncoderCodecFor(comptime prepared_fallback: bool) type {
+    return struct {
+        pub const use_prepared_fallback = prepared_fallback;
+        pub const FallbackPlan = LiteralFallback.Plan;
+        pub const Error = zstd.Error;
+        pub const Options = NativeFrameOptions;
+        pub const Dictionary = NativeDictionary;
+        pub const State = LiteralOnlyEncoderState;
+        pub const SequenceScratch = LargeSequenceScratch;
+        pub const BlockScratch = NativeBlockEncodeScratch;
+        pub const SequencePrepareResult = struct {
+            ready: bool,
+            /// Final repcodes already computed while preparing the candidate.
+            final_offsets: ?[3]usize = null,
+        };
+        pub fn writeHeader(allocator: std.mem.Allocator, out: *std.ArrayList(u8), input_len: usize, options: Options) zstd.Error!void {
+            try emitFrameHeader(allocator, out, try checkedUsizeToU64(input_len), options);
         }
-        const tail_start = records[records.len - 1].match_end;
-        if (count > max_native_sequence_count)
-            return emitLargeSequenceCompressedBlockWithState(
+        pub fn blockSize(options: Options) zstd.Error!usize {
+            return nativeBlockSizeMax(options);
+        }
+        pub fn matchWindow(options: Options, frame_offset: Count, block_len: usize, last: bool) zstd.Error!usize {
+            return (try nativeMatchWindowLenForBlock(options, frame_offset, block_len, last)) orelse try nativeEncoderWindowLen(options);
+        }
+        pub fn ensureState(state: *State, dictionary: ?ControlledEncoderCodec.Dictionary) zstd.Error!void {
+            try ensureEncoderSequenceState(state, dictionary);
+        }
+        pub fn clearBlockScratch(scratch: *BlockScratch) void {
+            scratch.clearRetainingCapacity();
+        }
+        pub fn rle(block: []const u8) bool {
+            return rleByte(block) != null;
+        }
+        pub fn writeRaw(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool) zstd.Error!void {
+            try emitBlock(allocator, out, block, last);
+        }
+        pub fn writeHuffman(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, plan: *?SmallHuffmanLiteralPlan) zstd.Error!bool {
+            return emitSmallHuffmanLiteralBlock(allocator, out, block, last, plan);
+        }
+        pub fn prepareFallback(block: []const u8, previous: ?*const SmallHuffmanLiteralPlan) zstd.Error!FallbackPlan {
+            return LiteralFallback.prepare(block, previous);
+        }
+        pub fn writeFallbackPrepared(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, plan: *const FallbackPlan) zstd.Error!void {
+            return LiteralFallback.appendPrepared(allocator, out, block, last, plan);
+        }
+        pub fn writeSequences(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, records: []const controlled_source.Record, scratch: *SequenceScratch, block_scratch: *BlockScratch, state: *State) zstd.Error!bool {
+            if (records.len == 0 or records.len > max_large_native_sequence_count) return false;
+            const count = records.len;
+            try scratch.values.resize(allocator, std.math.mul(usize, count, 4) catch return error.IntegerOverflow);
+            const literal_lens = scratch.values.items[0..count];
+            const offsets = scratch.values.items[count .. count * 2];
+            const match_lens = scratch.values.items[count * 2 .. count * 3];
+            const literal_ends = scratch.values.items[count * 3 .. count * 4];
+            for (records, 0..) |record, index| {
+                literal_lens[index] = record.literal_len;
+                offsets[index] = record.distance;
+                match_lens[index] = record.match_len;
+                literal_ends[index] = record.match_end;
+            }
+            const tail_start = records[records.len - 1].match_end;
+            if (count > max_native_sequence_count)
+                return emitLargeSequenceCompressedBlockWithState(
+                    allocator,
+                    out,
+                    block,
+                    last,
+                    literal_lens,
+                    offsets,
+                    match_lens,
+                    literal_ends,
+                    tail_start,
+                    scratch,
+                    if (state.sequence_state.previous_tables) |*tables| tables else null,
+                    state.sequence_state.repeated_offsets,
+                );
+            if (state.sequence_state.previous_tables == null and std.meta.eql(state.sequence_state.repeated_offsets, initial_repeated_offsets))
+                return emitBestSequenceCompressedBlockWithScratch(allocator, out, block, last, literal_lens, offsets, match_lens, literal_ends, tail_start, &block_scratch.single_sequence_emit);
+            return replaceSequenceCandidateWithFrameState(
                 allocator,
                 out,
                 block,
@@ -2174,168 +2201,153 @@ const ControlledEncoderCodec = struct {
                 match_lens,
                 literal_ends,
                 tail_start,
-                scratch,
-                if (state.sequence_state.previous_tables) |*tables| tables else null,
-                state.sequence_state.repeated_offsets,
+                &state.sequence_state,
             );
-        if (state.sequence_state.previous_tables == null and std.meta.eql(state.sequence_state.repeated_offsets, initial_repeated_offsets))
-            return emitBestSequenceCompressedBlockWithScratch(allocator, out, block, last, literal_lens, offsets, match_lens, literal_ends, tail_start, &block_scratch.single_sequence_emit);
-        return replaceSequenceCandidateWithFrameState(
-            allocator,
-            out,
-            block,
-            last,
-            literal_lens,
-            offsets,
-            match_lens,
-            literal_ends,
-            tail_start,
-            &state.sequence_state,
-        );
-    }
-    pub fn prepareSequences(allocator: std.mem.Allocator, candidate: *std.ArrayList(u8), block: []const u8, last: bool, state: *State, scratch: *SequenceScratch) zstd.Error!SequencePrepareResult {
-        var final_offsets: ?[3]usize = null;
-        const ready = try prepareSequenceCandidateForFrameWithScratchFinal(allocator, candidate, block, last, &state.sequence_state, scratch, &final_offsets);
-        return .{ .ready = ready, .final_offsets = final_offsets };
-    }
-    pub fn prepareSequencesFromRecords(allocator: std.mem.Allocator, candidate: *std.ArrayList(u8), block: []const u8, last: bool, state: *State, scratch: *SequenceScratch, records: []const controlled_source.Record) zstd.Error!SequencePrepareResult {
-        _ = allocator;
-        _ = candidate;
-        _ = block;
-        _ = last;
-        if (records.len == 0) return .{ .ready = true };
-        if (state.sequence_state.previous_tables == null and std.meta.eql(state.sequence_state.repeated_offsets, initial_repeated_offsets))
-            return .{ .ready = true };
-        const count = records.len;
-        if (count > max_native_sequence_count) {
-            // writeSequences already emitted this large candidate against the
-            // current frame state, so only its proven repcodes need to cross.
-            return .{ .ready = true, .final_offsets = scratch.offset_extras.items[0..3].* };
         }
-        var final_offsets = state.sequence_state.repeated_offsets;
-        for (records) |record|
-            _ = try chooseOffsetSequenceCodeWithExtra(record.literal_len, record.distance, &final_offsets);
-        return .{ .ready = true, .final_offsets = final_offsets };
-    }
-    pub fn commitSequencesPrepared(allocator: std.mem.Allocator, out: *std.ArrayList(u8), candidate: []const u8, last: bool, state: *State, final_offsets: ?[3]usize) zstd.Error!void {
-        try appendSequenceCandidateAndCommitWithReps(allocator, out, candidate, last, &state.sequence_state, final_offsets);
-    }
-    pub fn commitSequences(allocator: std.mem.Allocator, out: *std.ArrayList(u8), candidate: []const u8, last: bool, state: *State) zstd.Error!void {
-        try appendSequenceCandidateAndCommit(allocator, out, candidate, last, &state.sequence_state);
-    }
-    pub fn hqModel(state: *State, dictionary: ?ControlledEncoderCodec.Dictionary) zstd.Error!hq_parser.EntropyModel {
-        if (state.hq_entropy) |model| return model;
-        var model = try hqModelFromCommitted(state, state.previous_huffman_plan);
-        model.initialized = dictionary != null;
-        model.origin = if (dictionary != null) .dictionary else .predefined;
-        if (dictionary) |dict| {
-            const initial = try initialSequenceFrameState(dict);
-            if (initial.previous_huffman_tree) |tree| fillHqHuffman(&model, tree);
+        pub fn prepareSequences(allocator: std.mem.Allocator, candidate: *std.ArrayList(u8), block: []const u8, last: bool, state: *State, scratch: *SequenceScratch) zstd.Error!SequencePrepareResult {
+            var final_offsets: ?[3]usize = null;
+            const ready = try prepareSequenceCandidateForFrameWithScratchFinal(allocator, candidate, block, last, &state.sequence_state, scratch, &final_offsets);
+            return .{ .ready = ready, .final_offsets = final_offsets };
         }
-        return model;
-    }
-    fn fillHqHuffman(model: *hq_parser.EntropyModel, tree: StdZstdHuffmanTree) void {
-        model.literal_prices = @splat(hq_parser.prices.maximum_symbol_price);
-        model.literal_frequencies = @splat(0);
-        for (tree.nodes[0 .. @as(usize, tree.symbol_count_minus_one) + 1]) |node| {
-            if (node.weight == 0) continue;
-            const bits: u32 = @as(u32, tree.max_bit_count) + 1 - node.weight;
-            model.literal_prices[node.symbol] = bits * hq_parser.prices.scale;
-            model.literal_frequencies[node.symbol] = @as(u32, 1) << @intCast(node.weight - 1);
+        pub fn prepareSequencesFromRecords(allocator: std.mem.Allocator, candidate: *std.ArrayList(u8), block: []const u8, last: bool, state: *State, scratch: *SequenceScratch, records: []const controlled_source.Record) zstd.Error!SequencePrepareResult {
+            _ = allocator;
+            _ = candidate;
+            _ = block;
+            _ = last;
+            if (records.len == 0) return .{ .ready = true };
+            if (state.sequence_state.previous_tables == null and std.meta.eql(state.sequence_state.repeated_offsets, initial_repeated_offsets))
+                return .{ .ready = true };
+            const count = records.len;
+            if (count > max_native_sequence_count) {
+                // writeSequences already emitted this large candidate against the
+                // current frame state, so only its proven repcodes need to cross.
+                return .{ .ready = true, .final_offsets = scratch.offset_extras.items[0..3].* };
+            }
+            var final_offsets = state.sequence_state.repeated_offsets;
+            for (records) |record|
+                _ = try chooseOffsetSequenceCodeWithExtra(record.literal_len, record.distance, &final_offsets);
+            return .{ .ready = true, .final_offsets = final_offsets };
         }
-    }
-    fn fillHqSequence(prices: []u32, frequencies: []u32, tables: *const SequenceTables, kind: SequenceTableKind) zstd.Error!void {
-        @memset(frequencies, 0);
-        const source = previousSequenceTable(tables, kind);
-        if (source.mode == .rle) {
-            const symbol = source.rle orelse return error.CorruptFrame;
-            for (frequencies, 0..) |*frequency, code| if (sequenceSymbolMatchesCode(symbol, kind, @intCast(code))) {
-                frequency.* = 1;
-                break;
-            };
-        } else {
-            for (source.symbols) |symbol| {
-                var found = false;
+        pub fn commitSequencesPrepared(allocator: std.mem.Allocator, out: *std.ArrayList(u8), candidate: []const u8, last: bool, state: *State, final_offsets: ?[3]usize) zstd.Error!void {
+            try appendSequenceCandidateAndCommitWithReps(allocator, out, candidate, last, &state.sequence_state, final_offsets);
+        }
+        pub fn commitSequences(allocator: std.mem.Allocator, out: *std.ArrayList(u8), candidate: []const u8, last: bool, state: *State) zstd.Error!void {
+            try appendSequenceCandidateAndCommit(allocator, out, candidate, last, &state.sequence_state);
+        }
+        pub fn hqModel(state: *State, dictionary: ?ControlledEncoderCodec.Dictionary) zstd.Error!hq_parser.EntropyModel {
+            if (state.hq_entropy) |model| return model;
+            var model = try hqModelFromCommitted(state, state.previous_huffman_plan);
+            model.initialized = dictionary != null;
+            model.origin = if (dictionary != null) .dictionary else .predefined;
+            if (dictionary) |dict| {
+                const initial = try initialSequenceFrameState(dict);
+                if (initial.previous_huffman_tree) |tree| fillHqHuffman(&model, tree);
+            }
+            return model;
+        }
+        fn fillHqHuffman(model: *hq_parser.EntropyModel, tree: StdZstdHuffmanTree) void {
+            model.literal_prices = @splat(hq_parser.prices.maximum_symbol_price);
+            model.literal_frequencies = @splat(0);
+            for (tree.nodes[0 .. @as(usize, tree.symbol_count_minus_one) + 1]) |node| {
+                if (node.weight == 0) continue;
+                const bits: u32 = @as(u32, tree.max_bit_count) + 1 - node.weight;
+                model.literal_prices[node.symbol] = bits * hq_parser.prices.scale;
+                model.literal_frequencies[node.symbol] = @as(u32, 1) << @intCast(node.weight - 1);
+            }
+        }
+        fn fillHqSequence(prices: []u32, frequencies: []u32, tables: *const SequenceTables, kind: SequenceTableKind) zstd.Error!void {
+            @memset(frequencies, 0);
+            const source = previousSequenceTable(tables, kind);
+            if (source.mode == .rle) {
+                const symbol = source.rle orelse return error.CorruptFrame;
                 for (frequencies, 0..) |*frequency, code| if (sequenceSymbolMatchesCode(symbol, kind, @intCast(code))) {
-                    frequency.* += 1;
-                    found = true;
+                    frequency.* = 1;
                     break;
                 };
-                if (!found) return error.CorruptFrame;
+            } else {
+                for (source.symbols) |symbol| {
+                    var found = false;
+                    for (frequencies, 0..) |*frequency, code| if (sequenceSymbolMatchesCode(symbol, kind, @intCast(code))) {
+                        frequency.* += 1;
+                        found = true;
+                        break;
+                    };
+                    if (!found) return error.CorruptFrame;
+                }
             }
+            var total: u64 = 0;
+            for (frequencies) |frequency| total += frequency;
+            if (total == 0) return error.CorruptFrame;
+            for (prices, frequencies) |*price, frequency| price.* = hq_parser.prices.probabilityPrice(frequency, total);
         }
-        var total: u64 = 0;
-        for (frequencies) |frequency| total += frequency;
-        if (total == 0) return error.CorruptFrame;
-        for (prices, frequencies) |*price, frequency| price.* = hq_parser.prices.probabilityPrice(frequency, total);
-    }
-    pub fn hqModelFromCommitted(state: *State, literal_plan: ?SmallHuffmanLiteralPlan) zstd.Error!hq_parser.EntropyModel {
-        var model: hq_parser.EntropyModel = .{};
-        if (state.hq_entropy) |previous| {
-            model.literal_prices = previous.literal_prices;
-            model.literal_frequencies = previous.literal_frequencies;
-        }
-        if (literal_plan) |plan| {
-            for (&model.literal_prices, &model.literal_frequencies, plan.bit_counts) |*price, *frequency, bits| {
-                price.* = if (bits == 0) hq_parser.prices.maximum_symbol_price else @as(u32, bits) * hq_parser.prices.scale;
-                frequency.* = if (bits == 0) 0 else @as(u32, 1) << @intCast(11 - bits);
+        pub fn hqModelFromCommitted(state: *State, literal_plan: ?SmallHuffmanLiteralPlan) zstd.Error!hq_parser.EntropyModel {
+            var model: hq_parser.EntropyModel = .{};
+            if (state.hq_entropy) |previous| {
+                model.literal_prices = previous.literal_prices;
+                model.literal_frequencies = previous.literal_frequencies;
             }
+            if (literal_plan) |plan| {
+                for (&model.literal_prices, &model.literal_frequencies, plan.bit_counts) |*price, *frequency, bits| {
+                    price.* = if (bits == 0) hq_parser.prices.maximum_symbol_price else @as(u32, bits) * hq_parser.prices.scale;
+                    frequency.* = if (bits == 0) 0 else @as(u32, 1) << @intCast(11 - bits);
+                }
+            }
+            if (state.sequence_state.previous_tables) |*tables| {
+                try fillHqSequence(&model.ll_prices, &model.ll_frequencies, tables, .literal);
+                try fillHqSequence(&model.ml_prices, &model.ml_frequencies, tables, .match);
+                try fillHqSequence(&model.of_prices, &model.of_frequencies, tables, .offset);
+            }
+            model.initialized = true;
+            model.origin = .previous_block;
+            return model;
         }
-        if (state.sequence_state.previous_tables) |*tables| {
-            try fillHqSequence(&model.ll_prices, &model.ll_frequencies, tables, .literal);
-            try fillHqSequence(&model.ml_prices, &model.ml_frequencies, tables, .match);
-            try fillHqSequence(&model.of_prices, &model.of_frequencies, tables, .offset);
+        pub fn writeHqSequences(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, records: []const controlled_source.Record, scratch: *SequenceScratch, state: *State) zstd.Error!bool {
+            if (records.len == 0) return false;
+            if (records.len > max_large_native_sequence_count) return error.InvalidBlockPlan;
+            const count = records.len;
+            try scratch.values.resize(allocator, std.math.mul(usize, count, 5) catch return error.IntegerOverflow);
+            const ll = scratch.values.items[0..count];
+            const distances = scratch.values.items[count .. count * 2];
+            const ml = scratch.values.items[count * 2 .. count * 3];
+            const ends = scratch.values.items[count * 3 .. count * 4];
+            const values = scratch.values.items[count * 4 .. count * 5];
+            for (records, 0..) |record, index| {
+                ll[index] = record.literal_len;
+                distances[index] = record.distance;
+                ml[index] = record.match_len;
+                ends[index] = record.match_end;
+                values[index] = record.offset_value orelse return error.InvalidBlockPlan;
+            }
+            return emitLargeSequenceCompressedBlockWithStatePolicy(true, allocator, out, block, last, ll, distances, ml, ends, ends[count - 1], scratch, if (state.sequence_state.previous_tables) |*tables| tables else null, state.sequence_state.repeated_offsets, values);
         }
-        model.initialized = true;
-        model.origin = .previous_block;
-        return model;
-    }
-    pub fn writeHqSequences(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, records: []const controlled_source.Record, scratch: *SequenceScratch, state: *State) zstd.Error!bool {
-        if (records.len == 0) return false;
-        if (records.len > max_large_native_sequence_count) return error.InvalidBlockPlan;
-        const count = records.len;
-        try scratch.values.resize(allocator, std.math.mul(usize, count, 5) catch return error.IntegerOverflow);
-        const ll = scratch.values.items[0..count];
-        const distances = scratch.values.items[count .. count * 2];
-        const ml = scratch.values.items[count * 2 .. count * 3];
-        const ends = scratch.values.items[count * 3 .. count * 4];
-        const values = scratch.values.items[count * 4 .. count * 5];
-        for (records, 0..) |record, index| {
-            ll[index] = record.literal_len;
-            distances[index] = record.distance;
-            ml[index] = record.match_len;
-            ends[index] = record.match_end;
-            values[index] = record.offset_value orelse return error.InvalidBlockPlan;
+        pub fn commitHqSequences(allocator: std.mem.Allocator, out: *std.ArrayList(u8), candidate: []const u8, last: bool, state: *State, final_reps: [3]usize) zstd.Error!void {
+            _ = last;
+            if (candidate.len < 3) return error.CorruptFrame;
+            const header = std.mem.readInt(u24, candidate[0..3], .little);
+            if (((header >> 1) & 0x3) != 2 or candidate.len != @as(usize, header >> 3) + 3) return error.CorruptFrame;
+            const payload = candidate[3..];
+            var next = state.*;
+            var parse_state: SequenceFrameState = .{ .previous_tables = next.sequence_state.previous_tables };
+            const literals = try parseLiteralsSection(payload, &parse_state);
+            if (literals.sequence_count == 0) return error.InvalidBlockPlan;
+            var position = literals.sequence_payload_offset;
+            const spec = try resolveSequenceModeSpec(try parseSequenceModeSpec(payload, &position, literals.sequence_count), next.sequence_state.previous_tables);
+            var decoder = try initSequenceDecodeState(&spec, literals.sequence_count, try ReverseBitReader.init(payload[spec.bitstream_offset..]), next.sequence_state.repeated_offsets);
+            while (decoder.remaining != 0) _ = try readModeSequence(&decoder);
+            if (!std.mem.eql(usize, &decoder.repeated_offsets, &final_reps)) return error.InvalidBlockPlan;
+            next.sequence_state.previous_tables = spec.tables();
+            next.sequence_state.repeated_offsets = decoder.repeated_offsets;
+            var model = try hqModelFromCommitted(&next, null);
+            if (literals.huffman_tree) |tree| fillHqHuffman(&model, tree);
+            next.hq_entropy = model;
+            try out.appendSlice(allocator, candidate);
+            state.* = next;
         }
-        return emitLargeSequenceCompressedBlockWithStatePolicy(true, allocator, out, block, last, ll, distances, ml, ends, ends[count - 1], scratch, if (state.sequence_state.previous_tables) |*tables| tables else null, state.sequence_state.repeated_offsets, values);
-    }
-    pub fn commitHqSequences(allocator: std.mem.Allocator, out: *std.ArrayList(u8), candidate: []const u8, last: bool, state: *State, final_reps: [3]usize) zstd.Error!void {
-        _ = last;
-        if (candidate.len < 3) return error.CorruptFrame;
-        const header = std.mem.readInt(u24, candidate[0..3], .little);
-        if (((header >> 1) & 0x3) != 2 or candidate.len != @as(usize, header >> 3) + 3) return error.CorruptFrame;
-        const payload = candidate[3..];
-        var next = state.*;
-        var parse_state: SequenceFrameState = .{ .previous_tables = next.sequence_state.previous_tables };
-        const literals = try parseLiteralsSection(payload, &parse_state);
-        if (literals.sequence_count == 0) return error.InvalidBlockPlan;
-        var position = literals.sequence_payload_offset;
-        const spec = try resolveSequenceModeSpec(try parseSequenceModeSpec(payload, &position, literals.sequence_count), next.sequence_state.previous_tables);
-        var decoder = try initSequenceDecodeState(&spec, literals.sequence_count, try ReverseBitReader.init(payload[spec.bitstream_offset..]), next.sequence_state.repeated_offsets);
-        while (decoder.remaining != 0) _ = try readModeSequence(&decoder);
-        if (!std.mem.eql(usize, &decoder.repeated_offsets, &final_reps)) return error.InvalidBlockPlan;
-        next.sequence_state.previous_tables = spec.tables();
-        next.sequence_state.repeated_offsets = decoder.repeated_offsets;
-        var model = try hqModelFromCommitted(&next, null);
-        if (literals.huffman_tree) |tree| fillHqHuffman(&model, tree);
-        next.hq_entropy = model;
-        try out.appendSlice(allocator, candidate);
-        state.* = next;
-    }
-    pub fn writeChecksum(allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: []const u8, options: Options) zstd.Error!void {
-        try emitContentChecksum(allocator, out, input, options);
-    }
-};
+        pub fn writeChecksum(allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: []const u8, options: Options) zstd.Error!void {
+            try emitContentChecksum(allocator, out, input, options);
+        }
+    };
+}
 const ControlledFrameEncoder = controlled_encoder.Encoder(ControlledEncoderCodec);
 
 /// Internal bridges for the independent Job decoder/emitter. The public
@@ -32100,6 +32112,191 @@ const SmallHuffmanLiteralPlan = struct {
     max_symbol: u8 = 0,
     max_bit_count: u4 = 0,
 };
+
+const LiteralFallbackCodec = struct {
+    pub const Error = zstd.Error;
+    pub const HuffmanPlan = SmallHuffmanLiteralPlan;
+    pub const max_direct_symbol = native_max_direct_huffman_symbol;
+    pub const plan = smallHuffmanLiteralPlan;
+    pub const sameTree = smallHuffmanPlansEqual;
+    pub const explicitWeight = smallHuffmanExplicitWeight;
+    pub const headerBytes = huffmanLiteralsHeaderLen;
+    pub const writeRaw = emitBlock;
+    pub const writeBlockHeader = emitBlockHeader;
+    pub const writeDirect = emitDirectHuffmanTree;
+    pub const FsePlan = struct {
+        normalized: [16]i16 = @splat(0),
+        table: FseCompressionTable = undefined,
+        max_symbol: u8,
+        header_bytes: usize,
+        symbol_bytes: usize,
+    };
+
+    pub fn rawWireBytes(block: []const u8) usize {
+        return 3 + if (rleByte(block) != null) @as(usize, 1) else block.len;
+    }
+
+    pub fn rejectRepeatedPattern(block: []const u8) bool {
+        return if (findRepeatedPatternSegment(block)) |pattern| pattern.match_len >= 16 else false;
+    }
+
+    pub fn prepareFse(weights: []const u8, counts: *const [16]u32, max_symbol: u8, table_log: u8) zstd.Error!?FsePlan {
+        if (weights.len <= 2) return null;
+        var max_count: u32 = 0;
+        for (counts[0 .. @as(usize, max_symbol) + 1]) |count| max_count = @max(max_count, count);
+        if (max_count == weights.len or max_count == 1) return null;
+        var result: FsePlan = .{ .max_symbol = max_symbol, .header_bytes = 0, .symbol_bytes = 0 };
+        normalizeFseCounts(counts[0 .. @as(usize, max_symbol) + 1], weights.len, table_log, result.normalized[0 .. @as(usize, max_symbol) + 1]) orelse return null;
+        result.header_bytes = try fseNormalizedCountSerializedLen(result.normalized[0 .. @as(usize, max_symbol) + 1], max_symbol, table_log);
+        try buildFseCompressionTable(&result.table, result.normalized[0 .. @as(usize, max_symbol) + 1], max_symbol, table_log);
+        result.symbol_bytes = try fseCompressedSymbolsSerializedLen(weights, &result.table);
+        return result;
+    }
+
+    pub fn writeFsePrepared(allocator: std.mem.Allocator, out: *std.ArrayList(u8), weights: []const u8, selected: *const FsePlan) zstd.Error!void {
+        const start = out.items.len;
+        try out.resize(allocator, start + selected.header_bytes);
+        var written: usize = 0;
+        try emitFseNormalizedCountFixed(out.items[start..], &written, selected.normalized[0 .. @as(usize, selected.max_symbol) + 1], selected.max_symbol, selected.table.table_log);
+        if (written != selected.header_bytes) return error.CorruptFrame;
+        try emitFseCompressedSymbols(allocator, out, weights, &selected.table);
+        if (out.items.len - start != selected.header_bytes + selected.symbol_bytes) return error.CorruptFrame;
+    }
+
+    pub fn writeHeaderPrepared(allocator: std.mem.Allocator, out: *std.ArrayList(u8), regenerated_size: usize, compressed_size: usize, header_bytes: usize, treeless: bool) zstd.Error!void {
+        _ = allocator;
+        const kind: u8 = if (treeless) 3 else 2;
+        switch (header_bytes) {
+            3 => {
+                const value = regenerated_size | (compressed_size << 10);
+                out.appendAssumeCapacity(kind | (@as(u8, @intCast(value & 0x0f)) << 4));
+                out.appendAssumeCapacity(@truncate(value >> 4));
+                out.appendAssumeCapacity(@truncate(value >> 12));
+            },
+            4 => {
+                const value = regenerated_size | (compressed_size << 14);
+                out.appendAssumeCapacity(kind | (2 << 2) | (@as(u8, @intCast(value & 0x0f)) << 4));
+                out.appendAssumeCapacity(@truncate(value >> 4));
+                out.appendAssumeCapacity(@truncate(value >> 12));
+                out.appendAssumeCapacity(@truncate(value >> 20));
+            },
+            5 => {
+                const value = @as(u64, regenerated_size) | (@as(u64, compressed_size) << 18);
+                out.appendAssumeCapacity(kind | (3 << 2) | (@as(u8, @intCast(value & 0x0f)) << 4));
+                out.appendAssumeCapacity(@truncate(value >> 4));
+                out.appendAssumeCapacity(@truncate(value >> 12));
+                out.appendAssumeCapacity(@truncate(value >> 20));
+                out.appendAssumeCapacity(@truncate(value >> 28));
+            },
+            else => return error.CorruptFrame,
+        }
+    }
+};
+
+const LiteralFallback = @import("zstd/encode/literal_fallback.zig").Fallback(LiteralFallbackCodec);
+
+const LiteralFallbackTestApi = struct {
+    pub const Error = zstd.Error;
+    pub const Fallback = LiteralFallback;
+    pub const Options = NativeFrameOptions;
+    pub const Dictionary = NativeDictionary;
+    pub const Profile = EncoderControlProfile;
+    pub const MemoryProfile = EncodeMemoryProfile;
+    pub const HuffmanPlan = SmallHuffmanLiteralPlan;
+    pub const prepare = LiteralFallback.prepare;
+    pub const append = LiteralFallback.appendPrepared;
+    pub const legacyHuffman = emitSmallHuffmanLiteralBlock;
+    pub const raw = emitBlock;
+    pub const frameHeader = emitFrameHeader;
+    pub const decode = decodeNativeFrameAlloc;
+    pub const decodeDictionary = decodeNativeFrameAllocWithDictionary;
+    pub const publicFrame = encodeNativeFrameWithOptionsAlloc;
+    pub const publicAppend = encodeNativeFrameAppend;
+    pub const standardDictionary = standardDictionaryFromContentAlloc;
+    pub const headerLen = huffmanLiteralsHeaderLen;
+    pub const headerPrepared = LiteralFallbackCodec.writeHeaderPrepared;
+    pub const headerReference = emitHuffmanLiteralsHeader;
+    pub const planFromBlock = smallHuffmanLiteralPlan;
+    pub const streamPrepared = LiteralFallback.writeStreamReserved;
+    pub const streamReference = emitSmallHuffmanStreamCheckedAppendReference;
+
+    pub fn expectHuffman(expected: ?HuffmanPlan, actual: ?HuffmanPlan) !void {
+        try std.testing.expectEqual(expected != null, actual != null);
+        if (expected) |*first| {
+            const second = &actual.?;
+            try std.testing.expect(smallHuffmanPlansEqual(first, second));
+            try std.testing.expectEqualSlices(u32, &first.frequencies, &second.frequencies);
+            try std.testing.expectEqualSlices(u16, &first.codes, &second.codes);
+            try std.testing.expectEqualSlices(u8, &first.bit_counts, &second.bit_counts);
+        }
+    }
+
+    pub const Workspace = struct {
+        state: LiteralOnlyEncoderState = .{},
+        records: std.ArrayList(controlled_source.Record) = .empty,
+        sequence: LargeSequenceScratch = .{},
+        block: NativeBlockEncodeScratch = .{},
+
+        pub fn deinit(self: *Workspace, allocator: std.mem.Allocator) void {
+            self.records.deinit(allocator);
+            self.sequence.deinit(allocator);
+            self.block.deinit(allocator);
+        }
+
+        pub fn write(self: *Workspace, allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, options: Options, dictionary: ?NativeDictionary, history: []const u8, frame_offset: Count, reference: bool) zstd.Error!void {
+            if (reference)
+                return controlled_encoder.Encoder(ControlledEncoderCodecFor(false)).writeBlockBounded(allocator, out, block, last, options, &self.state, dictionary, history, frame_offset, &self.records, &self.sequence, &self.block, 4096);
+            return ControlledFrameEncoder.writeBlockBounded(allocator, out, block, last, options, &self.state, dictionary, history, frame_offset, &self.records, &self.sequence, &self.block, 4096);
+        }
+
+        pub fn expectState(expected: *const Workspace, actual: *const Workspace) !void {
+            try LiteralFallbackTestApi.expectHuffman(expected.state.previous_huffman_plan, actual.state.previous_huffman_plan);
+            try std.testing.expectEqual(expected.state.sequence_state_initialized, actual.state.sequence_state_initialized);
+            try std.testing.expectEqualSlices(usize, &expected.state.sequence_state.repeated_offsets, &actual.state.sequence_state.repeated_offsets);
+            try std.testing.expectEqual(expected.state.sequence_state.previous_tables != null, actual.state.sequence_state.previous_tables != null);
+            if (expected.state.sequence_state.previous_tables) |*tables|
+                try SourceSequenceTestSupport.expectTablesEqual(tables, &actual.state.sequence_state.previous_tables.?);
+            try std.testing.expectEqual(expected.state.hq_entropy != null, actual.state.hq_entropy != null);
+        }
+    };
+
+    pub fn frame(allocator: std.mem.Allocator, input: []const u8, options: Options, dictionary: ?NativeDictionary, reference: bool) zstd.Error![]u8 {
+        var work: Workspace = .{};
+        defer work.deinit(allocator);
+        var out: std.ArrayList(u8) = .empty;
+        errdefer out.deinit(allocator);
+        if (reference)
+            try controlled_encoder.Encoder(ControlledEncoderCodecFor(false)).append(allocator, &out, input, options, dictionary, &work.records, &work.sequence, &work.block)
+        else
+            try ControlledFrameEncoder.append(allocator, &out, input, options, dictionary, &work.records, &work.sequence, &work.block);
+        return out.toOwnedSlice(allocator);
+    }
+};
+
+test "Zstd Huffman fallback saved tree streams headers match independent legacy bytes" {
+    try @import("zstd/encode/literal_fallback_tests/wire.zig").boundaries(LiteralFallbackTestApi);
+}
+test "Zstd Huffman fallback treeless commits fresh frequencies" {
+    try @import("zstd/encode/literal_fallback_tests/wire.zig").treeless(LiteralFallbackTestApi);
+}
+test "Zstd Huffman fallback preserves FSE log6 winner and header geometry" {
+    try @import("zstd/encode/literal_fallback_tests/wire.zig").fseAndHeaders(LiteralFallbackTestApi);
+}
+test "Zstd Huffman fallback controlled winners preserve block state and frame wire" {
+    try @import("zstd/encode/literal_fallback_tests/controlled.zig").run(LiteralFallbackTestApi);
+}
+test "Zstd Huffman fallback all remaining emit failures rollback and retry" {
+    try @import("zstd/encode/literal_fallback_tests/resources.zig").failures(LiteralFallbackTestApi);
+}
+test "Zstd Huffman fallback public exact peak quota and backing OOM" {
+    try @import("zstd/encode/literal_fallback_tests/resources.zig").quota(LiteralFallbackTestApi);
+}
+test "Zstd Huffman fallback strict metadata ties retain direct and log5" {
+    try @import("zstd/encode/literal_fallback_tests/selection.zig").run();
+}
+test "Zstd Huffman fallback eleven bit stream remainders match scalar wire" {
+    try @import("zstd/encode/literal_fallback_tests/wire.zig").elevenBitStreams(LiteralFallbackTestApi);
+}
 
 fn emitSmallHuffmanLiteralBlock(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, previous_huffman_plan: *?SmallHuffmanLiteralPlan) Error!bool {
     const plan = smallHuffmanLiteralPlan(block) orelse return false;

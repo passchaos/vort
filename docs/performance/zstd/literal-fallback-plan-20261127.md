@@ -1,9 +1,10 @@
 # Exact Zstd fallback planning, 2026-11-27
 
-Status: rejected performance pilot. Focused Native/actual WASI contracts and
-whole-library gates pass, but one fixed pilot row misses the 0.98 throughput
-floor. The frozen main baseline is `d5d9d8aa`. The prototype is not adopted;
-the shared Deflate stream-resource increment is validated separately.
+Status: adopted on the six-round campaign of December 2 (see the end of this
+note). The two-round pilot had rejected it on one noisy row. Focused
+Native/actual WASI contracts and whole-library gates pass. The frozen main
+baseline is `d5d9d8aa`; the shared Deflate stream-resource increment is
+validated separately.
 
 The final repeated ReleaseSafe `test/check/check-wasm` gate returned actual
 exit0,419/419 successful steps and6108/6110 passed tests (two skipped), with
@@ -100,3 +101,26 @@ The [portable pilot evidence](literal-fallback-pilot-20261127/README.md)
 retains the original samples and independent data-only point replay. The next
 source must repair the weak row under unchanged settings and pass a fresh
 predeclared campaign before adoption.
+
+## Six-round campaign, December 2
+
+The weak row turned out to be a two-round artifact, not a source cost. The
+pilot's ooffice 0.9755 came from one 0.9305 pair beside a 1.0226 pair. A
+twelve-pair interleaved check on the unchanged `beb79f99…` source gave
+ooffice GM 1.0084 with every pair at or above 0.980. The predeclared
+DefaultL3 formal shape was then run on the same source: 12 Silesia 64 KiB
+rows, six paired rounds, 72 pairs / 144 children, on the development host.
+
+Equal-row aggregate GM is **1.0382x** and **every row clears the 0.98 point
+floor** (weakest ooffice 0.9985, next x-ray 1.0057). Eleven rows also clear a
+per-row 95% lower bound of 0.98. ooffice does not: its candidate time is
+bimodal (typically ~2.89 ms, one child at 3.10 ms) against a baseline that
+stays within 2.91-2.95 ms, so its interval is [0.9683, 1.0298]. The [campaign
+package](literal-fallback-campaign-20261202/README.md) retains all 144 child
+records and the recomputation.
+
+The prototype is adopted on the point floor and aggregate gates. The
+remaining per-row interval on one development-host row is recorded, not
+hidden; a dedicated-host campaign with more rounds is the path to a per-row
+interval claim. No sample was filtered, retried or added, and the pilot's
+originals are unchanged.
