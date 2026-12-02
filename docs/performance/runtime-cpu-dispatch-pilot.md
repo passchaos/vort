@@ -1,11 +1,12 @@
 # Runtime CPU dispatch pilot: verified pattern, 2026-12-02
 
-Status: pilot landed for the IEEE CRC-32 PCLMUL fold. This is roadmap item
-4 of the first architecture wave, "once-per-context runtime CPU dispatch".
-Before it, every kernel in the tree was selected at comptime from
-`builtin.cpu.features`, so a generic build never used hardware the host
-has, and a `-mcpu` build could not run on a lesser host. The CRC-32 fold is
-the first kernel a baseline x86-64 binary reaches at runtime.
+Status: landed for the IEEE CRC-32 PCLMUL fold and the Castagnoli CRC-32C
+SSE4.2 fold. This is roadmap item 4 of the first architecture wave,
+"once-per-context runtime CPU dispatch". Before it, every kernel in the
+tree was selected at comptime from `builtin.cpu.features`, so a generic
+build never used hardware the host has, and a `-mcpu` build could not run
+on a lesser host. These two folds are the first kernels a baseline x86-64
+binary reaches at runtime.
 
 ## What was verified
 
@@ -28,22 +29,27 @@ PCLMUL (`compiled pclmul=false`):
 
 ## Landed result
 
-| Build | `crc32-best` on 1 MiB | Path |
-| --- | ---: | --- |
-| native `-mcpu` (comptime PCLMUL) | 29,578 MiB/s | inline fold |
-| `-Dcpu=baseline` before the pilot | 3,730 MiB/s | slice32 fallback |
-| `-Dcpu=baseline` with the runtime object | **28,515 MiB/s** | CPUID, then the object |
+| Build | `crc32-best` on 1 MiB | `crc32c-best` on 1 MiB | Path |
+| --- | ---: | ---: | --- |
+| native `-mcpu` (comptime) | 29,578 MiB/s | 12,417 MiB/s | inline fold |
+| `-Dcpu=baseline` before | 3,730 MiB/s | 3,792 MiB/s | slice32 fallback |
+| `-Dcpu=baseline` with the objects | **28,515 MiB/s** | **12,664 MiB/s** | CPUID, then the object |
 
-A generic baseline binary gains 7.6x on a PCLMUL host and lands within
-3.6% of the comptime row. In the baseline test binary every PCLMUL
+A generic baseline binary gains 7.6x on CRC-32 and 3.3x on CRC-32C on a
+capable host, landing within 3.6% of and on top of the comptime rows. Both
+folds share one cached CPUID leaf 1 read: ECX bit 1 is PCLMULQDQ, bit 20
+is SSE4.2. The Castagnoli object is registered through the same
+`checksumKernelObject` helper, so a third kernel adds one line. In the baseline test binary every PCLMUL
 instruction sits inside `vort_crc32_pclmul_update`; the main code loads the
 detection state, runs CPUID once and tail-calls the object. The existing
 differential test across all lengths, offsets and incremental updates now
 runs on the baseline build too, because `cpuFeatureReport().x86_pclmul`
 includes the runtime answer, and a focused test asserts the object is
 linked, the host is capable and the fold matches slicing at and below the
-128-byte minimum. Focused CRC-32 tests pass 107/107 on native and baseline,
-`check-wasm` 96/96, and the checksum bench gate 9/9.
+128-byte minimum; the Castagnoli one walks every length from 0 to 64 at
+every offset so the 8-byte, 4-byte and bitwise tails all compare against
+the table path. Focused CRC tests pass 108/108 on native and baseline,
+`check-wasm` 96/96, and the checksum bench gate 13/13.
 
 Two details the probes settled. The weak symbol must be read as an integer:
 `@intFromPtr(pclmul_entry) != 0` is a real runtime check, while

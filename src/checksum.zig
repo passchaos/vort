@@ -585,17 +585,22 @@ else
     null;
 const pclmul_min_input_len: usize = 128;
 
-/// 0 unknown, 1 absent, 2 present. Resolved once by CPUID leaf 1 ECX bit 1.
-var pclmul_host_state = std.atomic.Value(u8).init(0);
+/// The Castagnoli fold compiled into `crc32c_sse42_object.zig` with
+/// `+sse4_2`, under the same weak-linkage contract as the PCLMUL object.
+const x86_sse42_object = builtin.cpu.arch == .x86_64;
+const Sse42Entry = *const fn (input: [*]const u8, len: usize) callconv(.c) u32;
+const sse42_entry: ?Sse42Entry = if (x86_sse42_object)
+    @extern(?Sse42Entry, .{ .name = "vort_crc32c_sse42_update", .linkage = .weak })
+else
+    null;
 
-fn pclmulObjectLinked() bool {
-    return @intFromPtr(pclmul_entry) != 0;
-}
+/// CPUID leaf 1 ECX, read once. 0 means not yet read; a real leaf 1 ECX is
+/// never 0 on any x86-64 CPU because the mandatory SSE2 bit is set.
+var x86_leaf1_ecx = std.atomic.Value(u32).init(0);
 
-fn pclmulHostHas() bool {
-    if (comptime !x86_pclmul_object) return false;
-    const cached = pclmul_host_state.load(.acquire);
-    if (cached != 0) return cached == 2;
+fn x86Leaf1Ecx() u32 {
+    const cached = x86_leaf1_ecx.load(.acquire);
+    if (cached != 0) return cached;
     var eax: u32 = undefined;
     var ebx: u32 = undefined;
     var ecx: u32 = undefined;
@@ -608,15 +613,38 @@ fn pclmulHostHas() bool {
         : [leaf] "{eax}" (@as(u32, 1)),
           [subleaf] "{ecx}" (@as(u32, 0)),
     );
-    const present = (ecx & 0x2) != 0;
-    pclmul_host_state.store(if (present) 2 else 1, .release);
-    return present;
+    const value = if (ecx == 0) 1 else ecx;
+    x86_leaf1_ecx.store(value, .release);
+    return value;
+}
+
+fn pclmulObjectLinked() bool {
+    return @intFromPtr(pclmul_entry) != 0;
+}
+
+fn sse42ObjectLinked() bool {
+    return @intFromPtr(sse42_entry) != 0;
+}
+
+/// Leaf 1 ECX bit 1 is PCLMULQDQ; bit 20 is SSE4.2.
+fn pclmulHostHas() bool {
+    if (comptime !x86_pclmul_object) return false;
+    return (x86Leaf1Ecx() & 0x2) != 0;
+}
+
+fn sse42HostHas() bool {
+    if (comptime !x86_sse42_object) return false;
+    return (x86Leaf1Ecx() & 0x10_0000) != 0;
 }
 
 /// True when this process can reach the PCLMUL fold: the object is linked
 /// and the host reports the feature. Never true on a lesser host.
 pub fn crc32PclmulRuntimeAvailable() bool {
     return pclmulObjectLinked() and pclmulHostHas();
+}
+
+pub fn crc32cSse42RuntimeAvailable() bool {
+    return sse42ObjectLinked() and sse42HostHas();
 }
 
 pub const CpuFeatureReport = struct {
@@ -631,7 +659,7 @@ pub const CpuFeatureReport = struct {
 pub fn cpuFeatureReport() CpuFeatureReport {
     var report = CpuFeatureReport{};
     if (builtin.cpu.arch == .x86_64 or builtin.cpu.arch == .x86) {
-        report.x86_sse42 = x86_sse42_compiled;
+        report.x86_sse42 = x86_sse42_compiled or crc32cSse42RuntimeAvailable();
         report.x86_pclmul = x86_pclmul_compiled or crc32PclmulRuntimeAvailable();
         // The PCLMULQDQ folding path is differential-tested across lengths,
         // alignments, and incremental updates before being selected here.
@@ -926,7 +954,12 @@ fn crc32Arm8(accumulator: u32, value: u8) u32 {
 }
 
 pub fn crc32cHardwareX86(input: []const u8) u32 {
-    if (comptime !x86_sse42_compiled) return crc32c(input);
+    if (comptime !x86_sse42_compiled) {
+        if (comptime x86_sse42_object) {
+            if (sse42ObjectLinked() and sse42HostHas()) return sse42_entry.?(input.ptr, input.len);
+        }
+        return crc32c(input);
+    }
     var crc: u64 = 0xffff_ffff;
     var index: usize = 0;
     if (builtin.cpu.arch == .x86_64) {
@@ -1398,6 +1431,31 @@ test "CRC-32 ARM path matches slicing across lengths offsets and updates" {
             );
             try std.testing.expectEqual(expected, incremental);
         }
+    }
+}
+
+test "CRC-32C SSE4.2 runtime dispatch reaches the linked object on a capable host" {
+    if (builtin.cpu.arch != .x86_64) return;
+    try std.testing.expect(sse42ObjectLinked());
+    if (!sse42HostHas()) return;
+    try std.testing.expect(crc32cSse42RuntimeAvailable());
+    try std.testing.expect(cpuFeatureReport().crc32c_hardware_candidate);
+    var input: [1024 + 15]u8 = undefined;
+    var state: u32 = 7;
+    for (&input) |*byte| {
+        state = state *% 1664525 +% 1013904223;
+        byte.* = @truncate(state >> 24);
+    }
+    // Every length from 0 upward exercises the 8-byte, 4-byte and bitwise
+    // tails of the object against the table path.
+    for (0..16) |offset| {
+        for (0..65) |len| {
+            const bytes = input[offset..][0..len];
+            try std.testing.expectEqual(crc32c(bytes), sse42_entry.?(bytes.ptr, bytes.len));
+            try std.testing.expectEqual(crc32c(bytes), crc32cHardwareX86(bytes));
+        }
+        const bytes = input[offset..][0..1024];
+        try std.testing.expectEqual(crc32c(bytes), crc32cHardwareX86(bytes));
     }
 }
 

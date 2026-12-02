@@ -73,20 +73,38 @@ pub fn build(b: *std.Build) void {
     // The PCLMUL fold is compiled with the feature added to the build's
     // baseline so a generic x86-64 binary can reach it at runtime. Other
     // architectures register nothing and keep their comptime paths.
-    const crc32_pclmul_obj: ?*std.Build.Step.Compile = if (target.result.cpu.arch == .x86_64)
-        b.addObject(.{
-            .name = "vort-crc32-pclmul",
-            .root_module = b.createModule(.{
-                .root_source_file = b.path("src/checksum/crc32_pclmul_object.zig"),
-                .target = b.resolveTargetQuery(.{
-                    .cpu_arch = .x86_64,
-                    .os_tag = target.result.os.tag,
-                    .abi = target.result.abi,
-                    .cpu_features_add = std.Target.x86.featureSet(&.{.pclmul}),
+    const Feature = std.Target.x86.Feature;
+    const checksumKernelObject = struct {
+        fn register(
+            b_: *std.Build,
+            name: []const u8,
+            source: []const u8,
+            os_tag: std.Target.Os.Tag,
+            abi: std.Target.Abi,
+            optimize_mode: std.builtin.OptimizeMode,
+            comptime features: []const Feature,
+        ) *std.Build.Step.Compile {
+            return b_.addObject(.{
+                .name = name,
+                .root_module = b_.createModule(.{
+                    .root_source_file = b_.path(source),
+                    .target = b_.resolveTargetQuery(.{
+                        .cpu_arch = .x86_64,
+                        .os_tag = os_tag,
+                        .abi = abi,
+                        .cpu_features_add = std.Target.x86.featureSet(features),
+                    }),
+                    .optimize = optimize_mode,
                 }),
-                .optimize = optimize,
-            }),
-        })
+            });
+        }
+    }.register;
+    const crc32_pclmul_obj: ?*std.Build.Step.Compile = if (target.result.cpu.arch == .x86_64)
+        checksumKernelObject(b, "vort-crc32-pclmul", "src/checksum/crc32_pclmul_object.zig", target.result.os.tag, target.result.abi, optimize, &.{.pclmul})
+    else
+        null;
+    const crc32c_sse42_obj: ?*std.Build.Step.Compile = if (target.result.cpu.arch == .x86_64)
+        checksumKernelObject(b, "vort-crc32c-sse42", "src/checksum/crc32c_sse42_object.zig", target.result.os.tag, target.result.abi, optimize, &.{.sse4_2})
     else
         null;
     const wasm_target = b.resolveTargetQuery(.{ .cpu_arch = .wasm32, .os_tag = .wasi });
@@ -465,9 +483,11 @@ pub fn build(b: *std.Build) void {
     vort_mod.addObject(br_record_optimal_obj);
     vort_mod.addObject(zstd_huffman_x2_obj);
     if (crc32_pclmul_obj) |obj| vort_mod.addObject(obj);
+    if (crc32c_sse42_obj) |obj| vort_mod.addObject(obj);
     vort_mod_releasefast.addObject(br_record_optimal_releasefast_obj);
     vort_mod_releasefast.addObject(zstd_huffman_x2_releasefast_obj);
     if (crc32_pclmul_obj) |obj| vort_mod_releasefast.addObject(obj);
+    if (crc32c_sse42_obj) |obj| vort_mod_releasefast.addObject(obj);
     br_encode_bench_mod.addObject(br_record_optimal_releasefast_obj);
     zstd_encode_bench_mod.addObject(zstd_huffman_x2_releasefast_obj);
     const benchmark_provenance_mod = b.createModule(.{
@@ -493,6 +513,7 @@ pub fn build(b: *std.Build) void {
     tests_mod.addObject(br_record_optimal_obj);
     tests_mod.addObject(zstd_huffman_x2_obj);
     if (crc32_pclmul_obj) |obj| tests_mod.addObject(obj);
+    if (crc32c_sse42_obj) |obj| tests_mod.addObject(obj);
 
     const erofs_tests_mod = b.createModule(.{
         .root_source_file = b.path("src/erofs.zig"),
