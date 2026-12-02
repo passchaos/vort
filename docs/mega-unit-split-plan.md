@@ -1,8 +1,8 @@
 # Mega translation unit split plan, 2026-12-02
 
-Status: plan with Stage 1 steps 1 and 2 landed (`19f611d2`, `84de6d1a`);
-`br.zig` is down from 46,664 to 38,842 lines with no production code moved.
-The architecture rules cap
+Status: plan with Stage 1 steps 1-3 landed (`19f611d2`, `84de6d1a`,
+`a140d328`); `br.zig` is down from 46,664 to 37,024 lines with no production
+code moved. The architecture rules cap
 facades at 2,000 lines, production modules at 1,500, and require an explicit
 split plan for any file above 3,000. Three codec facades exceed that by an
 order of magnitude, and every edit inside them pays a whole-library
@@ -11,7 +11,7 @@ ReleaseSafe compile of two to three hours before a gate can run.
 | File | Lines | Inline test lines | Test blocks | Production lines |
 | --- | ---: | ---: | ---: | ---: |
 | `src/zstd.zig` | 50,218 | not yet measured | not yet measured | — |
-| `src/br.zig` | 46,664 → 38,842 | ~17,030 | 462 | ~29,634 |
+| `src/br.zig` | 46,664 → 37,024 | ~17,030 | 462 | ~29,634 |
 | `src/deflate.zig` | 23,936 | not yet measured | not yet measured | — |
 | `src/root.zig` | 12,630 | not yet measured | not yet measured | — |
 | `src/lz4.zig` | 10,736 | not yet measured | not yet measured | — |
@@ -46,13 +46,20 @@ them. The remaining 105 public-only blocks are out.
 2. **Landed.** The 105 public-only blocks (2,835 lines) into
    `br/public_api_tests.zig`, every public reference qualified through
    `br.`, discovered by the existing test import block.
-3. Next: the 49 `@This()` hook blocks need no move; they are already one
-   line each. The 80 relative-`@import` blocks are mostly hooks too.
-4. Then the 268 private-touching blocks, grouped by the subsystem they
-   exercise, each behind a small test-support struct that exposes only the
-   private items that group needs. Start with the serialized dictionary
-   group (~2,100 lines, 18 blocks) and the encoder contract group.
-5. The 9 `@embedFile` blocks move last, with their paths rewritten relative
+3. **Landed.** A pub `BrTestSupport` struct re-exports the 25 private names
+   the moved tests reference most; 29 blocks whose private references all
+   live in that set (1,878 lines) move into `br/encoder_contract_tests.zig`
+   through `S.`. A member cannot re-export its own name, so each outer name
+   is aliased `support_<name>` first.
+4. The 49 `@This()` hook blocks need no move; they are already one line
+   each. The 80 relative-`@import` blocks are mostly hooks too.
+5. The remaining 239 private-touching blocks reference a long tail: the
+   next names (`readPrefixCode`, `commandEntryForLengths`,
+   `planner_max_backward_distance`, `writeBlockTypeCount`, ...) unlock four
+   to nine blocks each, so covering most of them needs a support surface of
+   fifty or more members. Decide whether that surface is acceptable before
+   growing it; the alternative is to leave those tests in the facade.
+6. The 9 `@embedFile` blocks move last, with their paths rewritten relative
    to the new file and a check that the embedded payload is still the
    intended one.
 
