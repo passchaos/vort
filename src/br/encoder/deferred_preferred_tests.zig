@@ -46,6 +46,8 @@ pub fn run(comptime C: type) !void {
         }
         std.debug.print("split_cascade case={s} materialized={d} replaced={d} losers={d}\n", .{ fixture.name, taken_total, won_total, taken_total - won_total });
         std.debug.print("split_cascade_sites case={s} taken={any} won={any}\n", .{ fixture.name, new.counters.cascade_taken, new.counters.cascade_won });
+        std.debug.print("adaptive_literal_outcomes case={s} prepared={d} lost={d} emitted={d} materialized={d}\n", .{ fixture.name, new.counters.literal_outcomes[0], new.counters.literal_outcomes[1], new.counters.literal_outcomes[2], new.counters.literal_outcomes[3] });
+        std.debug.print("adaptive_literal_unsupported case={s} first_failing_condition={any}\n", .{ fixture.name, new.counters.literal_unsupported });
     }
     // A result cannot pass only through the existing materialized fallbacks.
     try std.testing.expect(views > 0);
@@ -72,6 +74,7 @@ pub fn run(comptime C: type) !void {
             late += new.counters.late_emits;
             split += new.counters.split_winners;
             std.debug.print("deferred_preferred_group input_kind={d} group_kind={s} bytes={d} views={d} late={d} split={d}\n", .{ kind, @tagName(which), new.wire.len, new.counters.views, new.counters.late_emits, new.counters.split_winners });
+            std.debug.print("adaptive_literal_outcomes_group input_kind={d} group_kind={s} prepared={d} lost={d} emitted={d} materialized={d} cascade_taken={any} cascade_won={any}\n", .{ kind, @tagName(which), new.counters.literal_outcomes[0], new.counters.literal_outcomes[1], new.counters.literal_outcomes[2], new.counters.literal_outcomes[3], new.counters.cascade_taken, new.counters.cascade_won });
         }
     }
     try std.testing.expect(late > 0);

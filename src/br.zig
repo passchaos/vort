@@ -12034,6 +12034,10 @@ var test_split_candidate_won: [4]usize = .{ 0, 0, 0, 0 };
 /// cascade offers to `selection`. Test-only; site order follows source order.
 pub const split_cascade_sites = 24;
 var test_split_cascade_taken: [split_cascade_sites]usize = @splat(0);
+/// [counted prepared, counted lost, counted emitted, materialized fallback]
+var test_adaptive_literal_outcomes: [4]usize = @splat(0);
+/// First failing `countedAdaptiveLiteralUnsupportedReason` at the fallback.
+var test_adaptive_literal_unsupported: [15]usize = @splat(0);
 var test_split_cascade_won: [split_cascade_sites]usize = @splat(0);
 inline fn considerCounted(comptime site: u8, selection: anytype, comptime traced: bool, trace: quality_profile.Recorder(traced), allocator: std.mem.Allocator, wire: []u8, stats: encoder_stats.PlannedEncodeStats) void {
     selection.consider(traced, trace, allocator, wire, stats, freeQualityRecorded);
@@ -12913,23 +12917,32 @@ fn encodeEntropyAdaptiveLiteralSplitWireCandidateAllocRecorded(comptime trace_en
 var test_materialize_adaptive_literal = false;
 var test_prepared_adaptive_literal_count_calls: usize = 0;
 
-fn countedAdaptiveLiteralSupported(input: []const u8, commands: []const command_plan.Command, options: CommandPlanEncodeOptions) bool {
-    const split = options.adaptive_literal_split orelse return false;
-    if (split.lengths.len == 0 or split.lengths.len != split.types.len) return false;
+/// Zero when the counted adaptive literal path may run; otherwise the first
+/// failing condition, so a fixture's materialized fallback is attributable.
+fn countedAdaptiveLiteralUnsupportedReason(input: []const u8, commands: []const command_plan.Command, options: CommandPlanEncodeOptions) usize {
+    const split = options.adaptive_literal_split orelse return 1;
+    if (split.lengths.len == 0 or split.lengths.len != split.types.len) return 2;
     var literals: usize = 0;
     for (split.lengths) |length| {
-        literals = std.math.add(usize, literals, length) catch return false;
-        if (literals > prepared_adaptive_literal.max_literals) return false;
+        literals = std.math.add(usize, literals, length) catch return 3;
+        if (literals > prepared_adaptive_literal.max_literals) return 3;
     }
-    return input.len != 0 and commands.len != 0 and commands.len <= 64 * 1024 and
-        !options.large_window and options.window_bits >= 10 and options.window_bits <= 24 and
-        options.distance_parameters.alphabetSize() <= prepared_command_distance.distance_capacity and
-        options.use_recent_distances and options.write_stream_prefix and options.final_meta_block and options.metadata.len == 0 and
-        split.type_count >= 2 and split.type_count <= prepared_adaptive_literal.max_types and
-        options.literal_split == null and options.literal_entropy_plan == null and options.literal_context_candidate == null and
-        !options.use_utf8_text_contexts and options.command_split == null and options.adaptive_command_split == null and
-        options.distance_split == null and options.adaptive_distance_split == null and
-        options.hq_model_output == null and options.final_wire_state == null and !commandsHaveExactEncoding(commands);
+    if (input.len == 0 or commands.len == 0 or commands.len > 64 * 1024) return 4;
+    if (options.large_window or options.window_bits < 10 or options.window_bits > 24) return 5;
+    if (options.distance_parameters.alphabetSize() > prepared_command_distance.distance_capacity) return 6;
+    if (!(options.use_recent_distances and options.write_stream_prefix and options.final_meta_block and options.metadata.len == 0)) return 7;
+    if (split.type_count < 2) return 8;
+    if (split.type_count > prepared_adaptive_literal.max_types) return 9;
+    if (options.literal_split != null or options.literal_entropy_plan != null or options.literal_context_candidate != null) return 10;
+    if (options.use_utf8_text_contexts or options.command_split != null or options.adaptive_command_split != null) return 11;
+    if (options.distance_split != null or options.adaptive_distance_split != null) return 12;
+    if (options.hq_model_output != null or options.final_wire_state != null) return 13;
+    if (commandsHaveExactEncoding(commands)) return 14;
+    return 0;
+}
+
+fn countedAdaptiveLiteralSupported(input: []const u8, commands: []const command_plan.Command, options: CommandPlanEncodeOptions) bool {
+    return countedAdaptiveLiteralUnsupportedReason(input, commands, options) == 0;
 }
 
 const PreparedAdaptiveLiteralStrategy = struct {
@@ -12980,8 +12993,13 @@ fn preferredIncumbentReference(comptime traced: bool, trace: quality_profile.Rec
 fn encodeCountedAdaptiveLiteralCandidateRecorded(comptime traced: bool, trace: quality_profile.Recorder(traced), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, options: LazyWireOptions, baseline: anytype, split: *const block_split_plan.Plan, incumbent: anytype) Error!?[]u8 {
     const wire_options: CommandPlanEncodeOptions = .{ .disable_literal_context_modeling = literal_context_policy.disabled(options), .use_recent_distances = baseline.use_recent_distances, .adaptive_literal_split = split, .large_window = options.large_window, .window_bits = options.window_bits, .metadata = options.metadata, .compound_dictionary_size = options.compound_dictionary_size, .initial_output_pos = options.initial_output_pos, .starting_last_distances = options.starting_last_distances };
     const materialized = if (comptime builtin.is_test) test_materialize_adaptive_literal else false;
-    if (materialized or !countedAdaptiveLiteralSupported(input, commands, wire_options))
+    if (materialized or !countedAdaptiveLiteralSupported(input, commands, wire_options)) {
+        if (comptime builtin.is_test) {
+            test_adaptive_literal_outcomes[3] += 1;
+            test_adaptive_literal_unsupported[countedAdaptiveLiteralUnsupportedReason(input, commands, wire_options)] += 1;
+        }
         return try encodeEntropyAdaptiveLiteralSplitWireCandidateAllocRecorded(traced, trace, allocator, input, commands, stats, options, baseline, split);
+    }
     var scope = trace.begin(.evaluate, input.len, commands.len);
     scope.config(wire_options);
     const shared = if (options.shared_common) |common|
@@ -13001,13 +13019,18 @@ fn encodeCountedAdaptiveLiteralCandidateRecorded(comptime traced: bool, trace: q
         if (shared != null) test_shared_adaptive_literal_models += 1;
     }
     defer state.deinit(allocator);
+    if (comptime builtin.is_test) test_adaptive_literal_outcomes[0] += 1;
     stats.literal_symbol_count = 0;
     for (state.alphabets[0..split.type_count]) |alphabet| stats.literal_symbol_count += alphabet.len;
     stats.command_symbol_count = state.commonPlan().command_alphabet.len;
     stats.distance_symbol_count = state.commonPlan().distance_alphabet.len;
     const reference = scope.evaluated(state.wire_len);
     scope.finish();
-    if (!trace.preferReferences(reference, preferredIncumbentReference(traced, trace, incumbent))) return null;
+    if (!trace.preferReferences(reference, preferredIncumbentReference(traced, trace, incumbent))) {
+        if (comptime builtin.is_test) test_adaptive_literal_outcomes[1] += 1;
+        return null;
+    }
+    if (comptime builtin.is_test) test_adaptive_literal_outcomes[2] += 1;
     var emit_scope = trace.begin(.wire, input.len, commands.len);
     defer emit_scope.finish();
     errdefer |err| emit_scope.failure(err);
@@ -46423,7 +46446,7 @@ const DeferredPreferredTestCodec = struct {
     pub const Profile = QualityQ8Profile;
     pub const MemoryProfile = EncodeMemoryProfile;
     pub const decode = decodeStreamAlloc;
-    pub const Counters = struct { views: usize, late_emits: usize, split_winners: usize, split_taken: [4]usize, split_won: [4]usize, cascade_taken: [split_cascade_sites]usize, cascade_won: [split_cascade_sites]usize };
+    pub const Counters = struct { views: usize, late_emits: usize, split_winners: usize, split_taken: [4]usize, split_won: [4]usize, cascade_taken: [split_cascade_sites]usize, cascade_won: [split_cascade_sites]usize, literal_outcomes: [4]usize, literal_unsupported: [15]usize };
     pub const PublicResult = struct { wire: []u8, counters: Counters };
     pub const GroupResult = struct { wire: []u8, stats: Stats, counters: Counters };
     fn resetCounters() void {
@@ -46434,9 +46457,11 @@ const DeferredPreferredTestCodec = struct {
         test_split_candidate_won = .{ 0, 0, 0, 0 };
         test_split_cascade_taken = @splat(0);
         test_split_cascade_won = @splat(0);
+        test_adaptive_literal_outcomes = @splat(0);
+        test_adaptive_literal_unsupported = @splat(0);
     }
     fn captureCounters() Counters {
-        return .{ .views = test_deferred_preferred_views, .late_emits = test_deferred_preferred_late_emits, .split_winners = test_deferred_preferred_split_winners, .split_taken = test_split_candidate_taken, .split_won = test_split_candidate_won, .cascade_taken = test_split_cascade_taken, .cascade_won = test_split_cascade_won };
+        return .{ .views = test_deferred_preferred_views, .late_emits = test_deferred_preferred_late_emits, .split_winners = test_deferred_preferred_split_winners, .split_taken = test_split_candidate_taken, .split_won = test_split_candidate_won, .cascade_taken = test_split_cascade_taken, .cascade_won = test_split_cascade_won, .literal_outcomes = test_adaptive_literal_outcomes, .literal_unsupported = test_adaptive_literal_unsupported };
     }
     pub fn groupOptions(public_options: PublicOptions) Error!GroupOptions {
         const schedule = try resolvedQualitySchedule(public_options);
