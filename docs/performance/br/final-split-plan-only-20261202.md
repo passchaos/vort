@@ -14,24 +14,41 @@ adaptive literal, adaptive command or adaptive distance), a distance-context
 tree wire, six fixed literal splits, a second counted adaptive literal pass,
 a joint literal context wire, five fixed command splits, six fixed distance
 splits, a standalone adaptive distance wire and a combined adaptive
-command+distance wire. Every `consider` now goes through a test-only
-per-site counter, and the first slot records its kind.
+command+distance wire. Every `consider` goes through a test-only per-site
+counter, the first slot records its kind, and the adaptive literal records
+its outcome and the first failing eligibility clause at a fallback.
 
-On the four q8 64 KiB gold fixtures the cascade is small. Before any change:
+A temporary probe exposed the same counters through the public q8/window16
+encode over all twelve Silesia 64 KiB prefixes, after the landed slice below:
 
-| Fixture | First-slot kind | Materialized | Won | Discarded |
-| --- | --- | ---: | ---: | ---: |
-| mozilla | adaptive literal (counted, lost) | 10 | 9 | 1 |
-| xray | adaptive literal (counted, lost) | 12 | 3 | 9 |
-| nci | adaptive literal (counted, lost) | 0 | 0 | 0 |
-| xml | adaptive literal (counted, lost) | 0 | 0 | 0 |
+| Corpus | Materialized | Won | Discarded | Adaptive literal fallback |
+| --- | ---: | ---: | ---: | ---: |
+| dickens | 3 | 3 | 0 | 0 |
+| mozilla | 9 | 9 | 0 | 0 |
+| mr | 17 | 11 | 6 | 0 |
+| nci | 0 | 0 | 0 | 0 |
+| ooffice | 0 | 0 | 0 | 0 |
+| osdb | 3 | 3 | 0 | 0 |
+| reymont | 3 | 3 | 0 | 0 |
+| samba | 3 | 3 | 0 | 0 |
+| sao | 3 | 3 | 0 | 0 |
+| webster | 3 | 3 | 0 | 0 |
+| xml | 0 | 0 | 0 | 0 |
+| x-ray | 11 | 3 | 8 | 4 |
 
-The standalone adaptive distance wire (site 22) was 10 of mozilla's and 8 of
-xray's materializations. The combined adaptive command+distance wire (site
-23) was never materialized on these fixtures, so the earlier note's guess
-that it was the dominant loser was wrong. The 993 losers counted in the
-archived traces come from outside this cascade: feedback rounds, the
-independent DPs and the context candidate group's alternates.
+The cascade is lean: 55 materialized candidates of which 41 win, 14 are
+discarded, and four corpora materialize nothing. The 993 losers counted in
+the archived traces come from outside this cascade, in the feedback rounds,
+the independent DPs and the context candidate group's alternates. The
+earlier note's guess that the combined adaptive command+distance wire was
+the dominant loser was wrong; it is never materialized on these inputs.
+
+The 14 discards have two causes. mr's six are the legacy fixed-split
+candidate in the first slot: `has_legacy_split` is true there, so the first
+slot materializes a literal/command/distance block split for which no
+counted path exists, and the second-pass adaptive literal then loses. x-ray's
+eight are four adaptive literal fallbacks and four standalone adaptive
+distance wires that beat the preferred and then lost to a later candidate.
 
 ## Landed slice: standalone adaptive distance compares before emitting
 
@@ -54,34 +71,34 @@ The split candidate's wire options live in one shared helper.
 Wires are byte-identical. Focused Native/WASI 40/40 and the full Brotli
 regression 1754/1755 (one skipped) pass. Commit `22223dd6`.
 
-## Next boundary: the first slot's materialized fallback
+## Routing the remaining discards
 
-xray's remaining eight discards are four first-slot adaptive literal wires
-and four standalone adaptive distance wires. A per-condition attribution of
-the first slot shows the four adaptive literal fallbacks all fail the same
-eligibility clause: `use_recent_distances and write_stream_prefix and
-final_meta_block and metadata.len == 0`. These are groups whose plain
-(non-recent-distance) preferred won the context group, so the split
-cascade's baseline carries `use_recent_distances = false`, and the counted
-adaptive literal path requires recent distances. The split shape itself is
-eligible (eight block types, within bounds).
+The four x-ray adaptive literal fallbacks all fail the same eligibility
+clause, `use_recent_distances and write_stream_prefix and final_meta_block
+and metadata.len == 0`: those groups have a plain (non-recent-distance)
+preferred, and the counted adaptive literal path requires recent distances.
+The split shape itself is eligible. A first-slot deferral was built and
+measured, never ran on any fixture or synthetic case (`deferred=0`
+everywhere, because the counted literal always loses to the preferred at the
+first slot), and was reverted rather than kept as an unexercised path.
 
-A deferral of the first slot was built and measured: hold the prepared
-adaptive literal, raise the selection's reference bar, emit only if no later
-candidate takes ownership. On every gold fixture and synthetic group case
-the counted literal lost to the preferred at the first slot (`deferred=0`
-everywhere), so the deferral never ran and was reverted rather than kept as
-an unexercised path. The four standalone adaptive distance discards on xray
-are candidates that beat the preferred but lose to a later wire; with the
-landed slice they already return null when they lose to the incumbent.
+Extending the prepared adaptive literal to plain-preferred groups is
+x-ray-only on this corpus set (four materializations in one of twelve
+inputs), and the non-recent writer also runs the `optimize_same_last_distance`
+planner, which rewrites commands onto the implicit last-distance code. That
+planner would have to be reproduced in the prepared module with the
+materialized path as its oracle. It is recorded as a bounded, low-yield
+slice, not the next one.
 
-The real fix for the first slot is a prepared adaptive literal that encodes
-without the recent-distance cache, so a plain-preferred group can count its
-adaptive literal plan instead of materializing it. `PreparedAdaptiveLiteralStrategy`
-currently assumes `recentDistance` and `pushDistance` are in play; the
-extension must keep the existing recent-distance path byte-identical and add
-the non-recent variant as a separate strategy or a comptime switch, with the
-materialized path as its differential oracle.
+The larger remaining source inside the cascade is mr's legacy fixed-split
+candidate. A counted path for fixed literal/command/distance block splits
+needs a prepared model with per-block-type trees and split codes, which
+`prepared_command_distance.supported` and both counted predicates today
+exclude by requiring every split to be null. That is the shared planning
+boundary the roadmap names, and it is worth more than the x-ray slice but
+less than the upstream loop that produces the 993 losers. The next Brotli
+performance slice should profile the feedback rounds, the independent DPs
+and the context group alternates before extending the cascade further.
 
 ## Constraints carried forward
 
