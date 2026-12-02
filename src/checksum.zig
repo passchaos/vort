@@ -572,6 +572,53 @@ const x86_sse42_compiled = (builtin.cpu.arch == .x86_64 or builtin.cpu.arch == .
 const arm_crc32_compiled = builtin.cpu.arch == .aarch64 and
     std.Target.aarch64.featureSetHas(builtin.cpu.features, .crc);
 
+/// The PCLMUL fold compiled into `crc32_pclmul_object.zig` with `+pclmul`
+/// and linked into binaries whose baseline lacks the feature. Weak linkage
+/// lets a module omit the object: the symbol is then null and the dispatch
+/// falls back. The address is read as an integer because the optimizer
+/// folds an optional `@extern` null check.
+const x86_pclmul_object = builtin.cpu.arch == .x86_64;
+const PclmulEntry = *const fn (previous: u32, input: [*]const u8, len: usize) callconv(.c) u32;
+const pclmul_entry: ?PclmulEntry = if (x86_pclmul_object)
+    @extern(?PclmulEntry, .{ .name = "vort_crc32_pclmul_update", .linkage = .weak })
+else
+    null;
+const pclmul_min_input_len: usize = 128;
+
+/// 0 unknown, 1 absent, 2 present. Resolved once by CPUID leaf 1 ECX bit 1.
+var pclmul_host_state = std.atomic.Value(u8).init(0);
+
+fn pclmulObjectLinked() bool {
+    return @intFromPtr(pclmul_entry) != 0;
+}
+
+fn pclmulHostHas() bool {
+    if (comptime !x86_pclmul_object) return false;
+    const cached = pclmul_host_state.load(.acquire);
+    if (cached != 0) return cached == 2;
+    var eax: u32 = undefined;
+    var ebx: u32 = undefined;
+    var ecx: u32 = undefined;
+    var edx: u32 = undefined;
+    asm volatile ("cpuid"
+        : [eax] "={eax}" (eax),
+          [ebx] "={ebx}" (ebx),
+          [ecx] "={ecx}" (ecx),
+          [edx] "={edx}" (edx),
+        : [leaf] "{eax}" (@as(u32, 1)),
+          [subleaf] "{ecx}" (@as(u32, 0)),
+    );
+    const present = (ecx & 0x2) != 0;
+    pclmul_host_state.store(if (present) 2 else 1, .release);
+    return present;
+}
+
+/// True when this process can reach the PCLMUL fold: the object is linked
+/// and the host reports the feature. Never true on a lesser host.
+pub fn crc32PclmulRuntimeAvailable() bool {
+    return pclmulObjectLinked() and pclmulHostHas();
+}
+
 pub const CpuFeatureReport = struct {
     x86_sse42: bool = false,
     x86_pclmul: bool = false,
@@ -585,7 +632,7 @@ pub fn cpuFeatureReport() CpuFeatureReport {
     var report = CpuFeatureReport{};
     if (builtin.cpu.arch == .x86_64 or builtin.cpu.arch == .x86) {
         report.x86_sse42 = x86_sse42_compiled;
-        report.x86_pclmul = x86_pclmul_compiled;
+        report.x86_pclmul = x86_pclmul_compiled or crc32PclmulRuntimeAvailable();
         // The PCLMULQDQ folding path is differential-tested across lengths,
         // alignments, and incremental updates before being selected here.
         report.ieee_crc32_pclmul_candidate = report.x86_pclmul;
@@ -754,7 +801,13 @@ pub fn crc32HardwareX86(input: []const u8) u32 {
 }
 
 fn crc32PclmulUpdate(previous: u32, input: []const u8) u32 {
-    if (comptime !x86_pclmul_compiled) return crc32Slice32Update(previous, input);
+    if (comptime !x86_pclmul_compiled) {
+        if (comptime x86_pclmul_object) {
+            if (input.len >= pclmul_min_input_len and pclmulObjectLinked() and pclmulHostHas())
+                return pclmul_entry.?(previous, input.ptr, input.len);
+        }
+        return crc32Slice32Update(previous, input);
+    }
     if (input.len < 128) return crc32Slice32Update(previous, input);
 
     var index: usize = 0;
@@ -1265,6 +1318,34 @@ test "CRC-32 PCLMUL path matches slicing across lengths offsets and updates" {
             const incremental = crc32UpdateBest(crc32Slice32(bytes[0..split]), bytes[split..]);
             try std.testing.expectEqual(expected, incremental);
         }
+    }
+}
+
+test "CRC-32 PCLMUL runtime dispatch reaches the linked object on a capable host" {
+    if (builtin.cpu.arch != .x86_64) return;
+    // The build links the object into this test binary on x86-64. A module
+    // that omits it sees a null symbol and the sliced fallback still passes
+    // the differential test above.
+    try std.testing.expect(pclmulObjectLinked());
+    // A lesser host reports false here and the dispatch never reaches the
+    // object; the sliced comparison above still covers that build.
+    if (!pclmulHostHas()) return;
+    try std.testing.expect(crc32PclmulRuntimeAvailable());
+    try std.testing.expect(cpuFeatureReport().x86_pclmul);
+    var input: [1024 + 15]u8 = undefined;
+    var state: u32 = 7;
+    for (&input) |*byte| {
+        state = state *% 1664525 +% 1013904223;
+        byte.* = @truncate(state >> 24);
+    }
+    for (0..16) |offset| {
+        const bytes = input[offset..][0..1024];
+        const expected = crc32Slice32(bytes);
+        try std.testing.expectEqual(expected, pclmul_entry.?(0, bytes.ptr, bytes.len));
+        try std.testing.expectEqual(expected, crc32HardwareX86(bytes));
+        // Below the fold's minimum the dispatch must take the sliced path.
+        const short = input[offset..][0..127];
+        try std.testing.expectEqual(crc32Slice32(short), crc32HardwareX86(short));
     }
 }
 

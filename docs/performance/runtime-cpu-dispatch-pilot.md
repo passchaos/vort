@@ -1,10 +1,11 @@
 # Runtime CPU dispatch pilot: verified pattern, 2026-12-02
 
-Status: feasibility verified on the development host; no production kernel
-dispatched yet. This is roadmap item 4 of the first architecture wave,
-"once-per-context runtime CPU dispatch". Every kernel in the tree is
-selected at comptime from `builtin.cpu.features`, so a generic build never
-uses hardware the host has, and a `-mcpu` build cannot run on a lesser host.
+Status: pilot landed for the IEEE CRC-32 PCLMUL fold. This is roadmap item
+4 of the first architecture wave, "once-per-context runtime CPU dispatch".
+Before it, every kernel in the tree was selected at comptime from
+`builtin.cpu.features`, so a generic build never used hardware the host
+has, and a `-mcpu` build could not run on a lesser host. The CRC-32 fold is
+the first kernel a baseline x86-64 binary reaches at runtime.
 
 ## What was verified
 
@@ -24,6 +25,34 @@ PCLMUL (`compiled pclmul=false`):
    baseline binary via `extern fn` and runs: the product of 1 and 2 is 2.
    Zig 0.16 rejects the string clobber form; the constraint-only form is
    the one that compiles.
+
+## Landed result
+
+| Build | `crc32-best` on 1 MiB | Path |
+| --- | ---: | --- |
+| native `-mcpu` (comptime PCLMUL) | 29,578 MiB/s | inline fold |
+| `-Dcpu=baseline` before the pilot | 3,730 MiB/s | slice32 fallback |
+| `-Dcpu=baseline` with the runtime object | **28,515 MiB/s** | CPUID, then the object |
+
+A generic baseline binary gains 7.6x on a PCLMUL host and lands within
+3.6% of the comptime row. In the baseline test binary every PCLMUL
+instruction sits inside `vort_crc32_pclmul_update`; the main code loads the
+detection state, runs CPUID once and tail-calls the object. The existing
+differential test across all lengths, offsets and incremental updates now
+runs on the baseline build too, because `cpuFeatureReport().x86_pclmul`
+includes the runtime answer, and a focused test asserts the object is
+linked, the host is capable and the fold matches slicing at and below the
+128-byte minimum. Focused CRC-32 tests pass 107/107 on native and baseline,
+`check-wasm` 96/96, and the checksum bench gate 9/9.
+
+Two details the probes settled. The weak symbol must be read as an integer:
+`@intFromPtr(pclmul_entry) != 0` is a real runtime check, while
+`pclmul_entry != null` is folded to true because the optimizer treats an
+optional `@extern` as non-null. And the object has to be added to every
+module that should reach it (`vort_mod`, `vort_mod_releasefast`,
+`tests_mod`); a module without it still links and falls back, which is
+what the first baseline bench showed before the ReleaseFast root module
+was included.
 
 ## Pilot shape
 

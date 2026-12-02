@@ -70,6 +70,25 @@ pub fn build(b: *std.Build) void {
             .optimize = .ReleaseFast,
         }),
     });
+    // The PCLMUL fold is compiled with the feature added to the build's
+    // baseline so a generic x86-64 binary can reach it at runtime. Other
+    // architectures register nothing and keep their comptime paths.
+    const crc32_pclmul_obj: ?*std.Build.Step.Compile = if (target.result.cpu.arch == .x86_64)
+        b.addObject(.{
+            .name = "vort-crc32-pclmul",
+            .root_module = b.createModule(.{
+                .root_source_file = b.path("src/checksum/crc32_pclmul_object.zig"),
+                .target = b.resolveTargetQuery(.{
+                    .cpu_arch = .x86_64,
+                    .os_tag = target.result.os.tag,
+                    .abi = target.result.abi,
+                    .cpu_features_add = std.Target.x86.featureSet(&.{.pclmul}),
+                }),
+                .optimize = optimize,
+            }),
+        })
+    else
+        null;
     const wasm_target = b.resolveTargetQuery(.{ .cpu_arch = .wasm32, .os_tag = .wasi });
     const deflate_relaxed_wasm_mod = b.createModule(.{
         .root_source_file = b.path("src/deflate.zig"),
@@ -445,8 +464,10 @@ pub fn build(b: *std.Build) void {
     const run_br_record_optimal_object_tests = b.addRunArtifact(br_record_optimal_object_tests);
     vort_mod.addObject(br_record_optimal_obj);
     vort_mod.addObject(zstd_huffman_x2_obj);
+    if (crc32_pclmul_obj) |obj| vort_mod.addObject(obj);
     vort_mod_releasefast.addObject(br_record_optimal_releasefast_obj);
     vort_mod_releasefast.addObject(zstd_huffman_x2_releasefast_obj);
+    if (crc32_pclmul_obj) |obj| vort_mod_releasefast.addObject(obj);
     br_encode_bench_mod.addObject(br_record_optimal_releasefast_obj);
     zstd_encode_bench_mod.addObject(zstd_huffman_x2_releasefast_obj);
     const benchmark_provenance_mod = b.createModule(.{
@@ -471,6 +492,7 @@ pub fn build(b: *std.Build) void {
     });
     tests_mod.addObject(br_record_optimal_obj);
     tests_mod.addObject(zstd_huffman_x2_obj);
+    if (crc32_pclmul_obj) |obj| tests_mod.addObject(obj);
 
     const erofs_tests_mod = b.createModule(.{
         .root_source_file = b.path("src/erofs.zig"),
