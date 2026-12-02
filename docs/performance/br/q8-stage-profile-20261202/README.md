@@ -60,14 +60,39 @@ its search costs 20-63 ms per corpus, roughly a quarter of the stage. That is
 the next Brotli performance slice: bound the LSB6 search so it runs only when
 it can beat the best proposal the other modes produced.
 
-## Constraints for that slice
+## Tried and reverted: search LSB6 last
 
-- Modes are searched in order 0, 1, 2, 3 and `retainBetter` keeps the earlier
-  mode on a tie, so reordering the loop changes proposals. A bound must skip
-  LSB6's search without reordering, or the tie rule must be reproduced exactly.
-- The bound must be an upper bound on LSB6's savings under the same tree
-  score the search uses; a loose bound only wastes time, a wrong one changes
-  wires. The exhaustive `chooseProposalsReference` stays the oracle.
+The mode loop was reordered to 1, 2, 3, 0 so LSB6's cutoffs and cluster
+trials prune against the other three modes' incumbents, with a tie-winning
+final retain for LSB6 to reproduce the original "earlier mode wins an exact
+tie" rule. The result is provably and measurably unchanged: all twelve wires
+byte-identical, full Brotli regression 1,754/1,755. The gain is not worth
+the reorder. context_proposals fell 1.6% (1,310 to 1,289 ms over 36
+corpus-rounds) and outer time moved within noise. LSB6's own search dropped
+11% and cold tree scores fell 20%, but modes 1-3 each lost a weak incumbent
+and ran 2-4% slower. Reverted; the source is unchanged.
+
+## Why the cluster search does not prune harder
+
+The cluster search is 880 ms of the stage's 1,310 ms. Its only lower bound
+is the context-map declaration cost, checked after every k-means round has
+already run; `cluster_maps_pruned` is zero on every corpus. The partial-sum
+scorer then cuts 53% of scored trials short (7,821 of 14,655 misses), but
+the remaining cost is spread across exact scoring (521 ms), k-means
+assignment (224 ms), trial init (74 ms) and cost preparation (56 ms), with
+136,644 tree-score calls of which 46,965 are cold Huffman builds. A tighter
+threshold cannot reach the k-means rounds, and the scoring phase is already
+partially pruned, which is why a stronger incumbent for LSB6 bought so little.
+
+## Constraints for the next slice
+
+- A per-tree payload lower bound in the style of `suffixPayloadBounds`
+  (integer floor and weighted Shannon over each trial's final histograms,
+  plus `treeHeaderLowerBound`) applied before the exact scorer could cut the
+  521 ms scoring phase. It must be a true floor under the same tree score;
+  the exhaustive `chooseProposalsReference` stays the oracle.
+- Reducing the 22 trials per mode (11 tree counts x 2 seeds) is a quality
+  trade unless the dropped trials provably never win; measure it as one.
 - Wires on all twelve corpora must stay byte-identical, or the change must be
   declared as a quality trade and measured as one. No candidate family is
   dropped to save time.
