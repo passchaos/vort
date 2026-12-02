@@ -124,3 +124,24 @@ remaining per-row interval on one development-host row is recorded, not
 hidden; a dedicated-host campaign with more rounds is the path to a per-row
 interval claim. No sample was filtered, retried or added, and the pilot's
 originals are unchanged.
+
+## Next boundary: the sequence candidate is always materialized
+
+`ControlledFrameEncoder.writeBlockImpl` materializes the sequence candidate
+into `candidate` through `Codec.writeSequences` before the fallback plan is
+prepared, then compares `candidate.items.len` with `plan.wireBytes()`.
+`prepareSequencesFromRecords` only derives the final repcodes; it does not
+count the wire. When the fallback wins, the sequence candidate's FSE and
+Huffman work is discarded. That is the one remaining materialized loser in
+the default L3 block path.
+
+Deferring it needs a cheap lower bound on the sequence block's size before
+any table is built: the literal section's compressed size dominates on the
+literal-heavy blocks where the fallback wins, and that size is only known
+after the literal Huffman tree exists. The fallback plan already builds a
+literal Huffman tree, so the shared-tree route is the first thing to check:
+if the sequence candidate's literal section can reuse the fallback plan's
+tree, the tree is built once and the sequence size can be counted from it
+plus a minimum FSE bound. A sequence candidate whose counted size cannot
+beat the plan is then never materialized. The exhaustive materialized path
+stays the oracle; wires on the twelve Silesia rows must stay byte-identical.
