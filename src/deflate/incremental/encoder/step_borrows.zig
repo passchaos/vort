@@ -2,10 +2,12 @@
 //! Capacity tails belong to the encoder even when their logical list is empty.
 const std = @import("std");
 const alias = @import("../../decoder/output_alias.zig");
+const budget = @import("../../../io/requested_heap_budget.zig");
+const BudgetState = @import("../../../io/requested_heap_budget/state.zig").State;
 
 const Error = error{InvalidBlockPlan};
 const Storage = struct {
-    spans: [9][]const u8 = undefined,
+    spans: [10][]const u8 = undefined,
     len: usize = 0,
 
     fn add(self: *Storage, list: anytype) void {
@@ -24,6 +26,20 @@ const Storage = struct {
             self.add(raw.match_finder.head);
             self.add(raw.match_finder.head_epoch);
             self.add(raw.match_finder.prev);
+        }
+        if (comptime @hasField(@TypeOf(raw.*), "resources")) {
+            if (raw.resources.leaseHandle()) |lease| {
+                if (lease.state) |state| {
+                    self.spans[self.len] = std.mem.asBytes(state);
+                    self.len += 1;
+                }
+                return;
+            }
+        }
+        if (budget.isTracked(raw.allocator)) {
+            const state: *const BudgetState = @ptrCast(@alignCast(raw.allocator.ptr));
+            self.spans[self.len] = std.mem.asBytes(state);
+            self.len += 1;
         }
     }
 };
@@ -53,6 +69,50 @@ pub fn validate(encoder: anytype, input: []const u8, output: []const u8) Error!v
                     try validateBorrow(receiver, &storage, output, bytes);
             }
         }
+    }
+}
+
+/// A profile is mutable observer storage. Reject every overlap before the
+/// ledger writes it, including unused retained capacity and immutable metadata.
+pub fn validateProfile(encoder: anytype, profile: ?*budget.EncodeMemoryProfile, input: []const u8, output: []const u8) Error!void {
+    const p = profile orelse return;
+    const bytes = std.mem.asBytes(p);
+    const storage = retainedStorage(encoder);
+    try validateBorrow(std.mem.asBytes(encoder), &storage, output, bytes);
+    if (alias.overlaps(bytes, input)) return error.InvalidBlockPlan;
+    if (comptime @hasField(@TypeOf(encoder.*), "dictionary"))
+        if (alias.overlaps(bytes, encoder.dictionary)) return error.InvalidBlockPlan;
+    if (comptime @hasField(@TypeOf(encoder.*), "raw")) {
+        if (alias.overlaps(bytes, encoder.raw.dictionary)) return error.InvalidBlockPlan;
+        if (comptime @hasField(@TypeOf(encoder.options), "header")) {
+            inline for (.{ "extra", "filename", "comment" }) |field| {
+                if (@field(encoder.options.header, field)) |borrowed|
+                    if (alias.overlaps(bytes, borrowed)) return error.InvalidBlockPlan;
+            }
+        }
+    }
+}
+
+/// Call after ordinary borrow admission, which protects the ledger itself from
+/// input/output aliases. Null child options still inherit this mutable observer.
+pub fn inheritedProfile(allocator: std.mem.Allocator) ?*budget.EncodeMemoryProfile {
+    if (!budget.isTracked(allocator)) return null;
+    const state: *BudgetState = @ptrCast(@alignCast(allocator.ptr));
+    state.enter();
+    defer state.leave();
+    return state.profile;
+}
+
+pub fn validateProfileDictionary(profile: ?*budget.EncodeMemoryProfile, dictionary: []const u8) Error!void {
+    if (profile) |p|
+        if (alias.overlaps(std.mem.asBytes(p), dictionary)) return error.InvalidBlockPlan;
+}
+
+pub fn validateProfileHeader(profile: ?*budget.EncodeMemoryProfile, header: anytype) Error!void {
+    const p = profile orelse return;
+    inline for (.{ "extra", "filename", "comment" }) |field| {
+        if (@field(header, field)) |borrowed|
+            if (alias.overlaps(std.mem.asBytes(p), borrowed)) return error.InvalidBlockPlan;
     }
 }
 

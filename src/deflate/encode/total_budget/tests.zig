@@ -228,20 +228,20 @@ fn refusals(comptime C: type) !void {
     var raw = C.RawDeflateIncrementalBestEncoder.initWithOptions(allocator, .{ .compression = .{ .max_total_working_memory = 0 } });
     defer raw.deinit();
     var bytes: [64]u8 = @splat(0xaf);
-    try std.testing.expectError(error.InvalidBlockPlan, raw.step(payload, &bytes));
+    try std.testing.expectError(error.WorkingMemoryLimitExceeded, raw.step(payload, &bytes));
     try std.testing.expect(std.mem.allEqual(u8, &bytes, 0xaf));
     raw.done = true;
-    try std.testing.expectError(error.InvalidBlockPlan, raw.step("", &bytes));
+    try std.testing.expectError(error.WorkingMemoryLimitExceeded, raw.step("", &bytes));
     inline for (.{ C.ZlibIncrementalBestEncoder, C.GzipIncrementalBestEncoder }) |WrapperEncoder| {
-        var wrapper = WrapperEncoder.initWithOptions(allocator, .{ .raw = .{ .compression = .{ .memory_profile = &profile } } });
+        var wrapper = WrapperEncoder.initWithOptions(allocator, .{ .raw = .{ .compression = .{ .max_total_working_memory = 0, .memory_profile = &profile } } });
         defer wrapper.deinit();
-        try std.testing.expectError(error.InvalidBlockPlan, wrapper.step(payload, &bytes));
+        try std.testing.expectError(error.WorkingMemoryLimitExceeded, wrapper.step(payload, &bytes));
         try std.testing.expect(std.mem.allEqual(u8, &bytes, 0xaf));
         wrapper.raw.options.compression.memory_profile = null;
         wrapper.options.raw.compression.memory_profile = null;
         wrapper.options.raw.compression.max_total_working_memory = 0;
         wrapper.done = true;
-        try std.testing.expectError(error.InvalidBlockPlan, wrapper.step("", &bytes));
+        try std.testing.expectError(error.WorkingMemoryLimitExceeded, wrapper.step("", &bytes));
     }
 }
 

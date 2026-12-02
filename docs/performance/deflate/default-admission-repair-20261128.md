@@ -117,4 +117,5 @@ helper bytes are explicitly outside its offline proof scope.
 The next experiment separates admission from one shared execution loop and
 moves the default untracked resource shell outside the managed ledger path.
 It has its own source identity and functional gates; this failed screen cannot
-authorize its timing or adoption.
+authorize its timing or adoption. That experiment is recorded in
+[the December 2 default-path repair](default-path-repair-20261202.md).

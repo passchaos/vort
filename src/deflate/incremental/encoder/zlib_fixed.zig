@@ -4,17 +4,23 @@ const counts = core.stream_count;
 const Count = core.StreamCount;
 const step_borrows = @import("step_borrows.zig");
 const window = @import("../../zlib/window.zig");
+const resource_budget = @import("resource_budget.zig");
+const wrapper_resources = @import("wrapper_resources.zig");
+
+/// Upper bound of one raw pending batch copied through stack storage.
+const raw_batch = 4096;
 
 /// Incremental zlib wrapper around the fixed-Huffman raw-DEFLATE stream core.
 /// Header, optional DICTID, Adler-32 footer, flush and caller I/O accounting are
 /// all owned here; the raw core remains usable independently.
-pub fn Encoder(comptime Codec: type) type {
+pub fn Encoder(comptime Codec: type, comptime step_raw: anytype) type {
     return struct {
         allocator: std.mem.Allocator,
         options: Options,
         raw: Codec.RawEncoder,
         pending: std.ArrayList(u8) = .empty,
         pending_offset: usize = 0,
+        resource_admitted: bool = false,
         adler: Codec.Adler32 = Codec.Adler32.init(),
         header_written: bool = false,
         published_window_bits: ?u8 = null,
@@ -29,7 +35,8 @@ pub fn Encoder(comptime Codec: type) type {
         dictionary: []const u8 = &.{},
 
         const Self = @This();
-        pub const Error = Codec.Error || window.Error;
+        pub const Error = Codec.Error || Codec.RawEncoder.Error || window.Error;
+        pub const StepOutcome = core.StepOutcome(Error);
         pub const CloneError = Codec.RawEncoder.CloneError || std.mem.Allocator.Error;
         pub const ParamsError = Codec.ParamsError || window.Error;
         pub const supports_runtime_params = Codec.RawEncoder.supports_runtime_params;
@@ -80,18 +87,25 @@ pub fn Encoder(comptime Codec: type) type {
         /// dictionary remains borrowed and must stay valid until each encoder
         /// replaces it or is deinitialized.
         pub fn clone(self: *const Self, allocator: std.mem.Allocator) CloneError!Self {
-            var raw = try self.raw.clone(allocator);
+            const policy = self.raw.resources.policyForClone(resource_budget.Policy.fromCompression(self.raw.options.compression));
+            return self.cloneWithMemoryPolicy(allocator, policy.limit, null);
+        }
+        pub fn cloneWithMemoryPolicy(self: *const Self, allocator: std.mem.Allocator, limit: ?usize, profile: ?*resource_budget.MemoryProfile) CloneError!Self {
+            try wrapper_resources.cloneAdmission(self, allocator, profile);
+            var raw = try self.raw.cloneWithMemoryPolicy(allocator, limit, profile);
             errdefer raw.deinit();
-            const pending = try self.pending.clone(allocator);
+            const pending = self.pending.clone(raw.resources.allocator(allocator)) catch |err| return raw.resources.mapError(err);
             var cloned = self.*;
             cloned.allocator = allocator;
             cloned.raw = raw;
             cloned.pending = pending;
+            cloned.resource_admitted = raw.memorySnapshot().available;
+            (resource_budget.Policy{ .limit = limit, .profile = profile }).writeCompression(&cloned.options.raw.compression);
             return cloned;
         }
         pub fn deinit(self: *Self) void {
+            self.pending.deinit(wrapper_resources.allocator(self));
             self.raw.deinit();
-            self.pending.deinit(self.allocator);
             self.* = undefined;
         }
         pub fn reset(self: *Self) void {
@@ -124,6 +138,9 @@ pub fn Encoder(comptime Codec: type) type {
             _ = try counts.addLocal(self.stream_count, 1);
             try Codec.RawEncoder.validateOptions(options.raw);
             try step_borrows.validateDictionaryTransition(self, dictionary);
+            const policy = resource_budget.Policy.fromCompression(options.raw.compression);
+            try step_borrows.validateProfileDictionary(wrapper_resources.profileFor(self, policy), dictionary);
+            try wrapper_resources.admit(self, policy, "", "");
             self.options = options;
             self.dictionary = dictionary;
             self.raw.resetWithOptions(options.raw);
@@ -137,6 +154,9 @@ pub fn Encoder(comptime Codec: type) type {
             _ = try counts.addLocal(self.stream_count, 1);
             try Codec.RawEncoder.validateExactSizeOptions(options.raw, expected_input_len);
             try step_borrows.validateDictionaryTransition(self, dictionary);
+            const policy = resource_budget.Policy.fromCompression(options.raw.compression);
+            try step_borrows.validateProfileDictionary(wrapper_resources.profileFor(self, policy), dictionary);
+            try wrapper_resources.admit(self, policy, "", "");
             self.options = options;
             self.dictionary = dictionary;
             self.raw.resetWithOptions(options.raw);
@@ -164,6 +184,9 @@ pub fn Encoder(comptime Codec: type) type {
                 .finishing = self.finishing,
                 .done = self.done,
             };
+        }
+        pub fn memorySnapshot(self: *const Self) resource_budget.Snapshot {
+            return self.raw.memorySnapshot();
         }
         /// Request zlib-compatible compression parameters for subsequent raw
         /// DEFLATE blocks without resetting the wrapper checksum or history.
@@ -198,13 +221,32 @@ pub fn Encoder(comptime Codec: type) type {
         }
 
         pub fn step(self: *Self, input: []const u8, caller_output: []u8) Error!core.StepResult {
+            return self.stepImpl(input, caller_output) catch |err|
+                return self.raw.resources.mapError(err);
+        }
+
+        /// Errors report every input/output byte committed before the failure.
+        pub fn stepDetailed(self: *Self, input: []const u8, caller_output: []u8) StepOutcome {
+            const before_input = self.stream_input;
+            const before_output = self.stream_output;
+            const value = self.stepImpl(input, caller_output) catch |err| return .{ .failure = .{
+                .err = self.raw.resources.mapError(err),
+                .progress = .{ .input_read = @intCast(self.stream_input - before_input), .output_written = @intCast(self.stream_output - before_output) },
+            } };
+            return .{ .result = value };
+        }
+
+        fn stepImpl(self: *Self, input: []const u8, caller_output: []u8) Error!core.StepResult {
             const limit = try self.validateWindow();
-            if (self.raw.options.compression.max_total_working_memory != null or
-                self.raw.options.compression.memory_profile != null or
-                self.options.raw.compression.max_total_working_memory != null or
-                self.options.raw.compression.memory_profile != null) return error.InvalidBlockPlan;
             if (self.done) {
                 if (input.len != 0) return error.TrailingData;
+                if (self.raw.resources.leaseHandle() != null or
+                    self.raw.options.compression.max_total_working_memory != null or self.raw.options.compression.memory_profile != null or
+                    self.options.raw.compression.max_total_working_memory != null or self.options.raw.compression.memory_profile != null)
+                {
+                    try step_borrows.validate(self, input, caller_output);
+                    try wrapper_resources.begin(self, input, caller_output);
+                }
                 return .{ .status = .done };
             }
             if ((self.finishing or self.raw.snapshot().flushing) and input.len != 0) return error.TrailingData;
@@ -221,49 +263,76 @@ pub fn Encoder(comptime Codec: type) type {
                 (self.pending_offset != self.pending.items.len or !self.header_written or !self.footer_written))
                 return error.IntegerOverflow;
             try step_borrows.validate(self, input, output);
+            try wrapper_resources.begin(self, input, output);
             self.raw.bindWindowLimit(limit);
+            // Hot path: deliver already-produced bytes. A default drain ends
+            // here without entering the production loop below.
+            const output_written = try self.drainPending(output, 0);
+            if (self.pending_offset != self.pending.items.len or (output_written != 0 and output_written == output.len))
+                return result(0, output_written, .need_output);
+            return self.produce(input, output, output_written, completed_count);
+        }
+
+        /// Copy pending bytes into the remaining window. Returns the count.
+        fn drainPending(self: *Self, output: []u8, output_written: usize) Error!usize {
+            if (self.pending_offset == self.pending.items.len) return 0;
+            const remaining = self.pending.items[self.pending_offset..];
+            const n = @min(output.len - output_written, remaining.len);
+            if (n == 0) return 0;
+            const next_total = try counts.addLocal(self.total_output, n);
+            const next_stream = try counts.addLocal(self.stream_output, n);
+            @memcpy(output[output_written..][0..n], remaining[0..n]);
+            self.pending_offset += n;
+            self.total_output = next_total;
+            self.stream_output = next_stream;
+            if (self.pending_offset == self.pending.items.len) {
+                self.pending.clearRetainingCapacity();
+                self.pending_offset = 0;
+            }
+            return n;
+        }
+
+        /// Cold path: publish the header, batch or step raw, and write the
+        /// footer. Kept out of line so the drain above stays small.
+        noinline fn produce(self: *Self, input: []const u8, output: []u8, output_written_in: usize, completed_count: Count) Error!core.StepResult {
             var input_read: usize = 0;
-            var output_written: usize = 0;
+            var output_written = output_written_in;
             while (true) {
-                if (self.pending_offset != self.pending.items.len) {
-                    const remaining = self.pending.items[self.pending_offset..];
-                    const n = @min(output.len - output_written, remaining.len);
-                    const next_total = try counts.addLocal(self.total_output, n);
-                    const next_stream = try counts.addLocal(self.stream_output, n);
-                    @memcpy(output[output_written..][0..n], remaining[0..n]);
-                    self.pending_offset += n;
-                    output_written += n;
-                    self.total_output = next_total;
-                    self.stream_output = next_stream;
-                    if (self.pending_offset != self.pending.items.len) return result(input_read, output_written, .need_output);
-                    self.pending.clearRetainingCapacity();
-                    self.pending_offset = 0;
-                    if (output_written == output.len and output.len != 0) return result(input_read, output_written, .need_output);
-                }
+                output_written += try self.drainPending(output, output_written);
+                if (self.pending_offset != self.pending.items.len or (output_written != 0 and output_written == output.len))
+                    return result(input_read, output_written, .need_output);
                 if (!self.header_written) {
                     try Codec.RawEncoder.validateOptions(self.raw.options);
-                    try Codec.writeHeader(self.allocator, &self.pending, self.dictionary, self.options.window_bits);
+                    try Codec.writeHeader(wrapper_resources.allocator(self), &self.pending, self.dictionary, self.options.window_bits);
                     self.header_written = true;
                     self.published_window_bits = self.options.window_bits;
                     continue;
                 }
 
-                var raw_scratch: [4096]u8 = undefined;
-                const raw_result = try self.raw.step(input[input_read..], &raw_scratch);
-                if (raw_result.progress.input_read != 0) {
-                    const accepted = input[input_read..][0..raw_result.progress.input_read];
-                    self.adler.update(accepted);
-                    input_read += accepted.len;
-                    self.total_input = try counts.addLocal(self.total_input, accepted.len);
-                    self.stream_input = try counts.addLocal(self.stream_input, accepted.len);
-                }
-                if (raw_result.progress.output_written != 0) {
-                    try self.pending.appendSlice(self.allocator, raw_scratch[0..raw_result.progress.output_written]);
+                // A window too small for raw's pending suffix would otherwise
+                // re-enter raw admission once per caller drain. Serve it from
+                // one bounded raw step instead.
+                const raw_pending = self.raw.pending.items.len - self.raw.pending_offset;
+                const room = output.len - output_written;
+                if (raw_pending != 0 and room != 0 and room < raw_pending) {
+                    input_read += try self.serveBatch(input[input_read..]);
                     continue;
                 }
-                if (raw_result.status == .need_output) continue;
+                const raw_outcome = step_raw(self, input[input_read..], output[output_written..]);
+                const progress = switch (raw_outcome) {
+                    .result => |value| value.progress,
+                    .failure => |value| value.progress,
+                };
+                try self.commitRawProgress(input[input_read..], progress);
+                input_read += progress.input_read;
+                output_written += progress.output_written;
+                const raw_result = switch (raw_outcome) {
+                    .result => |value| value,
+                    .failure => |value| return value.err,
+                };
+                if (raw_result.status == .need_output) return result(input_read, output_written, .need_output);
                 if (raw_result.status == .done and !self.footer_written) {
-                    try Codec.writeFooter(self.allocator, &self.pending, self.adler.digest());
+                    try Codec.writeFooter(wrapper_resources.allocator(self), &self.pending, self.adler.digest());
                     self.footer_written = true;
                     continue;
                 }
@@ -274,6 +343,53 @@ pub fn Encoder(comptime Codec: type) type {
                 }
                 return result(input_read, output_written, .need_input);
             }
+        }
+
+        /// Copy raw's pending suffix into `pending` through one bounded raw
+        /// step. Capacity is reserved before raw runs, so the transfer cannot
+        /// fail after raw output. Batched bytes reach the caller through the
+        /// ordinary drain and are counted there; only input commits here.
+        /// Returns the input this call consumed.
+        fn serveBatch(self: *Self, input: []const u8) Error!usize {
+            const raw_pending = self.raw.pending.items.len - self.raw.pending_offset;
+            const batch = @min(raw_pending, raw_batch);
+            try self.pending.ensureUnusedCapacity(wrapper_resources.allocator(self), batch);
+            var scratch: [raw_batch]u8 = undefined;
+            const batched = step_raw(self, input, scratch[0..batch]);
+            const progress = switch (batched) {
+                .result => |value| value.progress,
+                .failure => |value| value.progress,
+            };
+            try self.commitRawInput(input, progress.input_read);
+            self.pending.appendSliceAssumeCapacity(scratch[0..progress.output_written]);
+            if (batched == .failure) return batched.failure.err;
+            return progress.input_read;
+        }
+
+        fn commitRawProgress(self: *Self, input: []const u8, progress: core.Progress) Error!void {
+            if (progress.input_read == 0 and progress.output_written == 0) return;
+            const next_input = if (progress.input_read != 0) try counts.addLocal(self.total_input, progress.input_read) else self.total_input;
+            const next_stream_input = if (progress.input_read != 0) try counts.addLocal(self.stream_input, progress.input_read) else self.stream_input;
+            const next_output = if (progress.output_written != 0) try counts.addLocal(self.total_output, progress.output_written) else self.total_output;
+            const next_stream_output = if (progress.output_written != 0) try counts.addLocal(self.stream_output, progress.output_written) else self.stream_output;
+            if (progress.input_read != 0) {
+                self.adler.update(input[0..progress.input_read]);
+                self.total_input = next_input;
+                self.stream_input = next_stream_input;
+            }
+            if (progress.output_written != 0) {
+                self.total_output = next_output;
+                self.stream_output = next_stream_output;
+            }
+        }
+
+        fn commitRawInput(self: *Self, input: []const u8, input_read: usize) Error!void {
+            if (input_read == 0) return;
+            const next_input = try counts.addLocal(self.total_input, input_read);
+            const next_stream_input = try counts.addLocal(self.stream_input, input_read);
+            self.adler.update(input[0..input_read]);
+            self.total_input = next_input;
+            self.stream_input = next_stream_input;
         }
 
         fn validateWindow(self: *const Self) window.Error!usize {

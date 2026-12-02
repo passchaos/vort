@@ -40,10 +40,9 @@ const sync = @import("deflate/sync.zig");
 const split_history = @import("deflate/encoder/split_history.zig");
 const incremental_stored_encoder = @import("deflate/incremental/encoder/stored.zig");
 const incremental_fixed_encoder = @import("deflate/incremental/encoder/fixed.zig");
+const incremental_block_checkpoint = @import("deflate/incremental/encoder/block_checkpoint.zig");
 const incremental_rolling_hash = @import("deflate/incremental/encoder/match_finder/rolling_hash.zig");
 const incremental_dynamic_stats = @import("deflate/incremental/encoder/match_finder/dynamic_stats.zig");
-const incremental_zlib_fixed_encoder = @import("deflate/incremental/encoder/zlib_fixed.zig");
-const incremental_gzip_fixed_encoder = @import("deflate/incremental/encoder/gzip_fixed.zig");
 const incremental_stored_decoder = @import("deflate/incremental/decoder/stored.zig");
 const incremental_fixed_literal_decoder = @import("deflate/incremental/decoder/fixed_literals.zig");
 const incremental_zlib_decoder = @import("deflate/incremental/decoder/zlib.zig");
@@ -234,7 +233,7 @@ const deflate = @This();
 pub const RawDeflateIncrementalStoredEncoder = incremental_stored_encoder.Encoder(IncrementalStoredEncoderCodec);
 
 const IncrementalFixedEncoderCodec = struct {
-    pub const Error = deflate.Error || std.mem.Allocator.Error;
+    pub const Error = deflate.EncodeError;
     pub const ParamsError = deflate.ParamsError;
     pub const CompressionOptions = deflate.CompressionOptions;
     pub const Params = deflate.DeflateParams;
@@ -256,6 +255,8 @@ const IncrementalFixedEncoderCodec = struct {
     }
     pub fn writeBlock(allocator: std.mem.Allocator, pending: *std.ArrayList(u8), state: *State, matcher: *incremental_rolling_hash.Matcher, plan_tokens: *std.ArrayList(lz77.Token), block: []const u8, history: []const u8, final: bool, options: IncrementalFixedEncoderCodec.CompressionOptions) IncrementalFixedEncoderCodec.Error!void {
         try matcher.validateAdvance(block.len, history.len);
+        const mark = incremental_block_checkpoint.Block.init(state, pending, matcher);
+        errdefer mark.rollback(state, pending, matcher, plan_tokens);
         if (rollingParser(options)) |parser| {
             const plan = try matcher.plan(allocator, plan_tokens, block, history, normalizeOptionsForStrategy(options).lz77_options, parser == .lazy);
             try writeFixedTokens(allocator, state, plan.tokens, final);
@@ -268,30 +269,43 @@ const IncrementalFixedEncoderCodec = struct {
             try writeFixedTokens(allocator, state, plan.tokens, final);
             try matcher.observeUnindexedBlock(block.len, history.len);
         }
-        try publishIncrementalWriterBytes(allocator, pending, state);
+        try publishIncrementalBudgetedWriterBytes(allocator, pending, state);
     }
     pub fn writeStoredOnlyBlock(allocator: std.mem.Allocator, pending: *std.ArrayList(u8), state: *State, matcher: *incremental_rolling_hash.Matcher, block: []const u8, history: []const u8, final: bool) IncrementalFixedEncoderCodec.Error!void {
         try matcher.validateAdvance(block.len, history.len);
+        const wire_mark = incremental_block_checkpoint.Wire.init(state, pending);
+        const previous_position = matcher.absolute_position;
+        const previous_distance = matcher.recent_distance;
+        errdefer {
+            wire_mark.rollback(state, pending);
+            matcher.rollbackFailedBlock(previous_position, previous_distance);
+        }
         const additional = storedBlocksEncodedSizeFromState(state.*, block.len);
         const capacity = std.math.add(usize, state.bytes.items.len, additional) catch
             return error.IntegerOverflow;
         try state.bytes.ensureTotalCapacity(allocator, capacity);
         try matcher.observeUnindexedBlock(block.len, history.len);
         try writeStoredBlocks(allocator, state, block, final);
-        try publishIncrementalWriterBytes(allocator, pending, state);
+        try publishIncrementalBudgetedWriterBytes(allocator, pending, state);
     }
     pub fn writeSyncFlush(allocator: std.mem.Allocator, pending: *std.ArrayList(u8), state: *State) IncrementalFixedEncoderCodec.Error!void {
+        const mark = incremental_block_checkpoint.Wire.init(state, pending);
+        errdefer mark.rollback(state, pending);
         try writeStoredBlock(allocator, state, "", false);
-        try publishIncrementalWriterBytes(allocator, pending, state);
+        try publishIncrementalBudgetedWriterBytes(allocator, pending, state);
     }
     pub fn writePartialFlush(allocator: std.mem.Allocator, pending: *std.ArrayList(u8), state: *State) IncrementalFixedEncoderCodec.Error!void {
+        const mark = incremental_block_checkpoint.Wire.init(state, pending);
+        errdefer mark.rollback(state, pending);
         try writeFixedBlockHeader(allocator, state, false);
         try writeFixedBlockEnd(allocator, state);
-        try publishIncrementalWriterBytes(allocator, pending, state);
+        try publishIncrementalBudgetedWriterBytes(allocator, pending, state);
     }
     pub fn finishState(allocator: std.mem.Allocator, pending: *std.ArrayList(u8), state: *State) IncrementalFixedEncoderCodec.Error!void {
+        const mark = incremental_block_checkpoint.Wire.init(state, pending);
+        errdefer mark.rollback(state, pending);
         try state.alignToByte(allocator);
-        try publishIncrementalWriterBytes(allocator, pending, state);
+        try publishIncrementalBudgetedWriterBytes(allocator, pending, state);
     }
     pub fn chooseBlockLen(allocator: std.mem.Allocator, input: []const u8, options: IncrementalFixedEncoderCodec.CompressionOptions) IncrementalFixedEncoderCodec.Error!usize {
         _ = allocator;
@@ -306,7 +320,7 @@ const IncrementalFixedEncoderCodec = struct {
 pub const RawDeflateIncrementalFixedEncoder = incremental_fixed_encoder.Encoder(IncrementalFixedEncoderCodec);
 
 const IncrementalBestEncoderCodec = struct {
-    pub const Error = deflate.Error || std.mem.Allocator.Error;
+    pub const Error = deflate.EncodeError;
     pub const ParamsError = deflate.ParamsError;
     pub const CompressionOptions = deflate.CompressionOptions;
     pub const Params = deflate.DeflateParams;
@@ -326,6 +340,8 @@ const IncrementalBestEncoderCodec = struct {
     }
     pub fn writeBlock(allocator: std.mem.Allocator, pending: *std.ArrayList(u8), state: *State, matcher: *incremental_rolling_hash.Matcher, plan_tokens: *std.ArrayList(lz77.Token), block: []const u8, history: []const u8, final: bool, options: IncrementalBestEncoderCodec.CompressionOptions) IncrementalBestEncoderCodec.Error!void {
         try matcher.validateAdvance(block.len, history.len);
+        const mark = incremental_block_checkpoint.Block.init(state, pending, matcher);
+        errdefer mark.rollback(state, pending, matcher, plan_tokens);
         if (usesStoredFastPath(block, options) and !sampledHistoryMatch(block, history)) {
             // Incompressible blocks should not pay for a match plan that the
             // stored/fixed/dynamic selector will immediately discard. A sparse
@@ -333,7 +349,7 @@ const IncrementalBestEncoderCodec = struct {
             // forcing a full chain search for unrelated random data.
             try matcher.observeUnindexedBlock(block.len, history.len);
             try writeStoredBlock(allocator, state, block, final);
-            try publishIncrementalWriterBytes(allocator, pending, state);
+            try publishIncrementalBudgetedWriterBytes(allocator, pending, state);
             return;
         }
         if (rollingParser(options)) |parser| {
@@ -348,7 +364,7 @@ const IncrementalBestEncoderCodec = struct {
             try writeBestTokensBlock(allocator, state, block, plan.tokens, final, options);
             try matcher.observeUnindexedBlock(block.len, history.len);
         }
-        try publishIncrementalWriterBytes(allocator, pending, state);
+        try publishIncrementalBudgetedWriterBytes(allocator, pending, state);
     }
     pub fn writeStoredOnlyBlock(allocator: std.mem.Allocator, pending: *std.ArrayList(u8), state: *State, matcher: *incremental_rolling_hash.Matcher, block: []const u8, history: []const u8, final: bool) IncrementalBestEncoderCodec.Error!void {
         return IncrementalFixedEncoderCodec.writeStoredOnlyBlock(allocator, pending, state, matcher, block, history, final);
@@ -369,6 +385,11 @@ const IncrementalBestEncoderCodec = struct {
         return try chooseTokenBoundaryWithLookahead(allocator, input, history, target, options);
     }
 };
+
+fn publishIncrementalBudgetedWriterBytes(allocator: std.mem.Allocator, pending: *std.ArrayList(u8), state: *bitstream.BitWriter) EncodeError!void {
+    try encode_total_budget.beforePublish(allocator);
+    try publishIncrementalWriterBytes(allocator, pending, state);
+}
 
 fn publishIncrementalWriterBytes(allocator: std.mem.Allocator, pending: *std.ArrayList(u8), state: *bitstream.BitWriter) std.mem.Allocator.Error!void {
     // The stream state keeps its partial byte in scratch/bit_index; only
@@ -428,7 +449,7 @@ const IncrementalZlibFixedEncoderCodec = struct {
     }
 };
 
-pub const ZlibIncrementalFixedEncoder = incremental_zlib_fixed_encoder.Encoder(IncrementalZlibFixedEncoderCodec);
+pub const ZlibIncrementalFixedEncoder = incremental_fixed_encoder.ZlibEncoder(IncrementalZlibFixedEncoderCodec);
 
 const IncrementalZlibBestEncoderCodec = struct {
     pub const Error = IncrementalZlibFixedEncoderCodec.Error;
@@ -442,7 +463,7 @@ const IncrementalZlibBestEncoderCodec = struct {
     pub const writeFooter = IncrementalZlibFixedEncoderCodec.writeFooter;
 };
 
-pub const ZlibIncrementalBestEncoder = incremental_zlib_fixed_encoder.Encoder(IncrementalZlibBestEncoderCodec);
+pub const ZlibIncrementalBestEncoder = incremental_fixed_encoder.ZlibEncoder(IncrementalZlibBestEncoderCodec);
 pub const ZlibIncrementalPngUltraFastEncoder = @import("deflate/incremental/encoder/png_ultrafast/root.zig").Encoder;
 
 const IncrementalGzipFixedEncoderCodec = struct {
@@ -473,7 +494,7 @@ const IncrementalGzipFixedEncoderCodec = struct {
     }
 };
 
-pub const GzipIncrementalFixedEncoder = incremental_gzip_fixed_encoder.Encoder(IncrementalGzipFixedEncoderCodec);
+pub const GzipIncrementalFixedEncoder = incremental_fixed_encoder.GzipEncoder(IncrementalGzipFixedEncoderCodec);
 
 const IncrementalGzipBestEncoderCodec = struct {
     pub const Error = IncrementalGzipFixedEncoderCodec.Error;
@@ -489,7 +510,7 @@ const IncrementalGzipBestEncoderCodec = struct {
     pub const writeFooter = IncrementalGzipFixedEncoderCodec.writeFooter;
 };
 
-pub const GzipIncrementalBestEncoder = incremental_gzip_fixed_encoder.Encoder(IncrementalGzipBestEncoderCodec);
+pub const GzipIncrementalBestEncoder = incremental_fixed_encoder.GzipEncoder(IncrementalGzipBestEncoderCodec);
 pub const RawDeflateIncrementalStoredDecoder = incremental_stored_decoder.Decoder;
 pub const RawDeflateIncrementalFixedLiteralDecoder = incremental_fixed_literal_decoder.Decoder;
 pub const BlockBoundaryPosition = @import("deflate/incremental/block_boundary_position.zig").Position;
@@ -584,6 +605,26 @@ test "Deflate wide encode stream counters and overflow transactions" {
 
 test "Deflate incremental encode borrow contracts" {
     try @import("deflate/incremental/tests/encode_borrows.zig").contracts(@This());
+}
+
+test "Deflate streaming resource owner contracts" {
+    _ = @import("deflate/incremental/encoder/resource_budget_tests.zig");
+}
+
+test "Deflate streaming failure progress contracts" {
+    try @import("deflate/incremental/tests/encode_failure_progress.zig").run(@This());
+}
+
+test "Deflate streaming resource public contracts" {
+    try @import("deflate/incremental/tests/encode_resource_budget.zig").run(@This());
+}
+
+test "Deflate streaming final alignment retry contracts" {
+    try @import("deflate/incremental/tests/final_alignment_retry.zig").run(@This());
+}
+
+test "Deflate streaming scoped encode admission contracts" {
+    try @import("deflate/incremental/tests/scoped_encode_admission.zig").run(@This());
 }
 
 test "Deflate encoder transition borrow contracts" {

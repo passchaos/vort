@@ -92,26 +92,27 @@ cap or profile-only operation, physical OOM in a refined-history candidate also
 propagates as `OutOfMemory`; the untracked default keeps the historical optional
 candidate OOM fallback behavior. All owned temporary storage is cleaned up.
 
-Persistent incremental stream encoders (`Options.compression` or
-`Options.raw.compression`) require a separate stream resource contract.
-Incremental encoders reject non-null cap or profile fields with `InvalidBlockPlan`
-during validation and before accepting input or publishing headers/output.
-Their existing void reset APIs may install options; the next validation/step
-rejects an unsupported policy. `writeIncrementalBestPlannedBlock`, the staged
-benchmark instrumentation surface, also explicitly rejects these controls. No
-accepting path silently ignores a requested cap or profile.
+Persistent raw Fixed/Best and their zlib/gzip wrappers use a
+[stream resource contract](formats/deflate-stream-resources.md). The same
+`Options.compression` or `Options.raw.compression` fields bind one stable ledger
+to the encoder's retained buffers and all temporary block work. Reset and member
+completion retain their charge; deinit releases payloads before closing the
+ledger. Default untracked streams allocate no ledger control state.
 
-Gzip Fixed/Best `nextMemberWithOptions` and `nextMemberExactSizeWithOptions`
-validate raw block controls and reject unsupported one-shot cap/profile before
-installing options, replacing a pledge, or resetting checksum/history state.
-Admission preserves the existing priority: complete and drained member first,
-then cumulative member-counter overflow, then raw options. A rejected transition
-leaves the previous member state intact and permits a valid next-member retry.
+`stepDetailed` returns errors together with the input/output prefix actually
+committed before failure. Quota admission below retained capacity rejects before
+draining pending bytes. Fallible member transitions admit a new resource policy
+before resetting state, while existing void reset methods defer admission to
+the next step. Counter/configuration and borrow checks retain their precedence.
+The separate `writeIncrementalBestPlannedBlock` staged instrumentation surface
+still rejects these resource fields; it does not own a persistent stream ledger.
 
 Validation is available with:
 
 ```sh
 zig build -j2 test -Droot-test-filter='Deflate whole-operation requested heap'
+zig build -j2 test-deflate-stream-resources
+zig build -j2 test-deflate-stream-resources-wasm
 zig build -j2 run-deflate-split-history-interop
 ```
 

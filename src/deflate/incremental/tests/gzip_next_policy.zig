@@ -90,19 +90,12 @@ pub fn referenceWire(comptime D: type, allocator: std.mem.Allocator, comptime be
         .raw = .{ .block_len = 23 },
         .header = .{ .filename = "rejected.gz", .comment = "rejected member", .extra = "rejected-extra", .header_crc = true },
     };
-    inline for (.{ @as(usize, 0), @as(usize, 1), @as(usize, 1024), std.math.maxInt(usize) }) |cap| {
+    inline for (.{ @as(usize, 0), @as(usize, 1), @as(usize, 1024) }) |cap| {
         var invalid = original;
         invalid.raw.compression.max_total_working_memory = cap;
-        try rejected(&encoder, invalid, exact, error.InvalidBlockPlan);
+        try rejected(&encoder, invalid, exact, error.WorkingMemoryLimitExceeded);
     }
-    var profile: D.EncodeMemoryProfile = .{};
     var invalid = original;
-    invalid.raw.compression.memory_profile = &profile;
-    try rejected(&encoder, invalid, exact, error.InvalidBlockPlan);
-    try std.testing.expect(!profile.available);
-    invalid.raw.compression.max_total_working_memory = 0;
-    try rejected(&encoder, invalid, exact, error.InvalidBlockPlan);
-    try std.testing.expect(!profile.available);
 
     invalid = original;
     invalid.raw.block_len = 0;
@@ -124,7 +117,7 @@ pub fn referenceWire(comptime D: type, allocator: std.mem.Allocator, comptime be
     try std.testing.expectEqual(prefix_len, wire.items.len);
     try std.testing.expectEqualSlices(u8, saved_prefix, wire.items);
 
-    // Completion count admission precedes unsupported policy validation.
+    // Completion count admission precedes resource policy admission.
     const member_count = encoder.member_count;
     encoder.member_count = std.math.maxInt(@TypeOf(encoder.member_count));
     invalid = original;

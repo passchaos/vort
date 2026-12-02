@@ -72,6 +72,16 @@ pub const Matcher = struct {
         self.invalidateIndex();
     }
 
+    /// A complete plan is still unpublished until its codec wire succeeds.
+    /// Failed wire emission restores the logical position and discards links
+    /// that may describe the failed block, just like an internal planning OOM.
+    pub fn rollbackFailedBlock(self: *Matcher, position: Count, recent_distance: usize) void {
+        self.absolute_position = position;
+        self.recent_distance = recent_distance;
+        self.dynamic_stats.reset();
+        self.invalidateIndex();
+    }
+
     /// Record bytes emitted by a parser that does not use this index. The next
     /// rolling parse will reseed from caller history at the correct logical
     /// stream position rather than following stale chains across skipped data.

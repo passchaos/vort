@@ -830,6 +830,7 @@ pub fn build(b: *std.Build) void {
     wasm_check_step.dependOn(@import("build/incremental_encode_borrows.zig").register(b, target, optimize));
     wasm_check_step.dependOn(@import("build/encoder_lifecycle.zig").register(b, target, optimize));
     wasm_check_step.dependOn(@import("build/deflate_dynamic_admission.zig").register(b, target, optimize));
+    wasm_check_step.dependOn(@import("build/deflate_stream_resources.zig").register(b, target, optimize));
     wasm_check_step.dependOn(@import("build/puffin_dynamic_bounds.zig").register(b, target, optimize));
     const zstd_test_filter = b.option(
         []const u8,

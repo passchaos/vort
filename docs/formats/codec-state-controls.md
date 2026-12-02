@@ -14,6 +14,14 @@ output is shared stream prefix data; callers retain it when assembling the two
 complete streams. Allocation failure leaves the source unchanged and cleans up
 all partially constructed owned storage.
 
+Stored encoder `CloneError` remains exactly `Allocator.Error`. The six raw,
+zlib and gzip Fixed/Best encoders expose their own `CloneError` containing
+OutOfMemory, IntegerOverflow, InvalidBlockPlan and
+WorkingMemoryLimitExceeded, reflecting their persistent resource-policy
+support. Default physical allocation failure still returns OutOfMemory.
+See [stream resource contracts](deflate-stream-resources.md) for independent
+owners, inherited caps and explicitly shared allocator authority.
+
 The general raw incremental decoder and its zlib/gzip wrappers expose
 `cloneInto(destination, storage)`. The destination has a stable address.
 `CloneStorage.history` supplies independent caller-owned history with at least

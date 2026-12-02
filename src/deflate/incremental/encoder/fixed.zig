@@ -3,6 +3,19 @@ const core = @import("../../../core.zig");
 const rolling_hash = @import("match_finder/rolling_hash.zig");
 const step_borrows = @import("step_borrows.zig");
 const content_boundary = @import("content_boundary.zig");
+const resource_budget = @import("resource_budget.zig");
+const allocator_identity = @import("../../../io/requested_heap_budget/identity.zig");
+const shared_budget = @import("../../../io/requested_heap_budget.zig");
+
+/// Only these factories lend the private raw bridge to a format adapter. The
+/// public raw entrypoints always perform their own complete borrow admission.
+pub fn ZlibEncoder(comptime Codec: type) type {
+    return @import("zlib_fixed.zig").Encoder(Codec, Codec.RawEncoder.stepWrapperScopedDetailed);
+}
+
+pub fn GzipEncoder(comptime Codec: type) type {
+    return @import("gzip_fixed.zig").Encoder(Codec, Codec.RawEncoder.stepWrapperScopedDetailed);
+}
 
 /// Incremental block-planned raw-DEFLATE encoder. Blocks share up to 32 KiB of
 /// history and hash-parser levels additionally share a persistent match index;
@@ -14,6 +27,7 @@ const content_boundary = @import("content_boundary.zig");
 pub fn Encoder(comptime Codec: type) type {
     return struct {
         allocator: std.mem.Allocator,
+        resources: resource_budget.Owner = .{},
         options: Options,
         state: Codec.State = .{},
         match_finder: rolling_hash.Matcher = .{},
@@ -25,6 +39,7 @@ pub fn Encoder(comptime Codec: type) type {
         flush_mode: FlushMode = .none,
         flush_boundary: FlushBoundary = .none,
         finishing: bool = false,
+        final_block_written: bool = false,
         final_written: bool = false,
         done: bool = false,
         low_entropy_expanded: bool = false,
@@ -48,8 +63,9 @@ pub fn Encoder(comptime Codec: type) type {
         const Self = @This();
         const FlushMode = enum { none, block, partial, sync, full };
         const FlushBoundary = enum { none, partial, sync };
-        pub const Error = Codec.Error;
-        pub const CloneError = std.mem.Allocator.Error;
+        pub const Error = Codec.Error || resource_budget.Error;
+        pub const StepOutcome = core.StepOutcome(Error);
+        pub const CloneError = std.mem.Allocator.Error || resource_budget.Error;
         pub const ParamsError = Codec.ParamsError || error{IntegerOverflow};
         pub const supports_runtime_params = Codec.supports_params;
         pub const MatchFinderSnapshot = rolling_hash.Matcher.Snapshot;
@@ -111,8 +127,24 @@ pub fn Encoder(comptime Codec: type) type {
         /// The immutable dictionary remains borrowed: its storage must remain
         /// valid until each encoder replaces it or is deinitialized.
         pub fn clone(self: *const Self, allocator: std.mem.Allocator) CloneError!Self {
+            const policy = self.resources.policyForClone(resource_budget.Policy.fromCompression(self.options.compression));
+            return self.cloneWithMemoryPolicy(allocator, policy.limit, null);
+        }
+
+        /// Ordinary targets get an independent cap and observer. Explicitly
+        /// tracked targets inherit their caller's shared resource authority.
+        pub fn cloneWithMemoryPolicy(self: *const Self, allocator: std.mem.Allocator, limit: ?usize, profile: ?*resource_budget.MemoryProfile) CloneError!Self {
+            try step_borrows.validateProfile(self, profile, "", "");
+            try step_borrows.validateProfile(self, step_borrows.inheritedProfile(allocator), "", "");
+            const source_allocator = self.allocationAllocator();
+            const source_profile = step_borrows.inheritedProfile(source_allocator) orelse self.options.compression.memory_profile;
+            if (profile != null and profile == source_profile and
+                (!@import("../../../io/requested_heap_budget.zig").isTracked(allocator) or
+                    !allocator_identity.equal(source_allocator, allocator)))
+                return error.InvalidBlockPlan;
             var cloned = self.*;
             cloned.allocator = allocator;
+            cloned.resources = self.resources.freshClone();
             cloned.state.bytes = .empty;
             cloned.match_finder = .{};
             cloned.plan_tokens = .empty;
@@ -120,13 +152,15 @@ pub fn Encoder(comptime Codec: type) type {
             cloned.history = .empty;
             cloned.pending = .empty;
             errdefer cloned.deinit();
-
-            cloned.state.bytes = try self.state.bytes.clone(allocator);
-            cloned.match_finder = try self.match_finder.clone(allocator);
-            cloned.plan_tokens = try self.plan_tokens.clone(allocator);
-            cloned.plain = try self.plain.clone(allocator);
-            cloned.history = try self.history.clone(allocator);
-            cloned.pending = try self.pending.clone(allocator);
+            const policy: resource_budget.Policy = .{ .limit = limit, .profile = profile };
+            policy.writeCompression(&cloned.options.compression);
+            const target = try cloned.resources.begin(allocator, policy, 0);
+            cloned.state.bytes = self.state.bytes.clone(target) catch |err| return cloned.resources.mapError(err);
+            cloned.match_finder = self.match_finder.clone(target) catch |err| return cloned.resources.mapError(err);
+            cloned.plan_tokens = self.plan_tokens.clone(target) catch |err| return cloned.resources.mapError(err);
+            cloned.plain = self.plain.clone(target) catch |err| return cloned.resources.mapError(err);
+            cloned.history = self.history.clone(target) catch |err| return cloned.resources.mapError(err);
+            cloned.pending = self.pending.clone(target) catch |err| return cloned.resources.mapError(err);
             return cloned;
         }
         /// Bind a format's distance cap after its side-effect-free admission
@@ -139,11 +173,6 @@ pub fn Encoder(comptime Codec: type) type {
         /// allocating. Adapters that publish an outer header before calling
         /// `step` use this to reject deterministic configuration errors first.
         pub fn validateOptions(options: Options) Error!void {
-            // A stream owns buffers across calls. Its whole-stream resource
-            // policy is a separate contract; do not silently accept one-shot
-            // CompressionOptions instrumentation or caps here.
-            if (options.compression.max_total_working_memory != null or
-                options.compression.memory_profile != null) return error.InvalidBlockPlan;
             _ = try baseBlockTarget(options);
             _ = try maxBufferedInput(options);
         }
@@ -166,13 +195,34 @@ pub fn Encoder(comptime Codec: type) type {
                 error.IntegerOverflow;
         }
         pub fn deinit(self: *Self) void {
-            Codec.deinitState(&self.state, self.allocator);
-            self.match_finder.deinit(self.allocator);
-            self.plan_tokens.deinit(self.allocator);
-            self.plain.deinit(self.allocator);
-            self.history.deinit(self.allocator);
-            self.pending.deinit(self.allocator);
+            const allocator = self.allocationAllocator();
+            Codec.deinitState(&self.state, allocator);
+            self.match_finder.deinit(allocator);
+            self.plan_tokens.deinit(allocator);
+            self.plain.deinit(allocator);
+            self.history.deinit(allocator);
+            self.pending.deinit(allocator);
+            self.resources.deinit();
             self.* = undefined;
+        }
+        pub fn memorySnapshot(self: *const Self) resource_budget.Snapshot {
+            return self.resources.snapshot();
+        }
+        fn allocationAllocator(self: *const Self) std.mem.Allocator {
+            return self.resources.allocator(self.allocator);
+        }
+        fn admitResources(self: *Self, input: []const u8, output: []const u8) Error!void {
+            const policy = resource_budget.Policy.fromCompression(self.options.compression);
+            if (self.resources.untracked(self.allocator, policy)) {
+                _ = try self.resources.begin(self.allocator, policy, 0);
+                return;
+            }
+            try step_borrows.validateProfile(self, policy.profile, input, output);
+            const lease = self.resources.leaseHandle();
+            if (lease == null or !lease.?.coordinator)
+                try step_borrows.validateProfile(self, step_borrows.inheritedProfile(self.allocationAllocator()), input, output);
+            const existing = if (lease == null and (policy.limit != null or policy.profile != null)) try resource_budget.retained(self) else 0;
+            _ = try self.resources.begin(self.allocator, policy, existing);
         }
         pub fn reset(self: *Self) void {
             const expected = self.expected_input_len;
@@ -186,6 +236,7 @@ pub fn Encoder(comptime Codec: type) type {
             self.flush_mode = .none;
             self.flush_boundary = .none;
             self.finishing = false;
+            self.final_block_written = false;
             self.final_written = false;
             self.done = false;
             self.low_entropy_expanded = false;
@@ -344,8 +395,6 @@ pub fn Encoder(comptime Codec: type) type {
         /// Validate a wrapper's proposed cap before binding it, so a Count or
         /// configuration error cannot trim owned history or invalidate indexes.
         pub fn validateInputWithWindowLimit(self: *const Self, input_len: usize, limit: usize) Error!void {
-            if (self.options.compression.max_total_working_memory != null or
-                self.options.compression.memory_profile != null) return error.InvalidBlockPlan;
             if (self.done) {
                 if (input_len != 0) return error.TrailingData;
                 return;
@@ -385,17 +434,86 @@ pub fn Encoder(comptime Codec: type) type {
         }
 
         pub fn step(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
-            if (self.options.compression.max_total_working_memory != null or
-                self.options.compression.memory_profile != null) return error.InvalidBlockPlan;
+            return self.stepImpl(true, false, input, output) catch |err|
+                return self.resources.mapError(err);
+        }
+
+        /// Recoverable failures carry the prefix actually consumed or delivered
+        /// by this call. Only resend its unconsumed input and retain its output.
+        pub fn stepDetailed(self: *Self, input: []const u8, output: []u8) StepOutcome {
+            return self.stepOutcome(true, false, input, output);
+        }
+
+        /// Format adapters share one outer resource operation with the raw core.
+        pub fn stepScopedDetailed(self: *Self, input: []const u8, output: []u8) StepOutcome {
+            return self.stepOutcome(false, false, input, output);
+        }
+        // The adapter calls this only after its complete caller-window borrow
+        // gate, offered-input validation and resource admission, and after its
+        // own direct drain of a pending suffix that fills the window. The
+        // suffixes it passes remain inside those spans. Reuse is local to this
+        // call, with no caller-visible token or flag.
+        fn stepWrapperScopedDetailed(wrapper: anytype, input: []const u8, output: []u8) StepOutcome {
+            const self: *Self = &wrapper.raw;
+            const reuse_aliases = self.resources.leaseHandle() == null and
+                self.options.compression.max_total_working_memory == null and
+                self.options.compression.memory_profile == null and
+                wrapper.options.raw.compression.max_total_working_memory == null and
+                wrapper.options.raw.compression.memory_profile == null and
+                !shared_budget.isTracked(self.allocator) and
+                !shared_budget.isTracked(wrapper.allocator);
+            if (reuse_aliases) return self.stepOutcome(false, true, input, output);
+            return self.stepOutcome(false, false, input, output);
+        }
+        fn stepOutcome(self: *Self, comptime managed: bool, comptime reuse_wrapper_aliases: bool, input: []const u8, output: []u8) StepOutcome {
+            const before_input = self.total_input;
+            const before_output = self.total_output;
+            const value = self.stepImpl(managed, reuse_wrapper_aliases, input, output) catch |err| return .{ .failure = .{
+                .err = self.resources.mapError(err),
+                .progress = .{ .input_read = @intCast(self.total_input - before_input), .output_written = @intCast(self.total_output - before_output) },
+            } };
+            return .{ .result = value };
+        }
+
+        fn stepImpl(self: *Self, comptime managed: bool, comptime reuse_wrapper_aliases: bool, input: []const u8, output: []u8) Error!core.StepResult {
             if (self.done) {
                 if (input.len != 0) return error.TrailingData;
+                const policy = resource_budget.Policy.fromCompression(self.options.compression);
+                if (managed and !self.resources.untracked(self.allocator, policy)) {
+                    try step_borrows.validate(self, input, output);
+                    try self.admitResources(input, output);
+                }
+                if (!managed) {
+                    if (!policy.eql(self.resources.applied) or
+                        ((policy.limit != null or policy.profile != null or @import("../../../io/requested_heap_budget.zig").isTracked(self.allocator)) and
+                            self.resources.leaseHandle() == null)) return error.InvalidBlockPlan;
+                    try self.resources.beforePublish();
+                }
                 return .{ .status = .done };
             }
             try self.validateInput(input.len);
             const base_block_target = try self.blockTarget();
             try self.validateOutput(input.len, output.len);
             const output_limit = core.stream_count.bounded(std.math.maxInt(core.StreamCount) - self.total_output, output.len);
-            try step_borrows.validate(self, input, output[0..output_limit]);
+            if (!reuse_wrapper_aliases)
+                try step_borrows.validate(self, input, output[0..output_limit]);
+            if (managed) {
+                try self.admitResources(input, output[0..output_limit]);
+            } else {
+                // The adapter admitted this call. A default untracked stream
+                // has no ledger or profile to re-check before new work.
+                const policy = resource_budget.Policy.fromCompression(self.options.compression);
+                if (!self.resources.untracked(self.allocator, policy)) {
+                    if (!policy.eql(self.resources.applied) or
+                        ((policy.limit != null or policy.profile != null or @import("../../../io/requested_heap_budget.zig").isTracked(self.allocator)) and
+                            self.resources.leaseHandle() == null)) return error.InvalidBlockPlan;
+                    try step_borrows.validateProfile(self, policy.profile, input, output[0..output_limit]);
+                    const lease = self.resources.leaseHandle();
+                    if (lease != null and !lease.?.coordinator)
+                        try step_borrows.validateProfile(self, step_borrows.inheritedProfile(self.allocationAllocator()), input, output[0..output_limit]);
+                    try self.resources.beforePublish();
+                }
+            }
             self.syncExternallyModifiedCompression();
             self.trimHistoryToWindowLimit();
 
@@ -405,6 +523,7 @@ pub fn Encoder(comptime Codec: type) type {
                 if (self.pending_offset != self.pending.items.len) {
                     const remaining = self.pending.items[self.pending_offset..];
                     const n = @min(output_limit - output_written, remaining.len);
+                    if (n == 0) return result(input_read, output_written, .need_output);
                     const total_output = try core.stream_count.addLocal(self.total_output, n);
                     @memcpy(output[output_written..][0..n], remaining[0..n]);
                     self.pending_offset += n;
@@ -423,7 +542,7 @@ pub fn Encoder(comptime Codec: type) type {
                         try self.writeDataBlock(false);
                         continue;
                     }
-                    try Codec.writeSyncFlush(self.allocator, &self.pending, &self.state);
+                    try Codec.writeSyncFlush(self.allocationAllocator(), &self.pending, &self.state);
                     self.resetMatchHistory();
                     self.flush_boundary = .sync;
                     self.rsync_boundary_pending = false;
@@ -465,7 +584,7 @@ pub fn Encoder(comptime Codec: type) type {
                     else
                         content_boundary.Scan{ .take = offered.len };
                     const total_input = try core.stream_count.addLocal(self.total_input, scan.take);
-                    try self.plain.appendSlice(self.allocator, offered[0..scan.take]);
+                    try self.plain.appendSlice(self.allocationAllocator(), offered[0..scan.take]);
                     self.flush_boundary = .none;
                     input_read += scan.take;
                     self.total_input = total_input;
@@ -493,7 +612,7 @@ pub fn Encoder(comptime Codec: type) type {
                     }
                     if (self.flush_mode == .partial) {
                         if (self.flush_boundary == .none) {
-                            try Codec.writePartialFlush(self.allocator, &self.pending, &self.state);
+                            try Codec.writePartialFlush(self.allocationAllocator(), &self.pending, &self.state);
                             self.flush_boundary = .partial;
                             continue;
                         }
@@ -501,7 +620,7 @@ pub fn Encoder(comptime Codec: type) type {
                         continue;
                     }
                     if (self.flush_boundary != .sync) {
-                        try Codec.writeSyncFlush(self.allocator, &self.pending, &self.state);
+                        try Codec.writeSyncFlush(self.allocationAllocator(), &self.pending, &self.state);
                         self.flush_boundary = .sync;
                         if (self.flush_mode == .full) self.resetMatchHistory();
                         continue;
@@ -513,8 +632,14 @@ pub fn Encoder(comptime Codec: type) type {
                     if (self.expected_input_len) |expected| {
                         if (self.total_input != expected) return error.SizeMismatch;
                     }
-                    try self.writeDataBlock(true);
-                    try Codec.finishState(self.allocator, &self.pending, &self.state);
+                    // The final block is committed independently of its byte
+                    // alignment. A failed tail allocation must resume that
+                    // alignment without writing another BFINAL block.
+                    if (!self.final_block_written) {
+                        try self.writeDataBlock(true);
+                        self.final_block_written = true;
+                    }
+                    try Codec.finishState(self.allocationAllocator(), &self.pending, &self.state);
                     self.final_written = true;
                     continue;
                 }
@@ -543,9 +668,9 @@ pub fn Encoder(comptime Codec: type) type {
             try self.match_finder.validateAdvance(block.len, self.effectiveHistoryLen());
             try self.prepareHistory();
             if (self.stored_only)
-                try Codec.writeStoredOnlyBlock(self.allocator, &self.pending, &self.state, &self.match_finder, block, self.history.items, false)
+                try Codec.writeStoredOnlyBlock(self.allocationAllocator(), &self.pending, &self.state, &self.match_finder, block, self.history.items, false)
             else
-                try Codec.writeBlock(self.allocator, &self.pending, &self.state, &self.match_finder, &self.plan_tokens, block, self.history.items, false, self.effectiveCompression());
+                try Codec.writeBlock(self.allocationAllocator(), &self.pending, &self.state, &self.match_finder, &self.plan_tokens, block, self.history.items, false, self.effectiveCompression());
             self.retainHistory(block);
         }
 
@@ -556,22 +681,22 @@ pub fn Encoder(comptime Codec: type) type {
                 self.plain.items.len
             else if (!final and self.flush_mode == .none and !self.params_boundary_pending and self.options.lookahead_len != 0)
                 try Codec.chooseLookaheadLen(
-                    self.allocator,
+                    self.allocationAllocator(),
                     self.plain.items,
                     self.history.items,
                     self.plain.items.len - self.options.lookahead_len,
                     self.effectiveCompression(),
                 )
             else if (self.options.adaptive_blocks and !final and self.flush_mode == .none and !self.params_boundary_pending)
-                try Codec.chooseBlockLen(self.allocator, self.plain.items, self.effectiveCompression())
+                try Codec.chooseBlockLen(self.allocationAllocator(), self.plain.items, self.effectiveCompression())
             else
                 self.plain.items.len;
             if ((selected_len == 0 and !(final and self.plain.items.len == 0)) or selected_len > self.plain.items.len) return error.InvalidBlockPlan;
             const block = self.plain.items[0..selected_len];
             if (self.stored_only)
-                try Codec.writeStoredOnlyBlock(self.allocator, &self.pending, &self.state, &self.match_finder, block, self.history.items, final)
+                try Codec.writeStoredOnlyBlock(self.allocationAllocator(), &self.pending, &self.state, &self.match_finder, block, self.history.items, final)
             else
-                try Codec.writeBlock(self.allocator, &self.pending, &self.state, &self.match_finder, &self.plan_tokens, block, self.history.items, final, self.effectiveCompression());
+                try Codec.writeBlock(self.allocationAllocator(), &self.pending, &self.state, &self.match_finder, &self.plan_tokens, block, self.history.items, final, self.effectiveCompression());
             self.retainHistory(block);
             self.low_entropy_expanded = false;
             if (selected_len == self.plain.items.len) {
@@ -583,7 +708,7 @@ pub fn Encoder(comptime Codec: type) type {
         }
         fn prepareHistory(self: *Self) Error!void {
             const limit = self.effectiveWindowLimit();
-            try self.history.ensureTotalCapacity(self.allocator, limit);
+            try self.history.ensureTotalCapacity(self.allocationAllocator(), limit);
             if (self.history.items.len == 0 and self.dictionary_available and self.dictionary.len != 0) {
                 const keep = @min(self.dictionary.len, limit);
                 self.history.appendSliceAssumeCapacity(self.dictionary[self.dictionary.len - keep ..]);
@@ -602,7 +727,7 @@ pub fn Encoder(comptime Codec: type) type {
             return @min(self.window_limit, Codec.history_len);
         }
         fn effectiveCompression(self: *const Self) Codec.CompressionOptions {
-            var options = self.options.compression;
+            var options = codingOptions(self.options.compression);
             options.lz77_options.window_len = @min(options.lz77_options.window_len, self.effectiveWindowLimit());
             return options;
         }
@@ -650,7 +775,11 @@ pub fn Encoder(comptime Codec: type) type {
         }
         fn applyParams(self: *Self, params: Codec.ResolvedParams) error{IntegerOverflow}!void {
             const change_count = try core.stream_count.addLocal(self.params_change_count, 1);
+            const limit = self.options.compression.max_total_working_memory;
+            const profile = self.options.compression.memory_profile;
             self.options.compression = params.compression;
+            self.options.compression.max_total_working_memory = limit;
+            self.options.compression.memory_profile = profile;
             self.active_params = params;
             self.requested_params = null;
             self.params_boundary_pending = false;
@@ -660,7 +789,13 @@ pub fn Encoder(comptime Codec: type) type {
         fn managedParamsValid(self: *const Self) bool {
             const active = self.active_params orelse return true;
             return self.stored_only == active.stored_only and
-                std.meta.eql(self.options.compression, active.compression);
+                std.meta.eql(codingOptions(self.options.compression), codingOptions(active.compression));
+        }
+        fn codingOptions(compression: Codec.CompressionOptions) Codec.CompressionOptions {
+            var coding = compression;
+            coding.max_total_working_memory = null;
+            coding.memory_profile = null;
+            return coding;
         }
         fn syncExternallyModifiedCompression(self: *Self) void {
             if (self.managedParamsValid()) return;
