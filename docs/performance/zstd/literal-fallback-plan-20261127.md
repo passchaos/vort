@@ -125,23 +125,24 @@ hidden; a dedicated-host campaign with more rounds is the path to a per-row
 interval claim. No sample was filtered, retried or added, and the pilot's
 originals are unchanged.
 
-## Next boundary: the sequence candidate is always materialized
+## The sequence candidate is the winner on the measured corpus
 
 `ControlledFrameEncoder.writeBlockImpl` materializes the sequence candidate
 into `candidate` through `Codec.writeSequences` before the fallback plan is
-prepared, then compares `candidate.items.len` with `plan.wireBytes()`.
-`prepareSequencesFromRecords` only derives the final repcodes; it does not
-count the wire. When the fallback wins, the sequence candidate's FSE and
-Huffman work is discarded. That is the one remaining materialized loser in
-the default L3 block path.
+prepared, then compares `candidate.items.len` with `plan.wireBytes()`. A
+temporary counter at that comparison, run over the twelve Silesia 64 KiB
+prefixes at L3, reports the sequence candidate winning every block:
+`seq_wins=1, fallback_wins=0` on all twelve rows. Each prefix is one block.
+The fallback's 1.04x gain came from not materializing a fallback that always
+loses here, not from the reverse, so deferring the sequence candidate has no
+upside on this corpus. The two literal trees cannot be shared either: the
+fallback's tree is built from every block byte, the sequence candidate's
+from the unmatched subset.
 
-Deferring it needs a cheap lower bound on the sequence block's size before
-any table is built: the literal section's compressed size dominates on the
-literal-heavy blocks where the fallback wins, and that size is only known
-after the literal Huffman tree exists. The fallback plan already builds a
-literal Huffman tree, so the shared-tree route is the first thing to check:
-if the sequence candidate's literal section can reuse the fallback plan's
-tree, the tree is built once and the sequence size can be counted from it
-plus a minimum FSE bound. A sequence candidate whose counted size cannot
-beat the plan is then never materialized. The exhaustive materialized path
-stays the oracle; wires on the twelve Silesia rows must stay byte-identical.
+A Shannon bound on the sequence literals plus a minimum sequence-section
+overhead would be a valid lower bound, and it would prune exactly the
+literal-heavy blocks where the fallback wins. Those blocks do not occur in
+the 64 KiB Silesia prefixes at L3. The slice is worth building only if a
+corpus with such blocks (small blocks, high-entropy data, other levels) is
+in scope; until then the sequence candidate stays materialized as the
+winner it is.
