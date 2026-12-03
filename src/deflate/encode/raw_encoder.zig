@@ -11,6 +11,8 @@ pub fn Encoder(comptime C: type) type {
         allocator: std.mem.Allocator,
         scratch: std.ArrayList(u8) = .empty,
         /// Retained full hash tables and token capacity for the reuse methods.
+        /// A requested total working memory adopts this capacity into the
+        /// ledger once per call instead of taking the one-shot path.
         hash_scratch: lz77.HashGreedyScratch = .{},
         lazy_hash_scratch: lz77.LazyHashGreedyScratch = .{},
         tokens: std.ArrayList(lz77.Token) = .empty,
@@ -52,6 +54,11 @@ pub fn Encoder(comptime C: type) type {
         /// capacity across calls, so a warmed encoder allocates only the output.
         /// The wire equals `encodeFixedWithOptionsAlloc`.
         pub fn encodeFixedWithOptionsReuseAlloc(self: *Self, input: []const u8, options: CompressionOptions) ![]u8 {
+            if (encode_total_budget.requested(options)) return encode_total_budget.reusableHash(self, options, @This().encodeFixedWithOptionsReuseInner, .{ self, input, options }, .alloc);
+            return self.encodeFixedWithOptionsReuseInner(input, options);
+        }
+
+        fn encodeFixedWithOptionsReuseInner(self: *Self, input: []const u8, options: CompressionOptions) ![]u8 {
             return C.encodeRawFixedWithOptionsScratchReuse(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, options);
         }
 
@@ -60,6 +67,11 @@ pub fn Encoder(comptime C: type) type {
         /// output list with enough capacity allocates nothing. Returns the
         /// number of bytes appended; the wire equals `encodeFixedWithOptionsAlloc`.
         pub fn encodeFixedWithOptionsReuseAppend(self: *Self, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions) !usize {
+            if (encode_total_budget.requested(options)) return encode_total_budget.reusableHash(self, options, @This().encodeFixedWithOptionsReuseAppendInner, .{ self, out, input, options }, .append);
+            return self.encodeFixedWithOptionsReuseAppendInner(out, input, options);
+        }
+
+        fn encodeFixedWithOptionsReuseAppendInner(self: *Self, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions) !usize {
             return C.encodeRawFixedWithOptionsScratchReuseAppend(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, out, input, options);
         }
 
@@ -67,6 +79,11 @@ pub fn Encoder(comptime C: type) type {
         /// default lazy level and the fastest level take; the wire equals
         /// `encodeBestAlloc`.
         pub fn encodeBestWithOptionsReuseAlloc(self: *Self, input: []const u8, options: CompressionOptions) ![]u8 {
+            if (encode_total_budget.requested(options)) return encode_total_budget.reusableHash(self, options, @This().encodeBestWithOptionsReuseInner, .{ self, input, options }, .alloc);
+            return self.encodeBestWithOptionsReuseInner(input, options);
+        }
+
+        fn encodeBestWithOptionsReuseInner(self: *Self, input: []const u8, options: CompressionOptions) ![]u8 {
             return C.encodeRawBestWithOptionsScratchReuse(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, options);
         }
 
@@ -75,6 +92,11 @@ pub fn Encoder(comptime C: type) type {
         /// a warmed call. Returns the number of bytes appended; the wire equals
         /// `encodeBestAlloc`.
         pub fn encodeBestWithOptionsReuseAppend(self: *Self, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions) !usize {
+            if (encode_total_budget.requested(options)) return encode_total_budget.reusableHash(self, options, @This().encodeBestWithOptionsReuseAppendInner, .{ self, out, input, options }, .append);
+            return self.encodeBestWithOptionsReuseAppendInner(out, input, options);
+        }
+
+        fn encodeBestWithOptionsReuseAppendInner(self: *Self, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions) !usize {
             return C.encodeRawBestWithOptionsScratchReuseAppend(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, out, input, options);
         }
 

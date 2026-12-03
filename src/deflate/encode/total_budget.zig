@@ -112,6 +112,38 @@ pub fn reusable(owner: anytype, options: anytype, comptime function: anytype, ar
     return result;
 }
 
+/// Reusable facades that retain hash tables and a token list next to the byte
+/// scratch. The retained hash capacity is adopted once at entry, every table
+/// and token growth goes through the lease, and the capacities return to the
+/// caller when the operation closes. A cap below the warmed capacity is
+/// refused before any table, token or caller byte changes. `args[1]` is the
+/// caller's output list for the append kind.
+pub fn reusableHash(owner: anytype, options: anytype, comptime function: anytype, args: anytype, comptime kind: enum { alloc, append }) Error!switch (kind) {
+    .alloc => []u8,
+    .append => usize,
+} {
+    const caller = owner.allocator;
+    const output: ?*std.ArrayList(u8) = if (kind == .append) args[1] else null;
+    const existing = if (isTracked(caller)) 0 else std.math.add(usize, owner.retainedHashScratchCapacity(), if (output) |out| out.capacity else 0) catch return error.IntegerOverflow;
+    var lease = try begin(caller, options, existing);
+    defer lease.deinit();
+    owner.allocator = lease.allocator();
+    defer {
+        lease.releaseToCaller(caller, owner.retainedHashScratchCapacity()) catch unreachable;
+        if (output) |out| lease.releaseToCaller(caller, out.capacity) catch unreachable;
+        owner.allocator = caller;
+    }
+    const original_length = if (output) |out| out.items.len else 0;
+    errdefer if (output) |out| out.shrinkRetainingCapacity(original_length);
+    const result = @call(.auto, function, innerArgs(args)) catch |err| return mapError(lease, err);
+    if (kind == .alloc) {
+        errdefer lease.allocator().free(result);
+        if (lease.snapshot().hit_limit) return error.WorkingMemoryLimitExceeded;
+        try lease.releaseToCaller(caller, result.len);
+    } else if (lease.snapshot().hit_limit) return error.WorkingMemoryLimitExceeded;
+    return result;
+}
+
 /// Reserve first so the prior borrowed scratch result survives a refused call.
 pub fn retainScratch(owner: anytype, bytes: []const u8) Error![]const u8 {
     try beforePublish(owner.allocator);

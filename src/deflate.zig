@@ -2096,8 +2096,9 @@ test "best reuse encoders keep their scratch through a budgeted call" {
     const raw_retained = raw.retainedHashScratchCapacity();
     const zlib_retained = zlib.retainedHashScratchCapacity();
     const gzip_retained = gzip.retainedHashScratchCapacity();
-    // A requested total working memory takes the budgeted one-shot path, whose
-    // ledger does not yet describe retained scratch.
+    // A requested total working memory adopts the retained capacity into the
+    // ledger; the wire equals the budgeted one-shot path and the warmed
+    // capacity does not grow.
     const raw_reference = try encodeRawBestAlloc(std.testing.allocator, input, options);
     defer std.testing.allocator.free(raw_reference);
     const zlib_reference = try encodeZlibBestAlloc(std.testing.allocator, input, options);

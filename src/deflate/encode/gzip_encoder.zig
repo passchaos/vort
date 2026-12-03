@@ -12,6 +12,8 @@ pub fn Encoder(comptime C: type) type {
         allocator: std.mem.Allocator,
         scratch: std.ArrayList(u8) = .empty,
         /// Retained full hash tables and token capacity for the reuse methods.
+        /// A requested total working memory adopts this capacity into the
+        /// ledger once per call instead of taking the one-shot path.
         hash_scratch: lz77.HashGreedyScratch = .{},
         lazy_hash_scratch: lz77.LazyHashGreedyScratch = .{},
         tokens: std.ArrayList(lz77.Token) = .empty,
@@ -65,6 +67,11 @@ pub fn Encoder(comptime C: type) type {
         /// Fixed-block encoding that keeps the full hash tables and the token
         /// capacity across calls; the wire equals `encodeFixedWithHeaderAlloc`.
         pub fn encodeFixedWithHeaderReuseAlloc(self: *Self, input: []const u8, options: CompressionOptions, header_options: GzipHeaderOptions) ![]u8 {
+            if (encode_total_budget.requested(options)) return encode_total_budget.reusableHash(self, options, @This().encodeFixedWithHeaderReuseInner, .{ self, input, options, header_options }, .alloc);
+            return self.encodeFixedWithHeaderReuseInner(input, options, header_options);
+        }
+
+        fn encodeFixedWithHeaderReuseInner(self: *Self, input: []const u8, options: CompressionOptions, header_options: GzipHeaderOptions) ![]u8 {
             return C.encodeGzipFixedWithHeaderScratchReuse(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, options, header_options);
         }
 
@@ -73,6 +80,11 @@ pub fn Encoder(comptime C: type) type {
         /// warmed call. Returns the number of bytes appended; the wire equals
         /// `encodeFixedWithHeaderAlloc`.
         pub fn encodeFixedWithHeaderReuseAppend(self: *Self, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions, header_options: GzipHeaderOptions) !usize {
+            if (encode_total_budget.requested(options)) return encode_total_budget.reusableHash(self, options, @This().encodeFixedWithHeaderReuseAppendInner, .{ self, out, input, options, header_options }, .append);
+            return self.encodeFixedWithHeaderReuseAppendInner(out, input, options, header_options);
+        }
+
+        fn encodeFixedWithHeaderReuseAppendInner(self: *Self, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions, header_options: GzipHeaderOptions) !usize {
             return C.encodeGzipFixedWithHeaderScratchReuseAppend(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, out, input, options, header_options);
         }
 
@@ -146,6 +158,11 @@ pub fn Encoder(comptime C: type) type {
         /// default lazy level and the fastest level take; the wire equals
         /// `encodeBestWithHeaderAlloc`.
         pub fn encodeBestWithHeaderReuseAlloc(self: *Self, input: []const u8, options: CompressionOptions, header_options: GzipHeaderOptions) ![]u8 {
+            if (encode_total_budget.requested(options)) return encode_total_budget.reusableHash(self, options, @This().encodeBestWithHeaderReuseInner, .{ self, input, options, header_options }, .alloc);
+            return self.encodeBestWithHeaderReuseInner(input, options, header_options);
+        }
+
+        fn encodeBestWithHeaderReuseInner(self: *Self, input: []const u8, options: CompressionOptions, header_options: GzipHeaderOptions) ![]u8 {
             return C.encodeGzipBestWithHeaderScratchReuse(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, options, header_options);
         }
 
@@ -154,6 +171,11 @@ pub fn Encoder(comptime C: type) type {
         /// a warmed call. Returns the number of bytes appended; the wire equals
         /// `encodeBestWithHeaderAlloc`.
         pub fn encodeBestWithHeaderReuseAppend(self: *Self, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions, header_options: GzipHeaderOptions) !usize {
+            if (encode_total_budget.requested(options)) return encode_total_budget.reusableHash(self, options, @This().encodeBestWithHeaderReuseAppendInner, .{ self, out, input, options, header_options }, .append);
+            return self.encodeBestWithHeaderReuseAppendInner(out, input, options, header_options);
+        }
+
+        fn encodeBestWithHeaderReuseAppendInner(self: *Self, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions, header_options: GzipHeaderOptions) !usize {
             return C.encodeGzipBestWithHeaderScratchReuseAppend(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, out, input, options, header_options);
         }
 
