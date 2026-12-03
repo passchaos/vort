@@ -124,6 +124,16 @@ example by single-stepping one iteration at the slow pad and comparing every
 store's page offset with `0xef0`, or restructure the reverse bit reader so its
 buffer pointer never lives on the stack.
 
+PEBS load/store sampling (`perf mem record`, which shifts the child environment
+by 208 bytes, so the Vort slow pad is 720 and the reference's are 3392 and
+3408) does not resolve it either. At the slow pad the hottest stack stores are
+the slots at `[rbp-0x50]` and `[rbp-0x70]`, and the loads from `[rbp-0x58]`,
+`[rbp-0x50]` and `[rbp-0x68]` with latency of 30 cycles or more appear 27, 18
+and 10 times against 0, 5 and 10 at the adjacent fast pad. No decode-loop
+store in another page carries the reader slot's page offset, and PEBS reports
+no blocked-load reason. The loop also stores the whole 16-byte reader through a
+pointer register, which a search for `[rbp-0xa0]` stores misses.
+
 ## Harness change
 
 Commit `801a4995` runs every matrix row in three fresh children and keeps the
