@@ -4,8 +4,7 @@ const builtin = @import("builtin");
 const block_size_max: usize = 128 * 1024;
 const vector_copy_min_len: usize = 4 * 1024;
 const non_temporal_min_len: usize = 64 * 1024;
-const has_enhanced_rep_movsb = builtin.cpu.arch == .x86_64 and
-    std.Target.x86.featureSetHas(builtin.cpu.features, .ermsb);
+const cpu_features = @import("../../cpu_features.zig");
 const has_non_temporal_copy = builtin.cpu.arch == .aarch64 and
     std.Target.aarch64.featureSetHas(builtin.cpu.features, .neon) and
     std.mem.eql(u8, builtin.cpu.model.name, "apple_m1");
@@ -41,7 +40,10 @@ inline fn copyCachedImpl(destination: []u8, source: []const u8) void {
     // Full raw blocks are large enough for ERMSB startup to amortize, and the
     // instruction avoids compiler-rt's source-alignment prologue. Keep smaller
     // blocks on the established path until they have independent evidence.
-    if (source.len == block_size_max and comptime has_enhanced_rep_movsb) {
+    // rep movsb is a baseline instruction; ERMSB only decides whether it
+    // beats memcpy at this size. The probe is cached, so a baseline build
+    // on an ERMSB host takes the fast copy without a per-block CPUID.
+    if (source.len == block_size_max and cpu_features.ermsb()) {
         var destination_ptr = destination.ptr;
         var source_ptr = source.ptr;
         var len = source.len;

@@ -594,29 +594,7 @@ const sse42_entry: ?Sse42Entry = if (x86_sse42_object)
 else
     null;
 
-/// CPUID leaf 1 ECX, read once. 0 means not yet read; a real leaf 1 ECX is
-/// never 0 on any x86-64 CPU because the mandatory SSE2 bit is set.
-var x86_leaf1_ecx = std.atomic.Value(u32).init(0);
-
-fn x86Leaf1Ecx() u32 {
-    const cached = x86_leaf1_ecx.load(.acquire);
-    if (cached != 0) return cached;
-    var eax: u32 = undefined;
-    var ebx: u32 = undefined;
-    var ecx: u32 = undefined;
-    var edx: u32 = undefined;
-    asm volatile ("cpuid"
-        : [eax] "={eax}" (eax),
-          [ebx] "={ebx}" (ebx),
-          [ecx] "={ecx}" (ecx),
-          [edx] "={edx}" (edx),
-        : [leaf] "{eax}" (@as(u32, 1)),
-          [subleaf] "{ecx}" (@as(u32, 0)),
-    );
-    const value = if (ecx == 0) 1 else ecx;
-    x86_leaf1_ecx.store(value, .release);
-    return value;
-}
+const cpu_features = @import("cpu_features.zig");
 
 fn pclmulObjectLinked() bool {
     return @intFromPtr(pclmul_entry) != 0;
@@ -626,15 +604,14 @@ fn sse42ObjectLinked() bool {
     return @intFromPtr(sse42_entry) != 0;
 }
 
-/// Leaf 1 ECX bit 1 is PCLMULQDQ; bit 20 is SSE4.2.
 fn pclmulHostHas() bool {
     if (comptime !x86_pclmul_object) return false;
-    return (x86Leaf1Ecx() & 0x2) != 0;
+    return cpu_features.pclmul();
 }
 
 fn sse42HostHas() bool {
     if (comptime !x86_sse42_object) return false;
-    return (x86Leaf1Ecx() & 0x10_0000) != 0;
+    return cpu_features.sse42();
 }
 
 /// True when this process can reach the PCLMUL fold: the object is linked

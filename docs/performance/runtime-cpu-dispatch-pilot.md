@@ -84,6 +84,27 @@ reports it.
 4. Dispatch through a function pointer chosen at resolution, never inside
    the byte loop. The scalar and sliced paths stay as the oracle.
 
+## Third kernel: enhanced REP MOVSB needs no object
+
+`rep movsb` is a baseline x86-64 instruction; the `ermsb` feature only
+decides whether it beats `memcpy` at a given size. So the Zstd raw-block
+copy in `frame/raw_copy.zig` and the long-overlap match copy in
+`sequence/match_copy.zig` reach it at runtime through a cached CPUID leaf 7
+EBX bit 9 probe, with no kernel object. All three x86 probes (PCLMUL,
+SSE4.2, ERMSB) now live in `src/cpu_features.zig`; each consults the
+comptime target first so a `-mcpu` build never executes CPUID, and the
+checksum module's private leaf 1 read moved there.
+
+The probe is not free of scope limits. On the twelve Silesia 64 KiB rows at
+L3 the baseline encode is unchanged (equal-row GM 1.0019, every row within
+noise) because those inputs never produce a 128 KiB raw block or a 64 KiB
+overlap, and on 1 MiB of random data the encode is likewise unchanged
+(1.0028) because the match finder dominates ninety milliseconds. Where the
+path fires it is a real win: decoding that 1 MiB raw frame on a baseline
+build drops from 38.2 to 30.1 microseconds per frame, **1.27x**, with all
+eight pairs between 1.26 and 1.29. The decode side is where this kernel
+matters.
+
 ## Constraints
 
 - Identical results across the comptime, runtime and scalar paths on every

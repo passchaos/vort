@@ -2,9 +2,8 @@ const std = @import("std");
 const builtin = @import("builtin");
 const long_match_text_section = @import("code_sections.zig").long_match_decode;
 
+const cpu_features = @import("../../cpu_features.zig");
 const rep_movsb_nonoverlap_min_len = 32 * 1024;
-const has_enhanced_rep_movsb = builtin.cpu.arch == .x86_64 and
-    std.Target.x86.featureSetHas(builtin.cpu.features, .ermsb);
 
 /// Replay a match whose source is entirely in the current output frame.
 /// Non-overlapping matches use one memcpy; overlapping matches seed one period
@@ -43,7 +42,9 @@ pub fn append(
 }
 
 pub inline fn preferErmsDoubling(distance: usize, match_len: usize) bool {
-    if (comptime !has_enhanced_rep_movsb) return false;
+    // Only long overlaps reach this, so the cached probe is not on the
+    // per-byte match path.
+    if (!cpu_features.ermsb()) return false;
     return distance >= 64 and match_len >= 64 * 1024 and match_len > distance;
 }
 
@@ -57,7 +58,7 @@ pub noinline fn appendLongOverlapErms(
     repeat_start: usize,
     match_len: usize,
 ) linksection(long_match_text_section) void {
-    if (comptime !has_enhanced_rep_movsb)
+    if (!cpu_features.ermsb())
         return append(output, written, repeat_start, match_len);
 
     const distance = written.* - repeat_start;
