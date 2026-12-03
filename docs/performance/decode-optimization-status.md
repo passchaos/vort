@@ -4,21 +4,32 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
-## 2026-12-03 Zstd L3 decode profile
+## 2026-12-03 Zstd L3 table-construction screen
 
-A short `perf record` on the weakest Zstd row, `mozilla` 1 MiB L3 (60.4% of
-libzstd), splits Vort's decode samples between the sequence executor
-`tryDecodeAllFseSplitDenseHuffmanSequencesNative` (104 samples) and per-block
-table construction: `sequence.small.compact_no_low.buildAssumeValid` 19,
-`decodeAllFseRawSequences` 15, `sequence.normalized_counts.parse` 8,
-`sequence.fse_builder.buildMapped` 8, the predefined offset table 7 and the
-four-stream Huffman reservoir 5, about 62 samples or 37% of Vort's decode
-samples. libzstd spends 104 in `ZSTD_decompressBlock_internal` and 14 in
-`ZSTD_buildFSETable`, about 12%. Vort's FSE table construction is therefore
-the next Zstd lever: compare `buildAssumeValid` and `buildMapped` with
-libzstd's single-pass spread, and measure on the L3 rows where blocks are
-small and numerous. This is a profile taken while the full gate ran, so the
-proportions are indicative, not a timing claim.
+A `perf record` on the weakest Zstd row, `mozilla` 1 MiB L3 (60.4% of
+libzstd), at 4999 Hz puts about **16%** of Vort's own decode samples in
+per-block table construction: `sequence.small.compact_no_low.buildAssumeValid`
+6%, `sequence.normalized_counts.parse` 5% and the four-stream Huffman
+reservoir 5%, with the sequence executor
+`tryDecodeAllFseSplitDenseHuffmanSequencesNative` at 55%. libzstd spends 12%
+of its samples in `ZSTD_buildFSETable`. An earlier low-rate read of the same
+row overstated the share at 37% by counting the `decodePredefinedOffsetFsePredefinedRaw`
+executor, which decodes blocks whose LL/ML tables are predefined and whose
+offset table is compressed; it builds nothing.
+
+libzstd's no-low-probability spread lays the symbols down eight bytes at a
+time and then spreads them in one fixed-trip pass, where Vort ran a
+per-symbol inner loop over spread positions. Porting that lay-down to
+`buildAssumeValid` and to the no-low path of `buildMappedBounded` measured
+**0.990** on `mozilla` 1 MiB L3 and **0.991** on `mozilla` 1 MiB L19, with six
+other Zstd rows at 0.996–1.002 and the reference within 0.8% (six interleaved
+repeats, three children per probe). That is below the 3% bar, so it is not
+adopted; the patch is kept at
+`/tmp/vort-goal-20261202/decode-refresh-20261203/fse-laydown2.patch` for a
+bundle that also speeds up the normalized-count parser and the Huffman
+reservoir build, each of which would need roughly 20% to reach the bar on the
+L3 rows. Profiles were taken while the full gate ran, so proportions are
+indicative, not a timing claim.
 
 ## 2026-12-03 Brotli bit-reader register screen
 
