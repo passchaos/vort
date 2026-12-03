@@ -4,6 +4,36 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## 2026-12-04 Deflate instruction-count screens while the gate ran
+
+Two semantic-decoder changes were screened by whole-process instruction count
+(`perf stat -e instructions` on the decode probe, two rounds, eight Deflate
+rows), which does not depend on machine load. Neither is adopted yet.
+
+- **Distance primary lookup 8 → 11 bits** (`distance_lookup_bits`), so that
+  distance codes up to 11 bits skip the secondary table: instructions rise on
+  every row, **1.0069–1.0145, geomean 1.0094** (`mr` 64 KiB L9 1.0069,
+  `reymont` 64 KiB L6 1.0071, `dickens` 64 KiB L6 1.0097, `samba` 64 KiB L6
+  1.0068, `x-ray` 64 KiB L9 1.0138, `mr` 1 MiB L6 1.0071, `dickens` 1 MiB L9
+  1.0098, `mozilla` 1 MiB L6 1.0145). Filling 2048 primary entries per block
+  costs more than the saved secondary lookups. Three tests also pin the
+  8-bit geometry through witnesses (`distance_secondary_len != 0` and two
+  secondary-execution counts), and the OSDB reference block has no distance
+  code longer than 11 bits. Rejected; do not widen the table again without a
+  cheaper fill.
+- **Branchless partial refill**: `refillBits` drops its `bit_count >= 56`
+  early-out and always ORs the next word in at the current bit position,
+  advancing by whole bytes and setting the count with `|= 56`, the libdeflate
+  form. Bits above the count keep mirroring the input, so a repeated stage is
+  idempotent and the buffered reader already tolerates them. Instructions
+  fall on every row, **0.9859–0.9954, geomean 0.9905** (`dickens` 1 MiB L9
+  0.9859, `dickens` 64 KiB L6 0.9881, `mr` 1 MiB L6 0.9892, `x-ray` 64 KiB L9
+  0.9896, `samba` 64 KiB L6 0.9910, `reymont` 64 KiB L6 0.9917, `mr` 64 KiB L9
+  0.9930, `mozilla` 1 MiB L6 0.9954). The count includes the unchanged
+  reference decode, so the Vort-side reduction is larger. All 870 Deflate
+  tests pass in ReleaseSafe apart from the two CRC dispatch linkage tests.
+  The timing screen waits for a quiet machine; the change is not adopted.
+
 ## 2026-12-04 Deflate copy dispatch tests the common short match first
 
 The [copy-dispatch increment](deflate/copy-dispatch-20261204/README.md)
