@@ -222,6 +222,26 @@ pub const DictionaryGreedyScratch = struct {
     }
 };
 
+/// Retained tables for the full hash greedy planner, the default above the
+/// tiny input limit. `head` keeps the fixed 32 Ki entry table and `prev` the
+/// window-sized predecessor ring, so a warmed caller pays neither the table
+/// allocation nor its free on every block. The head table is cleared to the
+/// `-1` sentinel before each plan exactly as the allocating planner does.
+pub const HashGreedyScratch = struct {
+    head: std.ArrayList(i32) = .empty,
+    prev: std.ArrayList(i32) = .empty,
+
+    pub fn retainedCapacity(self: *const HashGreedyScratch) usize {
+        return (self.head.capacity + self.prev.capacity) * @sizeOf(i32);
+    }
+
+    pub fn deinit(self: *HashGreedyScratch, allocator: std.mem.Allocator) void {
+        self.head.deinit(allocator);
+        self.prev.deinit(allocator);
+        self.* = .{};
+    }
+};
+
 /// Caller-owned transaction log for StreamingHashGreedy's indexed writes.
 pub const StreamingHashGreedyJournal = @import("lz77/streaming_hash_journal.zig").Journal;
 
@@ -3442,8 +3462,8 @@ pub fn hashGreedyPlanAutoTinyReuse(tokens: *std.ArrayList(Token), allocator: std
     var head: [4096]isize = @splat(-1);
     var prev_stack: [32 * 1024]isize = undefined;
     return switch (anchor) {
-        .three => hashGreedyPlanWithTablesReuse(tokens, allocator, input, options, &head, prev_stack[0..input.len], false, {}, .three),
-        .four => hashGreedyPlanWithTablesReuse(tokens, allocator, input, options, &head, prev_stack[0..input.len], false, {}, .four),
+        .three => hashGreedyPlanWithTablesReuse(tokens, allocator, input, options, &head, prev_stack[0..input.len], false, false, {}, .three),
+        .four => hashGreedyPlanWithTablesReuse(tokens, allocator, input, options, &head, prev_stack[0..input.len], false, false, {}, .four),
     };
 }
 
@@ -3457,8 +3477,44 @@ pub fn hashGreedyPlanAutoTinyScratchReuse(tokens: *std.ArrayList(Token), scratch
     try scratch.prev.resize(allocator, input.len);
     @memset(&scratch.head_initialized, 0);
     return switch (anchor) {
-        .three => hashGreedyPlanWithTablesReuse(tokens, allocator, input, options, &scratch.head, scratch.prev.items, true, &scratch.head_initialized, .three),
-        .four => hashGreedyPlanWithTablesReuse(tokens, allocator, input, options, &scratch.head, scratch.prev.items, true, &scratch.head_initialized, .four),
+        .three => hashGreedyPlanWithTablesReuse(tokens, allocator, input, options, &scratch.head, scratch.prev.items, false, true, &scratch.head_initialized, .three),
+        .four => hashGreedyPlanWithTablesReuse(tokens, allocator, input, options, &scratch.head, scratch.prev.items, false, true, &scratch.head_initialized, .four),
+    };
+}
+
+/// Scratch-reusing counterpart of `hashGreedyPlanAutoAlloc` for the full hash
+/// tables. Tokens append to a caller-owned list and both tables stay in
+/// `scratch`, so a warmed caller allocates nothing for inputs within the
+/// retained `prev` capacity. The ring specialization, the i32 position bound
+/// and the head clear match the allocating planner; inputs beyond that bound
+/// fall back to it and copy the tokens.
+pub fn hashGreedyPlanAutoScratchReuse(tokens: *std.ArrayList(Token), scratch: *HashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: GreedyOptions) !PlanStats {
+    if (!hashPositionFitsI32(input.len)) {
+        const plan = try hashGreedyPlanAutoAlloc(allocator, input, options);
+        defer plan.deinit(allocator);
+        tokens.clearRetainingCapacity();
+        try tokens.appendSlice(allocator, plan.tokens);
+        return plan.stats;
+    }
+    const anchor: HashAnchor = if (minMatch(options) >= 4) .four else .three;
+    tokens.clearRetainingCapacity();
+    try scratch.head.resize(allocator, hash_head_table_size);
+    @memset(scratch.head.items, -1);
+    const prev_len = hashPrevTableLen(input.len, options.window_len);
+    const ring = prev_len < input.len;
+    try scratch.prev.resize(allocator, prev_len);
+    // The anchor is a comptime parameter of the shared loop, so each arm
+    // passes a literal; the ring arm keeps the same never_inline isolation as
+    // the allocating planner.
+    return switch (anchor) {
+        .three => if (ring)
+            @call(.never_inline, hashGreedyPlanWithTablesReuse, .{ tokens, allocator, input, options, scratch.head.items, scratch.prev.items, true, false, {}, .three })
+        else
+            hashGreedyPlanWithTablesReuse(tokens, allocator, input, options, scratch.head.items, scratch.prev.items, false, false, {}, .three),
+        .four => if (ring)
+            @call(.never_inline, hashGreedyPlanWithTablesReuse, .{ tokens, allocator, input, options, scratch.head.items, scratch.prev.items, true, false, {}, .four })
+        else
+            hashGreedyPlanWithTablesReuse(tokens, allocator, input, options, scratch.head.items, scratch.prev.items, false, false, {}, .four),
     };
 }
 
@@ -3469,6 +3525,7 @@ fn hashGreedyPlanWithTablesReuse(
     options: GreedyOptions,
     head: anytype,
     prev: anytype,
+    comptime ring: bool,
     comptime lazy_head: bool,
     initialized: HashHeadInit(lazy_head, @TypeOf(head)),
     comptime anchor: HashAnchor,
@@ -3478,7 +3535,7 @@ fn hashGreedyPlanWithTablesReuse(
     const search_limits = hashSearchLimits(options);
     var pos: usize = 0;
     while (pos < input.len) {
-        const search = findBestHashMatchWithLayoutAndHashLimits(input, pos, search_limits, head, prev, false, lazy_head, initialized, anchor);
+        const search = findBestHashMatchWithLayoutAndHashLimits(input, pos, search_limits, head, prev, ring, lazy_head, initialized, anchor);
         const best = search.best;
         const accepted = if (accept_all_matches) best.length != 0 else acceptMatch(input, pos, best.length, best.distance, options);
         if (accepted) {
@@ -3486,15 +3543,15 @@ fn hashGreedyPlanWithTablesReuse(
             stats.matches += 1;
             stats.matched_bytes += best.length;
             const end = @min(input.len, pos + best.length);
-            insertKnownHashWithLayout(pos, search.hash.?, head, prev, false, lazy_head, initialized);
+            insertKnownHashWithLayout(pos, search.hash.?, head, prev, ring, lazy_head, initialized);
             const tail_start = if (end > pos + 4) end - 4 else pos + 1;
             pos += 1;
             if (pos < tail_start) pos = tail_start;
-            while (pos < end) : (pos += 1) insertHashWithLayout(input, pos, head, prev, false, lazy_head, initialized, anchor);
+            while (pos < end) : (pos += 1) insertHashWithLayout(input, pos, head, prev, ring, lazy_head, initialized, anchor);
         } else {
             try appendToken(tokens, allocator, .{ .literal = input[pos] });
             stats.literals += 1;
-            if (search.hash) |hash| insertKnownHashWithLayout(pos, hash, head, prev, false, lazy_head, initialized);
+            if (search.hash) |hash| insertKnownHashWithLayout(pos, hash, head, prev, ring, lazy_head, initialized);
             pos += 1;
         }
     }
@@ -5244,6 +5301,80 @@ test "reusable tiny hash scratch covers maximum input position" {
     const stats = try hashGreedyPlanAutoTinyScratchReuse(&tokens, &scratch, std.testing.allocator, &input, options);
     try expectEqualTokenSlices(reference.tokens, tokens.items);
     try std.testing.expectEqual(reference.stats, stats);
+}
+
+fn fillFullHashScratchInput(input: []u8, seed: u32) void {
+    var state: u32 = seed;
+    for (input, 0..) |*byte, i| {
+        state = state *% 1_664_525 +% 1_013_904_223;
+        // Every seventh byte repeats an earlier span so the planner emits
+        // matches at several distances, including ones beyond the window.
+        byte.* = if (i >= 6000 and i % 7 == 0) input[i - 6000] else @truncate(state >> 24);
+    }
+}
+
+test "full hash scratch reuse matches the allocating planner across inputs" {
+    const options = [_]GreedyOptions{
+        .{ .window_len = 32 * 1024, .max_chain = 64, .nice_len = 64, .max_candidates = 8 },
+        .{ .window_len = 32 * 1024, .max_chain = 64, .nice_len = 64, .max_candidates = 8, .min_match = 4 },
+        .{ .window_len = 0, .max_chain = 64, .nice_len = 64, .max_candidates = 8 },
+    };
+    const first = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(first);
+    const second = try std.testing.allocator.alloc(u8, 20_000);
+    defer std.testing.allocator.free(second);
+    const third = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(third);
+    fillFullHashScratchInput(first, 0x243f_6a88);
+    fillFullHashScratchInput(second, 0x9e37_79b9);
+    fillFullHashScratchInput(third, 0x51ed_270b);
+    const inputs = [_][]const u8{ first, second, third, first };
+    var tokens: std.ArrayList(Token) = .empty;
+    defer tokens.deinit(std.testing.allocator);
+    var scratch: HashGreedyScratch = .{};
+    defer scratch.deinit(std.testing.allocator);
+    var retained_capacity: usize = 0;
+    for (options) |option| {
+        for (inputs) |input| {
+            const reference = try hashGreedyPlanAutoAlloc(std.testing.allocator, input, option);
+            defer reference.deinit(std.testing.allocator);
+            const stats = try hashGreedyPlanAutoScratchReuse(&tokens, &scratch, std.testing.allocator, input, option);
+            try expectEqualTokenSlices(reference.tokens, tokens.items);
+            try std.testing.expectEqual(reference.stats, stats);
+            try std.testing.expect(scratch.retainedCapacity() >= retained_capacity);
+            retained_capacity = scratch.retainedCapacity();
+        }
+    }
+    try std.testing.expectEqual(hash_head_table_size, scratch.head.items.len);
+    try std.testing.expect(scratch.head.capacity >= hash_head_table_size);
+    try std.testing.expect(scratch.prev.capacity >= 100_000);
+}
+
+test "full hash scratch reuse allocates nothing once warmed" {
+    const option = GreedyOptions{ .window_len = 32 * 1024, .max_chain = 64, .nice_len = 64, .max_candidates = 8 };
+    const first = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(first);
+    const second = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(second);
+    fillFullHashScratchInput(first, 0x243f_6a88);
+    fillFullHashScratchInput(second, 0x9e37_79b9);
+    var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{});
+    const allocator = failing.allocator();
+    var tokens: std.ArrayList(Token) = .empty;
+    defer tokens.deinit(allocator);
+    var scratch: HashGreedyScratch = .{};
+    defer scratch.deinit(allocator);
+    _ = try hashGreedyPlanAutoScratchReuse(&tokens, &scratch, allocator, first, option);
+    // Deny every later allocation and growth: the second plan must run on
+    // the retained tables and token capacity alone.
+    failing.fail_index = failing.alloc_index;
+    failing.resize_fail_index = failing.resize_index;
+    const stats = try hashGreedyPlanAutoScratchReuse(&tokens, &scratch, allocator, second, option);
+    const reference = try hashGreedyPlanAutoAlloc(std.testing.allocator, second, option);
+    defer reference.deinit(std.testing.allocator);
+    try expectEqualTokenSlices(reference.tokens, tokens.items);
+    try std.testing.expectEqual(reference.stats, stats);
+    try std.testing.expect(!failing.has_induced_failure);
 }
 
 test "one-shot tiny hash planner covers maximum three-byte position" {
