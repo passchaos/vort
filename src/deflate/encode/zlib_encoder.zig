@@ -144,16 +144,24 @@ pub fn Encoder(comptime C: type) type {
             if (encode_total_budget.requested(options)) {
                 if (split_options.min_block_len == 0 or split_options.max_block_len == 0 or split_options.min_block_len > split_options.max_block_len) return error.InvalidBlockPlan;
             }
-            if (encode_total_budget.requested(options)) return encode_total_budget.reusable(self, options, @This().encodeBestAdaptiveSplitAlloc, .{ self, input, options, split_options }, .alloc);
-            return try C.encodeZlibBestAdaptiveSplitAlloc(self.allocator, input, options, split_options);
+            if (encode_total_budget.requested(options)) return encode_total_budget.reusableHash(self, options, @This().encodeBestAdaptiveSplitReuseInner, .{ self, input, options, split_options }, .alloc);
+            return self.encodeBestAdaptiveSplitReuseInner(input, options, split_options);
+        }
+
+        fn encodeBestAdaptiveSplitReuseInner(self: *Self, input: []const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions) ![]u8 {
+            return C.encodeZlibBestAdaptiveSplitScratchReuse(&self.tokens, &self.trimmed, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, options, split_options);
         }
 
         pub fn encodeBestAdaptiveSplitWithDictionaryAlloc(self: *Self, input: []const u8, dictionary: []const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions) ![]u8 {
             if (encode_total_budget.requested(options)) {
                 if (split_options.min_block_len == 0 or split_options.max_block_len == 0 or split_options.min_block_len > split_options.max_block_len) return error.InvalidBlockPlan;
             }
-            if (encode_total_budget.requested(options)) return encode_total_budget.reusable(self, options, @This().encodeBestAdaptiveSplitWithDictionaryAlloc, .{ self, input, dictionary, options, split_options }, .alloc);
-            return try C.encodeZlibBestAdaptiveSplitWithDictionaryAlloc(self.allocator, input, dictionary, options, split_options);
+            if (encode_total_budget.requested(options)) return encode_total_budget.reusableHash(self, options, @This().encodeBestAdaptiveSplitWithDictionaryReuseInner, .{ self, input, dictionary, options, split_options }, .alloc);
+            return self.encodeBestAdaptiveSplitWithDictionaryReuseInner(input, dictionary, options, split_options);
+        }
+
+        fn encodeBestAdaptiveSplitWithDictionaryReuseInner(self: *Self, input: []const u8, dictionary: []const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions) ![]u8 {
+            return C.encodeZlibBestAdaptiveSplitWithDictionaryScratchReuse(&self.tokens, &self.trimmed, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, dictionary, options, split_options);
         }
 
         pub fn encodeLevelAlloc(self: *Self, input: []const u8, level: u4) ![]u8 {

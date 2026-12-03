@@ -149,8 +149,12 @@ pub fn Encoder(comptime C: type) type {
             if (encode_total_budget.requested(options)) {
                 if (split_options.min_block_len == 0 or split_options.max_block_len == 0 or split_options.min_block_len > split_options.max_block_len) return error.InvalidBlockPlan;
             }
-            if (encode_total_budget.requested(options)) return encode_total_budget.reusable(self, options, @This().encodeBestAdaptiveSplitWithHeaderAlloc, .{ self, input, options, split_options, header_options }, .alloc);
-            return try C.encodeGzipBestAdaptiveSplitWithHeaderAlloc(self.allocator, input, options, split_options, header_options);
+            if (encode_total_budget.requested(options)) return encode_total_budget.reusableHash(self, options, @This().encodeBestAdaptiveSplitWithHeaderReuseInner, .{ self, input, options, split_options, header_options }, .alloc);
+            return self.encodeBestAdaptiveSplitWithHeaderReuseInner(input, options, split_options, header_options);
+        }
+
+        fn encodeBestAdaptiveSplitWithHeaderReuseInner(self: *Self, input: []const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions, header_options: GzipHeaderOptions) ![]u8 {
+            return C.encodeGzipBestAdaptiveSplitWithHeaderScratchReuse(&self.tokens, &self.trimmed, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, options, split_options, header_options);
         }
 
         pub fn encodeLevelAlloc(self: *Self, input: []const u8, level: u4) ![]u8 {

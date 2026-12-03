@@ -735,9 +735,11 @@ const ZlibWindowCandidateAdapter = struct {
     }
 
     pub fn adaptiveRawAlloc(allocator: std.mem.Allocator, input: []const u8, dictionary: ?[]const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions) ![]u8 {
+        var planner = SplitPlanner.init(allocator);
+        defer planner.deinit();
         var writer = bitstream.BitWriter{};
         errdefer writer.deinit(allocator);
-        try writeBestAdaptiveSplitBlocks(allocator, &writer, input, dictionary, options, split_options);
+        try writeBestAdaptiveSplitBlocks(&planner, &writer, input, dictionary, options, split_options);
         return writer.toOwnedSlice(allocator);
     }
 
@@ -2316,6 +2318,133 @@ test "split block planning allocates nothing once warmed" {
     try std.testing.expect(!failing.has_induced_failure);
 }
 
+test "adaptive split reuse encoders match the one-shot adaptive split wire" {
+    // The adaptive search scores several candidate splits per horizon, so
+    // every row plans far more blocks than it emits. Levels 1, 2 and 6 plan
+    // through the retained tables and level 9 through the allocating optimal
+    // planners, each with and without a preset dictionary.
+    const split_options = AdaptiveSplitOptions{ .min_block_len = 8 * 1024, .max_block_len = 32 * 1024, .sample_len = 4096, .search_step = 8 * 1024 };
+    const dictionary_text = "dictionary history for the adaptive split reuse wire test; repeated text. " ** 3;
+    var raw = RawDeflateEncoder.init(std.testing.allocator);
+    defer raw.deinit();
+    var zlib = ZlibEncoder.init(std.testing.allocator);
+    defer zlib.deinit();
+    var gzip = GzipEncoder.init(std.testing.allocator);
+    defer gzip.deinit();
+    for ([_]u4{ 1, 2, 6, 9 }) |level| {
+        const options = try optionsForZlibLevel(level);
+        const input = try std.testing.allocator.alloc(u8, if (level == 9) 70_000 else 150_000);
+        defer std.testing.allocator.free(input);
+        fillFastLevelScratchInput(input, @intCast(level));
+        const raw_reference = try encodeRawBestAdaptiveSplitAlloc(std.testing.allocator, input, options, split_options);
+        defer std.testing.allocator.free(raw_reference);
+        const raw_actual = try raw.encodeBestAdaptiveSplitAlloc(input, options, split_options);
+        defer std.testing.allocator.free(raw_actual);
+        try std.testing.expectEqualSlices(u8, raw_reference, raw_actual);
+        const zlib_reference = try encodeZlibBestAdaptiveSplitAlloc(std.testing.allocator, input, options, split_options);
+        defer std.testing.allocator.free(zlib_reference);
+        const zlib_actual = try zlib.encodeBestAdaptiveSplitAlloc(input, options, split_options);
+        defer std.testing.allocator.free(zlib_actual);
+        try std.testing.expectEqualSlices(u8, zlib_reference, zlib_actual);
+        const gzip_reference = try encodeGzipBestAdaptiveSplitWithHeaderAlloc(std.testing.allocator, input, options, split_options, .{});
+        defer std.testing.allocator.free(gzip_reference);
+        const gzip_actual = try gzip.encodeBestAdaptiveSplitWithHeaderAlloc(input, options, split_options, .{});
+        defer std.testing.allocator.free(gzip_actual);
+        try std.testing.expectEqualSlices(u8, gzip_reference, gzip_actual);
+
+        const raw_dict_reference = try encodeRawBestAdaptiveSplitWithDictionaryAlloc(std.testing.allocator, input, dictionary_text, options, split_options);
+        defer std.testing.allocator.free(raw_dict_reference);
+        const raw_dict_actual = try raw.encodeBestAdaptiveSplitWithDictionaryAlloc(input, dictionary_text, options, split_options);
+        defer std.testing.allocator.free(raw_dict_actual);
+        try std.testing.expectEqualSlices(u8, raw_dict_reference, raw_dict_actual);
+        const zlib_dict_reference = try encodeZlibBestAdaptiveSplitWithDictionaryAlloc(std.testing.allocator, input, dictionary_text, options, split_options);
+        defer std.testing.allocator.free(zlib_dict_reference);
+        const zlib_dict_actual = try zlib.encodeBestAdaptiveSplitWithDictionaryAlloc(input, dictionary_text, options, split_options);
+        defer std.testing.allocator.free(zlib_dict_actual);
+        try std.testing.expectEqualSlices(u8, zlib_dict_reference, zlib_dict_actual);
+    }
+    // A single-block input skips the search and returns the one-shot stream,
+    // and the stored fast path keeps its stored wire.
+    const options = try optionsForZlibLevel(6);
+    const small = try std.testing.allocator.alloc(u8, 40_000);
+    defer std.testing.allocator.free(small);
+    fillFastLevelScratchInput(small, 1);
+    const full_window = AdaptiveSplitOptions{};
+    const small_reference = try encodeRawBestAdaptiveSplitAlloc(std.testing.allocator, small, options, full_window);
+    defer std.testing.allocator.free(small_reference);
+    const small_actual = try raw.encodeBestAdaptiveSplitAlloc(small, options, full_window);
+    defer std.testing.allocator.free(small_actual);
+    try std.testing.expectEqualSlices(u8, small_reference, small_actual);
+    const stored = try std.testing.allocator.alloc(u8, 40_000);
+    defer std.testing.allocator.free(stored);
+    fillScratchReuseInput(stored, 0x243f_6a88);
+    const stored_reference = try encodeZlibBestAdaptiveSplitAlloc(std.testing.allocator, stored, options, split_options);
+    defer std.testing.allocator.free(stored_reference);
+    const stored_actual = try zlib.encodeBestAdaptiveSplitAlloc(stored, options, split_options);
+    defer std.testing.allocator.free(stored_actual);
+    try std.testing.expectEqualSlices(u8, stored_reference, stored_actual);
+    try std.testing.expectError(error.InvalidBlockPlan, raw.encodeBestAdaptiveSplitAlloc(small, options, .{ .min_block_len = 0 }));
+}
+
+test "adaptive split search allocates nothing once warmed" {
+    const variants = [_]CompressionOptions{
+        .{ .parser = .hash, .lz77_options = .{ .window_len = 16 * 1024, .max_chain = 6, .nice_len = 16, .max_candidates = 4 } },
+        .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 64, .nice_len = 128, .max_candidates = 8 } },
+    };
+    const split_options = AdaptiveSplitOptions{ .min_block_len = 8 * 1024, .max_block_len = 32 * 1024, .sample_len = 4096, .search_step = 8 * 1024 };
+    const first = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(first);
+    const second = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(second);
+    fillFastLevelScratchInput(first, 1);
+    fillFastLevelScratchInput(second, 5);
+    var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{});
+    const allocator = failing.allocator();
+    var tokens: std.ArrayList(lz77.Token) = .empty;
+    defer tokens.deinit(allocator);
+    var trimmed: std.ArrayList(lz77.Token) = .empty;
+    defer trimmed.deinit(allocator);
+    var scratch: lz77.HashGreedyScratch = .{};
+    defer scratch.deinit(allocator);
+    var lazy_scratch: lz77.LazyHashGreedyScratch = .{};
+    defer lazy_scratch.deinit(allocator);
+    var out: std.ArrayList(u8) = .empty;
+    defer out.deinit(allocator);
+    for (variants) |options| {
+        // The warm-up may allocate; the denied phase below fails its first
+        // allocation attempt.
+        failing.fail_index = std.math.maxInt(usize);
+        failing.resize_fail_index = std.math.maxInt(usize);
+        for ([_][]const u8{ first, second }) |input| {
+            out.clearRetainingCapacity();
+            var planner = SplitPlanner.retained(allocator, &tokens, &trimmed, &scratch, &lazy_scratch);
+            var writer = bitstream.BitWriter{ .bytes = out };
+            out = .empty;
+            try writeBestAdaptiveSplitBlocks(&planner, &writer, input, null, options, split_options);
+            try writer.alignToByte(allocator);
+            out = writer.bytes;
+        }
+        out.clearRetainingCapacity();
+        failing.fail_index = failing.alloc_index;
+        failing.resize_fail_index = failing.resize_index;
+        var planner = SplitPlanner.retained(allocator, &tokens, &trimmed, &scratch, &lazy_scratch);
+        var writer = bitstream.BitWriter{ .bytes = out };
+        out = .empty;
+        try writeBestAdaptiveSplitBlocks(&planner, &writer, second, null, options, split_options);
+        try writer.alignToByte(allocator);
+        out = writer.bytes;
+        try std.testing.expect(!failing.has_induced_failure);
+        // The retained search selects the same blocks as a one-shot planner.
+        var reference_planner = SplitPlanner.init(std.testing.allocator);
+        defer reference_planner.deinit();
+        var reference_writer = bitstream.BitWriter{};
+        defer reference_writer.deinit(std.testing.allocator);
+        try writeBestAdaptiveSplitBlocks(&reference_planner, &reference_writer, second, null, options, split_options);
+        try reference_writer.alignToByte(std.testing.allocator);
+        try std.testing.expectEqualSlices(u8, reference_writer.bytes.items, out.items);
+    }
+}
+
 test "reusable level encoder matches the one-shot level wire" {
     var encoder = RawDeflateEncoder.init(std.testing.allocator);
     defer encoder.deinit();
@@ -3296,6 +3425,45 @@ fn planHistoryChunkWithDictionaryScratchReuse(
     try split_history.trimPlanToSuffixRetained(allocator, trimmed, combined, tokens.items, history_len);
 }
 
+/// Planning workspace of the split encoders. A one-shot planner owns only its
+/// last plan, so every plan allocates exactly as before; a retained planner
+/// plans through caller-owned tables and token lists and allocates nothing once
+/// warmed. The tokens `plan` returns stay valid until the next plan.
+const SplitPlanner = struct {
+    allocator: std.mem.Allocator,
+    tokens: ?*std.ArrayList(lz77.Token) = null,
+    trimmed: ?*std.ArrayList(lz77.Token) = null,
+    scratch: ?*lz77.HashGreedyScratch = null,
+    lazy_scratch: ?*lz77.LazyHashGreedyScratch = null,
+    owned: lz77.GreedyPlan = .{ .tokens = &.{}, .stats = .{} },
+
+    fn init(allocator: std.mem.Allocator) SplitPlanner {
+        return .{ .allocator = allocator };
+    }
+
+    fn retained(allocator: std.mem.Allocator, tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch) SplitPlanner {
+        return .{ .allocator = allocator, .tokens = tokens, .trimmed = trimmed, .scratch = scratch, .lazy_scratch = lazy_scratch };
+    }
+
+    fn deinit(self: *SplitPlanner) void {
+        self.owned.deinit(self.allocator);
+        self.* = undefined;
+    }
+
+    /// Plans the chunk with its effective history; see
+    /// `planHistoryChunkWithDictionaryScratchReuse`.
+    fn plan(self: *SplitPlanner, input: []const u8, dictionary: ?[]const u8, chunk_start: usize, chunk_len: usize, options: CompressionOptions) ![]const lz77.Token {
+        if (self.tokens) |tokens| {
+            try planHistoryChunkWithDictionaryScratchReuse(tokens, self.trimmed.?, self.scratch.?, self.lazy_scratch.?, self.allocator, input, dictionary, chunk_start, chunk_len, options);
+            return self.trimmed.?.items;
+        }
+        const next = try planHistoryChunkWithDictionaryAlloc(self.allocator, input, dictionary, chunk_start, chunk_len, options);
+        self.owned.deinit(self.allocator);
+        self.owned = next;
+        return next.tokens;
+    }
+};
+
 /// Covered-BT variant of the split-history planner. The effective dictionary
 /// suffix and prior input history stay addressable, but only the current chunk
 /// is emitted. Returns null when the combined buffer is outside the BT parser's
@@ -3393,9 +3561,11 @@ pub fn encodeRawBestAdaptiveSplitAlloc(allocator: std.mem.Allocator, input: []co
     const one_shot = try encodeRawBestAlloc(allocator, input, options);
     errdefer allocator.free(one_shot);
     if (shouldSkipAdaptiveSplitSearch(input.len, split_options)) return one_shot;
+    var planner = SplitPlanner.init(allocator);
+    defer planner.deinit();
     var writer = bitstream.BitWriter{};
     defer writer.deinit(allocator);
-    try writeBestAdaptiveSplitBlocks(allocator, &writer, input, null, options, split_options);
+    try writeBestAdaptiveSplitBlocks(&planner, &writer, input, null, options, split_options);
     return smallerAdaptiveOrOneShot(allocator, &writer, one_shot);
 }
 
@@ -3406,13 +3576,54 @@ pub fn encodeRawBestAdaptiveSplitWithDictionaryAlloc(allocator: std.mem.Allocato
     const one_shot = try encodeRawBestWithDictionaryAlloc(allocator, input, dictionary, options);
     errdefer allocator.free(one_shot);
     if (dictionary.len == 0 and shouldSkipAdaptiveSplitSearch(input.len, split_options)) return one_shot;
+    var planner = SplitPlanner.init(allocator);
+    defer planner.deinit();
     var writer = bitstream.BitWriter{};
     defer writer.deinit(allocator);
-    try writeBestAdaptiveSplitBlocks(allocator, &writer, input, dictionary, options, split_options);
+    try writeBestAdaptiveSplitBlocks(&planner, &writer, input, dictionary, options, split_options);
     return smallerAdaptiveOrOneShot(allocator, &writer, one_shot);
 }
 
-fn writeBestAdaptiveSplitBlocks(allocator: std.mem.Allocator, writer: *bitstream.BitWriter, input: []const u8, dictionary: ?[]const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions) !void {
+/// Scratch-reusing counterpart of `encodeRawBestAdaptiveSplitAlloc`: the
+/// one-shot candidate and every scored or emitted block plan through the
+/// retained tables. The wire equals `encodeRawBestAdaptiveSplitAlloc`.
+pub fn encodeRawBestAdaptiveSplitScratchReuse(tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions) ![]u8 {
+    if (split_options.min_block_len == 0 or split_options.max_block_len == 0 or split_options.min_block_len > split_options.max_block_len) return error.InvalidBlockPlan;
+    if (encode_total_budget.requested(options)) return encodeRawBestAdaptiveSplitAlloc(allocator, input, options, split_options);
+    if (usesStoredSplitFastPath(input, null, split_options.max_block_len, options)) return encodeRawStoredAlloc(allocator, input);
+    var one_shot_writer = bitstream.BitWriter{};
+    errdefer one_shot_writer.deinit(allocator);
+    try writeBestStreamScratchReuse(tokens, scratch, lazy_scratch, allocator, &one_shot_writer, input, options);
+    const one_shot = try one_shot_writer.toOwnedSlice(allocator);
+    errdefer allocator.free(one_shot);
+    if (shouldSkipAdaptiveSplitSearch(input.len, split_options)) return one_shot;
+    var planner = SplitPlanner.retained(allocator, tokens, trimmed, scratch, lazy_scratch);
+    var writer = bitstream.BitWriter{};
+    errdefer writer.deinit(allocator);
+    try writeBestAdaptiveSplitBlocks(&planner, &writer, input, null, options, split_options);
+    return smallerAdaptiveOrOneShot(allocator, &writer, one_shot);
+}
+
+/// Scratch-reusing counterpart of
+/// `encodeRawBestAdaptiveSplitWithDictionaryAlloc`; the one-shot candidate
+/// keeps its allocating dictionary planner. The wire equals
+/// `encodeRawBestAdaptiveSplitWithDictionaryAlloc`.
+pub fn encodeRawBestAdaptiveSplitWithDictionaryScratchReuse(tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, dictionary: []const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions) ![]u8 {
+    if (split_options.min_block_len == 0 or split_options.max_block_len == 0 or split_options.min_block_len > split_options.max_block_len) return error.InvalidBlockPlan;
+    if (encode_total_budget.requested(options)) return encodeRawBestAdaptiveSplitWithDictionaryAlloc(allocator, input, dictionary, options, split_options);
+    if (usesStoredSplitFastPath(input, dictionary, split_options.max_block_len, options)) return encodeRawStoredAlloc(allocator, input);
+    const one_shot = try encodeRawBestWithDictionaryAlloc(allocator, input, dictionary, options);
+    errdefer allocator.free(one_shot);
+    if (dictionary.len == 0 and shouldSkipAdaptiveSplitSearch(input.len, split_options)) return one_shot;
+    var planner = SplitPlanner.retained(allocator, tokens, trimmed, scratch, lazy_scratch);
+    var writer = bitstream.BitWriter{};
+    errdefer writer.deinit(allocator);
+    try writeBestAdaptiveSplitBlocks(&planner, &writer, input, dictionary, options, split_options);
+    return smallerAdaptiveOrOneShot(allocator, &writer, one_shot);
+}
+
+fn writeBestAdaptiveSplitBlocks(planner: *SplitPlanner, writer: *bitstream.BitWriter, input: []const u8, dictionary: ?[]const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions) !void {
+    const allocator = planner.allocator;
     if (split_options.min_block_len == 0 or split_options.max_block_len == 0 or split_options.min_block_len > split_options.max_block_len) return error.InvalidBlockPlan;
     const max_block_len = @min(split_options.max_block_len, max_stored_block_len);
     const min_block_len = @min(split_options.min_block_len, max_block_len);
@@ -3428,15 +3639,14 @@ fn writeBestAdaptiveSplitBlocks(allocator: std.mem.Allocator, writer: *bitstream
     while (offset < input.len) {
         const remaining = input.len - offset;
         const n = if (dictionary == null or dictionary.?.len == 0)
-            try chooseDriftAdaptiveBlockLen(allocator, input, offset, min_block_len, max_block_len, split_options.sample_len, split_options.search_step, writer.bit_index, options)
+            try chooseDriftAdaptiveBlockLen(planner, input, offset, min_block_len, max_block_len, split_options.sample_len, split_options.search_step, writer.bit_index, options)
         else
-            try chooseCostedAdaptiveBlockLenWithDictionary(allocator, input, dictionary, offset, min_block_len, max_block_len, split_options.sample_len, split_options.search_step, options);
+            try chooseCostedAdaptiveBlockLenWithDictionary(planner, input, dictionary, offset, min_block_len, max_block_len, split_options.sample_len, split_options.search_step, options);
         const chunk_len = @min(n, remaining);
         const chunk = input[offset..][0..chunk_len];
         const final = offset + chunk_len == input.len;
-        const plan = try planHistoryChunkWithDictionaryAlloc(allocator, input, dictionary, offset, chunk_len, options);
-        defer plan.deinit(allocator);
-        try writeBestTokensBlock(allocator, writer, chunk, plan.tokens, final, options);
+        const tokens = try planner.plan(input, dictionary, offset, chunk_len, options);
+        try writeBestTokensBlock(allocator, writer, chunk, tokens, final, options);
         offset += chunk_len;
     }
 }
@@ -3462,11 +3672,11 @@ fn shouldSkipAdaptiveSplitSearch(input_len: usize, split_options: AdaptiveSplitO
         input_len <= max_stored_block_len;
 }
 
-fn chooseCostedAdaptiveBlockLen(allocator: std.mem.Allocator, input: []const u8, horizon_start: usize, min_block_len: usize, max_block_len: usize, sample_len: usize, search_step: usize, options: CompressionOptions) !usize {
-    return chooseCostedAdaptiveBlockLenWithDictionary(allocator, input, null, horizon_start, min_block_len, max_block_len, sample_len, search_step, options);
+fn chooseCostedAdaptiveBlockLen(planner: *SplitPlanner, input: []const u8, horizon_start: usize, min_block_len: usize, max_block_len: usize, sample_len: usize, search_step: usize, options: CompressionOptions) !usize {
+    return chooseCostedAdaptiveBlockLenWithDictionary(planner, input, null, horizon_start, min_block_len, max_block_len, sample_len, search_step, options);
 }
 
-fn chooseCostedAdaptiveBlockLenWithDictionary(allocator: std.mem.Allocator, input: []const u8, dictionary: ?[]const u8, horizon_start: usize, min_block_len: usize, max_block_len: usize, sample_len: usize, search_step: usize, options: CompressionOptions) !usize {
+fn chooseCostedAdaptiveBlockLenWithDictionary(planner: *SplitPlanner, input: []const u8, dictionary: ?[]const u8, horizon_start: usize, min_block_len: usize, max_block_len: usize, sample_len: usize, search_step: usize, options: CompressionOptions) !usize {
     if (horizon_start > input.len) return error.InvalidBlockPlan;
     const remaining = input.len - horizon_start;
     const heuristic = chooseAdaptiveBlockLen(input[horizon_start..], min_block_len, max_block_len, sample_len);
@@ -3479,7 +3689,7 @@ fn chooseCostedAdaptiveBlockLenWithDictionary(allocator: std.mem.Allocator, inpu
     // Starting with the unsplit horizon also keeps exact ties unfragmented.
     var best_len = horizon;
     var best_score = try scoreAdaptiveSplitAtWithDictionary(
-        allocator,
+        planner,
         input,
         dictionary,
         horizon_start,
@@ -3490,7 +3700,7 @@ fn chooseCostedAdaptiveBlockLenWithDictionary(allocator: std.mem.Allocator, inpu
     var candidate = min_block_len;
     while (candidate < horizon) {
         const score = try scoreAdaptiveSplitAtWithDictionary(
-            allocator,
+            planner,
             input,
             dictionary,
             horizon_start,
@@ -3513,7 +3723,7 @@ fn chooseCostedAdaptiveBlockLenWithDictionary(allocator: std.mem.Allocator, inpu
     );
     if (heuristic < horizon and !heuristic_on_grid) {
         const score = try scoreAdaptiveSplitAtWithDictionary(
-            allocator,
+            planner,
             input,
             dictionary,
             horizon_start,
@@ -3527,7 +3737,7 @@ fn chooseCostedAdaptiveBlockLenWithDictionary(allocator: std.mem.Allocator, inpu
 }
 
 fn chooseDriftAdaptiveBlockLen(
-    allocator: std.mem.Allocator,
+    planner: *SplitPlanner,
     input: []const u8,
     horizon_start: usize,
     min_block_len: usize,
@@ -3543,18 +3753,17 @@ fn chooseDriftAdaptiveBlockLen(
     if (remaining <= min_block_len) return heuristic;
     const horizon = @min(remaining, max_block_len);
     const evidence = blk: {
-        const plan = try planHistoryChunkAlloc(allocator, input, horizon_start, horizon, options);
-        defer plan.deinit(allocator);
+        const tokens = try planner.plan(input, null, horizon_start, horizon, options);
         const scored = try scoreTokenPlanFromBitState(
             horizon,
-            plan.tokens,
+            tokens,
             options,
             .{ .bit_index = initial_bit_index },
         );
         break :blk .{
             .score = scored.state.added_bits,
             .proposals = try adaptive_split_proposal.proposeTokenBoundaries(
-                plan.tokens,
+                tokens,
                 horizon,
                 min_block_len,
                 adaptive_drift_proposal_limit,
@@ -3576,7 +3785,7 @@ fn chooseDriftAdaptiveBlockLen(
         if (previous_proposal == aligned_proposal) continue;
         previous_proposal = aligned_proposal;
         const score = try scoreAdaptiveSplitAtBitState(
-            allocator,
+            planner,
             input,
             horizon_start,
             horizon,
@@ -3597,7 +3806,7 @@ fn chooseDriftAdaptiveBlockLen(
             );
             if (horizon - fallback_proposal >= min_block_len) {
                 const score = try scoreAdaptiveSplitAtBitState(
-                    allocator,
+                    planner,
                     input,
                     horizon_start,
                     horizon,
@@ -3625,7 +3834,7 @@ fn chooseDriftAdaptiveBlockLen(
     }
     if (heuristic < horizon and !heuristic_is_proposed) {
         const score = try scoreAdaptiveSplitAtBitState(
-            allocator,
+            planner,
             input,
             horizon_start,
             horizon,
@@ -3639,8 +3848,10 @@ fn chooseDriftAdaptiveBlockLen(
 }
 
 fn chooseNonRegressiveIncrementalBlockLen(allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions) !usize {
+    var planner = SplitPlanner.init(allocator);
+    defer planner.deinit();
     return chooseCostedAdaptiveBlockLen(
-        allocator,
+        &planner,
         input,
         0,
         @min(options.split_options.min_block_len, input.len),
@@ -3652,18 +3863,18 @@ fn chooseNonRegressiveIncrementalBlockLen(allocator: std.mem.Allocator, input: [
 }
 
 fn scoreAdaptiveSplitAt(
-    allocator: std.mem.Allocator,
+    planner: *SplitPlanner,
     input: []const u8,
     horizon_start: usize,
     horizon: usize,
     candidate: usize,
     options: CompressionOptions,
 ) !usize {
-    return scoreAdaptiveSplitAtWithDictionary(allocator, input, null, horizon_start, horizon, candidate, options);
+    return scoreAdaptiveSplitAtWithDictionary(planner, input, null, horizon_start, horizon, candidate, options);
 }
 
 fn scoreAdaptiveSplitAtWithDictionary(
-    allocator: std.mem.Allocator,
+    planner: *SplitPlanner,
     input: []const u8,
     dictionary: ?[]const u8,
     horizon_start: usize,
@@ -3674,10 +3885,10 @@ fn scoreAdaptiveSplitAtWithDictionary(
     if (horizon == 0 or horizon_start > input.len or horizon > input.len - horizon_start or
         candidate == 0 or candidate > horizon)
         return error.InvalidBlockPlan;
-    const first = try scoreSplitCandidateWithDictionary(allocator, input, dictionary, horizon_start, candidate, options);
+    const first = try scoreSplitCandidateWithDictionary(planner, input, dictionary, horizon_start, candidate, options);
     if (candidate == horizon) return first;
     const second = try scoreSplitCandidateWithDictionary(
-        allocator,
+        planner,
         input,
         dictionary,
         horizon_start + candidate,
@@ -3713,7 +3924,7 @@ const AdaptivePredictedBlock = struct {
 };
 
 fn scoreAdaptiveSplitAtBitState(
-    allocator: std.mem.Allocator,
+    planner: *SplitPlanner,
     input: []const u8,
     horizon_start: usize,
     horizon: usize,
@@ -3724,27 +3935,19 @@ fn scoreAdaptiveSplitAtBitState(
     if (horizon == 0 or horizon_start > input.len or horizon > input.len - horizon_start or
         candidate == 0 or candidate > horizon)
         return error.InvalidBlockPlan;
-    const first_plan = try planHistoryChunkAlloc(allocator, input, horizon_start, candidate, options);
-    defer first_plan.deinit(allocator);
+    const first_tokens = try planner.plan(input, null, horizon_start, candidate, options);
     const first = try scoreTokenPlanFromBitState(
         candidate,
-        first_plan.tokens,
+        first_tokens,
         options,
         .{ .bit_index = initial_bit_index },
     );
     if (candidate == horizon) return first.state.added_bits;
 
-    const second_plan = try planHistoryChunkAlloc(
-        allocator,
-        input,
-        horizon_start + candidate,
-        horizon - candidate,
-        options,
-    );
-    defer second_plan.deinit(allocator);
+    const second_tokens = try planner.plan(input, null, horizon_start + candidate, horizon - candidate, options);
     const second = try scoreTokenPlanFromBitState(
         horizon - candidate,
-        second_plan.tokens,
+        second_tokens,
         options,
         first.state,
     );
@@ -3932,14 +4135,13 @@ fn chooseTokenBoundaryWithLookahead(allocator: std.mem.Allocator, input: []const
     return target;
 }
 
-fn scoreSplitCandidate(allocator: std.mem.Allocator, input: []const u8, chunk_start: usize, chunk_len: usize, options: CompressionOptions) !usize {
-    return scoreSplitCandidateWithDictionary(allocator, input, null, chunk_start, chunk_len, options);
+fn scoreSplitCandidate(planner: *SplitPlanner, input: []const u8, chunk_start: usize, chunk_len: usize, options: CompressionOptions) !usize {
+    return scoreSplitCandidateWithDictionary(planner, input, null, chunk_start, chunk_len, options);
 }
 
-fn scoreSplitCandidateWithDictionary(allocator: std.mem.Allocator, input: []const u8, dictionary: ?[]const u8, chunk_start: usize, chunk_len: usize, options: CompressionOptions) !usize {
-    const plan = try planHistoryChunkWithDictionaryAlloc(allocator, input, dictionary, chunk_start, chunk_len, options);
-    defer plan.deinit(allocator);
-    return scoreTokenPlan(chunk_len, plan.tokens, options);
+fn scoreSplitCandidateWithDictionary(planner: *SplitPlanner, input: []const u8, dictionary: ?[]const u8, chunk_start: usize, chunk_len: usize, options: CompressionOptions) !usize {
+    const tokens = try planner.plan(input, dictionary, chunk_start, chunk_len, options);
+    return scoreTokenPlan(chunk_len, tokens, options);
 }
 
 fn scoreTokenPlan(len: usize, tokens: []const lz77.Token, options: CompressionOptions) !usize {
@@ -9465,6 +9667,40 @@ pub fn encodeZlibBestAdaptiveSplitWithDictionaryAlloc(allocator: std.mem.Allocat
     return encodeZlibBestAdaptiveSplitDirectAlloc(allocator, input, dictionary, options, split_options, one_shot);
 }
 
+/// Zlib counterpart of `encodeRawBestAdaptiveSplitScratchReuse`; the wire
+/// equals `encodeZlibBestAdaptiveSplitAlloc`.
+pub fn encodeZlibBestAdaptiveSplitScratchReuse(tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions) ![]u8 {
+    if (split_options.min_block_len == 0 or split_options.max_block_len == 0 or split_options.min_block_len > split_options.max_block_len) return error.InvalidBlockPlan;
+    if (encode_total_budget.requested(options)) return encodeZlibBestAdaptiveSplitAlloc(allocator, input, options, split_options);
+    if (usesStoredSplitFastPath(input, null, split_options.max_block_len, options)) return encodeZlibStoredAlloc(allocator, input);
+    const one_shot = try encodeZlibBestWithOptionsScratchReuse(tokens, scratch, lazy_scratch, allocator, input, options);
+    errdefer allocator.free(one_shot);
+    if (shouldSkipAdaptiveSplitSearch(input.len, split_options)) return one_shot;
+    var planner = SplitPlanner.retained(allocator, tokens, trimmed, scratch, lazy_scratch);
+    var writer = bitstream.BitWriter{};
+    defer writer.deinit(allocator);
+    const header_len = try writeWrappedDeflatePrefix(allocator, &writer, null);
+    try writeBestAdaptiveSplitBlocks(&planner, &writer, input, null, options, split_options);
+    return smallerWrappedAdaptiveOrOneShot(allocator, &writer, input, header_len, one_shot, .zlib);
+}
+
+/// Zlib counterpart of `encodeRawBestAdaptiveSplitWithDictionaryScratchReuse`;
+/// the wire equals `encodeZlibBestAdaptiveSplitWithDictionaryAlloc`.
+pub fn encodeZlibBestAdaptiveSplitWithDictionaryScratchReuse(tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, dictionary: []const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions) ![]u8 {
+    if (split_options.min_block_len == 0 or split_options.max_block_len == 0 or split_options.min_block_len > split_options.max_block_len) return error.InvalidBlockPlan;
+    if (encode_total_budget.requested(options)) return encodeZlibBestAdaptiveSplitWithDictionaryAlloc(allocator, input, dictionary, options, split_options);
+    if (usesStoredSplitFastPath(input, dictionary, split_options.max_block_len, options)) return encodeZlibStoredWithDictionaryAlloc(allocator, input, dictionary);
+    const one_shot = try encodeZlibBestWithDictionaryAlloc(allocator, input, dictionary, options);
+    errdefer allocator.free(one_shot);
+    if (dictionary.len == 0 and shouldSkipAdaptiveSplitSearch(input.len, split_options)) return one_shot;
+    var planner = SplitPlanner.retained(allocator, tokens, trimmed, scratch, lazy_scratch);
+    var writer = bitstream.BitWriter{};
+    defer writer.deinit(allocator);
+    const header_len = try writeWrappedDeflatePrefix(allocator, &writer, dictionary);
+    try writeBestAdaptiveSplitBlocks(&planner, &writer, input, dictionary, options, split_options);
+    return smallerWrappedAdaptiveOrOneShot(allocator, &writer, input, header_len, one_shot, .zlib);
+}
+
 fn encodeZlibRawAlloc(allocator: std.mem.Allocator, input: []const u8, raw: []const u8, dictionary: ?[]const u8) ![]u8 {
     const header_len: usize = if (dictionary == null) 2 else 6;
     const out = try allocator.alloc(u8, header_len + raw.len + 4);
@@ -9510,10 +9746,12 @@ fn encodeZlibBestSplitDirectAlloc(allocator: std.mem.Allocator, input: []const u
 }
 
 fn encodeZlibBestAdaptiveSplitDirectAlloc(allocator: std.mem.Allocator, input: []const u8, dictionary: ?[]const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions, one_shot: []u8) ![]u8 {
+    var planner = SplitPlanner.init(allocator);
+    defer planner.deinit();
     var writer = bitstream.BitWriter{};
     defer writer.deinit(allocator);
     const header_len = try writeWrappedDeflatePrefix(allocator, &writer, dictionary);
-    try writeBestAdaptiveSplitBlocks(allocator, &writer, input, dictionary, options, split_options);
+    try writeBestAdaptiveSplitBlocks(&planner, &writer, input, dictionary, options, split_options);
     return smallerWrappedAdaptiveOrOneShot(allocator, &writer, input, header_len, one_shot, .zlib);
 }
 
@@ -17364,6 +17602,23 @@ pub fn encodeGzipBestAdaptiveSplitWithHeaderAlloc(allocator: std.mem.Allocator, 
     return encodeGzipBestAdaptiveSplitDirectWithHeaderAlloc(allocator, input, options, split_options, one_shot, header_options);
 }
 
+/// Gzip counterpart of `encodeRawBestAdaptiveSplitScratchReuse`; the wire
+/// equals `encodeGzipBestAdaptiveSplitWithHeaderAlloc`.
+pub fn encodeGzipBestAdaptiveSplitWithHeaderScratchReuse(tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions, header_options: GzipHeaderOptions) ![]u8 {
+    if (split_options.min_block_len == 0 or split_options.max_block_len == 0 or split_options.min_block_len > split_options.max_block_len) return error.InvalidBlockPlan;
+    if (encode_total_budget.requested(options)) return encodeGzipBestAdaptiveSplitWithHeaderAlloc(allocator, input, options, split_options, header_options);
+    if (usesStoredSplitFastPath(input, null, split_options.max_block_len, options)) return encodeGzipStoredWithHeaderAlloc(allocator, input, header_options);
+    const one_shot = try encodeGzipBestWithHeaderScratchReuse(tokens, scratch, lazy_scratch, allocator, input, options, header_options);
+    errdefer allocator.free(one_shot);
+    if (shouldSkipAdaptiveSplitSearch(input.len, split_options)) return one_shot;
+    var planner = SplitPlanner.retained(allocator, tokens, trimmed, scratch, lazy_scratch);
+    var writer = bitstream.BitWriter{};
+    defer writer.deinit(allocator);
+    _ = try writeGzipPrefixWithOptions(allocator, &writer, header_options);
+    try writeBestAdaptiveSplitBlocks(&planner, &writer, input, null, options, split_options);
+    return smallerWrappedAdaptiveOrOneShot(allocator, &writer, input, try gzipHeaderEncodedSize(header_options), one_shot, .gzip);
+}
+
 fn encodeGzipFixedTokensAlloc(allocator: std.mem.Allocator, input: []const u8, tokens: []const lz77.Token) ![]u8 {
     return encodeGzipFixedTokensWithHeaderAlloc(allocator, input, tokens, .{});
 }
@@ -17419,10 +17674,12 @@ fn encodeGzipBestAdaptiveSplitDirectAlloc(allocator: std.mem.Allocator, input: [
 }
 
 fn encodeGzipBestAdaptiveSplitDirectWithHeaderAlloc(allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions, one_shot: []u8, header_options: GzipHeaderOptions) ![]u8 {
+    var planner = SplitPlanner.init(allocator);
+    defer planner.deinit();
     var writer = bitstream.BitWriter{};
     defer writer.deinit(allocator);
     _ = try writeGzipPrefixWithOptions(allocator, &writer, header_options);
-    try writeBestAdaptiveSplitBlocks(allocator, &writer, input, null, options, split_options);
+    try writeBestAdaptiveSplitBlocks(&planner, &writer, input, null, options, split_options);
     return smallerWrappedAdaptiveOrOneShot(allocator, &writer, input, try gzipHeaderEncodedSize(header_options), one_shot, .gzip);
 }
 
@@ -24598,10 +24855,7 @@ const AdaptiveSplitTestAdapter = struct {
     pub const Options = CompressionOptions;
     pub const max_candidates = max_adaptive_split_candidates;
     pub const options = optionsForLevel;
-    pub const choose = chooseCostedAdaptiveBlockLen;
     pub const heuristic = chooseAdaptiveBlockLen;
-    pub const score = scoreSplitCandidate;
-    pub const scoreAt = scoreAdaptiveSplitAt;
     pub const combine = combineAdaptiveSplitScores;
     pub const prefer = preferAdaptiveSplitCandidate;
     pub const retain = retainAdaptiveSplitCandidate;
@@ -24611,6 +24865,26 @@ const AdaptiveSplitTestAdapter = struct {
     pub const chooseIncremental = chooseNonRegressiveIncrementalBlockLen;
     pub const encode = encodeRawBestAdaptiveSplitAlloc;
     pub const decode = decodeRawAutoAlloc;
+
+    // The contracts pass an allocator; each call plans through a one-shot
+    // workspace exactly as the public encoder does.
+    pub fn choose(allocator: std.mem.Allocator, input: []const u8, horizon_start: usize, min_block_len: usize, max_block_len: usize, sample_len: usize, search_step: usize, compression: CompressionOptions) !usize {
+        var planner = SplitPlanner.init(allocator);
+        defer planner.deinit();
+        return chooseCostedAdaptiveBlockLen(&planner, input, horizon_start, min_block_len, max_block_len, sample_len, search_step, compression);
+    }
+
+    pub fn score(allocator: std.mem.Allocator, input: []const u8, chunk_start: usize, chunk_len: usize, compression: CompressionOptions) !usize {
+        var planner = SplitPlanner.init(allocator);
+        defer planner.deinit();
+        return scoreSplitCandidate(&planner, input, chunk_start, chunk_len, compression);
+    }
+
+    pub fn scoreAt(allocator: std.mem.Allocator, input: []const u8, horizon_start: usize, horizon: usize, candidate: usize, compression: CompressionOptions) !usize {
+        var planner = SplitPlanner.init(allocator);
+        defer planner.deinit();
+        return scoreAdaptiveSplitAt(&planner, input, horizon_start, horizon, candidate, compression);
+    }
 };
 
 const SplitHistoryTestAdapter = struct {
@@ -24618,10 +24892,25 @@ const SplitHistoryTestAdapter = struct {
     pub const options = optionsForLevel;
     pub const plan = planHistoryChunkWithDictionaryAlloc;
     pub const decode = decodeRawAutoAllocWithDictionary;
-    pub const score = scoreSplitCandidateWithDictionary;
-    pub const scoreAt = scoreAdaptiveSplitAtWithDictionary;
-    pub const choose = chooseCostedAdaptiveBlockLenWithDictionary;
     pub const storedFastPath = usesStoredFastPath;
+
+    pub fn score(allocator: std.mem.Allocator, input: []const u8, dictionary: ?[]const u8, chunk_start: usize, chunk_len: usize, compression: CompressionOptions) !usize {
+        var planner = SplitPlanner.init(allocator);
+        defer planner.deinit();
+        return scoreSplitCandidateWithDictionary(&planner, input, dictionary, chunk_start, chunk_len, compression);
+    }
+
+    pub fn scoreAt(allocator: std.mem.Allocator, input: []const u8, dictionary: ?[]const u8, horizon_start: usize, horizon: usize, candidate: usize, compression: CompressionOptions) !usize {
+        var planner = SplitPlanner.init(allocator);
+        defer planner.deinit();
+        return scoreAdaptiveSplitAtWithDictionary(&planner, input, dictionary, horizon_start, horizon, candidate, compression);
+    }
+
+    pub fn choose(allocator: std.mem.Allocator, input: []const u8, dictionary: ?[]const u8, horizon_start: usize, min_block_len: usize, max_block_len: usize, sample_len: usize, search_step: usize, compression: CompressionOptions) !usize {
+        var planner = SplitPlanner.init(allocator);
+        defer planner.deinit();
+        return chooseCostedAdaptiveBlockLenWithDictionary(&planner, input, dictionary, horizon_start, min_block_len, max_block_len, sample_len, search_step, compression);
+    }
 
     pub fn encodePublic(
         allocator: std.mem.Allocator,
@@ -24694,9 +24983,11 @@ const SplitHistoryTestAdapter = struct {
         if (mode == .adaptive) {
             // Exercise emitted blocks directly: the public convenience API
             // can otherwise hide a broken split plan behind its one-shot result.
+            var planner = SplitPlanner.init(allocator);
+            defer planner.deinit();
             var writer = bitstream.BitWriter{};
             errdefer writer.deinit(allocator);
-            try writeBestAdaptiveSplitBlocks(allocator, &writer, input, dictionary, config, .{
+            try writeBestAdaptiveSplitBlocks(&planner, &writer, input, dictionary, config, .{
                 .min_block_len = block_len,
                 .max_block_len = block_len,
                 .sample_len = 8,
