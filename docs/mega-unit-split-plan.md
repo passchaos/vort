@@ -84,14 +84,33 @@ extraction moves one cohesive group into `br/encoder/` behind a strategy
 struct, following `context_candidate_group.zig` and
 `command_group_selection.zig`, which already take the facade as `comptime S`.
 
-1. **Split candidate cascade** (~500 lines): `encodeEntropySplitCandidateWithReferenceRecorded`,
+A sizing pass on the first target sets expectations. The split candidate
+cascade is nine functions and about 591 lines, and it references 56
+top-level declarations in the facade: 3 public and **53 private**. The
+private set is the encoder write path
+(`encodeCommandPlanWithOptionsAllocRecorded`, the six
+`encodeEntropy*WireCandidateAllocRecorded` emitters,
+`freeQualityRecorded`), the split planners (`chooseAdaptiveLiteralSplitAlloc`,
+`chooseCommandAndDistanceSplitsAlloc`, `SplitPlanOwner`), the prepared
+modules and their strategies, the option and shape types
+(`CommandPlanEncodeOptions`, `LazyWireOptions`, `PreferredShape`), a dozen
+imported modules, and twelve test counters. Every one becomes a strategy
+member. The counters should move with the cascade and be read back by the
+test codec, rather than exposing mutable globals through the strategy.
+
+That is the smallest cohesive boundary, so every later Stage 2 group is at
+least this coupled. Plan one group per session, with the qualification
+scripted as the test moves were, and expect a 25-minute Brotli compile per
+iteration. The order stays:
+
+1. **Split candidate cascade** (~591 lines, 53-member strategy):
+   `encodeEntropySplitCandidateWithReferenceRecorded`,
    `splitCandidatePrimaryOptions`, `encodeEntropyAdaptiveDistanceSplitCountedRecorded`,
    `encodeCountedAdaptiveDistanceContextsRecorded`,
    `encodeCountedAdaptiveLiteralCandidateRecorded`, `countedAdaptiveLiteralUnsupportedReason`,
    `useCountedAdaptiveDistanceContexts`, the per-site test counters and the
    `considerCounted` helper into `br/encoder/split_candidate_cascade.zig`.
-   This is the smallest cohesive boundary and the one the winner-only
-   emission work keeps touching.
+   This is the one the winner-only emission work keeps touching.
 2. **Command plan writer** (~1,300 lines): `encodeCommandPlanWithOptionsWriteInternal`
    and its header/payload helpers into `br/encoder/command_plan_writer.zig`,
    with the counting-writer and physical-writer variants as `comptime`
