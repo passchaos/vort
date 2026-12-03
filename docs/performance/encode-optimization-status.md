@@ -1,5 +1,44 @@
 # Encoder optimization status
 
+## 2026-12-04 full-hash scratch gap scoped
+
+The 2026-11-26 note that ordinary Deflate reusable facades lack a prepared
+matcher still holds and is now scoped to one path. `RawDeflateEncoder`
+(`src/deflate/encode/raw_encoder.zig`) keeps only an allocator and an unused
+`scratch` list; every `encode*Alloc` call delegates to a one-shot function.
+`planTokensAlloc` dispatches to the scan plan, the tiny hash plan or the full
+hash plan, and LZ77 already retains scratch for the tiny, dictionary and
+optimal parsers (`TinyGreedyScratch`, `DictionaryGreedyScratch`,
+`OptimalScratch`, `PreparedOptimal`). The full hash plan, the default for
+inputs above the tiny limit, has none: `hashGreedyPlanAllocWithPosition`
+allocates `head` (32 Ki entries, 128 KiB as i32, memset to -1) and `prev`
+(up to 128 KiB) on every call and frees them before the tokens are written.
+
+The template exists. `hashGreedyPlanAutoTinyScratchReuse` appends into a
+caller-owned `ArrayList(Token)` and calls `hashGreedyPlanWithTablesReuse`,
+which is generic over the table type and can take the full i32 tables
+directly. It hard-codes the non-ring predecessor layout, so the slice is:
+
+1. add a `comptime ring: bool` parameter to `hashGreedyPlanWithTablesReuse`
+   and pass `false` from the tiny caller, which keeps that specialization
+   byte-identical;
+2. add `HashGreedyScratch` retaining `head` and `prev`, with
+   `retainedCapacity` and `deinit`, and
+   `hashGreedyPlanAutoScratchReuse(tokens, scratch, allocator, input, options)`
+   that mirrors `hashGreedyPlanAllocWithPosition` including the
+   `never_inline` ring specialization and the i32/isize fallback;
+3. give `RawDeflateEncoder` the scratch and a token list, and add
+   `encodeFixedWithOptionsInto`-style methods that write into a caller's
+   output slice.
+
+Acceptance is the 2026-11-26 rule: after prepare, different inputs within
+the declared capacity must encode with alloc, resize and remap denied, the
+wire must stay byte-identical to the allocating path, and the requested-heap
+ledger must charge the retained capacity once rather than per call. Keep the
+scan/tiny/full dispatch and the table geometry unchanged. This is a
+functionality increment first; measure its throughput effect on the 64 KiB
+allocating rows only after the contracts pass.
+
 ## 2026-11-26 compact modeled DP and adjacent lanes: rejected pilot
 
 The [complete pilot package](br/modeled-lanes-20261126/README.md) uses unchanged
