@@ -59,6 +59,24 @@ def task_id(task):
     return task["fixture"]["key"].replace("/", "_") + "_" + task["lifecycle"]
 
 
+def child_total_ns(report):
+    """Combined measured batch time of one child, the quantity the row selection minimizes."""
+    return sum(pair["vort_ns"] + pair["reference_ns"] for pair in report["pairs"])
+
+
+def least_delayed_child(reports):
+    """Index of the child whose participants were least delayed overall.
+
+    Each child draws an independent address layout. About one process in 400
+    lands the initial stack so that a hot decode load 4K-aliases a store and one
+    participant runs 1.3-2x slower for its whole life. That mode only ever
+    delays a side, so the child with the smallest combined batch time is the
+    least affected draw; a median-by-ratio rule would fail whenever two of three
+    children draw the slow stack.
+    """
+    return min(range(len(reports)), key=lambda index: child_total_ns(reports[index]))
+
+
 def arguments(probe, task, references, config):
     fixture = task["fixture"]
     args = [str(probe), "--codec", fixture["codec"], "--input", fixture["input_path"], "--encoded-input", fixture["encoded_input_path"], "--iterations", str(task["iterations"]), "--rounds", str(config["rounds"]), "--warmup", str(config["warmup"]), "--lifecycle", task["lifecycle"]]
@@ -91,9 +109,10 @@ def run(args):
     out.mkdir(parents=True, exist_ok=True)
     probe = Path(args.probe).resolve()
     require(probe.is_file(), "Build the probe before starting the campaign")
-    config = {"cpu": args.cpu, "target_cpu": args.target_cpu, "rounds": args.rounds, "warmup": args.warmup, "sizes": args.sizes.split(","), "lifecycles": args.lifecycles.split(","), "iterations": {"65536": args.iterations_64k, "1048576": args.iterations_1m, "full": args.iterations_full}}
+    config = {"cpu": args.cpu, "target_cpu": args.target_cpu, "rounds": args.rounds, "warmup": args.warmup, "sizes": args.sizes.split(","), "lifecycles": args.lifecycles.split(","), "iterations": {"65536": args.iterations_64k, "1048576": args.iterations_1m, "full": args.iterations_full}, "children": args.children}
     if args.perf_group is not None:
         config["perf_group"] = args.perf_group
+    require(args.children >= 1, "At least one child per row")
     require(config["rounds"] >= 2 and config["rounds"] % 2 == 0 and config["warmup"] >= 0 and config["warmup"] % 2 == 0, "Sampling counts must balance order")
     require(set(config["sizes"]) <= {"65536", "1048576", "full"}, "Unexpected matrix size")
     require(set(config["lifecycles"]) <= {"cold", "prepared"}, "Unexpected lifecycle")
@@ -137,28 +156,38 @@ def run(args):
             report = json.loads(path.read_text())
             validate_report(report["probe"], task, manifest)
             require(report["task"] == task, "Resume row belongs to a different task")
+            require(report.get("children", {}).get("count") == args.children, "Resume row used a different child count")
             completed.append(report)
             print(f"resume {index + 1}/{len(selected)} {key}", flush=True)
             continue
         argv = arguments(probe, task, references, config)
-        pinned = ["taskset", "-c", str(args.cpu)] + argv
         env = os.environ.copy()
         if task["fixture"]["codec"] == "brotli":
             # Keep the exact selected common library in the transitive loader
             # path. The probe's maps still prove the actually loaded closure.
             env["LD_LIBRARY_PATH"] = str(Path(references["brotli"]["common"]).parent)
-        rss_path = reports / (key + ".rss.txt")
-        command = ["/usr/bin/time", "-f", "%M", "-o", str(rss_path)] + pinned
-        result = subprocess.run(command, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=args.timeout)
-        (reports / (key + ".stderr.txt")).write_text(result.stderr)
-        require(result.returncode == 0, f"Probe failed for {key}: {result.stderr[-1000:]}")
-        probe_report = json.loads(result.stdout)
-        validate_report(probe_report, task, manifest)
-        report = {"task": task, "probe": probe_report, "argv": pinned, "rss_kib": int(rss_path.read_text().strip()), "rss_scope": "whole isolated child including loaded libraries, input/output buffers, validation and contexts; not codec-only heap", "completed_unix": time.time()}
+        # Every row runs in several fresh children and keeps the least delayed
+        # one; see least_delayed_child for why the stack-layout lottery needs it.
+        children = []
+        for child in range(args.children):
+            rss_path = reports / f"{key}.child{child}.rss.txt"
+            command = ["/usr/bin/time", "-f", "%M", "-o", str(rss_path), "taskset", "-c", str(args.cpu)] + argv
+            result = subprocess.run(command, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=args.timeout)
+            (reports / f"{key}.child{child}.stderr.txt").write_text(result.stderr)
+            require(result.returncode == 0, f"Probe failed for {key} child {child}: {result.stderr[-1000:]}")
+            probe_report = json.loads(result.stdout)
+            validate_report(probe_report, task, manifest)
+            children.append({"index": child, "probe": probe_report, "rss_kib": int(rss_path.read_text().strip()), "total_ns": child_total_ns(probe_report)})
+        selected = children[least_delayed_child([child["probe"] for child in children])]
+        for suffix in (".rss.txt", ".stderr.txt"):
+            (reports / (key + suffix)).write_bytes((reports / f"{key}.child{selected['index']}{suffix}").read_bytes())
+        report = {"task": task, "probe": selected["probe"], "argv": ["taskset", "-c", str(args.cpu)] + argv, "rss_kib": selected["rss_kib"], "rss_scope": "whole isolated child including loaded libraries, input/output buffers, validation and contexts; not codec-only heap", "children": {"count": args.children, "selected": selected["index"], "total_ns": [child["total_ns"] for child in children]}, "completed_unix": time.time()}
+        write_json(reports / f"{key}.children.json", [{"index": child["index"], "probe": child["probe"], "rss_kib": child["rss_kib"]} for child in children])
         write_json(path, report)
         completed.append(report)
         timing_label = "pmu-diagnostic-wall-ratio" if config.get("perf_group") is not None else "median-time-ratio"
-        print(f"row {index + 1}/{len(selected)} {key}: {timing_label}={probe_report['summary']['vort_median_ns'] / probe_report['summary']['reference_median_ns']:.4f}", flush=True)
+        spread = max(report["children"]["total_ns"]) / min(report["children"]["total_ns"])
+        print(f"row {index + 1}/{len(selected)} {key}: {timing_label}={report['probe']['summary']['vort_median_ns'] / report['probe']['summary']['reference_median_ns']:.4f} child-spread={spread:.3f}", flush=True)
     require(source_state()["digest"] == state["digest"] and sha256(probe) == probe_hash, "Source or probe changed at campaign completion")
     require(environment(args.cpu) == host, "Host environment changed before summary publication")
     summary = {"schema": "vort.decode-matrix-summary.v1", "complete": len(completed) == len(manifest["tasks"]), "completed_rows": len(completed), "expected_rows": len(manifest["tasks"]), "elapsed_seconds": time.time() - started, "groups": summarize(completed, resamples=args.bootstrap), "interpretation": "time ratios above one mean Vort slower; Deflate prepared rows retain only reference context and are separately labeled; developer-host observations do not prove industry leadership"}
@@ -194,6 +223,7 @@ def main():
     parser.add_argument("--bootstrap", type=int, default=2000)
     parser.add_argument("--timeout", type=int, default=180)
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--children", type=int, default=3, help="fresh child processes per row; the least delayed child represents the row")
     parser.add_argument("--prepare-only", action="store_true")
     args = parser.parse_args()
     try:

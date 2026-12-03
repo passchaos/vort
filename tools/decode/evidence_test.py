@@ -7,6 +7,7 @@ import unittest
 
 from evidence import bootstrap_log_mean, validate_manifest, validate_report
 from fixtures import LEVELS, SILESIA, sha256
+from matrix import child_total_ns, least_delayed_child
 from pmu_evidence import SCOPE, THREAD_POLICY
 
 
@@ -176,6 +177,29 @@ class EvidenceTests(unittest.TestCase):
             mutate(modified)
             with self.assertRaises(ValueError):
                 validate_manifest(modified)
+
+
+class ChildSelectionTests(unittest.TestCase):
+    """A row keeps the child whose participants were least delayed by the stack-layout lottery."""
+
+    @staticmethod
+    def report(vort_ns, reference_ns):
+        return {"pairs": [{"pair_id": 0, "vort_ns": vort_ns, "reference_ns": reference_ns}, {"pair_id": 1, "vort_ns": vort_ns, "reference_ns": reference_ns}]}
+
+    def test_child_total_sums_both_participants_over_all_measured_pairs(self):
+        self.assertEqual(child_total_ns(self.report(100, 50)), 300)
+
+    def test_least_delayed_child_skips_a_side_specific_slow_draw(self):
+        reports = [self.report(100, 50), self.report(100, 100), self.report(102, 51)]
+        self.assertEqual(least_delayed_child(reports), 0)
+        self.assertEqual(least_delayed_child([self.report(100, 50), self.report(200, 50), self.report(102, 51)]), 0)
+
+    def test_least_delayed_child_minimizes_delay_not_the_ratio(self):
+        # The second child has the better ratio but both of its sides ran longer.
+        self.assertEqual(least_delayed_child([self.report(100, 50), self.report(90, 90)]), 0)
+
+    def test_least_delayed_child_still_returns_a_draw_when_every_child_is_slow(self):
+        self.assertEqual(least_delayed_child([self.report(100, 100), self.report(100, 100), self.report(100, 100)]), 0)
 
 
 if __name__ == "__main__":
