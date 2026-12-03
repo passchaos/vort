@@ -97,6 +97,33 @@ decodes this input 31% slower for its whole life. This is a Vort
 robustness cliff, not a reference artifact, and it is **not fixed** here; the
 deterministic reproduction above is the starting point for the fix.
 
+### What the first fix attempt ruled out
+
+Hoisting `state.repeated_offsets` into a loop-local regressed the fast mode
+from 24.58 ms to 32.45 ms on `x-ray` 1 MiB L3 and left two slow offsets.
+`updateRepeatedOffsets` is a non-inline function taking `*[3]usize`, so the
+local's address escapes, the array lives on the stack and is reloaded every
+iteration. The change was reverted and the rebuilt probe is byte-identical to
+the archived one.
+
+At the deterministic slow offset (pad 928, ASLR off) gdb places the hot frame
+at `rbp = 0x7ffffffd6f90`, so the reader slot `[rbp-0xa0]` sits at
+`0x7ffffffd6ef0`, page offset `0xef0`. `state` is `0x7ffffffe7f48`, on the
+caller's stack rather than the heap, and `&state->repeated_offsets` is
+`0x7ffffffe7f80`, page offset `0xf80`: 144 bytes from the reader slot's page
+offset, outside any aliasing window. Hardware watchpoints on the twelve stack
+addresses that share page offset `0xef0` never fire inside the sequence loop;
+they fire only in literal parsing before it and in the harness after it. The
+partner store is therefore neither the rep-code store nor any stack store at
+that page offset, and it is still unidentified. The secondary sample site
+`+0x785` is the match copy's overlapping 16-byte load/store pair, which is
+data-dependent and present in both modes.
+
+The next attempt should capture the store buffer at the stalled load, for
+example by single-stepping one iteration at the slow pad and comparing every
+store's page offset with `0xef0`, or restructure the reverse bit reader so its
+buffer pointer never lives on the stack.
+
 ## Harness change
 
 Commit `801a4995` runs every matrix row in three fresh children and keeps the

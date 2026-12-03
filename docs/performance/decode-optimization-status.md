@@ -29,8 +29,11 @@ row at 145%. Vort's own Zstd sequence decoder owns such a slot:
 `tryDecodeAllFseSplitWideHuffmanSequences` reloads the bit-reader buffer
 pointer from the stack each iteration, and on `x-ray` 1 MiB L3 about one
 process in 256 decodes 31% slower. That cliff is reproduced deterministically
-and is **not fixed**; it is the next decode item. No codec optimization is
-adopted here.
+and is **not fixed**: hoisting the rep codes into a loop-local regressed the
+fast mode 32% and was reverted, and gdb plus hardware watchpoints at the slow
+offset show the partner store is neither the rep-code store nor any stack
+store at the reader slot's page offset. Identifying it is the next decode
+item. No codec optimization is adopted here.
 
 ## 2026-11-25 Deflate copy-before-prefetch rejection
 
