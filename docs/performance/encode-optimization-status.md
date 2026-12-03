@@ -20,10 +20,16 @@ scan, tiny, lazy-head, stored and refined regimes. A quick in-process
 ReleaseFast screen (median of three runs on a development host) puts the
 reusable best path **27–55% faster** for level 1 and **33–40% faster** for
 level 6 at 48 KiB, 64 KiB and 1 MiB. The one-shot facades and the
-allocating-preset rows are unchanged, and a requested total working memory
-still takes the budgeted one-shot path. The full gate on `a4359916` is
-recorded here when it completes; it supersedes the gate started on
-`5e89333a`, which was stopped before completion and whose commits it contains.
+allocating-preset rows are unchanged.
+
+`1658f05c` closes the acceptance rule scoped below: `reusableHash` adopts the
+retained table and token capacity into the requested-heap ledger once per
+call, so a budgeted call also reuses the scratch, the profile peak equals
+the counting allocator peak, and a cap below the warmed capacity is refused
+before any retained byte changes. The full gate on the HEAD that carries
+this entry is recorded here when it completes; it supersedes the gates
+started on `5e89333a` and `a4359916`, which were stopped before completion
+and whose commits it contains.
 
 ## 2026-12-04 full-hash scratch landed for the fast and default parsers
 
@@ -42,8 +48,8 @@ ReleaseFast screen puts the reusable path **17–18% faster** than the one-shot
 path at 64 KiB and 1 MiB for both parsers. The one-shot facades and the
 allocating-preset rows are unchanged; a requested total working memory still
 takes the budgeted one-shot path because its ledger does not yet describe
-retained scratch. The full gate on `5e89333a` was superseded by the gate on
-`a4359916` recorded in the entry above.
+retained scratch. The full gate on `5e89333a` was superseded by the gate
+recorded in the top entry.
 
 ## 2026-12-04 full-hash scratch gap scoped
 

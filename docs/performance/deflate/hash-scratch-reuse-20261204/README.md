@@ -37,13 +37,18 @@ Commits `ee09422d` and `000e5475`:
 - `encodeRawFixedWithOptionsScratchReuse` and
   `RawDeflateEncoder.encodeFixedWithOptionsReuseAlloc` keep the tables and the
   token capacity across calls and allocate only the output. A requested total
-  working memory still takes the budgeted one-shot path, whose ledger does
-  not yet describe retained scratch.
+  working memory took the budgeted one-shot path until `reusableHash`
+  (commit `1658f05c`) taught the ledger to adopt the retained capacity.
 - `encodeRawFixedWithOptionsScratchReuseAppend` and
   `RawDeflateEncoder.encodeFixedWithOptionsReuseAppend` (commit `5e89333a`)
   let the BitWriter append directly to a caller-owned output list, so a caller
   that retains the tokens, the tables and the output capacity allocates nothing
   on a warmed call. On failure the pre-call prefix is retained.
+- `encode_total_budget.reusableHash` (commit `1658f05c`) adopts the retained
+  table and token capacity into the requested-heap ledger once per call, so a
+  budgeted call also reuses the scratch instead of returning to the one-shot
+  path. A cap below the warmed capacity is refused before any retained byte
+  changes.
 
 ## Contracts
 
@@ -54,11 +59,12 @@ Commits `ee09422d` and `000e5475`:
 | The fixed wire equals the one-shot encoder across empty, scan, tiny, full hash and windowed inputs for both parsers | pass | pass |
 | The reusable encoder matches the one-shot wire over repeated inputs and keeps its capacity through a budgeted call | pass | pass |
 | The append form matches the one-shot wire and plans and writes a second input with every later allocation and growth denied | pass | pass |
+| For each facade, wire and form: the adopted capacity is the ledger floor, the profile peak equals the counting allocator peak, the exact peak is accepted, a lower cap is refused with the prefix and the retained capacity intact, and an outer lease is inherited | pass | pass |
 
 All 113 lz77 tests and 856 of 858 deflate tests pass in ReleaseSafe; the two
 failures are the CRC dispatch linkage tests that a direct `zig test` does not
-link kernel objects for. The full gate on `5e89333a` is recorded in the
-ledger when it completes.
+link kernel objects for. The gate started on `5e89333a` was superseded by
+the gate on the HEAD that carries the ledger adoption; see the ledger.
 
 ## Throughput effect
 
@@ -115,6 +121,11 @@ and the token list on every `encodeLevel*` call.
   `encodeGzipFixedWithHeaderScratchReuse` with their append forms serve the
   fixed wire through the shared `writeFixedStreamScratchReuse`, which the raw
   fixed forms also use.
+- `1658f05c`: the reuse methods of the three facades enter the requested-heap
+  ledger through `reusableHash` when a total working memory or a memory
+  profile is requested. The retained capacity is adopted once, growth goes
+  through the lease, and the capacities return to the caller when the
+  operation closes.
 
 ### Contracts
 
@@ -127,7 +138,7 @@ and the token list on every `encodeLevel*` call.
 | Zlib and gzip fixed reuse encoders match the one-shot fixed wire for the hash and lazy parsers across every planner regime, and a warmed append runs with every later allocation and growth denied | pass | pass |
 | Raw, zlib and gzip reuse encoders match the one-shot level wire for levels 0, 1, 2, 6 and 9 across scan, tiny, lazy-head, stored and refined regimes, in allocating and append form | pass | pass |
 | Warmed zlib and gzip append forms allocate nothing behind a prefix; a cold call that cannot allocate fails and keeps the prefix | pass | pass |
-| A requested total working memory takes the budgeted one-shot path and leaves the retained capacity unchanged | pass | pass |
+| A requested total working memory reproduces the budgeted one-shot wire and leaves the warmed capacity unchanged | pass | pass |
 
 ### Throughput effect
 
@@ -153,9 +164,8 @@ one-shot planner allocates and clears the full i32 tables there, while the
 
 ## Next
 
-- Teach the requested-heap ledger to charge the retained capacity once so a
-  budgeted call can also reuse the scratch; today a requested total working
-  memory still takes the one-shot path.
+- The level reuse facades take no options, so they carry no budget; a caller
+  who needs the ledger uses the best or fixed reuse methods with options.
 - Extend the reuse to the dynamic-Huffman, split and dictionary facades, which
   still plan through the one-shot path.
 - The one-shot level facades allocate by contract; the allocating-preset rows
