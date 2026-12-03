@@ -4130,7 +4130,7 @@ pub fn PrefixCode(comptime alphabet_size: usize) type {
         /// Decode through an owned fixed-width lookup. Codes longer than the
         /// lookup width fall back to the canonical table scan after the same
         /// zero-padded peek, preserving truncation and malformed-code behavior.
-        pub fn decodePrepared(self: *Self, reader: anytype) Error!u16 {
+        pub inline fn decodePrepared(self: *Self, reader: anytype) Error!u16 {
             if (self.single_symbol) |symbol| return symbol;
             if (!self.prepared) {
                 self.buildPreparedLookup();
@@ -20667,7 +20667,7 @@ inline fn processWideExternalLiteralLookupCompressedPayloadCore(
             else
                 try readCommandSymbolTailLookup(header, reader)
         else
-            try readCommandSymbolAny(header, reader);
+            try @call(.always_inline, readCommandSymbolAny, .{ header, reader });
         const lengths = if (comptime auxiliary_tail_lookups and fixed_nine_bit_peek)
             try readInsertCopyLengthsStaged(command_symbol, reader)
         else
@@ -20720,7 +20720,7 @@ inline fn processWideExternalLiteralLookupCompressedPayloadCore(
             else
                 try readMinimalDistanceTailLookupInto(header, reader, lengths, last_distances, &decoded_distance)
         else
-            decoded_distance = try readMinimalDistance(header, reader, lengths, last_distances);
+            decoded_distance = try @call(.always_inline, readMinimalDistance, .{ header, reader, lengths, last_distances });
         const distance = decoded_distance.distance;
         if (distance == 0) return error.InvalidMatch;
         const max_distance = maxBackwardDistanceForWindow(window_bits, output_cursor);
@@ -24835,7 +24835,7 @@ fn readCommandSymbolAny(header: *MinimalCompressedHeader, reader: anytype) Error
     return symbol;
 }
 
-fn commandPrefixForDecode(header: *MinimalCompressedHeader) Error!*PrefixCode(704) {
+inline fn commandPrefixForDecode(header: *MinimalCompressedHeader) Error!*PrefixCode(704) {
     const index = header.command_block.current_type;
     if (index < inline_command_tree_count) return &header.insert_copy_trees[index];
     if (header.active_packed_insert_copy_tree_index != index) {
@@ -24863,7 +24863,7 @@ noinline fn expandPackedLiteralPrefixForDecode(header: *MinimalCompressedHeader,
     return &header.packed_literal_cache[slot];
 }
 
-fn distancePrefixForDecode(header: *MinimalCompressedHeader, index: u16) Error!*PrefixCode(max_distance_alphabet_size) {
+inline fn distancePrefixForDecode(header: *MinimalCompressedHeader, index: u16) Error!*PrefixCode(max_distance_alphabet_size) {
     if (index >= header.distance_tree_count) return error.CorruptFrame;
     if (index < inline_distance_tree_count) return &header.distance_trees[index];
     if (header.active_packed_distance_tree_index != index) {
@@ -25496,7 +25496,7 @@ fn readMinimalDistanceTailLookupLargeWindow(
         try readRegularDistanceWithOptions(true, header, reader, symbol), .update_ring = true };
 }
 
-fn ensureDistanceBlock(header: *MinimalCompressedHeader, reader: anytype) Error!void {
+inline fn ensureDistanceBlock(header: *MinimalCompressedHeader, reader: anytype) Error!void {
     if (header.distance_block.block_type_count > 1 and header.distance_block.remaining == 0) {
         try switchBlockAny(max_distance_block_types, &header.distance_block, reader);
     }
@@ -25588,7 +25588,7 @@ fn distanceContext(copy_len: usize) usize {
     return 3;
 }
 
-fn readPreparedDistance(header: *const MinimalCompressedHeader, reader: anytype, symbol: u16) Error!usize {
+inline fn readPreparedDistance(header: *const MinimalCompressedHeader, reader: anytype, symbol: u16) Error!usize {
     if (symbol >= max_distance_alphabet_size) return error.InvalidHuffmanCode;
     const extra_bits = header.distance_extra_bits[symbol];
     const extra = if (extra_bits == 0) 0 else try reader.readBits(u32, extra_bits);
@@ -25667,7 +25667,7 @@ inline fn resolveLargeWindowRegularDistanceParts(npostfix: u2, ndirect: u16, xco
     return @intCast(distance);
 }
 
-fn resolveShortDistance(symbol: u16, last_distances: *const [4]usize) Error!usize {
+inline fn resolveShortDistance(symbol: u16, last_distances: *const [4]usize) Error!usize {
     var distance: usize = undefined;
     try resolveShortDistanceInto(symbol, last_distances, &distance);
     return distance;
