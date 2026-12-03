@@ -63,8 +63,9 @@ pub fn Encoder(comptime C: type) type {
             return C.encodeRawFixedWithOptionsScratchReuseAppend(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, out, input, options);
         }
 
-        /// Best-block encoding over the retained tables for the path the default
-        /// lazy level takes; the wire equals `encodeBestAlloc`.
+        /// Best-block encoding over the retained tables for the paths the
+        /// default lazy level and the fastest level take; the wire equals
+        /// `encodeBestAlloc`.
         pub fn encodeBestWithOptionsReuseAlloc(self: *Self, input: []const u8, options: CompressionOptions) ![]u8 {
             return C.encodeRawBestWithOptionsScratchReuse(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, options);
         }

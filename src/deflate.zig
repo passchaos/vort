@@ -1604,16 +1604,16 @@ pub fn encodeRawFixedWithOptionsScratchReuseAppend(tokens: *std.ArrayList(lz77.T
     return writer.bytes.items.len - start;
 }
 
-/// Scratch-reusing counterpart of `encodeRawBestAlloc`. The stored fast path,
-/// the one-pass stats path of the hash presets and the refined optimal path
-/// are unchanged; the remaining path, which the default lazy level takes,
-/// plans through the retained tables and token capacity. Fallback candidates
+/// Scratch-reusing counterpart of `encodeRawBestAlloc`. The stored fast path
+/// and the refined optimal path are unchanged; the one-pass stats path of the
+/// fastest level and the remaining path, which the default lazy level takes,
+/// plan through the retained tables and token capacity. Fallback candidates
 /// recurse through the same scratch. The wire equals `encodeRawBestAlloc`.
 pub fn encodeRawBestWithOptionsScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions) ![]u8 {
     if (encode_total_budget.requested(options)) return encodeRawBestAlloc(allocator, input, options);
     if (usesStoredFastPath(input, options)) return encodeRawStoredAlloc(allocator, input);
     if (options.block_selection == .stored_fixed_dynamic and usesOneShotDynamicStats(input, options)) {
-        return @call(.never_inline, encodeRawBestWithStatsAlloc, .{ allocator, input, options });
+        return @call(.never_inline, encodeRawBestWithStatsScratchReuse, .{ tokens, scratch, allocator, input, options });
     }
     if (useDynamicCostRefinement(input.len, options))
         return @call(.never_inline, encodeRawBestRefinedAlloc, .{ allocator, input, options });
@@ -1747,6 +1747,87 @@ test "best scratch reuse matches the allocating best encoder for the default lev
         }
     }
     try std.testing.expect(lazy_scratch.prev.capacity >= 100_000);
+}
+
+/// Compressible input for the fastest level: about 200 distinct bytes keep it
+/// off the stored fast path (fewer than 240 unique) and off the lazy-head
+/// regime, and the 200/211 periods give the hash parser matches.
+fn fillFastLevelScratchInput(input: []u8, seed: u32) void {
+    for (input, 0..) |*byte, i| byte.* = @truncate((i * 7 + i / 211) % 200 + 20 + seed % 7);
+}
+
+test "best scratch reuse matches the allocating best encoder for the one-pass stats level" {
+    // Level 1 is the preset that plans through the one-pass statistics path:
+    // hash parser, 16 KiB window and stored/fixed/dynamic selection. The
+    // lengths cover the scan and tiny regimes and the full tables with the
+    // window ring; the lazy-head regime keeps its allocating planner.
+    const options = optionsForZlibLevel(1) catch unreachable;
+    const lengths = [_]usize{ 0, 300, 20_000, 40_000, 100_000 };
+    var tokens: std.ArrayList(lz77.Token) = .empty;
+    defer tokens.deinit(std.testing.allocator);
+    var scratch: lz77.HashGreedyScratch = .{};
+    defer scratch.deinit(std.testing.allocator);
+    var lazy_scratch: lz77.LazyHashGreedyScratch = .{};
+    defer lazy_scratch.deinit(std.testing.allocator);
+    for (lengths, 0..) |len, index| {
+        const input = try std.testing.allocator.alloc(u8, len);
+        defer std.testing.allocator.free(input);
+        fillFastLevelScratchInput(input, @intCast(index * 7919 + 17));
+        if (len > 24 * 1024) {
+            try std.testing.expect(usesOneShotDynamicStats(input, options));
+            try std.testing.expect(!useLazyOneShotHashHead(input));
+        }
+        const reference = try encodeRawBestAlloc(std.testing.allocator, input, options);
+        defer std.testing.allocator.free(reference);
+        const actual = try encodeRawBestWithOptionsScratchReuse(&tokens, &scratch, &lazy_scratch, std.testing.allocator, input, options);
+        defer std.testing.allocator.free(actual);
+        try std.testing.expectEqualSlices(u8, reference, actual);
+    }
+    // 256 distinct bytes in the first KiB with repeated four-byte words select
+    // the lazy-head planner without taking the stored fast path.
+    const lazy_head_input = try std.testing.allocator.alloc(u8, 40_000);
+    defer std.testing.allocator.free(lazy_head_input);
+    fillFastLevelScratchInput(lazy_head_input, 3);
+    for (lazy_head_input[0..1024], 0..) |*byte, i| byte.* = @truncate(i * 167 + 13);
+    try std.testing.expect(usesOneShotDynamicStats(lazy_head_input, options));
+    try std.testing.expect(useLazyOneShotHashHead(lazy_head_input));
+    try std.testing.expect(!usesStoredFastPath(lazy_head_input, options));
+    const lazy_head_reference = try encodeRawBestAlloc(std.testing.allocator, lazy_head_input, options);
+    defer std.testing.allocator.free(lazy_head_reference);
+    const lazy_head_actual = try encodeRawBestWithOptionsScratchReuse(&tokens, &scratch, &lazy_scratch, std.testing.allocator, lazy_head_input, options);
+    defer std.testing.allocator.free(lazy_head_actual);
+    try std.testing.expectEqualSlices(u8, lazy_head_reference, lazy_head_actual);
+    try std.testing.expect(scratch.head.capacity >= 32 * 1024);
+    try std.testing.expect(scratch.prev.capacity >= 16 * 1024);
+}
+
+test "one-pass stats planning allocates nothing once warmed" {
+    const options = optionsForZlibLevel(1) catch unreachable;
+    const first = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(first);
+    const second = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(second);
+    fillFastLevelScratchInput(first, 1);
+    fillFastLevelScratchInput(second, 5);
+    var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{});
+    const allocator = failing.allocator();
+    var tokens: std.ArrayList(lz77.Token) = .empty;
+    defer tokens.deinit(allocator);
+    var scratch: lz77.HashGreedyScratch = .{};
+    defer scratch.deinit(allocator);
+    _ = try planOneShotBestTokensScratchReuse(&tokens, &scratch, allocator, first, options);
+    // Deny every later allocation and growth: the tables, the token capacity
+    // and the statistics must all live in retained or caller-owned memory.
+    failing.fail_index = failing.alloc_index;
+    failing.resize_fail_index = failing.resize_index;
+    const dynamic = try planOneShotBestTokensScratchReuse(&tokens, &scratch, allocator, second, options);
+    try std.testing.expect(!failing.has_induced_failure);
+    const reference = try planOneShotBestTokensAlloc(std.testing.allocator, second, options);
+    defer reference.deinit(std.testing.allocator);
+    try std.testing.expectEqualDeep(reference.tokens.tokens, tokens.items);
+    try std.testing.expectEqualDeep(reference.dynamic.literal_frequencies, dynamic.literal_frequencies);
+    try std.testing.expectEqualDeep(reference.dynamic.distance_frequencies, dynamic.distance_frequencies);
+    try std.testing.expectEqual(reference.dynamic.prefer_dense_huffman, dynamic.prefer_dense_huffman);
 }
 
 test "reusable level encoder matches the one-shot level wire" {
@@ -2094,8 +2175,22 @@ fn planOneShotBestTokensAlloc(allocator: std.mem.Allocator, input: []const u8, o
 }
 
 fn useLazyOneShotHashHead(input: []const u8) bool {
-    return input.len > 24 * 1024 and input.len <= 64 * 1024 and
-        uniqueByteCount(input[0..@min(input.len, 1024)]) >= 240;
+    return lz77.lazyOneShotHashHeadApplies(input);
+}
+
+/// Scratch-reusing counterpart of `planOneShotBestTokensAlloc`. The full hash
+/// plan appends into `tokens` through the retained tables while the observer
+/// derives the same one-pass statistics, so a warmed caller allocates nothing
+/// for the plan; the lazy-head variant for 24–64 KiB high-entropy inputs keeps
+/// its allocating planner and the tokens are copied.
+fn planOneShotBestTokensScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions) !OneShotDynamicStats {
+    const normalized = normalizeOptionsForStrategy(options);
+    std.debug.assert(usesOneShotDynamicStats(input, normalized));
+    const lazy_head = useLazyOneShotHashHead(input);
+    var dynamic: OneShotDynamicStats = .{ .prefer_dense_huffman = lazy_head };
+    const observer = DynamicStatsObserver{ .stats = &dynamic };
+    _ = try lz77.hashGreedyPlanAutoScratchReuseObserved(tokens, scratch, allocator, input, normalized.lz77_options, observer);
+    return dynamic;
 }
 
 fn rollingParser(options: CompressionOptions) ?ParserMode {
@@ -2286,6 +2381,14 @@ fn encodeRawBestWithStatsAlloc(allocator: std.mem.Allocator, input: []const u8, 
     var writer = bitstream.BitWriter{};
     errdefer writer.deinit(allocator);
     try writeBestTokensBlockWithOneShotStats(allocator, &writer, input, plan.tokens.tokens, true, &plan.dynamic);
+    return writer.toOwnedSlice(allocator);
+}
+
+fn encodeRawBestWithStatsScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions) ![]u8 {
+    const dynamic = try planOneShotBestTokensScratchReuse(tokens, scratch, allocator, input, options);
+    var writer = bitstream.BitWriter{};
+    errdefer writer.deinit(allocator);
+    try writeBestTokensBlockWithOneShotStats(allocator, &writer, input, tokens.items, true, &dynamic);
     return writer.toOwnedSlice(allocator);
 }
 
