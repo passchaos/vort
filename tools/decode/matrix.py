@@ -178,10 +178,10 @@ def run(args):
             probe_report = json.loads(result.stdout)
             validate_report(probe_report, task, manifest)
             children.append({"index": child, "probe": probe_report, "rss_kib": int(rss_path.read_text().strip()), "total_ns": child_total_ns(probe_report)})
-        selected = children[least_delayed_child([child["probe"] for child in children])]
+        chosen = children[least_delayed_child([child["probe"] for child in children])]
         for suffix in (".rss.txt", ".stderr.txt"):
-            (reports / (key + suffix)).write_bytes((reports / f"{key}.child{selected['index']}{suffix}").read_bytes())
-        report = {"task": task, "probe": selected["probe"], "argv": ["taskset", "-c", str(args.cpu)] + argv, "rss_kib": selected["rss_kib"], "rss_scope": "whole isolated child including loaded libraries, input/output buffers, validation and contexts; not codec-only heap", "children": {"count": args.children, "selected": selected["index"], "total_ns": [child["total_ns"] for child in children]}, "completed_unix": time.time()}
+            (reports / (key + suffix)).write_bytes((reports / f"{key}.child{chosen['index']}{suffix}").read_bytes())
+        report = {"task": task, "probe": chosen["probe"], "argv": ["taskset", "-c", str(args.cpu)] + argv, "rss_kib": chosen["rss_kib"], "rss_scope": "whole isolated child including loaded libraries, input/output buffers, validation and contexts; not codec-only heap", "children": {"count": args.children, "selected": chosen["index"], "total_ns": [child["total_ns"] for child in children]}, "completed_unix": time.time()}
         write_json(reports / f"{key}.children.json", [{"index": child["index"], "probe": child["probe"], "rss_kib": child["rss_kib"]} for child in children])
         write_json(path, report)
         completed.append(report)
