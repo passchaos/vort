@@ -166,6 +166,37 @@ fewer nodes, which is a quality trade (a lower chain or candidate budget) or
 a different match finder, not a tighter loop. The probe's `modeled = 2` mode
 now exposes the bounded walk for any future change to measure against.
 
+## The candidate budget's measured operating point
+
+Because the DP walk is at its structural limit for the q8 budget, the one
+remaining lever is the budget itself. Halving `max_candidates` from 64 to
+32 in the q8 schedule, everything else unchanged, measured on the twelve
+Silesia 64 KiB prefixes at ReleaseFast, CPU 2, six interleaved pairs:
+
+| Corpus | Wire at 64 | Wire at 32 | Size | Time at 64 | Time at 32 | Speedup |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| nci | 4,206 | 4,264 | +1.38% | 220 ms | 176 ms | 1.256 |
+| xml | 4,407 | 4,470 | +1.43% | 212 ms | 178 ms | 1.196 |
+| mr | 15,438 | 15,554 | +0.75% | 424 ms | 389 ms | 1.094 |
+| reymont | 17,128 | 17,261 | +0.78% | 246 ms | 226 ms | 1.079 |
+| webster | 19,555 | 19,623 | +0.35% | 266 ms | 254 ms | 1.050 |
+| samba | 18,744 | 18,765 | +0.11% | 273 ms | 266 ms | 1.036 |
+| dickens | 22,367 | 22,405 | +0.17% | 287 ms | 282 ms | 1.019 |
+| mozilla | 13,924 | 13,924 | 0.00% | 378 ms | 368 ms | 1.019 |
+| ooffice, sao, x-ray | unchanged | unchanged | 0.00% | | | 1.004-1.007 |
+| osdb | 25,418 | 25,424 | +0.02% | 326 ms | 327 ms | 1.000 |
+
+Equal-row speedup GM **1.061x** for a mean wire growth of **0.42%** and a
+maximum of **1.43%**. The trade is concentrated on text, where the parse
+dominates and the dropped candidates were sometimes the better match; the
+binary corpora are unchanged in size and barely faster.
+
+This is a quality trade, not an optimization: the repository's default bar
+admits no ratio regression, and no Brotli ratio budget is defined that
+would absorb it. It is recorded as a measured operating point, not adopted.
+If a speed-first q8 tier is ever wanted, 32 candidates buys six percent at
+under half a percent of size; the current schedule keeps 64.
+
 ## Constraints for the next slice
 
 - A per-tree payload lower bound in the style of `suffixPayloadBounds`
