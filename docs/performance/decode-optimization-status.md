@@ -4,6 +4,25 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## 2026-12-03 current-source decode baseline
+
+The [current refresh](modern-decode-refresh-20261203/README.md) binds
+`0ab52d37` to the same 360 lifecycle rows and 2,160 measured pairs against
+libdeflate 1.26, libzstd 1.6.0 and libbrotli 1.2.0. The 72-row matched-cold
+throughput ratios are **68.54% / 79.15% / 81.81%**; matched prepared Zstd is
+**80.54%**. Deflate reference-only preparation stays separate. Deflate and
+Zstd reproduce the 2026-11-25 epoch within 0.3%, and the only decode-directory
+change between the two revisions is the Zstd `rep movsb` runtime dispatch.
+
+Brotli's headline moved from 83.15% to 81.81% without a Brotli decode change.
+Five cold rows switch the libbrotli reference between two process-stable timing
+modes while the Vort side stays within 5%; excluding them, both epochs agree
+at about **81%**. Treat the fixed-row intervals as understated for Brotli and
+for three Zstd prepared rows until the mode distribution is measured in
+repeated fresh children. The weakest cold rows are `reymont` 64 KiB L6
+(**60.36%**), `mozilla` 1 MiB L3 (**60.16%**) and full `mozilla` q11
+(**48.69%**). No codec optimization is adopted.
+
 ## 2026-11-25 Deflate copy-before-prefetch rejection
 
 The [copy handoff screen](deflate/copy-handoff-20261125/README.md) moves only
