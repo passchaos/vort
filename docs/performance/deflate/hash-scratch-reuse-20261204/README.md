@@ -3,7 +3,9 @@
 This increment closes the prepared-matcher gap scoped on 2026-12-04 for the
 two parsers the fast and default Deflate levels use. It is a functionality
 increment with a measured throughput effect on the reusable path; the one-shot
-path, every wire and every public error contract are unchanged.
+path, every wire and every public error contract are unchanged. The first
+part covers the fixed wire; the [second part](#best-block-and-wrapped-paths-2026-12-04)
+extends the reuse to the best-block path and to the zlib and gzip wrappers.
 
 ## Gap
 
@@ -78,12 +80,86 @@ growth on every call. The one-shot facades are unchanged; the 64 KiB
 allocating-preset rows of the encode matrix will not move until the one-shot
 path is routed through a retained workspace as well.
 
+## Best-block and wrapped paths, 2026-12-04
+
+The reusable encoder above only served the fixed-block wire. The level
+facades take the best-block path, and the zlib and gzip wrappers had no reuse
+methods, so a caller holding a `RawDeflateEncoder` still allocated the tables
+and the token list on every `encodeLevel*` call.
+
+### Change
+
+- `b84a28ef`: `encodeRawBestWithOptionsScratchReuse` and
+  `RawDeflateEncoder.encodeBestWithOptionsReuseAlloc` /
+  `encodeLevelReuseAlloc`. The best-block path the default lazy level takes
+  plans through the retained tables and token capacity.
+- `f3637ab6`: `hashGreedyPlanWithTablesReuse` takes a comptime token observer,
+  so the one-pass statistics path of the fastest level derives its frequencies
+  while the plan appends into the caller's token list
+  (`hashGreedyPlanAutoScratchReuseObserved`).
+- `9b717b4b`: the lazy-head u16 tables only halve the one-shot table footprint
+  and do not change the plan, so 24–64 KiB high-entropy inputs also plan on
+  the retained full tables instead of falling back to the allocating planner.
+- `5b50d887`: the best-block dispatch writes into a caller-provided
+  `BitWriter` (`writeBestStreamScratchReuse`), so one helper serves the raw,
+  zlib and gzip frames. New entry points:
+  `encodeRawBestWithOptionsScratchReuseAppend`,
+  `encodeZlibBestWithOptionsScratchReuse` and its append form, and
+  `encodeGzipBestWithHeaderScratchReuse` and its append form.
+- `RawDeflateEncoder`, `ZlibEncoder` and `GzipEncoder` retain the hash tables
+  and the token capacity and expose best and level reuse methods in
+  allocating and append form. A warmed level encode of the fastest or the
+  default level appends with no allocation behind a caller prefix; a failed
+  cold call keeps the prefix.
+- `a4359916`: `encodeZlibFixedWithOptionsScratchReuse` and
+  `encodeGzipFixedWithHeaderScratchReuse` with their append forms serve the
+  fixed wire through the shared `writeFixedStreamScratchReuse`, which the raw
+  fixed forms also use.
+
+### Contracts
+
+| Test | Debug | ReleaseSafe |
+| --- | --- | --- |
+| The best wire equals the allocating best encoder for the default level and the fastest level across scan, tiny, full-table ring and lazy-head regimes | pass | pass |
+| A warmed one-pass statistics plan runs with every later allocation and growth denied in both predecessor-table regimes | pass | pass |
+| The lazy-head one-shot planner matches the full-table planner on 120 random 24–64 KiB high-entropy inputs and four option sets | pass | pass |
+| The raw best append form matches the one-shot level wire and allocates nothing once warmed behind a prefix, for levels 1 and 6 | pass | pass |
+| Zlib and gzip fixed reuse encoders match the one-shot fixed wire for the hash and lazy parsers across every planner regime, and a warmed append runs with every later allocation and growth denied | pass | pass |
+| Raw, zlib and gzip reuse encoders match the one-shot level wire for levels 0, 1, 2, 6 and 9 across scan, tiny, lazy-head, stored and refined regimes, in allocating and append form | pass | pass |
+| Warmed zlib and gzip append forms allocate nothing behind a prefix; a cold call that cannot allocate fails and keeps the prefix | pass | pass |
+| A requested total working memory takes the budgeted one-shot path and leaves the retained capacity unchanged | pass | pass |
+
+### Throughput effect
+
+The same temporary in-process screen interleaved the one-shot and reuse best
+encoders in ReleaseFast with alternating order, three warm-up rounds and 80
+(48 KiB and 64 KiB) or 10 (1 MiB) measured rounds per variant. The table
+reports the median of three runs on a development host while a full gate was
+running on other cores; it is a screen, not the allocating-preset matrix.
+
+| Input | Level | One-shot | Reuse | Reuse / one-shot |
+| --- | ---: | ---: | ---: | ---: |
+| 48 KiB, lazy-head regime | 1 | 0.091 ms | 0.067 ms | **0.734** |
+| 48 KiB | 6 | 0.280 ms | 0.186 ms | **0.666** |
+| 64 KiB | 1 | 0.200 ms | 0.090 ms | **0.448** |
+| 64 KiB | 6 | 0.299 ms | 0.191 ms | **0.636** |
+| 1 MiB | 1 | 0.570 ms | 0.415 ms | **0.728** |
+| 1 MiB | 6 | 2.866 ms | 1.716 ms | **0.601** |
+
+The reusable best path is 27–55% faster for the fastest level and 33–40%
+faster for the default level. The 64 KiB level-1 row is the widest because the
+one-shot planner allocates and clears the full i32 tables there, while the
+48 KiB row takes the smaller lazy-head u16 tables.
+
 ## Next
 
-- Route the one-shot `encodeRawFixedWithOptionsAlloc` and the level facades
-  through a caller-passed workspace so the allocating rows benefit too, or
-  document that callers must hold a `RawDeflateEncoder`.
 - Teach the requested-heap ledger to charge the retained capacity once so a
-  budgeted call can also reuse the scratch.
-- Extend the reuse to the dynamic-Huffman and level facades, which still plan
-  through the one-shot path.
+  budgeted call can also reuse the scratch; today a requested total working
+  memory still takes the one-shot path.
+- Extend the reuse to the dynamic-Huffman, split and dictionary facades, which
+  still plan through the one-shot path.
+- The one-shot level facades allocate by contract; the allocating-preset rows
+  of the encode matrix will not move until a caller holds a reusable encoder,
+  so the matrix should add warmed reusable rows next to them.
+- Audit the Zstd and Brotli reusable encoders for the same per-call table and
+  token allocations.

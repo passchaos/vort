@@ -1,5 +1,30 @@
 # Encoder optimization status
 
+## 2026-12-04 best-block and wrapped reuse paths landed
+
+The [reusable Deflate encoder](deflate/hash-scratch-reuse-20261204/README.md#best-block-and-wrapped-paths-2026-12-04)
+now serves the paths callers actually take. `encodeRawBestWithOptionsScratchReuse`
+plans the best-block path of the default lazy level on the retained tables
+(`b84a28ef`); the fastest level's one-pass statistics path derives its
+frequencies through a comptime token observer while the plan appends into the
+caller's token list (`f3637ab6`); and the lazy-head u16 tables, which do not
+change the plan, no longer force those inputs back to the allocating planner
+(`9b717b4b`). The best-block dispatch writes into a caller-provided writer, so
+`RawDeflateEncoder`, `ZlibEncoder` and `GzipEncoder` expose best, level and
+fixed reuse methods in allocating and append form (`5b50d887`, `a4359916`).
+A warmed level encode of the fastest or the default level appends with no
+allocation behind a caller prefix, and a failed cold call keeps the prefix.
+
+The wire equals the one-shot encoders for levels 0, 1, 2, 6 and 9 across the
+scan, tiny, lazy-head, stored and refined regimes. A quick in-process
+ReleaseFast screen (median of three runs on a development host) puts the
+reusable best path **27–55% faster** for level 1 and **33–40% faster** for
+level 6 at 48 KiB, 64 KiB and 1 MiB. The one-shot facades and the
+allocating-preset rows are unchanged, and a requested total working memory
+still takes the budgeted one-shot path. The full gate on `a4359916` is
+recorded here when it completes; it supersedes the gate started on
+`5e89333a`, which was stopped before completion and whose commits it contains.
+
 ## 2026-12-04 full-hash scratch landed for the fast and default parsers
 
 The [scratch-reuse increment](deflate/hash-scratch-reuse-20261204/README.md)
@@ -17,8 +42,8 @@ ReleaseFast screen puts the reusable path **17–18% faster** than the one-shot
 path at 64 KiB and 1 MiB for both parsers. The one-shot facades and the
 allocating-preset rows are unchanged; a requested total working memory still
 takes the budgeted one-shot path because its ledger does not yet describe
-retained scratch. The full gate on `5e89333a` is recorded here when it
-completes.
+retained scratch. The full gate on `5e89333a` was superseded by the gate on
+`a4359916` recorded in the entry above.
 
 ## 2026-12-04 full-hash scratch gap scoped
 
