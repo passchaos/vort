@@ -35,6 +35,29 @@ offset show the partner store is neither the rep-code store nor any stack
 store at the reader slot's page offset. Identifying it is the next decode
 item. No codec optimization is adopted here.
 
+## 2026-12-03 Deflate live-set screen
+
+The [2026-11-25 instruction annotation](decode-hotspots-main-20261125/README.md)
+still describes the current loop: no Deflate decode source changed since. In
+`deflate.semantic.linear_entry.aligned` the samples sit on the dependent
+lookup chain (`entry` → `entry2` → `entry3` → `entry4`, each a variable shift
+and an L1 load) and on the match path's four variable shifts, two lookups and
+five-compare copy dispatch. The compiler reloads `decoder` 9 times,
+`bit_buffer` 15 times and `output.len`/`output.ptr` 12 times each from the
+stack per loop body.
+
+Dropping the three exit-only `initial_*` reader values from the loop's live
+set and merging each literal pair into one 16-bit store left the stack
+reloads at 54 → 57 and measured **1.0002x** (geomean Vort time, eight Deflate
+rows, three children per probe with the least-delayed rule). The change was
+reverted and the rebuilt probe is byte-identical to the archived one. Source
+level live-set reduction does not reach this allocation; the pressure comes
+from the lookahead and match-path temporaries. The next Deflate attempt
+should change the work, not the spills: fold length and distance base/extra
+bits into the primary entries so common codes skip the secondary lookups, or
+specialize the copy dispatch. Keep the refill ahead of the copy, as the
+2026-11-25 copy-before-prefetch rejection requires.
+
 ## 2026-11-25 Deflate copy-before-prefetch rejection
 
 The [copy handoff screen](deflate/copy-handoff-20261125/README.md) moves only
