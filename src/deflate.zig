@@ -1579,6 +1579,31 @@ pub fn encodeRawFixedWithOptionsScratchReuse(tokens: *std.ArrayList(lz77.Token),
     return encodeRawFixedTokensAlloc(allocator, tokens.items);
 }
 
+/// Append form of `encodeRawFixedWithOptionsScratchReuse`. The BitWriter
+/// appends directly to the caller's output list, so a caller that retains the
+/// tokens, the tables and the output capacity allocates nothing on a warmed
+/// call. Returns the number of bytes appended. A requested total working
+/// memory takes the one-shot path and appends its wire, because the budget
+/// ledger does not yet describe retained scratch.
+pub fn encodeRawFixedWithOptionsScratchReuseAppend(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions) !usize {
+    if (encode_total_budget.requested(options)) {
+        const wire = try encodeRawFixedWithOptionsAlloc(allocator, input, options);
+        defer allocator.free(wire);
+        try out.appendSlice(allocator, wire);
+        return wire.len;
+    }
+    const start = out.items.len;
+    _ = try planTokensScratchReuse(tokens, scratch, lazy_scratch, allocator, input, options);
+    var writer = bitstream.BitWriter{ .bytes = out.* };
+    out.* = .empty;
+    defer out.* = writer.bytes;
+    // On failure retain the pre-call prefix exactly as the sync-flush append does.
+    errdefer writer.bytes.shrinkRetainingCapacity(start);
+    try writeFixedTokens(allocator, &writer, tokens.items, true);
+    try writer.alignToByte(allocator);
+    return writer.bytes.items.len - start;
+}
+
 fn fillScratchReuseInput(input: []u8, seed: u32) void {
     var state: u32 = seed;
     for (input, 0..) |*byte, i| {
@@ -1621,6 +1646,41 @@ test "fixed scratch reuse matches the allocating encoder across planner regimes"
     try std.testing.expect(scratch.prev.capacity >= 16 * 1024);
     try std.testing.expect(lazy_scratch.head.capacity >= 32 * 1024);
     try std.testing.expect(lazy_scratch.prev.capacity >= 100_000);
+}
+
+test "fixed scratch reuse append matches the allocating wire and allocates nothing once warmed" {
+    const options = CompressionOptions{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 64, .nice_len = 128, .max_candidates = 8 } };
+    const first = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(first);
+    const second = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(second);
+    fillScratchReuseInput(first, 0x243f_6a88);
+    fillScratchReuseInput(second, 0x9e37_79b9);
+    var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{});
+    const allocator = failing.allocator();
+    var tokens: std.ArrayList(lz77.Token) = .empty;
+    defer tokens.deinit(allocator);
+    var scratch: lz77.HashGreedyScratch = .{};
+    defer scratch.deinit(allocator);
+    var lazy_scratch: lz77.LazyHashGreedyScratch = .{};
+    defer lazy_scratch.deinit(allocator);
+    var out: std.ArrayList(u8) = .empty;
+    defer out.deinit(allocator);
+    _ = try encodeRawFixedWithOptionsScratchReuseAppend(&tokens, &scratch, &lazy_scratch, allocator, &out, first, options);
+    const reference = try encodeRawFixedWithOptionsAlloc(std.testing.allocator, first, options);
+    defer std.testing.allocator.free(reference);
+    try std.testing.expectEqualSlices(u8, reference, out.items);
+    // Deny every later allocation and growth: planning, token append and the
+    // output write must all run on retained capacity.
+    out.clearRetainingCapacity();
+    failing.fail_index = failing.alloc_index;
+    failing.resize_fail_index = failing.resize_index;
+    const written = try encodeRawFixedWithOptionsScratchReuseAppend(&tokens, &scratch, &lazy_scratch, allocator, &out, second, options);
+    const second_reference = try encodeRawFixedWithOptionsAlloc(std.testing.allocator, second, options);
+    defer std.testing.allocator.free(second_reference);
+    try std.testing.expectEqualSlices(u8, second_reference, out.items);
+    try std.testing.expectEqual(second_reference.len, written);
+    try std.testing.expect(!failing.has_induced_failure);
 }
 
 test "reusable fixed encoder retains the hash scratch and matches the one-shot wire" {
