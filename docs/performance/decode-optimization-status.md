@@ -4,6 +4,31 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## 2026-12-03 Brotli bit-reader register screen
+
+After the per-command inlining, the wide external-literal executor still
+reaches the fast bit reader's `bit_buffer` and `bit_count` through the
+caller-owned pointer: 47 memory accesses per loop body (13 loads, 22 stores),
+because the executor is `noinline` and every cold call lets that address
+escape. Three variants were built in a separate worktree and screened with
+six interleaved repeats per row while the full gate ran (reference within
+0.5%):
+
+| Variant | Change | Executor instructions | Reader-state accesses | Vort time on five 64 KiB/1 MiB rows |
+| --- | --- | ---: | ---: | ---: |
+| v1 | staged-first extra-bit reads, `ensureLiteralBlockAny` inline | 978 | 47 | 0.993–1.006 |
+| v2 | v1 + local reader copy, `readBits` inline | 1,489 | 3 | not timed |
+| v3 | v1 + local reader copy, `readBits` out of line through a temporary | 1,398 | 3 | **1.010–1.059** |
+
+Copying `reader.*` into a local at entry, writing it back with a `defer`, and
+routing every cold path through a temporary does keep the bit window and its
+count in registers, as the disassembly shows. It is still slower: the three
+live registers displace other hot values and the executor grows by more than
+40%, and the memory-resident reader state was cheap L1 traffic. Do not retry
+the local-copy pattern in this executor without first shrinking its live set.
+The full-file rows were not timed because the gate made them unusable; the
+1 MiB rows already regress. No codec change is adopted.
+
 ## 2026-12-03 Brotli per-command decode helpers inlined
 
 The [inlining increment](br/decode-inline-helpers-20261203/README.md) removes
