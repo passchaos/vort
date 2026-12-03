@@ -17,8 +17,10 @@ faster in Vort time (65.90% → 68.23%), 1 MiB and full file 2.1%–2.2%, and th
 weakest Deflate row moves from `reymont` 64 KiB L6 at 59.9% to `mr` 64 KiB L9
 at **64.4%**. Zstd and Brotli stay within 0.2%–0.9% and no control row is
 below 0.98x. The main test step passes 5949/5951 with two skips from a
-separate worktree. The full gate on `f115212e` is recorded here when it
-completes. This is the first Deflate decode gain since the
+separate worktree. The full gate on `f115212e` (`zig build -j6 test check
+check-wasm -Doptimize=ReleaseSafe`, 02:06–05:07) passed: **426/426 steps,
+6117/6119 tests, 2 skipped, exit 0**, the same counts as the two gates
+before it. This is the first Deflate decode gain since the
 2026-11-25 copy-before-prefetch rejection; the refill stays ahead of the copy.
 
 A `perf record` on the 64 KiB rows after the change explains the neutral

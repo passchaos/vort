@@ -66,8 +66,12 @@ also move with their reference. No control row is below 0.98x.
   contracts, which live in the main `test` step.
 - The package validates offline: 360 rows, 1,080 children, 2,160 selected
   measured pairs and all paired-child RSS sidecars.
-- The full gate on `f115212e` was started after the matrix; its result is
-  recorded in the ledger when it completes.
+- The full gate on `f115212e` (`zig build -j6 test check check-wasm
+  -Doptimize=ReleaseSafe`, 02:06–05:07) passed: **426/426 steps, 6117/6119
+  tests, 2 skipped, exit 0**, the same counts as the two gates before it.
+  The log's two `failed command` lines are the known
+  `source_reverse_wasm_gate.js` one and a nested `vort-tests --listen=-` one
+  from a test that spawns the test binary; the Build Summary is authoritative.
 
 ## Artifacts and reproduction
 
