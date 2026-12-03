@@ -37,6 +37,11 @@ Commits `ee09422d` and `000e5475`:
   token capacity across calls and allocate only the output. A requested total
   working memory still takes the budgeted one-shot path, whose ledger does
   not yet describe retained scratch.
+- `encodeRawFixedWithOptionsScratchReuseAppend` and
+  `RawDeflateEncoder.encodeFixedWithOptionsReuseAppend` (commit `5e89333a`)
+  let the BitWriter append directly to a caller-owned output list, so a caller
+  that retains the tokens, the tables and the output capacity allocates nothing
+  on a warmed call. On failure the pre-call prefix is retained.
 
 ## Contracts
 
@@ -46,10 +51,11 @@ Commits `ee09422d` and `000e5475`:
 | A warmed scratch plans a second input with every later allocation and growth denied | pass | pass |
 | The fixed wire equals the one-shot encoder across empty, scan, tiny, full hash and windowed inputs for both parsers | pass | pass |
 | The reusable encoder matches the one-shot wire over repeated inputs and keeps its capacity through a budgeted call | pass | pass |
+| The append form matches the one-shot wire and plans and writes a second input with every later allocation and growth denied | pass | pass |
 
 All 113 lz77 tests and 856 of 858 deflate tests pass in ReleaseSafe; the two
 failures are the CRC dispatch linkage tests that a direct `zig test` does not
-link kernel objects for. The full gate on `000e5475` is recorded in the
+link kernel objects for. The full gate on `5e89333a` is recorded in the
 ledger when it completes.
 
 ## Throughput effect
@@ -75,9 +81,9 @@ path is routed through a retained workspace as well.
 ## Next
 
 - Route the one-shot `encodeRawFixedWithOptionsAlloc` and the level facades
-  through a thread-local or caller-passed workspace so the allocating rows
-  benefit too, or document that callers must hold a `RawDeflateEncoder`.
+  through a caller-passed workspace so the allocating rows benefit too, or
+  document that callers must hold a `RawDeflateEncoder`.
 - Teach the requested-heap ledger to charge the retained capacity once so a
   budgeted call can also reuse the scratch.
-- An `Into` variant that writes to a caller's output slice would make the
-  warmed path allocation-free end to end.
+- Extend the reuse to the dynamic-Huffman and level facades, which still plan
+  through the one-shot path.

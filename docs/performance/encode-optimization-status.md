@@ -7,15 +7,17 @@ closes the gap scoped below for the two parsers the fast and default Deflate
 levels use. `HashGreedyScratch` and `LazyHashGreedyScratch` retain the 32 Ki
 head table and the predecessor table across calls, `planTokensScratchReuse`
 routes the default-strategy hash and lazy parsers through them, and
-`RawDeflateEncoder.encodeFixedWithOptionsReuseAlloc` allocates only the output.
-Tokens and stats equal the allocating planners, a warmed scratch plans a
-second input with every later allocation and growth denied, and the fixed wire
-equals the one-shot encoder across every planner regime. A quick in-process
+`RawDeflateEncoder.encodeFixedWithOptionsReuseAlloc` allocates only the output,
+and the append form (`5e89333a`) writes into a caller-owned output list so a
+warmed caller allocates nothing end to end. Tokens and stats equal the
+allocating planners, a warmed scratch plans and writes a second input with
+every later allocation and growth denied, and the fixed wire equals the
+one-shot encoder across every planner regime. A quick in-process
 ReleaseFast screen puts the reusable path **17–18% faster** than the one-shot
 path at 64 KiB and 1 MiB for both parsers. The one-shot facades and the
 allocating-preset rows are unchanged; a requested total working memory still
 takes the budgeted one-shot path because its ledger does not yet describe
-retained scratch. The full gate on `000e5475` is recorded here when it
+retained scratch. The full gate on `5e89333a` is recorded here when it
 completes.
 
 ## 2026-12-04 full-hash scratch gap scoped
