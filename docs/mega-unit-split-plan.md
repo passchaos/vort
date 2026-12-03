@@ -53,12 +53,18 @@ them. The remaining 105 public-only blocks are out.
    is aliased `support_<name>` first.
 4. The 49 `@This()` hook blocks need no move; they are already one line
    each. The 80 relative-`@import` blocks are mostly hooks too.
-5. The remaining 239 private-touching blocks reference a long tail: the
-   next names (`readPrefixCode`, `commandEntryForLengths`,
-   `planner_max_backward_distance`, `writeBlockTypeCount`, ...) unlock four
-   to nine blocks each, so covering most of them needs a support surface of
-   fifty or more members. Decide whether that surface is acceptable before
-   growing it; the alternative is to leave those tests in the facade.
+5. The remaining 239 private-touching blocks (6,788 lines) reference a
+   long tail, and growing the support struct is not the way through them. A
+   greedy pass that adds the name unlocking the most lines each round, over
+   sixteen rounds, unlocks only 10 blocks and 305 lines while 229 blocks
+   remain: `inline_distance_tree_count`, `prepareDistanceLookup`,
+   `commandEntryForLengths` and `readPrefixCode` each unlock nothing on
+   their own because every block that uses them also uses three or four
+   other private names. Covering most of the tail would need a support
+   surface of a hundred or more members, which would expose the facade's
+   internals more widely than leaving the tests in place. Those blocks stay
+   in the facade until Stage 2 moves the production group they exercise;
+   a test that moves with its subject needs no support member at all.
 6. The 9 `@embedFile` blocks move last, with their paths rewritten relative
    to the new file and a check that the embedded payload is still the
    intended one.
