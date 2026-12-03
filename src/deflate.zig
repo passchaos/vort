@@ -1604,6 +1604,45 @@ pub fn encodeRawFixedWithOptionsScratchReuseAppend(tokens: *std.ArrayList(lz77.T
     return writer.bytes.items.len - start;
 }
 
+/// Scratch-reusing counterpart of `encodeRawBestAlloc`. The stored fast path,
+/// the one-pass stats path of the hash presets and the refined optimal path
+/// are unchanged; the remaining path, which the default lazy level takes,
+/// plans through the retained tables and token capacity. Fallback candidates
+/// recurse through the same scratch. The wire equals `encodeRawBestAlloc`.
+pub fn encodeRawBestWithOptionsScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions) ![]u8 {
+    if (encode_total_budget.requested(options)) return encodeRawBestAlloc(allocator, input, options);
+    if (usesStoredFastPath(input, options)) return encodeRawStoredAlloc(allocator, input);
+    if (options.block_selection == .stored_fixed_dynamic and usesOneShotDynamicStats(input, options)) {
+        return @call(.never_inline, encodeRawBestWithStatsAlloc, .{ allocator, input, options });
+    }
+    if (useDynamicCostRefinement(input.len, options))
+        return @call(.never_inline, encodeRawBestRefinedAlloc, .{ allocator, input, options });
+    _ = try planTokensScratchReuse(tokens, scratch, lazy_scratch, allocator, input, options);
+    var encoded = try encodeRawBestTokensAlloc(allocator, input, tokens.items, options);
+    errdefer allocator.free(encoded);
+    if (input.len > dynamic_refinement_max_input_len and
+        options.parser == .optimal and options.strategy == .default and
+        options.block_selection == .stored_fixed_dynamic)
+    {
+        if (try encodeRefinedHistoryChunksAlloc(allocator, input, refined_chunk_len, refined_history_cap, options)) |candidate| {
+            if (candidate.len < encoded.len) {
+                allocator.free(encoded);
+                encoded = candidate;
+            } else allocator.free(candidate);
+        }
+    }
+    for (bestFallbackCandidates(options).slice()) |fallback_options| {
+        const fallback = try encodeRawBestWithOptionsScratchReuse(tokens, scratch, lazy_scratch, allocator, input, fallback_options);
+        errdefer allocator.free(fallback);
+        if (fallback.len < encoded.len) {
+            allocator.free(encoded);
+            return fallback;
+        }
+        allocator.free(fallback);
+    }
+    return encoded;
+}
+
 fn fillScratchReuseInput(input: []u8, seed: u32) void {
     var state: u32 = seed;
     for (input, 0..) |*byte, i| {
@@ -1681,6 +1720,52 @@ test "fixed scratch reuse append matches the allocating wire and allocates nothi
     try std.testing.expectEqualSlices(u8, second_reference, out.items);
     try std.testing.expectEqual(second_reference.len, written);
     try std.testing.expect(!failing.has_induced_failure);
+}
+
+test "best scratch reuse matches the allocating best encoder for the default level" {
+    const variants = [_]CompressionOptions{
+        .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 64, .nice_len = 128, .max_candidates = 8 } },
+        .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 64, .nice_len = 128, .max_candidates = 8 }, .block_selection = .stored_fixed },
+    };
+    const lengths = [_]usize{ 0, 300, 40_000, 100_000 };
+    var tokens: std.ArrayList(lz77.Token) = .empty;
+    defer tokens.deinit(std.testing.allocator);
+    var scratch: lz77.HashGreedyScratch = .{};
+    defer scratch.deinit(std.testing.allocator);
+    var lazy_scratch: lz77.LazyHashGreedyScratch = .{};
+    defer lazy_scratch.deinit(std.testing.allocator);
+    for (lengths, 0..) |len, index| {
+        const input = try std.testing.allocator.alloc(u8, len);
+        defer std.testing.allocator.free(input);
+        fillScratchReuseInput(input, @intCast(index * 7919 + 17));
+        for (variants) |options| {
+            const reference = try encodeRawBestAlloc(std.testing.allocator, input, options);
+            defer std.testing.allocator.free(reference);
+            const actual = try encodeRawBestWithOptionsScratchReuse(&tokens, &scratch, &lazy_scratch, std.testing.allocator, input, options);
+            defer std.testing.allocator.free(actual);
+            try std.testing.expectEqualSlices(u8, reference, actual);
+        }
+    }
+    try std.testing.expect(lazy_scratch.prev.capacity >= 100_000);
+}
+
+test "reusable level encoder matches the one-shot level wire" {
+    var encoder = RawDeflateEncoder.init(std.testing.allocator);
+    defer encoder.deinit();
+    // About 200 distinct bytes keep the lazy planner off its scan preference
+    // (more than 48 unique) and off the stored fast path (fewer than 240
+    // unique), and the periodic pattern gives it matches.
+    const input = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(input);
+    for (input, 0..) |*byte, i| byte.* = @truncate((i * 7 + i / 211) % 200 + 20);
+    const reference = try encodeRawLevelAlloc(std.testing.allocator, input, 6);
+    defer std.testing.allocator.free(reference);
+    const actual = try encoder.encodeLevelReuseAlloc(input, 6);
+    defer std.testing.allocator.free(actual);
+    try std.testing.expectEqualSlices(u8, reference, actual);
+    try std.testing.expect(encoder.lazy_hash_scratch.head.capacity >= 32 * 1024);
+    try std.testing.expect(encoder.lazy_hash_scratch.prev.capacity >= 100_000);
+    try std.testing.expect(reference.len < input.len * 3 / 4);
 }
 
 test "reusable fixed encoder retains the hash scratch and matches the one-shot wire" {

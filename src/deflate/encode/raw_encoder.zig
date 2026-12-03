@@ -63,6 +63,18 @@ pub fn Encoder(comptime C: type) type {
             return C.encodeRawFixedWithOptionsScratchReuseAppend(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, out, input, options);
         }
 
+        /// Best-block encoding over the retained tables for the path the default
+        /// lazy level takes; the wire equals `encodeBestAlloc`.
+        pub fn encodeBestWithOptionsReuseAlloc(self: *Self, input: []const u8, options: CompressionOptions) ![]u8 {
+            return C.encodeRawBestWithOptionsScratchReuse(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, options);
+        }
+
+        /// Level facade over the reuse path; the wire equals `encodeLevelAlloc`.
+        pub fn encodeLevelReuseAlloc(self: *Self, input: []const u8, level: u4) ![]u8 {
+            if (level == 0) return self.encodeStoredAlloc(input);
+            return self.encodeBestWithOptionsReuseAlloc(input, try C.optionsForZlibLevel(level));
+        }
+
         pub fn encodeFixedWithDictionaryAlloc(self: *Self, input: []const u8, dictionary: []const u8, options: CompressionOptions) ![]u8 {
             if (encode_total_budget.requested(options)) return encode_total_budget.reusable(self, options, @This().encodeFixedWithDictionaryAlloc, .{ self, input, dictionary, options }, .alloc);
             return try C.encodeRawFixedWithDictionaryAlloc(self.allocator, input, dictionary, options);
