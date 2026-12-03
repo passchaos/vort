@@ -1,0 +1,208 @@
+{
+  "schema": "vort.decode-matrix-summary.v1",
+  "complete": true,
+  "completed_rows": 360,
+  "expected_rows": 360,
+  "elapsed_seconds": 503.0356824398041,
+  "groups": {
+    "brotli/cold/1048576": {
+      "time_ratio_geomean": 1.1602034591464125,
+      "throughput_ratio_geomean": 0.8619177887434694,
+      "ci95": [
+        1.1583913000699222,
+        1.1619547822964154
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365649,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.343374160962371
+    },
+    "brotli/cold/65536": {
+      "time_ratio_geomean": 1.2689013166620022,
+      "throughput_ratio_geomean": 0.7880833496418937,
+      "ci95": [
+        1.2655076833858327,
+        1.2721054955679285
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365650,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.6634767187661192
+    },
+    "brotli/cold/full": {
+      "time_ratio_geomean": 1.2389815322333804,
+      "throughput_ratio_geomean": 0.8071145323670856,
+      "ci95": [
+        1.2351889749166913,
+        1.2428140629423805
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365651,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.8818240324717241
+    },
+    "deflate/cold/1048576": {
+      "time_ratio_geomean": 1.42617600502728,
+      "throughput_ratio_geomean": 0.7011757289948739,
+      "ci95": [
+        1.4231714120011687,
+        1.4292185832885067
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365652,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.5520133307693398
+    },
+    "deflate/cold/65536": {
+      "time_ratio_geomean": 1.5173560828266341,
+      "throughput_ratio_geomean": 0.6590410855552983,
+      "ci95": [
+        1.5134098168440047,
+        1.521267552167755
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365653,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.6674999933448922
+    },
+    "deflate/cold/full": {
+      "time_ratio_geomean": 1.4321360724283867,
+      "throughput_ratio_geomean": 0.6982576720551144,
+      "ci95": [
+        1.4278567761307854,
+        1.4362813560829344
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365654,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.5673351677877914
+    },
+    "deflate/prepared/1048576": {
+      "time_ratio_geomean": 1.4303868399162158,
+      "throughput_ratio_geomean": 0.6991115774377332,
+      "ci95": [
+        1.4266461363387095,
+        1.434111525242871
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365655,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.5730743550754365
+    },
+    "deflate/prepared/65536": {
+      "time_ratio_geomean": 1.527380179007865,
+      "throughput_ratio_geomean": 0.6547158420306113,
+      "ci95": [
+        1.5237163281575503,
+        1.5310441548587357
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365656,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.6639870676788016
+    },
+    "deflate/prepared/full": {
+      "time_ratio_geomean": 1.426273910295546,
+      "throughput_ratio_geomean": 0.7011275974281719,
+      "ci95": [
+        1.420527134653373,
+        1.4320458370422189
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365657,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.5978742817819558
+    },
+    "zstd/cold/1048576": {
+      "time_ratio_geomean": 1.283843206921812,
+      "throughput_ratio_geomean": 0.7789113145659239,
+      "ci95": [
+        1.2807874407976692,
+        1.2870359152988915
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365658,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.655793286132633
+    },
+    "zstd/cold/65536": {
+      "time_ratio_geomean": 1.244658630353377,
+      "throughput_ratio_geomean": 0.8034331467384637,
+      "ci95": [
+        1.2419129533962732,
+        1.2473812323160356
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365659,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.471998770592996
+    },
+    "zstd/cold/full": {
+      "time_ratio_geomean": 1.2641350008516028,
+      "throughput_ratio_geomean": 0.7910547523218134,
+      "ci95": [
+        1.2594877966412823,
+        1.2685734126984722
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365660,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.4832485457484237
+    },
+    "zstd/prepared/1048576": {
+      "time_ratio_geomean": 1.2925560358868997,
+      "throughput_ratio_geomean": 0.7736608489192814,
+      "ci95": [
+        1.2891327665047174,
+        1.295826616368388
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365661,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.650904975451966
+    },
+    "zstd/prepared/65536": {
+      "time_ratio_geomean": 1.1573052847829062,
+      "throughput_ratio_geomean": 0.8640762408577315,
+      "ci95": [
+        1.1549729547310474,
+        1.1596675629617148
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365662,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.2667407913663202
+    },
+    "zstd/prepared/full": {
+      "time_ratio_geomean": 1.2766490289509926,
+      "throughput_ratio_geomean": 0.7833006388777721,
+      "ci95": [
+        1.2706078884082452,
+        1.2827521685194987
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365663,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.5293241643757975
+    }
+  },
+  "interpretation": "time ratios above one mean Vort slower; Deflate prepared rows retain only reference context and are separately labeled; developer-host observations do not prove industry leadership",
+  "sampling_mode": "paired-wall-time",
+  "perf_group": null,
+  "wall_time_scope": "declared paired API lifecycles; development-host observations"
+}

@@ -4,6 +4,22 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## 2026-12-03 Brotli per-command decode helpers inlined
+
+The [inlining increment](br/decode-inline-helpers-20261203/README.md) removes
+seven to eight nested calls per Brotli command on the wide external-literal
+executor, where libbrotli keeps the same work in one `ProcessCommands` frame.
+On the three-child matrix the Brotli matched-cold ratio moves
+**81.15% → 81.84%**; the full-file group is 3.25% faster in Vort time and the
+weakest row, full `mozilla` q11, moves **49.1% → 52.9%**. The 64 KiB and 1 MiB
+Brotli groups and both other codecs stay within noise, and no control row is
+below 0.98x after interleaved re-measurement. `resolveShortInto` keeps its
+`noinline`: inlining it slows the paired literal executor 4.1% on `x-ray`
+1 MiB q6, and forcing the two readers inline in every executor does the same.
+Focused Brotli tests pass 1755/1758; the two failures are the CRC dispatch
+linkage tests, which `test-br` never links kernel objects for. The full gate
+on `fc467b9b` is recorded here when it completes.
+
 ## 2026-12-03 current-source decode baseline
 
 The [three-child refresh](modern-decode-refresh-20261203-children/README.md)
