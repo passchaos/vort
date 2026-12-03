@@ -70,10 +70,25 @@ pub fn Encoder(comptime C: type) type {
             return C.encodeRawBestWithOptionsScratchReuse(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, options);
         }
 
+        /// Append form of the best-block reuse encoder: a caller that retains
+        /// the tokens, the tables and the output capacity allocates nothing on
+        /// a warmed call. Returns the number of bytes appended; the wire equals
+        /// `encodeBestAlloc`.
+        pub fn encodeBestWithOptionsReuseAppend(self: *Self, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions) !usize {
+            return C.encodeRawBestWithOptionsScratchReuseAppend(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, out, input, options);
+        }
+
         /// Level facade over the reuse path; the wire equals `encodeLevelAlloc`.
         pub fn encodeLevelReuseAlloc(self: *Self, input: []const u8, level: u4) ![]u8 {
             if (level == 0) return self.encodeStoredAlloc(input);
             return self.encodeBestWithOptionsReuseAlloc(input, try C.optionsForZlibLevel(level));
+        }
+
+        /// Append form of the level reuse facade; the wire equals
+        /// `encodeLevelAlloc`.
+        pub fn encodeLevelReuseAppend(self: *Self, out: *std.ArrayList(u8), input: []const u8, level: u4) !usize {
+            if (level == 0) return self.encodeStoredAppend(out, input);
+            return self.encodeBestWithOptionsReuseAppend(out, input, try C.optionsForZlibLevel(level));
         }
 
         pub fn encodeFixedWithDictionaryAlloc(self: *Self, input: []const u8, dictionary: []const u8, options: CompressionOptions) ![]u8 {

@@ -1,6 +1,7 @@
 //! Reusable caller-owned encoding facade over the public codec operations.
 const std = @import("std");
 const encode_total_budget = @import("total_budget.zig");
+const lz77 = @import("../../lz77.zig");
 
 pub fn Encoder(comptime C: type) type {
     const CompressionOptions = C.CompressionOptions;
@@ -9,6 +10,10 @@ pub fn Encoder(comptime C: type) type {
         const Self = @This();
         allocator: std.mem.Allocator,
         scratch: std.ArrayList(u8) = .empty,
+        /// Retained full hash tables and token capacity for the reuse methods.
+        hash_scratch: lz77.HashGreedyScratch = .{},
+        lazy_hash_scratch: lz77.LazyHashGreedyScratch = .{},
+        tokens: std.ArrayList(lz77.Token) = .empty,
 
         pub fn init(allocator: std.mem.Allocator) Self {
             return .{ .allocator = allocator };
@@ -16,7 +21,14 @@ pub fn Encoder(comptime C: type) type {
 
         pub fn deinit(self: *Self) void {
             self.scratch.deinit(self.allocator);
+            self.hash_scratch.deinit(self.allocator);
+            self.lazy_hash_scratch.deinit(self.allocator);
+            self.tokens.deinit(self.allocator);
             self.* = undefined;
+        }
+
+        pub fn retainedHashScratchCapacity(self: *const Self) usize {
+            return self.hash_scratch.retainedCapacity() + self.lazy_hash_scratch.retainedCapacity() + self.tokens.capacity * @sizeOf(lz77.Token);
         }
 
         pub fn encodeStoredAlloc(self: *Self, input: []const u8) ![]u8 {
@@ -113,6 +125,34 @@ pub fn Encoder(comptime C: type) type {
 
         pub fn encodeLevelWithDictionaryAlloc(self: *Self, input: []const u8, dictionary: []const u8, level: u4) ![]u8 {
             return try C.encodeZlibLevelWithDictionaryAlloc(self.allocator, input, dictionary, level);
+        }
+
+        /// Best-block encoding over the retained tables for the paths the
+        /// default lazy level and the fastest level take; the wire equals
+        /// `encodeBestAlloc`.
+        pub fn encodeBestWithOptionsReuseAlloc(self: *Self, input: []const u8, options: CompressionOptions) ![]u8 {
+            return C.encodeZlibBestWithOptionsScratchReuse(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, options);
+        }
+
+        /// Append form of the best-block reuse encoder: a caller that retains
+        /// the tokens, the tables and the output capacity allocates nothing on
+        /// a warmed call. Returns the number of bytes appended; the wire equals
+        /// `encodeBestAlloc`.
+        pub fn encodeBestWithOptionsReuseAppend(self: *Self, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions) !usize {
+            return C.encodeZlibBestWithOptionsScratchReuseAppend(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, out, input, options);
+        }
+
+        /// Level facade over the reuse path; the wire equals `encodeLevelAlloc`.
+        pub fn encodeLevelReuseAlloc(self: *Self, input: []const u8, level: u4) ![]u8 {
+            if (level == 0) return self.encodeStoredAlloc(input);
+            return self.encodeBestWithOptionsReuseAlloc(input, try C.optionsForZlibLevel(level));
+        }
+
+        /// Append form of the level reuse facade; the wire equals
+        /// `encodeLevelAlloc`.
+        pub fn encodeLevelReuseAppend(self: *Self, out: *std.ArrayList(u8), input: []const u8, level: u4) !usize {
+            if (level == 0) return self.encodeStoredAppend(out, input);
+            return self.encodeBestWithOptionsReuseAppend(out, input, try C.optionsForZlibLevel(level));
         }
 
         pub fn encodeDynamicLiteralAlloc(self: *Self, input: []const u8) ![]u8 {

@@ -1611,36 +1611,86 @@ pub fn encodeRawFixedWithOptionsScratchReuseAppend(tokens: *std.ArrayList(lz77.T
 /// recurse through the same scratch. The wire equals `encodeRawBestAlloc`.
 pub fn encodeRawBestWithOptionsScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions) ![]u8 {
     if (encode_total_budget.requested(options)) return encodeRawBestAlloc(allocator, input, options);
-    if (usesStoredFastPath(input, options)) return encodeRawStoredAlloc(allocator, input);
-    if (options.block_selection == .stored_fixed_dynamic and usesOneShotDynamicStats(input, options)) {
-        return @call(.never_inline, encodeRawBestWithStatsScratchReuse, .{ tokens, scratch, allocator, input, options });
+    var writer = bitstream.BitWriter{};
+    errdefer writer.deinit(allocator);
+    try writeBestStreamScratchReuse(tokens, scratch, lazy_scratch, allocator, &writer, input, options);
+    return writer.toOwnedSlice(allocator);
+}
+
+/// Append form of `encodeRawBestWithOptionsScratchReuse`. The block writers
+/// append directly to the caller's output list, so a caller that retains the
+/// tokens, the tables and the output capacity allocates nothing on a warmed
+/// call. Returns the number of bytes appended; on failure the pre-call prefix
+/// is retained. A requested total working memory takes the one-shot path.
+pub fn encodeRawBestWithOptionsScratchReuseAppend(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions) !usize {
+    if (encode_total_budget.requested(options)) {
+        const wire = try encodeRawBestAlloc(allocator, input, options);
+        defer allocator.free(wire);
+        try out.appendSlice(allocator, wire);
+        return wire.len;
     }
-    if (useDynamicCostRefinement(input.len, options))
-        return @call(.never_inline, encodeRawBestRefinedAlloc, .{ allocator, input, options });
-    _ = try planTokensScratchReuse(tokens, scratch, lazy_scratch, allocator, input, options);
-    var encoded = try encodeRawBestTokensAlloc(allocator, input, tokens.items, options);
-    errdefer allocator.free(encoded);
-    if (input.len > dynamic_refinement_max_input_len and
-        options.parser == .optimal and options.strategy == .default and
-        options.block_selection == .stored_fixed_dynamic)
-    {
-        if (try encodeRefinedHistoryChunksAlloc(allocator, input, refined_chunk_len, refined_history_cap, options)) |candidate| {
-            if (candidate.len < encoded.len) {
-                allocator.free(encoded);
-                encoded = candidate;
-            } else allocator.free(candidate);
+    const start = out.items.len;
+    var writer = bitstream.BitWriter{ .bytes = out.* };
+    out.* = .empty;
+    defer out.* = writer.bytes;
+    // On failure retain the pre-call prefix exactly as the fixed append does.
+    errdefer writer.bytes.shrinkRetainingCapacity(start);
+    try writeBestStreamScratchReuse(tokens, scratch, lazy_scratch, allocator, &writer, input, options);
+    try writer.alignToByte(allocator);
+    return writer.bytes.items.len - start;
+}
+
+/// Best-block dispatch over the retained scratch for the raw, zlib and gzip
+/// reuse encoders. Appends one complete raw Deflate stream to the byte-aligned
+/// `writer`; the caller flushes the final partial byte. The stored fast path
+/// and the refined optimal path are unchanged; the one-pass stats path of the
+/// fastest level and the remaining path, which the default lazy level takes,
+/// plan through the retained tables and token capacity. A shorter
+/// refined-history or fallback candidate replaces the primary stream in place.
+/// The explicit error set breaks the inference loop with the recursive
+/// fallback candidates.
+fn writeBestStreamScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, writer: *bitstream.BitWriter, input: []const u8, options: CompressionOptions) EncodeError!void {
+    std.debug.assert(writer.bit_index == 0);
+    const start = writer.bytes.items.len;
+    errdefer writer.bytes.shrinkRetainingCapacity(start);
+    if (usesStoredFastPath(input, options)) {
+        try writeStoredBlocks(allocator, writer, input, true);
+    } else if (options.block_selection == .stored_fixed_dynamic and usesOneShotDynamicStats(input, options)) {
+        try @call(.never_inline, writeOneShotStatsStreamScratchReuse, .{ tokens, scratch, allocator, writer, input, options });
+    } else if (useDynamicCostRefinement(input.len, options)) {
+        const wire = try @call(.never_inline, encodeRawBestRefinedAlloc, .{ allocator, input, options });
+        defer allocator.free(wire);
+        try writer.bytes.appendSlice(allocator, wire);
+    } else {
+        _ = try planTokensScratchReuse(tokens, scratch, lazy_scratch, allocator, input, options);
+        try writeBestTokensBlock(allocator, writer, input, tokens.items, true, options);
+        if (input.len > dynamic_refinement_max_input_len and
+            options.parser == .optimal and options.strategy == .default and
+            options.block_selection == .stored_fixed_dynamic)
+        {
+            if (try encodeRefinedHistoryChunksAlloc(allocator, input, refined_chunk_len, refined_history_cap, options)) |candidate| {
+                defer allocator.free(candidate);
+                if (candidate.len < writer.bytes.items.len - start) {
+                    writer.bytes.shrinkRetainingCapacity(start);
+                    try writer.bytes.appendSlice(allocator, candidate);
+                }
+            }
         }
     }
     for (bestFallbackCandidates(options).slice()) |fallback_options| {
         const fallback = try encodeRawBestWithOptionsScratchReuse(tokens, scratch, lazy_scratch, allocator, input, fallback_options);
         errdefer allocator.free(fallback);
-        if (fallback.len < encoded.len) {
-            allocator.free(encoded);
-            return fallback;
+        if (fallback.len < writer.bytes.items.len - start) {
+            writer.bytes.shrinkRetainingCapacity(start);
+            try writer.bytes.appendSlice(allocator, fallback);
         }
         allocator.free(fallback);
     }
-    return encoded;
+}
+
+noinline fn writeOneShotStatsStreamScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, allocator: std.mem.Allocator, writer: *bitstream.BitWriter, input: []const u8, options: CompressionOptions) !void {
+    const dynamic = try planOneShotBestTokensScratchReuse(tokens, scratch, allocator, input, options);
+    try writeBestTokensBlockWithOneShotStats(allocator, writer, input, tokens.items, true, &dynamic);
 }
 
 fn fillScratchReuseInput(input: []u8, seed: u32) void {
@@ -1840,6 +1890,233 @@ test "one-pass stats planning allocates nothing once warmed" {
         try std.testing.expectEqual(reference.dynamic.prefer_dense_huffman, dynamic.prefer_dense_huffman);
     }
     try std.testing.expect(!failing.has_induced_failure);
+}
+
+test "best scratch reuse append matches the allocating wire and allocates nothing once warmed" {
+    const levels = [_]u4{ 1, 6 };
+    const first = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(first);
+    const second = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(second);
+    const third = try std.testing.allocator.alloc(u8, 40_000);
+    defer std.testing.allocator.free(third);
+    fillFastLevelScratchInput(first, 1);
+    fillFastLevelScratchInput(second, 5);
+    fillFastLevelScratchInput(third, 3);
+    for (third[0..1024], 0..) |*byte, i| byte.* = @truncate(i * 167 + 13);
+    const prefix = [_]u8{ 0xde, 0xad, 0xbe, 0xef };
+    var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{});
+    const allocator = failing.allocator();
+    var encoder = RawDeflateEncoder.init(allocator);
+    defer encoder.deinit();
+    var out: std.ArrayList(u8) = .empty;
+    defer out.deinit(allocator);
+    // Warm both table regimes, the larger token stream and the output
+    // capacity behind the prefix for each level.
+    for (levels) |level| {
+        for ([_][]const u8{ first, third }) |input| {
+            out.clearRetainingCapacity();
+            try out.appendSlice(allocator, &prefix);
+            _ = try encoder.encodeLevelReuseAppend(&out, input, level);
+        }
+    }
+    for (levels) |level| {
+        for ([_][]const u8{ second, third }) |input| {
+            out.clearRetainingCapacity();
+            try out.appendSlice(allocator, &prefix);
+            // Deny every later allocation and growth: planning, the block
+            // writers and the alignment must run on retained capacity.
+            failing.fail_index = failing.alloc_index;
+            failing.resize_fail_index = failing.resize_index;
+            const written = try encoder.encodeLevelReuseAppend(&out, input, level);
+            try std.testing.expect(!failing.has_induced_failure);
+            const reference = try encodeRawLevelAlloc(std.testing.allocator, input, level);
+            defer std.testing.allocator.free(reference);
+            try std.testing.expectEqualSlices(u8, prefix[0..], out.items[0..prefix.len]);
+            try std.testing.expectEqualSlices(u8, reference, out.items[prefix.len..]);
+            try std.testing.expectEqual(reference.len, written);
+        }
+    }
+}
+
+test "wrapped reuse encoders match the one-shot level wire" {
+    // Level 0 stores, level 1 plans through the one-pass statistics path,
+    // level 2 through the fixed-selection hash path, level 6 through the lazy
+    // tables and level 9 through the refined optimal planner and, above the
+    // refinement limit, the refined-history and fallback candidates.
+    const levels = [_]u4{ 0, 1, 2, 6, 9 };
+    const lengths = [_]usize{ 0, 300, 20_000, 40_000, 100_000 };
+    const header_options = GzipHeaderOptions{ .filename = "reuse.bin", .comment = "scratch", .extra = &.{ 1, 2, 3 } };
+    var raw = RawDeflateEncoder.init(std.testing.allocator);
+    defer raw.deinit();
+    var zlib = ZlibEncoder.init(std.testing.allocator);
+    defer zlib.deinit();
+    var gzip = GzipEncoder.init(std.testing.allocator);
+    defer gzip.deinit();
+    var out: std.ArrayList(u8) = .empty;
+    defer out.deinit(std.testing.allocator);
+    const prefix = [_]u8{0x5a};
+    for (lengths, 0..) |len, index| {
+        const input = try std.testing.allocator.alloc(u8, len);
+        defer std.testing.allocator.free(input);
+        // Odd rows use the high-diversity prefix of the lazy-head regime and
+        // the last row the incompressible bytes of the stored fast path.
+        fillFastLevelScratchInput(input, @intCast(index * 7919 + 17));
+        if (index % 2 == 1) {
+            for (input[0..@min(len, 1024)], 0..) |*byte, i| byte.* = @truncate(i * 167 + 13);
+        } else if (index == lengths.len - 1) {
+            fillScratchReuseInput(input, 0x243f_6a88);
+        }
+        for (levels) |level| {
+            const raw_reference = try encodeRawLevelAlloc(std.testing.allocator, input, level);
+            defer std.testing.allocator.free(raw_reference);
+            const zlib_reference = try encodeZlibLevelAlloc(std.testing.allocator, input, level);
+            defer std.testing.allocator.free(zlib_reference);
+            const gzip_reference = try encodeGzipLevelWithHeaderAlloc(std.testing.allocator, input, level, header_options);
+            defer std.testing.allocator.free(gzip_reference);
+
+            const raw_actual = try raw.encodeLevelReuseAlloc(input, level);
+            defer std.testing.allocator.free(raw_actual);
+            try std.testing.expectEqualSlices(u8, raw_reference, raw_actual);
+            const zlib_actual = try zlib.encodeLevelReuseAlloc(input, level);
+            defer std.testing.allocator.free(zlib_actual);
+            try std.testing.expectEqualSlices(u8, zlib_reference, zlib_actual);
+            const gzip_actual = try gzip.encodeLevelWithHeaderReuseAlloc(input, level, header_options);
+            defer std.testing.allocator.free(gzip_actual);
+            try std.testing.expectEqualSlices(u8, gzip_reference, gzip_actual);
+
+            out.clearRetainingCapacity();
+            try out.appendSlice(std.testing.allocator, &prefix);
+            try std.testing.expectEqual(raw_reference.len, try raw.encodeLevelReuseAppend(&out, input, level));
+            try std.testing.expectEqualSlices(u8, raw_reference, out.items[prefix.len..]);
+            out.clearRetainingCapacity();
+            try out.appendSlice(std.testing.allocator, &prefix);
+            try std.testing.expectEqual(zlib_reference.len, try zlib.encodeLevelReuseAppend(&out, input, level));
+            try std.testing.expectEqualSlices(u8, zlib_reference, out.items[prefix.len..]);
+            out.clearRetainingCapacity();
+            try out.appendSlice(std.testing.allocator, &prefix);
+            try std.testing.expectEqual(gzip_reference.len, try gzip.encodeLevelWithHeaderReuseAppend(&out, input, level, header_options));
+            try std.testing.expectEqualSlices(u8, gzip_reference, out.items[prefix.len..]);
+        }
+    }
+    try std.testing.expect(zlib.lazy_hash_scratch.prev.capacity >= 40_000);
+    try std.testing.expect(gzip.hash_scratch.prev.capacity >= 40_000);
+}
+
+test "wrapped reuse append allocates nothing once warmed and retains the prefix on failure" {
+    const levels = [_]u4{ 1, 6 };
+    const first = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(first);
+    const second = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(second);
+    const third = try std.testing.allocator.alloc(u8, 40_000);
+    defer std.testing.allocator.free(third);
+    fillFastLevelScratchInput(first, 1);
+    fillFastLevelScratchInput(second, 5);
+    fillFastLevelScratchInput(third, 3);
+    for (third[0..1024], 0..) |*byte, i| byte.* = @truncate(i * 167 + 13);
+    const prefix = [_]u8{ 0xde, 0xad };
+    var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{});
+    const allocator = failing.allocator();
+    var zlib = ZlibEncoder.init(allocator);
+    defer zlib.deinit();
+    var gzip = GzipEncoder.init(allocator);
+    defer gzip.deinit();
+    var out: std.ArrayList(u8) = .empty;
+    defer out.deinit(allocator);
+    for (levels) |level| {
+        for ([_][]const u8{ first, third }) |input| {
+            out.clearRetainingCapacity();
+            try out.appendSlice(allocator, &prefix);
+            _ = try zlib.encodeLevelReuseAppend(&out, input, level);
+            out.clearRetainingCapacity();
+            try out.appendSlice(allocator, &prefix);
+            _ = try gzip.encodeLevelWithHeaderReuseAppend(&out, input, level, .{});
+        }
+    }
+    for (levels) |level| {
+        for ([_][]const u8{ second, third }) |input| {
+            const zlib_reference = try encodeZlibLevelAlloc(std.testing.allocator, input, level);
+            defer std.testing.allocator.free(zlib_reference);
+            const gzip_reference = try encodeGzipLevelWithHeaderAlloc(std.testing.allocator, input, level, .{});
+            defer std.testing.allocator.free(gzip_reference);
+            out.clearRetainingCapacity();
+            try out.appendSlice(allocator, &prefix);
+            failing.fail_index = failing.alloc_index;
+            failing.resize_fail_index = failing.resize_index;
+            try std.testing.expectEqual(zlib_reference.len, try zlib.encodeLevelReuseAppend(&out, input, level));
+            try std.testing.expectEqualSlices(u8, zlib_reference, out.items[prefix.len..]);
+            out.clearRetainingCapacity();
+            try out.appendSlice(allocator, &prefix);
+            failing.fail_index = failing.alloc_index;
+            failing.resize_fail_index = failing.resize_index;
+            try std.testing.expectEqual(gzip_reference.len, try gzip.encodeLevelWithHeaderReuseAppend(&out, input, level, .{}));
+            try std.testing.expectEqualSlices(u8, gzip_reference, out.items[prefix.len..]);
+        }
+    }
+    try std.testing.expect(!failing.has_induced_failure);
+    // A cold encoder that cannot allocate fails and keeps the caller's prefix.
+    var cold = ZlibEncoder.init(allocator);
+    defer cold.deinit();
+    out.clearRetainingCapacity();
+    try out.appendSlice(allocator, &prefix);
+    failing.fail_index = failing.alloc_index;
+    failing.resize_fail_index = failing.resize_index;
+    try std.testing.expectError(error.OutOfMemory, cold.encodeLevelReuseAppend(&out, second, 6));
+    try std.testing.expectEqualSlices(u8, prefix[0..], out.items);
+}
+
+test "best reuse encoders keep their scratch through a budgeted call" {
+    const input = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(input);
+    fillFastLevelScratchInput(input, 1);
+    var options = try optionsForZlibLevel(6);
+    options.max_total_working_memory = 64 * 1024 * 1024;
+    var raw = RawDeflateEncoder.init(std.testing.allocator);
+    defer raw.deinit();
+    var zlib = ZlibEncoder.init(std.testing.allocator);
+    defer zlib.deinit();
+    var gzip = GzipEncoder.init(std.testing.allocator);
+    defer gzip.deinit();
+    const raw_warm = try raw.encodeBestWithOptionsReuseAlloc(input, try optionsForZlibLevel(6));
+    defer std.testing.allocator.free(raw_warm);
+    const zlib_warm = try zlib.encodeBestWithOptionsReuseAlloc(input, try optionsForZlibLevel(6));
+    defer std.testing.allocator.free(zlib_warm);
+    const gzip_warm = try gzip.encodeBestWithHeaderReuseAlloc(input, try optionsForZlibLevel(6), .{});
+    defer std.testing.allocator.free(gzip_warm);
+    const raw_retained = raw.retainedHashScratchCapacity();
+    const zlib_retained = zlib.retainedHashScratchCapacity();
+    const gzip_retained = gzip.retainedHashScratchCapacity();
+    // A requested total working memory takes the budgeted one-shot path, whose
+    // ledger does not yet describe retained scratch.
+    const raw_reference = try encodeRawBestAlloc(std.testing.allocator, input, options);
+    defer std.testing.allocator.free(raw_reference);
+    const zlib_reference = try encodeZlibBestAlloc(std.testing.allocator, input, options);
+    defer std.testing.allocator.free(zlib_reference);
+    const gzip_reference = try encodeGzipBestWithHeaderAlloc(std.testing.allocator, input, options, .{});
+    defer std.testing.allocator.free(gzip_reference);
+    const raw_actual = try raw.encodeBestWithOptionsReuseAlloc(input, options);
+    defer std.testing.allocator.free(raw_actual);
+    try std.testing.expectEqualSlices(u8, raw_reference, raw_actual);
+    const zlib_actual = try zlib.encodeBestWithOptionsReuseAlloc(input, options);
+    defer std.testing.allocator.free(zlib_actual);
+    try std.testing.expectEqualSlices(u8, zlib_reference, zlib_actual);
+    const gzip_actual = try gzip.encodeBestWithHeaderReuseAlloc(input, options, .{});
+    defer std.testing.allocator.free(gzip_actual);
+    try std.testing.expectEqualSlices(u8, gzip_reference, gzip_actual);
+    var out: std.ArrayList(u8) = .empty;
+    defer out.deinit(std.testing.allocator);
+    try std.testing.expectEqual(raw_reference.len, try raw.encodeBestWithOptionsReuseAppend(&out, input, options));
+    try std.testing.expectEqualSlices(u8, raw_reference, out.items);
+    out.clearRetainingCapacity();
+    try std.testing.expectEqual(zlib_reference.len, try zlib.encodeBestWithOptionsReuseAppend(&out, input, options));
+    try std.testing.expectEqualSlices(u8, zlib_reference, out.items);
+    out.clearRetainingCapacity();
+    try std.testing.expectEqual(gzip_reference.len, try gzip.encodeBestWithHeaderReuseAppend(&out, input, options, .{}));
+    try std.testing.expectEqualSlices(u8, gzip_reference, out.items);
+    try std.testing.expectEqual(raw_retained, raw.retainedHashScratchCapacity());
+    try std.testing.expectEqual(zlib_retained, zlib.retainedHashScratchCapacity());
+    try std.testing.expectEqual(gzip_retained, gzip.retainedHashScratchCapacity());
 }
 
 test "reusable level encoder matches the one-shot level wire" {
@@ -2394,14 +2671,6 @@ fn encodeRawBestWithStatsAlloc(allocator: std.mem.Allocator, input: []const u8, 
     var writer = bitstream.BitWriter{};
     errdefer writer.deinit(allocator);
     try writeBestTokensBlockWithOneShotStats(allocator, &writer, input, plan.tokens.tokens, true, &plan.dynamic);
-    return writer.toOwnedSlice(allocator);
-}
-
-fn encodeRawBestWithStatsScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions) ![]u8 {
-    const dynamic = try planOneShotBestTokensScratchReuse(tokens, scratch, allocator, input, options);
-    var writer = bitstream.BitWriter{};
-    errdefer writer.deinit(allocator);
-    try writeBestTokensBlockWithOneShotStats(allocator, &writer, input, tokens.items, true, &dynamic);
     return writer.toOwnedSlice(allocator);
 }
 
@@ -8464,6 +8733,41 @@ pub fn encodeZlibBestAppend(allocator: std.mem.Allocator, out: *std.ArrayList(u8
     return appendOwnedEncoded(allocator, out, try encodeZlibBestAlloc(allocator, input, options));
 }
 
+/// Zlib counterpart of `encodeRawBestWithOptionsScratchReuse`: the frame is
+/// planned through the retained tables and token capacity and the wire equals
+/// `encodeZlibBestAlloc`.
+pub fn encodeZlibBestWithOptionsScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions) ![]u8 {
+    if (encode_total_budget.requested(options)) return encodeZlibBestAlloc(allocator, input, options);
+    var writer = bitstream.BitWriter{};
+    errdefer writer.deinit(allocator);
+    _ = try writeWrappedDeflatePrefix(allocator, &writer, null);
+    try writeBestStreamScratchReuse(tokens, scratch, lazy_scratch, allocator, &writer, input, options);
+    return finishZlibFrame(allocator, &writer, input, 2);
+}
+
+/// Append form of `encodeZlibBestWithOptionsScratchReuse`. The header, the
+/// Deflate blocks and the trailer append to the caller's output list, so a
+/// caller that retains the tokens, the tables and the output capacity
+/// allocates nothing on a warmed call. Returns the number of bytes appended;
+/// on failure the pre-call prefix is retained.
+pub fn encodeZlibBestWithOptionsScratchReuseAppend(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions) !usize {
+    if (encode_total_budget.requested(options)) {
+        const wire = try encodeZlibBestAlloc(allocator, input, options);
+        defer allocator.free(wire);
+        try out.appendSlice(allocator, wire);
+        return wire.len;
+    }
+    const start = out.items.len;
+    var writer = bitstream.BitWriter{ .bytes = out.* };
+    out.* = .empty;
+    defer out.* = writer.bytes;
+    errdefer writer.bytes.shrinkRetainingCapacity(start);
+    _ = try writeWrappedDeflatePrefix(allocator, &writer, null);
+    try writeBestStreamScratchReuse(tokens, scratch, lazy_scratch, allocator, &writer, input, options);
+    try finishZlibFrameAppend(allocator, &writer, input);
+    return writer.bytes.items.len - start;
+}
+
 pub fn encodeZlibBestWithDictionaryAppend(allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: []const u8, dictionary: []const u8, options: CompressionOptions) !usize {
     if (encode_total_budget.requested(options)) return encode_total_budget.append(allocator, out, options, encodeZlibBestWithDictionaryAppend, .{ allocator, out, input, dictionary, options });
     return appendOwnedEncoded(allocator, out, try encodeZlibBestWithDictionaryAlloc(allocator, input, dictionary, options));
@@ -8869,14 +9173,20 @@ fn writeWrappedDeflatePrefix(allocator: std.mem.Allocator, writer: *bitstream.Bi
 }
 
 fn finishZlibFrame(allocator: std.mem.Allocator, writer: *bitstream.BitWriter, input: []const u8, header_len: usize) ![]u8 {
-    try writer.alignToByte(allocator);
-    const footer_offset = writer.bytes.items.len;
-    try writer.bytes.appendNTimes(allocator, 0, 4);
-    std.mem.writeInt(u32, writer.bytes.items[footer_offset..][0..4], checksum.adler32(input), .big);
+    try finishZlibFrameAppend(allocator, writer, input);
     const out = try writer.bytes.toOwnedSlice(allocator);
     std.debug.assert(out.len >= header_len + 4);
     writer.* = .{};
     return out;
+}
+
+/// Appends the big-endian Adler-32 trailer of `input` to a zlib frame held by
+/// `writer`, aligning the Deflate payload first.
+fn finishZlibFrameAppend(allocator: std.mem.Allocator, writer: *bitstream.BitWriter, input: []const u8) !void {
+    try writer.alignToByte(allocator);
+    const footer_offset = writer.bytes.items.len;
+    try writer.bytes.appendNTimes(allocator, 0, 4);
+    std.mem.writeInt(u32, writer.bytes.items[footer_offset..][0..4], checksum.adler32(input), .big);
 }
 
 fn writeZlibHeader(output: []u8, dictionary: ?[]const u8) void {
@@ -16344,6 +16654,41 @@ pub fn encodeGzipBestWithHeaderAppend(allocator: std.mem.Allocator, out: *std.Ar
     return appendOwnedEncoded(allocator, out, try encodeGzipBestWithHeaderAlloc(allocator, input, options, header_options));
 }
 
+/// Gzip counterpart of `encodeRawBestWithOptionsScratchReuse`: the frame is
+/// planned through the retained tables and token capacity and the wire equals
+/// `encodeGzipBestWithHeaderAlloc`.
+pub fn encodeGzipBestWithHeaderScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions, header_options: GzipHeaderOptions) ![]u8 {
+    if (encode_total_budget.requested(options)) return encodeGzipBestWithHeaderAlloc(allocator, input, options, header_options);
+    var writer = bitstream.BitWriter{};
+    errdefer writer.deinit(allocator);
+    _ = try writeGzipPrefixWithOptions(allocator, &writer, header_options);
+    try writeBestStreamScratchReuse(tokens, scratch, lazy_scratch, allocator, &writer, input, options);
+    return finishGzipFrame(allocator, &writer, input);
+}
+
+/// Append form of `encodeGzipBestWithHeaderScratchReuse`. The header, the
+/// Deflate blocks and the trailer append to the caller's output list, so a
+/// caller that retains the tokens, the tables and the output capacity
+/// allocates nothing on a warmed call. Returns the number of bytes appended;
+/// on failure the pre-call prefix is retained.
+pub fn encodeGzipBestWithHeaderScratchReuseAppend(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions, header_options: GzipHeaderOptions) !usize {
+    if (encode_total_budget.requested(options)) {
+        const wire = try encodeGzipBestWithHeaderAlloc(allocator, input, options, header_options);
+        defer allocator.free(wire);
+        try out.appendSlice(allocator, wire);
+        return wire.len;
+    }
+    const start = out.items.len;
+    var writer = bitstream.BitWriter{ .bytes = out.* };
+    out.* = .empty;
+    defer out.* = writer.bytes;
+    errdefer writer.bytes.shrinkRetainingCapacity(start);
+    _ = try writeGzipPrefixWithOptions(allocator, &writer, header_options);
+    try writeBestStreamScratchReuse(tokens, scratch, lazy_scratch, allocator, &writer, input, options);
+    try finishGzipFrameAppend(allocator, &writer, input);
+    return writer.bytes.items.len - start;
+}
+
 pub fn encodeGzipBestSplitAppend(allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: []const u8, block_len: usize, options: CompressionOptions) !usize {
     if (encode_total_budget.requested(options) and (block_len == 0)) return error.InvalidBlockPlan;
     if (encode_total_budget.requested(options)) return encode_total_budget.append(allocator, out, options, encodeGzipBestSplitAppend, .{ allocator, out, input, block_len, options });
@@ -16708,14 +17053,20 @@ fn encodeGzipRawWithHeaderAlloc(
 }
 
 fn finishGzipFrame(allocator: std.mem.Allocator, writer: *bitstream.BitWriter, input: []const u8) ![]u8 {
+    try finishGzipFrameAppend(allocator, writer, input);
+    const out = try writer.bytes.toOwnedSlice(allocator);
+    writer.* = .{};
+    return out;
+}
+
+/// Appends the CRC-32 and ISIZE trailer of `input` to a gzip frame held by
+/// `writer`, aligning the Deflate payload first.
+fn finishGzipFrameAppend(allocator: std.mem.Allocator, writer: *bitstream.BitWriter, input: []const u8) !void {
     try writer.alignToByte(allocator);
     const footer = writer.bytes.items.len;
     try writer.bytes.appendNTimes(allocator, 0, 8);
     std.mem.writeInt(u32, writer.bytes.items[footer..][0..4], checksum.crc32Best(input), .little);
     std.mem.writeInt(u32, writer.bytes.items[footer + 4 ..][0..4], @truncate(input.len), .little);
-    const out = try writer.bytes.toOwnedSlice(allocator);
-    writer.* = .{};
-    return out;
 }
 
 const WrapperKind = enum { zlib, gzip };
