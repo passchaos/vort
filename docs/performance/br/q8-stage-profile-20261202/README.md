@@ -104,6 +104,38 @@ is cost-optimal as a materialization and should not be deferred again. The
 final split cascade is the 114 wires under `split_planning`; the rest is the
 feedback rounds and the short-match loop.
 
+## optimal_parse: the index is not the cost
+
+The q8 route parses each input twice with the same match-finder
+parameters: `optimalPlanAlloc` with default costs, then
+`optimalPlanAllocWithCostModelBounded` with the feedback model. The
+[structural note](q8-structural-followup-20261126.md) proposed sharing a
+four-anchor predecessor index between them. Two facts close that route.
+
+First, the two parses do not build the same index. The first builds the
+compact three-byte-anchor index through `buildOptimalCompactHashIndex`; the
+second builds `modeled_index.Index` with a four-byte anchor. Sharing means
+changing one parse's candidate set, which is a quality trade, not a
+wire-preserving slice.
+
+Second, the index is not where the time goes. A probe on the 64 KiB
+prefixes, ReleaseFast, CPU 2, measures the four-anchor index build alone
+against the full bounded modeled parse:
+
+| Corpus | Index build | Modeled parse | Index share | First parse |
+| --- | ---: | ---: | ---: | ---: |
+| nci | 77 us | 14,159 us | 0.5% | 16,564 us |
+| xml | 78 us | 12,584 us | 0.6% | 14,469 us |
+| reymont | 82 us | 9,511 us | 0.9% | 10,130 us |
+| mozilla | 78 us | 7,022 us | 1.1% | 8,112 us |
+| x-ray | 85 us | 2,245 us | 3.8% | 2,304 us |
+
+The DP walk is 96-99.5% of a parse. Sharing the index would recover about
+one percent of optimal_parse at best, far below the gate, and only by
+trading candidates. The next optimal_parse slice has to target the walk
+itself: chain traversal, candidate extension and cost evaluation, where the
+twenty-five percent of q8 time actually is.
+
 ## Constraints for the next slice
 
 - A per-tree payload lower bound in the style of `suffixPayloadBounds`
