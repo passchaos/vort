@@ -4,6 +4,23 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## 2026-12-04 Deflate copy dispatch tests the common short match first
+
+The [copy-dispatch increment](deflate/copy-dispatch-20261204/README.md)
+moves the usual case of the semantic loop's match path, a match of at most
+16 bytes at a distance of at least 16 with room for the 16-byte copy, to the
+front of the dispatch so it needs four comparisons instead of six. It is a
+strict subset of the old `distance >= length` branch with the same errors.
+On the three-child matrix the Deflate matched-cold ratio moves
+**68.59% → 70.27%** (CI 70.15%–70.39%); the declared 64 KiB target is 3.5%
+faster in Vort time (65.90% → 68.23%), 1 MiB and full file 2.1%–2.2%, and the
+weakest Deflate row moves from `reymont` 64 KiB L6 at 59.9% to `mr` 64 KiB L9
+at **64.4%**. Zstd and Brotli stay within 0.2%–0.9% and no control row is
+below 0.98x. The main test step passes 5949/5951 with two skips from a
+separate worktree. The full gate on `f115212e` is recorded here when it
+completes. This is the first Deflate decode gain since the
+2026-11-25 copy-before-prefetch rejection; the refill stays ahead of the copy.
+
 ## 2026-12-03 Zstd L3 table-construction screen
 
 A `perf record` on the weakest Zstd row, `mozilla` 1 MiB L3 (60.4% of
