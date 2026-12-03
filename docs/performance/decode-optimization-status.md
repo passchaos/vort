@@ -21,6 +21,18 @@ separate worktree. The full gate on `f115212e` is recorded here when it
 completes. This is the first Deflate decode gain since the
 2026-11-25 copy-before-prefetch rejection; the refill stays ahead of the copy.
 
+A `perf record` on the 64 KiB rows after the change explains the neutral
+rows: `dickens` L6 is served by the `inline_non_overlap` specialization
+`decodeSemanticDynamicBlockIntoBufferedReaderNonOverlapInline`, whose dispatch
+already tests `distance >= length` first with three comparisons, so it never
+reaches the reordered default chain. `copyMatchAt` is inlined and never
+appears as a symbol, so overlapping copies are not an out-of-line cost. What
+remains is inside the executor loop itself: Vort holds 182–280 samples against
+libdeflate's 136–194 on these rows, in the same proportion as the throughput
+ratios. The next Deflate step is therefore the structural one already noted
+under the live-set screen: fold base and extra bits into the primary entries
+and cut the lookahead's register pressure, not another dispatch reorder.
+
 ## 2026-12-03 Zstd L3 table-construction screen
 
 A `perf record` on the weakest Zstd row, `mozilla` 1 MiB L3 (60.4% of
