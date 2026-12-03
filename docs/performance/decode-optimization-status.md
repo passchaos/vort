@@ -71,8 +71,13 @@ below 0.98x after interleaved re-measurement. `resolveShortInto` keeps its
 Focused Brotli tests pass 1755/1758; the two failures were the CRC dispatch
 linkage tests, because `test-br` never linked the kernel objects. Linking
 them into `br_tests_mod` as `tests_mod` does brings the focused step to
-1757/1758 with one skip. The full gate on `fc467b9b` is recorded here when it
-completes.
+1757/1758 with one skip. The full gate on `fc467b9b`
+(`zig build -j6 test check check-wasm -Doptimize=ReleaseSafe`, cold cache,
+22:04–01:34) passed: **426/426 steps, 6117/6119 tests, 2 skipped, exit 0**,
+identical to the previous gate at `0ab52d37`. The log carries two
+`failed command` lines, the known `source_reverse_wasm_gate.js` one and a
+nested `vort-tests --listen=-` one from a test that spawns the test binary;
+the Build Summary is authoritative and every step succeeded.
 
 ## 2026-12-03 current-source decode baseline
 

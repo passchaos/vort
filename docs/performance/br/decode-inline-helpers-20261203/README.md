@@ -88,9 +88,12 @@ row is below 0.98x.
   1757/1758 with one skip.
 - The package validates offline: 360 rows, 1,080 children, 2,160 selected
   measured pairs and all paired-child RSS sidecars.
-- The full gate (`zig build -j6 test check check-wasm -Doptimize=ReleaseSafe`)
-  was started after the commit; its result is recorded in the ledger when it
-  completes.
+- The full gate on `fc467b9b` (`zig build -j6 test check check-wasm
+  -Doptimize=ReleaseSafe`, cold cache, 22:04–01:34) passed: **426/426 steps,
+  6117/6119 tests, 2 skipped, exit 0**, identical to the previous gate at
+  `0ab52d37`. The log's two `failed command` lines are the known
+  `source_reverse_wasm_gate.js` one and a nested `vort-tests --listen=-` one
+  from a test that spawns the test binary; the Build Summary is authoritative.
 
 ## Artifacts and reproduction
 
