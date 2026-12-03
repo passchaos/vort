@@ -749,6 +749,15 @@ pub inline fn decodeDynamicBlockIntoLinearMode(
             } else {
                 try copyMatchAt(output, out_pos, length, distance);
             }
+        } else if (length <= 16 and distance >= 16 and out_pos + 16 <= output.len) {
+            // Common short non-overlapping match. Test it first so the usual
+            // copy needs four comparisons instead of six; the headroom check
+            // stays because paired literals may have spent part of it.
+            @branchHint(.likely);
+            if (distance > out_pos) return error.InvalidMatch;
+            const source: *align(1) const [16]u8 = @ptrCast(output[out_pos - distance ..].ptr);
+            const destination: *align(1) [16]u8 = @ptrCast(output[out_pos..].ptr);
+            destination.* = source.*;
         } else if (distance == 1) {
             if (out_pos == 0) return error.InvalidMatch;
             if (length > output.len - out_pos) return error.OutputTooSmall;
@@ -756,12 +765,7 @@ pub inline fn decodeDynamicBlockIntoLinearMode(
         } else if (distance >= length) {
             if (distance > out_pos) return error.InvalidMatch;
             if (length > output.len - out_pos) return error.OutputTooSmall;
-            if (length <= 16 and distance >= 16 and out_pos + 16 <= output.len) {
-                @branchHint(.likely);
-                const source: *align(1) const [16]u8 = @ptrCast(output[out_pos - distance ..].ptr);
-                const destination: *align(1) [16]u8 = @ptrCast(output[out_pos..].ptr);
-                destination.* = source.*;
-            } else if (distance >= 16 and out_pos + 258 <= output.len) {
+            if (distance >= 16 and out_pos + 258 <= output.len) {
                 // Fixed-width inline vector moves with one overlapping tail
                 // store; the 258-byte loop headroom bounds every speculative
                 // byte, so no runtime-length compiler-rt memcpy is needed.
