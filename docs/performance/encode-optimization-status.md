@@ -39,8 +39,11 @@ through a `SplitPlanner` threaded through its choosers and scorers. The wire
 equals the one-shot split encoders for levels 1, 2, 6 and 9 with and without
 a preset dictionary, a warmed search runs with allocations denied, and the
 same screen puts the reusable split paths **about 3.2x faster** for level 1
-and **about 2x faster** for level 6 on 1 MiB. These two commits are not part
-of the gate named above; their own gate is recorded when it completes.
+and **about 2x faster** for level 6 on 1 MiB. The best-block wire with a
+preset dictionary follows the same pattern (`cdffad82`): the hash and lazy
+dictionary planners plan through a retained `DictionaryGreedyScratch`, and the
+ledger contracts cover the dictionary wire. These commits are not part of the
+gate named above; their own gate is recorded when it completes.
 
 ## 2026-12-04 full-hash scratch landed for the fast and default parsers
 

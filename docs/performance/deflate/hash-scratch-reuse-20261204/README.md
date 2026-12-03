@@ -186,6 +186,11 @@ per emitted block.
   a planner that owns only its last plan and allocate exactly as before; the
   facades pass their retained lists, so the one-shot candidate, the search
   and the emitted blocks all plan on the retained tables.
+- `cdffad82`: `planTokensWithDictionaryScratchReuse` routes the hash and lazy
+  dictionary planners through a retained `DictionaryGreedyScratch`, so the
+  best-block wire with a preset dictionary also plans on retained tables in
+  the raw and zlib facades. The dictionary scratch reports heap capacity only,
+  like the other scratches.
 
 ### Contracts
 
@@ -195,7 +200,8 @@ per emitted block.
 | A warmed split plans a second input with every later allocation and growth denied for both parsers | pass | pass |
 | The adaptive wire equals the one-shot adaptive split encoders for levels 1, 2, 6 and 9 with and without a preset dictionary, including the skipped search and the stored fast path | pass | pass |
 | A warmed adaptive search and emission runs with every later allocation and growth denied for both parsers and selects the same blocks as a one-shot planner | pass | pass |
-| The ledger contracts cover the split and adaptive wires: adopted capacity, exact peak, refusal below it and an inherited lease | pass | pass |
+| The ledger contracts cover the split, adaptive and dictionary wires: adopted capacity, exact peak, refusal below it and an inherited lease | pass | pass |
+| The dictionary best wire equals the one-shot encoders for levels 1, 2, 6 and 9 with short, window-sized and empty dictionaries, and a warmed dictionary plan runs with allocations denied for both parsers | pass | pass |
 
 ### Throughput effect
 
@@ -216,9 +222,8 @@ table allocation and the head clear.
 
 ## Next
 
-- Extend the reuse to the fixed and dynamic split wires, the dictionary best
-  wire and the zlib frame encoder backends, which still plan through the
-  one-shot path.
+- Extend the reuse to the fixed and dynamic split wires and the zlib frame
+  encoder backends, which still plan through the one-shot path.
 - The level reuse facades take no options, so they carry no budget; a caller
   who needs the ledger uses the best or fixed reuse methods with options.
 - The one-shot level facades allocate by contract; the allocating-preset rows
