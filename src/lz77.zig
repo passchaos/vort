@@ -3540,8 +3540,30 @@ pub fn hashGreedyPlanAutoTinyScratchReuse(tokens: *std.ArrayList(Token), scratch
 /// and the head clear match the allocating planner; inputs beyond that bound
 /// fall back to it and copy the tokens.
 pub fn hashGreedyPlanAutoScratchReuse(tokens: *std.ArrayList(Token), scratch: *HashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: GreedyOptions) !PlanStats {
+    return hashGreedyPlanAutoScratchReuseObserved(tokens, scratch, allocator, input, options, NoopTokenObserver{});
+}
+
+fn uniqueByteCount(input: []const u8) usize {
+    var seen: [256]bool = @splat(false);
+    var unique: usize = 0;
+    for (input) |byte| {
+        if (!seen[byte]) {
+            seen[byte] = true;
+            unique += 1;
+        }
+    }
+    return unique;
+}
+
+/// Observed form of `hashGreedyPlanAutoScratchReuse` for format encoders that
+/// derive metadata while the parser emits tokens. The observer must provide
+/// `recordToken(Token)` and is called only after a token append succeeds. The
+/// lazy-head u16 tables that the allocating planners use for 24–64 KiB
+/// high-entropy inputs reach the same matches, so those inputs also plan on
+/// the retained full tables.
+pub fn hashGreedyPlanAutoScratchReuseObserved(tokens: *std.ArrayList(Token), scratch: *HashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: GreedyOptions, observer: anytype) !PlanStats {
     if (!hashPositionFitsI32(input.len)) {
-        const plan = try hashGreedyPlanAutoAlloc(allocator, input, options);
+        const plan = try hashGreedyPlanAutoAllocObserved(allocator, input, options, observer);
         defer plan.deinit(allocator);
         tokens.clearRetainingCapacity();
         try tokens.appendSlice(allocator, plan.tokens);
@@ -3557,62 +3579,6 @@ pub fn hashGreedyPlanAutoScratchReuse(tokens: *std.ArrayList(Token), scratch: *H
     // The anchor is a comptime parameter of the shared loop, so each arm
     // passes a literal; the ring arm keeps the same never_inline isolation as
     // the allocating planner.
-    return switch (anchor) {
-        .three => if (ring)
-            @call(.never_inline, hashGreedyPlanWithTablesReuse, .{ tokens, allocator, input, options, scratch.head.items, scratch.prev.items, true, false, {}, .three, NoopTokenObserver{} })
-        else
-            hashGreedyPlanWithTablesReuse(tokens, allocator, input, options, scratch.head.items, scratch.prev.items, false, false, {}, .three, NoopTokenObserver{}),
-        .four => if (ring)
-            @call(.never_inline, hashGreedyPlanWithTablesReuse, .{ tokens, allocator, input, options, scratch.head.items, scratch.prev.items, true, false, {}, .four, NoopTokenObserver{} })
-        else
-            hashGreedyPlanWithTablesReuse(tokens, allocator, input, options, scratch.head.items, scratch.prev.items, false, false, {}, .four, NoopTokenObserver{}),
-    };
-}
-
-fn uniqueByteCount(input: []const u8) usize {
-    var seen: [256]bool = @splat(false);
-    var unique: usize = 0;
-    for (input) |byte| {
-        if (!seen[byte]) {
-            seen[byte] = true;
-            unique += 1;
-        }
-    }
-    return unique;
-}
-
-/// Inputs whose one-pass hash plan uses the lazy-head u16 tables: 24–64 KiB
-/// with high byte diversity. Shared with the Deflate one-pass stats planner so
-/// both sides agree on when the lazy-head variant applies.
-pub fn lazyOneShotHashHeadApplies(input: []const u8) bool {
-    return input.len > 24 * 1024 and input.len <= 64 * 1024 and
-        uniqueByteCount(input[0..@min(input.len, 1024)]) >= 240;
-}
-
-/// Observed counterpart of `hashGreedyPlanAutoScratchReuse` for format encoders
-/// that derive metadata while the parser emits tokens. The observer must provide
-/// `recordToken(Token)` and is called only after a token append succeeds. The
-/// lazy-head variant for 24–64 KiB high-entropy inputs keeps its allocating
-/// planner and the tokens are copied.
-pub fn hashGreedyPlanAutoScratchReuseObserved(tokens: *std.ArrayList(Token), scratch: *HashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: GreedyOptions, observer: anytype) !PlanStats {
-    const anchor: HashAnchor = if (minMatch(options) >= 4) .four else .three;
-    const lazy_head = lazyOneShotHashHeadApplies(input);
-    if (!hashPositionFitsI32(input.len) or lazy_head) {
-        const plan = if (lazy_head)
-            try hashGreedyPlanAutoLazyHeadAllocObserved(allocator, input, options, observer)
-        else
-            try hashGreedyPlanAutoAllocObserved(allocator, input, options, observer);
-        defer plan.deinit(allocator);
-        tokens.clearRetainingCapacity();
-        try tokens.appendSlice(allocator, plan.tokens);
-        return plan.stats;
-    }
-    tokens.clearRetainingCapacity();
-    try scratch.head.resize(allocator, hash_head_table_size);
-    @memset(scratch.head.items, -1);
-    const prev_len = hashPrevTableLen(input.len, options.window_len);
-    const ring = prev_len < input.len;
-    try scratch.prev.resize(allocator, prev_len);
     return switch (anchor) {
         .three => if (ring)
             @call(.never_inline, hashGreedyPlanWithTablesReuse, .{ tokens, allocator, input, options, scratch.head.items, scratch.prev.items, true, false, {}, .three, observer })
@@ -5571,6 +5537,53 @@ test "observed full hash scratch reuse matches the observed allocating planner" 
         try expectEqualTokenSlices(reference_seen.seen.items, seen.seen.items);
         try std.testing.expectEqual(reference.stats, stats);
     }
+}
+
+// The lazy-head u16 tables only halve the one-shot table footprint; they must
+// not change the plan. This invariant lets the reusable full-table planner
+// stand in for the lazy-head planner on 24–64 KiB high-entropy inputs.
+test "lazy-head one-shot planner matches the full-table planner across random inputs" {
+    const options = [_]GreedyOptions{
+        .{ .window_len = 16 * 1024, .max_chain = 6, .nice_len = 16, .max_candidates = 1, .min_match = 4, .max_match = 96, .min_savings_bits = 6 },
+        .{ .window_len = 16 * 1024, .max_chain = 32, .nice_len = 16, .max_candidates = 2, .min_match = 4, .max_match = 128, .min_savings_bits = 4 },
+        .{ .window_len = 32 * 1024, .max_chain = 64, .nice_len = 64, .max_candidates = 8 },
+        .{ .window_len = 0, .max_chain = 64, .nice_len = 64, .max_candidates = 8 },
+    };
+    const input = try std.testing.allocator.alloc(u8, 64 * 1024);
+    defer std.testing.allocator.free(input);
+    var prng = std.Random.DefaultPrng.init(0x5eed_1234);
+    const random = prng.random();
+    var checked: usize = 0;
+    var seeds: usize = 0;
+    while (checked < 120 and seeds < 400) : (seeds += 1) {
+        const len = 24 * 1024 + 1 + random.intRangeLessThan(usize, 0, 40 * 1024);
+        const buf = input[0..len];
+        random.bytes(buf[0..1024]);
+        var i: usize = 1024;
+        while (i < len) {
+            if (random.boolean()) {
+                const distance = random.intRangeLessThan(usize, 1, @min(i, 40 * 1024) + 1);
+                const run = random.intRangeAtMost(usize, 3, 200);
+                const end = @min(len, i + run);
+                for (buf[i..end], i..) |*byte, j| byte.* = buf[j - distance];
+                i = end;
+            } else {
+                buf[i] = random.int(u8);
+                i += 1;
+            }
+        }
+        if (uniqueByteCount(buf[0..1024]) < 240) continue;
+        checked += 1;
+        for (options) |option| {
+            const full = try hashGreedyPlanAutoAllocObserved(std.testing.allocator, buf, option, NoopTokenObserver{});
+            defer full.deinit(std.testing.allocator);
+            const lazy_head = try hashGreedyPlanAutoLazyHeadAllocObserved(std.testing.allocator, buf, option, NoopTokenObserver{});
+            defer lazy_head.deinit(std.testing.allocator);
+            try expectEqualTokenSlices(full.tokens, lazy_head.tokens);
+            try std.testing.expectEqual(full.stats, lazy_head.stats);
+        }
+    }
+    try std.testing.expect(checked >= 100);
 }
 
 test "one-shot tiny hash planner covers maximum three-byte position" {

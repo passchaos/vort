@@ -1760,7 +1760,7 @@ test "best scratch reuse matches the allocating best encoder for the one-pass st
     // Level 1 is the preset that plans through the one-pass statistics path:
     // hash parser, 16 KiB window and stored/fixed/dynamic selection. The
     // lengths cover the scan and tiny regimes and the full tables with the
-    // window ring; the lazy-head regime keeps its allocating planner.
+    // window ring.
     const options = optionsForZlibLevel(1) catch unreachable;
     const lengths = [_]usize{ 0, 300, 20_000, 40_000, 100_000 };
     var tokens: std.ArrayList(lz77.Token) = .empty;
@@ -1784,7 +1784,8 @@ test "best scratch reuse matches the allocating best encoder for the one-pass st
         try std.testing.expectEqualSlices(u8, reference, actual);
     }
     // 256 distinct bytes in the first KiB with repeated four-byte words select
-    // the lazy-head planner without taking the stored fast path.
+    // the allocating lazy-head planner without taking the stored fast path;
+    // the reuse path plans the same tokens on the retained full tables.
     const lazy_head_input = try std.testing.allocator.alloc(u8, 40_000);
     defer std.testing.allocator.free(lazy_head_input);
     fillFastLevelScratchInput(lazy_head_input, 3);
@@ -1807,27 +1808,38 @@ test "one-pass stats planning allocates nothing once warmed" {
     defer std.testing.allocator.free(first);
     const second = try std.testing.allocator.alloc(u8, 100_000);
     defer std.testing.allocator.free(second);
+    const lazy_head_input = try std.testing.allocator.alloc(u8, 40_000);
+    defer std.testing.allocator.free(lazy_head_input);
     fillFastLevelScratchInput(first, 1);
     fillFastLevelScratchInput(second, 5);
+    fillFastLevelScratchInput(lazy_head_input, 3);
+    for (lazy_head_input[0..1024], 0..) |*byte, i| byte.* = @truncate(i * 167 + 13);
+    try std.testing.expect(useLazyOneShotHashHead(lazy_head_input));
     var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{});
     const allocator = failing.allocator();
     var tokens: std.ArrayList(lz77.Token) = .empty;
     defer tokens.deinit(allocator);
     var scratch: lz77.HashGreedyScratch = .{};
     defer scratch.deinit(allocator);
-    _ = try planOneShotBestTokensScratchReuse(&tokens, &scratch, allocator, first, options);
+    // Inputs below the 64 KiB ring threshold keep a full-length predecessor
+    // table while larger ones keep only the window, so the warm-up covers
+    // both table regimes and the larger token stream.
+    for ([_][]const u8{ first, lazy_head_input }) |input|
+        _ = try planOneShotBestTokensScratchReuse(&tokens, &scratch, allocator, input, options);
     // Deny every later allocation and growth: the tables, the token capacity
     // and the statistics must all live in retained or caller-owned memory.
     failing.fail_index = failing.alloc_index;
     failing.resize_fail_index = failing.resize_index;
-    const dynamic = try planOneShotBestTokensScratchReuse(&tokens, &scratch, allocator, second, options);
+    for ([_][]const u8{ second, lazy_head_input }) |input| {
+        const dynamic = try planOneShotBestTokensScratchReuse(&tokens, &scratch, allocator, input, options);
+        const reference = try planOneShotBestTokensAlloc(std.testing.allocator, input, options);
+        defer reference.deinit(std.testing.allocator);
+        try std.testing.expectEqualDeep(reference.tokens.tokens, tokens.items);
+        try std.testing.expectEqualDeep(reference.dynamic.literal_frequencies, dynamic.literal_frequencies);
+        try std.testing.expectEqualDeep(reference.dynamic.distance_frequencies, dynamic.distance_frequencies);
+        try std.testing.expectEqual(reference.dynamic.prefer_dense_huffman, dynamic.prefer_dense_huffman);
+    }
     try std.testing.expect(!failing.has_induced_failure);
-    const reference = try planOneShotBestTokensAlloc(std.testing.allocator, second, options);
-    defer reference.deinit(std.testing.allocator);
-    try std.testing.expectEqualDeep(reference.tokens.tokens, tokens.items);
-    try std.testing.expectEqualDeep(reference.dynamic.literal_frequencies, dynamic.literal_frequencies);
-    try std.testing.expectEqualDeep(reference.dynamic.distance_frequencies, dynamic.distance_frequencies);
-    try std.testing.expectEqual(reference.dynamic.prefer_dense_huffman, dynamic.prefer_dense_huffman);
 }
 
 test "reusable level encoder matches the one-shot level wire" {
@@ -2175,19 +2187,20 @@ fn planOneShotBestTokensAlloc(allocator: std.mem.Allocator, input: []const u8, o
 }
 
 fn useLazyOneShotHashHead(input: []const u8) bool {
-    return lz77.lazyOneShotHashHeadApplies(input);
+    return input.len > 24 * 1024 and input.len <= 64 * 1024 and
+        uniqueByteCount(input[0..@min(input.len, 1024)]) >= 240;
 }
 
 /// Scratch-reusing counterpart of `planOneShotBestTokensAlloc`. The full hash
 /// plan appends into `tokens` through the retained tables while the observer
 /// derives the same one-pass statistics, so a warmed caller allocates nothing
-/// for the plan; the lazy-head variant for 24–64 KiB high-entropy inputs keeps
-/// its allocating planner and the tokens are copied.
+/// for the plan. The lazy-head u16 tables of the allocating planner reach the
+/// same matches, so that regime also plans on the retained full tables; only
+/// the dense-Huffman preference still follows the lazy-head admission.
 fn planOneShotBestTokensScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions) !OneShotDynamicStats {
     const normalized = normalizeOptionsForStrategy(options);
     std.debug.assert(usesOneShotDynamicStats(input, normalized));
-    const lazy_head = useLazyOneShotHashHead(input);
-    var dynamic: OneShotDynamicStats = .{ .prefer_dense_huffman = lazy_head };
+    var dynamic: OneShotDynamicStats = .{ .prefer_dense_huffman = useLazyOneShotHashHead(input) };
     const observer = DynamicStatsObserver{ .stats = &dynamic };
     _ = try lz77.hashGreedyPlanAutoScratchReuseObserved(tokens, scratch, allocator, input, normalized.lz77_options, observer);
     return dynamic;
