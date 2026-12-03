@@ -146,6 +146,23 @@ pub fn encodeAlloc(allocator: std.mem.Allocator, input: []const u8) ![]u8 {
     return out;
 }
 
+/// Store frame from a checksum the caller already computed, so a selector
+/// that hashes the input once can emit the store winner without a second pass.
+fn encodeStoreFrame(allocator: std.mem.Allocator, input: []const u8, crc: u32) ![]u8 {
+    const required = try encodedSize(input.len);
+    const out = try allocator.alloc(u8, required);
+    errdefer allocator.free(out);
+    writeHeader(out[0..header_len], .{
+        .version = current_version,
+        .flags = flags_none,
+        .uncompressed_size = @intCast(input.len),
+        .stored_size = @intCast(input.len),
+        .checksum = crc,
+    });
+    @memcpy(out[header_len..], input);
+    return out;
+}
+
 fn encodeRlePayloadAlloc(allocator: std.mem.Allocator, input: []const u8) ![]u8 {
     var out: std.ArrayList(u8) = .empty;
     errdefer out.deinit(allocator);
@@ -186,7 +203,27 @@ fn decodeRlePayloadInto(payload: []const u8, output: []u8) Error!usize {
     return written;
 }
 
+/// Exact RLE payload length without writing: two bytes per run, runs capped
+/// at 255. A selector uses this to size the RLE candidate before deciding
+/// whether to materialize it.
+fn countRlePayload(input: []const u8) usize {
+    var i: usize = 0;
+    var runs: usize = 0;
+    while (i < input.len) {
+        const byte = input[i];
+        var run: usize = 1;
+        while (i + run < input.len and input[i + run] == byte and run < 255) run += 1;
+        runs += 1;
+        i += run;
+    }
+    return runs * 2;
+}
+
 pub fn encodeRleAlloc(allocator: std.mem.Allocator, input: []const u8) ![]u8 {
+    return encodeRleFrame(allocator, input, checksum.crc32(input));
+}
+
+fn encodeRleFrame(allocator: std.mem.Allocator, input: []const u8, crc: u32) ![]u8 {
     const compressed = try encodeRlePayloadAlloc(allocator, input);
     defer allocator.free(compressed);
     const required = try encodedSize(compressed.len);
@@ -197,13 +234,17 @@ pub fn encodeRleAlloc(allocator: std.mem.Allocator, input: []const u8) ![]u8 {
         .flags = flags_rle,
         .uncompressed_size = @intCast(input.len),
         .stored_size = @intCast(compressed.len),
-        .checksum = checksum.crc32(input),
+        .checksum = crc,
     });
     @memcpy(out[header_len..], compressed);
     return out;
 }
 
 pub fn encodeDeflateAlloc(allocator: std.mem.Allocator, input: []const u8) ![]u8 {
+    return encodeDeflateFrame(allocator, input, checksum.crc32(input));
+}
+
+fn encodeDeflateFrame(allocator: std.mem.Allocator, input: []const u8, crc: u32) ![]u8 {
     const compressed = try deflate.encodeRawBestAlloc(allocator, input, .{});
     defer allocator.free(compressed);
     const required = try encodedSize(compressed.len);
@@ -214,7 +255,7 @@ pub fn encodeDeflateAlloc(allocator: std.mem.Allocator, input: []const u8) ![]u8
         .flags = flags_deflate,
         .uncompressed_size = @intCast(input.len),
         .stored_size = @intCast(compressed.len),
-        .checksum = checksum.crc32(input),
+        .checksum = crc,
     });
     @memcpy(out[header_len..], compressed);
     return out;
@@ -342,23 +383,26 @@ pub fn encodeBestWithLongDistanceAlloc(allocator: std.mem.Allocator, input: []co
     return native_best;
 }
 
+/// The store and RLE candidates are sized without writing: the store frame is
+/// always header plus input, and the RLE payload is two bytes per run. Only
+/// the deflate candidate must be materialized to learn its size, so the two
+/// losers never own wire bytes and the input is hashed once. Ties keep the
+/// original order: store over deflate over RLE.
 pub fn encodeBestAlloc(allocator: std.mem.Allocator, input: []const u8) ![]u8 {
-    const store_frame = try encodeAlloc(allocator, input);
-    errdefer allocator.free(store_frame);
-    const deflate_frame = try encodeDeflateAlloc(allocator, input);
+    const crc = checksum.crc32(input);
+    const store_size = try encodedSize(input.len);
+    const rle_size = try encodedSize(countRlePayload(input));
+    const deflate_frame = try encodeDeflateFrame(allocator, input, crc);
     errdefer allocator.free(deflate_frame);
-    const rle_frame = try encodeRleAlloc(allocator, input);
-    errdefer allocator.free(rle_frame);
-    if (store_frame.len <= deflate_frame.len and store_frame.len <= rle_frame.len) {
+    // The deflate candidate is released only after the winner materializes,
+    // so an allocation failure leaves nothing leaked and nothing lost.
+    if (store_size <= deflate_frame.len and store_size <= rle_size) {
+        const store_frame = try encodeStoreFrame(allocator, input, crc);
         allocator.free(deflate_frame);
-        allocator.free(rle_frame);
         return store_frame;
     }
-    allocator.free(store_frame);
-    if (deflate_frame.len <= rle_frame.len) {
-        allocator.free(rle_frame);
-        return deflate_frame;
-    }
+    if (deflate_frame.len <= rle_size) return deflate_frame;
+    const rle_frame = try encodeRleFrame(allocator, input, crc);
     allocator.free(deflate_frame);
     return rle_frame;
 }
@@ -5956,6 +6000,58 @@ test "full long-distance frame range decodes into caller buffer without allocati
     try std.testing.expectEqual(@as(u64, 0), result.offset);
     try std.testing.expectEqualSlices(u8, input, &out);
     try std.testing.expectEqual(checksum.crc32(input), result.crc32);
+}
+
+test "native best selector matches the materialized three-way minimum" {
+    const a = std.testing.allocator;
+    var random: u32 = 0x7251a93f;
+    var input: [8192]u8 = undefined;
+    for (&input) |*byte| {
+        random ^= random << 13;
+        random ^= random >> 17;
+        random ^= random << 5;
+        byte.* = @truncate(random >> 24);
+    }
+    // Incompressible (store wins), highly repetitive (RLE wins), mixed text
+    // (deflate wins), and every length from empty upward so the RLE run cap
+    // and the header tie at equal sizes are both exercised.
+    const cases = [_][]const u8{
+        "",
+        "a",
+        "ab",
+        "abc",
+        "abcabcabcabcabcabcabcabcabcabc",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "a" ** 300,
+        "ab" ** 200,
+        "The quick brown fox jumps over the lazy dog. " ** 40,
+        &input,
+        input[0..1],
+        input[0..2],
+        input[0..3],
+        input[0..100],
+        input[0..1000],
+    };
+    for (cases) |case| {
+        const selected = try encodeBestAlloc(a, case);
+        defer a.free(selected);
+        const store_frame = try encodeAlloc(a, case);
+        defer a.free(store_frame);
+        const deflate_frame = try encodeDeflateAlloc(a, case);
+        defer a.free(deflate_frame);
+        const rle_frame = try encodeRleAlloc(a, case);
+        defer a.free(rle_frame);
+        const expected = if (store_frame.len <= deflate_frame.len and store_frame.len <= rle_frame.len)
+            store_frame
+        else if (deflate_frame.len <= rle_frame.len)
+            deflate_frame
+        else
+            rle_frame;
+        try std.testing.expectEqualSlices(u8, expected, selected);
+        const decoded = try decodeAnyAlloc(a, selected);
+        defer a.free(decoded);
+        try std.testing.expectEqualSlices(u8, case, decoded);
+    }
 }
 
 test "native best frame selects RLE for repeated data" {
