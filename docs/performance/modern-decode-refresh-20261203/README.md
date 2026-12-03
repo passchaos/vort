@@ -80,18 +80,21 @@ process-stable timing modes**:
 
 All six measured pairs within each child agree, so this is not transient
 interference; the mode is fixed per child process and differs between
-processes. The cause is not yet identified. The fixed-row intervals cannot see
-it, and the 2026-11-25 Brotli headline was lifted by two reference-slow rows
-just as the 2026-12-03 headline is lifted by one. Excluding those five rows,
-the two epochs agree within 0.2% at about **81%**, which is the better
-statement of the stable Brotli gap. Three Zstd prepared rows also move by more
-than 20% (`mr` full L19, `samba` 1 MiB L3, `webster` 1 MiB L3) in both
-directions, without moving the 72-row prepared aggregate (81.00% → 80.54%).
+processes. The [stack-aliasing investigation](../decode-stack-aliasing-20261203/README.md)
+identified the cause: the kernel's sub-page stack randomization occasionally
+places a hot decode load's stack slot at the page offset of a store issued
+every iteration, and the load then blocks on store forwarding for the process's
+whole life. The fixed-row intervals cannot see it, and the 2026-11-25 Brotli
+headline was lifted by two reference-slow rows just as the 2026-12-03 headline
+is lifted by one. Excluding those five rows, the two epochs agree within 0.2%
+at about **81%**, which is the better statement of the stable Brotli gap.
+Three Zstd prepared rows also move by more than 20% (`mr` full L19, `samba`
+1 MiB L3, `webster` 1 MiB L3) in both directions, without moving the 72-row
+prepared aggregate (81.00% → 80.54%).
 
-Before the next Brotli decode decision, rerun the five Brotli rows and the
-three Zstd prepared rows in repeated fresh children, record the mode
-distribution and the participant buffer addresses, and only then attribute a
-cross-epoch Brotli or Zstd prepared shift to a codec change.
+This single-child matrix is superseded as the current baseline by the
+[three-child refresh](../modern-decode-refresh-20261203-children/README.md),
+whose harness keeps the least delayed of three fresh children per row.
 
 ## Measurement contract and provenance
 
