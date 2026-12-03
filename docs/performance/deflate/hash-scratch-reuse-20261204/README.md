@@ -163,14 +163,68 @@ faster for the default level. The 64 KiB level-1 row is the widest because the
 one-shot planner allocates and clears the full i32 tables there, while the
 48 KiB row takes the smaller lazy-head u16 tables.
 
+## Split paths, 2026-12-04
+
+The split encoders plan every block with a window of history ahead of the
+chunk, and each of those plans allocated and cleared the hash tables. The
+fixed-size split wire paid that once per block; the adaptive split search
+scores several candidate splits per horizon, so it paid it dozens of times
+per emitted block.
+
+### Change
+
+- `7176b6fa`: `writeBestSplitBlocksScratchReuse` plans each block through the
+  retained tables into the token list and trims the chunk tokens into a
+  second retained list (`split_history.trimPlanToSuffixRetained`). The tiny
+  hash regime, which the tail block of a split usually takes, plans through
+  a `TinyGreedyScratch` embedded in `HashGreedyScratch`, so
+  `planTokensScratchReuse` now covers both hash regimes. The split methods
+  of the three facades use the scratch and enter the ledger through
+  `reusableHash`.
+- `5644be3f`: a `SplitPlanner` carries the planning workspace through the
+  adaptive block-length choosers and scorers. The one-shot entry points pass
+  a planner that owns only its last plan and allocate exactly as before; the
+  facades pass their retained lists, so the one-shot candidate, the search
+  and the emitted blocks all plan on the retained tables.
+
+### Contracts
+
+| Test | Debug | ReleaseSafe |
+| --- | --- | --- |
+| The split wire equals the one-shot split encoders for levels 1, 2, 6 and 9 across tiny, window-sized and whole-input blocks, with and without a preset dictionary, for raw, zlib and gzip | pass | pass |
+| A warmed split plans a second input with every later allocation and growth denied for both parsers | pass | pass |
+| The adaptive wire equals the one-shot adaptive split encoders for levels 1, 2, 6 and 9 with and without a preset dictionary, including the skipped search and the stored fast path | pass | pass |
+| A warmed adaptive search and emission runs with every later allocation and growth denied for both parsers and selects the same blocks as a one-shot planner | pass | pass |
+| The ledger contracts cover the split and adaptive wires: adopted capacity, exact peak, refusal below it and an inherited lease | pass | pass |
+
+### Throughput effect
+
+The same screen on a 1 MiB input (ReleaseFast, alternating order, median of
+three runs on a development host while a full gate was running on other
+cores):
+
+| Wire | Level | One-shot | Reuse | Reuse / one-shot |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed 32 KiB split | 1 | 6.585 ms | 2.111 ms | **0.320** |
+| Fixed 32 KiB split | 6 | 10.157 ms | 5.189 ms | **0.511** |
+| Adaptive 8–32 KiB | 1 | 21.798 ms | 6.910 ms | **0.317** |
+| Adaptive 8–32 KiB | 6 | 40.041 ms | 20.296 ms | **0.507** |
+
+The reusable split paths are about 3.2x faster for the fastest level and
+about 2x faster for the default level, because a block no longer pays the
+table allocation and the head clear.
+
 ## Next
 
+- Extend the reuse to the fixed and dynamic split wires, the dictionary best
+  wire and the zlib frame encoder backends, which still plan through the
+  one-shot path.
 - The level reuse facades take no options, so they carry no budget; a caller
   who needs the ledger uses the best or fixed reuse methods with options.
-- Extend the reuse to the dynamic-Huffman, split and dictionary facades, which
-  still plan through the one-shot path.
 - The one-shot level facades allocate by contract; the allocating-preset rows
   of the encode matrix will not move until a caller holds a reusable encoder,
   so the matrix should add warmed reusable rows next to them.
-- Audit the Zstd and Brotli reusable encoders for the same per-call table and
-  token allocations.
+- Zstd `NativeFrameEncoder` and Brotli `PlannedStreamEncoder` already retain
+  their match-finder and token scratch and carry requested-heap ledgers, so
+  the facade gap was Deflate-only; their warmed allocation counts are still
+  unmeasured.

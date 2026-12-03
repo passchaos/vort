@@ -31,6 +31,17 @@ this entry is recorded here when it completes; it supersedes the gates
 started on `5e89333a` and `a4359916`, which were stopped before completion
 and whose commits it contains.
 
+The split encoders follow (`7176b6fa`, `5644be3f`). Each split block plans a
+window of history ahead of the chunk, and the adaptive search scores several
+candidate splits per horizon; both now plan through the retained tables, the
+fixed-size wire through a scratch-aware block writer and the adaptive wire
+through a `SplitPlanner` threaded through its choosers and scorers. The wire
+equals the one-shot split encoders for levels 1, 2, 6 and 9 with and without
+a preset dictionary, a warmed search runs with allocations denied, and the
+same screen puts the reusable split paths **about 3.2x faster** for level 1
+and **about 2x faster** for level 6 on 1 MiB. These two commits are not part
+of the gate named above; their own gate is recorded when it completes.
+
 ## 2026-12-04 full-hash scratch landed for the fast and default parsers
 
 The [scratch-reuse increment](deflate/hash-scratch-reuse-20261204/README.md)
