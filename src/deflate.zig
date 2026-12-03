@@ -1546,16 +1546,19 @@ fn planTokensAlloc(allocator: std.mem.Allocator, input: []const u8, options: Com
     };
 }
 
-/// Scratch-reusing counterpart of `planTokensAlloc`. The full hash plan behind
-/// the fast levels and the full lazy plan behind the default level append into
-/// `tokens` and keep their tables in `scratch` and `lazy_scratch`; every other
-/// planner still allocates and its tokens are copied. The dispatch, the scan
-/// and tiny thresholds and the resulting tokens are unchanged.
+/// Scratch-reusing counterpart of `planTokensAlloc`. The tiny and full hash
+/// plans behind the fast levels and the full lazy plan behind the default
+/// level append into `tokens` and keep their tables in `scratch` and
+/// `lazy_scratch`; every other planner still allocates and its tokens are
+/// copied. The dispatch, the scan and tiny thresholds and the resulting
+/// tokens are unchanged.
 pub fn planTokensScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions) !lz77.PlanStats {
     const normalized = normalizeOptionsForStrategy(options);
     if (normalized.strategy == .default and normalized.parser == .hash and
-        !useSmallInputScanPlan(input, normalized) and !useTinyHashPlan(input, normalized))
+        !useSmallInputScanPlan(input, normalized))
     {
+        if (useTinyHashPlan(input, normalized))
+            return lz77.hashGreedyPlanAutoTinyScratchReuse(tokens, &scratch.tiny, allocator, input, normalized.lz77_options);
         return lz77.hashGreedyPlanAutoScratchReuse(tokens, scratch, allocator, input, normalized.lz77_options);
     }
     if (normalized.strategy == .default and normalized.parser == .lazy) {
@@ -2192,6 +2195,123 @@ test "wrapped fixed reuse encoders match the one-shot wire" {
         failing.resize_fail_index = failing.resize_index;
         try std.testing.expectEqual(gzip_reference.len, try gzip.encodeFixedWithHeaderReuseAppend(&out, input, options, header_options));
         try std.testing.expectEqualSlices(u8, gzip_reference, out.items[prefix.len..]);
+    }
+    try std.testing.expect(!failing.has_induced_failure);
+}
+
+test "split reuse encoders match the one-shot split wire" {
+    // Levels 1 and 2 plan through the hash tables, level 6 through the lazy
+    // tables and level 9 through the allocating optimal planners. The block
+    // lengths cover tiny, window-sized and whole-input blocks, each with and
+    // without a preset dictionary.
+    const levels = [_]u4{ 1, 2, 6, 9 };
+    const block_lengths = [_]usize{ 1024, 32 * 1024, 40_000 };
+    const dictionary_text = "dictionary history for the split reuse wire test; repeated text. " ** 3;
+    const input = try std.testing.allocator.alloc(u8, 40_000);
+    defer std.testing.allocator.free(input);
+    fillFastLevelScratchInput(input, 1);
+    var raw = RawDeflateEncoder.init(std.testing.allocator);
+    defer raw.deinit();
+    var zlib = ZlibEncoder.init(std.testing.allocator);
+    defer zlib.deinit();
+    var gzip = GzipEncoder.init(std.testing.allocator);
+    defer gzip.deinit();
+    for (levels) |level| {
+        const options = try optionsForZlibLevel(level);
+        for (block_lengths) |block_len| {
+            const raw_reference = try encodeRawBestSplitAlloc(std.testing.allocator, input, block_len, options);
+            defer std.testing.allocator.free(raw_reference);
+            const raw_actual = try raw.encodeBestSplitAlloc(input, block_len, options);
+            defer std.testing.allocator.free(raw_actual);
+            try std.testing.expectEqualSlices(u8, raw_reference, raw_actual);
+            const zlib_reference = try encodeZlibBestSplitAlloc(std.testing.allocator, input, block_len, options);
+            defer std.testing.allocator.free(zlib_reference);
+            const zlib_actual = try zlib.encodeBestSplitAlloc(input, block_len, options);
+            defer std.testing.allocator.free(zlib_actual);
+            try std.testing.expectEqualSlices(u8, zlib_reference, zlib_actual);
+            const gzip_reference = try encodeGzipBestSplitWithHeaderAlloc(std.testing.allocator, input, block_len, options, .{});
+            defer std.testing.allocator.free(gzip_reference);
+            const gzip_actual = try gzip.encodeBestSplitWithHeaderAlloc(input, block_len, options, .{});
+            defer std.testing.allocator.free(gzip_actual);
+            try std.testing.expectEqualSlices(u8, gzip_reference, gzip_actual);
+
+            const raw_dict_reference = try encodeRawBestSplitWithDictionaryAlloc(std.testing.allocator, input, dictionary_text, block_len, options);
+            defer std.testing.allocator.free(raw_dict_reference);
+            const raw_dict_actual = try raw.encodeBestSplitWithDictionaryAlloc(input, dictionary_text, block_len, options);
+            defer std.testing.allocator.free(raw_dict_actual);
+            try std.testing.expectEqualSlices(u8, raw_dict_reference, raw_dict_actual);
+            const zlib_dict_reference = try encodeZlibBestSplitWithDictionaryAlloc(std.testing.allocator, input, dictionary_text, block_len, options);
+            defer std.testing.allocator.free(zlib_dict_reference);
+            const zlib_dict_actual = try zlib.encodeBestSplitWithDictionaryAlloc(input, dictionary_text, block_len, options);
+            defer std.testing.allocator.free(zlib_dict_actual);
+            try std.testing.expectEqualSlices(u8, zlib_dict_reference, zlib_dict_actual);
+        }
+    }
+    // The empty input and the stored fast path keep their one-shot wires.
+    const options = try optionsForZlibLevel(6);
+    const empty_reference = try encodeRawBestSplitAlloc(std.testing.allocator, "", 32 * 1024, options);
+    defer std.testing.allocator.free(empty_reference);
+    const empty_actual = try raw.encodeBestSplitAlloc("", 32 * 1024, options);
+    defer std.testing.allocator.free(empty_actual);
+    try std.testing.expectEqualSlices(u8, empty_reference, empty_actual);
+    const stored = try std.testing.allocator.alloc(u8, 40_000);
+    defer std.testing.allocator.free(stored);
+    fillScratchReuseInput(stored, 0x243f_6a88);
+    const stored_reference = try encodeZlibBestSplitAlloc(std.testing.allocator, stored, 32 * 1024, options);
+    defer std.testing.allocator.free(stored_reference);
+    const stored_actual = try zlib.encodeBestSplitAlloc(stored, 32 * 1024, options);
+    defer std.testing.allocator.free(stored_actual);
+    try std.testing.expectEqualSlices(u8, stored_reference, stored_actual);
+    try std.testing.expectError(error.InvalidBlockPlan, raw.encodeBestSplitAlloc(input, 0, options));
+    try std.testing.expect(raw.trimmed.capacity > 0);
+}
+
+test "split block planning allocates nothing once warmed" {
+    const variants = [_]CompressionOptions{
+        .{ .parser = .hash, .lz77_options = .{ .window_len = 16 * 1024, .max_chain = 6, .nice_len = 16, .max_candidates = 4 } },
+        .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 64, .nice_len = 128, .max_candidates = 8 } },
+    };
+    const first = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(first);
+    const second = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(second);
+    fillFastLevelScratchInput(first, 1);
+    fillFastLevelScratchInput(second, 5);
+    var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{});
+    const allocator = failing.allocator();
+    var tokens: std.ArrayList(lz77.Token) = .empty;
+    defer tokens.deinit(allocator);
+    var trimmed: std.ArrayList(lz77.Token) = .empty;
+    defer trimmed.deinit(allocator);
+    var scratch: lz77.HashGreedyScratch = .{};
+    defer scratch.deinit(allocator);
+    var lazy_scratch: lz77.LazyHashGreedyScratch = .{};
+    defer lazy_scratch.deinit(allocator);
+    const block_len: usize = 32 * 1024;
+    for (variants) |options| {
+        // The warm-up of each variant may allocate; the denied phase below
+        // fails its first allocation attempt.
+        failing.fail_index = std.math.maxInt(usize);
+        failing.resize_fail_index = std.math.maxInt(usize);
+        var offset: usize = 0;
+        while (offset < first.len) {
+            const n = @min(block_len, first.len - offset);
+            try planHistoryChunkWithDictionaryScratchReuse(&tokens, &trimmed, &scratch, &lazy_scratch, allocator, first, null, offset, n, options);
+            offset += n;
+        }
+        // Deny every later allocation and growth: the tables, both token
+        // lists and the trim must run on retained capacity.
+        failing.fail_index = failing.alloc_index;
+        failing.resize_fail_index = failing.resize_index;
+        offset = 0;
+        while (offset < second.len) {
+            const n = @min(block_len, second.len - offset);
+            try planHistoryChunkWithDictionaryScratchReuse(&tokens, &trimmed, &scratch, &lazy_scratch, allocator, second, null, offset, n, options);
+            const reference = try planHistoryChunkAlloc(std.testing.allocator, second, offset, n, options);
+            defer reference.deinit(std.testing.allocator);
+            try std.testing.expectEqualDeep(reference.tokens, trimmed.items);
+            offset += n;
+        }
     }
     try std.testing.expect(!failing.has_induced_failure);
 }
@@ -3023,6 +3143,32 @@ pub fn encodeRawBestSplitWithDictionaryAlloc(allocator: std.mem.Allocator, input
     return writer.toOwnedSlice(allocator);
 }
 
+/// Scratch-reusing counterpart of `encodeRawBestSplitAlloc`: every block plans
+/// through the retained tables and token lists. The wire equals
+/// `encodeRawBestSplitAlloc`; a requested total working memory takes the
+/// one-shot path.
+pub fn encodeRawBestSplitScratchReuse(tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, block_len: usize, options: CompressionOptions) ![]u8 {
+    if (block_len == 0) return error.InvalidBlockPlan;
+    if (encode_total_budget.requested(options)) return encodeRawBestSplitAlloc(allocator, input, block_len, options);
+    if (usesStoredSplitFastPath(input, null, block_len, options)) return encodeRawStoredSplitAlloc(allocator, input, block_len);
+    var writer = bitstream.BitWriter{};
+    errdefer writer.deinit(allocator);
+    try writeBestSplitBlocksScratchReuse(tokens, trimmed, scratch, lazy_scratch, allocator, &writer, input, null, block_len, options);
+    return writer.toOwnedSlice(allocator);
+}
+
+/// Scratch-reusing counterpart of `encodeRawBestSplitWithDictionaryAlloc`;
+/// the wire equals `encodeRawBestSplitWithDictionaryAlloc`.
+pub fn encodeRawBestSplitWithDictionaryScratchReuse(tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, dictionary: []const u8, block_len: usize, options: CompressionOptions) ![]u8 {
+    if (block_len == 0) return error.InvalidBlockPlan;
+    if (encode_total_budget.requested(options)) return encodeRawBestSplitWithDictionaryAlloc(allocator, input, dictionary, block_len, options);
+    if (usesStoredSplitFastPath(input, dictionary, block_len, options)) return encodeRawStoredSplitAlloc(allocator, input, block_len);
+    var writer = bitstream.BitWriter{};
+    errdefer writer.deinit(allocator);
+    try writeBestSplitBlocksScratchReuse(tokens, trimmed, scratch, lazy_scratch, allocator, &writer, input, dictionary, block_len, options);
+    return writer.toOwnedSlice(allocator);
+}
+
 fn writeBestSplitBlocks(allocator: std.mem.Allocator, writer: *bitstream.BitWriter, input: []const u8, dictionary: ?[]const u8, block_len: usize, options: CompressionOptions) !void {
     if (block_len == 0) return error.InvalidBlockPlan;
     const effective_block_len = @min(block_len, max_stored_block_len);
@@ -3042,6 +3188,27 @@ fn writeBestSplitBlocks(allocator: std.mem.Allocator, writer: *bitstream.BitWrit
         const plan = try planHistoryChunkWithDictionaryAlloc(allocator, input, dictionary, offset, n, options);
         defer plan.deinit(allocator);
         try writeBestTokensBlock(allocator, writer, chunk, plan.tokens, final, options);
+        offset += n;
+    }
+}
+
+/// Scratch-reusing counterpart of `writeBestSplitBlocks` for the raw, zlib and
+/// gzip split reuse encoders. Every block plans through the retained tables
+/// and token lists; the wire equals `writeBestSplitBlocks`.
+fn writeBestSplitBlocksScratchReuse(tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, writer: *bitstream.BitWriter, input: []const u8, dictionary: ?[]const u8, block_len: usize, options: CompressionOptions) !void {
+    if (block_len == 0) return error.InvalidBlockPlan;
+    const effective_block_len = @min(block_len, max_stored_block_len);
+    if (input.len == 0) {
+        try planHistoryChunkWithDictionaryScratchReuse(tokens, trimmed, scratch, lazy_scratch, allocator, input, dictionary, 0, 0, options);
+        return writeBestTokensBlock(allocator, writer, "", trimmed.items, true, options);
+    }
+    var offset: usize = 0;
+    while (offset < input.len) {
+        const n = @min(effective_block_len, input.len - offset);
+        const chunk = input[offset..][0..n];
+        const final = offset + n == input.len;
+        try planHistoryChunkWithDictionaryScratchReuse(tokens, trimmed, scratch, lazy_scratch, allocator, input, dictionary, offset, n, options);
+        try writeBestTokensBlock(allocator, writer, chunk, trimmed.items, final, options);
         offset += n;
     }
 }
@@ -3078,6 +3245,55 @@ fn planHistoryChunkWithDictionaryAlloc(
             return plan;
     }
     return split_history.planChunkAlloc(SplitHistoryCodec, allocator, input, dictionary, chunk_start, chunk_len, options);
+}
+
+/// Scratch-reusing counterpart of `planHistoryChunkWithDictionaryAlloc`. The
+/// hash and lazy parsers plan the same effective history through the retained
+/// tables into `tokens`, and the tokens that cover the chunk are trimmed into
+/// `trimmed`, so a warmed caller allocates nothing for an ordinary split
+/// block. The optimal parsers keep their allocating planners; a preset
+/// dictionary still copies its suffix ahead of the history for one block.
+fn planHistoryChunkWithDictionaryScratchReuse(
+    tokens: *std.ArrayList(lz77.Token),
+    trimmed: *std.ArrayList(lz77.Token),
+    scratch: *lz77.HashGreedyScratch,
+    lazy_scratch: *lz77.LazyHashGreedyScratch,
+    allocator: std.mem.Allocator,
+    input: []const u8,
+    dictionary: ?[]const u8,
+    chunk_start: usize,
+    chunk_len: usize,
+    options: CompressionOptions,
+) !void {
+    const normalized = normalizeOptionsForStrategy(options);
+    if (normalized.strategy == .default and normalized.parser == .optimal) {
+        const plan = try planHistoryChunkWithDictionaryAlloc(allocator, input, dictionary, chunk_start, chunk_len, options);
+        defer plan.deinit(allocator);
+        trimmed.clearRetainingCapacity();
+        try trimmed.appendSlice(allocator, plan.tokens);
+        return;
+    }
+    const view = try split_history.View.init(input, dictionary, chunk_start, chunk_len, normalized.lz77_options.window_len);
+    if (chunk_len == 0) {
+        _ = try planTokensScratchReuse(tokens, scratch, lazy_scratch, allocator, "", options);
+        trimmed.clearRetainingCapacity();
+        return;
+    }
+    const copied: ?[]u8 = if (view.dictionary.len == 0)
+        null
+    else blk: {
+        const len = std.math.add(usize, view.dictionary.len, view.input.len) catch
+            return error.IntegerOverflow;
+        const bytes = try allocator.alloc(u8, len);
+        @memcpy(bytes[0..view.dictionary.len], view.dictionary);
+        @memcpy(bytes[view.dictionary.len..], view.input);
+        break :blk bytes;
+    };
+    defer if (copied) |bytes| allocator.free(bytes);
+    const combined = copied orelse view.input;
+    const history_len = view.dictionary.len + view.input_history_len;
+    _ = try planTokensScratchReuse(tokens, scratch, lazy_scratch, allocator, combined, options);
+    try split_history.trimPlanToSuffixRetained(allocator, trimmed, combined, tokens.items, history_len);
 }
 
 /// Covered-BT variant of the split-history planner. The effective dictionary
@@ -9201,6 +9417,32 @@ pub fn encodeZlibBestSplitWithDictionaryAlloc(allocator: std.mem.Allocator, inpu
     if (encode_total_budget.requested(options)) return encode_total_budget.alloc(allocator, options, encodeZlibBestSplitWithDictionaryAlloc, .{ allocator, input, dictionary, block_len, options });
     if (usesStoredSplitFastPath(input, dictionary, block_len, options)) return encodeZlibStoredSplitWithDictionaryAlloc(allocator, input, dictionary, block_len);
     return encodeZlibBestSplitDirectAlloc(allocator, input, dictionary, block_len, options);
+}
+
+/// Zlib counterpart of `encodeRawBestSplitScratchReuse`; the wire equals
+/// `encodeZlibBestSplitAlloc`.
+pub fn encodeZlibBestSplitScratchReuse(tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, block_len: usize, options: CompressionOptions) ![]u8 {
+    if (block_len == 0) return error.InvalidBlockPlan;
+    if (encode_total_budget.requested(options)) return encodeZlibBestSplitAlloc(allocator, input, block_len, options);
+    if (usesStoredSplitFastPath(input, null, block_len, options)) return encodeZlibStoredSplitAlloc(allocator, input, block_len);
+    var writer = bitstream.BitWriter{};
+    errdefer writer.deinit(allocator);
+    _ = try writeWrappedDeflatePrefix(allocator, &writer, null);
+    try writeBestSplitBlocksScratchReuse(tokens, trimmed, scratch, lazy_scratch, allocator, &writer, input, null, block_len, options);
+    return finishZlibFrame(allocator, &writer, input, 2);
+}
+
+/// Zlib counterpart of `encodeRawBestSplitWithDictionaryScratchReuse`; the
+/// wire equals `encodeZlibBestSplitWithDictionaryAlloc`.
+pub fn encodeZlibBestSplitWithDictionaryScratchReuse(tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, dictionary: []const u8, block_len: usize, options: CompressionOptions) ![]u8 {
+    if (block_len == 0) return error.InvalidBlockPlan;
+    if (encode_total_budget.requested(options)) return encodeZlibBestSplitWithDictionaryAlloc(allocator, input, dictionary, block_len, options);
+    if (usesStoredSplitFastPath(input, dictionary, block_len, options)) return encodeZlibStoredSplitWithDictionaryAlloc(allocator, input, dictionary, block_len);
+    var writer = bitstream.BitWriter{};
+    errdefer writer.deinit(allocator);
+    const header_len = try writeWrappedDeflatePrefix(allocator, &writer, dictionary);
+    try writeBestSplitBlocksScratchReuse(tokens, trimmed, scratch, lazy_scratch, allocator, &writer, input, dictionary, block_len, options);
+    return finishZlibFrame(allocator, &writer, input, header_len);
 }
 
 pub fn encodeZlibBestAdaptiveSplitAlloc(allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions) ![]u8 {
@@ -17089,6 +17331,19 @@ pub fn encodeGzipBestSplitWithHeaderAlloc(allocator: std.mem.Allocator, input: [
     if (encode_total_budget.requested(options)) return encode_total_budget.alloc(allocator, options, encodeGzipBestSplitWithHeaderAlloc, .{ allocator, input, block_len, options, header_options });
     if (usesStoredSplitFastPath(input, null, block_len, options)) return encodeGzipStoredSplitWithHeaderAlloc(allocator, input, block_len, header_options);
     return encodeGzipBestSplitDirectWithHeaderAlloc(allocator, input, block_len, options, header_options);
+}
+
+/// Gzip counterpart of `encodeRawBestSplitScratchReuse`; the wire equals
+/// `encodeGzipBestSplitWithHeaderAlloc`.
+pub fn encodeGzipBestSplitWithHeaderScratchReuse(tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, block_len: usize, options: CompressionOptions, header_options: GzipHeaderOptions) ![]u8 {
+    if (block_len == 0) return error.InvalidBlockPlan;
+    if (encode_total_budget.requested(options)) return encodeGzipBestSplitWithHeaderAlloc(allocator, input, block_len, options, header_options);
+    if (usesStoredSplitFastPath(input, null, block_len, options)) return encodeGzipStoredSplitWithHeaderAlloc(allocator, input, block_len, header_options);
+    var writer = bitstream.BitWriter{};
+    errdefer writer.deinit(allocator);
+    _ = try writeGzipPrefixWithOptions(allocator, &writer, header_options);
+    try writeBestSplitBlocksScratchReuse(tokens, trimmed, scratch, lazy_scratch, allocator, &writer, input, null, block_len, options);
+    return finishGzipFrame(allocator, &writer, input);
 }
 
 pub fn encodeGzipBestAdaptiveSplitAlloc(allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions) ![]u8 {

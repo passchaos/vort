@@ -84,9 +84,25 @@ pub fn trimPlanToSuffixAlloc(
     tokens: []const lz77.Token,
     skip: usize,
 ) ![]lz77.Token {
-    if (skip > combined.len) return error.InvalidBlockPlan;
     var out: std.ArrayList(lz77.Token) = .empty;
     errdefer out.deinit(allocator);
+    try trimPlanToSuffixRetained(allocator, &out, combined, tokens, skip);
+    return out.toOwnedSlice(allocator);
+}
+
+/// Appends the tokens of `tokens` that cover `combined[skip..]` to the
+/// caller-owned `out` list, shortening the token that straddles `skip`. The
+/// result equals `trimPlanToSuffixAlloc`; a list with enough retained capacity
+/// allocates nothing.
+pub fn trimPlanToSuffixRetained(
+    allocator: std.mem.Allocator,
+    out: *std.ArrayList(lz77.Token),
+    combined: []const u8,
+    tokens: []const lz77.Token,
+    skip: usize,
+) !void {
+    if (skip > combined.len) return error.InvalidBlockPlan;
+    out.clearRetainingCapacity();
     var consumed: usize = 0;
     for (tokens) |token| {
         const token_len: usize = switch (token) {
@@ -122,5 +138,4 @@ pub fn trimPlanToSuffixAlloc(
         consumed = end;
     }
     if (consumed != combined.len) return error.InvalidBlockPlan;
-    return out.toOwnedSlice(allocator);
 }

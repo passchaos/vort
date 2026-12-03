@@ -17,6 +17,8 @@ pub fn Encoder(comptime C: type) type {
         hash_scratch: lz77.HashGreedyScratch = .{},
         lazy_hash_scratch: lz77.LazyHashGreedyScratch = .{},
         tokens: std.ArrayList(lz77.Token) = .empty,
+        /// Trimmed tokens of the current split block.
+        trimmed: std.ArrayList(lz77.Token) = .empty,
 
         pub fn init(allocator: std.mem.Allocator) Self {
             return .{ .allocator = allocator };
@@ -27,11 +29,12 @@ pub fn Encoder(comptime C: type) type {
             self.hash_scratch.deinit(self.allocator);
             self.lazy_hash_scratch.deinit(self.allocator);
             self.tokens.deinit(self.allocator);
+            self.trimmed.deinit(self.allocator);
             self.* = undefined;
         }
 
         pub fn retainedHashScratchCapacity(self: *const Self) usize {
-            return self.hash_scratch.retainedCapacity() + self.lazy_hash_scratch.retainedCapacity() + self.tokens.capacity * @sizeOf(lz77.Token);
+            return self.hash_scratch.retainedCapacity() + self.lazy_hash_scratch.retainedCapacity() + (self.tokens.capacity + self.trimmed.capacity) * @sizeOf(lz77.Token);
         }
 
         pub fn encodeStoredAlloc(self: *Self, input: []const u8) ![]u8 {
@@ -126,8 +129,12 @@ pub fn Encoder(comptime C: type) type {
             if (encode_total_budget.requested(options)) {
                 if (block_len == 0) return error.InvalidBlockPlan;
             }
-            if (encode_total_budget.requested(options)) return encode_total_budget.reusable(self, options, @This().encodeBestSplitWithHeaderAlloc, .{ self, input, block_len, options, header_options }, .alloc);
-            return try C.encodeGzipBestSplitWithHeaderAlloc(self.allocator, input, block_len, options, header_options);
+            if (encode_total_budget.requested(options)) return encode_total_budget.reusableHash(self, options, @This().encodeBestSplitWithHeaderReuseInner, .{ self, input, block_len, options, header_options }, .alloc);
+            return self.encodeBestSplitWithHeaderReuseInner(input, block_len, options, header_options);
+        }
+
+        fn encodeBestSplitWithHeaderReuseInner(self: *Self, input: []const u8, block_len: usize, options: CompressionOptions, header_options: GzipHeaderOptions) ![]u8 {
+            return C.encodeGzipBestSplitWithHeaderScratchReuse(&self.tokens, &self.trimmed, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, block_len, options, header_options);
         }
 
         pub fn encodeBestAdaptiveSplitAlloc(self: *Self, input: []const u8, options: CompressionOptions, split_options: AdaptiveSplitOptions) ![]u8 {

@@ -235,18 +235,22 @@ pub const NoopTokenObserver = struct {
 /// tiny input limit. `head` keeps the fixed 32 Ki entry table and `prev` the
 /// window-sized predecessor ring, so a warmed caller pays neither the table
 /// allocation nor its free on every block. The head table is cleared to the
-/// `-1` sentinel before each plan exactly as the allocating planner does.
+/// `-1` sentinel before each plan exactly as the allocating planner does. The
+/// embedded `tiny` scratch serves the tiny hash plan so one scratch covers
+/// both regimes of the hash parser.
 pub const HashGreedyScratch = struct {
     head: std.ArrayList(i32) = .empty,
     prev: std.ArrayList(i32) = .empty,
+    tiny: TinyGreedyScratch = .{},
 
     pub fn retainedCapacity(self: *const HashGreedyScratch) usize {
-        return (self.head.capacity + self.prev.capacity) * @sizeOf(i32);
+        return (self.head.capacity + self.prev.capacity) * @sizeOf(i32) + self.tiny.retainedCapacity();
     }
 
     pub fn deinit(self: *HashGreedyScratch, allocator: std.mem.Allocator) void {
         self.head.deinit(allocator);
         self.prev.deinit(allocator);
+        self.tiny.deinit(allocator);
         self.* = .{};
     }
 };
