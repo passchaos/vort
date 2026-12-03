@@ -113,24 +113,26 @@ competitor ratio is not a measurement of Vort's source regression.
 
 The [November 12](modern-decode-refresh-20261112.md),
 [November 25](modern-decode-refresh-20261125/README.md) and
-[December 3](modern-decode-refresh-20261203/README.md) archives share frozen
-plaintext/wire bytes, producer settings, public APIs and reference builds.
-Each cold aggregate includes all 72 fixed rows.
+[December 3](modern-decode-refresh-20261203-children/README.md) archives share
+frozen plaintext/wire bytes, producer settings, public APIs and reference
+builds. Each cold aggregate includes all 72 fixed rows.
 
 | Codec and reference | November 12 Vort/reference | November 25 Vort/reference | December 3 Vort/reference |
 | --- | ---: | ---: | ---: |
-| Deflate / libdeflate 1.26 | 68.87% | 68.75% | 68.54% |
-| Zstd / libzstd 1.6.0 | 76.58% | 79.02% | 79.15% |
-| Brotli / libbrotli 1.2.0 | 81.93% | 83.15% | 81.81% |
+| Deflate / libdeflate 1.26 | 68.87% | 68.75% | 68.60% |
+| Zstd / libzstd 1.6.0 | 76.58% | 79.02% | 79.02% |
+| Brotli / libbrotli 1.2.0 | 81.93% | 83.15% | 81.15% |
 
 These cross-date observations do not show an aggregate widening across all
 three decoders, and do not attribute small shifts to code. Competitor speed
-also changes between epochs. Five Brotli cold rows switch the libbrotli
-reference between two process-stable timing modes; without them November 25
-and December 3 agree at about 81%. The latest complete decoder matrix binds
-`0ab52d37`, the main at the December 3 refresh. A direct source A/B is still
-needed to quantify current main against older revisions. No industry
-leadership is claimed.
+also changes between epochs. The December 3 column runs every row in three
+fresh children and keeps the least delayed one, because the kernel's sub-page
+stack randomization gives about one child in 200 a stack slot that 4K-aliases a
+hot store and delays one participant 1.3–2x for its whole life; the November
+25 Brotli headline was lifted by two such reference-slow rows. The latest
+complete decoder matrix binds `9fe7daeb`, the main at the December 3 refresh.
+A direct source A/B is still needed to quantify current main against older
+revisions. No industry leadership is claimed.
 
 The [216-condition encoding observation](modern-encode-refresh-20261125/README.md)
 binds `4a9796b0`, allocating preset calls and concurrent host activity. It is

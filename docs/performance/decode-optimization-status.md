@@ -6,22 +6,31 @@ next work does not repeat rejected experiments. Raw evidence stays in
 
 ## 2026-12-03 current-source decode baseline
 
-The [current refresh](modern-decode-refresh-20261203/README.md) binds
-`0ab52d37` to the same 360 lifecycle rows and 2,160 measured pairs against
-libdeflate 1.26, libzstd 1.6.0 and libbrotli 1.2.0. The 72-row matched-cold
-throughput ratios are **68.54% / 79.15% / 81.81%**; matched prepared Zstd is
-**80.54%**. Deflate reference-only preparation stays separate. Deflate and
-Zstd reproduce the 2026-11-25 epoch within 0.3%, and the only decode-directory
-change between the two revisions is the Zstd `rep movsb` runtime dispatch.
+The [three-child refresh](modern-decode-refresh-20261203-children/README.md)
+binds `9fe7daeb` (codec source unchanged from `0ab52d37`) to the same 360
+lifecycle rows against libdeflate 1.26, libzstd 1.6.0 and libbrotli 1.2.0. The
+72-row matched-cold throughput ratios are **68.60% / 79.02% / 81.15%**;
+matched prepared Zstd is **80.64%**. Deflate reference-only preparation stays
+separate. Deflate and Zstd reproduce the 2026-11-25 epoch within 0.2%, and the
+only decode-directory change between the two revisions is the Zstd `rep movsb`
+runtime dispatch. Brotli settles at **81.15%**: the 2026-11-25 headline of
+83.15% was lifted by reference-slow rows. The weakest cold rows are `reymont`
+64 KiB L6 (**59.93%**), `mozilla` 1 MiB L3 (**60.13%**) and full `mozilla`
+q11 (**49.36%**).
 
-Brotli's headline moved from 83.15% to 81.81% without a Brotli decode change.
-Five cold rows switch the libbrotli reference between two process-stable timing
-modes while the Vort side stays within 5%; excluding them, both epochs agree
-at about **81%**. Treat the fixed-row intervals as understated for Brotli and
-for three Zstd prepared rows until the mode distribution is measured in
-repeated fresh children. The weakest cold rows are `reymont` 64 KiB L6
-(**60.36%**), `mozilla` 1 MiB L3 (**60.16%**) and full `mozilla` q11
-(**48.69%**). No codec optimization is adopted.
+Every row now runs in three fresh children and keeps the least delayed one.
+The [stack-aliasing investigation](decode-stack-aliasing-20261203/README.md)
+showed why: the kernel's sub-page stack randomization gives about one child in
+200 a stack slot whose page offset meets a store issued every iteration, and
+one participant then runs 1.3–2x slower for its whole life. Five of the 1,080
+children in this refresh drew it and were rejected; the
+[single-child run](modern-decode-refresh-20261203/README.md) carried one such
+row at 145%. Vort's own Zstd sequence decoder owns such a slot:
+`tryDecodeAllFseSplitWideHuffmanSequences` reloads the bit-reader buffer
+pointer from the stack each iteration, and on `x-ray` 1 MiB L3 about one
+process in 256 decodes 31% slower. That cliff is reproduced deterministically
+and is **not fixed**; it is the next decode item. No codec optimization is
+adopted here.
 
 ## 2026-11-25 Deflate copy-before-prefetch rejection
 
