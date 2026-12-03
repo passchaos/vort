@@ -1546,6 +1546,108 @@ fn planTokensAlloc(allocator: std.mem.Allocator, input: []const u8, options: Com
     };
 }
 
+/// Scratch-reusing counterpart of `planTokensAlloc`. The full hash plan behind
+/// the fast levels and the full lazy plan behind the default level append into
+/// `tokens` and keep their tables in `scratch` and `lazy_scratch`; every other
+/// planner still allocates and its tokens are copied. The dispatch, the scan
+/// and tiny thresholds and the resulting tokens are unchanged.
+pub fn planTokensScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions) !lz77.PlanStats {
+    const normalized = normalizeOptionsForStrategy(options);
+    if (normalized.strategy == .default and normalized.parser == .hash and
+        !useSmallInputScanPlan(input, normalized) and !useTinyHashPlan(input, normalized))
+    {
+        return lz77.hashGreedyPlanAutoScratchReuse(tokens, scratch, allocator, input, normalized.lz77_options);
+    }
+    if (normalized.strategy == .default and normalized.parser == .lazy) {
+        return lz77.hashLazyGreedyPlanScratchReuse(tokens, lazy_scratch, allocator, input, normalized.lz77_options);
+    }
+    const plan = try planTokensAlloc(allocator, input, options);
+    defer plan.deinit(allocator);
+    tokens.clearRetainingCapacity();
+    try tokens.appendSlice(allocator, plan.tokens);
+    return plan.stats;
+}
+
+/// Fixed-block encoding over a retained hash scratch. The plan reuses the
+/// scratch tables and the token capacity, so a warmed caller allocates only
+/// the output; the wire equals `encodeRawFixedWithOptionsAlloc`. A requested
+/// total working memory still goes through the budgeted one-shot path, whose
+/// ledger does not yet describe retained scratch.
+pub fn encodeRawFixedWithOptionsScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: CompressionOptions) ![]u8 {
+    if (encode_total_budget.requested(options)) return encodeRawFixedWithOptionsAlloc(allocator, input, options);
+    _ = try planTokensScratchReuse(tokens, scratch, lazy_scratch, allocator, input, options);
+    return encodeRawFixedTokensAlloc(allocator, tokens.items);
+}
+
+fn fillScratchReuseInput(input: []u8, seed: u32) void {
+    var state: u32 = seed;
+    for (input, 0..) |*byte, i| {
+        state = state *% 1_664_525 +% 1_013_904_223;
+        byte.* = if (i >= 6000 and i % 7 == 0) input[i - 6000] else @truncate(state >> 24);
+    }
+}
+
+test "fixed scratch reuse matches the allocating encoder across planner regimes" {
+    // Empty, scan (<= 256), tiny (<= 24 KiB), full hash and windowed ring
+    // (> 32 KiB) inputs all take the same planner as the one-shot path.
+    const lengths = [_]usize{ 0, 1, 200, 300, 20_000, 40_000, 100_000 };
+    var tokens: std.ArrayList(lz77.Token) = .empty;
+    defer tokens.deinit(std.testing.allocator);
+    var scratch: lz77.HashGreedyScratch = .{};
+    defer scratch.deinit(std.testing.allocator);
+    var lazy_scratch: lz77.LazyHashGreedyScratch = .{};
+    defer lazy_scratch.deinit(std.testing.allocator);
+    // The fast levels use the hash parser and the default level the lazy
+    // parser; both must keep the one-shot wire across every planner regime.
+    const variants = [_]CompressionOptions{
+        .{ .parser = .hash, .lz77_options = .{ .window_len = 16 * 1024, .max_chain = 6, .nice_len = 16, .max_candidates = 4 } },
+        .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 64, .nice_len = 128, .max_candidates = 8 } },
+    };
+    for (lengths, 0..) |len, index| {
+        const input = try std.testing.allocator.alloc(u8, len);
+        defer std.testing.allocator.free(input);
+        fillScratchReuseInput(input, @intCast(index * 7919 + 17));
+        for (variants) |options| {
+            const reference = try encodeRawFixedWithOptionsAlloc(std.testing.allocator, input, options);
+            defer std.testing.allocator.free(reference);
+            const actual = try encodeRawFixedWithOptionsScratchReuse(&tokens, &scratch, &lazy_scratch, std.testing.allocator, input, options);
+            defer std.testing.allocator.free(actual);
+            try std.testing.expectEqualSlices(u8, reference, actual);
+        }
+    }
+    // The hash variant uses a 16 KiB window, so its predecessor table is a
+    // ring of that size; the lazy variant keeps a full-length table.
+    try std.testing.expect(scratch.head.capacity >= 32 * 1024);
+    try std.testing.expect(scratch.prev.capacity >= 16 * 1024);
+    try std.testing.expect(lazy_scratch.head.capacity >= 32 * 1024);
+    try std.testing.expect(lazy_scratch.prev.capacity >= 100_000);
+}
+
+test "reusable fixed encoder retains the hash scratch and matches the one-shot wire" {
+    var encoder = RawDeflateEncoder.init(std.testing.allocator);
+    defer encoder.deinit();
+    try std.testing.expectEqual(@as(usize, 0), encoder.retainedHashScratchCapacity());
+    const first = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(first);
+    const second = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(second);
+    fillScratchReuseInput(first, 0x243f_6a88);
+    fillScratchReuseInput(second, 0x9e37_79b9);
+    for ([_][]const u8{ first, second, first }) |input| {
+        const reference = try encodeRawFixedWithOptionsAlloc(std.testing.allocator, input, .{});
+        defer std.testing.allocator.free(reference);
+        const actual = try encoder.encodeFixedWithOptionsReuseAlloc(input, .{});
+        defer std.testing.allocator.free(actual);
+        try std.testing.expectEqualSlices(u8, reference, actual);
+    }
+    const retained = encoder.retainedHashScratchCapacity();
+    try std.testing.expect(retained >= 32 * 1024 * @sizeOf(i32) + 100_000 * @sizeOf(lz77.Token));
+    // A requested total working memory still takes the budgeted one-shot path.
+    const budgeted = try encoder.encodeFixedWithOptionsReuseAlloc(first, .{ .max_total_working_memory = 64 * 1024 * 1024 });
+    defer std.testing.allocator.free(budgeted);
+    try std.testing.expectEqual(retained, encoder.retainedHashScratchCapacity());
+}
+
 const dynamic_refinement_min_input_len: usize = 4 * 1024;
 const dynamic_refinement_max_input_len: usize = 65_536;
 const refined_chunk_len: usize = 32 * 1024;

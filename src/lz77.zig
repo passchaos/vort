@@ -242,6 +242,25 @@ pub const HashGreedyScratch = struct {
     }
 };
 
+/// Retained tables for the full lazy greedy planner that the default Deflate
+/// level uses above the 32 KiB tiny limit. Positions are unsigned here because
+/// that planner uses `maxInt` as its empty marker and a full-length
+/// predecessor table rather than a ring.
+pub const LazyHashGreedyScratch = struct {
+    head: std.ArrayList(u32) = .empty,
+    prev: std.ArrayList(u32) = .empty,
+
+    pub fn retainedCapacity(self: *const LazyHashGreedyScratch) usize {
+        return (self.head.capacity + self.prev.capacity) * @sizeOf(u32);
+    }
+
+    pub fn deinit(self: *LazyHashGreedyScratch, allocator: std.mem.Allocator) void {
+        self.head.deinit(allocator);
+        self.prev.deinit(allocator);
+        self.* = .{};
+    }
+};
+
 /// Caller-owned transaction log for StreamingHashGreedy's indexed writes.
 pub const StreamingHashGreedyJournal = @import("lz77/streaming_hash_journal.zig").Journal;
 
@@ -1425,6 +1444,29 @@ pub fn hashLazyGreedyPlanTinyReuse(tokens: *std.ArrayList(Token), allocator: std
     var head: [4096]isize = @splat(-1);
     var prev_stack: [32 * 1024]isize = undefined;
     return try hashLazyGreedyPlanWithTablesReuse(tokens, allocator, input, options, &head, prev_stack[0..input.len]);
+}
+
+/// Scratch-reusing counterpart of `lazyGreedyPlanAlloc`. The scan and tiny
+/// policies are the same as the allocating planner; the full-table path keeps
+/// its head and predecessor tables in `scratch` and appends to the caller's
+/// tokens. The hash4-chain variant and inputs beyond the u32 position bound
+/// fall back to the allocating planner and copy the tokens.
+pub fn hashLazyGreedyPlanScratchReuse(tokens: *std.ArrayList(Token), scratch: *LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, options: GreedyOptions) !PlanStats {
+    if (preferScanLazy(input)) return scanLazyGreedyPlanReuse(tokens, allocator, input, options);
+    if (input.len <= 32 * 1024) return hashLazyGreedyPlanTinyReuse(tokens, allocator, input, options);
+    const hash4 = options.hash4_chain and options.window_len <= hash4_slide_window and preferHash4Chain(input, options.window_len);
+    if (hash4 or !hashPositionFitsU32(input.len)) {
+        const plan = try hashLazyGreedyPlanAlloc(allocator, input, options);
+        defer plan.deinit(allocator);
+        tokens.clearRetainingCapacity();
+        try tokens.appendSlice(allocator, plan.tokens);
+        return plan.stats;
+    }
+    tokens.clearRetainingCapacity();
+    try scratch.head.resize(allocator, hash_head_table_size);
+    @memset(scratch.head.items, hashPositionEmpty(u32));
+    try scratch.prev.resize(allocator, input.len);
+    return hashLazyGreedyPlanWithTablesReuse(tokens, allocator, input, options, scratch.head.items, scratch.prev.items);
 }
 
 const RecentMatch = struct { length: usize, distance: usize };
@@ -5371,6 +5413,58 @@ test "full hash scratch reuse allocates nothing once warmed" {
     failing.resize_fail_index = failing.resize_index;
     const stats = try hashGreedyPlanAutoScratchReuse(&tokens, &scratch, allocator, second, option);
     const reference = try hashGreedyPlanAutoAlloc(std.testing.allocator, second, option);
+    defer reference.deinit(std.testing.allocator);
+    try expectEqualTokenSlices(reference.tokens, tokens.items);
+    try std.testing.expectEqual(reference.stats, stats);
+    try std.testing.expect(!failing.has_induced_failure);
+}
+
+test "full lazy hash scratch reuse matches the allocating planner across inputs" {
+    const options = GreedyOptions{ .window_len = 32 * 1024, .max_chain = 64, .nice_len = 128, .max_candidates = 8 };
+    const first = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(first);
+    const second = try std.testing.allocator.alloc(u8, 40_000);
+    defer std.testing.allocator.free(second);
+    const third = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(third);
+    fillFullHashScratchInput(first, 0x243f_6a88);
+    fillFullHashScratchInput(second, 0x9e37_79b9);
+    fillFullHashScratchInput(third, 0x51ed_270b);
+    const inputs = [_][]const u8{ first, second, third, first };
+    var tokens: std.ArrayList(Token) = .empty;
+    defer tokens.deinit(std.testing.allocator);
+    var scratch: LazyHashGreedyScratch = .{};
+    defer scratch.deinit(std.testing.allocator);
+    for (inputs) |input| {
+        const reference = try lazyGreedyPlanAlloc(std.testing.allocator, input, options);
+        defer reference.deinit(std.testing.allocator);
+        const stats = try hashLazyGreedyPlanScratchReuse(&tokens, &scratch, std.testing.allocator, input, options);
+        try expectEqualTokenSlices(reference.tokens, tokens.items);
+        try std.testing.expectEqual(reference.stats, stats);
+    }
+    try std.testing.expectEqual(hash_head_table_size, scratch.head.items.len);
+    try std.testing.expect(scratch.prev.capacity >= 100_000);
+}
+
+test "full lazy hash scratch reuse allocates nothing once warmed" {
+    const options = GreedyOptions{ .window_len = 32 * 1024, .max_chain = 64, .nice_len = 128, .max_candidates = 8 };
+    const first = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(first);
+    const second = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(second);
+    fillFullHashScratchInput(first, 0x243f_6a88);
+    fillFullHashScratchInput(second, 0x9e37_79b9);
+    var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{});
+    const allocator = failing.allocator();
+    var tokens: std.ArrayList(Token) = .empty;
+    defer tokens.deinit(allocator);
+    var scratch: LazyHashGreedyScratch = .{};
+    defer scratch.deinit(allocator);
+    _ = try hashLazyGreedyPlanScratchReuse(&tokens, &scratch, allocator, first, options);
+    failing.fail_index = failing.alloc_index;
+    failing.resize_fail_index = failing.resize_index;
+    const stats = try hashLazyGreedyPlanScratchReuse(&tokens, &scratch, allocator, second, options);
+    const reference = try lazyGreedyPlanAlloc(std.testing.allocator, second, options);
     defer reference.deinit(std.testing.allocator);
     try expectEqualTokenSlices(reference.tokens, tokens.items);
     try std.testing.expectEqual(reference.stats, stats);
