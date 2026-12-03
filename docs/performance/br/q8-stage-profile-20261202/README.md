@@ -136,6 +136,36 @@ trading candidates. The next optimal_parse slice has to target the walk
 itself: chain traversal, candidate extension and cost evaluation, where the
 twenty-five percent of q8 time actually is.
 
+## optimal_parse: inside the DP walk
+
+`tools/br/optimal-search-probe` with the q8 parameters (window 16 KiB,
+max chain 128, 64 candidates, nice length 192) profiles the production
+bounded modeled walk through a new
+`optimalPlanAllocWithCostModelBoundedProfiled` twin. The earlier probe
+entry passed `enable_prefix_bound = false`, so its zero bound rejections
+described the unbounded path, not the one q8 runs.
+
+| Corpus | Search | Chain nodes | Bound rejections | `matchLength` calls | Length choices | Budget stops |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| nci | 19.5 ms | 3.26 M | 2.83 M | 418 K | 2.50 M | 45,870 |
+| xml | 16.3 ms | 2.76 M | 2.50 M | 231 K | 2.26 M | 23,589 |
+| reymont | 10.9 ms | 1.73 M | 1.51 M | 174 K | 403 K | 15,588 |
+| mozilla | 7.4 ms | 1.05 M | 953 K | 76 K | 4.56 M | 11,909 |
+
+The bound works: it rejects 87% of chain nodes before `matchLength`, and
+the bounded search is about 20% faster than the unbounded one on nci. What
+remains is the chain walk itself. At 3.26 M nodes for 64 KiB the DP visits
+about fifty candidates per position, and at roughly six nanoseconds per node
+the traversal is the whole stage. Budget stops on 45,870 of 65,536 positions
+mean most positions walk the full candidate budget.
+
+That is the structural limit of this candidate budget: the per-node work is
+already a chain step, a distance check, a four-byte prefix compare and a
+bound lookup, and 87% of nodes go no further. Going faster means visiting
+fewer nodes, which is a quality trade (a lower chain or candidate budget) or
+a different match finder, not a tighter loop. The probe's `modeled = 2` mode
+now exposes the bounded walk for any future change to measure against.
+
 ## Constraints for the next slice
 
 - A per-tree payload lower bound in the style of `suffixPayloadBounds`

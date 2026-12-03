@@ -13,7 +13,7 @@ pub fn main(init: std.process.Init) !void {
     const max_chain = try std.fmt.parseInt(usize, args.next() orelse "512", 10);
     const max_candidates = try std.fmt.parseInt(usize, args.next() orelse "256", 10);
     const nice_len = try std.fmt.parseInt(usize, args.next() orelse "258", 10);
-    const modeled = (try std.fmt.parseInt(u1, args.next() orelse "0", 10)) != 0;
+    const modeled = try std.fmt.parseInt(u2, args.next() orelse "0", 10);
 
     const file = try std.Io.Dir.cwd().openFile(init.io, path, .{});
     defer file.close(init.io);
@@ -40,7 +40,13 @@ pub fn main(init: std.process.Init) !void {
     const distance_costs = try init.gpa.alloc(u16, 65521);
     defer init.gpa.free(distance_costs);
     @memset(distance_costs, 8);
-    const plan = if (modeled)
+    const plan = if (modeled == 2)
+        try vort.lz77.optimalPlanAllocWithCostModelBoundedProfiled(init.gpa, input, options, .{
+            .literal = &literal_costs,
+            .length = &length_costs,
+            .distance = distance_costs,
+        }, init.io, &profile)
+    else if (modeled == 1)
         try vort.lz77.optimalPlanAllocWithCostModelProfiled(init.gpa, input, options, .{
             .literal = &literal_costs,
             .length = &length_costs,

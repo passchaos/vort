@@ -1600,6 +1600,52 @@ pub fn optimalPlanAllocWithCostModelBounded(
     return .{ .tokens = try allocator.dupe(Token, scratch.tokens.items), .stats = stats };
 }
 
+/// Profiled twin of `optimalPlanAllocWithCostModelBounded`: the same bounded
+/// walk with the search counters collected, so the production route's bound
+/// behavior is measurable rather than inferred from the unbounded profile.
+pub fn optimalPlanAllocWithCostModelBoundedProfiled(
+    allocator: std.mem.Allocator,
+    input: []const u8,
+    options: GreedyOptions,
+    model: OptimalCostModel,
+    io: std.Io,
+    profile: *OptimalSearchProfile,
+) !GreedyPlan {
+    if (input.len > 65536 or minMatch(options) != 4)
+        return optimalPlanAllocWithCostModelProfiled(allocator, input, options, model, io, profile);
+    try model.validate(options.window_len, input.len);
+    try validateOptimalInputLength(input.len);
+    profile.* = .{ .input_bytes = input.len };
+    const total_start = std.Io.Clock.awake.now(io);
+    var scratch: OptimalScratch = .{};
+    defer scratch.deinit(allocator);
+    var index = try modeled_index.Index.init(ModeledFourHash, allocator, input);
+    defer index.deinit(allocator);
+    index.releaseHead(allocator);
+    try scratch.costs.resize(allocator, input.len + 1);
+    try scratch.steps.resize(allocator, input.len);
+    const stats = try optimalPlanReuseWithIndex(
+        &scratch,
+        allocator,
+        input,
+        0,
+        options,
+        index.previous.items,
+        modeled_index.empty,
+        true,
+        true,
+        true,
+        false,
+        false,
+        io,
+        profile,
+        model,
+    );
+    const tokens = try allocator.dupe(Token, scratch.tokens.items);
+    profile.total_ns = elapsedNs(total_start, io);
+    return .{ .tokens = tokens, .stats = stats };
+}
+
 const ModeledPairRoot = @This();
 const modeled_pair = @import("lz77/modeled_pair.zig");
 const modeled_index = @import("lz77/modeled_index.zig");
