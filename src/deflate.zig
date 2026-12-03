@@ -2046,8 +2046,11 @@ pub fn usesStoredFastPath(input: []const u8, options: CompressionOptions) bool {
     if (input.len < 8 * 1024) return false;
     const normalized = normalizeOptionsForStrategy(options);
     if (normalized.strategy != .default) return false;
-    if (normalized.parser != .hash and normalized.parser != .lazy) return false;
-    if (normalized.parser == .lazy and normalized.block_selection != .stored_fixed_dynamic) return false;
+    if (normalized.parser != .hash and normalized.parser != .lazy and normalized.parser != .greedy) return false;
+    // The bare default carries the greedy parser. Incompressible input is
+    // stored regardless of which parser would have run, so the greedy and
+    // lazy defaults share one admission; the hash presets keep theirs.
+    if ((normalized.parser == .lazy or normalized.parser == .greedy) and normalized.block_selection != .stored_fixed_dynamic) return false;
     if (normalized.parser == .hash and normalized.block_selection != .stored_fixed and normalized.block_selection != .stored_fixed_dynamic) return false;
     return looksIncompressible(input);
 }
@@ -22301,6 +22304,31 @@ test "best encoder selects a valid smallest raw block" {
         defer std.testing.allocator.free(decoded);
         try std.testing.expectEqualSlices(u8, case, decoded);
     }
+}
+
+test "bare default takes the stored fast path for incompressible input" {
+    var input: [64 * 1024]u8 = undefined;
+    var state: u32 = 0x1234abcd;
+    for (&input) |*byte| {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        byte.* = @truncate(state);
+    }
+    const bare: CompressionOptions = .{};
+    try std.testing.expectEqual(ParserMode.greedy, bare.parser);
+    try std.testing.expect(usesStoredFastPath(&input, bare));
+    const encoded = try encodeRawBestAlloc(std.testing.allocator, &input, bare);
+    defer std.testing.allocator.free(encoded);
+    const stored = try encodeRawStoredAlloc(std.testing.allocator, &input);
+    defer std.testing.allocator.free(stored);
+    try std.testing.expectEqualSlices(u8, stored, encoded);
+    const decoded = try decodeRawAutoAlloc(std.testing.allocator, encoded);
+    defer std.testing.allocator.free(decoded);
+    try std.testing.expectEqualSlices(u8, &input, decoded);
+    // Compressible input under the same options still takes the full path.
+    const text = "The quick brown fox jumps over the lazy dog. " ** 40;
+    try std.testing.expect(!usesStoredFastPath(text, bare));
 }
 
 test "best encoder skips invalid single stored block for large inputs" {
