@@ -211,8 +211,9 @@ pub const DictionaryGreedyScratch = struct {
     prev: std.ArrayList(i32) = .empty,
     head_initialized: [hash_head_init_words]u64 = @splat(0),
 
+    /// Heap capacity only; the inline head bitmap belongs to the owner.
     pub fn retainedCapacity(self: *const DictionaryGreedyScratch) usize {
-        return (self.head.capacity + self.prev.capacity) * @sizeOf(i32) + @sizeOf(@FieldType(DictionaryGreedyScratch, "head_initialized"));
+        return (self.head.capacity + self.prev.capacity) * @sizeOf(i32);
     }
 
     pub fn deinit(self: *DictionaryGreedyScratch, allocator: std.mem.Allocator) void {

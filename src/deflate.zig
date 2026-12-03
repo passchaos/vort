@@ -2445,6 +2445,76 @@ test "adaptive split search allocates nothing once warmed" {
     }
 }
 
+test "dictionary best reuse encoders match the one-shot wire" {
+    // Levels 1 and 2 plan through the hash dictionary tables, level 6 through
+    // the lazy dictionary tables and level 9 through the chunked optimal
+    // planner. The dictionaries cover a short text, a window-sized text and
+    // the empty dictionary that takes the ordinary planners.
+    const short_dictionary = "dictionary history for the reuse wire test; repeated text. " ** 3;
+    const long_dictionary = "dictionary history for the reuse wire test; repeated text. " ** 200;
+    const input = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(input);
+    fillFastLevelScratchInput(input, 1);
+    var raw = RawDeflateEncoder.init(std.testing.allocator);
+    defer raw.deinit();
+    var zlib = ZlibEncoder.init(std.testing.allocator);
+    defer zlib.deinit();
+    for ([_]u4{ 1, 2, 6, 9 }) |level| {
+        const options = try optionsForZlibLevel(level);
+        for ([_][]const u8{ short_dictionary, long_dictionary, "" }) |dictionary| {
+            const raw_reference = try encodeRawBestWithDictionaryAlloc(std.testing.allocator, input, dictionary, options);
+            defer std.testing.allocator.free(raw_reference);
+            const raw_actual = try raw.encodeBestWithDictionaryAlloc(input, dictionary, options);
+            defer std.testing.allocator.free(raw_actual);
+            try std.testing.expectEqualSlices(u8, raw_reference, raw_actual);
+            const zlib_reference = try encodeZlibBestWithDictionaryAlloc(std.testing.allocator, input, dictionary, options);
+            defer std.testing.allocator.free(zlib_reference);
+            const zlib_actual = try zlib.encodeBestWithDictionaryAlloc(input, dictionary, options);
+            defer std.testing.allocator.free(zlib_actual);
+            try std.testing.expectEqualSlices(u8, zlib_reference, zlib_actual);
+        }
+    }
+    try std.testing.expect(raw.dict_scratch.prev.capacity >= long_dictionary.len + 100_000);
+}
+
+test "dictionary planning allocates nothing once warmed" {
+    const variants = [_]CompressionOptions{
+        .{ .parser = .hash, .lz77_options = .{ .window_len = 16 * 1024, .max_chain = 6, .nice_len = 16, .max_candidates = 4 } },
+        .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 64, .nice_len = 128, .max_candidates = 8 } },
+    };
+    const dictionary = "dictionary history for the reuse wire test; repeated text. " ** 50;
+    const first = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(first);
+    const second = try std.testing.allocator.alloc(u8, 100_000);
+    defer std.testing.allocator.free(second);
+    fillFastLevelScratchInput(first, 1);
+    fillFastLevelScratchInput(second, 5);
+    var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{});
+    const allocator = failing.allocator();
+    var tokens: std.ArrayList(lz77.Token) = .empty;
+    defer tokens.deinit(allocator);
+    var scratch: lz77.HashGreedyScratch = .{};
+    defer scratch.deinit(allocator);
+    var lazy_scratch: lz77.LazyHashGreedyScratch = .{};
+    defer lazy_scratch.deinit(allocator);
+    var dict_scratch: lz77.DictionaryGreedyScratch = .{};
+    defer dict_scratch.deinit(allocator);
+    for (variants) |options| {
+        // The warm-up may allocate; the denied phase fails its first attempt.
+        failing.fail_index = std.math.maxInt(usize);
+        failing.resize_fail_index = std.math.maxInt(usize);
+        _ = try planTokensWithDictionaryScratchReuse(&tokens, &dict_scratch, &scratch, &lazy_scratch, allocator, first, dictionary, options);
+        failing.fail_index = failing.alloc_index;
+        failing.resize_fail_index = failing.resize_index;
+        const stats = try planTokensWithDictionaryScratchReuse(&tokens, &dict_scratch, &scratch, &lazy_scratch, allocator, second, dictionary, options);
+        try std.testing.expect(!failing.has_induced_failure);
+        const reference = try planTokensWithDictionaryAlloc(std.testing.allocator, second, dictionary, options);
+        defer reference.deinit(std.testing.allocator);
+        try std.testing.expectEqualDeep(reference.tokens, tokens.items);
+        try std.testing.expectEqual(reference.stats, stats);
+    }
+}
+
 test "reusable level encoder matches the one-shot level wire" {
     var encoder = RawDeflateEncoder.init(std.testing.allocator);
     defer encoder.deinit();
@@ -2923,6 +2993,25 @@ fn planTokensWithDictionaryAlloc(allocator: std.mem.Allocator, input: []const u8
     };
 }
 
+/// Scratch-reusing counterpart of `planTokensWithDictionaryAlloc`. The hash
+/// and lazy dictionary planners keep their tables in `dict_scratch` and append
+/// into `tokens`; every other planner still allocates and its tokens are
+/// copied. The dispatch and the resulting tokens are unchanged.
+pub fn planTokensWithDictionaryScratchReuse(tokens: *std.ArrayList(lz77.Token), dict_scratch: *lz77.DictionaryGreedyScratch, scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, dictionary: []const u8, options: CompressionOptions) !lz77.PlanStats {
+    const normalized = normalizeOptionsForStrategy(options);
+    if (dictionary.len == 0) return planTokensScratchReuse(tokens, scratch, lazy_scratch, allocator, input, normalized);
+    if (normalized.strategy == .default and normalized.parser == .hash and
+        !(input.len <= 256 and normalized.lz77_options.window_len <= 16 * 1024 and normalized.lz77_options.max_chain <= 8))
+        return lz77.hashGreedyPlanWithDictionaryReuse(tokens, dict_scratch, allocator, input, dictionary, normalized.lz77_options);
+    if (normalized.strategy == .default and normalized.parser == .lazy)
+        return lz77.lazyGreedyPlanWithDictionaryReuse(tokens, dict_scratch, allocator, input, dictionary, normalized.lz77_options);
+    const plan = try planTokensWithDictionaryAlloc(allocator, input, dictionary, options);
+    defer plan.deinit(allocator);
+    tokens.clearRetainingCapacity();
+    try tokens.appendSlice(allocator, plan.tokens);
+    return plan.stats;
+}
+
 fn encodeRawBestTokensAlloc(allocator: std.mem.Allocator, input: []const u8, tokens: []const lz77.Token, options: CompressionOptions) ![]u8 {
     var writer = bitstream.BitWriter{};
     errdefer writer.deinit(allocator);
@@ -3116,6 +3205,46 @@ fn encodeRawBestWithDictionaryPrimaryAlloc(
     errdefer writer.deinit(allocator);
     try writeBestTokensBlock(allocator, &writer, input, plan.tokens, true, options);
     return writer.toOwnedSlice(allocator);
+}
+
+/// Scratch-reusing counterpart of `encodeRawBestWithDictionaryAlloc`. The
+/// stored fast path and the chunked optimal planner are unchanged; the
+/// remaining path plans through the retained tables and token capacity, and
+/// fallback candidates recurse through the same scratch. The wire equals
+/// `encodeRawBestWithDictionaryAlloc`.
+pub fn encodeRawBestWithDictionaryScratchReuse(tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), dict_scratch: *lz77.DictionaryGreedyScratch, scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, dictionary: []const u8, options: CompressionOptions) ![]u8 {
+    if (encode_total_budget.requested(options)) return encodeRawBestWithDictionaryAlloc(allocator, input, dictionary, options);
+    if (dictionary.len == 0 and usesStoredFastPath(input, options)) return encodeRawStoredAlloc(allocator, input);
+    var writer = bitstream.BitWriter{};
+    errdefer writer.deinit(allocator);
+    try writeBestStreamWithDictionaryScratchReuse(tokens, trimmed, dict_scratch, scratch, lazy_scratch, allocator, &writer, input, dictionary, options);
+    return writer.toOwnedSlice(allocator);
+}
+
+/// Dictionary counterpart of `writeBestStreamScratchReuse` for the raw and
+/// zlib reuse encoders. A shorter fallback candidate replaces the primary
+/// stream in place.
+fn writeBestStreamWithDictionaryScratchReuse(tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), dict_scratch: *lz77.DictionaryGreedyScratch, scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, writer: *bitstream.BitWriter, input: []const u8, dictionary: []const u8, options: CompressionOptions) EncodeError!void {
+    std.debug.assert(writer.bit_index == 0);
+    const start = writer.bytes.items.len;
+    errdefer writer.bytes.shrinkRetainingCapacity(start);
+    if (useChunkedDictionaryOptimal(input, dictionary, options)) {
+        const wire = try encodeRawBestSplitWithDictionaryScratchReuse(tokens, trimmed, scratch, lazy_scratch, allocator, input, dictionary, refined_chunk_len, options);
+        defer allocator.free(wire);
+        try writer.bytes.appendSlice(allocator, wire);
+    } else {
+        _ = try planTokensWithDictionaryScratchReuse(tokens, dict_scratch, scratch, lazy_scratch, allocator, input, dictionary, options);
+        try writeBestTokensBlock(allocator, writer, input, tokens.items, true, options);
+    }
+    for (bestFallbackCandidates(options).slice()) |fallback_options| {
+        const fallback = try encodeRawBestWithDictionaryScratchReuse(tokens, trimmed, dict_scratch, scratch, lazy_scratch, allocator, input, dictionary, fallback_options);
+        errdefer allocator.free(fallback);
+        if (fallback.len < writer.bytes.items.len - start) {
+            writer.bytes.shrinkRetainingCapacity(start);
+            try writer.bytes.appendSlice(allocator, fallback);
+        }
+        allocator.free(fallback);
+    }
 }
 
 pub fn encodeRawBestWithDictionaryAlloc(allocator: std.mem.Allocator, input: []const u8, dictionary: []const u8, options: CompressionOptions) ![]u8 {
@@ -9591,6 +9720,18 @@ pub fn encodeZlibBestWithDictionaryAlloc(allocator: std.mem.Allocator, input: []
         allocator.free(fallback);
     }
     return encoded;
+}
+
+/// Zlib counterpart of `encodeRawBestWithDictionaryScratchReuse`; the wire
+/// equals `encodeZlibBestWithDictionaryAlloc`.
+pub fn encodeZlibBestWithDictionaryScratchReuse(tokens: *std.ArrayList(lz77.Token), trimmed: *std.ArrayList(lz77.Token), dict_scratch: *lz77.DictionaryGreedyScratch, scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, input: []const u8, dictionary: []const u8, options: CompressionOptions) ![]u8 {
+    if (encode_total_budget.requested(options)) return encodeZlibBestWithDictionaryAlloc(allocator, input, dictionary, options);
+    if (dictionary.len == 0 and usesStoredFastPath(input, options)) return encodeZlibStoredWithDictionaryAlloc(allocator, input, dictionary);
+    var writer = bitstream.BitWriter{};
+    errdefer writer.deinit(allocator);
+    const header_len = try writeWrappedDeflatePrefix(allocator, &writer, dictionary);
+    try writeBestStreamWithDictionaryScratchReuse(tokens, trimmed, dict_scratch, scratch, lazy_scratch, allocator, &writer, input, dictionary, options);
+    return finishZlibFrame(allocator, &writer, input, header_len);
 }
 
 pub fn encodeZlibLevelAlloc(allocator: std.mem.Allocator, input: []const u8, level: u4) (Error || std.mem.Allocator.Error)![]u8 {

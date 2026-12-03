@@ -18,6 +18,8 @@ pub fn Encoder(comptime C: type) type {
         tokens: std.ArrayList(lz77.Token) = .empty,
         /// Trimmed tokens of the current split block.
         trimmed: std.ArrayList(lz77.Token) = .empty,
+        /// Retained tables of the hash and lazy dictionary planners.
+        dict_scratch: lz77.DictionaryGreedyScratch = .{},
 
         pub fn init(allocator: std.mem.Allocator) Self {
             return .{ .allocator = allocator };
@@ -29,11 +31,12 @@ pub fn Encoder(comptime C: type) type {
             self.lazy_hash_scratch.deinit(self.allocator);
             self.tokens.deinit(self.allocator);
             self.trimmed.deinit(self.allocator);
+            self.dict_scratch.deinit(self.allocator);
             self.* = undefined;
         }
 
         pub fn retainedHashScratchCapacity(self: *const Self) usize {
-            return self.hash_scratch.retainedCapacity() + self.lazy_hash_scratch.retainedCapacity() + (self.tokens.capacity + self.trimmed.capacity) * @sizeOf(lz77.Token);
+            return self.hash_scratch.retainedCapacity() + self.lazy_hash_scratch.retainedCapacity() + self.dict_scratch.retainedCapacity() + (self.tokens.capacity + self.trimmed.capacity) * @sizeOf(lz77.Token);
         }
 
         pub fn encodeStoredAlloc(self: *Self, input: []const u8) ![]u8 {
@@ -143,8 +146,12 @@ pub fn Encoder(comptime C: type) type {
         }
 
         pub fn encodeBestWithDictionaryAlloc(self: *Self, input: []const u8, dictionary: []const u8, options: CompressionOptions) ![]u8 {
-            if (encode_total_budget.requested(options)) return encode_total_budget.reusable(self, options, @This().encodeBestWithDictionaryAlloc, .{ self, input, dictionary, options }, .alloc);
-            return try C.encodeRawBestWithDictionaryAlloc(self.allocator, input, dictionary, options);
+            if (encode_total_budget.requested(options)) return encode_total_budget.reusableHash(self, options, @This().encodeBestWithDictionaryReuseInner, .{ self, input, dictionary, options }, .alloc);
+            return self.encodeBestWithDictionaryReuseInner(input, dictionary, options);
+        }
+
+        fn encodeBestWithDictionaryReuseInner(self: *Self, input: []const u8, dictionary: []const u8, options: CompressionOptions) ![]u8 {
+            return C.encodeRawBestWithDictionaryScratchReuse(&self.tokens, &self.trimmed, &self.dict_scratch, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, dictionary, options);
         }
 
         pub fn encodeBestSplitAlloc(self: *Self, input: []const u8, block_len: usize, options: CompressionOptions) ![]u8 {

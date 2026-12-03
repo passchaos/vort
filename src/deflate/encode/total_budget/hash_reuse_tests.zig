@@ -12,9 +12,11 @@ fn adaptiveSplit(comptime C: type) C.AdaptiveSplitOptions {
 }
 
 /// The wire a facade call takes: the best-block stream, the fixed-block
-/// stream, the fixed-size split stream of the best blocks, or the adaptive
-/// split stream of the best blocks.
-const Wire = enum { best, fixed, split, adaptive };
+/// stream, the fixed-size split stream of the best blocks, the adaptive split
+/// stream of the best blocks, or the best-block stream with a preset
+/// dictionary (raw and zlib only).
+const Wire = enum { best, fixed, split, adaptive, dictionary };
+const dictionary_text = "dictionary history for the requested-heap ledger test; repeated text. " ** 3;
 
 fn Encoder(comptime C: type, comptime wrapper: Wrapper) type {
     return switch (wrapper) {
@@ -35,12 +37,14 @@ fn encodeAlloc(comptime C: type, comptime wrapper: Wrapper, comptime wire: Wire,
             .fixed => owner.encodeFixedWithOptionsReuseAlloc(input, options),
             .split => owner.encodeBestSplitAlloc(input, split_block_len, options),
             .adaptive => owner.encodeBestAdaptiveSplitAlloc(input, options, adaptiveSplit(C)),
+            .dictionary => owner.encodeBestWithDictionaryAlloc(input, dictionary_text, options),
         },
         .gzip => switch (wire) {
             .best => owner.encodeBestWithHeaderReuseAlloc(input, options, .{}),
             .fixed => owner.encodeFixedWithHeaderReuseAlloc(input, options, .{}),
             .split => owner.encodeBestSplitWithHeaderAlloc(input, split_block_len, options, .{}),
             .adaptive => owner.encodeBestAdaptiveSplitWithHeaderAlloc(input, options, adaptiveSplit(C), .{}),
+            .dictionary => unreachable,
         },
     };
 }
@@ -50,12 +54,12 @@ fn encodeAppend(comptime C: type, comptime wrapper: Wrapper, comptime wire: Wire
         .raw, .zlib => switch (wire) {
             .best => owner.encodeBestWithOptionsReuseAppend(out, input, options),
             .fixed => owner.encodeFixedWithOptionsReuseAppend(out, input, options),
-            .split, .adaptive => unreachable,
+            .split, .adaptive, .dictionary => unreachable,
         },
         .gzip => switch (wire) {
             .best => owner.encodeBestWithHeaderReuseAppend(out, input, options, .{}),
             .fixed => owner.encodeFixedWithHeaderReuseAppend(out, input, options, .{}),
-            .split, .adaptive => unreachable,
+            .split, .adaptive, .dictionary => unreachable,
         },
     };
 }
@@ -66,6 +70,7 @@ pub fn contracts(comptime C: type) !void {
         try adoptedAlloc(C, wrapper, .fixed);
         try adoptedAlloc(C, wrapper, .split);
         try adoptedAlloc(C, wrapper, .adaptive);
+        if (wrapper != .gzip) try adoptedAlloc(C, wrapper, .dictionary);
         try adoptedAppend(C, wrapper, .best);
         try adoptedAppend(C, wrapper, .fixed);
         try inherited(C, wrapper);
@@ -198,12 +203,20 @@ fn inherited(comptime C: type, comptime wrapper: Wrapper) !void {
         const encoded = try encodeAlloc(C, wrapper, wire, &owner, input, options);
         lease.allocator().free(encoded);
     }
+    if (wrapper != .gzip) {
+        const encoded = try encodeAlloc(C, wrapper, .dictionary, &owner, input, options);
+        lease.allocator().free(encoded);
+    }
     const retained = count.live;
     try std.testing.expect(retained > 0);
     try std.testing.expectError(error.OutOfMemory, lease.allocator().alloc(u8, 64 * 1024 * 1024));
     try std.testing.expect(lease.snapshot().hit_limit);
     inline for (.{ Wire.best, Wire.fixed, Wire.split, Wire.adaptive }) |wire| {
         try std.testing.expectError(error.WorkingMemoryLimitExceeded, encodeAlloc(C, wrapper, wire, &owner, input, options));
+        try std.testing.expectEqual(retained, count.live);
+    }
+    if (wrapper != .gzip) {
+        try std.testing.expectError(error.WorkingMemoryLimitExceeded, encodeAlloc(C, wrapper, .dictionary, &owner, input, options));
         try std.testing.expectEqual(retained, count.live);
     }
     owner.deinit();
