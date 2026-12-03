@@ -62,6 +62,20 @@ pub fn Encoder(comptime C: type) type {
             return try C.encodeGzipFixedWithHeaderAlloc(self.allocator, input, options, header_options);
         }
 
+        /// Fixed-block encoding that keeps the full hash tables and the token
+        /// capacity across calls; the wire equals `encodeFixedWithHeaderAlloc`.
+        pub fn encodeFixedWithHeaderReuseAlloc(self: *Self, input: []const u8, options: CompressionOptions, header_options: GzipHeaderOptions) ![]u8 {
+            return C.encodeGzipFixedWithHeaderScratchReuse(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, options, header_options);
+        }
+
+        /// Append form of the fixed reuse encoder: a caller that retains the
+        /// tokens, the tables and the output capacity allocates nothing on a
+        /// warmed call. Returns the number of bytes appended; the wire equals
+        /// `encodeFixedWithHeaderAlloc`.
+        pub fn encodeFixedWithHeaderReuseAppend(self: *Self, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions, header_options: GzipHeaderOptions) !usize {
+            return C.encodeGzipFixedWithHeaderScratchReuseAppend(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, out, input, options, header_options);
+        }
+
         pub fn encodeFixedSplitAlloc(self: *Self, input: []const u8, block_len: usize, options: CompressionOptions) ![]u8 {
             if (encode_total_budget.requested(options)) {
                 if (block_len == 0) return error.InvalidBlockPlan;

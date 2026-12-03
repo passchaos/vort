@@ -56,6 +56,20 @@ pub fn Encoder(comptime C: type) type {
             return try C.encodeZlibFixedWithOptionsAlloc(self.allocator, input, options);
         }
 
+        /// Fixed-block encoding that keeps the full hash tables and the token
+        /// capacity across calls; the wire equals `encodeFixedWithOptionsAlloc`.
+        pub fn encodeFixedWithOptionsReuseAlloc(self: *Self, input: []const u8, options: CompressionOptions) ![]u8 {
+            return C.encodeZlibFixedWithOptionsScratchReuse(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, input, options);
+        }
+
+        /// Append form of the fixed reuse encoder: a caller that retains the
+        /// tokens, the tables and the output capacity allocates nothing on a
+        /// warmed call. Returns the number of bytes appended; the wire equals
+        /// `encodeFixedWithOptionsAlloc`.
+        pub fn encodeFixedWithOptionsReuseAppend(self: *Self, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions) !usize {
+            return C.encodeZlibFixedWithOptionsScratchReuseAppend(&self.tokens, &self.hash_scratch, &self.lazy_hash_scratch, self.allocator, out, input, options);
+        }
+
         pub fn encodeFixedWithDictionaryAlloc(self: *Self, input: []const u8, dictionary: []const u8, options: CompressionOptions) ![]u8 {
             if (encode_total_budget.requested(options)) return encode_total_budget.reusable(self, options, @This().encodeFixedWithDictionaryAlloc, .{ self, input, dictionary, options }, .alloc);
             return try C.encodeZlibFixedWithDictionaryAlloc(self.allocator, input, dictionary, options);
