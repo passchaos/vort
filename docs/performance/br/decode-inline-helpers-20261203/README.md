@@ -79,12 +79,13 @@ row is below 0.98x.
 
 ## Validation
 
-- Focused Brotli tests, ReleaseSafe: 1755/1758 pass. The two failures are
-  `checksum.test.CRC-32 PCLMUL runtime dispatch reaches the linked object on a
-  capable host` and its SSE4.2 twin; `test-br` builds `br_tests_mod` without the
-  CRC kernel objects, which only `vort_mod`, `vort_mod_releasefast` and
-  `tests_mod` link. They are unrelated to this change and pass in the full
-  gate through `tests_mod`.
+- Focused Brotli tests, ReleaseSafe: 1755/1758 pass at the measured commit.
+  The two failures are `checksum.test.CRC-32 PCLMUL runtime dispatch reaches
+  the linked object on a capable host` and its SSE4.2 twin; `test-br` built
+  `br_tests_mod` without the CRC kernel objects, which only `vort_mod`,
+  `vort_mod_releasefast` and `tests_mod` linked. They are unrelated to this
+  change. Linking the kernels into `br_tests_mod` brings the focused step to
+  1757/1758 with one skip.
 - The package validates offline: 360 rows, 1,080 children, 2,160 selected
   measured pairs and all paired-child RSS sidecars.
 - The full gate (`zig build -j6 test check check-wasm -Doptimize=ReleaseSafe`)

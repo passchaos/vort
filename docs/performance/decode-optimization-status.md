@@ -16,9 +16,11 @@ Brotli groups and both other codecs stay within noise, and no control row is
 below 0.98x after interleaved re-measurement. `resolveShortInto` keeps its
 `noinline`: inlining it slows the paired literal executor 4.1% on `x-ray`
 1 MiB q6, and forcing the two readers inline in every executor does the same.
-Focused Brotli tests pass 1755/1758; the two failures are the CRC dispatch
-linkage tests, which `test-br` never links kernel objects for. The full gate
-on `fc467b9b` is recorded here when it completes.
+Focused Brotli tests pass 1755/1758; the two failures were the CRC dispatch
+linkage tests, because `test-br` never linked the kernel objects. Linking
+them into `br_tests_mod` as `tests_mod` does brings the focused step to
+1757/1758 with one skip. The full gate on `fc467b9b` is recorded here when it
+completes.
 
 ## 2026-12-03 current-source decode baseline
 

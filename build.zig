@@ -638,6 +638,10 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     br_tests_mod.addObject(br_record_optimal_obj);
+    // The focused Brotli module also compiles the checksum dispatch tests;
+    // link the runtime kernels so they can reach the linked object as in tests_mod.
+    if (crc32_pclmul_obj) |obj| br_tests_mod.addObject(obj);
+    if (crc32c_sse42_obj) |obj| br_tests_mod.addObject(obj);
     @import("build/br_fixed_lengths.zig").register(b, target, optimize, br_tests_mod);
     @import("build/br_deferred_preferred.zig").register(b, optimize, br_tests_mod, wasm_target, wasm_br_record_optimal_obj, wasm_check_step);
     const br_test_filter = b.option(
