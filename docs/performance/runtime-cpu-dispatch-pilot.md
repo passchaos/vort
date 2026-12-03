@@ -105,6 +105,20 @@ build drops from 38.2 to 30.1 microseconds per frame, **1.27x**, with all
 eight pairs between 1.26 and 1.29. The decode side is where this kernel
 matters.
 
+## Kernels that do not benefit: the Zstd Huffman x2 decoder
+
+The x2 literal decoder is already a separate object, compiled for the
+build target. Building it with `+avx2` instead of baseline turns 66 xmm
+instructions into 36 ymm ones, so the compiler does vectorize more widely.
+It does not decode faster: on four compressed 64 KiB frames the equal-row
+throughput ratio is 0.9921 with every row inside noise (nci 0.979, xml
+1.007, dickens 0.986, mozilla 0.998). The kernel is bound by table-lookup
+latency and the bit reader, not by vector width, so it is not a runtime
+dispatch candidate. Deflate has no comptime feature branch and no inline
+asm at all; its hot loops are portable Zig the compiler vectorizes for the
+target, and a runtime object for them would mean compiling the decoder's
+state machine twice for a gain this measurement gives no reason to expect.
+
 ## Constraints
 
 - Identical results across the comptime, runtime and scalar paths on every
