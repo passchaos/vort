@@ -4,6 +4,22 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## 2026-12-03 Zstd L3 decode profile
+
+A short `perf record` on the weakest Zstd row, `mozilla` 1 MiB L3 (60.4% of
+libzstd), splits Vort's decode samples between the sequence executor
+`tryDecodeAllFseSplitDenseHuffmanSequencesNative` (104 samples) and per-block
+table construction: `sequence.small.compact_no_low.buildAssumeValid` 19,
+`decodeAllFseRawSequences` 15, `sequence.normalized_counts.parse` 8,
+`sequence.fse_builder.buildMapped` 8, the predefined offset table 7 and the
+four-stream Huffman reservoir 5, about 62 samples or 37% of Vort's decode
+samples. libzstd spends 104 in `ZSTD_decompressBlock_internal` and 14 in
+`ZSTD_buildFSETable`, about 12%. Vort's FSE table construction is therefore
+the next Zstd lever: compare `buildAssumeValid` and `buildMapped` with
+libzstd's single-pass spread, and measure on the L3 rows where blocks are
+small and numerous. This is a profile taken while the full gate ran, so the
+proportions are indicative, not a timing claim.
+
 ## 2026-12-03 Brotli bit-reader register screen
 
 After the per-command inlining, the wide external-literal executor still
