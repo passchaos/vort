@@ -26,6 +26,14 @@ search with the uncached one on generated blocks that exercise the pruning,
 and the borrowed history with the copying one. The full gate on `01f855c8`
 passed with 426/426 steps, 6148/6150 tests and 2 skipped.
 
+The same sweep of the other two ladders is in
+[level-ladders-20261205](level-ladders-20261205/README.md). Deflate levels 2
+and 3 are 3.6%–25.9% larger than level 1 because they never select a dynamic
+Huffman block, and levels 8 and 9 return one frame. Brotli q1 is larger than
+q0 on two inputs, q8 to q11 are larger than q7 on two inputs, and q11 is
+larger than q10 on all six. These repairs change default frames and wait
+for the ladder decision together with Zstd.
+
 ## 2026-12-05 Retention batches timed, Zstd level ladder defects recorded
 
 The [timing follow-up](reusable-encoder-allocations-20261204/README.md#throughput-of-the-retention-batches)
