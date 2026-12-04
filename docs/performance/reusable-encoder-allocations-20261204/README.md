@@ -360,15 +360,18 @@ This is the repeated entropy planning that the architecture note ranks
 first: every duplicate-match candidate that passes the length prune is
 priced with a complete literal plan. The candidates of one search could
 share an incrementally updated histogram, and the equal-length candidates
-that pass the prune without winning are the ones to count first.
+that pass the prune without winning are the ones to count first. The raw
+rows are in `mozilla-scaling.txt.gz`, `mozilla-slices.txt.gz` and
+`perf-mozilla-full.txt.gz`; the probes and scripts are in
+`timing-probes.tar.gz`.
 
 Making the HQ policy the default for high levels, or routing levels 4 to 22
 through the controlled parsers, would change the default frames of those
-levels; the second also trades up to 2% on some small inputs for 3x–5x
-speed. Both need a decision, and the second needs a decision on callers
-that set a working-memory cap for the current default path. The level 4 and
-5 slowdown, the level 3 inversion, the small-block encoding mode and the
-slow content cliff are defects of the default path itself.
+levels; the second also trades up to 2% on the small inputs and 4.4% on
+`mr` for 3x–6x speed. Both need a decision, and the second needs a decision
+on callers that set a working-memory cap for the current default path. The
+level 4 and 5 slowdown, the level 3 inversion, the small-block encoding
+mode and the slow content cliff are defects of the default path itself.
 
 ## What remains
 
