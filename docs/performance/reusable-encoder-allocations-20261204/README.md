@@ -38,8 +38,8 @@ An event is one allocation, resize or remap request made by the warmed call.
 | `LevelFrameEncoder.encodeScratch` | 7 | 2,818 | 1,231 |
 | `LevelFrameEncoder.encodeScratch` | 19 | 3,093 | 1,506 |
 | `PlannedStreamEncoder.encodeChunksScratchWithOptions` | q5 | 748 | **220** |
-| `PlannedStreamEncoder.encodeChunksScratchWithOptions` | q8 | 2,052 | 1,524 |
-| `PlannedStreamEncoder.encodeChunksScratchWithOptions` | q11 | 27,118 | 25,134 |
+| `PlannedStreamEncoder.encodeChunksScratchWithOptions` | q8 | 2,052 | **1,496** |
+| `PlannedStreamEncoder.encodeChunksScratchWithOptions` | q11 | 27,118 | **24,860** |
 
 The captured wires are byte-identical before and after: 3,883,036 bytes over
 Zstd levels 1, 3, 7 and 19, and 2,914,423 bytes over Brotli q5, q8 and q11.
@@ -54,17 +54,24 @@ Zstd levels 1, 3, 7 and 19, and 2,914,423 bytes over Brotli q5, q8 and q11.
 - Zstd level 3 added the controlled search index: a 32 Ki prefix head, the
   sampled prefix nodes, the block links and a per-block head, about 1.3 MiB
   per 128 KiB block. `IndexScratch` retains them in the same block scratch.
+- Zstd level 3 also allocated the controlled search index per block: a
+  32 Ki prefix head, the sampled prefix nodes, the block links and a
+  per-block head, about 1.3 MiB per 128 KiB block. `IndexScratch` retains
+  them in the same block scratch.
 - Brotli q5 allocated in `literal_context_split.chooseSuffix`, in
   `considerPlannedMetaBlockPolicy` and, for most of its bytes, in
   `lz77.optimalPlanAlloc`. The planned encoder state now owns an
-  `OptimalScratch` and plans through `optimalPlanReuse`.
+  `OptimalScratch` and plans through `optimalPlanReuse`, and it owns the
+  literal-context proposal workspace, so a meta-block whose literal histogram
+  repeats the retained one reuses the cached proposals.
 
 ## What remains
 
 - Zstd levels 7 and 19 keep 1,231 and 1,506 events per MiB in the HQ
   path: per-block record buffers, entropy candidates and table construction.
-- Brotli keeps `literal_context_split.chooseSuffix` (three buffers of
-  0.13–0.52 MiB per meta-block), `command_plan.buildAlloc` and the policy
-  candidate lists; q11 keeps 25,134 events per MiB.
+- Brotli keeps the context search's analysis buffer, tree score cache and
+  entropy weight table for every cache miss (three buffers of 0.13–0.52 MiB
+  per meta-block), `command_plan.buildAlloc` and the policy candidate lists;
+  q11 keeps 24,860 events per MiB.
 - The retained buffers join each codec's requested-heap ledger, so a cap
   below the retained capacity is refused before any byte changes.
