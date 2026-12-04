@@ -33,9 +33,18 @@ MiB per meta-block), in `considerPlannedMetaBlockPolicy`, and above all in
 
 The Deflate increment above is therefore the template, not the exception:
 retain the per-block buffers in the encoder state, deny every allocation on a
-warmed call in a test, and keep the wire byte-identical. The Brotli optimal
-planner is the most direct slice because the scratch API exists; the Zstd
-fast-path literal section is next. The audit source is kept at
+warmed call in a test, and keep the wire byte-identical.
+
+The first slice lands for the Brotli optimal planner. The planned encoder
+state now owns an `OptimalScratch` and evaluates meta-block policies through
+`optimalPlanReuse`; the retained capacity joins the requested-heap ledger.
+On the same 1 MiB input the warmed call drops from **748 to 220** allocation
+events at q5, from **2,052 to 1,524** at q8 and from **27,118 to 25,134** at
+q11, and the captured wires of all three qualities are byte-identical to the
+baseline (2,914,423 bytes, one SHA-256). The remaining Brotli events come
+from `literal_context_split.chooseSuffix`, `command_plan.buildAlloc` and the
+policy candidate lists; the Zstd fast-path literal section is next. The audit
+source is kept at
 `/tmp/vort-goal-20261202/decode-refresh-20261203/warm_audit.zig` with its
 traces in `warm-audit.txt`.
 
