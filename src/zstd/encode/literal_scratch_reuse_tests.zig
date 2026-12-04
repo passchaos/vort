@@ -40,3 +40,28 @@ pub fn contracts(comptime C: type) !void {
         try std.testing.expectEqualSlices(u8, first, other_decoded);
     }
 }
+
+pub fn ladderContracts(comptime C: type) !void {
+    const a = std.testing.allocator;
+    // A multi-block frame above the Zstd block maximum exercises the larger
+    // adaptive probe and the deferred smallest candidate; a single-block
+    // frame exercises the plain ladder.
+    const large = try a.alloc(u8, 300 * 1024);
+    defer a.free(large);
+    const small = try a.alloc(u8, 40 * 1024);
+    defer a.free(small);
+    fill(large, 0x51ed_270b);
+    fill(small, 0x9e37_79b9);
+    for ([_]c_int{ 4, 7, 12, 19 }) |level| {
+        for ([_][]const u8{ large, small }) |input| {
+            const one_shot = try C.encodeFrameWithLevelAndOptionsAlloc(a, input, level, .{});
+            defer a.free(one_shot);
+            var encoder = C.LevelFrameEncoder.init(a);
+            defer encoder.deinit();
+            _ = try encoder.encodeScratch(input, level);
+            const retained = try encoder.retainedRequestedBytes();
+            try std.testing.expectEqualSlices(u8, one_shot, try encoder.encodeScratch(input, level));
+            try std.testing.expectEqual(retained, try encoder.retainedRequestedBytes());
+        }
+    }
+}

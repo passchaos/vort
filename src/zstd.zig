@@ -10355,6 +10355,10 @@ pub const LevelFrameEncoder = struct {
     memory: ?total_budget.Reusable = null,
     primary: NativeFrameEncoder,
     output_scratch: std.ArrayList(u8) = .empty,
+    /// Incumbent frame of the level's adaptive ladder. The candidates run
+    /// through `primary` one after another, so the current winner is copied
+    /// here before the next candidate overwrites the encoder's output.
+    candidate_scratch: std.ArrayList(u8) = .empty,
 
     dictionary_binding: prefix_binding.Slot(NativeDictionary) = .{},
 
@@ -10387,10 +10391,12 @@ pub const LevelFrameEncoder = struct {
     }
 
     pub fn retainedRequestedBytes(self: *const LevelFrameEncoder) error{IntegerOverflow}!usize {
-        return std.math.add(usize, try ownedArrayListBytes(&self.output_scratch), try self.primary.retainedRequestedBytes()) catch error.IntegerOverflow;
+        const lists = std.math.add(usize, try ownedArrayListBytes(&self.output_scratch), try ownedArrayListBytes(&self.candidate_scratch)) catch return error.IntegerOverflow;
+        return std.math.add(usize, lists, try self.primary.retainedRequestedBytes()) catch error.IntegerOverflow;
     }
 
     pub fn deinit(self: *LevelFrameEncoder) void {
+        self.candidate_scratch.deinit(self.allocator);
         self.output_scratch.deinit(self.allocator);
         self.primary.deinit();
         if (self.memory) |*owner| owner.deinit();
@@ -10460,14 +10466,145 @@ pub const LevelFrameEncoder = struct {
             if (primary.frame.len <= input.len / 32) return primary.frame;
         }
 
-        self.output_scratch.clearRetainingCapacity();
-        const selected = encodeFrameWithLevelAndOptionsAlloc(self.allocator, input, level, options) catch |err| {
-            self.output_scratch.clearRetainingCapacity();
-            return err;
-        };
-        defer self.allocator.free(selected);
-        try self.output_scratch.appendSlice(self.allocator, selected);
-        return self.output_scratch.items;
+        return self.encodeLevelLadderScratchReuse(input, level, options);
+    }
+
+    /// Keeps `frame` as the ladder's incumbent.
+    fn retainCandidate(self: *LevelFrameEncoder, frame: []const u8) Error!void {
+        self.candidate_scratch.clearRetainingCapacity();
+        try self.candidate_scratch.appendSlice(self.allocator, frame);
+    }
+
+    /// Reusable form of `encodeFrameWithLevelAndOptionsAllocUnbudgeted` for the
+    /// levels and inputs that reach the adaptive ladder. Every candidate runs
+    /// through the retained primary encoder, so a warmed encoder allocates
+    /// nothing for the ladder; the candidate set, order and arbitration are
+    /// unchanged and the wire equals the one-shot encoder.
+    fn encodeLevelLadderScratchReuse(self: *LevelFrameEncoder, input: []const u8, level: c_int, options: FrameOptions) Error![]const u8 {
+        if (input.len > std.compress.zstd.block_size_max) {
+            if (try self.probeDecisiveLargerAdaptiveScratchReuse(input, level, options)) |larger| return larger;
+        }
+        return self.encodeFrameLadderImplScratchReuse(input, level, options);
+    }
+
+    /// Reusable form of `probeDecisiveLargerAdaptiveFrame`.
+    fn probeDecisiveLargerAdaptiveScratchReuse(self: *LevelFrameEncoder, input: []const u8, level: c_int, options: FrameOptions) Error!?[]const u8 {
+        const primary_options = try nativeFrameOptionsForLevel(level, options);
+        if (level <= 0 or preferSerialMixedSearch(input) or !hasQuarterTailHistoryEvidence(input)) return null;
+        const larger_block_size = preflightAdaptiveBlockSize(level);
+        if (larger_block_size >= input.len or larger_block_size == primary_options.block_size_max) return null;
+        // The fallback run overwrites the encoder's output, so the larger
+        // candidate is kept before it starts.
+        try self.retainCandidate((try self.primary.encodeScratch(input, adaptiveLevelCandidateOptions(primary_options, larger_block_size))).frame);
+        var larger_len = self.candidate_scratch.items.len;
+        if (level >= 19) {
+            const fallback_block_size = adaptiveLevelBlockSizes(level)[1];
+            if (fallback_block_size < input.len and fallback_block_size != larger_block_size) {
+                const fallback = (try self.primary.encodeScratch(input, adaptiveLevelCandidateOptions(primary_options, fallback_block_size))).frame;
+                if (fallback.len < larger_len) {
+                    larger_len = fallback.len;
+                    try self.retainCandidate(fallback);
+                }
+            }
+        }
+        if (larger_len <= input.len / 4) return self.candidate_scratch.items;
+        return null;
+    }
+
+    /// Reusable form of `encodeFrameWithLevelAndOptionsAllocImpl`.
+    fn encodeFrameLadderImplScratchReuse(self: *LevelFrameEncoder, input: []const u8, level: c_int, options: FrameOptions) Error![]const u8 {
+        const primary_options = try nativeFrameOptionsForLevel(level, options);
+        const wide_primary_is_final = shouldReturnFastWidePrimary(input, level, primary_options.block_size_max);
+        const probe_ratio_wide_primary = shouldProbeRatioDecisiveWidePrimary(input, level, primary_options.block_size_max);
+        var have_primary = false;
+        var primary_len: usize = 0;
+        if (level > 0 and
+            input.len > 8 * 1024 and
+            input.len <= primary_options.block_size_max and
+            (level == 1 or wide_primary_is_final or probe_ratio_wide_primary or findPrefixTailDuplicateMatch(input) != null))
+        {
+            const primary = (try self.primary.encodeScratch(input, primary_options)).frame;
+            const decisive_ratio: usize = if (level == 1) 32 else 256;
+            if (primary.len <= input.len / decisive_ratio or
+                (probe_ratio_wide_primary and primary.len <= input.len / 3)) return primary;
+            if (level == 1 or wide_primary_is_final or probe_ratio_wide_primary) {
+                try self.retainCandidate(primary);
+                have_primary = true;
+                primary_len = primary.len;
+            }
+        }
+        if (shouldProbeRatioDecisivePrimary(input, level, primary_options.block_size_max)) {
+            const primary = (try self.primary.encodeScratch(input, primary_options)).frame;
+            if (primary.len <= input.len / 32) return primary;
+            try self.retainCandidate(primary);
+            have_primary = true;
+            primary_len = primary.len;
+        }
+        if (wide_primary_is_final and have_primary) return self.candidate_scratch.items;
+        if (level > 0 and input.len > 8 * 1024) {
+            const block_sizes = adaptiveLevelBlockSizes(level);
+            const defer_smallest_candidate = input.len > deferred_adaptive_candidate_input_min;
+            var candidates: [2]NativeFrameOptions = undefined;
+            var candidate_count: usize = 0;
+            for (block_sizes, 0..) |block_size, i| {
+                if (block_size >= input.len or block_size == primary_options.block_size_max) continue;
+                if (defer_smallest_candidate and i == 0) continue;
+                candidates[candidate_count] = adaptiveLevelCandidateOptions(primary_options, block_size);
+                candidate_count += 1;
+            }
+            if (candidate_count != 0) {
+                if (!have_primary) {
+                    const primary = (try self.primary.encodeScratch(input, primary_options)).frame;
+                    try self.retainCandidate(primary);
+                    primary_len = primary.len;
+                    have_primary = true;
+                }
+                var best_len = primary_len;
+                var adaptive_competitive = false;
+                var larger_adaptive_len: ?usize = null;
+                for (candidates[0..candidate_count]) |split_options| {
+                    const result = (try self.primary.encodeScratch(input, split_options)).frame;
+                    larger_adaptive_len = result.len;
+                    adaptive_competitive = adaptive_competitive or if (level >= 2 and level <= 5)
+                        adaptiveCandidateCanTriggerDeferred(result.len, best_len)
+                    else
+                        result.len <= best_len;
+                    if (result.len < best_len) {
+                        best_len = result.len;
+                        try self.retainCandidate(result);
+                    }
+                }
+                const larger_is_decisive = if (larger_adaptive_len) |larger_len|
+                    largerAdaptiveCandidateIsDecisive(input, larger_len, primary_len)
+                else
+                    false;
+                if (defer_smallest_candidate and adaptive_competitive and
+                    !larger_is_decisive and
+                    block_sizes[0] < input.len and block_sizes[0] != primary_options.block_size_max)
+                {
+                    const split_options = adaptiveLevelCandidateOptions(primary_options, block_sizes[0]);
+                    const candidate = (try self.primary.encodeScratch(input, split_options)).frame;
+                    if (candidate.len < best_len) try self.retainCandidate(candidate);
+                }
+                return self.candidate_scratch.items;
+            }
+        }
+        if (!have_primary) {
+            const primary = (try self.primary.encodeScratch(input, primary_options)).frame;
+            try self.retainCandidate(primary);
+            have_primary = true;
+        }
+        var best_len = self.candidate_scratch.items.len;
+        for (adaptiveLevelBlockSizes(level)) |block_size| {
+            if (block_size >= input.len or block_size == primary_options.block_size_max) continue;
+            const split_options = adaptiveLevelCandidateOptions(primary_options, block_size);
+            const candidate = (try self.primary.encodeScratch(input, split_options)).frame;
+            if (candidate.len < best_len) {
+                best_len = candidate.len;
+                try self.retainCandidate(candidate);
+            }
+        }
+        return self.candidate_scratch.items;
     }
 
     pub fn encodeAlloc(self: *LevelFrameEncoder, input: []const u8, level: c_int) Error![]u8 {
@@ -21354,6 +21491,7 @@ const SingleSequenceEmitScratch = struct {
     literals_prefix: std.ArrayList(u8) = .empty,
     payload: std.ArrayList(u8) = .empty,
     sequence_bits: std.ArrayList(u8) = .empty,
+    small_huffman: SmallHuffmanEmitScratch = .{},
     repeated_prune_best_len: usize = 0,
     repeated_prune_max_byte_frequency: u16 = 0,
 
@@ -21364,6 +21502,7 @@ const SingleSequenceEmitScratch = struct {
     }
 
     fn deinit(self: *SingleSequenceEmitScratch, allocator: std.mem.Allocator) void {
+        self.small_huffman.deinit(allocator);
         self.sequence_bits.deinit(allocator);
         self.payload.deinit(allocator);
         self.literals_prefix.deinit(allocator);
@@ -27002,7 +27141,7 @@ fn emitBestSequenceCompressedBlockWithScratch(
         scratch.clearRetainingCapacity();
         break :blk &scratch.literals_prefix;
     } else &local_literals_prefix;
-    _ = try emitSequenceLiteralsSection(allocator, null, literals_prefix, block, literal_lens, literal_ends, tail_start);
+    _ = try emitSequenceLiteralsSection(allocator, if (single_scratch) |scratch| &scratch.small_huffman else null, literals_prefix, block, literal_lens, literal_ends, tail_start);
 
     if (literal_lens.len == 1 and offsets.len == 1 and match_lens.len == 1 and
         (!builtin.is_test or !test_disable_single_sequence_winner_only))
@@ -32331,6 +32470,10 @@ test "Zstd Huffman fallback public exact peak quota and backing OOM" {
 }
 test "Zstd level encoder retains the literal section scratch" {
     try @import("zstd/encode/literal_scratch_reuse_tests.zig").contracts(@This());
+}
+
+test "Zstd level encoder's adaptive ladder matches the one-shot level encoder" {
+    try @import("zstd/encode/literal_scratch_reuse_tests.zig").ladderContracts(@This());
 }
 
 test "Zstd Huffman fallback strict metadata ties retain direct and log5" {
