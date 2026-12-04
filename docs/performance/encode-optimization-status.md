@@ -53,9 +53,21 @@ counts arrays of lists so the ledger charges the stream buffers. On the same
 1 MiB input the warmed call drops from **76 to 3** allocation events at L1,
 from **143 to 55** at L3, from **2,818 to 1,231** at L7 and from **3,093 to
 1,506** at L19, again with byte-identical wires (3,883,036 bytes captured).
-What remains on the Zstd side are the per-block record buffers of the
-controlled frame writer and the higher-level candidate lists. The audit
-source is kept at
+The controlled match index follows for level 3: `IndexScratch` retains the
+prefix head, the sampled prefix nodes, the block links and the per-block
+head that `controlled_search.planReuse` previously allocated and cleared for
+every block, about 1.3 MiB per 128 KiB block. The warmed level 3 call drops
+from 55 to **24** events, 143 before the two Zstd slices, again with identical
+wires. On the Brotli side the planned encoder state now owns the
+literal-context proposal workspace, so a meta-block whose literal histogram
+repeats the retained one reuses the cached proposals: q8 drops from 1,524 to
+**1,496** events and q11 from 25,134 to **24,860**. What remains on the Zstd
+side are the HQ path's per-block record buffers, entropy candidates and table
+construction; on the Brotli side the context search still builds its analysis
+buffer, tree score cache and entropy weight table for every cache miss, and
+`command_plan.buildAlloc` and the policy candidate lists still allocate. The
+audit package is `docs/performance/reusable-encoder-allocations-20261204/`;
+its source is also kept at
 `/tmp/vort-goal-20261202/decode-refresh-20261203/warm_audit.zig` with its
 traces in `warm-audit.txt`.
 
