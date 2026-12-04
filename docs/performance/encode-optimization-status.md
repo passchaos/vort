@@ -1,5 +1,44 @@
 # Encoder optimization status
 
+## 2026-12-04 Zstd and Brotli reusable encoders still allocate per warmed call
+
+An allocation audit of the reusable Zstd and Brotli encoders corrects the
+earlier assumption that only the Deflate facades lacked retained planning
+state. Each encoder encoded the same 1 MiB input four times, then a second
+1 MiB input once more; the table counts allocation and resize events of that
+warmed call, and a call with every later allocation denied fails with
+`OutOfMemory` in every row.
+
+| Encoder call | Level | Events on the warmed call |
+| --- | ---: | ---: |
+| `LevelFrameEncoder.encodeScratch` | 1 | 52 allocations, 16 resizes |
+| `LevelFrameEncoder.encodeScratch` | 3 | 119 allocations, 16 resizes |
+| `LevelFrameEncoder.encodeScratch` | 7 | 2,082 allocations, 277 resizes |
+| `LevelFrameEncoder.encodeScratch` | 12 | 2,202 allocations, 369 resizes |
+| `LevelFrameEncoder.encodeScratch` | 19 | 2,202 allocations, 369 resizes |
+| `PlannedStreamEncoder.encodeChunksScratchWithOptions` | q5 | 417 allocations, 190 resizes |
+| `PlannedStreamEncoder.encodeChunksScratchWithOptions` | q8 | 1,428 allocations, 358 resizes |
+| `PlannedStreamEncoder.encodeChunksScratchWithOptions` | q11 | 24,588 allocations, 1,626 resizes |
+
+Stack traces of the first events locate the sources. Zstd level 1 allocates
+in `emitSmallHuffmanLiteralBlock` (a fresh Huffman tree list and payload list
+per block), `emitHuffmanLiteralsSectionWithPlan` (four fresh literal streams
+of about 48 KiB per block) and `emitFseNormalizedCount`. Zstd level 3 adds
+per-block record buffers in `controlled_frame.writeBlockImpl` and the same
+literal-section lists through `emitSequenceHuffmanLiteralsSection`. Brotli q5
+allocates in `literal_context_split.chooseSuffix` (three buffers of 0.13–0.52
+MiB per meta-block), in `considerPlannedMetaBlockPolicy`, and above all in
+`lz77.optimalPlanAlloc`, which `writePlannedStreamMetaBlock` calls although
+`optimalPlanReuse` with a retained `OptimalScratch` already exists.
+
+The Deflate increment above is therefore the template, not the exception:
+retain the per-block buffers in the encoder state, deny every allocation on a
+warmed call in a test, and keep the wire byte-identical. The Brotli optimal
+planner is the most direct slice because the scratch API exists; the Zstd
+fast-path literal section is next. The audit source is kept at
+`/tmp/vort-goal-20261202/decode-refresh-20261203/warm_audit.zig` with its
+traces in `warm-audit.txt`.
+
 ## 2026-12-04 best-block and wrapped reuse paths landed
 
 The [reusable Deflate encoder](deflate/hash-scratch-reuse-20261204/README.md#best-block-and-wrapped-paths-2026-12-04)

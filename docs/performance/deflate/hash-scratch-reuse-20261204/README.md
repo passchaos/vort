@@ -233,7 +233,8 @@ dictionary commits, passed with 426/426 steps, 6141/6143 tests and 2 skipped
 - The one-shot level facades allocate by contract; the allocating-preset rows
   of the encode matrix will not move until a caller holds a reusable encoder,
   so the matrix should add warmed reusable rows next to them.
-- Zstd `NativeFrameEncoder` and Brotli `PlannedStreamEncoder` already retain
-  their match-finder and token scratch and carry requested-heap ledgers, so
-  the facade gap was Deflate-only; their warmed allocation counts are still
-  unmeasured.
+- Zstd `LevelFrameEncoder` and Brotli `PlannedStreamEncoder` retain some
+  match-finder and token scratch and carry requested-heap ledgers, but a
+  warmed 1 MiB encode still makes 52 to 2,202 allocation events on the Zstd
+  side and 417 to 24,588 on the Brotli side, depending on the level. The
+  encode ledger records the sites; the same retention work applies there.
