@@ -35,8 +35,8 @@ An event is one allocation, resize or remap request made by the warmed call.
 | --- | ---: | ---: | ---: |
 | `LevelFrameEncoder.encodeScratch` | 1 | 76 | **3** |
 | `LevelFrameEncoder.encodeScratch` | 3 | 143 | **24** |
-| `LevelFrameEncoder.encodeScratch` | 7 | 2,818 | 1,231 |
-| `LevelFrameEncoder.encodeScratch` | 19 | 3,093 | 1,506 |
+| `LevelFrameEncoder.encodeScratch` | 7 | 2,818 | **1,078** |
+| `LevelFrameEncoder.encodeScratch` | 19 | 3,093 | **1,391** |
 | `PlannedStreamEncoder.encodeChunksScratchWithOptions` | q5 | 748 | **76** |
 | `PlannedStreamEncoder.encodeChunksScratchWithOptions` | q8 | 2,052 | **1,338** |
 | `PlannedStreamEncoder.encodeChunksScratchWithOptions` | q11 | 27,118 | **24,326** |
@@ -51,6 +51,10 @@ Zstd levels 1, 3, 7 and 19, and 2,914,423 bytes over Brotli q5, q8 and q11.
   (four fresh literal streams of about 48 KiB per block) and
   `emitFseNormalizedCount`. `SmallHuffmanEmitScratch` now retains those lists
   in `NativeBlockEncodeScratch`.
+- Zstd levels above 3 fell back to the one-shot level function, which
+  builds a fresh frame encoder for the primary frame and for every adaptive
+  split candidate. The ladder now runs through the level encoder's retained
+  primary encoder.
 - Zstd level 3 added the controlled search index: a 32 Ki prefix head, the
   sampled prefix nodes, the block links and a per-block head, about 1.3 MiB
   per 128 KiB block. `IndexScratch` retains them in the same block scratch.
@@ -87,8 +91,10 @@ retained optimal command list, passed with 426/426 steps, 6145/6147 tests and
 
 ## What remains
 
-- Zstd levels 7 and 19 keep 1,231 and 1,506 events per MiB in the HQ
-  path: per-block record buffers, entropy candidates and table construction.
+- Zstd levels 7 and 19 keep 1,078 and 1,391 events per MiB in the HQ path:
+  the literal section emitters reached without a scratch, the allocating
+  LZ77 planners the match planner still calls, per-block record buffers,
+  entropy candidates and table construction.
 - Brotli keeps the long tail of the meta-block candidate evaluation: the
   adaptive literal split, the command and distance split search, the
   distance parameter alternative and the entropy models allocate per policy;

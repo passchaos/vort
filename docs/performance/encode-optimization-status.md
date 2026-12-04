@@ -75,14 +75,23 @@ long tail of the meta-block candidate evaluation: the adaptive literal split,
 the command and distance split search, the distance parameter alternative and
 the entropy models each allocate per policy. What remains on the Zstd side
 are the HQ path's per-block record buffers, entropy candidates and table
-construction. A trace of the first 70 events of the warmed level 7 call maps
-them: 13 in `emitHashMatchCompressedBlockWithSequenceScratch`, 13 in the
-allocating `hashGreedyPlanAllocWithPosition` that the match planner still
-calls through `hashGreedyPlanTinyAllocWithAnchor`, 17 in the literal section
-emitters reached with a null scratch from `emitBestSequenceCompressedBlockWithScratch`
-and from `emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl`, whose
-block scratch is a local of the call rather than the encoder's retained one,
-and the rest in the sequence table plans and the history preparation. The
+construction. The larger cause came first: for levels above 3 the level
+encoder fell back to the one-shot level function, which builds a fresh frame
+encoder for the primary frame and for every adaptive split candidate. The
+ladder now runs through the encoder's retained primary encoder with the same
+candidate set, order and arbitration, and the incumbent frame is kept in a
+retained candidate list. The warmed call drops from 1,231 to **1,078** events
+at level 7 and from 1,506 to **1,391** at level 19, with wires byte-identical
+to the baseline and to the one-shot level encoder on single-block and
+multi-block frames. A trace of the first 90 remaining events of the warmed
+level 7 call maps them: about 48 in the literal section emitters that
+`emitBestSequenceCompressedBlock` reaches with a null scratch, because its
+many callers go through the wrapper without a scratch; 12 in
+`emitHashMatchCompressedBlockWithSequenceScratch`; 20 in the allocating LZ77
+planners that the match planner still calls (`hashGreedyPlanAllocWithPosition`
+through `hashGreedyPlanTinyAllocWithAnchor` and
+`hashLazyGreedyPlanWithTables`); and the rest in the sequence table plans,
+the normalized count emitter and the history preparation. The
 audit package is
 `docs/performance/reusable-encoder-allocations-20261204/`. The full gate on
 `94880aa5`, the HEAD that carried the first slices, passed: **426/426 steps,
