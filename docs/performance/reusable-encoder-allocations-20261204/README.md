@@ -89,6 +89,10 @@ The full gate on `a054fdf9`, which adds the context search buffers and the
 retained optimal command list, passed with 426/426 steps, 6145/6147 tests and
 2 skipped (16:50–19:27, `full-gate-a054fdf9.log.gz`).
 
+The full gate on `6b11758f`, which adds the level encoder's retained
+adaptive ladder, passed with 426/426 steps, 6146/6148 tests and 2 skipped
+(19:40–23:06 on a cleared build cache, `full-gate-6b11758f.log.gz`).
+
 ## What remains
 
 - Zstd levels 7 and 19 keep 1,078 and 1,391 events per MiB in the HQ path:

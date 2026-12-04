@@ -99,7 +99,9 @@ audit package is
 -Doptimize=ReleaseSafe`, 13:33–16:11), and the full gate on `a054fdf9`, which
 adds the context search buffers and the retained command list, passed with
 **426/426 steps, 6145/6147 tests, 2 skipped, exit 0** (16:50–19:27). The
-audit source is also kept at
+full gate on `6b11758f`, which adds the level encoder's retained adaptive
+ladder, passed with **426/426 steps, 6146/6148 tests, 2 skipped, exit 0**
+(19:40–23:06 on a cleared build cache). The audit source is also kept at
 `/tmp/vort-goal-20261202/decode-refresh-20261203/warm_audit.zig` with its
 traces in `warm-audit.txt`.
 
