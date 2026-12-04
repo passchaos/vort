@@ -81,6 +81,10 @@ cover the new tests (`optimal_scratch_reuse_tests.zig`,
 `literal_scratch_reuse_tests.zig`) and the memory, retained-capacity,
 parallel, literal and Huffman suites of both codecs.
 
+The full gate on `a054fdf9`, which adds the context search buffers and the
+retained optimal command list, passed with 426/426 steps, 6145/6147 tests and
+2 skipped (16:50–19:27, `full-gate-a054fdf9.log.gz`).
+
 ## What remains
 
 - Zstd levels 7 and 19 keep 1,231 and 1,506 events per MiB in the HQ

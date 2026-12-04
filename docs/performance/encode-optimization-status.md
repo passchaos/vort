@@ -87,7 +87,10 @@ audit package is
 `docs/performance/reusable-encoder-allocations-20261204/`. The full gate on
 `94880aa5`, the HEAD that carried the first slices, passed: **426/426 steps,
 6144/6146 tests, 2 skipped, exit 0** (`zig build -j12 test check check-wasm
--Doptimize=ReleaseSafe`, 13:33–16:11). The audit source is also kept at
+-Doptimize=ReleaseSafe`, 13:33–16:11), and the full gate on `a054fdf9`, which
+adds the context search buffers and the retained command list, passed with
+**426/426 steps, 6145/6147 tests, 2 skipped, exit 0** (16:50–19:27). The
+audit source is also kept at
 `/tmp/vort-goal-20261202/decode-refresh-20261203/warm_audit.zig` with its
 traces in `warm-audit.txt`.
 
