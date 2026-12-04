@@ -47,6 +47,12 @@ until the timing screen runs on a quiet machine.
   `/tmp/vort-goal-20261202/decode-refresh-20261203/dist11/decode-bundle4.patch`
   with probes `probe-old` (decoder of `fea83fd8`) and `probe-new`. The timing
   screen waits for a quiet machine; nothing is adopted.
+- **One eight-byte store for three literal pairs** on top of the bundle, with
+  the three pair stores deferred until the third entry is known: geomean
+  **0.9768**, the same as the bundle. It helps pair-dominated rows (`mr` 64 KiB
+  L9 0.9761, `reymont` 64 KiB L6 0.9825, `mr` 1 MiB L6 0.9684) and hurts mixed
+  rows (`mozilla` 1 MiB L6 0.9753 against 0.9579), because the fallback path
+  repeats the stores. Rejected as neutral; the bundle keeps the simpler form.
 
 ## 2026-12-04 Deflate copy dispatch tests the common short match first
 
