@@ -173,7 +173,7 @@ per emitted block.
 
 ### Change
 
-- `7176b6fa`: `writeBestSplitBlocksScratchReuse` plans each block through the
+- `8d152015`: `writeBestSplitBlocksScratchReuse` plans each block through the
   retained tables into the token list and trims the chunk tokens into a
   second retained list (`split_history.trimPlanToSuffixRetained`). The tiny
   hash regime, which the tail block of a split usually takes, plans through
@@ -181,12 +181,12 @@ per emitted block.
   `planTokensScratchReuse` now covers both hash regimes. The split methods
   of the three facades use the scratch and enter the ledger through
   `reusableHash`.
-- `5644be3f`: a `SplitPlanner` carries the planning workspace through the
+- `5bc5241b`: a `SplitPlanner` carries the planning workspace through the
   adaptive block-length choosers and scorers. The one-shot entry points pass
   a planner that owns only its last plan and allocate exactly as before; the
   facades pass their retained lists, so the one-shot candidate, the search
   and the emitted blocks all plan on the retained tables.
-- `cdffad82`: `planTokensWithDictionaryScratchReuse` routes the hash and lazy
+- `66a3a84d`: `planTokensWithDictionaryScratchReuse` routes the hash and lazy
   dictionary planners through a retained `DictionaryGreedyScratch`, so the
   best-block wire with a preset dictionary also plans on retained tables in
   the raw and zlib facades. The dictionary scratch reports heap capacity only,

@@ -26,12 +26,13 @@ allocating-preset rows are unchanged.
 retained table and token capacity into the requested-heap ledger once per
 call, so a budgeted call also reuses the scratch, the profile peak equals
 the counting allocator peak, and a cap below the warmed capacity is refused
-before any retained byte changes. The full gate on the HEAD that carries
-this entry is recorded here when it completes; it supersedes the gates
-started on `5e89333a` and `a4359916`, which were stopped before completion
-and whose commits it contains.
+before any retained byte changes. The full gate on `fea83fd8`, the HEAD that
+carried this entry, passed: **426/426 steps, 6135/6137 tests, 2 skipped,
+exit 0** (`zig build -j12 test check check-wasm -Doptimize=ReleaseSafe`,
+06:51–09:52). It supersedes the gates started on `5e89333a` and `a4359916`,
+which were stopped before completion and whose commits it contains.
 
-The split encoders follow (`7176b6fa`, `5644be3f`). Each split block plans a
+The split encoders follow (`8d152015`, `5bc5241b`). Each split block plans a
 window of history ahead of the chunk, and the adaptive search scores several
 candidate splits per horizon; both now plan through the retained tables, the
 fixed-size wire through a scratch-aware block writer and the adaptive wire
@@ -40,7 +41,7 @@ equals the one-shot split encoders for levels 1, 2, 6 and 9 with and without
 a preset dictionary, a warmed search runs with allocations denied, and the
 same screen puts the reusable split paths **about 3.2x faster** for level 1
 and **about 2x faster** for level 6 on 1 MiB. The best-block wire with a
-preset dictionary follows the same pattern (`cdffad82`): the hash and lazy
+preset dictionary follows the same pattern (`66a3a84d`): the hash and lazy
 dictionary planners plan through a retained `DictionaryGreedyScratch`, and the
 ledger contracts cover the dictionary wire. These commits are not part of the
 gate named above; their own gate is recorded when it completes.

@@ -8,8 +8,9 @@ next work does not repeat rejected experiments. Raw evidence stays in
 
 Semantic-decoder changes were screened by whole-process instruction count
 (`perf stat -e instructions` on the decode probe, two rounds, eight to ten
-Deflate rows), which does not depend on machine load. Nothing is adopted
-until the timing screen runs on a quiet machine.
+Deflate rows), which does not depend on machine load, and then by the
+three-child A/B once the machine was quiet. Nothing is adopted: the one
+bundle that cut instructions by 2% is only 1.2% faster.
 
 - **Distance primary lookup 8 → 11 bits** (`distance_lookup_bits`), so that
   distance codes up to 11 bits skip the secondary table: instructions rise on
@@ -49,8 +50,16 @@ until the timing screen runs on a quiet machine.
   form of that guard cost more instructions (0.9832 and 0.9791 on six rows
   against 0.9737 for the early-out). The patch is kept at
   `/tmp/vort-goal-20261202/decode-refresh-20261203/dist11/decode-bundle4.patch`
-  with probes `probe-old` (decoder of `fea83fd8`) and `probe-new`. The timing
-  screen waits for a quiet machine; nothing is adopted.
+  with probes `probe-old` (decoder of `fea83fd8`) and `probe-new`.
+  **Timing rejects the bundle.** On the quiet machine after the gate, the
+  three-child A/B on fourteen Deflate cold rows gives Vort time new/old
+  geomean **0.9877**, and **0.9881** on a repeat, with the reference within
+  2% on every row. `mr` 64 KiB L9 (0.947, 0.950) and `xml` 64 KiB L9 (0.942,
+  0.950) gain about 5%, `mr` full L6 reaches 0.967 on the repeat, but
+  `mozilla` 1 MiB L6 regresses (1.012, 1.026) and `reymont` 64 KiB L6 is flat
+  to slower (1.013, 1.005). The instruction reduction does not reach the
+  loop's latency, as with the earlier live-set screen; the bundle is not
+  adopted and the decoder is unchanged.
 - **One eight-byte store for three literal pairs** on top of the bundle, with
   the three pair stores deferred until the third entry is known: geomean
   **0.9768**, the same as the bundle. It helps pair-dominated rows (`mr` 64 KiB
