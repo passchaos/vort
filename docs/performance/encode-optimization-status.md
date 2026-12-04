@@ -75,7 +75,15 @@ long tail of the meta-block candidate evaluation: the adaptive literal split,
 the command and distance split search, the distance parameter alternative and
 the entropy models each allocate per policy. What remains on the Zstd side
 are the HQ path's per-block record buffers, entropy candidates and table
-construction. The audit package is
+construction. A trace of the first 70 events of the warmed level 7 call maps
+them: 13 in `emitHashMatchCompressedBlockWithSequenceScratch`, 13 in the
+allocating `hashGreedyPlanAllocWithPosition` that the match planner still
+calls through `hashGreedyPlanTinyAllocWithAnchor`, 17 in the literal section
+emitters reached with a null scratch from `emitBestSequenceCompressedBlockWithScratch`
+and from `emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl`, whose
+block scratch is a local of the call rather than the encoder's retained one,
+and the rest in the sequence table plans and the history preparation. The
+audit package is
 `docs/performance/reusable-encoder-allocations-20261204/`. The full gate on
 `94880aa5`, the HEAD that carried the first slices, passed: **426/426 steps,
 6144/6146 tests, 2 skipped, exit 0** (`zig build -j12 test check check-wasm
