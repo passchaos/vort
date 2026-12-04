@@ -85,7 +85,7 @@ pub fn Encoder(comptime Codec: type) type {
                 try records.ensureTotalCapacity(allocator, block.len / 5 + 8);
             switch (selected) {
                 .fast, .double_fast => try fast.planReuse(records, allocator, source, parameters),
-                .greedy, .lazy, .optimal => try search.planReuse(records, allocator, source, parameters),
+                .greedy, .lazy, .optimal => try search.planReuseWithIndex(records, allocator, source, parameters, &block_scratch.controlled_index),
                 .lazy2, .btlazy2, .btopt, .btultra, .btultra2 => return if (guard_block)
                     hq_codec.Encoder(Codec).writeBlock(allocator, out, source, last, options, state, dictionary, scratch, block_scratch)
                 else

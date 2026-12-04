@@ -17,6 +17,30 @@ const candidate_limit = 16;
 /// final adaptive FSE payload size. The frame writer owns wire offset codes.
 /// Prefix storage is capped independently of the advertised window size.
 pub fn planReuse(records: *std.ArrayList(Record), gpa: std.mem.Allocator, source: Source, parameters: Parameters) !void {
+    var scratch: IndexScratch = .{};
+    defer scratch.deinit(gpa);
+    return planReuseWithIndex(records, gpa, source, parameters, &scratch);
+}
+
+/// Retained buffers of the match index: the prefix head, the sampled prefix
+/// nodes, the current-block links and the per-block head. An encoder that
+/// passes the same scratch for every block allocates the tables once.
+pub const IndexScratch = struct {
+    prefix_head: std.ArrayList(u32) = .empty,
+    prefix_nodes: std.ArrayList(PrefixNode) = .empty,
+    block_previous: std.ArrayList(u32) = .empty,
+    block_head: std.ArrayList(u32) = .empty,
+
+    pub fn deinit(self: *IndexScratch, gpa: std.mem.Allocator) void {
+        self.block_head.deinit(gpa);
+        self.block_previous.deinit(gpa);
+        self.prefix_nodes.deinit(gpa);
+        self.prefix_head.deinit(gpa);
+        self.* = .{};
+    }
+};
+
+pub fn planReuseWithIndex(records: *std.ArrayList(Record), gpa: std.mem.Allocator, source: Source, parameters: Parameters, index_scratch: *IndexScratch) !void {
     if ((parameters.strategy != .greedy and parameters.strategy != .lazy and parameters.strategy != .optimal) or
         parameters.acceleration == 0 or parameters.acceleration > controls.max_acceleration or
         parameters.search_budget > controls.legacy_search_budget or source.window_len == 0 or
@@ -33,8 +57,7 @@ pub fn planReuse(records: *std.ArrayList(Record), gpa: std.mem.Allocator, source
         profile.fast_acceleration = parameters.acceleration;
     }
     if (parameters.search_budget == 0 or source.block.len < minimum_match) return;
-    var index = try Index.init(gpa, source, parameters);
-    defer index.deinit(gpa);
+    const index = try Index.init(gpa, source, parameters, index_scratch);
     if (parameters.strategy == .optimal)
         return planOptimal(records, gpa, source, parameters, index);
     return planLinear(records, gpa, source, parameters, index);
@@ -46,18 +69,18 @@ const Index = struct {
     prefix_nodes: []PrefixNode,
     block_previous: []u32,
 
-    fn init(gpa: std.mem.Allocator, source: Source, parameters: Parameters) !Index {
-        const prefix_head = try gpa.alloc(u32, hash_size);
-        errdefer gpa.free(prefix_head);
+    fn init(gpa: std.mem.Allocator, source: Source, parameters: Parameters, scratch: *IndexScratch) !Index {
+        try scratch.prefix_head.resize(gpa, hash_size);
+        const prefix_head = scratch.prefix_head.items;
         @memset(prefix_head, invalid);
         const prefix_capacity = @min(source.prefixLen(), prefix_sample_limit);
-        const prefix_nodes = try gpa.alloc(PrefixNode, prefix_capacity);
-        errdefer gpa.free(prefix_nodes);
-        const block_previous = try gpa.alloc(u32, source.block.len);
-        errdefer gpa.free(block_previous);
+        try scratch.prefix_nodes.resize(gpa, prefix_capacity);
+        const prefix_nodes = scratch.prefix_nodes.items;
+        try scratch.block_previous.resize(gpa, source.block.len);
+        const block_previous = scratch.block_previous.items;
         @memset(block_previous, invalid);
-        const block_head = try gpa.alloc(u32, hash_size);
-        defer gpa.free(block_head);
+        try scratch.block_head.resize(gpa, hash_size);
+        const block_head = scratch.block_head.items;
         @memset(block_head, invalid);
 
         var index: Index = .{ .prefix_head = prefix_head, .prefix_nodes = prefix_nodes, .block_previous = block_previous };
@@ -100,12 +123,6 @@ const Index = struct {
             else
                 p.add("history_seed_positions", 1);
         }
-    }
-
-    fn deinit(self: Index, gpa: std.mem.Allocator) void {
-        gpa.free(self.block_previous);
-        gpa.free(self.prefix_nodes);
-        gpa.free(self.prefix_head);
     }
 };
 

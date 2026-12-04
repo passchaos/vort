@@ -21305,6 +21305,7 @@ const NativeBlockEncodeScratch = struct {
     optimal: lz77.OptimalScratch = .{},
     single_sequence_emit: SingleSequenceEmitScratch = .{},
     small_huffman: SmallHuffmanEmitScratch = .{},
+    controlled_index: @import("zstd/match/controlled_search.zig").IndexScratch = .{},
 
     fn mixedWorkspace(self: *NativeBlockEncodeScratch, allocator: std.mem.Allocator) Error!?*MixedMatchLookaheadWorkspace {
         if (!self.heap_mixed_workspace) return null;
@@ -21329,6 +21330,7 @@ const NativeBlockEncodeScratch = struct {
 
     fn deinit(self: *NativeBlockEncodeScratch, allocator: std.mem.Allocator) void {
         if (self.mixed_workspace) |workspace| workspace.destroy(allocator);
+        self.controlled_index.deinit(allocator);
         self.small_huffman.deinit(allocator);
         self.single_sequence_emit.deinit(allocator);
         self.optimal.deinit(allocator);
