@@ -1,5 +1,46 @@
 # Encoder optimization status
 
+## 2026-12-05 Retention batches timed, Zstd level ladder defects recorded
+
+The [timing follow-up](reusable-encoder-allocations-20261204/README.md#throughput-of-the-retention-batches)
+measures the Zstd and Brotli retention batches on the quiet machine: the
+same public calls built in ReleaseFast at `ffad89b2` and at `1b70bb34`,
+nine alternating process pairs per row on one pinned CPU, frozen Silesia
+prefixes, and the unchanged Deflate one-shot facade as the control. Every
+row returns the same wire on both sides. New / old time has geomean
+**0.9676** for Brotli (q5 0.9561, q8 0.9624, q11 0.9931) and **0.9859**
+for Zstd (L1 1.0068, L3 0.9631, L7 0.9814, L19 0.9927); the control spans
+0.9909–1.0106. The batches therefore cost no throughput and gain 1%–5% at
+the mid levels. The Deflate level reuse facade is time-neutral against the
+one-shot facade; its product is the allocation count.
+
+The timing rows exposed three defects of the default Zstd level policy,
+recorded in the same package
+([observation](reusable-encoder-allocations-20261204/README.md#zstd-level-ladder-observation));
+none comes from the retention work and no codec source changed for them.
+
+- Levels 4 to 22 return the same frame on all twelve inputs tried: ten
+  1 MiB Silesia prefixes and two 64 KiB prefixes. The resolver gives level
+  4 and levels 6 and above one search budget, and the ladder adds only
+  block-size candidates.
+- Levels 4 and 5 are slower than level 6 and above for that frame, because
+  they evaluate a 4 KiB-block candidate that the higher levels skip: 1.07x
+  to 7.24x the L6 time on the 1 MiB inputs and 20x on `mozilla` 64 KiB.
+- Level 3 returns a smaller frame than levels 4 to 22 on four of the
+  twelve inputs, by 0.5%–2.0% on three 1 MiB inputs and 15.0% on
+  `mozilla` 64 KiB.
+
+The default frames of levels 4 to 22 are within 3.9% of libzstd 1.6.0's
+level 3 frames and 2.9%–27.1% larger than its level 19 frames. The opt-in
+`hq_auto` policy is a different matter: on the ten 1 MiB inputs HQ L19 is
+**15.6% smaller** than the default L19 (geomean 0.8436) and within 1.2% of
+libzstd's L19, at 3.21x the default L19 time; HQ L9 is 15.2% smaller at
+2.49x. Making it the default for high levels changes fourteen default
+frames and the memory expectations of capped callers, so it is a decision
+to take deliberately. The block-size candidates also show two unexplained
+properties: 4 KiB blocks cost 12.7x the 8 KiB candidate on `mozilla`, and
+blocks of 2–32 KiB lose 15%–47% against the primary on `dickens`.
+
 ## 2026-12-04 Zstd and Brotli reusable encoders still allocate per warmed call
 
 An allocation audit of the reusable Zstd and Brotli encoders corrects the
