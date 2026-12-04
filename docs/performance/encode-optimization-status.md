@@ -43,8 +43,10 @@ same screen puts the reusable split paths **about 3.2x faster** for level 1
 and **about 2x faster** for level 6 on 1 MiB. The best-block wire with a
 preset dictionary follows the same pattern (`66a3a84d`): the hash and lazy
 dictionary planners plan through a retained `DictionaryGreedyScratch`, and the
-ledger contracts cover the dictionary wire. These commits are not part of the
-gate named above; their own gate is recorded when it completes.
+ledger contracts cover the dictionary wire. The full gate on `d46125cd`, the
+HEAD that carries these three commits (`zig build -j12 test check check-wasm
+-Doptimize=ReleaseSafe`, 09:57–12:50), passed: **426/426 steps, 6141/6143
+tests, 2 skipped, exit 0**; its log is `full-gate-d46125cd.log.gz`.
 
 ## 2026-12-04 full-hash scratch landed for the fast and default parsers
 

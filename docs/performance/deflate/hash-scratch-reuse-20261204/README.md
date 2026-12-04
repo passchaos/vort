@@ -220,6 +220,10 @@ The reusable split paths are about 3.2x faster for the fastest level and
 about 2x faster for the default level, because a block no longer pays the
 table allocation and the head clear.
 
+The full gate on `d46125cd`, which carries the split, adaptive split and
+dictionary commits, passed with 426/426 steps, 6141/6143 tests and 2 skipped
+(`full-gate-d46125cd.log.gz`).
+
 ## Next
 
 - Extend the reuse to the fixed and dynamic split wires and the zlib frame
