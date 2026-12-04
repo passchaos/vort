@@ -14,7 +14,7 @@ fn list(bytes: *usize, value: anytype) Error!void {
 
 pub fn codec(state: anytype) Error!usize {
     var bytes: usize = 0;
-    inline for (.{ "tokens", "commands", "history", "candidate_wire", "best_wire", "adaptive_single_wire", "adaptive_split_wire", "adaptive_grid_wire", "adaptive_grid_candidate_wire", "history_snapshot", "adaptive_split_history", "adaptive_grid_history" }) |field|
+    inline for (.{ "tokens", "commands", "optimal_commands", "history", "candidate_wire", "best_wire", "adaptive_single_wire", "adaptive_split_wire", "adaptive_grid_wire", "adaptive_grid_candidate_wire", "history_snapshot", "adaptive_split_history", "adaptive_grid_history" }) |field|
         try list(&bytes, @field(state, field));
     try list(&bytes, state.greedy_scratch.prev);
     try list(&bytes, state.dictionary_greedy_scratch.head);

@@ -1905,6 +1905,8 @@ const IncrementalPlannedEncoderCodec = struct {
         binary_command_state: bool = false,
         tokens: std.ArrayList(lz77.Token) = .empty,
         commands: std.ArrayList(command_plan.Command) = .empty,
+        /// Commands of the optimal parser's plan, retained across meta-blocks.
+        optimal_commands: std.ArrayList(command_plan.Command) = .empty,
         history: std.ArrayList(u8) = .empty,
         candidate_wire: std.ArrayList(u8) = .empty,
         best_wire: std.ArrayList(u8) = .empty,
@@ -1943,6 +1945,7 @@ const IncrementalPlannedEncoderCodec = struct {
         if (state.serialized_matcher) |*matcher| matcher.deinit();
         state.tokens.deinit(allocator);
         state.commands.deinit(allocator);
+        state.optimal_commands.deinit(allocator);
         state.history.deinit(allocator);
         state.candidate_wire.deinit(allocator);
         state.best_wire.deinit(allocator);
@@ -9732,13 +9735,13 @@ fn considerPlannedMetaBlockPolicy(
             .max_match = lz77.max_match_len,
         });
         if (optimal_stats.matches != 0) {
-            const commands = try command_plan.buildAlloc(allocator, input, optimal_scratch.tokens.items);
-            defer commands.deinit(allocator);
+            const optimal_commands = &state.optimal_commands;
+            _ = try command_plan.buildReuse(optimal_commands, allocator, input, optimal_scratch.tokens.items);
             try considerPlannedMetaBlockCommands(
                 allocator,
                 state,
                 input,
-                commands.commands,
+                optimal_commands.items,
                 policy,
                 state.window_bits,
                 state.compound_dictionary_size,
@@ -9754,7 +9757,7 @@ fn considerPlannedMetaBlockPolicy(
                     allocator,
                     state,
                     input,
-                    commands.commands,
+                    optimal_commands.items,
                     policy,
                     @min(input.len, @min(max_backward_distance, lz77.default_window_len)),
                     start_byte,
