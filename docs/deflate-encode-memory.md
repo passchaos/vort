@@ -41,6 +41,16 @@ ownership transfers back to the same physical allocator; their exact allocated
 size is the returned slice length. These APIs have no separate return-allocator
 parameter.
 
+The reuse methods of the three facades (`encodeFixedWithOptionsReuseAlloc`,
+`encodeFixedWithOptionsReuseAppend`, `encodeBestWithOptionsReuseAlloc`,
+`encodeBestWithOptionsReuseAppend`, `encodeLevelReuseAlloc`,
+`encodeLevelReuseAppend` and the zlib and gzip counterparts) and the split,
+adaptive split and best-with-dictionary methods also retain the planner's
+tables and token lists. Their retained capacity is adopted once at entry as
+existing capacity, its growth uses the operation allocator, and the capacities
+return to the encoder allocator when the operation closes. The level reuse
+methods take no options and therefore carry no policy.
+
 Warm scratch capacity is borrowed into each operation at its start, before any
 allocation or publication. Growth and freeing use the operation allocator, then
 physical ownership returns to the original encoder allocator at the end. The

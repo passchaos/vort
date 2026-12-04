@@ -26803,3 +26803,15 @@ reuse, so production keeps the simpler independently owned plans.
   may reach its terminal state only when the decoded-size preflight has no
   remaining bytes. These checks belong to the existing incremental decoder,
   independently of the new source-backed compressed-block executor.
+
+- 2026-12-04: Gave the reusable Deflate encoders a retained planning
+  workspace. `RawDeflateEncoder`, `ZlibEncoder` and `GzipEncoder` keep the
+  full hash, lazy hash and dictionary tables and the token lists across
+  calls. New reuse methods cover the fixed, best and level wires in
+  allocating and append form, and the existing split, adaptive split and
+  best-with-dictionary methods plan on the retained tables. A warmed level
+  encode of the fastest or the default level appends with no allocation
+  behind a caller prefix, the wire equals the one-shot encoders, and a
+  requested total working memory adopts the retained capacity into the
+  ledger once per call. Evidence:
+  `docs/performance/deflate/hash-scratch-reuse-20261204/README.md`.
