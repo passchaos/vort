@@ -37,9 +37,36 @@ level 3 frames and 2.9%–27.1% larger than its level 19 frames. The opt-in
 libzstd's L19, at 3.21x the default L19 time; HQ L9 is 15.2% smaller at
 2.49x. Making it the default for high levels changes fourteen default
 frames and the memory expectations of capped callers, so it is a decision
-to take deliberately. The block-size candidates also show two unexplained
-properties: 4 KiB blocks cost 12.7x the 8 KiB candidate on `mozilla`, and
-blocks of 2–32 KiB lose 15%–47% against the primary on `dickens`.
+to take deliberately.
+
+Two further findings came from the same probe.
+
+- **The default path is not the best parser it already has.** Levels 4 to
+  22 run the legacy auto path, which prices three candidates per block: a
+  history plan capped at 128 matches per block, a plan that sees only the
+  current block, and Huffman literals. That split is why blocks of 2–32 KiB
+  lose 15%–47% against the primary on `dickens`. The controlled `lazy`
+  parser with the level 7 budget returns geomean **0.9501** of the default
+  frame on the twelve full files (larger only on `mr`, by 4.4%), **0.9620**
+  on the twelve 1 MiB inputs (larger only on `mr`, by 1.6%) and **0.9758**
+  on the twelve 64 KiB inputs (larger on six, by 0.1%–2.0%), in **5.66x**,
+  **3.20x** and **5.51x** less time. Controlled `greedy` is 5.15x–9.37x
+  faster but larger on nine of the twelve 64 KiB inputs. Routing the
+  default levels through these parsers trades up to 2% on small inputs for
+  the speed and changes every default frame, so it waits for the same
+  decision as the HQ default.
+- **The default path has a slow content cliff.** `mozilla.full` (48.9 MiB)
+  takes **153 s** at the default L7, `nci.full` 83 s and `samba.full` 40 s.
+  The slowdown follows content: the middle 4 MiB of `mozilla` take 47 s
+  and its first 4 MiB 0.94 s. 92% of the profile is
+  `sequenceLiteralsPayloadSectionLen` and the Huffman code-length builder,
+  reached from the mixed-candidate lookahead's duplicate search. One encode
+  of the middle 4 MiB runs 88 duplicate searches on 128 KiB blocks and
+  **649,093** single-sequence payload evaluations, about 72 µs each, where
+  the first 4 MiB need 568 and no duplicate search. Every duplicate-match
+  candidate that passes the length prune is priced with a complete literal
+  plan of the block. This is repeated entropy planning on the default path
+  of nineteen levels and the next wire-preserving target.
 
 ## 2026-12-04 Zstd and Brotli reusable encoders still allocate per warmed call
 

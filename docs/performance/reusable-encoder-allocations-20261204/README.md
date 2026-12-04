@@ -209,14 +209,22 @@ inputs L4 takes 1.07x–7.24x the L6 time. The 8 KiB candidate that L6 and
 above evaluate on these inputs adds 68%–124% of the primary's time and
 also never wins.
 
-Two further properties of the table are unexplained. The 4 KiB candidate
-costs 12.7x the 8 KiB candidate on `mozilla`, so the per-block cost peaks
-at 4 KiB blocks instead of falling with block size. And the frame grows
-when blocks shrink from 64 KiB to 32 KiB (`dickens` 407,007 → 586,489) and
-then shrinks again from 32 KiB down to 2 KiB (458,404). Blocks of 2–32 KiB
-lose 15%–47% against the primary on `dickens`, 8%–12% on `x-ray` and 3%–22%
-on `mozilla`, so the candidates are encoded in a mode that cannot approach
-the primary on these inputs.
+The per-block cost peaks at 4 KiB blocks instead of falling with block
+size: the 4 KiB candidate costs 12.7x the 8 KiB candidate on `mozilla`.
+That peak was not investigated further.
+
+**Why the block-size candidates lose.** Levels 4 to 22 run the legacy auto
+path (`encodeLiteralOnlyFrameAppendWithDictionaryInternalImpl`). For every
+block it emits the smallest of three candidates: a history plan, a
+block-local match plan and a Huffman-literal block. The history plan
+(`incremental_history_match.findPlan`) matches only against earlier blocks,
+needs an eight-byte anchor and stops at 128 matches per block. The local
+plan (`emitNativeMatchCompressedBlockWithScratch`) receives only the
+current block. A large block gets most of its matches from the local plan,
+a tiny block can cover most of its bytes with 128 history matches, and a
+block of 8–32 KiB gets few from either. That is the U shape of the table:
+`dickens` loses 15%–47% against the primary at 2–32 KiB, `x-ray` 8%–12%
+and `mozilla` 3%–22%.
 
 **Level 3 beats levels 4 to 22 on four of the twelve inputs.**
 
@@ -265,11 +273,102 @@ the default L19 time (1.85x–5.52x), and HQ L9 takes 2.49x for a 15.2%
 smaller frame. These are single timed calls per row and are evidence of
 size, not of speed.
 
-Making the HQ policy the default for high levels would change the default
-frames of fourteen levels and needs a decision on callers that set a
-working-memory cap for the current default path. The level 4 and 5
-slowdown, the level 3 inversion and the small-block encoding mode are
-defects of the default ladder itself.
+**The controlled parsers are faster than the default and close in size.**
+The same probe ran the controlled `greedy` and `lazy` strategies with the
+level 7 options (`zstd-parser-matrix.txt.gz`; one timed call after three
+warm-ups). Lazy is the closer of the two:
+
+| Input | Default bytes | Lazy bytes | Lazy / default | Default ms | Lazy ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `dickens` 64 KiB | 25,948 | 26,463 | 1.0198 | 21.43 | 6.50 |
+| `mozilla` 64 KiB | 17,137 | 14,321 | 0.8357 | 21.95 | 3.17 |
+| `x-ray` 64 KiB | 50,370 | 46,121 | 0.9156 | 17.31 | 4.36 |
+| `samba` 64 KiB | 22,070 | 22,399 | 1.0149 | 20.07 | 4.89 |
+| `xml` 64 KiB | 5,078 | 5,060 | 0.9965 | 21.06 | 1.67 |
+| `mr` 64 KiB | 16,806 | 17,022 | 1.0129 | 36.16 | 6.84 |
+| `reymont` 64 KiB | 18,790 | 18,809 | 1.0010 | 23.82 | 6.41 |
+| `webster` 64 KiB | 22,709 | 23,093 | 1.0169 | 22.24 | 4.88 |
+| `nci` 64 KiB | 4,728 | 4,461 | 0.9435 | 31.34 | 1.88 |
+| `ooffice` 64 KiB | 32,289 | 31,293 | 0.9692 | 21.21 | 4.98 |
+| `sao` 64 KiB | 49,174 | 49,107 | 0.9986 | 20.97 | 5.92 |
+| `osdb` 64 KiB | 26,916 | 27,014 | 1.0036 | 23.37 | 3.14 |
+| `dickens` 1 MiB | 398,595 | 380,419 | 0.9544 | 352.03 | 204.81 |
+| `mozilla` 1 MiB | 659,001 | 650,165 | 0.9866 | 256.74 | 72.99 |
+| `x-ray` 1 MiB | 724,479 | 694,430 | 0.9585 | 341.11 | 177.58 |
+| `samba` 1 MiB | 330,288 | 321,612 | 0.9737 | 338.98 | 82.73 |
+| `xml` 1 MiB | 153,536 | 145,797 | 0.9496 | 330.65 | 64.89 |
+| `mr` 1 MiB | 339,383 | 344,704 | 1.0157 | 529.80 | 166.47 |
+| `reymont` 1 MiB | 298,046 | 290,269 | 0.9739 | 383.35 | 163.28 |
+| `webster` 1 MiB | 308,757 | 295,830 | 0.9581 | 315.39 | 133.78 |
+| `nci` 1 MiB | 101,719 | 92,304 | 0.9074 | 861.06 | 50.78 |
+| `ooffice` 1 MiB | 590,164 | 558,743 | 0.9468 | 326.83 | 151.04 |
+| `sao` 1 MiB | 776,202 | 766,454 | 0.9874 | 322.51 | 176.95 |
+| `osdb` 1 MiB | 398,723 | 373,245 | 0.9361 | 369.90 | 91.74 |
+
+| Group | Lazy / default size | Rows where lazy is larger | Default / lazy time |
+| --- | ---: | ---: | ---: |
+| 64 KiB, 12 rows | 0.9758 | 6 of 12, by 0.1%–2.0% | 5.51x |
+| 1 MiB, 12 rows | 0.9620 | 1 of 12 (`mr`, 1.6%) | 3.20x |
+| Full file, 12 rows | 0.9501 | 1 of 12 (`mr`, 4.4%) | 5.66x |
+
+Greedy is 8.65x, 5.15x and 9.37x faster than the default at the three sizes
+but larger on 9 of the 12 64 KiB inputs (geomean 1.0121, up to 11.6% on
+`xml`), on 4 of the 12 1 MiB inputs (geomean 0.9966) and on 5 of the 12
+full files (geomean 1.0029). The full files, one timed call without
+warm-up (`zstd-parser-matrix-full.txt.gz`):
+
+| Input | Default bytes | Lazy bytes | Lazy / default | Default ms | Lazy ms | Greedy ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `dickens` | 3,947,017 | 3,906,664 | 0.9898 | 23,708 | 2,295 | 1,278 |
+| `x-ray` | 6,248,438 | 5,961,342 | 0.9541 | 2,505 | 1,439 | 906 |
+| `samba` | 5,345,141 | 4,876,064 | 0.9122 | 39,536 | 1,906 | 1,212 |
+| `xml` | 691,126 | 610,237 | 0.8830 | 1,399 | 305 | 195 |
+| `mr` | 3,559,655 | 3,715,779 | 1.0439 | 7,385 | 1,617 | 863 |
+| `reymont` | 1,910,960 | 1,894,696 | 0.9915 | 2,354 | 1,123 | 617 |
+| `webster` | 12,343,549 | 12,252,704 | 0.9926 | 20,742 | 6,341 | 3,634 |
+| `nci` | 3,202,175 | 2,733,867 | 0.8538 | 83,075 | 1,711 | 1,125 |
+| `ooffice` | 3,149,036 | 2,977,262 | 0.9455 | 1,980 | 890 | 534 |
+| `sao` | 5,371,595 | 5,288,699 | 0.9846 | 2,259 | 1,320 | 816 |
+| `osdb` | 3,834,525 | 3,621,507 | 0.9444 | 3,986 | 1,006 | 682 |
+| `mozilla` | 19,079,805 | 17,599,265 | 0.9224 | 153,038 | 5,512 | 3,314 |
+
+The default path is therefore not dominated: its per-block arbitration buys
+up to 2% on the small inputs and 4.4% on `mr` for 3x–6x the time.
+
+**The default path has a slow content cliff.** `mozilla.full` (51,220,480
+bytes) takes **153,038 ms** at the default L7, 0.33 MiB/s, after 937 ms for
+its first 4 MiB, 4.5 MiB/s. The slowdown follows content, not position: the
+4 MiB from offset 20 MiB take 47,199 ms and the last 4 MiB 62,772 ms, 50x to
+67x the first 4 MiB. `nci.full` takes 83,075 ms, `samba.full` 39,536 ms and
+`dickens.full` (10,192,446 bytes) 23,708 ms, 67x its 1 MiB prefix for 9.7x
+the bytes.
+
+`perf record` on the `mozilla.full` encode puts 92% of the samples in two
+functions, `sequenceLiteralsPayloadSectionLen` (65%) and
+`huffman.treeCodeLengthsDenseKnownActive` (26%). They are reached through
+`findBestDuplicateMatchIn` and `singleBestSequencePayloadLen` from the
+mixed-candidate lookahead (`searchMixedCandidateLookaheadPlans` through
+`MixedMatchCandidateCache.candidatesAt`). An instrumented build counts, for
+one encode of the middle 4 MiB, 88 searches through `findBestDuplicateMatchIn`
+on 128 KiB blocks and **649,093** evaluations of
+`singleBestSequencePayloadLen`, each rebuilding the literal histogram and
+the Huffman code lengths of a whole block: about 72 µs and 47 s in total.
+The same counters read 568 evaluations and no duplicate search for the
+first 4 MiB of `mozilla`, and 895 for `dickens` 1 MiB.
+
+This is the repeated entropy planning that the architecture note ranks
+first: every duplicate-match candidate that passes the length prune is
+priced with a complete literal plan. The candidates of one search could
+share an incrementally updated histogram, and the equal-length candidates
+that pass the prune without winning are the ones to count first.
+
+Making the HQ policy the default for high levels, or routing levels 4 to 22
+through the controlled parsers, would change the default frames of those
+levels; the second also trades up to 2% on some small inputs for 3x–5x
+speed. Both need a decision, and the second needs a decision on callers
+that set a working-memory cap for the current default path. The level 4 and
+5 slowdown, the level 3 inversion, the small-block encoding mode and the
+slow content cliff are defects of the default path itself.
 
 ## What remains
 
