@@ -43,7 +43,18 @@ events at q5, from **2,052 to 1,524** at q8 and from **27,118 to 25,134** at
 q11, and the captured wires of all three qualities are byte-identical to the
 baseline (2,914,423 bytes, one SHA-256). The remaining Brotli events come
 from `literal_context_split.chooseSuffix`, `command_plan.buildAlloc` and the
-policy candidate lists; the Zstd fast-path literal section is next. The audit
+policy candidate lists.
+
+The Zstd literal section follows. `SmallHuffmanEmitScratch` retains the
+Huffman tree, payload, gathered-literal and four-stream lists that the fast
+block emitter and the large-sequence emitter previously rebuilt for every
+block; `NativeBlockEncodeScratch` owns it, and the retained-bytes helper now
+counts arrays of lists so the ledger charges the stream buffers. On the same
+1 MiB input the warmed call drops from **76 to 3** allocation events at L1,
+from **143 to 55** at L3, from **2,818 to 1,231** at L7 and from **3,093 to
+1,506** at L19, again with byte-identical wires (3,883,036 bytes captured).
+What remains on the Zstd side are the per-block record buffers of the
+controlled frame writer and the higher-level candidate lists. The audit
 source is kept at
 `/tmp/vort-goal-20261202/decode-refresh-20261203/warm_audit.zig` with its
 traces in `warm-audit.txt`.
