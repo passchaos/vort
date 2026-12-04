@@ -1,0 +1,25 @@
+# perf record -F 199 -g on bench-zstd-new x 7 1 1 mozilla.full.plain (default level 7, 51,220,480 bytes), 8 s sample
+# flat, self time
+    65.28%  bench-zstd-new    [.] zstd.sequenceLiteralsPayloadSectionLen
+    26.35%  bench-zstd-new    [.] huffman.treeCodeLengthsDenseKnownActive__anon_29687
+     2.20%  bench-zstd-new    [.] log.scoped(.default).err__anon_370278
+     1.20%  bench-zstd-new    [.] zstd.finalizeSmallHuffmanLiteralPlan
+     0.88%  bench-zstd-new    [.] zstd.smallHuffmanTreeSerializedLen
+     0.82%  bench-zstd-new    [.] zstd.sequenceTableSymbol
+     0.82%  bench-zstd-new    [.] zstd.fseCompressedSymbolsSerializedLen
+     0.50%  bench-zstd-new    [.] huffman.treeCodeLengthsMediumKnownActive__anon_29677
+     0.44%  bench-zstd-new    [.] sort.block.block__anon_29809
+     0.25%  bench-zstd-new    [.] huffman.packageMergeCodeLengths__anon_29703
+     0.19%  bench-zstd-new    [.] zstd.ReverseBitstreamWriter.addBits
+     0.19%  bench-zstd-new    [.] zstd.bestTablePlanSequenceWithLiteralsLenInternal__anon_32757
+     0.13%  [unknown]         [k] 0xffffffff84b9cccd
+     0.13%  bench-zstd-new    [.] zstd.buildFseCompressionTable
+     0.12%  bench-zstd-new    [.] zstd.fseNormalizedCountSerializedLen
+     0.06%  bench-zstd-new    [.] sort.block.block__anon_29827
+# call chain of the top symbol (first frames)
+# caller chain of the top symbol from the same sample (perf report -g, innermost first)
+# zstd.sequenceLiteralsPayloadSectionLen
+# zstd.singleBestSequencePayloadLen
+# zstd.findBestDuplicateMatchIn
+# zstd.MixedMatchCandidateCache.candidatesAt
+# zstd.searchMixedCandidateLookaheadPlans  (more than twenty recursive frames)

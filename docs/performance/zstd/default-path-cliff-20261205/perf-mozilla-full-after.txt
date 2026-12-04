@@ -1,0 +1,23 @@
+# perf record -F 299 -g on the default level 7 encode of mozilla.full after the repair, 12 s sample
+samples 3581
+ 25.3%  lz77.lazyGreedyPlanAlloc
+ 14.4%  zstd.match.optimal_four.planReuse
+  9.1%  huffman.treeCodeLengthsDenseKnownActive__anon_29737
+  8.7%  lz77.findBestHashMatchWithLayout__anon_363252
+  3.9%  lz77.hashGreedyPlanWithTables__anon_363108
+  3.7%  zstd.emitLongHuffmanStream__anon_29604
+  3.4%  zstd.findBestDuplicateMatchHashedWithAnchors__anon_34828
+  2.5%  compiler_rt.memcpy.memcpyFast
+  2.5%  zstd.emitHashTokenSequenceBlockReuseWithState
+  2.4%  zstd.largeSequenceTablePlanBitCost
+--- innermost three frames ---
+ 25.3%  lz77.lazyGreedyPlanAlloc <- zstd.emitHashMatchCompressedBlockWithSequenceScratch <- zstd.emitNativeMatchCompressedBlockSerialWithBeamImpl__anon_34008
+ 14.4%  zstd.match.optimal_four.planReuse <- zstd.emitFourByteOptimalHashMatchCompressedBlockReuseWithSequenceScratch <- zstd.emitNativeMatchCompressedBlockSerialWithBeamImpl__anon_34008
+  9.1%  huffman.treeCodeLengthsDenseKnownActive__anon_29737 <- huffman.treeCodeLengthsKnownActive__anon_29698 <- zstd.finalizeSmallHuffmanLiteralPlan
+  8.7%  lz77.findBestHashMatchWithLayout__anon_363252 <- lz77.lazyGreedyPlanAlloc <- zstd.emitHashMatchCompressedBlockWithSequenceScratch
+  3.9%  lz77.hashGreedyPlanWithTables__anon_363108 <- lz77.hashGreedyPlanAllocWithAnchor__anon_363091 <- zstd.emitHashMatchCompressedBlockWithSequenceScratch
+  3.4%  zstd.emitLongHuffmanStream__anon_29604 <- zstd.emitHuffmanLiteralsSectionWithPlan <- zstd.emitSequenceLiteralsSection
+  2.9%  zstd.findBestDuplicateMatchHashedWithAnchors__anon_34828 <- zstd.emitMultiDuplicateMatchCompressedBlockWithFirst <- zstd.emitNativeMatchCompressedBlockSerialWithBeamImpl__anon_34008
+  1.8%  zstd.emitHashTokenSequenceBlockReuseWithState <- zstd.emitHashMatchCompressedBlockWithSequenceScratch <- zstd.emitNativeMatchCompressedBlockSerialWithBeamImpl__anon_34008
+  1.7%  zstd.emitOptimalHashMatchCompressedBlockReuseWithSequenceScratch <- zstd.emitNativeMatchCompressedBlockSerialWithBeamImpl__anon_34008 <- zstd.emitNativeMatchCompressedBlockWithScratch
+  1.6%  zstd.largeSequenceTablePlanBitCost <- zstd.emitHashTokenSequenceBlockReuseWithState <- zstd.emitHashMatchCompressedBlockWithSequenceScratch

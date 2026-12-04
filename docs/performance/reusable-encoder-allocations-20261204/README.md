@@ -358,9 +358,9 @@ first 4 MiB of `mozilla`, and 895 for `dickens` 1 MiB.
 
 This is the repeated entropy planning that the architecture note ranks
 first: every duplicate-match candidate that passes the length prune is
-priced with a complete literal plan. The candidates of one search could
-share an incrementally updated histogram, and the equal-length candidates
-that pass the prune without winning are the ones to count first. The raw
+priced with a complete literal plan. The [cliff repair](../zstd/default-path-cliff-20261205/README.md)
+removed this cause and a second one, the per-block compaction of the one-shot
+history buffer, without changing any wire. The raw
 rows are in `mozilla-scaling.txt.gz`, `mozilla-slices.txt.gz` and
 `perf-mozilla-full.txt.gz`; the probes and scripts are in
 `timing-probes.tar.gz`.

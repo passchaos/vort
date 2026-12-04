@@ -1,5 +1,31 @@
 # Encoder optimization status
 
+## 2026-12-05 Zstd default path slow content cliff repaired
+
+The [cliff repair](zstd/default-path-cliff-20261205/README.md) removes the
+two causes of the slow content reported in the next entry and changes no
+wire byte.
+
+- The mixed-candidate lookahead priced every duplicate-match candidate of a
+  block too long for the duplicate index with a complete literal plan of
+  the block. The candidate cache now owns the winner cost cache in prune
+  mode that the multi-duplicate path already used, and the global and the
+  cursor search ask it.
+- The one-shot frame history copied every completed block into its buffer
+  and moved the 8 MiB window to the front after each block, about 40 GiB of
+  byte copies for `mozilla.full`. The one-shot encoder now lends its input
+  to the rolling history, which also removes the history buffer of up to
+  8 MiB from the one-shot path.
+
+At the default level 7 the middle and the last 4 MiB of `mozilla` encode
+**26.0x and 20.0x faster**; the `dickens`, `nci`, `mozilla`, `samba` and
+`webster` full files 1.6x–6.3x; the geomean of fourteen large rows is
+**0.3796**. The warm 64 KiB and 1 MiB control rows have geomeans 0.9922 and
+0.9520, and no row is below 0.98x. Two reference tests compare the cached
+search with the uncached one on generated blocks that exercise the pruning,
+and the borrowed history with the copying one. The full gate on `01f855c8`
+passed with 426/426 steps, 6148/6150 tests and 2 skipped.
+
 ## 2026-12-05 Retention batches timed, Zstd level ladder defects recorded
 
 The [timing follow-up](reusable-encoder-allocations-20261204/README.md#throughput-of-the-retention-batches)
