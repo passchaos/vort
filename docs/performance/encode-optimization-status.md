@@ -48,8 +48,11 @@ ReleaseFast screen puts the reusable path **17–18% faster** than the one-shot
 path at 64 KiB and 1 MiB for both parsers. The one-shot facades and the
 allocating-preset rows are unchanged; a requested total working memory still
 takes the budgeted one-shot path because its ledger does not yet describe
-retained scratch. The full gate on `5e89333a` was superseded by the gate
-recorded in the top entry.
+retained scratch. The full gate on `5e89333a` was superseded by the gate on
+`fea83fd8` (`zig build -j12 test check check-wasm -Doptimize=ReleaseSafe`,
+06:51–09:52), which passed: **426/426 steps, 6135/6137 tests, 2 skipped,
+exit 0**. Its log carries the two known `failed command` noise lines; the
+Build Summary is authoritative.
 
 ## 2026-12-04 full-hash scratch gap scoped
 

@@ -64,7 +64,8 @@ Commits `ee09422d` and `000e5475`:
 All 113 lz77 tests and 856 of 858 deflate tests pass in ReleaseSafe; the two
 failures are the CRC dispatch linkage tests that a direct `zig test` does not
 link kernel objects for. The gate started on `5e89333a` was superseded by
-the gate on the HEAD that carries the ledger adoption; see the ledger.
+the gate on `fea83fd8`, which passed with 426/426 steps, 6135/6137 tests and
+2 skipped (`full-gate-fea83fd8.log.gz`).
 
 ## Throughput effect
 
