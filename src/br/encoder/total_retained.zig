@@ -19,6 +19,7 @@ pub fn codec(state: anytype) Error!usize {
     try list(&bytes, state.greedy_scratch.prev);
     try list(&bytes, state.dictionary_greedy_scratch.head);
     try list(&bytes, state.dictionary_greedy_scratch.prev);
+    try add(&bytes, state.optimal_scratch.retainedCapacity());
     try add(&bytes, state.fragment_scratch.retainedCapacity());
     if (state.compound_matcher) |*matcher| try add(&bytes, matcher.retainedCapacity());
     if (state.serialized_matcher) |*matcher| try add(&bytes, matcher.retainedCapacity());
@@ -35,4 +36,8 @@ pub fn reusable(state: anytype) Error!usize {
     try add(&bytes, state.compound_matcher.retainedCapacity());
     try add(&bytes, state.serialized_matcher.retainedCapacity());
     return bytes;
+}
+
+test {
+    _ = @import("optimal_scratch_reuse_tests.zig");
 }

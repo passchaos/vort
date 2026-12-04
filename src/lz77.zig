@@ -478,6 +478,17 @@ pub const OptimalScratch = struct {
         self.tokens.deinit(allocator);
         self.* = .{};
     }
+
+    /// Heap capacity retained across plans; the inline index state and the
+    /// fixed choice tables are excluded.
+    pub fn retainedCapacity(self: *const OptimalScratch) usize {
+        var bytes: usize = self.costs.capacity * @sizeOf(usize);
+        bytes += (self.steps.capacity + self.tokens.capacity) * @sizeOf(Token);
+        bytes += (self.index.head.capacity + self.index.prev.capacity) * @sizeOf(isize);
+        bytes += (self.compact_head.capacity + self.compact_prev.capacity) * @sizeOf(u32);
+        bytes += self.ordinal.retainedCapacity();
+        return bytes;
+    }
 };
 
 pub const literal_context_class_count = 4;

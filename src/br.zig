@@ -1917,6 +1917,9 @@ const IncrementalPlannedEncoderCodec = struct {
         adaptive_grid_history: std.ArrayList(u8) = .empty,
         greedy_scratch: lz77.TinyGreedyScratch = .{},
         dictionary_greedy_scratch: lz77.DictionaryGreedyScratch = .{},
+        /// Retained tables and token capacity of the optimal parser, so a
+        /// warmed encoder does not allocate them for every meta-block policy.
+        optimal_scratch: lz77.OptimalScratch = .{},
         fragment_scratch: fast_fragment.Scratch = .{},
         q0_entropy_state: fast_fragment_one_pass.State = .{},
         compound_matcher: ?compound_dictionary_matcher.Matcher = null,
@@ -1931,6 +1934,7 @@ const IncrementalPlannedEncoderCodec = struct {
         state.hq_state.deinit();
         state.greedy_scratch.deinit(allocator);
         state.dictionary_greedy_scratch.deinit(allocator);
+        state.optimal_scratch.deinit(allocator);
         state.fragment_scratch.deinit(allocator);
         if (state.compound_matcher) |*matcher| matcher.deinit();
         if (state.serialized_matcher) |*matcher| matcher.deinit();
@@ -9715,7 +9719,8 @@ fn considerPlannedMetaBlockPolicy(
     if (policy.optimal.enabled and input.len >= 4 * 1024 and
         input.len <= policy.optimal.max_input_len)
     {
-        const optimal = try lz77.optimalPlanAlloc(allocator, input, .{
+        const optimal_scratch = &state.optimal_scratch;
+        const optimal_stats = try lz77.optimalPlanReuse(optimal_scratch, allocator, input, .{
             .window_len = @min(input.len, @min(max_backward_distance, lz77.default_window_len)),
             .max_chain = policy.optimal.max_chain,
             .nice_len = policy.optimal.nice_len,
@@ -9723,9 +9728,8 @@ fn considerPlannedMetaBlockPolicy(
             .min_match = 4,
             .max_match = lz77.max_match_len,
         });
-        defer optimal.deinit(allocator);
-        if (optimal.stats.matches != 0) {
-            const commands = try command_plan.buildAlloc(allocator, input, optimal.tokens);
+        if (optimal_stats.matches != 0) {
+            const commands = try command_plan.buildAlloc(allocator, input, optimal_scratch.tokens.items);
             defer commands.deinit(allocator);
             try considerPlannedMetaBlockCommands(
                 allocator,

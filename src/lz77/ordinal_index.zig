@@ -69,6 +69,11 @@ pub const Scratch = struct {
         self.* = .{};
     }
 
+    /// Heap capacity retained across passes.
+    pub fn retainedCapacity(self: *const Scratch) usize {
+        return (self.ordinals.capacity + self.four_prev.capacity) * @sizeOf(u16);
+    }
+
     /// The original predecessor order is complete before this pass. Each
     /// ordinal counts every old three-bucket node, including false prefixes.
     pub fn prepare(self: *Scratch, allocator: std.mem.Allocator, three_prev: []const u32) !void {
