@@ -65,6 +65,17 @@ Zstd levels 1, 3, 7 and 19, and 2,914,423 bytes over Brotli q5, q8 and q11.
   literal-context proposal workspace, so a meta-block whose literal histogram
   repeats the retained one reuses the cached proposals.
 
+## Validation
+
+The full gate on `94880aa5`, the HEAD that carries the four retention
+commits and this package (`zig build -j12 test check check-wasm
+-Doptimize=ReleaseSafe`, 13:33–16:11), passed: **426/426 steps, 6144/6146
+tests, 2 skipped, exit 0**. Its log carries the two known `failed command`
+noise lines; the Build Summary is authoritative. Focused ReleaseSafe runs
+cover the new tests (`optimal_scratch_reuse_tests.zig`,
+`literal_scratch_reuse_tests.zig`) and the memory, retained-capacity,
+parallel, literal and Huffman suites of both codecs.
+
 ## What remains
 
 - Zstd levels 7 and 19 keep 1,231 and 1,506 events per MiB in the HQ

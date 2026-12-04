@@ -66,8 +66,11 @@ side are the HQ path's per-block record buffers, entropy candidates and table
 construction; on the Brotli side the context search still builds its analysis
 buffer, tree score cache and entropy weight table for every cache miss, and
 `command_plan.buildAlloc` and the policy candidate lists still allocate. The
-audit package is `docs/performance/reusable-encoder-allocations-20261204/`;
-its source is also kept at
+audit package is `docs/performance/reusable-encoder-allocations-20261204/`.
+The full gate on `94880aa5`, the HEAD that carries these slices, passed:
+**426/426 steps, 6144/6146 tests, 2 skipped, exit 0** (`zig build -j12 test
+check check-wasm -Doptimize=ReleaseSafe`, 13:33–16:11). The audit source is
+also kept at
 `/tmp/vort-goal-20261202/decode-refresh-20261203/warm_audit.zig` with its
 traces in `warm-audit.txt`.
 
