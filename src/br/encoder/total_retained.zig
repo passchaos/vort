@@ -20,6 +20,7 @@ pub fn codec(state: anytype) Error!usize {
     try list(&bytes, state.dictionary_greedy_scratch.head);
     try list(&bytes, state.dictionary_greedy_scratch.prev);
     try add(&bytes, state.optimal_scratch.retainedCapacity());
+    try add(&bytes, state.literal_context_workspace.retainedCapacity());
     try add(&bytes, state.fragment_scratch.retainedCapacity());
     if (state.compound_matcher) |*matcher| try add(&bytes, matcher.retainedCapacity());
     if (state.serialized_matcher) |*matcher| try add(&bytes, matcher.retainedCapacity());

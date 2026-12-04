@@ -174,6 +174,15 @@ pub noinline fn chooseSuffix(allocator: std.mem.Allocator, input: []const u8, co
     return (try chooseProposals(allocator, input, commands)).suffix;
 }
 
+/// Workspace forms for encoders that retain the analysis across meta-blocks.
+pub noinline fn chooseWithWorkspace(allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, workspace: *ProposalWorkspace) !?Candidate {
+    return (try chooseProposalsWithWorkspace(allocator, input, commands, workspace)).full;
+}
+
+pub noinline fn chooseSuffixWithWorkspace(allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, workspace: *ProposalWorkspace) !?Candidate {
+    return (try chooseProposalsWithWorkspace(allocator, input, commands, workspace)).suffix;
+}
+
 pub noinline fn chooseProposals(allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command) !Proposals {
     return chooseProposalsCore(false, true, allocator, input, commands, {}, null);
 }

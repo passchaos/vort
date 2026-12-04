@@ -43,6 +43,11 @@ pub fn Workspace(comptime Analysis: type, comptime Proposals: type) type {
             if (self.retained) |retained| allocator.destroy(retained);
             self.* = .{};
         }
+
+        /// Heap held by the retained analysis.
+        pub fn retainedCapacity(self: *const Self) usize {
+            return if (self.retained != null) @sizeOf(Analysis) else 0;
+        }
     };
 }
 

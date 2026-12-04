@@ -1920,6 +1920,8 @@ const IncrementalPlannedEncoderCodec = struct {
         /// Retained tables and token capacity of the optimal parser, so a
         /// warmed encoder does not allocate them for every meta-block policy.
         optimal_scratch: lz77.OptimalScratch = .{},
+        /// Retained literal-context analysis and proposal cache.
+        literal_context_workspace: literal_context_split.ProposalWorkspace = .{},
         fragment_scratch: fast_fragment.Scratch = .{},
         q0_entropy_state: fast_fragment_one_pass.State = .{},
         compound_matcher: ?compound_dictionary_matcher.Matcher = null,
@@ -1935,6 +1937,7 @@ const IncrementalPlannedEncoderCodec = struct {
         state.greedy_scratch.deinit(allocator);
         state.dictionary_greedy_scratch.deinit(allocator);
         state.optimal_scratch.deinit(allocator);
+        state.literal_context_workspace.deinit(allocator);
         state.fragment_scratch.deinit(allocator);
         if (state.compound_matcher) |*matcher| matcher.deinit();
         if (state.serialized_matcher) |*matcher| matcher.deinit();
@@ -9164,9 +9167,9 @@ fn considerPlannedMetaBlockCommands(
 
     const literal_context_candidate = if (policy.context.literal_contexts)
         if (policy.context.cluster_contexts)
-            try literal_context_split.choose(allocator, input, commands)
+            try literal_context_split.chooseWithWorkspace(allocator, input, commands, &state.literal_context_workspace)
         else
-            try literal_context_split.chooseSuffix(allocator, input, commands)
+            try literal_context_split.chooseSuffixWithWorkspace(allocator, input, commands, &state.literal_context_workspace)
     else
         null;
     const literal_split = if (policy.split.literal)
