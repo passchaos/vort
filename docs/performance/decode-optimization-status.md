@@ -33,17 +33,21 @@ until the timing screen runs on a quiet machine.
   keeping the original comparisons for outputs or inputs shorter than the
   margins), one 16-bit store per packed literal pair instead of two byte
   stores, and lazy lookahead entries so `entry3` and `entry4` are looked up
-  only after the previous entry proved to be a literal. Whole-process
-  instructions on ten rows: `mozilla` 1 MiB L6 **0.9579**, `x-ray` 64 KiB L9
-  **0.9588**, `mr` 1 MiB L6 0.9741, `dickens` 1 MiB L9 0.9753, `dickens` 64 KiB
-  L6 0.9769, `webster` 1 MiB L6 0.9782, `mr` 64 KiB L9 0.9802, `samba` 64 KiB
-  L6 0.9849, `reymont` 64 KiB L6 0.9860, `xml` 64 KiB L9 0.9941, geomean
-  **0.9766**. The count includes the unchanged reference decode, so the
-  Vort-side reduction is about twice that. All 870 Deflate tests pass in
-  ReleaseSafe apart from the two CRC dispatch linkage tests. An earlier
-  unguarded hoist let the fast loop run on inputs shorter than eight bytes
-  and underflowed `bit_count`; the guard restores the original bounds. The
-  patch is kept at
+  only after the previous entry proved to be a literal. The refill keeps one
+  early-out for a full 64-bit reservoir, which the buffered reader can hand
+  over and which the shift could not address. Whole-process instructions on
+  ten rows: `mozilla` 1 MiB L6 **0.9581**, `x-ray` 64 KiB L9 **0.9591**, `mr`
+  1 MiB L6 0.9750, `dickens` 1 MiB L9 0.9827, `dickens` 64 KiB L6 0.9835,
+  `webster` 1 MiB L6 0.9842, `samba` 64 KiB L6 0.9862, `reymont` 64 KiB L6
+  0.9871, `mr` 64 KiB L9 0.9808, `xml` 64 KiB L9 0.9941, geomean **0.9790**.
+  The count includes the unchanged reference decode, so the Vort-side
+  reduction is about twice that. All 870 Deflate tests pass in ReleaseSafe
+  apart from the two CRC dispatch linkage tests. Two earlier forms were
+  dropped: an unguarded hoist let the fast loop run on inputs shorter than
+  eight bytes and underflowed `bit_count`, and a refill without the 64-bit
+  early-out would shift by 64 on that reservoir. A select-based and a u128
+  form of that guard cost more instructions (0.9832 and 0.9791 on six rows
+  against 0.9737 for the early-out). The patch is kept at
   `/tmp/vort-goal-20261202/decode-refresh-20261203/dist11/decode-bundle4.patch`
   with probes `probe-old` (decoder of `fea83fd8`) and `probe-new`. The timing
   screen waits for a quiet machine; nothing is adopted.
