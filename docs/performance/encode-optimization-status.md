@@ -61,16 +61,25 @@ from 55 to **24** events, 143 before the two Zstd slices, again with identical
 wires. On the Brotli side the planned encoder state now owns the
 literal-context proposal workspace, so a meta-block whose literal histogram
 repeats the retained one reuses the cached proposals: q8 drops from 1,524 to
-**1,496** events and q11 from 25,134 to **24,860**. What remains on the Zstd
-side are the HQ path's per-block record buffers, entropy candidates and table
-construction; on the Brotli side the context search still builds its analysis
-buffer, tree score cache and entropy weight table for every cache miss, and
-`command_plan.buildAlloc` and the policy candidate lists still allocate. The
-audit package is `docs/performance/reusable-encoder-allocations-20261204/`.
-The full gate on `94880aa5`, the HEAD that carries these slices, passed:
-**426/426 steps, 6144/6146 tests, 2 skipped, exit 0** (`zig build -j12 test
-check check-wasm -Doptimize=ReleaseSafe`, 13:33–16:11). The audit source is
-also kept at
+**1,496** events and q11 from 25,134 to **24,860**.
+
+Two further Brotli slices follow. `SearchBuffers` retains the context
+search's two analysis buffers, its tree score cache and its entropy weight
+table, so a search that misses the proposal cache no longer builds them; the
+warmed call drops to **130** events at q5, 1,392 at q8 and 24,438 at q11. The
+optimal parser's command list is retained as well (`buildReuse` into
+`state.optimal_commands`): **76** events at q5, **1,338** at q8 and
+**24,326** at q11, from 748, 2,052 and 27,118 before the Brotli work. Every
+captured wire stayed byte-identical. What remains on the Brotli side is the
+long tail of the meta-block candidate evaluation: the adaptive literal split,
+the command and distance split search, the distance parameter alternative and
+the entropy models each allocate per policy. What remains on the Zstd side
+are the HQ path's per-block record buffers, entropy candidates and table
+construction. The audit package is
+`docs/performance/reusable-encoder-allocations-20261204/`. The full gate on
+`94880aa5`, the HEAD that carried the first slices, passed: **426/426 steps,
+6144/6146 tests, 2 skipped, exit 0** (`zig build -j12 test check check-wasm
+-Doptimize=ReleaseSafe`, 13:33–16:11). The audit source is also kept at
 `/tmp/vort-goal-20261202/decode-refresh-20261203/warm_audit.zig` with its
 traces in `warm-audit.txt`.
 
