@@ -25,14 +25,27 @@ rows), which does not depend on machine load. Neither is adopted yet.
   early-out and always ORs the next word in at the current bit position,
   advancing by whole bytes and setting the count with `|= 56`, the libdeflate
   form. Bits above the count keep mirroring the input, so a repeated stage is
-  idempotent and the buffered reader already tolerates them. Instructions
-  fall on every row, **0.9859–0.9954, geomean 0.9905** (`dickens` 1 MiB L9
-  0.9859, `dickens` 64 KiB L6 0.9881, `mr` 1 MiB L6 0.9892, `x-ray` 64 KiB L9
-  0.9896, `samba` 64 KiB L6 0.9910, `reymont` 64 KiB L6 0.9917, `mr` 64 KiB L9
-  0.9930, `mozilla` 1 MiB L6 0.9954). The count includes the unchanged
-  reference decode, so the Vort-side reduction is larger. All 870 Deflate
-  tests pass in ReleaseSafe apart from the two CRC dispatch linkage tests.
-  The timing screen waits for a quiet machine; the change is not adopted.
+  idempotent and the buffered reader already tolerates them. Alone it lowers
+  instructions to **0.9859–0.9954, geomean 0.9905** on the first eight rows.
+- **Four-change semantic-loop bundle** on top of the refill: hoisted and
+  guarded loop limits (`out_limit`, `in_limit`, with `fast_loop_possible`
+  keeping the original comparisons for outputs or inputs shorter than the
+  margins), one 16-bit store per packed literal pair instead of two byte
+  stores, and lazy lookahead entries so `entry3` and `entry4` are looked up
+  only after the previous entry proved to be a literal. Whole-process
+  instructions on ten rows: `mozilla` 1 MiB L6 **0.9579**, `x-ray` 64 KiB L9
+  **0.9588**, `mr` 1 MiB L6 0.9741, `dickens` 1 MiB L9 0.9753, `dickens` 64 KiB
+  L6 0.9769, `webster` 1 MiB L6 0.9782, `mr` 64 KiB L9 0.9802, `samba` 64 KiB
+  L6 0.9849, `reymont` 64 KiB L6 0.9860, `xml` 64 KiB L9 0.9941, geomean
+  **0.9766**. The count includes the unchanged reference decode, so the
+  Vort-side reduction is about twice that. All 870 Deflate tests pass in
+  ReleaseSafe apart from the two CRC dispatch linkage tests. An earlier
+  unguarded hoist let the fast loop run on inputs shorter than eight bytes
+  and underflowed `bit_count`; the guard restores the original bounds. The
+  patch is kept at
+  `/tmp/vort-goal-20261202/decode-refresh-20261203/dist11/decode-bundle4.patch`
+  with probes `probe-old` (decoder of `fea83fd8`) and `probe-new`. The timing
+  screen waits for a quiet machine; nothing is adopted.
 
 ## 2026-12-04 Deflate copy dispatch tests the common short match first
 
