@@ -38,6 +38,12 @@ pub const View = struct {
 /// distance that a conforming decoder is allowed to discard.
 pub const Rolling = struct {
     bytes: std.ArrayList(u8) = .empty,
+    /// A one-shot encoder lends its whole input here. Completed blocks are
+    /// then indexed where they lie, and the view borrows the newest window
+    /// of the input instead of copying every block into `bytes`.
+    borrowed: ?[]const u8 = null,
+    borrowed_len: usize = 0,
+    borrowed_window: usize = 0,
     index: history_index.Index = .{},
     absolute_start: Count = 0,
     absolute_end: Count = 0,
@@ -50,13 +56,24 @@ pub const Rolling = struct {
 
     pub fn clearRetainingCapacity(self: *Rolling) void {
         self.bytes.clearRetainingCapacity();
+        self.borrowed_len = 0;
+        self.borrowed_window = 0;
         self.index.clearRetainingCapacity();
         self.absolute_start = 0;
         self.absolute_end = 0;
     }
 
     pub fn view(self: *const Rolling) View {
-        return .{ .bytes = self.bytes.items, .absolute_start = self.absolute_start, .index = &self.index };
+        return .{
+            .bytes = if (self.borrowed != null) self.borrowedView() else self.bytes.items,
+            .absolute_start = self.absolute_start,
+            .index = &self.index,
+        };
+    }
+
+    fn borrowedView(self: *const Rolling) []const u8 {
+        const retained = if (self.borrowed_window == 0) 0 else @min(self.borrowed_window, self.borrowed_len);
+        return self.borrowed.?[self.borrowed_len - retained .. self.borrowed_len];
     }
 
     /// Reserve before block emission so an allocator failure cannot occur after
@@ -72,6 +89,7 @@ pub const Rolling = struct {
             allocator,
             window_len > std.compress.zstd.default_window_len,
         );
+        if (self.borrowed != null) return;
         const combined_len = std.math.add(usize, self.bytes.items.len, block.len) catch return error.IntegerOverflow;
         try self.bytes.ensureTotalCapacity(allocator, @min(window_len, combined_len));
     }
@@ -79,6 +97,13 @@ pub const Rolling = struct {
     pub fn appendCompletedBlock(self: *Rolling, block: []const u8, window_len: usize) void {
         self.index.insertBlock(block, self.absolute_end);
         self.absolute_end = count.addLocal(self.absolute_end, block.len) catch unreachable;
+        if (self.borrowed) |input| {
+            std.debug.assert(block.len == 0 or block.ptr == input.ptr + self.borrowed_len);
+            self.borrowed_len += block.len;
+            self.borrowed_window = window_len;
+            self.absolute_start = self.absolute_end -| count.fromLocal(if (window_len == 0) 0 else @min(window_len, self.borrowed_len));
+            return;
+        }
         if (window_len == 0) {
             self.bytes.clearRetainingCapacity();
             self.absolute_start = self.absolute_end;
@@ -145,4 +170,40 @@ test "Zstd incremental encoder counters refuse history overflow before allocatio
     try std.testing.expectEqual(@as(usize, 0), history.bytes.capacity);
     try std.testing.expectEqual(@as(usize, 0), history.index.recent_entries.capacity);
     try std.testing.expectEqual(@as(usize, 0), failing.allocated_bytes);
+}
+
+test "Zstd incremental rolling history borrowed input matches the copied window" {
+    const allocator = std.testing.allocator;
+    var rng = std.Random.DefaultPrng.init(0x5011_6e7f);
+    const random = rng.random();
+    var input: [4096]u8 = undefined;
+    random.bytes(&input);
+    for ([_]usize{ 0, 1, 100, 700, 4096, 8192 }) |window_len| {
+        var copied: Rolling = .{};
+        defer copied.deinit(allocator);
+        var borrowed: Rolling = .{ .borrowed = &input };
+        defer borrowed.deinit(allocator);
+        var offset: usize = 0;
+        while (offset < input.len) {
+            const len = @min(input.len - offset, 1 + random.uintLessThan(usize, 300));
+            const block = input[offset..][0..len];
+            try copied.prepareCompletedBlock(allocator, block, window_len);
+            try borrowed.prepareCompletedBlock(allocator, block, window_len);
+            copied.appendCompletedBlock(block, window_len);
+            borrowed.appendCompletedBlock(block, window_len);
+            try std.testing.expectEqual(copied.absolute_start, borrowed.absolute_start);
+            try std.testing.expectEqual(copied.absolute_end, borrowed.absolute_end);
+            try std.testing.expectEqualSlices(u8, copied.view().bytes, borrowed.view().bytes);
+            const probe = input[random.uintLessThan(usize, input.len - 64)..][0..64];
+            const copied_plan = @import("history_match.zig").findPlan(copied.view(), probe);
+            const borrowed_plan = @import("history_match.zig").findPlan(borrowed.view(), probe);
+            try std.testing.expectEqual(copied_plan.len, borrowed_plan.len);
+            for (copied_plan.slice(), borrowed_plan.slice()) |expected, actual| {
+                try std.testing.expectEqual(expected.history_start, actual.history_start);
+                try std.testing.expectEqual(expected.block_start, actual.block_start);
+                try std.testing.expectEqual(expected.len, actual.len);
+            }
+            offset += len;
+        }
+    }
 }

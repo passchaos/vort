@@ -1242,6 +1242,7 @@ const literal_stream_layout = @import("zstd/literals/streams.zig");
 const literal_tree_description = @import("zstd/literals/tree_description.zig");
 const literal_copy = @import("zstd/literals/copy.zig");
 const single_literal_cost = @import("zstd/literals/single_cost_cache.zig");
+const cut_histogram = @import("zstd/literals/cut_histogram.zig");
 const winner_literal_cost = @import("zstd/literals/winner_cost_cache.zig");
 const single_sequence_cost = @import("zstd/sequence/single_cost.zig");
 const paired_anchor_cache = @import("zstd/match/paired_anchor_cache.zig");
@@ -11506,7 +11507,7 @@ fn encodeLiteralOnlyFrameAppendWithDictionaryInternalImpl(
     const block_size_max = try nativeBlockSizeMax(frame_options);
     const history_window_len = try nativeEncoderWindowLen(frame_options);
     var encoder_state: LiteralOnlyEncoderState = .{};
-    var frame_history: incremental_history.Rolling = .{};
+    var frame_history: incremental_history.Rolling = .{ .borrowed = input };
     defer frame_history.deinit(allocator);
     if (input.len == 0) {
         try emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(enable_decisive_history, allocator, out, "", true, &encoder_state, dictionary, emptyIncrementalHistoryView(), 0, match_search_budget, frame_options.rep_beam_search, rep_beam_scratch, large_sequence_scratch, block_scratch, try nativeMatchWindowLenForBlock(frame_options, 0, 0, true));
@@ -26227,10 +26228,13 @@ fn duplicateMixedMatchCandidate(
     block: []const u8,
     literal_start: usize,
     duplicate_index: ?*DuplicateMatchIndex,
+    duplicate_cost: ?*MixedDuplicateCostCache,
     cancelled: ?*const std.atomic.Value(bool),
 ) Error!?MixedMatchCandidate {
     const best = if (duplicate_index) |index|
         try findBestDuplicateMatchIndexedCancellable(block, literal_start, index, cancelled)
+    else if (duplicate_cost) |cache|
+        try findBestDuplicateMatchHashedWithAnchors(true, false, block, literal_start, cache, null)
     else
         try findBestDuplicateMatchIn(block, literal_start);
     if (best) |match| {
@@ -26300,12 +26304,20 @@ const MixedMatchCandidateCacheEntry = struct {
 
 const mixed_candidate_cache_slot_count = 1024;
 const mixed_candidate_cache_invalid = std.math.maxInt(u16);
+/// Winner-aware exact pricing for the duplicate candidates of one block that
+/// is too long for the duplicate index. Pruning skips only candidates whose
+/// literal cost lower bound already loses to the incumbent.
+const MixedDuplicateCostCache = winner_literal_cost.CacheWithAccounting(SingleLiteralCostCodec, .prune, false);
 
 const MixedMatchCandidateCache = struct {
     entries: [mixed_match_path_search_budget]MixedMatchCandidateCacheEntry = undefined,
     slots: [mixed_candidate_cache_slot_count]u16 = @splat(mixed_candidate_cache_invalid),
     owned_duplicate_index: DuplicateMatchIndex = undefined,
     duplicate_index: ?*DuplicateMatchIndex = null,
+    /// Exact literal pricing for the blocks that are too long for the
+    /// duplicate index. One cache serves every search of one block.
+    owned_duplicate_cost: MixedDuplicateCostCache = undefined,
+    duplicate_cost: ?*MixedDuplicateCostCache = null,
     cancelled: ?*const std.atomic.Value(bool) = null,
     len: usize = 0,
     lookup_count: usize = 0,
@@ -26323,6 +26335,7 @@ const MixedMatchCandidateCache = struct {
     fn initInto(self: *MixedMatchCandidateCache, duplicate_index: ?*DuplicateMatchIndex, cancelled: ?*const std.atomic.Value(bool)) void {
         self.slots = @splat(mixed_candidate_cache_invalid);
         self.duplicate_index = duplicate_index;
+        self.duplicate_cost = null;
         self.cancelled = cancelled;
         self.len = 0;
         self.lookup_count = 0;
@@ -26354,11 +26367,16 @@ const MixedMatchCandidateCache = struct {
             }
         }
 
-        if (allowed.duplicate and block.len > duplicate_exact_hash_input_max and block.len <= duplicate_index_max_input_len and self.duplicate_index == null) {
-            self.owned_duplicate_index.build(block);
-            self.duplicate_index = &self.owned_duplicate_index;
+        if (allowed.duplicate and block.len > duplicate_exact_hash_input_max and self.duplicate_index == null) {
+            if (block.len <= duplicate_index_max_input_len) {
+                self.owned_duplicate_index.build(block);
+                self.duplicate_index = &self.owned_duplicate_index;
+            } else if (self.duplicate_cost == null and block.len <= cut_histogram.max_block_len) {
+                self.owned_duplicate_cost = try MixedDuplicateCostCache.init(block);
+                self.duplicate_cost = &self.owned_duplicate_cost;
+            }
         }
-        const count = try mixedMatchCandidatesAtUncached(dictionary, block, literal_start, frame_offset, allowed, self.duplicate_index, self.cancelled, out);
+        const count = try mixedMatchCandidatesAtUncached(dictionary, block, literal_start, frame_offset, allowed, self.duplicate_index, self.duplicate_cost, self.cancelled, out);
         if (self.len < self.entries.len) {
             const entry_index: u16 = @intCast(self.len);
             self.entries[entry_index] = .{
@@ -26790,7 +26808,7 @@ fn mixedMatchCandidatesAt(
     // snapshot. The recursive planner passes an explicit MixedMatchCandidateCache
     // through its call tree so repeated positions share scan results; allocating a
     // fresh full-size cache here would only add stack pressure without reuse.
-    return try mixedMatchCandidatesAtUncached(dictionary, block, literal_start, frame_offset, allowed, null, null, out);
+    return try mixedMatchCandidatesAtUncached(dictionary, block, literal_start, frame_offset, allowed, null, null, null, out);
 }
 
 fn mixedMatchCandidatesAtUncached(
@@ -26800,6 +26818,7 @@ fn mixedMatchCandidatesAtUncached(
     frame_offset: Count,
     allowed: MixedMatchKindSet,
     duplicate_index: ?*DuplicateMatchIndex,
+    duplicate_cost: ?*MixedDuplicateCostCache,
     cancelled: ?*const std.atomic.Value(bool),
     out: []MixedMatchCandidate,
 ) Error!usize {
@@ -26812,7 +26831,7 @@ fn mixedMatchCandidatesAtUncached(
         }
     }
     if (allowed.duplicate) {
-        if (try duplicateMixedMatchCandidate(block, literal_start, duplicate_index, cancelled)) |candidate| {
+        if (try duplicateMixedMatchCandidate(block, literal_start, duplicate_index, duplicate_cost, cancelled)) |candidate| {
             out[count] = candidate;
             count += 1;
             if (cancelled) |flag| if (flag.load(.acquire)) return 0;
@@ -26820,7 +26839,7 @@ fn mixedMatchCandidatesAtUncached(
             // The existing global-best candidate often skips useful bytes to
             // buy a longer match; lookahead needs both choices to avoid turning
             // those skipped bytes into literals across the whole plan.
-            if (try duplicateMixedMatchCandidateAtCursor(block, literal_start, duplicate_index, cancelled)) |cursor_candidate| {
+            if (try duplicateMixedMatchCandidateAtCursor(block, literal_start, duplicate_index, duplicate_cost, cancelled)) |cursor_candidate| {
                 if (cursor_candidate.literal_end != candidate.literal_end or cursor_candidate.offset != candidate.offset) {
                     out[count] = cursor_candidate;
                     count += 1;
@@ -26843,6 +26862,7 @@ fn duplicateMixedMatchCandidateAtCursor(
     block: []const u8,
     literal_start: usize,
     duplicate_index: ?*DuplicateMatchIndex,
+    duplicate_cost: ?*MixedDuplicateCostCache,
     cancelled: ?*const std.atomic.Value(bool),
 ) Error!?MixedMatchCandidate {
     if (literal_start == 0 or literal_start + 8 > block.len) return null;
@@ -26873,7 +26893,10 @@ fn duplicateMixedMatchCandidateAtCursor(
         while (first < literal_start) : (first += 1) considerCursorDuplicateMatch(block, literal_start, first, &best);
     }
     const match = best orelse return null;
-    const payload_len = singleMatchPayloadLenFrom(block, match, literal_start) catch return null;
+    const payload_len = if (duplicate_cost) |cache|
+        cache.inner.payloadLen(0, match.second_start - match.first_start, match.len, match.second_start + match.len) catch return null
+    else
+        singleMatchPayloadLenFrom(block, match, literal_start) catch return null;
     return .{
         .literal_len = 0,
         .offset = match.second_start - match.first_start,
@@ -26885,7 +26908,7 @@ fn duplicateMixedMatchCandidateAtCursor(
 }
 
 fn duplicateMixedMatchCandidateAtCursorScan(block: []const u8, literal_start: usize) Error!?MixedMatchCandidate {
-    return duplicateMixedMatchCandidateAtCursor(block, literal_start, null, null);
+    return duplicateMixedMatchCandidateAtCursor(block, literal_start, null, null, null);
 }
 
 fn considerCursorDuplicateMatch(block: []const u8, literal_start: usize, first: usize, best: *?DuplicateMatch) void {
@@ -34827,7 +34850,7 @@ test "zstd reusable duplicate index matches rebuilt search" {
         if (start_min != 0) {
             try std.testing.expectEqual(
                 try duplicateMixedMatchCandidateAtCursorScan(&payload, start_min),
-                try duplicateMixedMatchCandidateAtCursor(&payload, start_min, &index, null),
+                try duplicateMixedMatchCandidateAtCursor(&payload, start_min, &index, null, null),
             );
         }
     }
@@ -34845,11 +34868,11 @@ test "zstd reusable duplicate index matches rebuilt search" {
         if (start_min != 0) {
             try std.testing.expectEqual(
                 try duplicateMixedMatchCandidateAtCursorScan(repeated, start_min),
-                try duplicateMixedMatchCandidateAtCursor(repeated, start_min, &repeated_index, null),
+                try duplicateMixedMatchCandidateAtCursor(repeated, start_min, &repeated_index, null, null),
             );
         }
     }
-    const full_tail_match = (try duplicateMixedMatchCandidateAtCursor(repeated, 17, &repeated_index, null)) orelse return error.CorruptFrame;
+    const full_tail_match = (try duplicateMixedMatchCandidateAtCursor(repeated, 17, &repeated_index, null, null)) orelse return error.CorruptFrame;
     try std.testing.expectEqual(repeated.len - 17, full_tail_match.match_len);
     try std.testing.expectEqual(@as(usize, 8), full_tail_match.offset);
     try std.testing.expectEqual(try duplicateMixedMatchCandidateAtCursorScan(repeated, 17), full_tail_match);
@@ -35384,6 +35407,22 @@ const PairedAnchorFinderTestCodec = struct {
 
 test "zstd paired anchor finder preserves every suffix winner and pricing trace" {
     try @import("zstd/match/paired_anchor_finder_tests.zig").contracts(PairedAnchorFinderTestCodec);
+}
+
+const MixedDuplicateCostTestSupport = struct {
+    pub const CostCache = MixedDuplicateCostCache;
+    pub const TrackedCache = winner_literal_cost.CacheWithAccounting(SingleLiteralCostCodec, .prune, true);
+    pub const Candidate = MixedMatchCandidate;
+    pub const KindSet = MixedMatchKindSet;
+    pub const candidate_count = mixed_candidates_per_position;
+    pub const candidates = mixedMatchCandidatesAtUncached;
+    pub const global = duplicateMixedMatchCandidate;
+    pub const cursor = duplicateMixedMatchCandidateAtCursor;
+    pub const finder = findBestDuplicateMatchHashedWithAnchors;
+};
+
+test "zstd mixed duplicate candidates with the cost cache match the uncached search" {
+    try @import("zstd/match/mixed_duplicate_cost_tests.zig").contracts(MixedDuplicateCostTestSupport);
 }
 
 test "zstd paired anchor diagnostic allocation failures preserve caller output" {
@@ -46963,7 +47002,7 @@ test "zstd mixed match cache borrows a prepared duplicate index" {
     const allowed: MixedMatchKindSet = .{ .duplicate = true, .repeated = true };
     const start: usize = 4097;
     const cached_count = try cache.candidatesAt(&.{}, payload, start, 0, allowed, &cached);
-    const expected_count = try mixedMatchCandidatesAtUncached(&.{}, payload, start, 0, allowed, &index, null, &expected);
+    const expected_count = try mixedMatchCandidatesAtUncached(&.{}, payload, start, 0, allowed, &index, null, null, &expected);
     try std.testing.expectEqual(expected_count, cached_count);
     try std.testing.expectEqualSlices(MixedMatchCandidate, expected[0..expected_count], cached[0..cached_count]);
 }
