@@ -2151,7 +2151,7 @@ fn ControlledEncoderCodecFor(comptime prepared_fallback: bool) type {
             try emitBlock(allocator, out, block, last);
         }
         pub fn writeHuffman(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, plan: *?SmallHuffmanLiteralPlan) zstd.Error!bool {
-            return emitSmallHuffmanLiteralBlock(allocator, out, block, last, plan);
+            return emitSmallHuffmanLiteralBlock(allocator, null, out, block, last, plan);
         }
         pub fn prepareFallback(block: []const u8, previous: ?*const SmallHuffmanLiteralPlan) zstd.Error!FallbackPlan {
             return LiteralFallback.prepare(block, previous);
@@ -2186,6 +2186,7 @@ fn ControlledEncoderCodecFor(comptime prepared_fallback: bool) type {
                     literal_ends,
                     tail_start,
                     scratch,
+                    &block_scratch.small_huffman,
                     if (state.sequence_state.previous_tables) |*tables| tables else null,
                     state.sequence_state.repeated_offsets,
                 );
@@ -2318,7 +2319,7 @@ fn ControlledEncoderCodecFor(comptime prepared_fallback: bool) type {
                 ends[index] = record.match_end;
                 values[index] = record.offset_value orelse return error.InvalidBlockPlan;
             }
-            return emitLargeSequenceCompressedBlockWithStatePolicy(true, allocator, out, block, last, ll, distances, ml, ends, ends[count - 1], scratch, if (state.sequence_state.previous_tables) |*tables| tables else null, state.sequence_state.repeated_offsets, values);
+            return emitLargeSequenceCompressedBlockWithStatePolicy(true, allocator, out, block, last, ll, distances, ml, ends, ends[count - 1], scratch, null, if (state.sequence_state.previous_tables) |*tables| tables else null, state.sequence_state.repeated_offsets, values);
         }
         pub fn commitHqSequences(allocator: std.mem.Allocator, out: *std.ArrayList(u8), candidate: []const u8, last: bool, state: *State, final_reps: [3]usize) zstd.Error!void {
             _ = last;
@@ -2395,9 +2396,9 @@ pub const ParallelCodecSupport = struct {
     pub const emitRaw = emitRawBlock;
     pub const emitRle = emitRleBlock;
     pub const emitBlock = zstd.emitBlock;
-    pub const emitHuffman = emitSmallHuffmanLiteralBlock;
+    pub const emitHuffman = emitSmallHuffmanLiteralBlockUnretained;
     pub const replaceSequences = replaceSequenceCandidateWithFrameState;
-    pub const emitLargeSequences = emitLargeSequenceCompressedBlockWithState;
+    pub const emitLargeSequences = emitLargeSequenceCompressedBlockUnretained;
     pub const commitSequences = appendSequenceCandidateAndCommit;
     pub const emitEntropy = emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl;
     pub fn emitFast(
@@ -12017,6 +12018,12 @@ fn ownedArrayListBytes(value: anytype) error{IntegerOverflow}!usize {
     inline for (std.meta.fields(T)) |field| {
         if (@typeInfo(field.type) == .@"struct")
             bytes = std.math.add(usize, bytes, try ownedArrayListBytes(&@field(value.*, field.name))) catch return error.IntegerOverflow;
+        // An array of lists, such as the four literal streams, owns each
+        // element's capacity.
+        if (@typeInfo(field.type) == .array) {
+            for (&@field(value.*, field.name)) |*element|
+                bytes = std.math.add(usize, bytes, try ownedArrayListBytes(element)) catch return error.IntegerOverflow;
+        }
     }
     return bytes;
 }
@@ -21297,6 +21304,7 @@ const NativeBlockEncodeScratch = struct {
     lazy_tokens: std.ArrayList(lz77.Token) = .empty,
     optimal: lz77.OptimalScratch = .{},
     single_sequence_emit: SingleSequenceEmitScratch = .{},
+    small_huffman: SmallHuffmanEmitScratch = .{},
 
     fn mixedWorkspace(self: *NativeBlockEncodeScratch, allocator: std.mem.Allocator) Error!?*MixedMatchLookaheadWorkspace {
         if (!self.heap_mixed_workspace) return null;
@@ -21321,6 +21329,7 @@ const NativeBlockEncodeScratch = struct {
 
     fn deinit(self: *NativeBlockEncodeScratch, allocator: std.mem.Allocator) void {
         if (self.mixed_workspace) |workspace| workspace.destroy(allocator);
+        self.small_huffman.deinit(allocator);
         self.single_sequence_emit.deinit(allocator);
         self.optimal.deinit(allocator);
         self.lazy_tokens.deinit(allocator);
@@ -21463,7 +21472,7 @@ fn emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(
 
     var huffman_plan = state.previous_huffman_plan;
     candidate.clearRetainingCapacity();
-    const huffman_ok = try emitSmallHuffmanLiteralBlock(allocator, candidate, block, last, &huffman_plan);
+    const huffman_ok = try emitSmallHuffmanLiteralBlock(allocator, &scratch.small_huffman, candidate, block, last, &huffman_plan);
     // Preserve the historical Huffman-on-equal tie preference.
     if (huffman_ok and (best_kind == null or candidate.items.len <= best.items.len)) {
         best.clearRetainingCapacity();
@@ -21642,7 +21651,7 @@ fn emitFastCompressedBlockWithScratch(
 
     candidate.clearRetainingCapacity();
     var next_huffman_plan = state.previous_huffman_plan;
-    const huffman_ok = try emitSmallHuffmanLiteralBlock(allocator, candidate, block, last, &next_huffman_plan);
+    const huffman_ok = try emitSmallHuffmanLiteralBlock(allocator, &scratch.small_huffman, candidate, block, last, &next_huffman_plan);
     if (huffman_ok and (best.items.len == 0 or candidate.items.len <= best.items.len)) {
         try out.appendSlice(allocator, candidate.items);
         state.previous_huffman_plan = next_huffman_plan;
@@ -25124,6 +25133,7 @@ noinline fn emitLargeDoubleFastSequenceBlockReuseFast(
             prepared.tail_start,
             scratch,
             null,
+            null,
             initial_repeated_offsets,
             null,
         );
@@ -25139,6 +25149,7 @@ noinline fn emitLargeDoubleFastSequenceBlockReuseFast(
         prepared.literal_ends,
         prepared.tail_start,
         scratch,
+        null,
         null,
         initial_repeated_offsets,
         null,
@@ -25379,6 +25390,7 @@ fn emitLargeHashTokenSequenceBlockWithStatePolicy(
         literal_ends,
         literal_start,
         scratch,
+        null,
         previous_tables,
         initial_offsets,
         null,
@@ -25409,8 +25421,14 @@ fn emitLargeSequenceCompressedBlock(
         tail_start,
         scratch,
         null,
+        null,
         initial_repeated_offsets,
     );
+}
+
+/// The large-sequence emitter for callers without retained literal scratch.
+fn emitLargeSequenceCompressedBlockUnretained(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, literal_lens: []const usize, offsets: []const usize, match_lens: []const usize, literal_ends: []const usize, tail_start: usize, scratch: *LargeSequenceScratch, previous_tables: ?*const SequenceTables, initial_offsets: [3]usize) Error!bool {
+    return emitLargeSequenceCompressedBlockWithState(allocator, out, block, last, literal_lens, offsets, match_lens, literal_ends, tail_start, scratch, null, previous_tables, initial_offsets);
 }
 
 fn emitLargeSequenceCompressedBlockWithState(
@@ -25424,10 +25442,11 @@ fn emitLargeSequenceCompressedBlockWithState(
     literal_ends: []const usize,
     tail_start: usize,
     scratch: *LargeSequenceScratch,
+    small_huffman: ?*SmallHuffmanEmitScratch,
     previous_tables: ?*const SequenceTables,
     initial_offsets: [3]usize,
 ) Error!bool {
-    return try emitLargeSequenceCompressedBlockWithStatePolicy(true, allocator, out, block, last, literal_lens, offsets, match_lens, literal_ends, tail_start, scratch, previous_tables, initial_offsets, null);
+    return try emitLargeSequenceCompressedBlockWithStatePolicy(true, allocator, out, block, last, literal_lens, offsets, match_lens, literal_ends, tail_start, scratch, small_huffman, previous_tables, initial_offsets, null);
 }
 
 const fast_repeat_plan_sequence_limit: usize = 2 * 1024;
@@ -25444,6 +25463,7 @@ fn emitLargeSequenceCompressedBlockWithStatePolicy(
     literal_ends: []const usize,
     tail_start: usize,
     scratch: *LargeSequenceScratch,
+    small_huffman: ?*SmallHuffmanEmitScratch,
     previous_tables: ?*const SequenceTables,
     initial_offsets: [3]usize,
     exact_offset_values: ?[]const usize,
@@ -25465,6 +25485,7 @@ fn emitLargeSequenceCompressedBlockWithStatePolicy(
     scratch.literals_prefix.clearRetainingCapacity();
     _ = try emitSequenceLiteralsSection(
         allocator,
+        small_huffman,
         &scratch.literals_prefix,
         block,
         literal_lens,
@@ -26979,7 +27000,7 @@ fn emitBestSequenceCompressedBlockWithScratch(
         scratch.clearRetainingCapacity();
         break :blk &scratch.literals_prefix;
     } else &local_literals_prefix;
-    _ = try emitSequenceLiteralsSection(allocator, literals_prefix, block, literal_lens, literal_ends, tail_start);
+    _ = try emitSequenceLiteralsSection(allocator, null, literals_prefix, block, literal_lens, literal_ends, tail_start);
 
     if (literal_lens.len == 1 and offsets.len == 1 and match_lens.len == 1 and
         (!builtin.is_test or !test_disable_single_sequence_winner_only))
@@ -27716,7 +27737,7 @@ fn emitRleSequenceCompressedBlock(
 ) Error!bool {
     var literals_prefix: std.ArrayList(u8) = .empty;
     defer literals_prefix.deinit(allocator);
-    _ = try emitSequenceLiteralsSection(allocator, &literals_prefix, block, literal_lens, literal_ends, tail_start);
+    _ = try emitSequenceLiteralsSection(allocator, null, &literals_prefix, block, literal_lens, literal_ends, tail_start);
     return try emitRleSequenceCompressedBlockWithLiterals(allocator, out, block, last, literals_prefix.items, literal_lens, offsets, match_lens);
 }
 
@@ -27816,7 +27837,7 @@ fn emitTablePlanSequenceCompressedBlock(
 ) Error!bool {
     var literals_prefix: std.ArrayList(u8) = .empty;
     defer literals_prefix.deinit(allocator);
-    _ = try emitSequenceLiteralsSection(allocator, &literals_prefix, block, literal_lens, literal_ends, tail_start);
+    _ = try emitSequenceLiteralsSection(allocator, null, &literals_prefix, block, literal_lens, literal_ends, tail_start);
     return try emitTablePlanSequenceCompressedBlockWithLiterals(allocator, out, block, last, literals_prefix.items, literal_lens, offsets, match_lens, literal_ends, tail_start);
 }
 
@@ -27924,7 +27945,7 @@ fn emitSequenceCompressedBlockWithTablePlansAndOffsets(
     if (prebuilt_literals) |prefix|
         try payload.appendSlice(allocator, prefix)
     else
-        _ = try emitSequenceLiteralsSection(allocator, &payload, block, literal_lens, literal_ends, tail_start);
+        _ = try emitSequenceLiteralsSection(allocator, null, &payload, block, literal_lens, literal_ends, tail_start);
     try emitSequenceCount(allocator, &payload, literal_lens.len);
     try payload.append(allocator, sequenceModeByte(plan));
     try appendSequenceTablePayload(allocator, &payload, plan.literal);
@@ -27977,7 +27998,7 @@ noinline fn emitSequenceCompressedBlockWithTablePlansAndOffsetsBorrowed(
     if (prebuilt_literals) |prefix|
         try payload.appendSlice(allocator, prefix)
     else
-        _ = try emitSequenceLiteralsSection(allocator, &payload, block, literal_lens, literal_ends, tail_start);
+        _ = try emitSequenceLiteralsSection(allocator, null, &payload, block, literal_lens, literal_ends, tail_start);
     try emitSequenceCount(allocator, &payload, literal_lens.len);
     try payload.append(allocator, sequenceModeByteBorrowed(plan));
     try appendSequenceTablePayloadBorrowed(allocator, &payload, &plan.literal);
@@ -28098,6 +28119,7 @@ fn prepareSequenceCandidateForFrameWithScratchFinal(
             literal_ends,
             cursor,
             scratch,
+            null,
             if (current.previous_tables) |*tables| tables else null,
             current.repeated_offsets,
         )) return false;
@@ -28417,7 +28439,7 @@ fn emitMultiSequencePredefinedCompressedBlock(
 ) Error!bool {
     var literals_prefix: std.ArrayList(u8) = .empty;
     defer literals_prefix.deinit(allocator);
-    _ = try emitSequenceLiteralsSection(allocator, &literals_prefix, block, literal_lens, literal_ends, tail_start);
+    _ = try emitSequenceLiteralsSection(allocator, null, &literals_prefix, block, literal_lens, literal_ends, tail_start);
     return try emitMultiSequencePredefinedCompressedBlockWithLiterals(allocator, out, block, last, literals_prefix.items, literal_lens, offsets, match_lens);
 }
 
@@ -28503,6 +28525,7 @@ const SequenceLiteralsInfo = struct {
 
 fn emitSequenceLiteralsSection(
     allocator: std.mem.Allocator,
+    scratch: ?*SmallHuffmanEmitScratch,
     out: *std.ArrayList(u8),
     block: []const u8,
     literal_lens: []const usize,
@@ -28516,7 +28539,7 @@ fn emitSequenceLiteralsSection(
         return info;
     }
 
-    if (try emitSequenceHuffmanLiteralsSection(allocator, out, block, literal_lens, literal_ends, tail_start, info)) {
+    if (try emitSequenceHuffmanLiteralsSection(allocator, scratch, out, block, literal_lens, literal_ends, tail_start, info)) {
         return info;
     }
 
@@ -28527,6 +28550,7 @@ fn emitSequenceLiteralsSection(
 
 fn emitSequenceHuffmanLiteralsSection(
     allocator: std.mem.Allocator,
+    scratch: ?*SmallHuffmanEmitScratch,
     out: *std.ArrayList(u8),
     block: []const u8,
     literal_lens: []const usize,
@@ -28535,20 +28559,32 @@ fn emitSequenceHuffmanLiteralsSection(
     info: SequenceLiteralsInfo,
 ) Error!bool {
     if (info.regenerated_len < 64) return false;
-    var literals: std.ArrayList(u8) = .empty;
-    defer literals.deinit(allocator);
+    var local_literals: std.ArrayList(u8) = .empty;
+    defer local_literals.deinit(allocator);
+    const literals = if (scratch) |retained| blk: {
+        retained.literals.clearRetainingCapacity();
+        break :blk &retained.literals;
+    } else &local_literals;
     try literals.ensureTotalCapacity(allocator, info.regenerated_len);
-    try appendSequenceRawLiterals(allocator, &literals, block, literal_lens, literal_ends, tail_start);
+    try appendSequenceRawLiterals(allocator, literals, block, literal_lens, literal_ends, tail_start);
     if (literals.items.len != info.regenerated_len) return error.CorruptFrame;
 
     const plan = smallHuffmanLiteralPlan(literals.items) orelse return false;
-    var huffman_tree: std.ArrayList(u8) = .empty;
-    defer huffman_tree.deinit(allocator);
-    if (!try emitSmallHuffmanTree(allocator, &huffman_tree, &plan)) return false;
+    var local_tree: std.ArrayList(u8) = .empty;
+    defer local_tree.deinit(allocator);
+    const huffman_tree = if (scratch) |retained| blk: {
+        retained.tree.clearRetainingCapacity();
+        break :blk &retained.tree;
+    } else &local_tree;
+    if (!try emitSmallHuffmanTree(allocator, huffman_tree, &plan)) return false;
 
-    var compressed: std.ArrayList(u8) = .empty;
-    defer compressed.deinit(allocator);
-    try emitHuffmanLiteralsSectionWithPlan(allocator, &compressed, literals.items, &plan, huffman_tree.items, false) orelse return false;
+    var local_compressed: std.ArrayList(u8) = .empty;
+    defer local_compressed.deinit(allocator);
+    const compressed = if (scratch) |retained| blk: {
+        retained.payload.clearRetainingCapacity();
+        break :blk &retained.payload;
+    } else &local_compressed;
+    try emitHuffmanLiteralsSectionWithPlan(allocator, scratch, compressed, literals.items, &plan, huffman_tree.items, false) orelse return false;
 
     const raw_header_len = try literalsHeaderLen(info.regenerated_len);
     const raw_len = std.math.add(usize, raw_header_len, info.payload_len) catch return error.IntegerOverflow;
@@ -32205,7 +32241,7 @@ const LiteralFallbackTestApi = struct {
     pub const HuffmanPlan = SmallHuffmanLiteralPlan;
     pub const prepare = LiteralFallback.prepare;
     pub const append = LiteralFallback.appendPrepared;
-    pub const legacyHuffman = emitSmallHuffmanLiteralBlock;
+    pub const legacyHuffman = emitSmallHuffmanLiteralBlockUnretained;
     pub const raw = emitBlock;
     pub const frameHeader = emitFrameHeader;
     pub const decode = decodeNativeFrameAlloc;
@@ -32291,6 +32327,10 @@ test "Zstd Huffman fallback all remaining emit failures rollback and retry" {
 test "Zstd Huffman fallback public exact peak quota and backing OOM" {
     try @import("zstd/encode/literal_fallback_tests/resources.zig").quota(LiteralFallbackTestApi);
 }
+test "Zstd level encoder retains the literal section scratch" {
+    try @import("zstd/encode/literal_scratch_reuse_tests.zig").contracts(@This());
+}
+
 test "Zstd Huffman fallback strict metadata ties retain direct and log5" {
     try @import("zstd/encode/literal_fallback_tests/selection.zig").run();
 }
@@ -32298,20 +32338,33 @@ test "Zstd Huffman fallback eleven bit stream remainders match scalar wire" {
     try @import("zstd/encode/literal_fallback_tests/wire.zig").elevenBitStreams(LiteralFallbackTestApi);
 }
 
-fn emitSmallHuffmanLiteralBlock(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, previous_huffman_plan: *?SmallHuffmanLiteralPlan) Error!bool {
+/// The literal block emitter for callers without retained scratch.
+fn emitSmallHuffmanLiteralBlockUnretained(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, previous_huffman_plan: *?SmallHuffmanLiteralPlan) Error!bool {
+    return emitSmallHuffmanLiteralBlock(allocator, null, out, block, last, previous_huffman_plan);
+}
+
+fn emitSmallHuffmanLiteralBlock(allocator: std.mem.Allocator, scratch: ?*SmallHuffmanEmitScratch, out: *std.ArrayList(u8), block: []const u8, last: bool, previous_huffman_plan: *?SmallHuffmanLiteralPlan) Error!bool {
     const plan = smallHuffmanLiteralPlan(block) orelse return false;
     if (findRepeatedPatternSegment(block)) |pattern| {
         if (pattern.match_len >= 16) return false;
     }
 
     const reuse_previous_tree = if (previous_huffman_plan.*) |*previous| smallHuffmanPlansEqual(previous, &plan) else false;
-    var huffman_tree: std.ArrayList(u8) = .empty;
-    defer huffman_tree.deinit(allocator);
-    if (!reuse_previous_tree and !try emitSmallHuffmanTree(allocator, &huffman_tree, &plan)) return false;
+    var local_tree: std.ArrayList(u8) = .empty;
+    defer local_tree.deinit(allocator);
+    const huffman_tree = if (scratch) |retained| blk: {
+        retained.tree.clearRetainingCapacity();
+        break :blk &retained.tree;
+    } else &local_tree;
+    if (!reuse_previous_tree and !try emitSmallHuffmanTree(allocator, huffman_tree, &plan)) return false;
 
-    var payload: std.ArrayList(u8) = .empty;
-    defer payload.deinit(allocator);
-    try emitHuffmanLiteralsSectionWithPlan(allocator, &payload, block, &plan, huffman_tree.items, reuse_previous_tree) orelse return false;
+    var local_payload: std.ArrayList(u8) = .empty;
+    defer local_payload.deinit(allocator);
+    const payload = if (scratch) |retained| blk: {
+        retained.payload.clearRetainingCapacity();
+        break :blk &retained.payload;
+    } else &local_payload;
+    try emitHuffmanLiteralsSectionWithPlan(allocator, scratch, payload, block, &plan, huffman_tree.items, reuse_previous_tree) orelse return false;
     try payload.append(allocator, 0); // sequence_count=0: this block is literals-only.
 
     if (payload.items.len >= block.len) return false;
@@ -32596,8 +32649,27 @@ fn emitDirectHuffmanTree(allocator: std.mem.Allocator, out: *std.ArrayList(u8), 
     }
 }
 
+/// Retained buffers of the small-Huffman literal section emitters: the tree,
+/// the payload, the gathered literals and the four literal streams. An
+/// encoder that passes the same scratch for every block allocates them once.
+const SmallHuffmanEmitScratch = struct {
+    tree: std.ArrayList(u8) = .empty,
+    payload: std.ArrayList(u8) = .empty,
+    literals: std.ArrayList(u8) = .empty,
+    streams: [4]std.ArrayList(u8) = .{ .empty, .empty, .empty, .empty },
+
+    fn deinit(self: *SmallHuffmanEmitScratch, allocator: std.mem.Allocator) void {
+        self.tree.deinit(allocator);
+        self.payload.deinit(allocator);
+        self.literals.deinit(allocator);
+        for (&self.streams) |*stream| stream.deinit(allocator);
+        self.* = .{};
+    }
+};
+
 fn emitHuffmanLiteralsSectionWithPlan(
     allocator: std.mem.Allocator,
+    scratch: ?*SmallHuffmanEmitScratch,
     out: *std.ArrayList(u8),
     literals: []const u8,
     plan: *const SmallHuffmanLiteralPlan,
@@ -32605,16 +32677,24 @@ fn emitHuffmanLiteralsSectionWithPlan(
     reuse_previous_tree: bool,
 ) Error!?void {
     if (literals.len <= 1023) {
-        var stream: std.ArrayList(u8) = .empty;
-        defer stream.deinit(allocator);
-        try emitSmallHuffmanStreamKnownActive(allocator, &stream, literals, plan);
+        var local_stream: std.ArrayList(u8) = .empty;
+        defer local_stream.deinit(allocator);
+        const stream = if (scratch) |retained| blk: {
+            retained.streams[0].clearRetainingCapacity();
+            break :blk &retained.streams[0];
+        } else &local_stream;
+        try emitSmallHuffmanStreamKnownActive(allocator, stream, literals, plan);
         const compressed_size = huffman_tree.len + stream.items.len;
         try emitHuffmanLiteralsHeader(allocator, out, literals.len, compressed_size, reuse_previous_tree) orelse return null;
         try out.appendSlice(allocator, huffman_tree);
         try out.appendSlice(allocator, stream.items);
     } else {
-        var streams: [4]std.ArrayList(u8) = .{ .empty, .empty, .empty, .empty };
-        defer for (&streams) |*stream| stream.deinit(allocator);
+        var local_streams: [4]std.ArrayList(u8) = .{ .empty, .empty, .empty, .empty };
+        defer for (&local_streams) |*stream| stream.deinit(allocator);
+        const streams: *[4]std.ArrayList(u8) = if (scratch) |retained| blk: {
+            for (&retained.streams) |*stream| stream.clearRetainingCapacity();
+            break :blk &retained.streams;
+        } else &local_streams;
         // Zstandard four-stream literals split regenerated output with the first
         // three streams covering ceil(size / 4) bytes and the fourth stream
         // covering the remainder. Matching that layout lets the decoder switch
@@ -32630,7 +32710,7 @@ fn emitHuffmanLiteralsSectionWithPlan(
             literals[segment_2_end..segment_3_end],
             literals[segment_3_end..],
         };
-        for (&streams, segments) |*stream, segment| try emitSmallHuffmanStreamKnownActive(allocator, stream, segment, plan);
+        for (streams, segments) |*stream, segment| try emitSmallHuffmanStreamKnownActive(allocator, stream, segment, plan);
         const compressed_size = huffman_tree.len + 6 +
             streams[0].items.len + streams[1].items.len + streams[2].items.len + streams[3].items.len;
         if (streams[0].items.len > std.math.maxInt(u16) or
@@ -32643,7 +32723,7 @@ fn emitHuffmanLiteralsSectionWithPlan(
         std.mem.writeInt(u16, stream_lengths[2..4], @intCast(streams[1].items.len), .little);
         std.mem.writeInt(u16, stream_lengths[4..6], @intCast(streams[2].items.len), .little);
         try out.appendSlice(allocator, &stream_lengths);
-        for (&streams) |*stream| try out.appendSlice(allocator, stream.items);
+        for (streams) |*stream| try out.appendSlice(allocator, stream.items);
     }
 }
 
@@ -43882,7 +43962,7 @@ test "zstd literal-only writer emits max direct Huffman symbol set" {
     var direct_huffman: std.ArrayList(u8) = .empty;
     defer direct_huffman.deinit(std.testing.allocator);
     var direct_state: LiteralOnlyEncoderState = .{};
-    try std.testing.expect(try emitSmallHuffmanLiteralBlock(std.testing.allocator, &direct_huffman, &payload, true, &direct_state.previous_huffman_plan));
+    try std.testing.expect(try emitSmallHuffmanLiteralBlock(std.testing.allocator, null, &direct_huffman, &payload, true, &direct_state.previous_huffman_plan));
 
     const encoded = try encodeLiteralOnlyFrameAlloc(std.testing.allocator, &payload);
     defer std.testing.allocator.free(encoded);
@@ -44437,7 +44517,7 @@ test "zstd sequence payload scorers reuse exact literal section length" {
 
     var literals_prefix: std.ArrayList(u8) = .empty;
     defer literals_prefix.deinit(std.testing.allocator);
-    _ = try emitSequenceLiteralsSection(std.testing.allocator, &literals_prefix, payload, &literal_lens, &literal_ends, tail_start);
+    _ = try emitSequenceLiteralsSection(std.testing.allocator, null, &literals_prefix, payload, &literal_lens, &literal_ends, tail_start);
     try std.testing.expectEqual(literals_section_len, literals_prefix.items.len);
 
     var rescanned: std.ArrayList(u8) = .empty;
@@ -44648,7 +44728,7 @@ test "zstd wide borrowed sequence fields match by-value reference" {
     const block = payload[0..position];
     var literals_prefix: std.ArrayList(u8) = .empty;
     defer literals_prefix.deinit(std.testing.allocator);
-    _ = try emitSequenceLiteralsSection(std.testing.allocator, &literals_prefix, block, &block_literal_lens, &literal_ends, position);
+    _ = try emitSequenceLiteralsSection(std.testing.allocator, null, &literals_prefix, block, &block_literal_lens, &literal_ends, position);
     const block_plan = (try bestTablePlanSequenceWithLiteralsLen(
         &block_literal_lens,
         &block_offsets,
