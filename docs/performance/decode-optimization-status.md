@@ -6,9 +6,10 @@ next work does not repeat rejected experiments. Raw evidence stays in
 
 ## 2026-12-04 Deflate instruction-count screens while the gate ran
 
-Two semantic-decoder changes were screened by whole-process instruction count
-(`perf stat -e instructions` on the decode probe, two rounds, eight Deflate
-rows), which does not depend on machine load. Neither is adopted yet.
+Semantic-decoder changes were screened by whole-process instruction count
+(`perf stat -e instructions` on the decode probe, two rounds, eight to ten
+Deflate rows), which does not depend on machine load. Nothing is adopted
+until the timing screen runs on a quiet machine.
 
 - **Distance primary lookup 8 → 11 bits** (`distance_lookup_bits`), so that
   distance codes up to 11 bits skip the secondary table: instructions rise on
