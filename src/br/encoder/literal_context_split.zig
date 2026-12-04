@@ -152,6 +152,80 @@ test {
 /// One operation retains one immutable complete analysis and proposal set.
 pub const ProposalWorkspace = @import("literal_context_split/workspace.zig").Workspace(Analysis, Proposals);
 
+/// The histogram set one search analyses; public for workspace contracts.
+pub const SearchWorkspaceAnalysis = Analysis;
+
+/// Retained buffers of one context split search. Two analysis buffers
+/// alternate between the current search and the published analysis that the
+/// proposal cache compares against; the tree score cache and the entropy
+/// weight table are reset for every search that misses the cache.
+pub const SearchBuffers = struct {
+    analysis: [2]?*Analysis = .{ null, null },
+    current: usize = 0,
+    tree_score_cache: ?*TreeScoreCache = null,
+    entropy_weights: WeightTable = .{},
+
+    pub fn deinit(self: *SearchBuffers, allocator: std.mem.Allocator) void {
+        for (self.analysis) |buffer| if (buffer) |retained| allocator.destroy(retained);
+        if (self.tree_score_cache) |cache| allocator.destroy(cache);
+        self.entropy_weights.deinit(allocator);
+        self.* = .{};
+    }
+
+    /// Heap held by the retained buffers.
+    pub fn retainedCapacity(self: *const SearchBuffers) usize {
+        var bytes: usize = 0;
+        for (self.analysis) |buffer| {
+            if (buffer != null) bytes += @sizeOf(Analysis);
+        }
+        if (self.tree_score_cache != null) bytes += @sizeOf(TreeScoreCache);
+        if (self.entropy_weights.dense) |weights| bytes += weights.len * @sizeOf(f64);
+        return bytes;
+    }
+
+    /// Fills the current analysis buffer, allocating it on first use.
+    fn collectAnalysis(self: *SearchBuffers, allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command) !?*Analysis {
+        if (!analysisMeetsThreshold(commands)) return null;
+        if (self.analysis[self.current] == null)
+            self.analysis[self.current] = try allocator.create(Analysis);
+        const analysis = self.analysis[self.current].?;
+        if (!fillAnalysis(analysis, input, commands)) return null;
+        return analysis;
+    }
+
+    fn treeScoreCache(self: *SearchBuffers, allocator: std.mem.Allocator) !*TreeScoreCache {
+        if (self.tree_score_cache == null)
+            self.tree_score_cache = try allocator.create(TreeScoreCache);
+        const cache = self.tree_score_cache.?;
+        cache.* = .{};
+        return cache;
+    }
+
+    /// The published analysis stays in the buffer it was written to; the next
+    /// search fills the other one.
+    fn publish(self: *SearchBuffers) void {
+        self.current = 1 - self.current;
+    }
+};
+
+/// The proposal cache together with the retained search buffers.
+pub const SearchWorkspace = struct {
+    cache: ProposalWorkspace = .{},
+    buffers: SearchBuffers = .{},
+
+    pub fn deinit(self: *SearchWorkspace, allocator: std.mem.Allocator) void {
+        // The cached analysis lives in a retained buffer.
+        self.cache.retained = null;
+        self.cache.deinit(allocator);
+        self.buffers.deinit(allocator);
+        self.* = .{};
+    }
+
+    pub fn retainedCapacity(self: *const SearchWorkspace) usize {
+        return self.buffers.retainedCapacity();
+    }
+};
+
 /// Evaluate all four RFC 7932 literal context modes. Each mode gets its best
 /// contiguous two-tree partition plus bounded clustering through all 64 literal
 /// contexts
@@ -183,19 +257,33 @@ pub noinline fn chooseSuffixWithWorkspace(allocator: std.mem.Allocator, input: [
     return (try chooseProposalsWithWorkspace(allocator, input, commands, workspace)).suffix;
 }
 
+/// Forms that also retain the analysis buffers, the tree score cache and the
+/// entropy weight table, so a warmed encoder allocates nothing for a search.
+pub noinline fn chooseWithSearchWorkspace(allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, workspace: *SearchWorkspace) !?Candidate {
+    return (try chooseProposalsCore(false, true, allocator, input, commands, {}, &workspace.cache, &workspace.buffers)).full;
+}
+
+pub noinline fn chooseProposalsWithSearchWorkspace(allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, workspace: *SearchWorkspace) !Proposals {
+    return chooseProposalsCore(false, true, allocator, input, commands, {}, &workspace.cache, &workspace.buffers);
+}
+
+pub noinline fn chooseSuffixWithSearchWorkspace(allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, workspace: *SearchWorkspace) !?Candidate {
+    return (try chooseProposalsCore(false, true, allocator, input, commands, {}, &workspace.cache, &workspace.buffers)).suffix;
+}
+
 pub noinline fn chooseProposals(allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command) !Proposals {
-    return chooseProposalsCore(false, true, allocator, input, commands, {}, null);
+    return chooseProposalsCore(false, true, allocator, input, commands, {}, null, null);
 }
 
 pub noinline fn chooseProposalsWithWorkspace(allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, workspace: *ProposalWorkspace) !Proposals {
-    return chooseProposalsCore(false, true, allocator, input, commands, {}, workspace);
+    return chooseProposalsCore(false, true, allocator, input, commands, {}, workspace, null);
 }
 
 /// The original exhaustive policy: every suffix cutoff and converged cluster
 /// map gets an exact tree score, with no lower-bound rejection. It remains the
 /// differential oracle for the pruned production search.
 pub noinline fn chooseProposalsReference(allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command) !Proposals {
-    return chooseProposalsCore(false, false, allocator, input, commands, {}, null);
+    return chooseProposalsCore(false, false, allocator, input, commands, {}, null, null);
 }
 
 /// Profile and return this search's actual proposals, with one Analysis.
@@ -207,19 +295,22 @@ pub noinline fn chooseProposalsProfiledWithWorkspace(allocator: std.mem.Allocato
     profile.* = .{ .input_bytes = input.len, .iterations = 1 };
     var profiler = ProfileTimer{ .io = io, .profile = profile };
     const total_start = profiler.now();
-    const proposals = try chooseProposalsCore(true, true, allocator, input, commands, &profiler, workspace);
+    const proposals = try chooseProposalsCore(true, true, allocator, input, commands, &profiler, workspace, null);
     profile.total_ns = profiler.elapsedNs(total_start);
     setProfileShape(profile, proposals);
     return proposals;
 }
 
-fn chooseProposalsCore(comptime profiled: bool, comptime prune: bool, allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, profiler: if (profiled) *ProfileTimer else void, workspace: ?*ProposalWorkspace) !Proposals {
+fn chooseProposalsCore(comptime profiled: bool, comptime prune: bool, allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, profiler: if (profiled) *ProfileTimer else void, workspace: ?*ProposalWorkspace, buffers: ?*SearchBuffers) !Proposals {
     const analysis_start = if (profiled) profiler.now() else {};
-    const analysis = try collectAnalysis(allocator, input, commands) orelse {
+    const analysis = (if (buffers) |retained|
+        try retained.collectAnalysis(allocator, input, commands)
+    else
+        try collectAnalysis(allocator, input, commands)) orelse {
         if (profiled) profiler.profile.analysis_ns = profiler.elapsedNs(analysis_start);
         return .{};
     };
-    var analysis_owned = true;
+    var analysis_owned = buffers == null;
     defer if (analysis_owned) allocator.destroy(analysis);
     if (profiled) {
         profiler.profile.analysis_ns = profiler.elapsedNs(analysis_start);
@@ -253,11 +344,19 @@ fn chooseProposalsCore(comptime profiled: bool, comptime prune: bool, allocator:
     // One set-associative memo serves all four modes. Tree scores are pure
     // functions of their frequency vectors under the shared parent support,
     // so identical cluster histograms never need a second exact score.
-    const tree_score_cache = try allocator.create(TreeScoreCache);
-    defer allocator.destroy(tree_score_cache);
+    const tree_score_cache = if (buffers) |retained|
+        try retained.treeScoreCache(allocator)
+    else blk: {
+        const cache = try allocator.create(TreeScoreCache);
+        break :blk cache;
+    };
+    defer if (buffers == null) allocator.destroy(tree_score_cache);
     tree_score_cache.* = .{};
-    var entropy_weights = try WeightTable.init(allocator, @intCast(analysis.literal_count));
-    defer entropy_weights.deinit(allocator);
+    var entropy_weights = if (buffers) |retained| blk: {
+        try retained.entropy_weights.reinit(allocator, @intCast(analysis.literal_count));
+        break :blk retained.entropy_weights;
+    } else try WeightTable.init(allocator, @intCast(analysis.literal_count));
+    defer if (buffers == null) entropy_weights.deinit(allocator);
     var proposals: Proposals = .{};
     for (&analysis.by_mode, 0..) |*by_context, mode_value| {
         const mode_start = if (profiled) profiler.now() else {};
@@ -285,8 +384,15 @@ fn chooseProposalsCore(comptime profiled: bool, comptime prune: bool, allocator:
         retainBetter(&proposals.full, mode_proposals.full);
     }
     if (prune) if (workspace) |owner| {
-        owner.publish(allocator, analysis, proposals);
-        analysis_owned = false;
+        if (buffers) |retained| {
+            // The published analysis stays in the buffer it was written to.
+            owner.retained = analysis;
+            owner.cached = proposals;
+            retained.publish();
+        } else {
+            owner.publish(allocator, analysis, proposals);
+            analysis_owned = false;
+        }
     };
     return proposals;
 }
@@ -391,31 +497,36 @@ fn setProfileShape(profile: *Profile, proposals: Proposals) void {
 }
 
 fn collectAnalysis(allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command) !?*Analysis {
-    // The established minimum rejects short literal plans regardless of
-    // their histograms. Check that gate before allocating/clearing all four
-    // mode histograms. Stop at the threshold so accepted searches do not pay
-    // another complete command scan, and bounded subtraction avoids overflow.
-    var remaining = min_literal_count;
-    for (commands) |command| {
-        if (command.insert_len >= remaining) {
-            remaining = 0;
-            break;
-        }
-        remaining -= command.insert_len;
-    }
-    if (remaining != 0) return null;
+    if (!analysisMeetsThreshold(commands)) return null;
     const analysis = try allocator.create(Analysis);
     errdefer allocator.destroy(analysis);
+    if (!fillAnalysis(analysis, input, commands)) {
+        allocator.destroy(analysis);
+        return null;
+    }
+    return analysis;
+}
+
+/// The established minimum rejects short literal plans regardless of their
+/// histograms. Check that gate before allocating/clearing all four mode
+/// histograms. Stop at the threshold so accepted searches do not pay another
+/// complete command scan, and bounded subtraction avoids overflow.
+fn analysisMeetsThreshold(commands: []const command_plan.Command) bool {
+    var remaining = min_literal_count;
+    for (commands) |command| {
+        if (command.insert_len >= remaining) return true;
+        remaining -= command.insert_len;
+    }
+    return false;
+}
+
+/// Zeroes and fills `analysis`. False when a command leaves the input or the
+/// literal count stays below the threshold.
+fn fillAnalysis(analysis: *Analysis, input: []const u8, commands: []const command_plan.Command) bool {
     @memset(std.mem.asBytes(analysis), 0);
     for (commands) |command| {
-        const end = std.math.add(usize, command.insert_start, command.insert_len) catch {
-            allocator.destroy(analysis);
-            return null;
-        };
-        if (end > input.len) {
-            allocator.destroy(analysis);
-            return null;
-        }
+        const end = std.math.add(usize, command.insert_start, command.insert_len) catch return false;
+        if (end > input.len) return false;
         for (input[command.insert_start..end], command.insert_start..) |literal, position| {
             const previous = if (position == 0) 0 else input[position - 1];
             const second_previous = if (position < 2) 0 else input[position - 2];
@@ -427,11 +538,7 @@ fn collectAnalysis(allocator: std.mem.Allocator, input: []const u8, commands: []
             analysis.literal_count += 1;
         }
     }
-    if (analysis.literal_count < min_literal_count) {
-        allocator.destroy(analysis);
-        return null;
-    }
-    return analysis;
+    return analysis.literal_count >= min_literal_count;
 }
 
 test "literal context short analysis preserves the literal threshold before allocation" {

@@ -37,6 +37,23 @@ pub const WeightTable = struct {
         if (self.dense) |weights| allocator.free(weights);
     }
 
+    /// Prepares the memo for a new maximum frequency. A retained dense buffer
+    /// that is large enough is cleared and kept; the table is only indexed by
+    /// frequency, so spare entries are never read.
+    pub fn reinit(self: *WeightTable, allocator: std.mem.Allocator, max_frequency: u32) !void {
+        if (max_frequency <= dense_capacity) {
+            if (self.dense) |weights| {
+                if (weights.len >= @as(usize, max_frequency) + 1) {
+                    @memset(weights, std.math.nan(f64));
+                    weights[0] = 0;
+                    return;
+                }
+            }
+        }
+        self.deinit(allocator);
+        self.* = try init(allocator, max_frequency);
+    }
+
     fn slotFor(frequency: u32) usize {
         var hash: u64 = 0xcbf2_9ce4_8422_2325;
         hash = (hash ^ @as(u64, frequency)) *% 0x0000_0100_0000_01b3;

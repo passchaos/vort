@@ -228,3 +228,34 @@ test "context proposal actual profile hit retains shape with zero scorer work" {
         }
     }
 }
+
+test "context search workspace retains buffers and needs no allocation on a cache hit" {
+    var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{});
+    const allocator = failing.allocator();
+    var input = periodicInput();
+    const near = commands(64);
+    const far = commands(128);
+    const reference = try contexts.chooseProposals(std.testing.allocator, &input, &near);
+    var workspace = contexts.SearchWorkspace{};
+    defer workspace.deinit(allocator);
+    try expectProps(reference, try contexts.chooseProposalsWithSearchWorkspace(allocator, &input, &near, &workspace));
+    // The published analysis stays in the first buffer, so the next search
+    // fills the second one; from then on the retained buffers are complete.
+    try expectProps(reference, try contexts.chooseProposalsWithSearchWorkspace(allocator, &input, &far, &workspace));
+    const retained = workspace.retainedCapacity();
+    try std.testing.expect(retained >= 2 * @sizeOf(contexts.SearchWorkspaceAnalysis));
+    // The same literal histogram hits the cache without touching the buffers.
+    try expectProps(reference, try contexts.chooseProposalsWithSearchWorkspace(allocator, &input, &near, &workspace));
+    try std.testing.expectEqual(retained, workspace.retainedCapacity());
+    failing.fail_index = failing.alloc_index;
+    failing.resize_fail_index = failing.resize_index;
+    try expectProps(reference, try contexts.chooseProposalsWithSearchWorkspace(allocator, &input, &far, &workspace));
+    try std.testing.expect(!failing.has_induced_failure);
+    // A changed histogram misses the cache and searches again on the retained
+    // buffers, with the allocating search's result.
+    input[1] ^= 1;
+    const changed = try contexts.chooseProposals(std.testing.allocator, &input, &near);
+    try expectProps(changed, try contexts.chooseProposalsWithSearchWorkspace(allocator, &input, &near, &workspace));
+    try expectProps(changed, try contexts.chooseProposalsWithSearchWorkspace(allocator, &input, &near, &workspace));
+    try std.testing.expect(workspace.retainedCapacity() >= retained);
+}
