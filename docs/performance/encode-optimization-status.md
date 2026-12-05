@@ -1,5 +1,37 @@
 # Encoder optimization status
 
+## 2026-12-05 Zstd match scratch retention
+
+The [match scratch retention](reusable-encoder-allocations-20261204/README.md#match-scratch-retention-2026-12-05)
+removes almost all allocation events of the warmed Zstd level encoder with
+byte-identical wires: level 1 and level 3 allocate nothing (from 3 and 24),
+level 7 drops from 1,062 to **90** and level 19 from 1,375 to **115**. The
+block scratch owns the greedy and lazy planners' hash tables, the
+single-sequence emitter's buffers reach the token emitters through a
+parameter, and the Huffman tree serialization keeps its four buffers.
+
+Timing is neutral in work: level 1 0.9999, level 3 1.0033, level 7 0.9847
+and level 19 0.9602 on the warm rows. Two rows stay slower on a repeat,
+`mr` 1 MiB L7 at 1.019 and `mozilla` full L7 at 1.024 (0.976x), with fewer
+instructions and more cycles.
+
+The build exposed a sensitivity that every Zstd encoder timing has to
+account for. `findBest` and `matchAt` of the controlled search take two
+thirds of the level 3 time and run about 5% faster when their function
+starts are 32-byte aligned. The first build of this slice moved them to a
+16-byte boundary and was 2%–7% slower at level 3 with an identical
+instruction count; four unused list fields reproduce it and the same bytes
+of undefined padding do not. Zig 0.16 has no function-alignment option. The
+landed build keeps the 32-byte boundary through the `noinline` wrapper
+`emitHashMatchCompressedBlockWithSequenceScratch`; the variants are in
+`alignment-variants.txt` of the package. Making these loops insensitive to
+their alignment is the next structural item, because any change emitted
+before them moves level 3 by a few percent in either direction.
+
+Two reference tests compare the retained planners with the allocating ones
+and bound the allocation events of a warmed call. The full gate on
+`5d3d33e8` passed with 426/426 steps, 6150/6152 tests and 2 skipped.
+
 ## 2026-12-05 Zstd default path slow content cliff repaired
 
 The [cliff repair](zstd/default-path-cliff-20261205/README.md) removes the

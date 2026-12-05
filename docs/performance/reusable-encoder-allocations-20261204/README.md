@@ -373,12 +373,87 @@ on callers that set a working-memory cap for the current default path. The
 level 4 and 5 slowdown, the level 3 inversion, the small-block encoding
 mode and the slow content cliff are defects of the default path itself.
 
+## Match scratch retention, 2026-12-05
+
+The next Zstd slice removes almost all of what the first slices left. The
+same audit on the same 1 MiB input:
+
+| Encoder call | Level | Baseline | First slices | `71b2c967` | With the match scratch retention |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `LevelFrameEncoder.encodeScratch` | 1 | 76 | 3 | 3 | **0** |
+| `LevelFrameEncoder.encodeScratch` | 3 | 143 | 24 | 24 | **0** |
+| `LevelFrameEncoder.encodeScratch` | 7 | 2,818 | 1,078 | 1,062 | **90** |
+| `LevelFrameEncoder.encodeScratch` | 19 | 3,093 | 1,391 | 1,375 | **115** |
+
+The `71b2c967` column is the revision before this slice; the
+[cliff repair](../zstd/default-path-cliff-20261205/README.md) had removed
+the history buffer. The captured wires are byte-identical.
+
+- `NativeBlockEncodeScratch` now owns the full hash tables of the greedy and
+  the lazy planner, and `planHashTokens` plans into the retained token
+  lists. The match candidate used the allocating planners for every block
+  above 32 KiB. The retained planners return the tokens and the statistics
+  of the allocating ones.
+- The single-sequence emitter's buffers reach the token emitters through a
+  parameter, `emitHashTokenSequenceBlockReuseWithSingle`. They are not a
+  field of `LargeSequenceScratch`: the parallel codec and its tests walk
+  the fields of that struct as lists.
+- `SmallHuffmanEmitScratch` retains the four buffers of the Huffman tree
+  serialization: the direct tree, the FSE tree, the compressed weights and
+  the candidate of each table log.
+- The wide-probe match path receives the block scratch instead of building
+  a local one for every block.
+
+Timing is neutral in work and noisy in the build. HEAD `71b2c967` against
+the change, nine alternating pairs per warm row and three per cold full
+file, medians:
+
+| Group | Rows | Geomean new / old | Range |
+| --- | ---: | ---: | ---: |
+| Level 1, 64 KiB and 1 MiB | 24 | 0.9999 | 0.9835–1.0258 |
+| Level 3, 64 KiB and 1 MiB | 24 | 1.0033 | 0.9976–1.0150 |
+| Level 7, 64 KiB and 1 MiB | 24 | 0.9847 | 0.9580–1.0258 |
+| Level 19, 64 KiB and 1 MiB | 24 | 0.9602 | 0.9000–1.0182 |
+| Level 7, full files | 6 | 0.9956 | 0.9835–1.0271 |
+
+The allocation events are far too few to matter for time, so these
+differences come from where the hot loops land in the binary. Two rows
+stay slower on a repeat: `mr` 1 MiB L7 at 1.019 and `mozilla` full L7 at
+1.024, which is 0.976x. On `mr` the change executes 0.5% fewer
+instructions and 2.4% more cycles, so no work was added.
+
+The build also exposed a sensitivity that every Zstd encoder timing has to
+account for. The first build of this slice was 2%–7% slower at level 3 with
+an identical instruction count. `findBest` and `matchAt` of the controlled
+search take two thirds of the level 3 time, and they run about 5% faster
+when their function starts are 32-byte aligned than at 16 or 48 bytes.
+Adding four unused list fields moved them; adding the same bytes as
+undefined padding did not. Zig 0.16 has no function-alignment option, so
+the wrapper `emitHashMatchCompressedBlockWithSequenceScratch` is `noinline`,
+which happens to keep the two functions on their 32-byte boundary.
+`alignment-variants.txt` holds the addresses and times of the variants.
+Any change emitted before these functions can move level 3 by a few
+percent in either direction.
+
+Two reference tests were added. `Zstd retained match planners match the
+allocating planners` compares the tokens and the statistics of the three
+planners on generated blocks of 16 KiB to 128 KiB. `Zstd level encoder's
+warmed call keeps its allocation events bounded` denies every allocation of
+a warmed level 1 and level 3 call and keeps levels 7 and 19 below 128
+events. Focused ReleaseSafe suites pass: memory, mixed, duplicate, legacy
+auto, history, requested, retains, parallel, ladder, level encoder, stack,
+Huffman, sequence, wide, beam, cost cache and the two new tests.
+
+The full gate on `5d3d33e8` (`zig build -j12 test check check-wasm
+-Doptimize=ReleaseSafe --summary all`, 07:10–10:03) passed: **426/426
+steps, 6150/6152 tests, 2 skipped, exit 0**, two tests more than the gate
+on `01f855c8`. The log carries the two known `failed command` noise lines.
+
 ## What remains
 
-- Zstd levels 7 and 19 keep 1,078 and 1,391 events per MiB in the HQ path:
-  the literal section emitters reached without a scratch, the allocating
-  LZ77 planners the match planner still calls, per-block record buffers,
-  entropy candidates and table construction.
+- Zstd levels 7 and 19 keep 90 and 115 events per warmed MiB: the
+  multi-sequence table-plan emitters, which still build their plans in
+  local lists, and the literal section of the largest blocks.
 - Brotli keeps the long tail of the meta-block candidate evaluation: the
   adaptive literal split, the command and distance split search, the
   distance parameter alternative and the entropy models allocate per policy;

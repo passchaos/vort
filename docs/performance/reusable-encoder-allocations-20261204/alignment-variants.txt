@@ -1,0 +1,21 @@
+# Level 3 encode time against the alignment of the controlled search's hot
+# functions. The alignment is the function address modulo 64 from `nm` on the
+# ReleaseFast probe. Time is new / old against HEAD 71b2c967, median of
+# alternating pairs on logical CPU 15.
+# build                                                        findBest  matchAt  planReuseWithIndex   nci 64 KiB L3   dickens 1 MiB L3
+HEAD 71b2c967                                                  32        32       16                   1.000           1.000
+HEAD + four unused list fields in SmallHuffmanEmitScratch      16        16       0                    1.057-1.067     1.014-1.020
+HEAD + 128 bytes of undefined padding in the same struct       32        32       16                   1.004           1.003
+HEAD + Huffman tree buffer retention                           16        16       0                    1.052-1.060     1.010-1.020
+HEAD + planner table retention                                 16        16       0                    1.051           1.026
+HEAD + both (first build of the retention)                     16        16       0                    1.054-1.078     1.013-1.031
+both + noinline emitHashTokenSequenceBlockReuseWithSingle      48        48       32                   1.081           1.024
+both + noinline emitHashMatchCompressedBlockWithSequenceScratch (landed)
+                                                              32        32       16                   1.001-1.007     1.005
+# perf stat, nci 64 KiB level 3, 2000 iterations
+HEAD                                   instructions 24,841,991,187   cycles  9,371,091,763
+HEAD + four unused list fields         instructions 24,833,291,887   cycles 10,005,713,000
+HEAD + 128 bytes of undefined padding  instructions 24,831,175,045   cycles  9,366,801,980
+# perf stat, mr 1 MiB level 7, 20 iterations
+HEAD                                   instructions 143,867,699,128  cycles 57,130,072,569
+landed retention                       instructions 143,212,083,400  cycles 58,523,300,076
