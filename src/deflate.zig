@@ -1408,7 +1408,7 @@ fn gzipOptionsForPrefix(options: GzipDecodeOptions) Error!GzipDecodeOptions {
 pub fn optionsForLevel(level: CompressionLevel) CompressionOptions {
     return switch (level) {
         .fastest => .{ .parser = .hash, .lz77_options = .{ .window_len = 16 * 1024, .max_chain = 6, .nice_len = 16, .max_candidates = 1, .lazy_min_gain = 3, .min_match = 4, .max_match = 96, .min_savings_bits = 6 }, .block_selection = .stored_fixed_dynamic, .split_options = .{ .min_block_len = 32 * 1024, .max_block_len = max_stored_block_len, .sample_len = 1024, .search_step = 32 * 1024 } },
-        .fast => .{ .parser = .hash, .lz77_options = .{ .window_len = 16 * 1024, .max_chain = 32, .nice_len = 16, .max_candidates = 2, .lazy_min_gain = 3, .min_match = 4, .max_match = 128, .min_savings_bits = 4 }, .block_selection = .stored_fixed, .split_options = .{ .min_block_len = 16 * 1024, .max_block_len = max_stored_block_len, .sample_len = 2048, .search_step = 16 * 1024 } },
+        .fast => .{ .parser = .hash, .lz77_options = .{ .window_len = 16 * 1024, .max_chain = 32, .nice_len = 16, .max_candidates = 2, .lazy_min_gain = 3, .min_match = 4, .max_match = 128, .min_savings_bits = 4 }, .block_selection = .stored_fixed_dynamic, .split_options = .{ .min_block_len = 16 * 1024, .max_block_len = max_stored_block_len, .sample_len = 2048, .search_step = 16 * 1024 } },
         // Level 6 aligns with the industry default: chain 64 measured 1.28x the
         // previous 160-chain encode speed for +0.73% size on the Silesia
         // prefixes, and keeps every row above the 0.98x control floor.
@@ -1424,7 +1424,7 @@ pub fn optionsForLevel(level: CompressionLevel) CompressionOptions {
 pub fn optionsForZlibLevel(level: u4) Error!CompressionOptions {
     return switch (level) {
         1 => optionsForLevel(.fastest),
-        2 => .{ .parser = .hash, .lz77_options = .{ .window_len = 16 * 1024, .max_chain = 8, .nice_len = 16, .max_candidates = 1, .lazy_min_gain = 3, .min_match = 4, .max_match = 96, .min_savings_bits = 6 }, .block_selection = .stored_fixed, .split_options = .{ .min_block_len = 24 * 1024, .max_block_len = max_stored_block_len, .sample_len = 1536, .search_step = 24 * 1024 } },
+        2 => .{ .parser = .hash, .lz77_options = .{ .window_len = 16 * 1024, .max_chain = 8, .nice_len = 16, .max_candidates = 1, .lazy_min_gain = 3, .min_match = 4, .max_match = 96, .min_savings_bits = 6 }, .block_selection = .stored_fixed_dynamic, .split_options = .{ .min_block_len = 24 * 1024, .max_block_len = max_stored_block_len, .sample_len = 1536, .search_step = 24 * 1024 } },
         3 => optionsForLevel(.fast),
         4 => .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 32, .nice_len = 32, .max_candidates = 2, .lazy_min_gain = 2, .min_match = 3, .max_match = 160, .min_savings_bits = 2 }, .split_options = .{ .min_block_len = 12 * 1024, .max_block_len = max_stored_block_len, .sample_len = 3072, .search_step = 12 * 1024 } },
         5 => .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 64, .nice_len = 48, .max_candidates = 3, .lazy_min_gain = 1, .min_match = 3, .max_match = 224, .min_savings_bits = 1 }, .split_options = .{ .min_block_len = 10 * 1024, .max_block_len = max_stored_block_len, .sample_len = 3584, .search_step = 10 * 1024 } },
@@ -24000,7 +24000,7 @@ test "compression level presets configure match windows and lazy thresholds" {
     try std.testing.expectEqual(@as(usize, 1), optionsForLevel(.best).lz77_options.lazy_min_gain);
 
     try std.testing.expectEqual(BlockSelection.stored_fixed_dynamic, optionsForLevel(.fastest).block_selection);
-    try std.testing.expectEqual(BlockSelection.stored_fixed, optionsForLevel(.fast).block_selection);
+    try std.testing.expectEqual(BlockSelection.stored_fixed_dynamic, optionsForLevel(.fast).block_selection);
     try std.testing.expectEqual(BlockSelection.stored_fixed_dynamic, optionsForLevel(.default).block_selection);
     try std.testing.expectEqual(BlockSelection.stored_fixed_dynamic, optionsForLevel(.best).block_selection);
 
@@ -24109,10 +24109,16 @@ test "best preset falls back when default parser writes smaller frames" {
     try std.testing.expectEqualSlices(u8, &input, gzip_decoded);
 }
 
+test "Deflate levels 2 and 3 never exceed level 1 and level 4 never exceeds level 3" {
+    try @import("deflate/encode/level_ladder_tests.zig").contracts(@This());
+}
+
 test "zlib numeric compression levels map to stable Vort presets" {
     try std.testing.expectError(error.InvalidBlockPlan, optionsForZlibLevel(0));
     try std.testing.expectEqual(optionsForLevel(.fastest).parser, (try optionsForZlibLevel(1)).parser);
     try std.testing.expectEqual(optionsForLevel(.fast).parser, (try optionsForZlibLevel(3)).parser);
+    try std.testing.expectEqual(BlockSelection.stored_fixed_dynamic, (try optionsForZlibLevel(2)).block_selection);
+    try std.testing.expectEqual(BlockSelection.stored_fixed_dynamic, (try optionsForZlibLevel(3)).block_selection);
     try std.testing.expectEqual(optionsForLevel(.default).parser, (try optionsForZlibLevel(6)).parser);
     try std.testing.expectEqual(optionsForLevel(.best).parser, (try optionsForZlibLevel(9)).parser);
     try std.testing.expectEqual(optionsForLevel(.fastest).lz77_options.max_chain, (try optionsForZlibLevel(1)).lz77_options.max_chain);
