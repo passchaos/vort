@@ -105,6 +105,90 @@ The sweep below was taken before the repair.
 - q5 takes longer than q6 and q7 on five of the six inputs: 4.51x q6 on
   `mozilla` (3,187 ms against 706 ms), 4.23x on `samba`, 2.24x on `mr`.
 
+## Brotli qualities 8 to 11 never exceed quality 7
+
+The first Brotli defect above is repaired. From q8 on the schedule enables
+the adaptive literal split. In `considerPlannedMetaBlockCommands` the
+enhanced candidate used that plan in place of the plain literal candidate,
+which is the legacy split or no split when the input proposes none, and at
+q10 and q11 the joint context plan built on it took its place as well. Only
+that one form was encoded, so nothing compared it with the plain form. On
+binary inputs the adaptive split loses. Turning it off at q8 returned
+620,315 bytes on `x-ray`, against 624,408 at q7, and 297,262 on `mr`,
+against 302,066; turning it on at q7 produced 659,435 and 324,946. The
+other differences between the two schedules (entropy feedback, the search
+budgets, the dictionary probes and the 64 KiB stream blocks) each moved the
+size by less than 1% in either direction.
+
+The enhanced candidate is now encoded in up to three forms, the plain
+literal candidate, the adaptive literal split and the joint context plan.
+The smallest is kept, and the font and distance-parameter candidates that
+derive from it start from that form. HEAD `a3e04505` against the change
+through `PlannedStreamEncoder.encodeChunksScratchWithOptions`
+(`br-ladder-sizes.txt.gz`):
+
+| Quality | Rows | Size new / old | Range |
+| --- | ---: | ---: | ---: |
+| 7 (control) | 24 | 1.0000 | |
+| 8 | 24 | **0.9735** | 0.9234–0.9984 |
+| 9 | 24 | **0.9778** | 0.9291–0.9988 |
+| 10 | 6 | **0.9775** | 0.9296–0.9991 |
+| 11 | 6 | **0.9802** | 0.9392–0.9998 |
+
+The rows are the twelve inputs at 64 KiB and 1 MiB for q7 to q9 and six of
+them at 1 MiB for q10 and q11. No row is larger. After the change q8 to q10
+return a smaller stream than q7 on every row, and q11 exceeds q7 by 0.11%
+on `x-ray` and 0.02% on `mr`.
+
+| Input | q7 | q8 old → new | q9 old → new | q10 old → new | q11 old → new |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `dickens` | 379,975 | 377,232 → 375,864 | 374,395 → 373,719 | 373,061 → 372,707 | 374,120 → 374,046 |
+| `mozilla` | 653,897 | 652,568 → 651,530 | 652,621 → 651,694 | 652,236 → 651,405 | 653,733 → 653,077 |
+| `x-ray` | 624,408 | 657,732 → 620,315 | 657,468 → 622,363 | 657,468 → 622,363 | 658,430 → 625,115 |
+| `samba` | 317,518 | 315,064 → 311,530 | 315,084 → 312,563 | 312,244 → 311,002 | 316,049 → 315,344 |
+| `xml` | 146,206 | 144,061 → 142,880 | 142,331 → 141,755 | 141,411 → 141,027 | 142,488 → 142,260 |
+| `mr` | 302,066 | 321,931 → 297,262 | 320,986 → 298,235 | 320,384 → 297,842 | 321,710 → 302,135 |
+
+The repair costs encode time, because the additional forms each encode a
+whole meta-block. Instructions of one encode on the six 1 MiB inputs
+(`br-ladder-instr.txt`), new / old:
+
+| Quality | Geomean | Range |
+| --- | ---: | ---: |
+| 8 | 1.0781 | 1.0251–1.1862 |
+| 9 | 1.0659 | 1.0203–1.1795 |
+| 10 | 1.0080 | 0.9991–1.0399 |
+| 11 | 1.0075 | 0.9868–1.0461 |
+
+The forms share one command stream, so their command and distance sections
+are identical; sharing that preparation between them is the way to remove
+most of the cost.
+
+Two defects of the Brotli ladder remain:
+
+- **q11 exceeds q10 by 0.26%–1.4%.** q10 plans on 64 KiB stream blocks with
+  the entropy split and q11 on 32 KiB blocks, so the q10 wire that q11
+  retains per block is q10's wire for a 32 KiB block. Planning q11 on 64 KiB
+  blocks with the entropy split does make q11 match or beat q10, but it
+  takes 1.04x–5.6x longer: 3.4x on `mozilla`, 5.6x on `samba` and 2.5x on
+  `xml` for gains of 0.4%, 1.6% and 1.3%. Without the entropy split the 64
+  KiB blocks gain nothing. The change was built and measured, then dropped.
+- **q1 exceeds q0** by up to 14.2% (`x-ray` 1 MiB), 10.5% on `mr` and 8.5%
+  on `ooffice` 64 KiB. The two qualities use different dedicated parsers.
+
+Smaller inversions stay: q9 exceeds q8 by up to 1.4%, q6 exceeds q5 by up
+to 3.5% and q7 exceeds q6 by up to 3.6%.
+
+A new contract, `br qualities 8 to 11 never exceed quality 7`, holds on
+generated text, binary and mixed inputs. The Brotli suite passes 1766 tests
+with one skip; the two CRC dispatch linkage tests need the kernel objects
+of the full gate.
+
+The full gate on `22cd3959` (`zig build -j12 test check check-wasm
+-Doptimize=ReleaseSafe --summary all`, 18:10–21:00) passed: **426/426
+steps, 6152/6154 tests, 2 skipped, exit 0**, one test more than the gate on
+`50ab702f`. The log carries the two known `failed command` noise lines.
+
 ## What this means
 
 All three codecs have default level ladders that are not monotonic. Zstd
@@ -114,14 +198,16 @@ q11 is worse than q10 everywhere. The reference encoders do not have these
 inversions: a higher level is never larger than a lower one in zlib,
 libzstd or libbrotli.
 
-The Deflate repair is done above. The Brotli inversions need a cause for the
-q8–q11 losses on `x-ray` and `mr` and for the q1 loss, and the Zstd ladder
-needs the decision described in the observation package.
+The Deflate repair and the Brotli q8–q11 repair are done above. Brotli q1
+still exceeds q0 and q11 still exceeds q10, and the Zstd ladder needs the
+decision described in the observation package.
 
 ## Artifacts
 
 `deflate-level-sweep.txt.gz` and `br-level-sweep.txt.gz` hold the raw rows
 of the first sweep (input, level, nanoseconds, wire bytes);
 `deflate-level-sweep-new.txt.gz` holds the sweep after the repair and
-`deflate-l23-ab.json.gz` every sample of the comparison. The probes are in
+`deflate-l23-ab.json.gz` every sample of the comparison.
+`br-ladder-sizes.txt.gz` holds the Brotli sizes before and after the repair
+and `br-ladder-instr.txt` the instruction counts. The probes are in
 `timing-probes.tar.gz` of the observation package.

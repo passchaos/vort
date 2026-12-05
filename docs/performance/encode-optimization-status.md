@@ -1,5 +1,28 @@
 # Encoder optimization status
 
+## 2026-12-05 Brotli qualities 8 to 11 no longer exceed quality 7
+
+The [Brotli ladder repair](level-ladders-20261205/README.md#brotli-qualities-8-to-11-never-exceed-quality-7)
+fixes the cause of the q8–q11 losses on binary inputs. From q8 on the
+enhanced meta-block candidate used the adaptive literal split in place of
+the plain literal candidate without a comparison, and at q10 and q11 the
+joint context plan built on it took its place as well. The candidate is now
+encoded in up to three forms and the smallest is kept. On the frozen inputs
+q8 to q11 return **2.0%–2.7% smaller** streams on the geomean and never a
+larger one; `x-ray` q8 drops from 657,732 to 620,315 bytes and `mr` q8 from
+321,931 to 297,262. The repair costs about **7% more instructions at q8 and
+q9** and 1% at q10 and q11, because each additional form encodes a whole
+meta-block; the forms share one command stream, so sharing the command and
+distance preparation between them is the next step.
+
+Two Brotli ladder defects remain. q11 exceeds q10 by 0.26%–1.4% because q10
+plans on 64 KiB stream blocks with the entropy split and q11 on 32 KiB
+blocks; planning q11 on 64 KiB blocks makes it match q10 but takes 1.04x to
+5.6x longer, so that change was measured and dropped. q1 exceeds q0 by up to
+14.2% on binary inputs. A new contract keeps q8 to q11 within q7 on
+generated inputs. The full gate on `22cd3959` passed with 426/426 steps,
+6152/6154 tests and 2 skipped.
+
 ## 2026-12-05 Deflate levels 2 and 3 select dynamic blocks
 
 The [Deflate ladder repair](level-ladders-20261205/README.md#deflate-levels-2-and-3-select-dynamic-blocks)
