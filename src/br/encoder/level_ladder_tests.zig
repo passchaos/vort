@@ -1,8 +1,10 @@
-//! Brotli qualities 8 to 11 never return a larger stream than quality 7. The
-//! adaptive literal split once took the place of the plain literal candidate
-//! in one encoding without a comparison, which made binary inputs 5% to 8%
-//! larger from q8 on. Quality 11 is not ordered against quality 10: it plans
-//! on 32 KiB stream blocks and exceeds q10 by up to 1.2%.
+//! Brotli quality 1 returns a stream within one percent of quality 0, and
+//! qualities 8 to 11 never a larger one than quality 7. Quality 1 once stopped at its two-pass writer, which
+//! lost up to 17% to the general writer on binary blocks, and the adaptive
+//! literal split once took the place of the plain literal candidate in one
+//! encoding without a comparison, which made binary inputs 5% to 8% larger
+//! from q8 on. Quality 11 is not ordered against quality 10: it plans on
+//! 32 KiB stream blocks and exceeds q10 by up to 1.4%.
 const std = @import("std");
 
 fn textLike(random: std.Random, out: []u8) void {
@@ -35,6 +37,15 @@ fn expectNotLarger(input_index: usize, input_len: usize, quality: u8, size: usiz
     return error.TestUnexpectedResult;
 }
 
+/// Quality 1 plans with a six-byte anchor on text, which trades a few
+/// five-byte matches for fewer hash probes; it may exceed quality 0 by up to
+/// one percent on such input, against 14% before its general writer candidate.
+fn expectWithinOnePercent(input_index: usize, input_len: usize, quality: u8, size: usize, reference_quality: u8, reference: usize) !void {
+    if (size * 100 <= reference * 101) return;
+    std.debug.print("input {d} ({d} bytes): quality {d} returns {d} bytes, quality {d} returns {d}\n", .{ input_index, input_len, quality, size, reference_quality, reference });
+    return error.TestUnexpectedResult;
+}
+
 pub fn contracts(comptime B: type) !void {
     const a = std.testing.allocator;
     var rng = std.Random.DefaultPrng.init(0xb701_1adde);
@@ -57,6 +68,7 @@ pub fn contracts(comptime B: type) !void {
             try std.testing.expectEqualSlices(u8, input, decoded);
             sizes[quality] = wire.len;
         }
+        try expectWithinOnePercent(input_index, input.len, 1, sizes[1], 0, sizes[0]);
         for (8..12) |quality| try expectNotLarger(input_index, input.len, @intCast(quality), sizes[quality], 7, sizes[7]);
     }
 }

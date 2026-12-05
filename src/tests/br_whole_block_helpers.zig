@@ -805,12 +805,14 @@ pub fn replayWithHistory(allocator: std.mem.Allocator, history: []const u8, inpu
 // Frozen once from archived90f21bad using the 44-byte representative input.
 pub const Api = enum { one_shot, reusable, chunks, incremental };
 pub const FrozenWire = struct { api: Api, setting: Setting, hex: []const u8 };
+// The q1 rows were re-frozen on 2026-12-05, when q1 gained the general writer
+// as a second candidate; every other row keeps its original capture.
 pub const frozen_wires = [_]FrozenWire{
     .{ .api = .one_shot, .setting = .fast, .hex = "6205003c00cead5bd2adcd0a88e2fc4661231d81c5a2ba605647d2a14cfb10b5ede7066b51f23807" },
     .{ .api = .one_shot, .setting = .balanced, .hex = "6205003c00cead5bd2adcd0a88e2fc4661231d81c5a2ba605647d2a14cfb10b5ede7066b51f23807" },
     .{ .api = .one_shot, .setting = .ratio, .hex = "6205003c002d0e3da1524bbf31eec27a104760f145be2e1848438bc13cb27a522f3ff68400" },
     .{ .api = .one_shot, .setting = .q0, .hex = "b0021077686f6c6520626c6f636b2061626364656667686162636465666768586162636465666768207461696c210a03" },
-    .{ .api = .one_shot, .setting = .q1, .hex = "b0021077686f6c6520626c6f636b2061626364656667686162636465666768586162636465666768207461696c210a03" },
+    .{ .api = .one_shot, .setting = .q1, .hex = "b002003c00cead5bd2adcd0a88e2fc4661231d81c5a2ba605647d2a14cfb10b5ede7066b51f238c7" },
     .{ .api = .one_shot, .setting = .q2, .hex = "b002003c002d0e3da1524bbf31eec27a104760f145be2e1848438bc13cb27a522f3ff68406" },
     .{ .api = .one_shot, .setting = .q3, .hex = "b002003c002d0e3da1524bbf31eec27a104760f145be2e1848438bc13cb27a522f3ff68406" },
     .{ .api = .one_shot, .setting = .q4, .hex = "6205003c002d0e3da1524bbf31eec27a104760f145be2e1848438bc13cb27a522f3ff68400" },

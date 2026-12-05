@@ -9096,7 +9096,10 @@ fn considerPlannedMetaBlockCommands(
                 best_wire,
                 candidate,
             );
-            return;
+
+            // The general writer candidates below also run for q1. The
+            // two-pass writer lost to them on every Silesia input, by up to
+            // 17% on binary blocks, which made q1 exceed q0 by up to 14%.
         } else |err| switch (err) {
             // Compound-dictionary command plans and any future command source
             // outside q1's local LZ subset retain the complete general writer.
@@ -30311,7 +30314,7 @@ test "br command-state override reaches q10 and q11 input ceilings" {
     try std.testing.expectEqualSlices(u8, q11_payload, q11_decoded);
 }
 
-test "br qualities 8 to 11 never exceed quality 7" {
+test "br quality 1 stays within one percent of quality 0 and qualities 8 to 11 never exceed quality 7" {
     try @import("br/encoder/level_ladder_tests.zig").contracts(@This());
 }
 

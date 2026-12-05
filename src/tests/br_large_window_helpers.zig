@@ -325,12 +325,14 @@ test "Brotli large window independent tracker excludes one borrowed identity but
 // Frozen once from archived b20af85d, before LargeWindow encoder changes.
 pub const Api = enum { one_shot, reusable, chunks, incremental };
 pub const FrozenWire = struct { api: Api, setting: Setting, hex: []const u8 };
+// The q1 rows were re-frozen on 2026-12-05, when q1 gained the general writer
+// as a second candidate; every other row keeps its original capture.
 pub const frozen_wires = [_]FrozenWire{
     .{ .api = .one_shot, .setting = .fast, .hex = "220f003c00d9ad2b69a1685d7d0cbb9be366813b1d8823ef98a42f9891c9e2cba171f25cf6082a38b48d9b5cfa845c2ab73e3049e81ca2e100" },
     .{ .api = .one_shot, .setting = .balanced, .hex = "220f003c00d9ad2b69a1685d7d0cbb9be366813b1d8823ef98a42f9891c9e2cba171f25cf6082a38b48d9b5cfa845c2ab73e3049e81ca2e100" },
     .{ .api = .one_shot, .setting = .ratio, .hex = "220f003c00d9ad2b69a1685d7d0cbb9be366813b1d8823ef98a42f9891c9e2cba171f25cf6082a38b48d9b5cfa845c2ab73e3049e81ca2e100" },
     .{ .api = .one_shot, .setting = .q0, .hex = "9007000000a89b1ea32a0cce637b5ed2656454b06400ffddbfffaebde79c4435c9fd31ec2f6e1c1c1c3c7870e67c12d5e0c58b0f8bc5621d937e558bc562b1582c1620d419918ad2281c16da49f69ee0bbe9d958f7d031d706acc40fdea5963f1c406251f3c0e3e4cfc56106071ab3ae083e6a" },
-    .{ .api = .one_shot, .setting = .q1, .hex = "9007000000aa9bc7a80a83f3d8023b2cd9b3679ff893c1061c3cfbace18683e14d0112e6939eb4b34bf7d8a029274648d38502efe795f6fd7471450f0a49b563901a" },
+    .{ .api = .one_shot, .setting = .q1, .hex = "9007003c009fb7efbfa417ca6f5d7d38dc76c6b8c0261df9a7a4bc7c4c8f0fa7fd5dfa581734e5c65c52f4e081316529b591d01c1e9c6adf31" },
     .{ .api = .one_shot, .setting = .q2, .hex = "9007003c00cead5b12a1d8baf52ae83712231000871c30b7b4e59c5864070f5989741b59bd27320fccc209a980a1c69216ec73d5de579715fc12f4d118" },
     .{ .api = .one_shot, .setting = .q3, .hex = "90070000004ea7bf510873e76ffb1f3612080b436cc93a1047de3149174e85592a0a763b7be4269862d248165d7408eff7b3b4ae0ff4aea0760d06" },
     .{ .api = .one_shot, .setting = .q4, .hex = "220f000000d9ad2b69a1685d7d0cbb9be366813b1d8823ef98a40ba7c22cbe1c1a27cf658fa08243dbb8c9a54fc8a572eb4313f4ce211a06" },

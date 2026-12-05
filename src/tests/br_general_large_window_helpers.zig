@@ -11,13 +11,15 @@ pub const untouched = existing.untouched;
 pub const Golden = struct { quality: ?u4 = null, mode: br.PlannedMode = .generic, level: br.PlannedCompressionLevel = .fast, stored_window: ?u5 = null, hex: []const u8 };
 // Captured by the public one-shot API from git archive fa35a843, before this
 // branch's production changes. Original source and probe are retained in /tmp.
+// The q1 rows were re-frozen on 2026-12-05, when q1 gained the general writer
+// as a second candidate; every other row keeps its original capture.
 pub const goldens = [_]Golden{
     .{ .quality = 0, .mode = .generic, .hex = "1008000000a95b1ea38ab12885ed737d923292653080ffeedf7fd7de734ea29ae4fe18f617370e0e0e1e3c38733e896af0e2c587c562b18e49bfaac562b1582c160b10ea8c484569140e0bed247b4ff0dd0506263735cf00ed1af6ee8b563da09ffb03b1a8c1238f07bf4f86292dae3e8f483e72" },
     .{ .quality = 0, .mode = .text, .hex = "1008000000a95b1ea38ab12885ed737d923292653080ffeedf7fd7de734ea29ae4fe18f617370e0e0e1e3c38733e896af0e2c587c562b18e49bfaac562b1582c160b10ea8c484569140e0bed247b4ff0dd0506263735cf00ed1af6ee8b563da09ffb03b1a8c1238f07bf4f86292dae3e8f483e72" },
     .{ .quality = 0, .mode = .font, .hex = "1008000000a95b1ea38ab12885ed737d923292653080ffeedf7fd7de734ea29ae4fe18f617370e0e0e1e3c38733e896af0e2c587c562b18e49bfaac562b1582c160b10ea8c484569140e0bed247b4ff0dd0506263735cf00ed1af6ee8b563da09ffb03b1a8c1238f07bf4f86292dae3e8f483e72" },
-    .{ .quality = 1, .mode = .generic, .hex = "1008000000aa9bc7a8622c4a610b2f63c938c9b37fb00127b1cf1a4e38200e1b70035fd0cfd43518080e13ca7bfbeb40fa272cc61478dd4d8fbd1f4f6091f4d8b74872" },
-    .{ .quality = 1, .mode = .text, .hex = "1008000000aa9bc7a8622c4a610b2f63c938c9b37fb00127b1cf1a4e38200e1b70035fd0cfd43518080e13ca7bfbeb40fa272cc61478dd4d8fbd1f4f6091f4d8b74872" },
-    .{ .quality = 1, .mode = .font, .hex = "1008000000aa9bc7a8622c4a610b2f63c938c9b37fb00127b1cf1a4e38200e1b70035fd0cfd43518080e13ca7bfbeb40fa272cc61478dd4d8fbd1f4f6091f4d8b74872" },
+    .{ .quality = 1, .mode = .generic, .hex = "1008003c00e9667e46dd8c9d52b3b77194260512c2938edc63525e30a6cfd43418080e138eb7d4cf83e955d88c25f0fb93b215deba98f4b8af6b" },
+    .{ .quality = 1, .mode = .text, .hex = "1008003c00e9667e46dd8c9d52b3b77194260512c2938edc63525e30a6cfd43418080e138eb7d4cf83e955d88c25f0fb93b215deba98f4b8af6b" },
+    .{ .quality = 1, .mode = .font, .hex = "1008003c00e9667e46dd8c9d52b3b77194260512c2938edc63525e30a6cfd43418080e138eb7d4cf83e955d88c25f0fb93b215deba98f4b8af6b" },
     .{ .quality = 2, .mode = .generic, .hex = "1008003c009d8cba92a84df51e9b0836e080fd5e479c7570c8091650fadd8b62c009bf0923150010631e598d49b59ffcb627845a0d" },
     .{ .quality = 2, .mode = .text, .hex = "1008003c009d8cba92a84df51e9b0836e080fd5e479c7570c8091650fadd8b62c009bf0923150010631e598d49b59ffcb627845a0d" },
     .{ .quality = 2, .mode = .font, .hex = "1008003c009d8cba92a84df51e9b0836e080fd5e479c7570c8091650fadd8b62c009bf0923150010631e598d49b59ffcb627845a0d" },
