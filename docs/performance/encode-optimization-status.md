@@ -1,5 +1,29 @@
 # Encoder optimization status
 
+## 2026-12-05 Brotli quality 1 gains the general writer
+
+The [q1 repair](level-ladders-20261205/README.md#brotli-quality-1-gains-the-general-writer)
+lets q1 continue to the general writer candidates after its two-pass
+candidate. q0 and q1 share one fragment parser, but q0's one-pass writer
+refuses blocks with four-byte copies and falls through to the general
+writer, while q1 stopped at the two-pass writer, which loses to the general
+writer on every Silesia input. On the 36 frozen rows q1 now returns
+**7.5% smaller** streams (geomean 0.9250) and never a larger one. q1
+exceeded q0 on fourteen rows before, by up to 14.3%; it now exceeds q0 on
+one, `mr` at 64 KiB, by 1.4%, because its parser keeps a six-byte anchor on
+text where q0 keeps five. The general writer doubles the instructions of a
+q1 block (geomean 1.9985x); q1 takes about 27 ms per MiB, between q0 and q2.
+
+The repair leaves q1 and q2 unordered: q1 is smaller on `dickens` and `nci`
+at 1 MiB, q2 on the other ten inputs and on most 64 KiB inputs. q2 and q3
+also stop at dedicated writers; adding the general writer to them gains
+0.1%–5.1% at q2 and up to 0.4% at q3 for 1.3x–1.9x the time and was not
+adopted. The ladder contract keeps q1 within one percent of q0. The full
+gate on `dfc685d1` passed with 426/426 steps, 6152/6154 tests and 2 skipped.
+
+Encoder work is parked from here: the user set decoder functionality and
+performance first, with the goal of surpassing the reference decoders.
+
 ## 2026-12-05 Brotli qualities 8 to 11 no longer exceed quality 7
 
 The [Brotli ladder repair](level-ladders-20261205/README.md#brotli-qualities-8-to-11-never-exceed-quality-7)

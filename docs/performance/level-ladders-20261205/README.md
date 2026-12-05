@@ -189,6 +189,74 @@ The full gate on `22cd3959` (`zig build -j12 test check check-wasm
 steps, 6152/6154 tests, 2 skipped, exit 0**, one test more than the gate on
 `50ab702f`. The log carries the two known `failed command` noise lines.
 
+## Brotli quality 1 gains the general writer
+
+The q1 defect above is reduced, not removed. q0 and q1 use the same fragment
+parser, but q0 writes its blocks with the one-pass writer and q1 with the
+two-pass writer. The one-pass writer refuses any block that contains a
+four-byte copy, which the parser emits on binary input, so on binary blocks
+q0 falls through to the general writer while q1 stops at the two-pass
+writer. Swapping the two writers between q0 and q1 moves the loss with the
+two-pass writer: q1 with the general writer returns 745,002 bytes on
+`x-ray` against 901,064, and 355,206 on `mr` against 400,903. The two-pass
+writer also loses on text, by 4.6% on `dickens`.
+
+q1 now continues to the general writer candidates after the two-pass
+candidate and keeps the smaller block. HEAD `09f70704` against the change
+through `PlannedStreamEncoder.encodeChunksScratchWithOptions`
+(`br-q1-sizes.txt.gz`):
+
+| Quality | Rows | Size new / old | Range |
+| --- | ---: | ---: | ---: |
+| 0 (control) | 36 | 1.0000 | |
+| 1 | 36 | **0.9250** | 0.8268–0.9925 |
+| 2 (control) | 36 | 1.0000 | |
+
+The rows are the twelve inputs at 64 KiB, 1 MiB and full size. Every q1 row
+is smaller. q1 exceeded q0 on fourteen of the thirty-six rows before, by up
+to 14.3% on the full `x-ray`; it now exceeds q0 on one, `mr` at 64 KiB, by
+1.4%. The cause that
+remains is the parser: q1 keeps a six-byte anchor on text-like blocks where
+q0 keeps five. A five-byte anchor for q1 was measured and dropped; it gains
+0.3% on `dickens` and loses 2.2% on `reymont`, 2.2% on `xml` and 10.8% on
+`nci`.
+
+| Input | q0 | q1 old → new | q2 |
+| --- | ---: | ---: | ---: |
+| `dickens` | 493,442 | 455,772 → 434,803 | 434,895 |
+| `mozilla` | 683,976 | 676,489 → 671,417 | 658,057 |
+| `x-ray` | 789,309 | 901,064 → 745,002 | 680,832 |
+| `samba` | 394,803 | 372,290 → 360,446 | 336,324 |
+| `xml` | 236,197 | 198,587 → 190,145 | 180,683 |
+| `mr` | 362,966 | 400,903 → 355,206 | 342,891 |
+| `reymont` | 409,662 | 367,275 → 346,768 | 333,561 |
+| `webster` | 409,922 | 373,168 → 354,912 | 334,367 |
+| `nci` | 169,572 | 126,298 → 116,746 | 125,208 |
+| `ooffice` | 645,241 | 686,336 → 619,182 | 604,132 |
+| `sao` | 827,697 | 841,842 → 806,547 | 792,125 |
+| `osdb` | 602,233 | 500,867 → 447,562 | 400,882 |
+
+The general writer roughly doubles the work of a q1 block: instructions
+rise by a geomean of **1.9985x** (1.8821–2.2146) on the twelve 1 MiB inputs
+(`br-q1-instr.txt`). q1 takes about 27 ms per MiB after the change, between
+q0 at 15–38 ms and q2 at 40–150 ms.
+
+The change leaves one inversion between q1 and q2: q1 now returns a smaller
+stream than q2 on `dickens` (by 0.02%) and `nci` (by 6.8%) at 1 MiB, and q2
+is smaller on the other ten 1 MiB inputs and on 8 of the 12 64 KiB inputs.
+q2 and q3 also stop at dedicated writers. Adding the general writer to them
+was measured and not adopted: q2 gains 0.1%–5.1% for 1.3x–1.6x the time,
+and q3 gains up to 0.4% for 1.25x–1.9x.
+
+The ladder contract now keeps q1 within one percent of q0 and q8 to q11
+within q7. The frozen q1 rows of six wire tables were re-encoded for the
+new candidate set; every other row keeps its capture.
+
+The full gate on `dfc685d1` (`zig build -j12 test check check-wasm
+-Doptimize=ReleaseSafe --summary all`, 22:15–01:11) passed: **426/426
+steps, 6152/6154 tests, 2 skipped, exit 0**, the same counts as the gate on
+`22cd3959`. The log carries the two known `failed command` noise lines.
+
 ## What this means
 
 All three codecs have default level ladders that are not monotonic. Zstd
@@ -198,9 +266,10 @@ q11 is worse than q10 everywhere. The reference encoders do not have these
 inversions: a higher level is never larger than a lower one in zlib,
 libzstd or libbrotli.
 
-The Deflate repair and the Brotli q8–q11 repair are done above. Brotli q1
-still exceeds q0 and q11 still exceeds q10, and the Zstd ladder needs the
-decision described in the observation package.
+The Deflate repair and the two Brotli repairs are done above. Brotli q1
+exceeds q0 on one row, q2 and q1 are not ordered against each other, q11
+still exceeds q10, and the Zstd ladder needs the decision described in the
+observation package.
 
 ## Artifacts
 
@@ -209,5 +278,6 @@ of the first sweep (input, level, nanoseconds, wire bytes);
 `deflate-level-sweep-new.txt.gz` holds the sweep after the repair and
 `deflate-l23-ab.json.gz` every sample of the comparison.
 `br-ladder-sizes.txt.gz` holds the Brotli sizes before and after the repair
-and `br-ladder-instr.txt` the instruction counts. The probes are in
+and `br-ladder-instr.txt` the instruction counts. `br-q1-sizes.txt.gz` and
+`br-q1-instr.txt` hold the same for the q1 change. The probes are in
 `timing-probes.tar.gz` of the observation package.
