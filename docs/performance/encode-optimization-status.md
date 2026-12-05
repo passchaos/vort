@@ -1,5 +1,21 @@
 # Encoder optimization status
 
+## 2026-12-05 Deflate levels 2 and 3 select dynamic blocks
+
+The [Deflate ladder repair](level-ladders-20261205/README.md#deflate-levels-2-and-3-select-dynamic-blocks)
+lets levels 2 and 3 build dynamic Huffman blocks as level 1 does. They had
+kept the stored-or-fixed selection of the fast preset and returned 3.6% to
+25.9% larger frames than level 1. On the 36 frozen rows the two levels now
+return **14.4% smaller** frames in **19% less time**; no row is larger or
+slower. The change is two option values, the parsers are unchanged, and the
+default frames of levels 2 and 3 change.
+
+A new contract keeps levels 2 and 3 within level 1 and level 4 within level
+3 on generated inputs. Three smaller defects remain in the Deflate ladder:
+level 5 is up to 1.6% larger than level 4 on `mr`, levels 8 and 9 return one
+frame, and levels 8 and 9 take 13x to 102x the level 6 time. The full gate
+on `50ab702f` passed with 426/426 steps, 6151/6153 tests and 2 skipped.
+
 ## 2026-12-05 Zstd match scratch retention
 
 The [match scratch retention](reusable-encoder-allocations-20261204/README.md#match-scratch-retention-2026-12-05)

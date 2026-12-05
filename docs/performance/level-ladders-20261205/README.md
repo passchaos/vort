@@ -11,7 +11,57 @@ after three warm-up calls, and the machine shared its other cores with a
 full gate, so the times are indicative only. No codec source changed for
 this observation.
 
+## Deflate levels 2 and 3 select dynamic blocks
+
+The first defect below is repaired. `optionsForZlibLevel(2)` and
+`optionsForLevel(.fast)`, which is level 3, now select
+`.stored_fixed_dynamic` as level 1 does. The change is two option values; the
+parsers are unchanged. Through `RawDeflateEncoder.encodeLevelAlloc` on the
+frozen inputs, HEAD `c4856cd0` against the change (`deflate-l23-ab.json.gz`;
+five alternating pairs per warm row, three per cold full file):
+
+| Level | Input | Size new / old | Time new / old |
+| --- | --- | ---: | ---: |
+| 2 | 64 KiB, 12 rows | 0.8497 | 0.8464 |
+| 2 | 1 MiB, 12 rows | 0.8586 | 0.7871 |
+| 2 | Full file, 12 rows | 0.8589 | 0.7861 |
+| 3 | 64 KiB, 12 rows | 0.8496 | 0.8667 |
+| 3 | 1 MiB, 12 rows | 0.8584 | 0.7883 |
+| 3 | Full file, 12 rows | 0.8588 | 0.7841 |
+
+Levels 2 and 3 return **14.4% smaller** frames and take **19% less time** on
+the geomean of the 36 rows. No row is larger or slower: the size ratios span
+0.7866–0.9654 and the time ratios 0.6679–0.9540. The time falls because a
+fixed-Huffman block spends more bits on the same literals.
+
+After the change levels 2 and 3 are within 0.5% of level 1 on every input
+(`deflate-level-sweep-new.txt.gz`). Their deeper searches find little more
+than the level 1 search inside the 16 KiB window. The ladder keeps three
+smaller defects:
+
+- Level 5 is larger than level 4 on `mr`: 1.6% at 64 KiB, 1.1% at 1 MiB and
+  0.8% on the full file.
+- Levels 8 and 9 still return the same frame on every input.
+- Level 3 is larger than level 2 on `reymont` 64 KiB by 0.03%, and level 7
+  larger than level 6 on `osdb` 64 KiB by 0.04%.
+
+A new contract, `Deflate levels 2 and 3 never exceed level 1 and level 4
+never exceeds level 3`, holds on generated text, binary, repetitive and
+incompressible inputs. It orders levels 2 and 3 against level 1 only, because
+the two can differ by a byte on a small input, and it starts the level 4
+relation at one KiB, because a frame of a few dozen bytes can differ by one
+byte between the hash and the lazy parser.
+
+The full gate on `50ab702f` (`zig build -j12 test check check-wasm
+-Doptimize=ReleaseSafe --summary all`, 10:23–13:07) passed: **426/426
+steps, 6151/6153 tests, 2 skipped, exit 0**, one test more than the gate on
+`5d3d33e8`. The log carries the two known `failed command` noise lines. The
+preset contract test now expects `.stored_fixed_dynamic` for the fast preset
+and for levels 2 and 3.
+
 ## Deflate
+
+The sweep below was taken before the repair.
 
 | Input | L1 | L2 | L3 | L4 | L5 | L6 | L7 | L8 | L9 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -64,14 +114,14 @@ q11 is worse than q10 everywhere. The reference encoders do not have these
 inversions: a higher level is never larger than a lower one in zlib,
 libzstd or libbrotli.
 
-The Deflate repair is small: let levels 2 and 3 select dynamic blocks as
-level 1 does. The Brotli inversions need a cause for the q8–q11 losses on
-`x-ray` and `mr` and for the q1 loss. Every repair changes the default
-frames of the affected levels, which the repository keeps frozen in tests,
-so they wait for the same decision as the Zstd ladder.
+The Deflate repair is done above. The Brotli inversions need a cause for the
+q8–q11 losses on `x-ray` and `mr` and for the q1 loss, and the Zstd ladder
+needs the decision described in the observation package.
 
 ## Artifacts
 
 `deflate-level-sweep.txt.gz` and `br-level-sweep.txt.gz` hold the raw rows
-(input, level, nanoseconds, wire bytes). The probes are in
+of the first sweep (input, level, nanoseconds, wire bytes);
+`deflate-level-sweep-new.txt.gz` holds the sweep after the repair and
+`deflate-l23-ab.json.gz` every sample of the comparison. The probes are in
 `timing-probes.tar.gz` of the observation package.
