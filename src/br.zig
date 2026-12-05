@@ -9221,16 +9221,13 @@ fn considerPlannedMetaBlockCommands(
         },
     );
     defer symbol_splits.deinit(allocator);
-    const enhanced = CommandPlanEncodeOptions{
+    var enhanced = CommandPlanEncodeOptions{
         .disable_literal_context_modeling = policy.disable_literal_context_modeling,
         .use_recent_distances = policy.use_recent_distances,
-        .literal_context_candidate = if (joint_literal == null) literal_context_candidate else null,
-        .literal_split = if (adaptive_literal == null and joint_literal == null) literal_split else null,
-        .adaptive_literal_split = if (joint_literal == null)
-            if (adaptive_literal) |*plan| plan else null
-        else
-            null,
-        .literal_entropy_plan = if (joint_literal) |*plan| plan else null,
+        .literal_context_candidate = literal_context_candidate,
+        .literal_split = literal_split,
+        .adaptive_literal_split = null,
+        .literal_entropy_plan = null,
         .command_split = if (symbol_splits.adaptive_command == null)
             symbol_splits.command.three orelse symbol_splits.command.two
         else
@@ -9248,20 +9245,61 @@ fn considerPlannedMetaBlockCommands(
         .initial_output_pos = wire_state.output_pos,
         .starting_last_distances = wire_state.last_distances,
     };
-    if (encodePlannedMetaBlockCandidate(
-        allocator,
-        candidate_wire,
-        start_byte,
-        start_bit_index,
-        input,
-        commands,
-        wire_state,
-        enhanced,
-    )) |candidate| {
-        try retainSmallerMetaBlockCandidate(allocator, best, candidate_wire, best_wire, candidate);
-    } else |err| switch (err) {
-        error.InvalidBlockPlan => {},
-        else => return err,
+    // The adaptive literal plan, and at q10 and q11 the joint context plan
+    // built on it, used to take the place of the plain literal candidate in
+    // this encoding without a comparison. That made binary blocks up to 8.8%
+    // larger at q8, where the split does not help. The candidate is now
+    // encoded in up to three forms, the smallest is kept, and the derived
+    // candidates start from it.
+    const Encode = struct {
+        /// Encodes one form, retains it when it is the smallest so far, and
+        /// returns its size in bits, or null when the form is not available.
+        fn run(
+            alloc: std.mem.Allocator,
+            out: *std.ArrayList(u8),
+            first_byte: u8,
+            first_bit: u3,
+            bytes: []const u8,
+            plan_commands: []const command_plan.Command,
+            initial_state: PlannedWireState,
+            opts: CommandPlanEncodeOptions,
+            incumbent: *?PlannedMetaBlockCandidate,
+            incumbent_wire: *std.ArrayList(u8),
+        ) Error!?usize {
+            if (encodePlannedMetaBlockCandidate(alloc, out, first_byte, first_bit, bytes, plan_commands, initial_state, opts)) |candidate| {
+                try retainSmallerMetaBlockCandidate(alloc, incumbent, out, incumbent_wire, candidate);
+                return candidate.bit_count;
+            } else |err| switch (err) {
+                error.InvalidBlockPlan => return null,
+                else => return err,
+            }
+        }
+    };
+    var enhanced_bits: ?usize = null;
+    enhanced_bits = try Encode.run(allocator, candidate_wire, start_byte, start_bit_index, input, commands, wire_state, enhanced, best, best_wire);
+    if (adaptive_literal) |*plan| {
+        var adaptive = enhanced;
+        adaptive.literal_split = null;
+        adaptive.adaptive_literal_split = plan;
+        if (try Encode.run(allocator, candidate_wire, start_byte, start_bit_index, input, commands, wire_state, adaptive, best, best_wire)) |bits| {
+            if (enhanced_bits == null or bits < enhanced_bits.?) {
+                enhanced = adaptive;
+                enhanced_bits = bits;
+            }
+        }
+    }
+    if (joint_literal) |*plan| {
+        var joint = enhanced;
+        joint.literal_context_candidate = null;
+        joint.literal_split = null;
+        joint.adaptive_literal_split = null;
+        joint.literal_entropy_plan = plan;
+        if (try Encode.run(allocator, candidate_wire, start_byte, start_bit_index, input, commands, wire_state, joint, best, best_wire)) |bits| {
+            if (enhanced_bits == null or bits < enhanced_bits.?) {
+                enhanced = joint;
+                enhanced_bits = bits;
+            }
+        }
     }
     if (policy.font_distance_candidate) {
         var font = enhanced;
@@ -30271,6 +30309,10 @@ test "br command-state override reaches q10 and q11 input ceilings" {
     );
     defer std.testing.allocator.free(q11_decoded);
     try std.testing.expectEqualSlices(u8, q11_payload, q11_decoded);
+}
+
+test "br qualities 8 to 11 never exceed quality 7" {
+    try @import("br/encoder/level_ladder_tests.zig").contracts(@This());
 }
 
 test "br quality record candidate honors the advertised small window" {
