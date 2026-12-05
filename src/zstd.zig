@@ -21444,6 +21444,41 @@ const NativeBlockEncodeScratch = struct {
     single_sequence_emit: SingleSequenceEmitScratch = .{},
     small_huffman: SmallHuffmanEmitScratch = .{},
     controlled_index: @import("zstd/match/controlled_search.zig").IndexScratch = .{},
+    hash_greedy: lz77.HashGreedyScratch = .{},
+    lazy_hash: lz77.LazyHashGreedyScratch = .{},
+
+    const HashTokens = struct { tokens: []const lz77.Token, stats: lz77.PlanStats };
+
+    /// Plans `block` into the retained token list and hash tables. The token
+    /// stream equals the allocating planner's for the same options: blocks up
+    /// to 32 KiB keep the stack-table greedy planner, larger ones the full
+    /// tables, and the lazy planner keeps its scan, tiny and full-table policy.
+    pub fn planHashTokens(self: *NativeBlockEncodeScratch, allocator: std.mem.Allocator, block: []const u8, options: lz77.GreedyOptions, parser: ZstdHashParser) Error!HashTokens {
+        // The allocating planners start their token list with this reserve.
+        // A caller without a retained scratch then allocates once, not once
+        // per doubling, and a warmed list keeps its capacity.
+        const reserve = @min(block.len, 4096);
+        switch (parser) {
+            .greedy => {
+                try self.greedy_tokens.ensureTotalCapacity(allocator, reserve);
+                const stats = if (block.len <= 32 * 1024)
+                    try lz77.hashGreedyPlanAutoTinyReuse(&self.greedy_tokens, allocator, block, options)
+                else
+                    try lz77.hashGreedyPlanAutoScratchReuse(&self.greedy_tokens, &self.hash_greedy, allocator, block, options);
+                return .{ .tokens = self.greedy_tokens.items, .stats = stats };
+            },
+            .lazy => {
+                try self.lazy_tokens.ensureTotalCapacity(allocator, reserve);
+                const stats = try lz77.hashLazyGreedyPlanScratchReuse(&self.lazy_tokens, &self.lazy_hash, allocator, block, options);
+                return .{ .tokens = self.lazy_tokens.items, .stats = stats };
+            },
+            .optimal => {
+                try self.optimal.tokens.ensureTotalCapacity(allocator, reserve);
+                const stats = try lz77.optimalPlanReuse(&self.optimal, allocator, block, options);
+                return .{ .tokens = self.optimal.tokens.items, .stats = stats };
+            },
+        }
+    }
 
     fn mixedWorkspace(self: *NativeBlockEncodeScratch, allocator: std.mem.Allocator) Error!?*MixedMatchLookaheadWorkspace {
         if (!self.heap_mixed_workspace) return null;
@@ -21466,9 +21501,11 @@ const NativeBlockEncodeScratch = struct {
         self.single_sequence_emit.repeated_prune_max_byte_frequency = 0;
     }
 
-    fn deinit(self: *NativeBlockEncodeScratch, allocator: std.mem.Allocator) void {
+    pub fn deinit(self: *NativeBlockEncodeScratch, allocator: std.mem.Allocator) void {
         if (self.mixed_workspace) |workspace| workspace.destroy(allocator);
         self.controlled_index.deinit(allocator);
+        self.lazy_hash.deinit(allocator);
+        self.hash_greedy.deinit(allocator);
         self.small_huffman.deinit(allocator);
         self.single_sequence_emit.deinit(allocator);
         self.optimal.deinit(allocator);
@@ -21590,10 +21627,7 @@ fn emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(
         candidate.clearRetainingCapacity();
         var match_state_applied = false;
         const match_ok = if (shouldProbeDecisiveWideMatch(block, match_search_budget, true)) blk: {
-            break :blk if (scratch.force_serial_mixed)
-                try emitNativeMatchCompressedBlockWithWideProbeForFrameAndScratch(allocator, candidate, block, last, match_search_budget, rep_beam_scratch, &state.sequence_state, &match_state_applied, large_sequence_scratch, scratch)
-            else
-                try emitNativeMatchCompressedBlockWithWideProbeForFrame(allocator, candidate, block, last, match_search_budget, rep_beam_scratch, &state.sequence_state, &match_state_applied, large_sequence_scratch);
+            break :blk try emitNativeMatchCompressedBlockWithWideProbeForFrameAndScratch(allocator, candidate, block, last, match_search_budget, rep_beam_scratch, &state.sequence_state, &match_state_applied, large_sequence_scratch, scratch);
         } else try emitNativeMatchCompressedBlockWithScratch(allocator, candidate, block, last, match_search_budget, true, rep_beam_scratch, large_sequence_scratch, scratch);
         const match_ready = match_ok and (match_state_applied or try prepareSequenceCandidateForFrameWithScratch(allocator, candidate, block, last, &state.sequence_state, large_sequence_scratch));
         match_tested = true;
@@ -21889,6 +21923,7 @@ fn emitNativeMatchCompressedBlockImpl(
                 rep_beam_scratch,
                 &mixed_dominated,
                 large_sequence_scratch,
+                block_scratch,
             )) |fast_ok| return fast_ok;
         }
         const non_mixed_ok = try emitNativeMatchCompressedBlockSerialWithBeamDispatch(has_precomputed_rep_beam, true, allocator, out, block, last, non_mixed_budget, rep_beam_search, rep_beam_scratch, &mixed_dominated, precomputed_rep_beam_stats, large_sequence_scratch, block_scratch);
@@ -21919,6 +21954,7 @@ noinline fn emitAbsoluteDecisiveBeamFirst(
     reusable_rep_beam: ?*lz77.RepBeamScratch,
     mixed_dominated: *bool,
     large_sequence_scratch: ?*LargeSequenceScratch,
+    block_scratch: ?*NativeBlockEncodeScratch,
 ) linksection(fast_encode_helper_text_section) Error!?bool {
     if (match_search_budget != mixed_match_min_search_budget - 1 or
         block.len <= 32 * 1024 or block.len > duplicate_index_max_input_len) return null;
@@ -21933,17 +21969,18 @@ noinline fn emitAbsoluteDecisiveBeamFirst(
     var local_sequence_scratch: LargeSequenceScratch = .{};
     defer if (large_sequence_scratch == null) local_sequence_scratch.deinit(allocator);
     const sequence_scratch = large_sequence_scratch orelse &local_sequence_scratch;
+    var local_block_scratch: NativeBlockEncodeScratch = .{};
+    defer if (block_scratch == null) local_block_scratch.deinit(allocator);
+    const planner = block_scratch orelse &local_block_scratch;
     var beam: std.ArrayList(u8) = .empty;
     defer beam.deinit(allocator);
-    if (!try emitHashTokenSequenceBlockReuse(allocator, &beam, block, last, beam_scratch.reversed.items, beam_stats, sequence_scratch) or
+    if (!try emitHashTokenSequenceBlockReuseWithSingle(allocator, &beam, block, last, beam_scratch.reversed.items, beam_stats, sequence_scratch, &planner.single_sequence_emit) or
         beam.items.len * 32 > block.len) return null;
 
     const parser_options = zstdHashParserOptions(block.len);
-    const greedy = try lz77.hashGreedyPlanAutoTinyAlloc(allocator, block, parser_options);
-    defer greedy.deinit(allocator);
+    const greedy = try planner.planHashTokens(allocator, block, parser_options, .greedy);
     if (!try hashTokenSequenceCannotBeat(block, greedy.tokens, greedy.stats, beam.items.len)) return null;
-    const lazy = try lz77.lazyGreedyPlanAlloc(allocator, block, parser_options);
-    defer lazy.deinit(allocator);
+    const lazy = try planner.planHashTokens(allocator, block, parser_options, .lazy);
     if (!try hashTokenSequenceCannotBeat(block, lazy.tokens, lazy.stats, beam.items.len)) return null;
 
     var repeated: std.ArrayList(u8) = .empty;
@@ -22104,7 +22141,7 @@ noinline fn emitDecisiveWideMatchCompressedBlockInternal(
     };
     const direct_state_applied = sequence_state != null and double_fast_stats.matches > max_native_sequence_count;
     if (speed_policy != .strict) {
-        if (!try emitHashTokenSequenceBlockReuseForFrame(allocator, out, block, last, double_fast_tokens.items, double_fast_stats, large_sequence_scratch, sequence_state) or
+        if (!try emitHashTokenSequenceBlockReuseForFrame(allocator, out, block, last, double_fast_tokens.items, double_fast_stats, large_sequence_scratch, sequence_state, null) or
             out.items.len - output_start > block.len / 3)
         {
             out.items.len = output_start;
@@ -22135,7 +22172,7 @@ noinline fn emitDecisiveWideMatchCompressedBlockInternal(
         // Strict levels only keep the double-fast wire when it matches the rep
         // beam token-for-token. Emit it after that proof instead of building
         // and discarding a complete losing candidate first.
-        if (!try emitHashTokenSequenceBlockReuseForFrame(allocator, out, block, last, double_fast_tokens.items, double_fast_stats, large_sequence_scratch, sequence_state) or
+        if (!try emitHashTokenSequenceBlockReuseForFrame(allocator, out, block, last, double_fast_tokens.items, double_fast_stats, large_sequence_scratch, sequence_state, null) or
             out.items.len - output_start > block.len / 3)
         {
             out.items.len = output_start;
@@ -22373,9 +22410,12 @@ noinline fn emitNativeMatchCompressedBlockSerialWithFastLevelThree(
         var local_large_sequence_scratch: LargeSequenceScratch = .{};
         defer if (large_sequence_scratch == null) local_large_sequence_scratch.deinit(allocator);
         const sequence_scratch = large_sequence_scratch orelse &local_large_sequence_scratch;
+        var local_block_scratch: NativeBlockEncodeScratch = .{};
+        defer if (block_scratch == null) local_block_scratch.deinit(allocator);
+        const single_sequence = &(block_scratch orelse &local_block_scratch).single_sequence_emit;
         var single: std.ArrayList(u8) = .empty;
         defer single.deinit(allocator);
-        const single_ok = try emitHashTokenSequenceBlockReuse(allocator, &single, block, last, single_scratch.reversed.items, single_stats, sequence_scratch);
+        const single_ok = try emitHashTokenSequenceBlockReuseWithSingle(allocator, &single, block, last, single_scratch.reversed.items, single_stats, sequence_scratch, single_sequence);
 
         var double_fast_tokens: std.ArrayList(lz77.Token) = .empty;
         defer double_fast_tokens.deinit(allocator);
@@ -22498,7 +22538,7 @@ fn emitNativeMatchCompressedBlockSerialWithBeamImpl(
         {
             const precomputed_beam = reusable_rep_beam orelse return error.InvalidBlockPlan;
             candidate.clearRetainingCapacity();
-            const beam_ok = try emitHashTokenSequenceBlockReuse(
+            const beam_ok = try emitHashTokenSequenceBlockReuseWithSingle(
                 allocator,
                 candidate,
                 block,
@@ -22506,6 +22546,7 @@ fn emitNativeMatchCompressedBlockSerialWithBeamImpl(
                 precomputed_beam.reversed.items,
                 precomputed_rep_beam_stats,
                 sequence_scratch,
+                &match_scratch.single_sequence_emit,
             );
             if (beam_ok) {
                 pre_emitted_beam_len = candidate.items.len;
@@ -22558,17 +22599,18 @@ fn emitNativeMatchCompressedBlockSerialWithBeamImpl(
                         beam_len,
                         if (!prove_mixed_dominance and skip_level_one_single) single_max_byte_frequency else null,
                         &match_scratch.single_sequence_emit,
+                        &match_scratch.hash_greedy,
                     );
             }
         }
         break :blk if (block.len <= 32 * 1024)
             try emitGreedyHashMatchCompressedBlockReuse(allocator, candidate, block, last, greedy_tokens)
         else
-            try emitHashMatchCompressedBlockWithSequenceScratch(allocator, candidate, block, last, .greedy, sequence_scratch);
+            try emitHashMatchCompressedBlockWithSequenceScratch(allocator, candidate, block, last, .greedy, sequence_scratch, match_scratch);
     } else if (block.len <= 32 * 1024)
         try emitGreedyHashMatchCompressedBlockReuse(allocator, candidate, block, last, greedy_tokens)
     else
-        try emitHashMatchCompressedBlockWithSequenceScratch(allocator, candidate, block, last, .greedy, sequence_scratch);
+        try emitHashMatchCompressedBlockWithSequenceScratch(allocator, candidate, block, last, .greedy, sequence_scratch, match_scratch);
     if (greedy_ok) greedy_len = candidate.items.len;
     if (comptime has_precomputed_rep_beam) {
         if (match_search_budget < multi_duplicate_min_search_budget) {
@@ -22592,7 +22634,7 @@ fn emitNativeMatchCompressedBlockSerialWithBeamImpl(
         if (block.len <= 32 * 1024)
             try emitLazyHashMatchCompressedBlockReuse(allocator, candidate, block, last, lazy_tokens)
         else
-            try emitHashMatchCompressedBlockWithSequenceScratch(allocator, candidate, block, last, .lazy, sequence_scratch)
+            try emitHashMatchCompressedBlockWithSequenceScratch(allocator, candidate, block, last, .lazy, sequence_scratch, match_scratch)
     else
         false;
     try retainShortestCandidate(allocator, lazy_ok, candidate.items, best);
@@ -22614,7 +22656,7 @@ fn emitNativeMatchCompressedBlockSerialWithBeamImpl(
     var rep_beam_len: ?usize = pre_emitted_beam_len;
     if (rep_beam_stats) |stats| {
         if (pre_emitted_beam_len == null) {
-            const rep_beam_ok = try emitHashTokenSequenceBlockReuse(allocator, candidate, block, last, rep_beam_scratch.reversed.items, stats, sequence_scratch);
+            const rep_beam_ok = try emitHashTokenSequenceBlockReuseWithSingle(allocator, candidate, block, last, rep_beam_scratch.reversed.items, stats, sequence_scratch, &match_scratch.single_sequence_emit);
             if (rep_beam_ok) rep_beam_len = candidate.items.len;
             try retainShortestCandidate(allocator, rep_beam_ok, candidate.items, best);
         }
@@ -22638,6 +22680,7 @@ fn emitNativeMatchCompressedBlockSerialWithBeamImpl(
                 optimal_scratch,
                 sequence_scratch,
                 optimal_candidates,
+                &match_scratch.single_sequence_emit,
             )
         else
             try emitOptimalHashMatchCompressedBlockReuseWithSequenceScratch(
@@ -22648,6 +22691,7 @@ fn emitNativeMatchCompressedBlockSerialWithBeamImpl(
                 optimal_scratch,
                 sequence_scratch,
                 optimal_candidates,
+                &match_scratch.single_sequence_emit,
             );
         try retainShortestCandidate(allocator, optimal_ok, candidate.items, best);
     }
@@ -23442,16 +23486,19 @@ const ZstdHashParser = enum { greedy, lazy, optimal };
 fn emitHashMatchCompressedBlock(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, parser: ZstdHashParser) Error!bool {
     var scratch: LargeSequenceScratch = .{};
     defer scratch.deinit(allocator);
-    return try emitHashMatchCompressedBlockWithSequenceScratch(allocator, out, block, last, parser, &scratch);
+    var planner: NativeBlockEncodeScratch = .{};
+    defer planner.deinit(allocator);
+    return try emitHashMatchCompressedBlockWithSequenceScratch(allocator, out, block, last, parser, &scratch, &planner);
 }
 
-fn emitHashMatchCompressedBlockWithSequenceScratch(
+noinline fn emitHashMatchCompressedBlockWithSequenceScratch(
     allocator: std.mem.Allocator,
     out: *std.ArrayList(u8),
     block: []const u8,
     last: bool,
     parser: ZstdHashParser,
     sequence_scratch: *LargeSequenceScratch,
+    planner: *NativeBlockEncodeScratch,
 ) Error!bool {
     const parser_options: lz77.GreedyOptions = .{
         .window_len = @min(block.len, lz77.default_window_len),
@@ -23463,13 +23510,8 @@ fn emitHashMatchCompressedBlockWithSequenceScratch(
         .min_savings_bits = 0,
         .lazy_min_gain = 1,
     };
-    const plan = switch (parser) {
-        .greedy => try lz77.hashGreedyPlanAutoTinyAlloc(allocator, block, parser_options),
-        .lazy => try lz77.lazyGreedyPlanAlloc(allocator, block, parser_options),
-        .optimal => try lz77.optimalPlanAlloc(allocator, block, parser_options),
-    };
-    defer plan.deinit(allocator);
-    return try emitHashTokenSequenceBlockReuse(allocator, out, block, last, plan.tokens, plan.stats, sequence_scratch);
+    const plan = try planner.planHashTokens(allocator, block, parser_options, parser);
+    return try emitHashTokenSequenceBlockReuseWithSingle(allocator, out, block, last, plan.tokens, plan.stats, sequence_scratch, &planner.single_sequence_emit);
 }
 
 fn emitGreedyHashMatchCompressedBlockReuse(
@@ -23504,6 +23546,7 @@ noinline fn emitGreedyHashMatchCompressedBlockReuseUnlessDominated(
     best_len: usize,
     single_max_byte_frequency: ?u16,
     single_sequence_scratch: *SingleSequenceEmitScratch,
+    hash_scratch: *lz77.HashGreedyScratch,
 ) linksection(fast_encode_helper_text_section) Error!bool {
     const parser_options = zstdHashParserOptions(block.len);
     if (block.len <= 32 * 1024) {
@@ -23522,9 +23565,8 @@ noinline fn emitGreedyHashMatchCompressedBlockReuseUnlessDominated(
         return try emitHashTokenSequenceBlock(allocator, out, block, last, tokens.items, stats);
     }
 
-    const plan = try lz77.hashGreedyPlanAutoAlloc(allocator, block, parser_options);
-    defer plan.deinit(allocator);
-    if (try hashTokenSequenceCannotBeat(block, plan.tokens, plan.stats, best_len)) {
+    const stats = try lz77.hashGreedyPlanAutoScratchReuse(tokens, hash_scratch, allocator, block, parser_options);
+    if (try hashTokenSequenceCannotBeat(block, tokens.items, stats, best_len)) {
         if (comptime builtin.is_test) test_atomic_counter.add(&test_precomputed_beam_greedy_prune_hits, 1);
         if (single_max_byte_frequency != null and
             (!builtin.is_test or !test_disable_precomputed_beam_repeated_prune))
@@ -23534,7 +23576,7 @@ noinline fn emitGreedyHashMatchCompressedBlockReuseUnlessDominated(
         }
         return false;
     }
-    return try emitHashTokenSequenceBlockReuse(allocator, out, block, last, plan.tokens, plan.stats, sequence_scratch);
+    return try emitHashTokenSequenceBlockReuseWithSingle(allocator, out, block, last, tokens.items, stats, sequence_scratch, single_sequence_scratch);
 }
 
 fn emitLazyHashMatchCompressedBlockReuse(
@@ -23576,6 +23618,7 @@ fn emitOptimalHashMatchCompressedBlockReuse(
         scratch,
         &sequence_scratch,
         default_optimal_candidate_budget,
+        null,
     );
 }
 
@@ -23587,12 +23630,13 @@ fn emitOptimalHashMatchCompressedBlockReuseWithSequenceScratch(
     scratch: *lz77.OptimalScratch,
     sequence_scratch: *LargeSequenceScratch,
     max_candidates: usize,
+    single_sequence: ?*SingleSequenceEmitScratch,
 ) Error!bool {
     try ensureReusableHashTokenCapacity(&scratch.tokens, allocator, block.len);
     var parser_options = zstdHashParserOptions(block.len);
     parser_options.max_candidates = max_candidates;
     const stats = try lz77.optimalPlanReuse(scratch, allocator, block, parser_options);
-    return try emitHashTokenSequenceBlockReuse(allocator, out, block, last, scratch.tokens.items, stats, sequence_scratch);
+    return try emitHashTokenSequenceBlockReuseWithSingle(allocator, out, block, last, scratch.tokens.items, stats, sequence_scratch, single_sequence);
 }
 
 noinline fn emitFourByteOptimalHashMatchCompressedBlockReuseWithSequenceScratch(
@@ -23603,11 +23647,12 @@ noinline fn emitFourByteOptimalHashMatchCompressedBlockReuseWithSequenceScratch(
     scratch: *lz77.OptimalScratch,
     sequence_scratch: *LargeSequenceScratch,
     max_candidates: usize,
+    single_sequence: ?*SingleSequenceEmitScratch,
 ) linksection(optimal_four_match.text_section) Error!bool {
     var parser_options = zstdHashParserOptions(block.len);
     parser_options.max_candidates = max_candidates;
     const stats = try optimal_four_match.planReuse(scratch, allocator, block, parser_options);
-    return try emitHashTokenSequenceBlockReuse(allocator, out, block, last, scratch.tokens.items, stats, sequence_scratch);
+    return try emitHashTokenSequenceBlockReuseWithSingle(allocator, out, block, last, scratch.tokens.items, stats, sequence_scratch, single_sequence);
 }
 
 test "zstd reusable greedy hash emitter matches allocating wire" {
@@ -23856,6 +23901,7 @@ test "zstd dynamic hash emitter reuses sequence tables across wide blocks" {
         &scratch,
         null,
         sequence_state.repeated_offsets,
+        null,
     ));
     try appendSequenceCandidateAndCommit(std.testing.allocator, &frame, first.items, false, &sequence_state);
     const previous_tables = &(sequence_state.previous_tables orelse return error.CorruptFrame);
@@ -23889,6 +23935,7 @@ test "zstd dynamic hash emitter reuses sequence tables across wide blocks" {
         &scratch,
         previous_tables,
         sequence_state.repeated_offsets,
+        null,
     ));
     try std.testing.expectEqualSlices(u8, rewritten_second.items, direct_second.items);
     try frame.appendSlice(std.testing.allocator, direct_second.items);
@@ -23935,6 +23982,7 @@ test "zstd dynamic hash emitter reuses sequence tables across wide blocks" {
         stats,
         &direct_scratch,
         &sequence_state,
+        null,
     ));
     try std.testing.expectEqualSlices(u8, reference_second.items, measured_direct.items);
     try std.testing.expectEqual(reference_allocator.allocations, reference_ledger.alloc_attempts);
@@ -24005,6 +24053,7 @@ test "zstd dynamic hash emitter reuses sequence tables across wide blocks" {
                 &local_scratch,
                 &tables,
                 offsets,
+                null,
             ) catch |err| {
                 try std.testing.expectEqualSlices(u8, "prefix", out.items);
                 return err;
@@ -24964,7 +25013,23 @@ fn emitHashTokenSequenceBlockReuse(
     stats: lz77.PlanStats,
     scratch: *LargeSequenceScratch,
 ) Error!bool {
-    return try emitHashTokenSequenceBlockReuseWithState(allocator, out, block, last, tokens, stats, scratch, null, initial_repeated_offsets);
+    return try emitHashTokenSequenceBlockReuseWithSingle(allocator, out, block, last, tokens, stats, scratch, null);
+}
+
+/// `single_sequence` lends the retained buffers of the single-sequence
+/// emitter. They reach the token emitters only through this parameter, so a
+/// `LargeSequenceScratch` keeps holding nothing but its own lists.
+fn emitHashTokenSequenceBlockReuseWithSingle(
+    allocator: std.mem.Allocator,
+    out: *std.ArrayList(u8),
+    block: []const u8,
+    last: bool,
+    tokens: []const lz77.Token,
+    stats: lz77.PlanStats,
+    scratch: *LargeSequenceScratch,
+    single_sequence: ?*SingleSequenceEmitScratch,
+) Error!bool {
+    return try emitHashTokenSequenceBlockReuseWithState(allocator, out, block, last, tokens, stats, scratch, null, initial_repeated_offsets, single_sequence);
 }
 
 fn emitHashTokenSequenceBlockReuseForFrame(
@@ -24976,10 +25041,11 @@ fn emitHashTokenSequenceBlockReuseForFrame(
     stats: lz77.PlanStats,
     scratch: ?*LargeSequenceScratch,
     sequence_state: ?*const SequenceEncoderState,
+    single_sequence: ?*SingleSequenceEmitScratch,
 ) Error!bool {
     if (stats.matches <= max_native_sequence_count or sequence_state == null) {
         if (scratch) |large_scratch|
-            return try emitHashTokenSequenceBlockReuse(allocator, out, block, last, tokens, stats, large_scratch);
+            return try emitHashTokenSequenceBlockReuseWithSingle(allocator, out, block, last, tokens, stats, large_scratch, single_sequence);
         return try emitHashTokenSequenceBlock(allocator, out, block, last, tokens, stats);
     }
     const state = sequence_state.?;
@@ -24995,6 +25061,7 @@ fn emitHashTokenSequenceBlockReuseForFrame(
         scratch orelse &local_scratch,
         if (state.previous_tables) |*tables| tables else null,
         state.repeated_offsets,
+        single_sequence,
     );
 }
 
@@ -25008,8 +25075,9 @@ fn emitHashTokenSequenceBlockReuseWithState(
     scratch: *LargeSequenceScratch,
     previous_tables: ?*const SequenceTables,
     initial_offsets: [3]usize,
+    single_sequence: ?*SingleSequenceEmitScratch,
 ) Error!bool {
-    return try emitHashTokenSequenceBlockReuseWithStatePolicy(false, allocator, out, block, last, tokens, stats, scratch, previous_tables, initial_offsets);
+    return try emitHashTokenSequenceBlockReuseWithStatePolicy(false, allocator, out, block, last, tokens, stats, scratch, previous_tables, initial_offsets, single_sequence);
 }
 
 fn emitHashTokenSequenceBlockReuseWithStatePolicy(
@@ -25023,6 +25091,7 @@ fn emitHashTokenSequenceBlockReuseWithStatePolicy(
     scratch: *LargeSequenceScratch,
     previous_tables: ?*const SequenceTables,
     initial_offsets: [3]usize,
+    single_sequence: ?*SingleSequenceEmitScratch,
 ) Error!bool {
     if (stats.matches < 2 or
         stats.matches > max_large_native_sequence_count or
@@ -25080,7 +25149,7 @@ fn emitHashTokenSequenceBlockReuseWithStatePolicy(
         @branchHint(.unlikely);
         return try emitBestSequenceCompressedBlockSmall(allocator, out, block, last, literal_lens[0..count], offsets[0..count], match_lens[0..count], literal_ends[0..count], literal_start);
     }
-    return try emitBestSequenceCompressedBlock(allocator, out, block, last, literal_lens[0..count], offsets[0..count], match_lens[0..count], literal_ends[0..count], literal_start);
+    return try emitBestSequenceCompressedBlockWithScratch(allocator, out, block, last, literal_lens[0..count], offsets[0..count], match_lens[0..count], literal_ends[0..count], literal_start, single_sequence);
 }
 
 noinline fn emitLargeHashTokenSequenceBlockReuseFast(
@@ -25108,6 +25177,7 @@ noinline fn emitLargeHashTokenSequenceBlockReuseFast(
             scratch,
             null,
             initial_repeated_offsets,
+            null,
         );
     return try emitHashTokenSequenceBlockReuseWithStatePolicy(
         true,
@@ -25120,6 +25190,7 @@ noinline fn emitLargeHashTokenSequenceBlockReuseFast(
         scratch,
         null,
         initial_repeated_offsets,
+        null,
     );
 }
 
@@ -28740,7 +28811,7 @@ fn emitSequenceHuffmanLiteralsSection(
         retained.tree.clearRetainingCapacity();
         break :blk &retained.tree;
     } else &local_tree;
-    if (!try emitSmallHuffmanTree(allocator, huffman_tree, &plan)) return false;
+    if (!try emitSmallHuffmanTreeWithScratch(allocator, scratch, huffman_tree, &plan)) return false;
 
     var local_compressed: std.ArrayList(u8) = .empty;
     defer local_compressed.deinit(allocator);
@@ -32499,6 +32570,24 @@ test "Zstd level encoder's adaptive ladder matches the one-shot level encoder" {
     try @import("zstd/encode/literal_scratch_reuse_tests.zig").ladderContracts(@This());
 }
 
+const MatchScratchReuseTestSupport = struct {
+    pub const BlockScratch = NativeBlockEncodeScratch;
+    pub const HashParser = ZstdHashParser;
+    pub const Token = lz77.Token;
+    pub const hashParserOptions = zstdHashParserOptions;
+    pub const referenceGreedy = lz77.hashGreedyPlanAutoTinyAlloc;
+    pub const referenceLazy = lz77.lazyGreedyPlanAlloc;
+    pub const referenceOptimal = lz77.optimalPlanAlloc;
+};
+
+test "Zstd level encoder's warmed call keeps its allocation events bounded" {
+    try @import("zstd/encode/match_scratch_reuse_tests.zig").allocationContracts(@This());
+}
+
+test "Zstd retained match planners match the allocating planners" {
+    try @import("zstd/encode/match_scratch_reuse_tests.zig").plannerContracts(MatchScratchReuseTestSupport);
+}
+
 test "Zstd Huffman fallback strict metadata ties retain direct and log5" {
     try @import("zstd/encode/literal_fallback_tests/selection.zig").run();
 }
@@ -32524,7 +32613,7 @@ fn emitSmallHuffmanLiteralBlock(allocator: std.mem.Allocator, scratch: ?*SmallHu
         retained.tree.clearRetainingCapacity();
         break :blk &retained.tree;
     } else &local_tree;
-    if (!reuse_previous_tree and !try emitSmallHuffmanTree(allocator, huffman_tree, &plan)) return false;
+    if (!reuse_previous_tree and !try emitSmallHuffmanTreeWithScratch(allocator, scratch, huffman_tree, &plan)) return false;
 
     var local_payload: std.ArrayList(u8) = .empty;
     defer local_payload.deinit(allocator);
@@ -32689,13 +32778,27 @@ fn validateSmallHuffmanLastWeight(plan: *const SmallHuffmanLiteralPlan) ?void {
 }
 
 fn emitSmallHuffmanTree(allocator: std.mem.Allocator, out: *std.ArrayList(u8), plan: *const SmallHuffmanLiteralPlan) Error!bool {
-    var direct: std.ArrayList(u8) = .empty;
-    defer direct.deinit(allocator);
-    if (plan.max_symbol <= native_max_direct_huffman_symbol) try emitDirectHuffmanTree(allocator, &direct, plan);
+    return emitSmallHuffmanTreeWithScratch(allocator, null, out, plan);
+}
 
-    var fse: std.ArrayList(u8) = .empty;
-    defer fse.deinit(allocator);
-    const fse_ok = try emitFseHuffmanTree(allocator, &fse, plan);
+/// `scratch` retains the two candidate trees of the direct and the FSE
+/// serialization; without it each call uses local buffers.
+fn emitSmallHuffmanTreeWithScratch(allocator: std.mem.Allocator, scratch: ?*SmallHuffmanEmitScratch, out: *std.ArrayList(u8), plan: *const SmallHuffmanLiteralPlan) Error!bool {
+    var local_direct: std.ArrayList(u8) = .empty;
+    defer if (scratch == null) local_direct.deinit(allocator);
+    const direct = if (scratch) |retained| blk: {
+        retained.tree_direct.clearRetainingCapacity();
+        break :blk &retained.tree_direct;
+    } else &local_direct;
+    if (plan.max_symbol <= native_max_direct_huffman_symbol) try emitDirectHuffmanTree(allocator, direct, plan);
+
+    var local_fse: std.ArrayList(u8) = .empty;
+    defer if (scratch == null) local_fse.deinit(allocator);
+    const fse = if (scratch) |retained| blk: {
+        retained.tree_fse.clearRetainingCapacity();
+        break :blk &retained.tree_fse;
+    } else &local_fse;
+    const fse_ok = try emitFseHuffmanTreeWithScratch(allocator, scratch, fse, plan);
     if (direct.items.len == 0 and !fse_ok) return false;
     const selected = if (fse_ok and (direct.items.len == 0 or fse.items.len < direct.items.len)) fse.items else direct.items;
     try out.appendSlice(allocator, selected);
@@ -32825,8 +32928,16 @@ const SmallHuffmanEmitScratch = struct {
     payload: std.ArrayList(u8) = .empty,
     literals: std.ArrayList(u8) = .empty,
     streams: [4]std.ArrayList(u8) = .{ .empty, .empty, .empty, .empty },
+    tree_direct: std.ArrayList(u8) = .empty,
+    tree_fse: std.ArrayList(u8) = .empty,
+    fse_compressed: std.ArrayList(u8) = .empty,
+    fse_candidate: std.ArrayList(u8) = .empty,
 
     fn deinit(self: *SmallHuffmanEmitScratch, allocator: std.mem.Allocator) void {
+        self.fse_candidate.deinit(allocator);
+        self.fse_compressed.deinit(allocator);
+        self.tree_fse.deinit(allocator);
+        self.tree_direct.deinit(allocator);
         self.tree.deinit(allocator);
         self.payload.deinit(allocator);
         self.literals.deinit(allocator);
@@ -33021,6 +33132,10 @@ fn addCheckedReverseBitsReserved(
 }
 
 fn emitFseHuffmanTree(allocator: std.mem.Allocator, out: *std.ArrayList(u8), plan: *const SmallHuffmanLiteralPlan) Error!bool {
+    return emitFseHuffmanTreeWithScratch(allocator, null, out, plan);
+}
+
+fn emitFseHuffmanTreeWithScratch(allocator: std.mem.Allocator, scratch: ?*SmallHuffmanEmitScratch, out: *std.ArrayList(u8), plan: *const SmallHuffmanLiteralPlan) Error!bool {
     var weights: [255]u8 = undefined;
     // Zstandard does not serialize the final Huffman weight. The decoder
     // reconstructs it from the power sum so that the complete tree exactly
@@ -33031,13 +33146,21 @@ fn emitFseHuffmanTree(allocator: std.mem.Allocator, out: *std.ArrayList(u8), pla
         weight.* = smallHuffmanExplicitWeight(plan, @intCast(symbol));
     }
 
-    var compressed: std.ArrayList(u8) = .empty;
-    defer compressed.deinit(allocator);
-    var candidate: std.ArrayList(u8) = .empty;
-    defer candidate.deinit(allocator);
+    var local_compressed: std.ArrayList(u8) = .empty;
+    defer if (scratch == null) local_compressed.deinit(allocator);
+    const compressed = if (scratch) |retained| blk: {
+        retained.fse_compressed.clearRetainingCapacity();
+        break :blk &retained.fse_compressed;
+    } else &local_compressed;
+    var local_candidate: std.ArrayList(u8) = .empty;
+    defer if (scratch == null) local_candidate.deinit(allocator);
+    const candidate = if (scratch) |retained| blk: {
+        retained.fse_candidate.clearRetainingCapacity();
+        break :blk &retained.fse_candidate;
+    } else &local_candidate;
     for (huffman_weight_fse_table_logs) |table_log| {
         candidate.clearRetainingCapacity();
-        if (!try emitFseCompressedHuffmanWeightsWithTableLog(allocator, &candidate, weights[0..weight_count], table_log)) continue;
+        if (!try emitFseCompressedHuffmanWeightsWithTableLog(allocator, candidate, weights[0..weight_count], table_log)) continue;
         if (compressed.items.len == 0 or candidate.items.len < compressed.items.len) {
             compressed.clearRetainingCapacity();
             try compressed.appendSlice(allocator, candidate.items);
@@ -41275,6 +41398,8 @@ test "zstd precomputed beam skips only dominated repeated-pattern candidates" {
     defer sequence_scratch.deinit(std.testing.allocator);
     var single_sequence_scratch: SingleSequenceEmitScratch = .{};
     defer single_sequence_scratch.deinit(std.testing.allocator);
+    var hash_scratch: lz77.HashGreedyScratch = .{};
+    defer hash_scratch.deinit(std.testing.allocator);
     var fallback_out: std.ArrayList(u8) = .empty;
     defer fallback_out.deinit(std.testing.allocator);
     const fallback_before = test_precomputed_beam_repeated_prune_fallbacks;
@@ -41288,6 +41413,7 @@ test "zstd precomputed beam skips only dominated repeated-pattern candidates" {
         643,
         @intCast(measured_payload.items.len),
         &single_sequence_scratch,
+        &hash_scratch,
     ));
     _ = try emitRepeatedPatternCompressedBlockWithScratch(
         std.testing.allocator,
