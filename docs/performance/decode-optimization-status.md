@@ -156,6 +156,19 @@ returns `TruncatedFrame`, with a public cut-position test. All 37
 steps, 6230/6232 tests (2 skipped), exit 0**. Evidence:
 [mutation differential](zstd-legacy-mutation-differential-20261208.md).
 
+## 2026-12-08 Brotli context-independent literal reservoir split (not adopted)
+
+The December 6 prerequisite was tried directly: `context_independent` became
+a comptime executor parameter with separate instantiations, and the
+context-independent literal loop kept the bit reservoir in locals. The
+candidate/base 72-row Brotli ratio is **0.99633** (0.37% faster), with q6 at
+**0.98426** and q11 at **1.00855**; Deflate and Zstd controls are 0.99990
+and 0.99785. The q6 gain is concentrated on `mozilla` (0.8418) and the q11
+rows lose up to 7.5% to code layout. Even preserving q11 exactly would leave
+about 0.8% overall, below the bar. Not merged; [the screen](br/context-reservoir-split-20261208.md)
+keeps the numbers and the conclusion that the context-dependent code must
+stay byte-identical for the literal-loop gains to land.
+
 ## 2026-12-08 Current-source cold baseline
 
 A fresh 216-row cold matrix on `1c4af02` repeats the December 6 method with
