@@ -59,6 +59,22 @@ The command and distance split options are also excluded by `supported`.
 A full sharing design must either cache the per-block split frequencies or
 scope the first increment to blocks without command/distance splits.
 
+## Third blocker: the forms carry command/distance splits
+
+A narrow `supportedForPlannedWriter` predicate that allowed the literal
+options and `final_wire_state` but kept the command/distance split exclusions
+was implemented and passed 75 focused decode tests. The joint-literal test's
+planned options carry command/distance splits, so the cache still did not hit
+(the test-only counter stayed zero). The q8-q11 forms therefore need the
+per-block split frequencies, alphabets, lengths and encoders cached as well,
+not only the single-table counts.
+
+The split path already uses six regions for command and distance
+(`candidate_count + 1`). Caching its frequencies alone adds about 17 KiB for
+commands and 2 KiB for distances, plus alphabets, lengths and encoders. This
+belongs in encoder state or the heap, not in another large stack local on the
+wasm path.
+
 ## Proposed refactor
 
 1. Split the writer's counting pass into a command/distance part and a
