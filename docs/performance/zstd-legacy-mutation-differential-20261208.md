@@ -9,9 +9,12 @@ and stable-output modes with random input/output chunk sizes. A frame the
 oracle accepts and consumes completely must decode to the same bytes through
 every path; a frame it rejects must not be accepted as a complete frame.
 Frames compressed with a v0.5, v0.6 or v0.7 dictionary run the same comparison
-with that dictionary attached. The caller-history mode uses a finite 1 MiB
-window cap, so a mutation that declares a larger window is outside that
-mode's scope; the other four paths still compare it.
+with that dictionary attached. For the v0.7 frame, a second pass mutates only
+bytes after the header, so the dictionary ID stays intact, and compares the
+one-shot options, source, chunk and incremental `dictionary_set` routes
+against the same oracle. The caller-history mode uses a finite 1 MiB window
+cap, so a mutation that declares a larger window is outside that mode's
+scope; the other four paths still compare it.
 
 The first run found a real difference on a v0.5 frame whose window descriptor
 was flipped from 4096 to 2048. The one-shot decoder still accepted a match

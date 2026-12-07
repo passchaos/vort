@@ -383,6 +383,118 @@ fn mutateAndCheck(
     }
 }
 
+fn decodeIncrementalSet(
+    comptime Z: type,
+    wire: []const u8,
+    output: []u8,
+    set: Z.NativeDictionarySet,
+    seed: u64,
+) ?usize {
+    var decoder = Z.NativeIncrementalFrameDecoder.initWithDictionarySet(allocator, set);
+    defer decoder.deinit();
+    var prng = std.Random.DefaultPrng.init(seed);
+    const random = prng.random();
+    var input: usize = 0;
+    var written: usize = 0;
+    var calls: usize = 0;
+    while (true) {
+        calls += 1;
+        if (calls > max_steps) return null;
+        if (input == wire.len and written == output.len) return null;
+        const in_len = @min(random.intRangeAtMost(usize, 1, 7), wire.len - input);
+        const out_len = @min(random.intRangeAtMost(usize, 1, 33), output.len - written);
+        const result = decoder.step(wire[input..][0..in_len], output[written..][0..out_len]) catch return null;
+        input += result.progress.input_read;
+        written += result.progress.output_written;
+        if (result.status == .done) break;
+        if (input == wire.len and result.status == .need_input) return null;
+    }
+    decoder.finish() catch return null;
+    if (input != wire.len) return null;
+    return written;
+}
+
+fn checkSetCase(
+    comptime Z: type,
+    wire: []const u8,
+    set: Z.NativeDictionarySet,
+    dictionary_bytes: []const u8,
+    buffers: *Buffers,
+    scratch: []u8,
+    chunks: [][]const u8,
+    owner: *OwnerOf(Z),
+    seed: u64,
+) !void {
+    @memset(buffers.oracle, 0xa5);
+    const expected = oracle(wire, buffers.oracle, dictionary_bytes);
+    const one_shot = Z.decodeFrameIntoWithOptions(allocator, wire, buffers.source, .{
+        .dictionary_set = set,
+        .max_frames = 1,
+    }) catch null;
+    var source = byte_source.SliceSource{ .bytes = wire };
+    const source_result = Z.decodeSourceStreamInto(source.source(), buffers.chunk, owner.view(), .{ .dictionary_set = set }) catch null;
+    const source_written: ?usize = if (source_result) |result|
+        (if (result.stream_end_offset == @as(u64, wire.len)) @intCast(result.decoded_len) else null)
+    else
+        null;
+    for (chunks[0..wire.len], 0..) |*chunk, index| chunk.* = wire[index..][0..1];
+    const chunk_written = Z.decodeFrameChunksIntoWithOptions(allocator, chunks[0..wire.len], scratch[0..wire.len], buffers.incremental, .{
+        .max_frames = 1,
+        .dictionary_set = set,
+    }) catch null;
+    const incremental_written = decodeIncrementalSet(Z, wire, buffers.history_output, set, seed);
+
+    if (expected.written) |written| {
+        try expectPath("set one-shot", written, one_shot, buffers.oracle, buffers.source);
+        try expectPath("set source", written, source_written, buffers.oracle, buffers.chunk);
+        try expectPath("set chunk", written, chunk_written, buffers.oracle, buffers.incremental);
+        try expectPath("set incremental", written, incremental_written, buffers.oracle, buffers.history_output);
+    } else {
+        if (one_shot != null) return error.SetOneShotAcceptedRejectedFrame;
+        if (source_written != null) return error.SetSourceAcceptedRejectedFrame;
+        if (chunk_written != null) return error.SetChunkAcceptedRejectedFrame;
+        if (incremental_written != null) return error.SetIncrementalAcceptedRejectedFrame;
+    }
+}
+
+fn mutateBodyWithSetAndCheck(
+    comptime Z: type,
+    wire: []const u8,
+    set: Z.NativeDictionarySet,
+    dictionary_bytes: []const u8,
+    buffers: *Buffers,
+    mutated: []u8,
+    scratch: []u8,
+    chunks: [][]const u8,
+    owner: *OwnerOf(Z),
+) !void {
+    const info = (legacy_frames.framePrefixInfo(wire) orelse return).?;
+    const start = info.header.size;
+    if (start >= wire.len) return;
+    const step = @max(1, (wire.len - start) / 6);
+    var index: usize = start;
+    var round: u64 = 0;
+    while (index < wire.len) {
+        const seed = 0x2545f4914f6cdd1d ^ round ^ @as(u64, wire.len);
+        try checkSetCase(Z, wire[0..index], set, dictionary_bytes, buffers, scratch, chunks, owner, seed);
+        @memcpy(mutated, wire);
+        mutated[index] ^= 0x01;
+        try checkSetCase(Z, mutated, set, dictionary_bytes, buffers, scratch, chunks, owner, seed +% 1);
+        mutated[index] ^= 0x81;
+        try checkSetCase(Z, mutated, set, dictionary_bytes, buffers, scratch, chunks, owner, seed +% 2);
+        @memcpy(mutated, wire);
+        mutated[index] ^= 0x01;
+        const second = if (index + 1 < wire.len) index + 1 else index - 1;
+        mutated[second] ^= 0x80;
+        try checkSetCase(Z, mutated, set, dictionary_bytes, buffers, scratch, chunks, owner, seed +% 3);
+        index += step;
+        round += 1;
+    }
+    if (wire.len > start) {
+        try checkSetCase(Z, wire[0 .. wire.len - 1], set, dictionary_bytes, buffers, scratch, chunks, owner, 0x6a09e667f3bcc909);
+    }
+}
+
 pub fn contracts(comptime Z: type) !void {
     const Owner = OwnerOf(Z);
     const oracle_output = try allocator.alloc(u8, output_len);
@@ -435,5 +547,9 @@ pub fn contracts(comptime Z: type) !void {
         var owner = try Owner.init();
         defer owner.deinit();
         try mutateAndCheck(Z, case.frame, wire, dictionary, oracle_dictionary, &buffers, mutated, &scratch, &chunk_storage, &owner);
+        if (case.frame[8] == '7') {
+            const set = Z.NativeDictionarySet.init(&.{dictionary});
+            try mutateBodyWithSetAndCheck(Z, wire, set, oracle_dictionary, &buffers, mutated, &scratch, &chunk_storage, &owner);
+        }
     }
 }
