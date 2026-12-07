@@ -1,0 +1,40 @@
+{
+  "deflate": {
+    "path": "/tmp/vort-decode-current-20261125.NcQHi5/references/deflate/libdeflate.so.0",
+    "version": "1.26",
+    "source_revision": "92e6a0db9fa848d742f9eb286c92afc60f2c3dda",
+    "version_header_sha256": "1bb50a3ff8c6980c1031c0e9bb324cf99df51379fdca77a358644cca841765cc",
+    "compiler": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.2) 11.4.0",
+    "flags": "-O3 -DNDEBUG -march=skylake",
+    "provenance_file": "/tmp/vort-reference-libdeflate-20261111.json",
+    "file_sha256": {
+      "/tmp/vort-decode-current-20261125.NcQHi5/references/deflate/libdeflate.so.0": "1261b5e2461c0a12995439abea25e042de4f2d899c5f26fb738b023dc2cbff28"
+    }
+  },
+  "zstd": {
+    "path": "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0",
+    "version": "1.6.0",
+    "source_revision": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+    "header_sha256": "17d279cd45a6881e87eb1801e08d2d29be200ff47811a1ff3168947cad2029bd",
+    "compiler": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.2) 11.4.0",
+    "flags": "-O3 -DNDEBUG -march=skylake",
+    "file_sha256": {
+      "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0": "ff67de9643e7cc0ce88265af3a6f4503c09ef107c094186980484751914ac9c8"
+    }
+  },
+  "brotli": {
+    "encoder": "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlienc.so.1.2.0",
+    "decoder": "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlidec.so.1.2.0",
+    "common": "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlicommon.so.1.2.0",
+    "version": "1.2.0",
+    "source_revision": "558fc647cdaf391228d614ca85f711e02e4e583b",
+    "compiler": "GCC11.4.0",
+    "flags": "Release -O3 -march=skylake",
+    "provenance_cache": "/home/passchaos/project-z/vort/zig-out/br-interval-cost-20261102/reference/CMakeCache.txt",
+    "file_sha256": {
+      "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlienc.so.1.2.0": "916611262bd0975d4b75e6a19d957de5747eb182f2c36022a459bd21b6e40b6d",
+      "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlidec.so.1.2.0": "916a4e22b249bb9b5024ed6d6956431fbcdea31f0cf157474de36c529a961750",
+      "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlicommon.so.1.2.0": "d049d028ce0ee836b2f90579b1fba73ac2c8cdde4e2014721eb93c107a399dfb"
+    }
+  }
+}

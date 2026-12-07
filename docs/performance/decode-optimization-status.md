@@ -156,6 +156,18 @@ returns `TruncatedFrame`, with a public cut-position test. All 37
 steps, 6230/6232 tests (2 skipped), exit 0**. Evidence:
 [mutation differential](zstd-legacy-mutation-differential-20261208.md).
 
+## 2026-12-08 Current-source cold baseline
+
+A fresh 216-row cold matrix on `1c4af02` repeats the December 6 method with
+the same pinned libdeflate 1.26, libzstd 1.6.0 and libbrotli 1.2.0 builds.
+Vort reaches 87.71% of libdeflate, 82.49% of libzstd and 83.39% of libbrotli
+over 72 rows per codec, within noise of the December 6 candidate. The
+weakest groups are Zstd 1 MiB (81.13%) and Brotli 64 KiB (81.18%); the
+weakest rows are `mozilla` 1 MiB L3 (1.6103), `x-ray` 64 KiB q6 (1.5869)
+and `nci` 64 KiB q11 (1.5495). The package and exact command are in
+[current-baseline-20261208](decode/current-baseline-20261208/README.md).
+This is the control for the next decoder experiment.
+
 ## 2026-12-06 Zstd per-block clears (not adopted alone)
 
 `mozilla` 1 MiB L3 has 54 blocks. For every block whose three sequence
