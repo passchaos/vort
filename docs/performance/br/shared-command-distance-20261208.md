@@ -1,0 +1,49 @@
+# Brotli q8-q11 shared command/distance preparation, 2026-12-08
+
+## Observation
+
+From q8 on, the enhanced meta-block candidate is encoded in up to three
+forms (plain literal, adaptive literal split and, at q10/q11, the joint
+literal entropy plan). Each form calls `encodePlannedMetaBlockCandidate`,
+which re-runs the command/distance counting and tree preparation for the same
+immutable command stream. The 2026-12-05 repair records about 7% more
+instructions at q8 and q9 for this reason, and names sharing the command and
+distance preparation as the next step.
+
+## Why the existing cache does not cover the forms
+
+`prepared_command_distance.Prepared` already caches command frequencies,
+alphabets, lengths, encoders and distance frequencies for one immutable
+command group. Its `supported` predicate returns false when any of
+`literal_split`, `adaptive_literal_split` or `literal_entropy_plan` is set,
+which is exactly what distinguishes the three q8-q11 forms. The cache key
+itself contains only command/distance fields, so the key would match; the
+predicate, not the key, is the blocker.
+
+The writer's `common_ready` path copies the cached command and distance
+counts but still walks every command to collect literal frequencies,
+including context-candidate frequencies. The adaptive literal block
+frequencies and the joint literal entropy plan are collected on separate
+paths, so simply relaxing `supported` would skip the per-form literal state
+and change the wire.
+
+## Proposed refactor
+
+1. Split the writer's counting pass into a command/distance part and a
+   literal part. The command/distance part may be served by `Prepared`; the
+   literal part still runs for every form with its split/plan.
+2. Relax `supported` to allow the literal options while keeping the key
+   unchanged, and make the `common_ready` path run the literal block/context
+   frequency collection for the active form.
+3. Keep the prepared cache scoped to the ordinary 79-capacity writer and to
+   a single immutable command group, as today.
+
+## Acceptance
+
+- The three forms must produce byte-identical wires to the current encoder on
+  the frozen 36-row level ladder.
+- q8 and q9 time must improve by at least 3% over the frozen rows, with q10
+  and q11 no slower and no compressed-size change.
+- The full Brotli suite and the level-ladder contract must pass.
+
+No production change accompanies this note.
