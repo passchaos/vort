@@ -1,7 +1,7 @@
 # Current-source codec differential fuzz, 2026-12-08
 
-One default campaign and four deep campaigns over the current source. Every
-run completes with zero output mismatches.
+One default campaign, four deep campaigns and a Silesia real-file campaign
+over the current source. Every run completes with zero output mismatches.
 
 ## Scope
 
@@ -35,6 +35,39 @@ with the reference decoder, except the 856 Vort-only contract wires per deep
 seed (312 magicless Zstd plus 544 Brotli shared-dictionary wires) that have
 no reference decoder by design.
 
+## Real-file lane, Silesia
+
+The reference-encoder real-file lane runs all twelve Silesia files through
+64 KiB flush boundaries, then checks the complete wire, three flush-cut
+checkpoints and the truncated tail through the Vort one-shot, exact-size and
+incremental facades.
+
+```sh
+BIN=$(ls -t .zig-cache/o/*/vort-codec-differential-fuzz | head -1)
+ARGS=(); for f in ~/Work/corpora/silesia-20261025/files/*; do ARGS+=("--real-file=$f"); done
+"$BIN" "${ARGS[@]}" --real-limit=67108864 --real-flush-cuts
+```
+
+- Corpus: 12 files, 202.1 MiB source. Reference wires total 337.8 MB:
+  raw Deflate, zlib and gzip 65.1 MiB each, Zstd 65.9 MiB, Brotli 61.0 MiB.
+- Reference encoders: libz level 6, window bits -15/15/31, memLevel 8,
+  `Z_SYNC_FLUSH` per chunk; libzstd level 3, windowLog 17, checksum,
+  unknown-size, `ZSTD_e_flush`; libbrotli q5, lgwin 16, lgblock 16,
+  `BROTLI_OPERATION_FLUSH`.
+- Complete wires: 60/60 (12 files x 5 codecs) pass Vort round-trip,
+  exact-size and reference interop, with zero one-sided acceptances.
+- Truncated tail: 24/24 schedules per codec (12 files x progressive and
+  pledged), 19,014,804 incremental calls, zero failures.
+- Flush-cut checkpoints: 72/72 schedules per codec (12 files x 3 checkpoints
+  x 2 schedules), 28,792,008 incremental calls, zero failures. The reference
+  decoder rejects every unfinished stream after its flush.
+- Wide Brotli smoke (`--real-brotli-wide`): exit 0, one long-distance wire,
+  1/1 external check, 2/2 schedules and 10,224 calls pass.
+- The raw-dictionary smoke cannot run in this environment: the installed
+  libbrotli has no shared-dictionary API, so `--real-dictionary-smoke`
+  returns `ReferenceRawDictionaryUnavailable`. The synthetic lane still
+  covers the Vort-only shared-dictionary contracts one-sidedly.
+
 ## Counter scope
 
 - Truncation cuts are prefixes of valid wires. One-sided acceptance is
@@ -59,6 +92,11 @@ no reference decoder by design.
   classification JSON.
 - The other three deep seeds are recorded as their summary lines; the
   counters above are copied from those lines.
+- `/tmp/vort-fuzz-real-silesia-20261208.log`: Silesia real-file campaign,
+  per-file wire hashes, flush checkpoints and final counts.
+- `/tmp/vort-fuzz-br-wide-20261208.log`: wide Brotli smoke.
+- `/tmp/vort-fuzz-real-dict-20261208.log`: the
+  `ReferenceRawDictionaryUnavailable` environment result.
 
 ## What this establishes
 
@@ -67,3 +105,10 @@ window enforcement `332d09b`, `cf0631c`, `d8bf53d` and `d07ee8d`, and the
 Brotli packed-tree index rejection `50771aa`) introduce no output mismatch
 on these seeds. One-sided acceptances stay in the documented protocol
 classes; no reference-only acceptance of a valid Vort wire was observed.
+
+The real-file lane extends the same source to 202.1 MiB of Silesia input
+with 64 KiB flush boundaries: every complete wire round-trips, matches the
+exact-size contract and interoperates with the reference decoder, and
+47,806,812 incremental calls over the tail and flush-cut schedules pass with
+zero failures. This is a functional-validation increment, not a performance
+claim.

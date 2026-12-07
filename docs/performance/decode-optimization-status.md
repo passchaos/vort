@@ -209,7 +209,12 @@ valid wires, 1,627,123 truncation cuts, 1,995,793 mutations and 55,310
 external valid checks; one-sided acceptances stay in the documented protocol
 classes (magicless Zstd and Brotli shared-dictionary wires). The cumulative
 legacy Zstd window fixes and the Brotli packed-tree index rejection show no
-regression on this seed set. Counters, commands and raw logs:
+regression on this seed set. A Silesia real-file lane adds 12 files and
+202.1 MiB of source through 64 KiB flush boundaries: 60/60 complete wires
+round-trip, exact-size and interoperate, and 47,806,812 incremental tail and
+flush-cut calls pass with zero failures. The wide Brotli smoke passes; the
+raw-dictionary smoke is unavailable because the installed libbrotli has no
+shared-dictionary API. Counters, commands and raw logs:
 [current-source-fuzz-20261208](decode/current-source-fuzz-20261208.md).
 
 ## 2026-12-06 Zstd per-block clears (not adopted alone)
