@@ -215,7 +215,10 @@ round-trip, exact-size and interoperate, and 47,806,812 incremental tail and
 flush-cut calls pass with zero failures. The wide Brotli smoke passes, and
 the raw-dictionary smoke against the local libbrotli 1.2.0 build passes 4/4
 wires plus the missing/wrong dictionary matrix, zlib admission and Zstd
-rotation. Counters, commands and raw logs:
+rotation. A per-file real-file dictionary lane adds 88.2 MiB with a
+load-bearing 32 KiB prefix per file: 48/48 wires, 96/96 tail schedules,
+288/288 flush-cut schedules, 96/96 fault checks and 12/12 zlib admission
+receipts pass. Counters, commands and raw logs:
 [current-source-fuzz-20261208](decode/current-source-fuzz-20261208.md).
 
 ## 2026-12-06 Zstd per-block clears (not adopted alone)

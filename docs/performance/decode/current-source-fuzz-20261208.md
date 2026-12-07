@@ -93,6 +93,34 @@ with cross-chunk repeats and forced flushes. Exit 0, zero failures.
 - zlib dictionary admission verifies the bytewise and paused incremental
   schedules, including a wrong-ID request followed by resumption.
 
+### Real-file dictionary lane, Silesia prefixes
+
+Each Silesia input is paired with its own 32 KiB prefix as the raw
+dictionary, so the dictionary is load-bearing rather than incidental. Eight
+inputs are capped at 8 MiB; `xml`, `ooffice`, `reymont` and `sao` are used
+whole. Total source is 88.2 MiB.
+
+```sh
+head -c 32768 "$input" > /tmp/dict.bin
+LD_LIBRARY_PATH=~/Work/brotli/build-vort \
+  "$BIN" --real-file="$input" --real-dictionary=/tmp/dict.bin \
+  --real-limit=16777216
+```
+
+- 48/48 wires (12 files x raw Deflate, zlib, Zstd, Brotli) pass Vort
+  round-trip, exact-size and reference interop.
+- Truncated tail: 96/96 schedules (12 files x 2 schedules x 4 codecs),
+  7,445,706 calls, zero failures.
+- Flush-cut checkpoints: 288/288 schedules (12 files x 3 checkpoints x 2
+  schedules x 4 codecs), 11,232,508 calls, zero failures.
+- 96 fault checks (4 codecs x missing/wrong per file): a missing dictionary
+  is rejected by all four decoders; a wrong dictionary is rejected by zlib
+  and Zstd and produces different output for raw Deflate and Brotli; no
+  fault returns the original plaintext.
+- 12/12 zlib dictionary-admission receipts pass.
+- `--real-limit` must be larger than the input: a file exactly at the limit
+  makes `readFileAlloc` return `StreamTooLong`.
+
 ## Counter scope
 
 - Truncation cuts are prefixes of valid wires. One-sided acceptance is
@@ -123,6 +151,9 @@ with cross-chunk repeats and forced flushes. Exit 0, zero failures.
 - `/tmp/vort-fuzz-real-dict-20261208.log`: raw-dictionary smoke against
   libbrotli 1.2.0, including the fault matrix, zlib admission schedules and
   Zstd rotation receipts.
+- `/tmp/vort-fuzz-real-dict-xml-20261208.log` and
+  `/tmp/vort-real-dict-20261208/<file>.log`: per-file real-dictionary lane
+  over the twelve Silesia inputs.
 
 ## What this establishes
 
@@ -138,5 +169,9 @@ exact-size contract and interoperates with the reference decoder, and
 47,806,812 incremental calls over the tail and flush-cut schedules pass with
 zero failures. The raw-dictionary smoke against libbrotli 1.2.0 confirms the
 shared-dictionary contract for raw Deflate, zlib, Zstd and Brotli, including
-the missing/wrong dictionary matrix, zlib admission and Zstd rotation. This
-is a functional-validation increment, not a performance claim.
+the missing/wrong dictionary matrix, zlib admission and Zstd rotation. The
+real-file dictionary lane repeats the contract on 88.2 MiB of Silesia input
+with a load-bearing 32 KiB prefix per file: 48/48 wires, 96/96 tail
+schedules, 288/288 flush-cut schedules, 96/96 fault checks and 12/12 zlib
+admission receipts pass. This is a functional-validation increment, not a
+performance claim.
