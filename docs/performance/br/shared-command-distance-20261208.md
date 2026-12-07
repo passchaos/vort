@@ -137,6 +137,26 @@ a form that never ran.
 
 This supersedes the likely-blocker wording above.
 
+## Wrong test surface
+
+The q8 prepared-distance test drives the one-shot quality path:
+`encodePlannedStreamWithOptionsAlloc` -> `encodeLazyCommandPlanAllocRecorded`
+-> `encodePreferredCommandPlanAllocRecorded` -> the context candidate group.
+That path already shares command/distance preparation through the existing
+`Prepared` cache; `command_candidate_group_tests.zig` asserts that captures
+are replaced by literal-model borrows while the public wire is unchanged. The
+planned-writer cache added by the 257-line candidate is reached from
+`considerPlannedMetaBlockCommands`, which is the incremental planned encoder
+path (`src/br/incremental/planned_encoder_tests.zig` q8/q9 rows), not the
+one-shot q8 test. Asserting the planned-cache counter in the one-shot test
+therefore could not pass even if the planned cache worked.
+
+The next validation must drive `IncrementalPlannedStreamEncoder` at q8/q9
+with a fixed `block_len`, assert the first-form publish and second-form hit
+counters, and compare the complete wire against the current encoder. The
+stored 257-line diff also needs a fresh `TestOptions`/key update; do not
+reapply it as-is.
+
 ## Split-frequency cache design
 
 The writer carries two split shapes: a fixed three/two-region
