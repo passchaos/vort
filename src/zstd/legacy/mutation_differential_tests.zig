@@ -2,11 +2,13 @@
 //! one contiguous output buffer.
 //!
 //! The one-shot legacy decoder is the oracle: it decodes one frame and
-//! reports how many wire bytes it consumed. For a sampled set of single-byte
-//! flips and truncations, a frame that the oracle accepts and consumes
-//! completely must decode to the same bytes through the source-backed stream
-//! decoder and through the chunk facades. A frame the oracle rejects must not
-//! be accepted as a complete frame by either path.
+//! reports how many wire bytes it consumed. For sampled single-byte and
+//! two-byte flips and for truncations, a frame that the oracle accepts and
+//! consumes completely must decode to the same bytes through the
+//! source-backed stream decoder, the chunk facades and the incremental
+//! decoder. A frame the oracle rejects must not be accepted as a complete
+//! frame by any of those paths. Frames compressed with a legacy dictionary
+//! run the same comparison with that dictionary attached.
 
 const std = @import("std");
 const byte_source = @import("../../io/source.zig");
@@ -22,9 +24,21 @@ const v07_tests = @import("v07_tests.zig");
 const allocator = support.allocator;
 const output_len = 100_000;
 const wire_max = 4096;
+const max_steps = 100_000;
 
 const fixtures = v01_v03_tests.fixtures_v01 ++ v01_v03_tests.fixtures_v02 ++ v01_v03_tests.fixtures_v03 ++
     v04_tests.fixtures ++ v05_tests.fixtures ++ v06_tests.fixtures ++ v07_tests.fixtures;
+
+const DictionaryCase = struct {
+    frame: []const u8,
+    dictionary: []const u8,
+};
+
+const dictionary_cases = [_]DictionaryCase{
+    .{ .frame = "legacy-v05-dictionary-frame.frame.hex", .dictionary = "legacy-v05-dictionary.zdict.hex" },
+    .{ .frame = "legacy-v06-dictionary-frame.frame.hex", .dictionary = "legacy-v06-dictionary.zdict.hex" },
+    .{ .frame = "legacy-v07-dictionary-frame.frame.hex", .dictionary = "legacy-v07-dictionary.zdict.hex" },
+};
 
 /// The source decoder needs caller history, block staging and a legacy
 /// workspace. One owner serves every case of a fixture; each stream decode
@@ -72,15 +86,22 @@ const Oracle = struct {
     written: ?usize,
 };
 
-fn oracle(wire: []const u8, output: []u8) Oracle {
-    const result = legacy_frames.decode(wire, output, "", false) catch return .{ .written = null };
+fn oracle(wire: []const u8, output: []u8, dictionary: []const u8) Oracle {
+    const result = legacy_frames.decode(wire, output, dictionary, false) catch return .{ .written = null };
     if (result.input_read != wire.len) return .{ .written = null };
     return .{ .written = result.output_written };
 }
 
-fn decodeSource(comptime Z: type, wire: []const u8, output: []u8, owner: *OwnerOf(Z), source_error: *?anyerror) ?usize {
+fn decodeSource(
+    comptime Z: type,
+    wire: []const u8,
+    output: []u8,
+    owner: *OwnerOf(Z),
+    dictionary: ?Z.NativeDictionary,
+    source_error: *?anyerror,
+) ?usize {
     var source = byte_source.SliceSource{ .bytes = wire };
-    const result = Z.decodeSourceStreamInto(source.source(), output, owner.view(), .{}) catch |err| {
+    const result = Z.decodeSourceStreamInto(source.source(), output, owner.view(), .{ .dictionary = dictionary }) catch |err| {
         source_error.* = err;
         return null;
     };
@@ -94,31 +115,71 @@ fn decodeChunks(
     output: []u8,
     scratch: []u8,
     chunks: [][]const u8,
+    dictionary: ?Z.NativeDictionary,
 ) ?usize {
     for (chunks[0..wire.len], 0..) |*chunk, index| chunk.* = wire[index..][0..1];
     return Z.decodeFrameChunksIntoWithOptions(allocator, chunks[0..wire.len], scratch[0..wire.len], output, .{
         .max_frames = 1,
+        .dictionary = dictionary,
     }) catch null;
+}
+
+fn decodeIncremental(
+    comptime Z: type,
+    wire: []const u8,
+    output: []u8,
+    dictionary: ?Z.NativeDictionary,
+    seed: u64,
+) ?usize {
+    const Decoder = Z.NativeIncrementalFrameDecoder;
+    var decoder = if (dictionary) |value|
+        Decoder.initWithDictionary(allocator, value)
+    else
+        Decoder.init(allocator);
+    defer decoder.deinit();
+    var prng = std.Random.DefaultPrng.init(seed);
+    const random = prng.random();
+    var input: usize = 0;
+    var written: usize = 0;
+    var calls: usize = 0;
+    while (true) {
+        calls += 1;
+        if (calls > max_steps) return null;
+        if (input == wire.len and written == output.len) return null;
+        const in_len = @min(random.intRangeAtMost(usize, 1, 7), wire.len - input);
+        const out_len = @min(random.intRangeAtMost(usize, 1, 33), output.len - written);
+        const result = decoder.step(wire[input..][0..in_len], output[written..][0..out_len]) catch return null;
+        input += result.progress.input_read;
+        written += result.progress.output_written;
+        if (result.status == .done) break;
+        if (input == wire.len and result.status == .need_input) return null;
+    }
+    decoder.finish() catch return null;
+    if (input != wire.len) return null;
+    return written;
 }
 
 fn checkCase(
     comptime Z: type,
     name: []const u8,
     wire: []const u8,
-    oracle_output: []u8,
-    source_output: []u8,
-    chunk_output: []u8,
+    dictionary: ?Z.NativeDictionary,
+    dictionary_bytes: []const u8,
+    outputs: *const [4][]u8,
     scratch: []u8,
     chunks: [][]const u8,
     owner: *OwnerOf(Z),
+    seed: u64,
 ) !void {
-    @memset(oracle_output, 0xa5);
-    const expected = oracle(wire, oracle_output);
-    @memset(source_output, 0xa5);
+    @memset(outputs[0], 0xa5);
+    const expected = oracle(wire, outputs[0], dictionary_bytes);
+    @memset(outputs[1], 0xa5);
     var source_error: ?anyerror = null;
-    const source_written = decodeSource(Z, wire, source_output, owner, &source_error);
-    @memset(chunk_output, 0xa5);
-    const chunk_written = decodeChunks(Z, wire, chunk_output, scratch, chunks);
+    const source_written = decodeSource(Z, wire, outputs[1], owner, dictionary, &source_error);
+    @memset(outputs[2], 0xa5);
+    const chunk_written = decodeChunks(Z, wire, outputs[2], scratch, chunks, dictionary);
+    @memset(outputs[3], 0xa5);
+    const incremental_written = decodeIncremental(Z, wire, outputs[3], dictionary, seed);
 
     if (expected.written) |written| {
         const source = source_written orelse {
@@ -126,13 +187,60 @@ fn checkCase(
             return error.SourceRejectedAcceptedFrame;
         };
         try std.testing.expectEqual(written, source);
-        try std.testing.expectEqualSlices(u8, oracle_output[0..written], source_output[0..source]);
+        try std.testing.expectEqualSlices(u8, outputs[0][0..written], outputs[1][0..source]);
         const chunk = chunk_written orelse return error.ChunkRejectedAcceptedFrame;
         try std.testing.expectEqual(written, chunk);
-        try std.testing.expectEqualSlices(u8, oracle_output[0..written], chunk_output[0..chunk]);
+        try std.testing.expectEqualSlices(u8, outputs[0][0..written], outputs[2][0..chunk]);
+        const incremental = incremental_written orelse return error.IncrementalRejectedAcceptedFrame;
+        try std.testing.expectEqual(written, incremental);
+        try std.testing.expectEqualSlices(u8, outputs[0][0..written], outputs[3][0..incremental]);
     } else {
         if (source_written != null) return error.SourceAcceptedRejectedFrame;
         if (chunk_written != null) return error.ChunkAcceptedRejectedFrame;
+        if (incremental_written) |written| {
+            std.debug.print("incremental accepted rejected mutation: {s} wire_len={d} written={d} head={x}\n", .{ name, wire.len, written, wire[0..@min(16, wire.len)] });
+            return error.IncrementalAcceptedRejectedFrame;
+        }
+    }
+}
+
+fn mutateAndCheck(
+    comptime Z: type,
+    name: []const u8,
+    wire: []const u8,
+    dictionary: ?Z.NativeDictionary,
+    dictionary_bytes: []const u8,
+    outputs: *const [4][]u8,
+    mutated: []u8,
+    scratch: []u8,
+    chunks: [][]const u8,
+    owner: *OwnerOf(Z),
+) !void {
+    const step = @max(1, wire.len / 6);
+    var index: usize = 4;
+    var round: u64 = 0;
+    while (index < wire.len) {
+        const seed = 0x9e3779b97f4a7c15 ^ round ^ @as(u64, wire.len);
+        try checkCase(Z, name, wire[0..index], dictionary, dictionary_bytes, outputs, scratch, chunks, owner, seed);
+
+        @memcpy(mutated, wire);
+        mutated[index] ^= 0x01;
+        try checkCase(Z, name, mutated, dictionary, dictionary_bytes, outputs, scratch, chunks, owner, seed +% 1);
+
+        mutated[index] ^= 0x81;
+        try checkCase(Z, name, mutated, dictionary, dictionary_bytes, outputs, scratch, chunks, owner, seed +% 2);
+
+        @memcpy(mutated, wire);
+        mutated[index] ^= 0x01;
+        const second = if (index + 1 < wire.len) index + 1 else index - 1;
+        mutated[second] ^= 0x80;
+        try checkCase(Z, name, mutated, dictionary, dictionary_bytes, outputs, scratch, chunks, owner, seed +% 3);
+
+        index += step;
+        round += 1;
+    }
+    if (wire.len > 4) {
+        try checkCase(Z, name, wire[0 .. wire.len - 1], dictionary, dictionary_bytes, outputs, scratch, chunks, owner, 0x517cc1b727220a95);
     }
 }
 
@@ -144,6 +252,9 @@ pub fn contracts(comptime Z: type) !void {
     defer allocator.free(source_output);
     const chunk_output = try allocator.alloc(u8, output_len);
     defer allocator.free(chunk_output);
+    const incremental_output = try allocator.alloc(u8, output_len);
+    defer allocator.free(incremental_output);
+    const outputs = [4][]u8{ oracle_output, source_output, chunk_output, incremental_output };
     var scratch: [wire_max]u8 = undefined;
     var chunk_storage: [wire_max][]const u8 = undefined;
 
@@ -155,21 +266,21 @@ pub fn contracts(comptime Z: type) !void {
         defer allocator.free(mutated);
         var owner = try Owner.init();
         defer owner.deinit();
+        try mutateAndCheck(Z, fixture.name, wire, null, "", &outputs, mutated, &scratch, &chunk_storage, &owner);
+    }
 
-        // Sample the header and body. Positions before the magic number are
-        // skipped so the element stays a legacy frame.
-        const step = @max(1, wire.len / 8);
-        var index: usize = 4;
-        while (index < wire.len) : (index += step) {
-            try checkCase(Z, fixture.name, wire[0..index], oracle_output, source_output, chunk_output, &scratch, &chunk_storage, &owner);
-            @memcpy(mutated, wire);
-            mutated[index] ^= 0x01;
-            try checkCase(Z, fixture.name, mutated, oracle_output, source_output, chunk_output, &scratch, &chunk_storage, &owner);
-            mutated[index] ^= 0x81;
-            try checkCase(Z, fixture.name, mutated, oracle_output, source_output, chunk_output, &scratch, &chunk_storage, &owner);
-        }
-        if (wire.len > 4) {
-            try checkCase(Z, fixture.name, wire[0 .. wire.len - 1], oracle_output, source_output, chunk_output, &scratch, &chunk_storage, &owner);
-        }
+    inline for (dictionary_cases) |case| {
+        const wire = try support.decodeHex(case.frame);
+        defer allocator.free(wire);
+        const dictionary_bytes = try support.decodeHex(case.dictionary);
+        defer allocator.free(dictionary_bytes);
+        const dictionary = try Z.NativeDictionary.initFromLegacyDictionary(dictionary_bytes);
+        const oracle_dictionary = dictionary.legacy_bytes orelse dictionary.content;
+        try std.testing.expect(wire.len <= wire_max);
+        const mutated = try allocator.dupe(u8, wire);
+        defer allocator.free(mutated);
+        var owner = try Owner.init();
+        defer owner.deinit();
+        try mutateAndCheck(Z, case.frame, wire, dictionary, oracle_dictionary, &outputs, mutated, &scratch, &chunk_storage, &owner);
     }
 }

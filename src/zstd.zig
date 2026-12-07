@@ -9663,6 +9663,18 @@ pub const NativeIncrementalFrameDecoder = struct {
             self.history_workspace_binding.copyMatch(self.direct_dictionary_history, output, written, block_start, position, distance, length) catch |err| return legacyStreamError(err);
             return;
         }
+        // The direct history list holds the newest window bytes. The current
+        // block's output can extend past that window, so bound the visible
+        // history the same way the history workspace does: before the frame
+        // reaches the window, the dictionary and all frame output are
+        // visible; afterward only the newest window bytes are.
+        const available_in_frame = std.math.sub(usize, written.*, block_start) catch return error.CorruptFrame;
+        const available = std.math.add(usize, self.direct_history.items.len, available_in_frame) catch return error.CorruptFrame;
+        const dictionary_len: Count = @intCast(self.direct_dictionary_history.len);
+        const window = std.math.sub(Count, self.direct_history_window_len, dictionary_len) catch return error.CorruptFrame;
+        const total = std.math.add(Count, position, @intCast(available_in_frame)) catch return error.CorruptFrame;
+        const visible: usize = if (total < window) available else (stream_count.toLocal(window) catch return error.CorruptFrame);
+        if (distance == 0 or distance > visible) return error.CorruptFrame;
         copyMatchFromHistory(output, written, block_start, self.direct_history.items, distance, length) catch |err| return legacyStreamError(err);
     }
 

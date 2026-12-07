@@ -140,8 +140,15 @@ window descriptor from 4096 to 2048 still decoded a distance above 2048,
 while the source path rejected it. The one-shot path now rejects a match
 beyond the declared window once its output reaches the window; dictionary
 content remains additional history before that point, matching the source
-history binding. All 37 `Zstd legacy` tests and the source-reverse gate
-(17/17 steps, 180/180 tests, 90/90 WASI) pass. Evidence:
+history binding.
+
+The expanded differential adds two-byte mutations, the incremental decoder
+with random chunk sizes and the three legacy dictionary frames. It found the
+same leniency in the incremental direct-history path: the stored history was
+window-bounded but the current block's output was added without the window
+cap. That path now computes the visible history exactly like the history
+workspace. All 37 `Zstd legacy` tests and the source-reverse gate (17/17
+steps, 180/180 tests, 90/90 WASI) pass. Evidence:
 [mutation differential](zstd-legacy-mutation-differential-20261208.md).
 
 ## 2026-12-06 Zstd per-block clears (not adopted alone)
