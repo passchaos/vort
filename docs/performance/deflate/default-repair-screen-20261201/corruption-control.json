@@ -1,0 +1,8 @@
+{
+  "actual_rejection": "pair/raw ns mismatch",
+  "codec_or_timing_executed": false,
+  "control": "first-pair candidate cached ns +1; transfer SHA rebound",
+  "expected_rejection": "pair/raw ns mismatch",
+  "package_or_original_file_edited": false,
+  "passed": true
+}

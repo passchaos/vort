@@ -1,0 +1,113 @@
+{
+  "brotli/cold": {
+    "rows": 72,
+    "time_ratio_geomean": 1.2323413164236263,
+    "throughput_ratio_geomean": 0.811463501769215,
+    "ci95": [
+      1.2308275328624296,
+      1.233943342661164
+    ],
+    "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+    "seed": 539365891,
+    "resamples": 2000,
+    "vort_mib_per_second_geomean": 388.6203549531867,
+    "reference_mib_per_second_geomean": 478.912919812027,
+    "paired_child_rss_kib": {
+      "min": 4856,
+      "median": 10522.0,
+      "max": 242976
+    },
+    "weakest_task": "brotli_mozilla_full_11_cold",
+    "weakest_throughput_ratio": 0.4935571916600553
+  },
+  "deflate/cold": {
+    "rows": 72,
+    "time_ratio_geomean": 1.4576514040768276,
+    "throughput_ratio_geomean": 0.6860350816410242,
+    "ci95": [
+      1.4555869900691158,
+      1.4599106646146136
+    ],
+    "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+    "seed": 539365892,
+    "resamples": 2000,
+    "vort_mib_per_second_geomean": 880.3870749738351,
+    "reference_mib_per_second_geomean": 1283.2974559667016,
+    "paired_child_rss_kib": {
+      "min": 3448,
+      "median": 7992.0,
+      "max": 240504
+    },
+    "weakest_task": "deflate_reymont_65536_6_cold",
+    "weakest_throughput_ratio": 0.5993405993084941
+  },
+  "deflate/prepared": {
+    "rows": 72,
+    "time_ratio_geomean": 1.4586907480146534,
+    "throughput_ratio_geomean": 0.6855462690505489,
+    "ci95": [
+      1.456267789167092,
+      1.4611781303121316
+    ],
+    "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+    "seed": 539365893,
+    "resamples": 2000,
+    "vort_mib_per_second_geomean": 879.4869903355766,
+    "reference_mib_per_second_geomean": 1282.8995358017592,
+    "paired_child_rss_kib": {
+      "min": 3448,
+      "median": 7992.0,
+      "max": 240504
+    },
+    "weakest_task": "deflate_reymont_65536_6_prepared",
+    "weakest_throughput_ratio": 0.5956839835129466
+  },
+  "zstd/cold": {
+    "rows": 72,
+    "time_ratio_geomean": 1.2655027576491948,
+    "throughput_ratio_geomean": 0.7901997794596716,
+    "ci95": [
+      1.2634672794096564,
+      1.2675366055658464
+    ],
+    "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+    "seed": 539365894,
+    "resamples": 2000,
+    "vort_mib_per_second_geomean": 1107.8275572587747,
+    "reference_mib_per_second_geomean": 1401.9588287107506,
+    "paired_child_rss_kib": {
+      "min": 3960,
+      "median": 8568.0,
+      "max": 239480
+    },
+    "weakest_task": "zstd_mozilla_1048576_3_cold",
+    "weakest_throughput_ratio": 0.6012772132688462
+  },
+  "zstd/prepared": {
+    "rows": 72,
+    "time_ratio_geomean": 1.2401393600198458,
+    "throughput_ratio_geomean": 0.806360988319891,
+    "ci95": [
+      1.23840694664261,
+      1.2420095031740712
+    ],
+    "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+    "seed": 539365895,
+    "resamples": 2000,
+    "vort_mib_per_second_geomean": 1131.696579273263,
+    "reference_mib_per_second_geomean": 1403.4614715565929,
+    "paired_child_rss_kib": {
+      "min": 4088,
+      "median": 8568.0,
+      "max": 239608
+    },
+    "weakest_task": "zstd_mozilla_1048576_3_prepared",
+    "weakest_throughput_ratio": 0.596969320646019
+  },
+  "children": {
+    "count": 3,
+    "rows": 360,
+    "max_total_time_spread": 1.6053736196509187,
+    "median_total_time_spread": 1.0156714859078242
+  }
+}

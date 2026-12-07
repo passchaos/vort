@@ -1,0 +1,172 @@
+{
+  "schema": "vort.brotli.distance-shape.v4",
+  "diagnostic": true,
+  "input_path": "/tmp/vort-current-decode-matrix-20261111/fixtures/osdb.full.brotli.11.wire",
+  "plain_path": "/tmp/vort-current-decode-matrix-20261111/fixtures/osdb.full.plain",
+  "wire_bytes": 2825123,
+  "plain_bytes": 10085684,
+  "compressed_meta_blocks": 2,
+  "output_validated_against_plain": true,
+  "blocks": [
+    {
+      "meta_block_index": 0,
+      "route": "external_auxiliary_postfix",
+      "block_type_count": 10,
+      "tree_count": 11,
+      "npostfix": 2,
+      "ndirect": 0,
+      "distinct_tree_histogram": [
+        0,
+        0,
+        5,
+        5,
+        0
+      ],
+      "referenced_tree_count": 11,
+      "referenced_inline_count": 11,
+      "referenced_packed_count": 0,
+      "referenced_single_symbol_count": 0,
+      "referenced_tail9_ineligible_count": 8,
+      "referenced_tail9_space_eligible_count": 11,
+      "referenced_tail9_space_ineligible_count": 0,
+      "packed_context_slots": 0,
+      "packed_context3_rows": 0,
+      "tree_max_bits_histogram": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        0,
+        0,
+        5,
+        1,
+        2
+      ],
+      "distance_context_histogram": [
+        54410,
+        13872,
+        2384,
+        213551
+      ],
+      "distance_prepared_hits": 199512,
+      "distance_long_fallbacks": 12297,
+      "distance_prepared_builds": 11
+    },
+    {
+      "meta_block_index": 1,
+      "route": "external_auxiliary_postfix",
+      "block_type_count": 1,
+      "tree_count": 2,
+      "npostfix": 2,
+      "ndirect": 32,
+      "distinct_tree_histogram": [
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "referenced_tree_count": 2,
+      "referenced_inline_count": 2,
+      "referenced_packed_count": 0,
+      "referenced_single_symbol_count": 0,
+      "referenced_tail9_ineligible_count": 1,
+      "referenced_tail9_space_eligible_count": 2,
+      "referenced_tail9_space_ineligible_count": 0,
+      "packed_context_slots": 0,
+      "packed_context3_rows": 0,
+      "tree_max_bits_histogram": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "distance_context_histogram": [
+        42566,
+        8821,
+        1371,
+        150052
+      ],
+      "distance_prepared_hits": 139540,
+      "distance_long_fallbacks": 8908,
+      "distance_prepared_builds": 2
+    }
+  ],
+  "aggregate": {
+    "distance_block_types": 11,
+    "context_slots": 44,
+    "packed_context_slots": 0,
+    "packed_context3_rows": 0,
+    "distinct_tree_histogram": [
+      0,
+      0,
+      6,
+      5,
+      0
+    ],
+    "referenced_trees": 13,
+    "referenced_inline_trees": 13,
+    "referenced_packed_trees": 0,
+    "referenced_single_symbol_trees": 0,
+    "referenced_tail9_ineligible_trees": 9,
+    "referenced_tail9_space_eligible_trees": 13,
+    "referenced_tail9_space_ineligible_trees": 0,
+    "tree_max_bits_histogram": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      5,
+      1,
+      3
+    ],
+    "distance_context_histogram": [
+      96976,
+      22693,
+      3755,
+      363603
+    ],
+    "distance_prepared_hits": 339052,
+    "distance_long_fallbacks": 21205,
+    "distance_prepared_builds": 13
+  },
+  "build": {
+    "mode": "ReleaseFast",
+    "target_arch": "x86_64",
+    "target_cpu_model": "skylake",
+    "pointer_bits": 64
+  },
+  "interpretation": {
+    "timing_included": false,
+    "production_decode_changed": false,
+    "scope": "Header-only distance plane shape; replay counters and payload routes come from the existing meta-block diagnostic"
+  }
+}

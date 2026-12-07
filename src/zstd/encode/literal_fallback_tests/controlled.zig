@@ -1,0 +1,81 @@
+const std = @import("std");
+const wire = @import("wire.zig");
+const t = std.testing;
+
+pub fn run(comptime Api: type) !void {
+    const huffman = try wire.payload(t.allocator, 1024, 8, 0, 0x1137ad29);
+    defer t.allocator.free(huffman);
+    const raw = try wire.payload(t.allocator, 1024, 256, 0, 0x457ef131);
+    defer t.allocator.free(raw);
+    const repeated = "abcd" ** 256;
+    var old: Api.Workspace = .{};
+    defer old.deinit(t.allocator);
+    var current: Api.Workspace = .{};
+    defer current.deinit(t.allocator);
+    var expected: std.ArrayList(u8) = .empty;
+    defer expected.deinit(t.allocator);
+    var actual: std.ArrayList(u8) = .empty;
+    defer actual.deinit(t.allocator);
+    var old_profile: Api.Profile = .{};
+    var new_profile: Api.Profile = .{};
+    var old_options: Api.Options = .{ .strategy = .greedy, .selection = .fast_compressed, .match_search_budget = 0, .control_profile = &old_profile };
+    var new_options = old_options;
+    new_options.control_profile = &new_profile;
+    try old.write(t.allocator, &expected, huffman, false, old_options, null, "", 0, true);
+    try current.write(t.allocator, &actual, huffman, false, new_options, null, "", 0, false);
+    try t.expect(current.state.previous_huffman_plan != null);
+    try t.expectEqualSlices(u8, expected.items, actual.items);
+    try Api.Workspace.expectState(&old, &current);
+    try t.expectEqualDeep(old_profile.emitted(), new_profile.emitted());
+    const old_tree = current.state.previous_huffman_plan;
+    try old.write(t.allocator, &expected, raw, false, old_options, null, huffman, 1024, true);
+    try current.write(t.allocator, &actual, raw, false, new_options, null, huffman, 1024, false);
+    try t.expectEqualSlices(u8, expected.items, actual.items);
+    try Api.expectHuffman(old_tree, current.state.previous_huffman_plan);
+    try Api.Workspace.expectState(&old, &current);
+    old_options.match_search_budget = 24;
+    new_options.match_search_budget = 24;
+    try old.write(t.allocator, &expected, repeated, true, old_options, null, raw, 2048, true);
+    try current.write(t.allocator, &actual, repeated, true, new_options, null, raw, 2048, false);
+    try t.expectEqualSlices(u8, expected.items, actual.items);
+    try Api.Workspace.expectState(&old, &current);
+    try t.expectEqualDeep(old_profile.emitted(), new_profile.emitted());
+    try t.expect(current.state.previous_huffman_plan == null);
+    // This is the real sequence winner, not a mocked selection callback.
+    try t.expect(old.block.best.items.len != 0);
+    try t.expectEqual(@as(usize, 0), current.block.best.items.len);
+
+    const input = try wire.payload(t.allocator, 4097, 8, 0, 0x74231bd8);
+    defer t.allocator.free(input);
+    const options: Api.Options = .{ .strategy = .greedy, .selection = .fast_compressed, .match_search_budget = 0, .block_size_max = 1024, .content_checksum = true };
+    const first = try Api.frame(t.allocator, input, options, null, true);
+    defer t.allocator.free(first);
+    const second = try Api.frame(t.allocator, input, options, null, false);
+    defer t.allocator.free(second);
+    try t.expectEqualSlices(u8, first, second);
+    const decoded = try Api.decode(t.allocator, second);
+    defer t.allocator.free(decoded);
+    try t.expectEqualSlices(u8, input, decoded);
+
+    const dictionary = Api.Dictionary.initRawContent(huffman);
+    const dictionary_options: Api.Options = .{ .strategy = .greedy, .selection = .fast_compressed, .match_search_budget = 24 };
+    const old_dictionary = try Api.frame(t.allocator, huffman[64..768], dictionary_options, dictionary, true);
+    defer t.allocator.free(old_dictionary);
+    const new_dictionary = try Api.frame(t.allocator, huffman[64..768], dictionary_options, dictionary, false);
+    defer t.allocator.free(new_dictionary);
+    try t.expectEqualSlices(u8, old_dictionary, new_dictionary);
+    const dictionary_decoded = try Api.decodeDictionary(t.allocator, new_dictionary, dictionary);
+    defer t.allocator.free(dictionary_decoded);
+    try t.expectEqualSlices(u8, huffman[64..768], dictionary_decoded);
+
+    const standard = try Api.standardDictionary(t.allocator, huffman, 73);
+    defer standard.deinit(t.allocator);
+    const standard_old = try Api.frame(t.allocator, huffman[64..768], dictionary_options, standard.asDictionary(), true);
+    defer t.allocator.free(standard_old);
+    const standard_new = try Api.frame(t.allocator, huffman[64..768], dictionary_options, standard.asDictionary(), false);
+    defer t.allocator.free(standard_new);
+    try t.expectEqualSlices(u8, standard_old, standard_new);
+    const standard_decoded = try Api.decodeDictionary(t.allocator, standard_new, standard.asDictionary());
+    defer t.allocator.free(standard_decoded);
+    try t.expectEqualSlices(u8, huffman[64..768], standard_decoded);
+}

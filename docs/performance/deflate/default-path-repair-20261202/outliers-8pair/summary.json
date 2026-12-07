@@ -1,0 +1,150 @@
+{
+ "candidate": "v10 default-path repair 2026-12-02",
+ "baseline": "d5d9d8aa length-check probe",
+ "rows": [
+  {
+   "row": "gzip-fixed-out1-empty",
+   "pairs": 8,
+   "paired_GM": 1.028950163976628,
+   "min": 0.9924986866242367,
+   "raw_ns": [
+    {
+     "round": 0,
+     "baseline_ns": 119981,
+     "candidate_ns": 114297
+    },
+    {
+     "round": 1,
+     "baseline_ns": 115660,
+     "candidate_ns": 113552
+    },
+    {
+     "round": 2,
+     "baseline_ns": 115242,
+     "candidate_ns": 116113
+    },
+    {
+     "round": 3,
+     "baseline_ns": 120365,
+     "candidate_ns": 118161
+    },
+    {
+     "round": 4,
+     "baseline_ns": 123393,
+     "candidate_ns": 115926
+    },
+    {
+     "round": 5,
+     "baseline_ns": 118413,
+     "candidate_ns": 115276
+    },
+    {
+     "round": 6,
+     "baseline_ns": 120217,
+     "candidate_ns": 115980
+    },
+    {
+     "round": 7,
+     "baseline_ns": 118847,
+     "candidate_ns": 115880
+    }
+   ]
+  },
+  {
+   "row": "gzip-fixed-out17-structured",
+   "pairs": 8,
+   "paired_GM": 1.0703593062176753,
+   "min": 1.0342309504445397,
+   "raw_ns": [
+    {
+     "round": 0,
+     "baseline_ns": 643047,
+     "candidate_ns": 597736
+    },
+    {
+     "round": 1,
+     "baseline_ns": 644364,
+     "candidate_ns": 605845
+    },
+    {
+     "round": 2,
+     "baseline_ns": 642324,
+     "candidate_ns": 603336
+    },
+    {
+     "round": 3,
+     "baseline_ns": 1082181,
+     "candidate_ns": 1046363
+    },
+    {
+     "round": 4,
+     "baseline_ns": 646207,
+     "candidate_ns": 597120
+    },
+    {
+     "round": 5,
+     "baseline_ns": 644105,
+     "candidate_ns": 599464
+    },
+    {
+     "round": 6,
+     "baseline_ns": 669518,
+     "candidate_ns": 604769
+    },
+    {
+     "round": 7,
+     "baseline_ns": 640998,
+     "candidate_ns": 603409
+    }
+   ]
+  },
+  {
+   "row": "raw-fixed-out1-empty",
+   "pairs": 8,
+   "paired_GM": 1.0986635858399905,
+   "min": 1.0757847274408925,
+   "raw_ns": [
+    {
+     "round": 0,
+     "baseline_ns": 37437,
+     "candidate_ns": 34323
+    },
+    {
+     "round": 1,
+     "baseline_ns": 38180,
+     "candidate_ns": 34505
+    },
+    {
+     "round": 2,
+     "baseline_ns": 37761,
+     "candidate_ns": 34423
+    },
+    {
+     "round": 3,
+     "baseline_ns": 38461,
+     "candidate_ns": 34935
+    },
+    {
+     "round": 4,
+     "baseline_ns": 38019,
+     "candidate_ns": 34402
+    },
+    {
+     "round": 5,
+     "baseline_ns": 37220,
+     "candidate_ns": 34598
+    },
+    {
+     "round": 6,
+     "baseline_ns": 37364,
+     "candidate_ns": 33709
+    },
+    {
+     "round": 7,
+     "baseline_ns": 37398,
+     "candidate_ns": 33838
+    }
+   ]
+  }
+ ]
+}

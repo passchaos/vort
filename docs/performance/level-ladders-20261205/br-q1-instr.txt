@@ -1,0 +1,12 @@
+dickens  new: 1278158910 instr 598809632 cycles   q1f: 2536072295 instr 1227516641 cycles   
+mozilla  new: 595995868 instr 261726697 cycles   q1f: 1162438348 instr 494949858 cycles   
+x-ray    new: 1338877886 instr 587277867 cycles   q1f: 2519866504 instr 1135105133 cycles   
+samba    new: 808932638 instr 367467831 cycles   q1f: 1669531370 instr 790816088 cycles   
+xml      new: 655516087 instr 308815191 cycles   q1f: 1289332847 instr 617412588 cycles   
+mr       new: 1224861294 instr 463239013 cycles   q1f: 2712595601 instr 1200166671 cycles   
+reymont  new: 1161837141 instr 528060516 cycles   q1f: 2422009264 instr 1154920627 cycles   
+webster  new: 1052524534 instr 502265624 cycles   q1f: 2119495964 instr 1012687016 cycles   
+nci      new: 511856148 instr 238918414 cycles   q1f: 975859278 instr 474477782 cycles   
+ooffice  new: 1433574310 instr 698865028 cycles   q1f: 2949737553 instr 1447561617 cycles   
+sao      new: 1588250990 instr 694237690 cycles   q1f: 2998238393 instr 1377989784 cycles   
+osdb     new: 1011727293 instr 490806610 cycles   q1f: 2017763193 instr 926113640 cycles   

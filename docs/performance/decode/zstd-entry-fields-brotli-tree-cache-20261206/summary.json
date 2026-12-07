@@ -1,0 +1,2205 @@
+{
+ "schema": "vort.decode-ab.v1",
+ "baseline_probe_sha256": "0923749fa9eccb9dd9215e37a45ba14acfbcc11f0a40eb629b6eb8837c05d63a",
+ "candidate_probe_sha256": null,
+ "rows": [
+  {
+   "codec": "deflate",
+   "name": "dickens",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 19094501.5,
+   "candidate_vort_ns": 19285274.0,
+   "base_reference_ns": 17376087.5,
+   "candidate_reference_ns": 17511774.5
+  },
+  {
+   "codec": "deflate",
+   "name": "dickens",
+   "size": "1048576",
+   "level": "9",
+   "base_vort_ns": 18960566.0,
+   "candidate_vort_ns": 19055804.5,
+   "base_reference_ns": 17144039.0,
+   "candidate_reference_ns": 17190214.0
+  },
+  {
+   "codec": "deflate",
+   "name": "dickens",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 6773359.5,
+   "candidate_vort_ns": 6667750.0,
+   "base_reference_ns": 6123570.0,
+   "candidate_reference_ns": 6027506.0
+  },
+  {
+   "codec": "deflate",
+   "name": "dickens",
+   "size": "65536",
+   "level": "9",
+   "base_vort_ns": 6645524.0,
+   "candidate_vort_ns": 6747153.0,
+   "base_reference_ns": 6030192.0,
+   "candidate_reference_ns": 6120154.5
+  },
+  {
+   "codec": "deflate",
+   "name": "dickens",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 9397470.5,
+   "candidate_vort_ns": 9354630.5,
+   "base_reference_ns": 8654702.0,
+   "candidate_reference_ns": 8690171.0
+  },
+  {
+   "codec": "deflate",
+   "name": "dickens",
+   "size": "full",
+   "level": "9",
+   "base_vort_ns": 9608403.5,
+   "candidate_vort_ns": 9599999.0,
+   "base_reference_ns": 8700152.5,
+   "candidate_reference_ns": 8669088.0
+  },
+  {
+   "codec": "deflate",
+   "name": "mozilla",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 17893655.5,
+   "candidate_vort_ns": 18040349.0,
+   "base_reference_ns": 22111947.0,
+   "candidate_reference_ns": 22190678.5
+  },
+  {
+   "codec": "deflate",
+   "name": "mozilla",
+   "size": "1048576",
+   "level": "9",
+   "base_vort_ns": 17665937.5,
+   "candidate_vort_ns": 17755798.5,
+   "base_reference_ns": 21765817.5,
+   "candidate_reference_ns": 22056649.5
+  },
+  {
+   "codec": "deflate",
+   "name": "mozilla",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 5759417.5,
+   "candidate_vort_ns": 5661750.0,
+   "base_reference_ns": 4721769.5,
+   "candidate_reference_ns": 4667613.5
+  },
+  {
+   "codec": "deflate",
+   "name": "mozilla",
+   "size": "65536",
+   "level": "9",
+   "base_vort_ns": 5513815.5,
+   "candidate_vort_ns": 5654932.0,
+   "base_reference_ns": 4556050.5,
+   "candidate_reference_ns": 4624000.5
+  },
+  {
+   "codec": "deflate",
+   "name": "mozilla",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 51107704.0,
+   "candidate_vort_ns": 50791070.0,
+   "base_reference_ns": 45110604.0,
+   "candidate_reference_ns": 45211188.5
+  },
+  {
+   "codec": "deflate",
+   "name": "mozilla",
+   "size": "full",
+   "level": "9",
+   "base_vort_ns": 49955293.0,
+   "candidate_vort_ns": 50343828.5,
+   "base_reference_ns": 44937135.5,
+   "candidate_reference_ns": 44734405.0
+  },
+  {
+   "codec": "deflate",
+   "name": "mr",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 18316890.0,
+   "candidate_vort_ns": 18302990.0,
+   "base_reference_ns": 15824417.5,
+   "candidate_reference_ns": 15666404.5
+  },
+  {
+   "codec": "deflate",
+   "name": "mr",
+   "size": "1048576",
+   "level": "9",
+   "base_vort_ns": 17068271.5,
+   "candidate_vort_ns": 17104365.5,
+   "base_reference_ns": 14565407.5,
+   "candidate_reference_ns": 14433776.0
+  },
+  {
+   "codec": "deflate",
+   "name": "mr",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 5090172.5,
+   "candidate_vort_ns": 5180402.5,
+   "base_reference_ns": 4100657.5,
+   "candidate_reference_ns": 4164180.5
+  },
+  {
+   "codec": "deflate",
+   "name": "mr",
+   "size": "65536",
+   "level": "9",
+   "base_vort_ns": 4605379.5,
+   "candidate_vort_ns": 4666053.0,
+   "base_reference_ns": 3763867.5,
+   "candidate_reference_ns": 3815891.5
+  },
+  {
+   "codec": "deflate",
+   "name": "mr",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 9616891.0,
+   "candidate_vort_ns": 9485399.0,
+   "base_reference_ns": 8290955.0,
+   "candidate_reference_ns": 8274139.0
+  },
+  {
+   "codec": "deflate",
+   "name": "mr",
+   "size": "full",
+   "level": "9",
+   "base_vort_ns": 9094361.0,
+   "candidate_vort_ns": 8884624.5,
+   "base_reference_ns": 7784139.5,
+   "candidate_reference_ns": 7863525.0
+  },
+  {
+   "codec": "deflate",
+   "name": "nci",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 7376066.5,
+   "candidate_vort_ns": 7340705.0,
+   "base_reference_ns": 6498783.5,
+   "candidate_reference_ns": 6504075.5
+  },
+  {
+   "codec": "deflate",
+   "name": "nci",
+   "size": "1048576",
+   "level": "9",
+   "base_vort_ns": 7133730.0,
+   "candidate_vort_ns": 7101241.0,
+   "base_reference_ns": 6373849.0,
+   "candidate_reference_ns": 6311160.0
+  },
+  {
+   "codec": "deflate",
+   "name": "nci",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 1286685.0,
+   "candidate_vort_ns": 1265173.5,
+   "base_reference_ns": 1144936.5,
+   "candidate_reference_ns": 1127701.5
+  },
+  {
+   "codec": "deflate",
+   "name": "nci",
+   "size": "65536",
+   "level": "9",
+   "base_vort_ns": 1243197.5,
+   "candidate_vort_ns": 1238389.0,
+   "base_reference_ns": 1086152.5,
+   "candidate_reference_ns": 1088846.0
+  },
+  {
+   "codec": "deflate",
+   "name": "nci",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 10736350.0,
+   "candidate_vort_ns": 10600621.0,
+   "base_reference_ns": 9488910.5,
+   "candidate_reference_ns": 9358074.0
+  },
+  {
+   "codec": "deflate",
+   "name": "nci",
+   "size": "full",
+   "level": "9",
+   "base_vort_ns": 10502044.0,
+   "candidate_vort_ns": 10500689.5,
+   "base_reference_ns": 9357741.0,
+   "candidate_reference_ns": 9216502.0
+  },
+  {
+   "codec": "deflate",
+   "name": "ooffice",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 34368782.0,
+   "candidate_vort_ns": 34151699.0,
+   "base_reference_ns": 29762890.0,
+   "candidate_reference_ns": 29758478.0
+  },
+  {
+   "codec": "deflate",
+   "name": "ooffice",
+   "size": "1048576",
+   "level": "9",
+   "base_vort_ns": 34114508.5,
+   "candidate_vort_ns": 34119637.0,
+   "base_reference_ns": 29451293.0,
+   "candidate_reference_ns": 29472046.0
+  },
+  {
+   "codec": "deflate",
+   "name": "ooffice",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 9819698.0,
+   "candidate_vort_ns": 9722300.5,
+   "base_reference_ns": 8186257.5,
+   "candidate_reference_ns": 8050528.0
+  },
+  {
+   "codec": "deflate",
+   "name": "ooffice",
+   "size": "65536",
+   "level": "9",
+   "base_vort_ns": 9702294.0,
+   "candidate_vort_ns": 9767547.0,
+   "base_reference_ns": 8127496.0,
+   "candidate_reference_ns": 8074964.0
+  },
+  {
+   "codec": "deflate",
+   "name": "ooffice",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 9463135.0,
+   "candidate_vort_ns": 9242817.0,
+   "base_reference_ns": 8102597.0,
+   "candidate_reference_ns": 8169202.0
+  },
+  {
+   "codec": "deflate",
+   "name": "ooffice",
+   "size": "full",
+   "level": "9",
+   "base_vort_ns": 9403961.0,
+   "candidate_vort_ns": 9316791.0,
+   "base_reference_ns": 8116135.5,
+   "candidate_reference_ns": 8096152.0
+  },
+  {
+   "codec": "deflate",
+   "name": "osdb",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 17125912.0,
+   "candidate_vort_ns": 17054531.5,
+   "base_reference_ns": 14519365.0,
+   "candidate_reference_ns": 14728067.0
+  },
+  {
+   "codec": "deflate",
+   "name": "osdb",
+   "size": "1048576",
+   "level": "9",
+   "base_vort_ns": 16742525.0,
+   "candidate_vort_ns": 16427963.5,
+   "base_reference_ns": 14500256.0,
+   "candidate_reference_ns": 14479379.5
+  },
+  {
+   "codec": "deflate",
+   "name": "osdb",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 6300188.5,
+   "candidate_vort_ns": 6448535.0,
+   "base_reference_ns": 5330805.5,
+   "candidate_reference_ns": 5407258.0
+  },
+  {
+   "codec": "deflate",
+   "name": "osdb",
+   "size": "65536",
+   "level": "9",
+   "base_vort_ns": 6274655.0,
+   "candidate_vort_ns": 6192786.0,
+   "base_reference_ns": 5347098.5,
+   "candidate_reference_ns": 5233986.5
+  },
+  {
+   "codec": "deflate",
+   "name": "osdb",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 8179713.0,
+   "candidate_vort_ns": 8122660.0,
+   "base_reference_ns": 7101088.0,
+   "candidate_reference_ns": 7069989.0
+  },
+  {
+   "codec": "deflate",
+   "name": "osdb",
+   "size": "full",
+   "level": "9",
+   "base_vort_ns": 7952140.0,
+   "candidate_vort_ns": 7987260.5,
+   "base_reference_ns": 6934189.5,
+   "candidate_reference_ns": 7020115.5
+  },
+  {
+   "codec": "deflate",
+   "name": "reymont",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 15463754.5,
+   "candidate_vort_ns": 15398914.0,
+   "base_reference_ns": 13576191.5,
+   "candidate_reference_ns": 13506755.0
+  },
+  {
+   "codec": "deflate",
+   "name": "reymont",
+   "size": "1048576",
+   "level": "9",
+   "base_vort_ns": 15669951.5,
+   "candidate_vort_ns": 15618163.5,
+   "base_reference_ns": 13403178.5,
+   "candidate_reference_ns": 13383596.0
+  },
+  {
+   "codec": "deflate",
+   "name": "reymont",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 4888182.5,
+   "candidate_vort_ns": 4843674.5,
+   "base_reference_ns": 4302374.5,
+   "candidate_reference_ns": 4293754.5
+  },
+  {
+   "codec": "deflate",
+   "name": "reymont",
+   "size": "65536",
+   "level": "9",
+   "base_vort_ns": 4909789.0,
+   "candidate_vort_ns": 5004923.0,
+   "base_reference_ns": 4342158.0,
+   "candidate_reference_ns": 4340391.0
+  },
+  {
+   "codec": "deflate",
+   "name": "reymont",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 4864890.5,
+   "candidate_vort_ns": 4949488.0,
+   "base_reference_ns": 4256377.5,
+   "candidate_reference_ns": 4255941.0
+  },
+  {
+   "codec": "deflate",
+   "name": "reymont",
+   "size": "full",
+   "level": "9",
+   "base_vort_ns": 4974594.5,
+   "candidate_vort_ns": 5010822.0,
+   "base_reference_ns": 4362020.0,
+   "candidate_reference_ns": 4336259.5
+  },
+  {
+   "codec": "deflate",
+   "name": "samba",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 14905918.0,
+   "candidate_vort_ns": 15037328.0,
+   "base_reference_ns": 13845247.0,
+   "candidate_reference_ns": 14001014.5
+  },
+  {
+   "codec": "deflate",
+   "name": "samba",
+   "size": "1048576",
+   "level": "9",
+   "base_vort_ns": 15029390.5,
+   "candidate_vort_ns": 14825496.5,
+   "base_reference_ns": 13854242.5,
+   "candidate_reference_ns": 13855446.5
+  },
+  {
+   "codec": "deflate",
+   "name": "samba",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 5959512.5,
+   "candidate_vort_ns": 5984594.5,
+   "base_reference_ns": 5168621.0,
+   "candidate_reference_ns": 5232823.0
+  },
+  {
+   "codec": "deflate",
+   "name": "samba",
+   "size": "65536",
+   "level": "9",
+   "base_vort_ns": 5974033.0,
+   "candidate_vort_ns": 5867587.5,
+   "base_reference_ns": 5233938.0,
+   "candidate_reference_ns": 5203163.5
+  },
+  {
+   "codec": "deflate",
+   "name": "samba",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 14179165.5,
+   "candidate_vort_ns": 14390365.5,
+   "base_reference_ns": 12137493.5,
+   "candidate_reference_ns": 12229817.0
+  },
+  {
+   "codec": "deflate",
+   "name": "samba",
+   "size": "full",
+   "level": "9",
+   "base_vort_ns": 14252817.0,
+   "candidate_vort_ns": 14236837.5,
+   "base_reference_ns": 12233829.0,
+   "candidate_reference_ns": 12182338.5
+  },
+  {
+   "codec": "deflate",
+   "name": "sao",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 33345150.0,
+   "candidate_vort_ns": 32945006.5,
+   "base_reference_ns": 29627931.5,
+   "candidate_reference_ns": 29917470.5
+  },
+  {
+   "codec": "deflate",
+   "name": "sao",
+   "size": "1048576",
+   "level": "9",
+   "base_vort_ns": 33078305.0,
+   "candidate_vort_ns": 33197310.5,
+   "base_reference_ns": 29738821.5,
+   "candidate_reference_ns": 29794547.0
+  },
+  {
+   "codec": "deflate",
+   "name": "sao",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 10753029.5,
+   "candidate_vort_ns": 10839278.5,
+   "base_reference_ns": 9687237.0,
+   "candidate_reference_ns": 9701285.5
+  },
+  {
+   "codec": "deflate",
+   "name": "sao",
+   "size": "65536",
+   "level": "9",
+   "base_vort_ns": 10624862.5,
+   "candidate_vort_ns": 10776095.0,
+   "base_reference_ns": 9627656.0,
+   "candidate_reference_ns": 9672538.5
+  },
+  {
+   "codec": "deflate",
+   "name": "sao",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 11571317.5,
+   "candidate_vort_ns": 11591295.5,
+   "base_reference_ns": 10686750.5,
+   "candidate_reference_ns": 10494264.0
+  },
+  {
+   "codec": "deflate",
+   "name": "sao",
+   "size": "full",
+   "level": "9",
+   "base_vort_ns": 11770586.5,
+   "candidate_vort_ns": 11563556.5,
+   "base_reference_ns": 10480476.5,
+   "candidate_reference_ns": 10508725.5
+  },
+  {
+   "codec": "deflate",
+   "name": "webster",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 17751252.0,
+   "candidate_vort_ns": 17460352.5,
+   "base_reference_ns": 14896905.0,
+   "candidate_reference_ns": 14862890.5
+  },
+  {
+   "codec": "deflate",
+   "name": "webster",
+   "size": "1048576",
+   "level": "9",
+   "base_vort_ns": 17847087.0,
+   "candidate_vort_ns": 17861670.5,
+   "base_reference_ns": 15089954.0,
+   "candidate_reference_ns": 15037347.5
+  },
+  {
+   "codec": "deflate",
+   "name": "webster",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 6402056.5,
+   "candidate_vort_ns": 6339934.0,
+   "base_reference_ns": 5478431.0,
+   "candidate_reference_ns": 5437676.5
+  },
+  {
+   "codec": "deflate",
+   "name": "webster",
+   "size": "65536",
+   "level": "9",
+   "base_vort_ns": 6411947.0,
+   "candidate_vort_ns": 6458483.5,
+   "base_reference_ns": 5494522.5,
+   "candidate_reference_ns": 5468772.5
+  },
+  {
+   "codec": "deflate",
+   "name": "webster",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 35080310.0,
+   "candidate_vort_ns": 35216096.0,
+   "base_reference_ns": 29891545.0,
+   "candidate_reference_ns": 29942010.5
+  },
+  {
+   "codec": "deflate",
+   "name": "webster",
+   "size": "full",
+   "level": "9",
+   "base_vort_ns": 35041475.0,
+   "candidate_vort_ns": 35494774.0,
+   "base_reference_ns": 29934212.0,
+   "candidate_reference_ns": 29889618.0
+  },
+  {
+   "codec": "deflate",
+   "name": "x-ray",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 34278877.5,
+   "candidate_vort_ns": 34492277.0,
+   "base_reference_ns": 30288342.0,
+   "candidate_reference_ns": 30427652.0
+  },
+  {
+   "codec": "deflate",
+   "name": "x-ray",
+   "size": "1048576",
+   "level": "9",
+   "base_vort_ns": 34215540.0,
+   "candidate_vort_ns": 34429490.0,
+   "base_reference_ns": 30439932.5,
+   "candidate_reference_ns": 30306091.5
+  },
+  {
+   "codec": "deflate",
+   "name": "x-ray",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 12886449.0,
+   "candidate_vort_ns": 12778275.0,
+   "base_reference_ns": 11203308.0,
+   "candidate_reference_ns": 11158698.0
+  },
+  {
+   "codec": "deflate",
+   "name": "x-ray",
+   "size": "65536",
+   "level": "9",
+   "base_vort_ns": 12770491.0,
+   "candidate_vort_ns": 12923879.5,
+   "base_reference_ns": 11080288.5,
+   "candidate_reference_ns": 11089376.5
+  },
+  {
+   "codec": "deflate",
+   "name": "x-ray",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 15889564.5,
+   "candidate_vort_ns": 15963249.5,
+   "base_reference_ns": 14071336.0,
+   "candidate_reference_ns": 14068146.0
+  },
+  {
+   "codec": "deflate",
+   "name": "x-ray",
+   "size": "full",
+   "level": "9",
+   "base_vort_ns": 16024649.5,
+   "candidate_vort_ns": 16011152.0,
+   "base_reference_ns": 14125910.0,
+   "candidate_reference_ns": 14026289.0
+  },
+  {
+   "codec": "deflate",
+   "name": "xml",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 9269127.0,
+   "candidate_vort_ns": 9422986.5,
+   "base_reference_ns": 7679385.0,
+   "candidate_reference_ns": 7754782.0
+  },
+  {
+   "codec": "deflate",
+   "name": "xml",
+   "size": "1048576",
+   "level": "9",
+   "base_vort_ns": 9201985.5,
+   "candidate_vort_ns": 9366476.5,
+   "base_reference_ns": 7682276.0,
+   "candidate_reference_ns": 7803969.5
+  },
+  {
+   "codec": "deflate",
+   "name": "xml",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 1438491.0,
+   "candidate_vort_ns": 1474267.5,
+   "base_reference_ns": 1189034.0,
+   "candidate_reference_ns": 1231668.0
+  },
+  {
+   "codec": "deflate",
+   "name": "xml",
+   "size": "65536",
+   "level": "9",
+   "base_vort_ns": 1348669.0,
+   "candidate_vort_ns": 1353846.0,
+   "base_reference_ns": 1102158.5,
+   "candidate_reference_ns": 1106079.5
+  },
+  {
+   "codec": "deflate",
+   "name": "xml",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 2225592.5,
+   "candidate_vort_ns": 2141942.0,
+   "base_reference_ns": 1829191.5,
+   "candidate_reference_ns": 1786658.0
+  },
+  {
+   "codec": "deflate",
+   "name": "xml",
+   "size": "full",
+   "level": "9",
+   "base_vort_ns": 2153786.0,
+   "candidate_vort_ns": 2123715.5,
+   "base_reference_ns": 1779818.5,
+   "candidate_reference_ns": 1772133.5
+  },
+  {
+   "codec": "zstd",
+   "name": "dickens",
+   "size": "1048576",
+   "level": "19",
+   "base_vort_ns": 21456921.5,
+   "candidate_vort_ns": 19476846.5,
+   "base_reference_ns": 16965284.0,
+   "candidate_reference_ns": 16739048.0
+  },
+  {
+   "codec": "zstd",
+   "name": "dickens",
+   "size": "1048576",
+   "level": "3",
+   "base_vort_ns": 22207654.0,
+   "candidate_vort_ns": 20553797.5,
+   "base_reference_ns": 17791035.5,
+   "candidate_reference_ns": 17885690.5
+  },
+  {
+   "codec": "zstd",
+   "name": "dickens",
+   "size": "65536",
+   "level": "19",
+   "base_vort_ns": 7887101.0,
+   "candidate_vort_ns": 7302141.5,
+   "base_reference_ns": 6319514.5,
+   "candidate_reference_ns": 6366608.0
+  },
+  {
+   "codec": "zstd",
+   "name": "dickens",
+   "size": "65536",
+   "level": "3",
+   "base_vort_ns": 6777062.5,
+   "candidate_vort_ns": 6367778.5,
+   "base_reference_ns": 5516024.0,
+   "candidate_reference_ns": 5550403.0
+  },
+  {
+   "codec": "zstd",
+   "name": "dickens",
+   "size": "full",
+   "level": "19",
+   "base_vort_ns": 10579950.0,
+   "candidate_vort_ns": 9821286.5,
+   "base_reference_ns": 8180632.5,
+   "candidate_reference_ns": 8138983.5
+  },
+  {
+   "codec": "zstd",
+   "name": "dickens",
+   "size": "full",
+   "level": "3",
+   "base_vort_ns": 11943166.0,
+   "candidate_vort_ns": 10970306.5,
+   "base_reference_ns": 9318803.0,
+   "candidate_reference_ns": 9292896.0
+  },
+  {
+   "codec": "zstd",
+   "name": "mozilla",
+   "size": "1048576",
+   "level": "19",
+   "base_vort_ns": 8728441.5,
+   "candidate_vort_ns": 8607788.0,
+   "base_reference_ns": 6210139.5,
+   "candidate_reference_ns": 6206879.5
+  },
+  {
+   "codec": "zstd",
+   "name": "mozilla",
+   "size": "1048576",
+   "level": "3",
+   "base_vort_ns": 8309831.5,
+   "candidate_vort_ns": 8157459.0,
+   "base_reference_ns": 5031239.0,
+   "candidate_reference_ns": 5020453.5
+  },
+  {
+   "codec": "zstd",
+   "name": "mozilla",
+   "size": "65536",
+   "level": "19",
+   "base_vort_ns": 5543988.5,
+   "candidate_vort_ns": 5206326.0,
+   "base_reference_ns": 4553878.0,
+   "candidate_reference_ns": 4489510.5
+  },
+  {
+   "codec": "zstd",
+   "name": "mozilla",
+   "size": "65536",
+   "level": "3",
+   "base_vort_ns": 4494583.5,
+   "candidate_vort_ns": 4244794.5,
+   "base_reference_ns": 3602250.5,
+   "candidate_reference_ns": 3614949.5
+  },
+  {
+   "codec": "zstd",
+   "name": "mozilla",
+   "size": "full",
+   "level": "19",
+   "base_vort_ns": 62117588.5,
+   "candidate_vort_ns": 59702280.5,
+   "base_reference_ns": 46978202.0,
+   "candidate_reference_ns": 46959313.5
+  },
+  {
+   "codec": "zstd",
+   "name": "mozilla",
+   "size": "full",
+   "level": "3",
+   "base_vort_ns": 49577469.0,
+   "candidate_vort_ns": 48617370.5,
+   "base_reference_ns": 38219993.0,
+   "candidate_reference_ns": 38012971.5
+  },
+  {
+   "codec": "zstd",
+   "name": "mr",
+   "size": "1048576",
+   "level": "19",
+   "base_vort_ns": 21799134.0,
+   "candidate_vort_ns": 20498634.5,
+   "base_reference_ns": 16100233.5,
+   "candidate_reference_ns": 16293979.5
+  },
+  {
+   "codec": "zstd",
+   "name": "mr",
+   "size": "1048576",
+   "level": "3",
+   "base_vort_ns": 19244786.0,
+   "candidate_vort_ns": 18160419.5,
+   "base_reference_ns": 15493356.0,
+   "candidate_reference_ns": 15270090.0
+  },
+  {
+   "codec": "zstd",
+   "name": "mr",
+   "size": "65536",
+   "level": "19",
+   "base_vort_ns": 6186637.5,
+   "candidate_vort_ns": 5846506.5,
+   "base_reference_ns": 4896583.0,
+   "candidate_reference_ns": 4978877.5
+  },
+  {
+   "codec": "zstd",
+   "name": "mr",
+   "size": "65536",
+   "level": "3",
+   "base_vort_ns": 5790503.0,
+   "candidate_vort_ns": 5429623.0,
+   "base_reference_ns": 4556169.5,
+   "candidate_reference_ns": 4607716.0
+  },
+  {
+   "codec": "zstd",
+   "name": "mr",
+   "size": "full",
+   "level": "19",
+   "base_vort_ns": 10963268.5,
+   "candidate_vort_ns": 10334397.0,
+   "base_reference_ns": 8298211.0,
+   "candidate_reference_ns": 8311367.5
+  },
+  {
+   "codec": "zstd",
+   "name": "mr",
+   "size": "full",
+   "level": "3",
+   "base_vort_ns": 9668815.0,
+   "candidate_vort_ns": 9356841.0,
+   "base_reference_ns": 7892304.5,
+   "candidate_reference_ns": 7997441.0
+  },
+  {
+   "codec": "zstd",
+   "name": "nci",
+   "size": "1048576",
+   "level": "19",
+   "base_vort_ns": 8838593.5,
+   "candidate_vort_ns": 8350170.0,
+   "base_reference_ns": 7166134.5,
+   "candidate_reference_ns": 7038107.0
+  },
+  {
+   "codec": "zstd",
+   "name": "nci",
+   "size": "1048576",
+   "level": "3",
+   "base_vort_ns": 10512647.0,
+   "candidate_vort_ns": 9718625.0,
+   "base_reference_ns": 8540267.0,
+   "candidate_reference_ns": 8534708.0
+  },
+  {
+   "codec": "zstd",
+   "name": "nci",
+   "size": "65536",
+   "level": "19",
+   "base_vort_ns": 2166332.5,
+   "candidate_vort_ns": 2117327.0,
+   "base_reference_ns": 1461062.0,
+   "candidate_reference_ns": 1443691.0
+  },
+  {
+   "codec": "zstd",
+   "name": "nci",
+   "size": "65536",
+   "level": "3",
+   "base_vort_ns": 2587424.5,
+   "candidate_vort_ns": 2375159.0,
+   "base_reference_ns": 1917559.0,
+   "candidate_reference_ns": 1919221.0
+  },
+  {
+   "codec": "zstd",
+   "name": "nci",
+   "size": "full",
+   "level": "19",
+   "base_vort_ns": 11184106.0,
+   "candidate_vort_ns": 10799989.5,
+   "base_reference_ns": 9167602.5,
+   "candidate_reference_ns": 9196543.5
+  },
+  {
+   "codec": "zstd",
+   "name": "nci",
+   "size": "full",
+   "level": "3",
+   "base_vort_ns": 16236303.0,
+   "candidate_vort_ns": 14981330.5,
+   "base_reference_ns": 13092643.5,
+   "candidate_reference_ns": 13006758.5
+  },
+  {
+   "codec": "zstd",
+   "name": "ooffice",
+   "size": "1048576",
+   "level": "19",
+   "base_vort_ns": 30075105.0,
+   "candidate_vort_ns": 29552301.0,
+   "base_reference_ns": 25066409.5,
+   "candidate_reference_ns": 25331774.5
+  },
+  {
+   "codec": "zstd",
+   "name": "ooffice",
+   "size": "1048576",
+   "level": "3",
+   "base_vort_ns": 22776401.5,
+   "candidate_vort_ns": 22569122.0,
+   "base_reference_ns": 19063298.5,
+   "candidate_reference_ns": 19241986.5
+  },
+  {
+   "codec": "zstd",
+   "name": "ooffice",
+   "size": "65536",
+   "level": "19",
+   "base_vort_ns": 9386257.5,
+   "candidate_vort_ns": 8582473.5,
+   "base_reference_ns": 7739058.0,
+   "candidate_reference_ns": 7661322.5
+  },
+  {
+   "codec": "zstd",
+   "name": "ooffice",
+   "size": "65536",
+   "level": "3",
+   "base_vort_ns": 6403361.0,
+   "candidate_vort_ns": 6420122.0,
+   "base_reference_ns": 5259537.0,
+   "candidate_reference_ns": 5283047.0
+  },
+  {
+   "codec": "zstd",
+   "name": "ooffice",
+   "size": "full",
+   "level": "19",
+   "base_vort_ns": 9157273.5,
+   "candidate_vort_ns": 9020338.0,
+   "base_reference_ns": 7520542.5,
+   "candidate_reference_ns": 7526330.5
+  },
+  {
+   "codec": "zstd",
+   "name": "ooffice",
+   "size": "full",
+   "level": "3",
+   "base_vort_ns": 6892473.0,
+   "candidate_vort_ns": 6838145.5,
+   "base_reference_ns": 5679521.0,
+   "candidate_reference_ns": 5733421.5
+  },
+  {
+   "codec": "zstd",
+   "name": "osdb",
+   "size": "1048576",
+   "level": "19",
+   "base_vort_ns": 16200329.0,
+   "candidate_vort_ns": 15930824.0,
+   "base_reference_ns": 13156637.5,
+   "candidate_reference_ns": 13307211.0
+  },
+  {
+   "codec": "zstd",
+   "name": "osdb",
+   "size": "1048576",
+   "level": "3",
+   "base_vort_ns": 14546155.0,
+   "candidate_vort_ns": 14482979.0,
+   "base_reference_ns": 12120075.0,
+   "candidate_reference_ns": 11990697.5
+  },
+  {
+   "codec": "zstd",
+   "name": "osdb",
+   "size": "65536",
+   "level": "19",
+   "base_vort_ns": 5718627.0,
+   "candidate_vort_ns": 5621914.5,
+   "base_reference_ns": 4642364.5,
+   "candidate_reference_ns": 4659651.5
+  },
+  {
+   "codec": "zstd",
+   "name": "osdb",
+   "size": "65536",
+   "level": "3",
+   "base_vort_ns": 4910722.0,
+   "candidate_vort_ns": 4933686.0,
+   "base_reference_ns": 3979803.5,
+   "candidate_reference_ns": 3972263.5
+  },
+  {
+   "codec": "zstd",
+   "name": "osdb",
+   "size": "full",
+   "level": "19",
+   "base_vort_ns": 7671796.0,
+   "candidate_vort_ns": 7671229.5,
+   "base_reference_ns": 6374835.0,
+   "candidate_reference_ns": 6343241.5
+  },
+  {
+   "codec": "zstd",
+   "name": "osdb",
+   "size": "full",
+   "level": "3",
+   "base_vort_ns": 7342606.5,
+   "candidate_vort_ns": 7155316.0,
+   "base_reference_ns": 6051396.5,
+   "candidate_reference_ns": 6033653.0
+  },
+  {
+   "codec": "zstd",
+   "name": "reymont",
+   "size": "1048576",
+   "level": "19",
+   "base_vort_ns": 18790762.0,
+   "candidate_vort_ns": 18017054.5,
+   "base_reference_ns": 14406508.5,
+   "candidate_reference_ns": 14128192.5
+  },
+  {
+   "codec": "zstd",
+   "name": "reymont",
+   "size": "1048576",
+   "level": "3",
+   "base_vort_ns": 19947624.0,
+   "candidate_vort_ns": 18462922.0,
+   "base_reference_ns": 15888250.5,
+   "candidate_reference_ns": 15930384.5
+  },
+  {
+   "codec": "zstd",
+   "name": "reymont",
+   "size": "65536",
+   "level": "19",
+   "base_vort_ns": 6282537.5,
+   "candidate_vort_ns": 6102610.0,
+   "base_reference_ns": 5015213.0,
+   "candidate_reference_ns": 5025259.5
+  },
+  {
+   "codec": "zstd",
+   "name": "reymont",
+   "size": "65536",
+   "level": "3",
+   "base_vort_ns": 6080399.5,
+   "candidate_vort_ns": 5686145.5,
+   "base_reference_ns": 4870654.0,
+   "candidate_reference_ns": 4872180.5
+  },
+  {
+   "codec": "zstd",
+   "name": "reymont",
+   "size": "full",
+   "level": "19",
+   "base_vort_ns": 5617513.0,
+   "candidate_vort_ns": 5476300.0,
+   "base_reference_ns": 4216026.5,
+   "candidate_reference_ns": 4280241.5
+  },
+  {
+   "codec": "zstd",
+   "name": "reymont",
+   "size": "full",
+   "level": "3",
+   "base_vort_ns": 6607929.5,
+   "candidate_vort_ns": 6217741.5,
+   "base_reference_ns": 5210913.0,
+   "candidate_reference_ns": 5269229.0
+  },
+  {
+   "codec": "zstd",
+   "name": "samba",
+   "size": "1048576",
+   "level": "19",
+   "base_vort_ns": 17521373.5,
+   "candidate_vort_ns": 17100290.5,
+   "base_reference_ns": 12502466.0,
+   "candidate_reference_ns": 12315174.0
+  },
+  {
+   "codec": "zstd",
+   "name": "samba",
+   "size": "1048576",
+   "level": "3",
+   "base_vort_ns": 14763996.0,
+   "candidate_vort_ns": 14248178.0,
+   "base_reference_ns": 11409335.5,
+   "candidate_reference_ns": 11381734.0
+  },
+  {
+   "codec": "zstd",
+   "name": "samba",
+   "size": "65536",
+   "level": "19",
+   "base_vort_ns": 6780051.5,
+   "candidate_vort_ns": 6246625.5,
+   "base_reference_ns": 5439814.0,
+   "candidate_reference_ns": 5394228.0
+  },
+  {
+   "codec": "zstd",
+   "name": "samba",
+   "size": "65536",
+   "level": "3",
+   "base_vort_ns": 5839982.0,
+   "candidate_vort_ns": 5422459.5,
+   "base_reference_ns": 4816557.0,
+   "candidate_reference_ns": 4812329.0
+  },
+  {
+   "codec": "zstd",
+   "name": "samba",
+   "size": "full",
+   "level": "19",
+   "base_vort_ns": 15065257.5,
+   "candidate_vort_ns": 14236128.5,
+   "base_reference_ns": 10981179.0,
+   "candidate_reference_ns": 10923189.5
+  },
+  {
+   "codec": "zstd",
+   "name": "samba",
+   "size": "full",
+   "level": "3",
+   "base_vort_ns": 14553979.0,
+   "candidate_vort_ns": 13879859.5,
+   "base_reference_ns": 11299412.5,
+   "candidate_reference_ns": 11309844.0
+  },
+  {
+   "codec": "zstd",
+   "name": "sao",
+   "size": "1048576",
+   "level": "19",
+   "base_vort_ns": 27753207.5,
+   "candidate_vort_ns": 26944152.0,
+   "base_reference_ns": 20903759.0,
+   "candidate_reference_ns": 20911720.5
+  },
+  {
+   "codec": "zstd",
+   "name": "sao",
+   "size": "1048576",
+   "level": "3",
+   "base_vort_ns": 28957154.0,
+   "candidate_vort_ns": 28831842.0,
+   "base_reference_ns": 19607212.5,
+   "candidate_reference_ns": 19774673.5
+  },
+  {
+   "codec": "zstd",
+   "name": "sao",
+   "size": "65536",
+   "level": "19",
+   "base_vort_ns": 7837107.0,
+   "candidate_vort_ns": 7824053.0,
+   "base_reference_ns": 6793590.0,
+   "candidate_reference_ns": 6817913.5
+  },
+  {
+   "codec": "zstd",
+   "name": "sao",
+   "size": "65536",
+   "level": "3",
+   "base_vort_ns": 6703808.5,
+   "candidate_vort_ns": 6859623.5,
+   "base_reference_ns": 5662972.0,
+   "candidate_reference_ns": 5781827.5
+  },
+  {
+   "codec": "zstd",
+   "name": "sao",
+   "size": "full",
+   "level": "19",
+   "base_vort_ns": 9684059.5,
+   "candidate_vort_ns": 9615389.5,
+   "base_reference_ns": 7600354.0,
+   "candidate_reference_ns": 7600617.0
+  },
+  {
+   "codec": "zstd",
+   "name": "sao",
+   "size": "full",
+   "level": "3",
+   "base_vort_ns": 10653701.5,
+   "candidate_vort_ns": 10663561.5,
+   "base_reference_ns": 7135262.5,
+   "candidate_reference_ns": 7076588.5
+  },
+  {
+   "codec": "zstd",
+   "name": "webster",
+   "size": "1048576",
+   "level": "19",
+   "base_vort_ns": 18034316.5,
+   "candidate_vort_ns": 16882518.5,
+   "base_reference_ns": 14071283.5,
+   "candidate_reference_ns": 14160969.5
+  },
+  {
+   "codec": "zstd",
+   "name": "webster",
+   "size": "1048576",
+   "level": "3",
+   "base_vort_ns": 19244969.0,
+   "candidate_vort_ns": 17830733.5,
+   "base_reference_ns": 15386370.5,
+   "candidate_reference_ns": 15268598.5
+  },
+  {
+   "codec": "zstd",
+   "name": "webster",
+   "size": "65536",
+   "level": "19",
+   "base_vort_ns": 6864172.0,
+   "candidate_vort_ns": 6340884.5,
+   "base_reference_ns": 5542295.0,
+   "candidate_reference_ns": 5446489.0
+  },
+  {
+   "codec": "zstd",
+   "name": "webster",
+   "size": "65536",
+   "level": "3",
+   "base_vort_ns": 6133801.0,
+   "candidate_vort_ns": 5781678.0,
+   "base_reference_ns": 4916245.5,
+   "candidate_reference_ns": 4929242.5
+  },
+  {
+   "codec": "zstd",
+   "name": "webster",
+   "size": "full",
+   "level": "19",
+   "base_vort_ns": 37267534.0,
+   "candidate_vort_ns": 35197741.5,
+   "base_reference_ns": 29304672.0,
+   "candidate_reference_ns": 29426278.0
+  },
+  {
+   "codec": "zstd",
+   "name": "webster",
+   "size": "full",
+   "level": "3",
+   "base_vort_ns": 40787076.5,
+   "candidate_vort_ns": 38185800.5,
+   "base_reference_ns": 32643778.0,
+   "candidate_reference_ns": 32451727.5
+  },
+  {
+   "codec": "zstd",
+   "name": "x-ray",
+   "size": "1048576",
+   "level": "19",
+   "base_vort_ns": 40980624.5,
+   "candidate_vort_ns": 40420207.0,
+   "base_reference_ns": 32314607.0,
+   "candidate_reference_ns": 32406427.5
+  },
+  {
+   "codec": "zstd",
+   "name": "x-ray",
+   "size": "1048576",
+   "level": "3",
+   "base_vort_ns": 23870973.5,
+   "candidate_vort_ns": 23786769.0,
+   "base_reference_ns": 21770030.5,
+   "candidate_reference_ns": 22086469.5
+  },
+  {
+   "codec": "zstd",
+   "name": "x-ray",
+   "size": "65536",
+   "level": "19",
+   "base_vort_ns": 13406463.0,
+   "candidate_vort_ns": 13658374.5,
+   "base_reference_ns": 11202821.0,
+   "candidate_reference_ns": 11267546.0
+  },
+  {
+   "codec": "zstd",
+   "name": "x-ray",
+   "size": "65536",
+   "level": "3",
+   "base_vort_ns": 5576976.0,
+   "candidate_vort_ns": 5628684.5,
+   "base_reference_ns": 5669312.5,
+   "candidate_reference_ns": 5679437.0
+  },
+  {
+   "codec": "zstd",
+   "name": "x-ray",
+   "size": "full",
+   "level": "19",
+   "base_vort_ns": 15665549.0,
+   "candidate_vort_ns": 15681081.5,
+   "base_reference_ns": 12535447.5,
+   "candidate_reference_ns": 12482780.5
+  },
+  {
+   "codec": "zstd",
+   "name": "x-ray",
+   "size": "full",
+   "level": "3",
+   "base_vort_ns": 9598689.5,
+   "candidate_vort_ns": 9575989.0,
+   "base_reference_ns": 9114748.5,
+   "candidate_reference_ns": 8962005.5
+  },
+  {
+   "codec": "zstd",
+   "name": "xml",
+   "size": "1048576",
+   "level": "19",
+   "base_vort_ns": 10208612.0,
+   "candidate_vort_ns": 9808627.5,
+   "base_reference_ns": 7954299.0,
+   "candidate_reference_ns": 8079876.0
+  },
+  {
+   "codec": "zstd",
+   "name": "xml",
+   "size": "1048576",
+   "level": "3",
+   "base_vort_ns": 11999296.5,
+   "candidate_vort_ns": 11216048.5,
+   "base_reference_ns": 9526483.0,
+   "candidate_reference_ns": 9665831.5
+  },
+  {
+   "codec": "zstd",
+   "name": "xml",
+   "size": "65536",
+   "level": "19",
+   "base_vort_ns": 1745487.0,
+   "candidate_vort_ns": 1647647.0,
+   "base_reference_ns": 1243986.5,
+   "candidate_reference_ns": 1276980.5
+  },
+  {
+   "codec": "zstd",
+   "name": "xml",
+   "size": "65536",
+   "level": "3",
+   "base_vort_ns": 2278779.5,
+   "candidate_vort_ns": 2204030.0,
+   "base_reference_ns": 1670700.0,
+   "candidate_reference_ns": 1674788.0
+  },
+  {
+   "codec": "zstd",
+   "name": "xml",
+   "size": "full",
+   "level": "19",
+   "base_vort_ns": 2233596.0,
+   "candidate_vort_ns": 2135682.0,
+   "base_reference_ns": 1652545.5,
+   "candidate_reference_ns": 1653637.0
+  },
+  {
+   "codec": "zstd",
+   "name": "xml",
+   "size": "full",
+   "level": "3",
+   "base_vort_ns": 2746078.5,
+   "candidate_vort_ns": 2657202.0,
+   "base_reference_ns": 2204799.5,
+   "candidate_reference_ns": 2219623.0
+  },
+  {
+   "codec": "brotli",
+   "name": "dickens",
+   "size": "1048576",
+   "level": "11",
+   "base_vort_ns": 47359639.5,
+   "candidate_vort_ns": 46212396.5,
+   "base_reference_ns": 40129212.5,
+   "candidate_reference_ns": 40037745.5
+  },
+  {
+   "codec": "brotli",
+   "name": "dickens",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 44166105.0,
+   "candidate_vort_ns": 44248989.0,
+   "base_reference_ns": 38361933.0,
+   "candidate_reference_ns": 38262772.0
+  },
+  {
+   "codec": "brotli",
+   "name": "dickens",
+   "size": "65536",
+   "level": "11",
+   "base_vort_ns": 25848519.5,
+   "candidate_vort_ns": 25071999.0,
+   "base_reference_ns": 21380411.0,
+   "candidate_reference_ns": 21040727.5
+  },
+  {
+   "codec": "brotli",
+   "name": "dickens",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 20682419.0,
+   "candidate_vort_ns": 20539068.5,
+   "base_reference_ns": 16387576.5,
+   "candidate_reference_ns": 16288912.0
+  },
+  {
+   "codec": "brotli",
+   "name": "dickens",
+   "size": "full",
+   "level": "11",
+   "base_vort_ns": 20275736.5,
+   "candidate_vort_ns": 20308868.0,
+   "base_reference_ns": 16643614.5,
+   "candidate_reference_ns": 16338379.0
+  },
+  {
+   "codec": "brotli",
+   "name": "dickens",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 19879630.5,
+   "candidate_vort_ns": 19981234.0,
+   "base_reference_ns": 17717262.0,
+   "candidate_reference_ns": 17725354.0
+  },
+  {
+   "codec": "brotli",
+   "name": "mozilla",
+   "size": "1048576",
+   "level": "11",
+   "base_vort_ns": 70982799.0,
+   "candidate_vort_ns": 70313072.0,
+   "base_reference_ns": 72596401.0,
+   "candidate_reference_ns": 72160048.5
+  },
+  {
+   "codec": "brotli",
+   "name": "mozilla",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 41894620.5,
+   "candidate_vort_ns": 41733186.5,
+   "base_reference_ns": 34648657.5,
+   "candidate_reference_ns": 34468160.5
+  },
+  {
+   "codec": "brotli",
+   "name": "mozilla",
+   "size": "65536",
+   "level": "11",
+   "base_vort_ns": 19529214.0,
+   "candidate_vort_ns": 19427900.5,
+   "base_reference_ns": 16660760.5,
+   "candidate_reference_ns": 16870475.5
+  },
+  {
+   "codec": "brotli",
+   "name": "mozilla",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 14923418.0,
+   "candidate_vort_ns": 14692423.0,
+   "base_reference_ns": 13524088.0,
+   "candidate_reference_ns": 13603222.0
+  },
+  {
+   "codec": "brotli",
+   "name": "mozilla",
+   "size": "full",
+   "level": "11",
+   "base_vort_ns": 238107027.0,
+   "candidate_vort_ns": 180957443.5,
+   "base_reference_ns": 129263231.0,
+   "candidate_reference_ns": 129841410.0
+  },
+  {
+   "codec": "brotli",
+   "name": "mozilla",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 155452286.0,
+   "candidate_vort_ns": 155100829.0,
+   "base_reference_ns": 109099631.0,
+   "candidate_reference_ns": 108017336.0
+  },
+  {
+   "codec": "brotli",
+   "name": "mr",
+   "size": "1048576",
+   "level": "11",
+   "base_vort_ns": 56498079.5,
+   "candidate_vort_ns": 55869119.5,
+   "base_reference_ns": 47705254.5,
+   "candidate_reference_ns": 47408229.5
+  },
+  {
+   "codec": "brotli",
+   "name": "mr",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 43083194.5,
+   "candidate_vort_ns": 42796770.5,
+   "base_reference_ns": 39557578.5,
+   "candidate_reference_ns": 39260836.5
+  },
+  {
+   "codec": "brotli",
+   "name": "mr",
+   "size": "65536",
+   "level": "11",
+   "base_vort_ns": 20379866.0,
+   "candidate_vort_ns": 19873334.0,
+   "base_reference_ns": 16280819.5,
+   "candidate_reference_ns": 16212410.0
+  },
+  {
+   "codec": "brotli",
+   "name": "mr",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 15709861.0,
+   "candidate_vort_ns": 15254780.0,
+   "base_reference_ns": 12923741.0,
+   "candidate_reference_ns": 12751587.5
+  },
+  {
+   "codec": "brotli",
+   "name": "mr",
+   "size": "full",
+   "level": "11",
+   "base_vort_ns": 26677754.0,
+   "candidate_vort_ns": 26759542.0,
+   "base_reference_ns": 24473525.5,
+   "candidate_reference_ns": 24355038.5
+  },
+  {
+   "codec": "brotli",
+   "name": "mr",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 27431710.0,
+   "candidate_vort_ns": 27657104.5,
+   "base_reference_ns": 20016944.5,
+   "candidate_reference_ns": 20202480.0
+  },
+  {
+   "codec": "brotli",
+   "name": "nci",
+   "size": "1048576",
+   "level": "11",
+   "base_vort_ns": 17919072.5,
+   "candidate_vort_ns": 17825045.0,
+   "base_reference_ns": 14518267.0,
+   "candidate_reference_ns": 14478266.5
+  },
+  {
+   "codec": "brotli",
+   "name": "nci",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 16848241.5,
+   "candidate_vort_ns": 16622023.5,
+   "base_reference_ns": 13364741.5,
+   "candidate_reference_ns": 13320201.5
+  },
+  {
+   "codec": "brotli",
+   "name": "nci",
+   "size": "65536",
+   "level": "11",
+   "base_vort_ns": 6210010.0,
+   "candidate_vort_ns": 5699074.0,
+   "base_reference_ns": 3738811.0,
+   "candidate_reference_ns": 3686176.0
+  },
+  {
+   "codec": "brotli",
+   "name": "nci",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 5163399.5,
+   "candidate_vort_ns": 5083039.5,
+   "base_reference_ns": 3373308.0,
+   "candidate_reference_ns": 3380982.5
+  },
+  {
+   "codec": "brotli",
+   "name": "nci",
+   "size": "full",
+   "level": "11",
+   "base_vort_ns": 20946401.0,
+   "candidate_vort_ns": 20997514.5,
+   "base_reference_ns": 16970208.0,
+   "candidate_reference_ns": 17266090.0
+  },
+  {
+   "codec": "brotli",
+   "name": "nci",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 20172127.5,
+   "candidate_vort_ns": 19955386.5,
+   "base_reference_ns": 16240155.5,
+   "candidate_reference_ns": 16222425.0
+  },
+  {
+   "codec": "brotli",
+   "name": "ooffice",
+   "size": "1048576",
+   "level": "11",
+   "base_vort_ns": 94682599.0,
+   "candidate_vort_ns": 95049011.5,
+   "base_reference_ns": 83382325.0,
+   "candidate_reference_ns": 83484123.5
+  },
+  {
+   "codec": "brotli",
+   "name": "ooffice",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 73203851.0,
+   "candidate_vort_ns": 72393700.5,
+   "base_reference_ns": 69867979.0,
+   "candidate_reference_ns": 70229903.0
+  },
+  {
+   "codec": "brotli",
+   "name": "ooffice",
+   "size": "65536",
+   "level": "11",
+   "base_vort_ns": 31788859.0,
+   "candidate_vort_ns": 31975001.0,
+   "base_reference_ns": 27224050.5,
+   "candidate_reference_ns": 27008147.0
+  },
+  {
+   "codec": "brotli",
+   "name": "ooffice",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 24381342.5,
+   "candidate_vort_ns": 23977184.5,
+   "base_reference_ns": 22908793.0,
+   "candidate_reference_ns": 22699403.0
+  },
+  {
+   "codec": "brotli",
+   "name": "ooffice",
+   "size": "full",
+   "level": "11",
+   "base_vort_ns": 31382422.0,
+   "candidate_vort_ns": 31638942.5,
+   "base_reference_ns": 22364706.5,
+   "candidate_reference_ns": 22344111.5
+  },
+  {
+   "codec": "brotli",
+   "name": "ooffice",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 26098310.5,
+   "candidate_vort_ns": 26564474.0,
+   "base_reference_ns": 19181380.5,
+   "candidate_reference_ns": 19327796.0
+  },
+  {
+   "codec": "brotli",
+   "name": "osdb",
+   "size": "1048576",
+   "level": "11",
+   "base_vort_ns": 48806041.5,
+   "candidate_vort_ns": 49034384.5,
+   "base_reference_ns": 46043793.0,
+   "candidate_reference_ns": 46590761.5
+  },
+  {
+   "codec": "brotli",
+   "name": "osdb",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 36426864.5,
+   "candidate_vort_ns": 36106545.5,
+   "base_reference_ns": 36432104.5,
+   "candidate_reference_ns": 36322402.0
+  },
+  {
+   "codec": "brotli",
+   "name": "osdb",
+   "size": "65536",
+   "level": "11",
+   "base_vort_ns": 22337420.5,
+   "candidate_vort_ns": 21968043.5,
+   "base_reference_ns": 19501559.0,
+   "candidate_reference_ns": 19610055.0
+  },
+  {
+   "codec": "brotli",
+   "name": "osdb",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 15870526.0,
+   "candidate_vort_ns": 15597328.0,
+   "base_reference_ns": 14475571.5,
+   "candidate_reference_ns": 14384170.0
+  },
+  {
+   "codec": "brotli",
+   "name": "osdb",
+   "size": "full",
+   "level": "11",
+   "base_vort_ns": 21890016.5,
+   "candidate_vort_ns": 22107572.5,
+   "base_reference_ns": 21084900.0,
+   "candidate_reference_ns": 21114243.0
+  },
+  {
+   "codec": "brotli",
+   "name": "osdb",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 16073244.0,
+   "candidate_vort_ns": 16006635.5,
+   "base_reference_ns": 17169221.0,
+   "candidate_reference_ns": 17123532.5
+  },
+  {
+   "codec": "brotli",
+   "name": "reymont",
+   "size": "1048576",
+   "level": "11",
+   "base_vort_ns": 39129752.5,
+   "candidate_vort_ns": 38619220.5,
+   "base_reference_ns": 29120784.0,
+   "candidate_reference_ns": 29095885.0
+  },
+  {
+   "codec": "brotli",
+   "name": "reymont",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 41827568.0,
+   "candidate_vort_ns": 41479890.5,
+   "base_reference_ns": 31349452.5,
+   "candidate_reference_ns": 31533052.5
+  },
+  {
+   "codec": "brotli",
+   "name": "reymont",
+   "size": "65536",
+   "level": "11",
+   "base_vort_ns": 19263330.5,
+   "candidate_vort_ns": 18578586.5,
+   "base_reference_ns": 13253053.5,
+   "candidate_reference_ns": 13206938.0
+  },
+  {
+   "codec": "brotli",
+   "name": "reymont",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 16914186.0,
+   "candidate_vort_ns": 16936679.5,
+   "base_reference_ns": 12590233.5,
+   "candidate_reference_ns": 12494292.0
+  },
+  {
+   "codec": "brotli",
+   "name": "reymont",
+   "size": "full",
+   "level": "11",
+   "base_vort_ns": 10301993.5,
+   "candidate_vort_ns": 10286718.0,
+   "base_reference_ns": 8087986.0,
+   "candidate_reference_ns": 8219739.0
+  },
+  {
+   "codec": "brotli",
+   "name": "reymont",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 11682417.5,
+   "candidate_vort_ns": 11666940.5,
+   "base_reference_ns": 9477638.0,
+   "candidate_reference_ns": 9560304.5
+  },
+  {
+   "codec": "brotli",
+   "name": "samba",
+   "size": "1048576",
+   "level": "11",
+   "base_vort_ns": 49331760.0,
+   "candidate_vort_ns": 49047159.5,
+   "base_reference_ns": 42184464.5,
+   "candidate_reference_ns": 41927741.0
+  },
+  {
+   "codec": "brotli",
+   "name": "samba",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 38543659.5,
+   "candidate_vort_ns": 38480245.5,
+   "base_reference_ns": 29949016.5,
+   "candidate_reference_ns": 29992032.5
+  },
+  {
+   "codec": "brotli",
+   "name": "samba",
+   "size": "65536",
+   "level": "11",
+   "base_vort_ns": 23350173.5,
+   "candidate_vort_ns": 22677376.5,
+   "base_reference_ns": 19280101.5,
+   "candidate_reference_ns": 19123755.5
+  },
+  {
+   "codec": "brotli",
+   "name": "samba",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 19241055.5,
+   "candidate_vort_ns": 19418724.0,
+   "base_reference_ns": 14827639.5,
+   "candidate_reference_ns": 14874923.5
+  },
+  {
+   "codec": "brotli",
+   "name": "samba",
+   "size": "full",
+   "level": "11",
+   "base_vort_ns": 46671125.0,
+   "candidate_vort_ns": 44084764.5,
+   "base_reference_ns": 29588052.0,
+   "candidate_reference_ns": 29546499.0
+  },
+  {
+   "codec": "brotli",
+   "name": "samba",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 40324773.0,
+   "candidate_vort_ns": 40927347.0,
+   "base_reference_ns": 26489170.0,
+   "candidate_reference_ns": 26690635.0
+  },
+  {
+   "codec": "brotli",
+   "name": "sao",
+   "size": "1048576",
+   "level": "11",
+   "base_vort_ns": 96098467.5,
+   "candidate_vort_ns": 96066991.5,
+   "base_reference_ns": 95204241.0,
+   "candidate_reference_ns": 95114427.5
+  },
+  {
+   "codec": "brotli",
+   "name": "sao",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 68484504.5,
+   "candidate_vort_ns": 67261890.0,
+   "base_reference_ns": 75419230.0,
+   "candidate_reference_ns": 75046350.5
+  },
+  {
+   "codec": "brotli",
+   "name": "sao",
+   "size": "65536",
+   "level": "11",
+   "base_vort_ns": 35351972.5,
+   "candidate_vort_ns": 34419066.0,
+   "base_reference_ns": 33555706.5,
+   "candidate_reference_ns": 33574712.5
+  },
+  {
+   "codec": "brotli",
+   "name": "sao",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 24894152.0,
+   "candidate_vort_ns": 24405607.5,
+   "base_reference_ns": 25285240.5,
+   "candidate_reference_ns": 25184135.0
+  },
+  {
+   "codec": "brotli",
+   "name": "sao",
+   "size": "full",
+   "level": "11",
+   "base_vort_ns": 32619400.5,
+   "candidate_vort_ns": 32393377.0,
+   "base_reference_ns": 32342282.5,
+   "candidate_reference_ns": 32415547.5
+  },
+  {
+   "codec": "brotli",
+   "name": "sao",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 29036396.5,
+   "candidate_vort_ns": 28718559.5,
+   "base_reference_ns": 26758178.0,
+   "candidate_reference_ns": 26207856.5
+  },
+  {
+   "codec": "brotli",
+   "name": "webster",
+   "size": "1048576",
+   "level": "11",
+   "base_vort_ns": 43350040.5,
+   "candidate_vort_ns": 42995096.5,
+   "base_reference_ns": 36498670.5,
+   "candidate_reference_ns": 36367520.5
+  },
+  {
+   "codec": "brotli",
+   "name": "webster",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 41913571.5,
+   "candidate_vort_ns": 41043313.5,
+   "base_reference_ns": 34214400.0,
+   "candidate_reference_ns": 34272405.0
+  },
+  {
+   "codec": "brotli",
+   "name": "webster",
+   "size": "65536",
+   "level": "11",
+   "base_vort_ns": 24009807.5,
+   "candidate_vort_ns": 23399706.5,
+   "base_reference_ns": 19264457.0,
+   "candidate_reference_ns": 19427941.0
+  },
+  {
+   "codec": "brotli",
+   "name": "webster",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 19921846.5,
+   "candidate_vort_ns": 20038650.0,
+   "base_reference_ns": 15159624.0,
+   "candidate_reference_ns": 15150349.5
+  },
+  {
+   "codec": "brotli",
+   "name": "webster",
+   "size": "full",
+   "level": "11",
+   "base_vort_ns": 69259046.5,
+   "candidate_vort_ns": 69107196.0,
+   "base_reference_ns": 57737221.0,
+   "candidate_reference_ns": 57155800.5
+  },
+  {
+   "codec": "brotli",
+   "name": "webster",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 71269490.0,
+   "candidate_vort_ns": 71266713.0,
+   "base_reference_ns": 59615717.5,
+   "candidate_reference_ns": 59575157.5
+  },
+  {
+   "codec": "brotli",
+   "name": "x-ray",
+   "size": "1048576",
+   "level": "11",
+   "base_vort_ns": 142428179.0,
+   "candidate_vort_ns": 140075291.0,
+   "base_reference_ns": 110267615.0,
+   "candidate_reference_ns": 108513156.0
+  },
+  {
+   "codec": "brotli",
+   "name": "x-ray",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 97660056.0,
+   "candidate_vort_ns": 98890152.0,
+   "base_reference_ns": 80679085.5,
+   "candidate_reference_ns": 80081204.5
+  },
+  {
+   "codec": "brotli",
+   "name": "x-ray",
+   "size": "65536",
+   "level": "11",
+   "base_vort_ns": 49828550.0,
+   "candidate_vort_ns": 48099369.0,
+   "base_reference_ns": 42673101.5,
+   "candidate_reference_ns": 42726705.0
+  },
+  {
+   "codec": "brotli",
+   "name": "x-ray",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 56362206.5,
+   "candidate_vort_ns": 55418109.5,
+   "base_reference_ns": 34916101.0,
+   "candidate_reference_ns": 34965625.5
+  },
+  {
+   "codec": "brotli",
+   "name": "x-ray",
+   "size": "full",
+   "level": "11",
+   "base_vort_ns": 47141747.5,
+   "candidate_vort_ns": 46833088.0,
+   "base_reference_ns": 40386304.0,
+   "candidate_reference_ns": 40464181.5
+  },
+  {
+   "codec": "brotli",
+   "name": "x-ray",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 32536460.0,
+   "candidate_vort_ns": 32352520.0,
+   "base_reference_ns": 32121279.0,
+   "candidate_reference_ns": 31802813.0
+  },
+  {
+   "codec": "brotli",
+   "name": "xml",
+   "size": "1048576",
+   "level": "11",
+   "base_vort_ns": 24210359.5,
+   "candidate_vort_ns": 24362678.5,
+   "base_reference_ns": 19534715.0,
+   "candidate_reference_ns": 19514102.0
+  },
+  {
+   "codec": "brotli",
+   "name": "xml",
+   "size": "1048576",
+   "level": "6",
+   "base_vort_ns": 22667170.5,
+   "candidate_vort_ns": 22327976.0,
+   "base_reference_ns": 18698354.5,
+   "candidate_reference_ns": 18814243.0
+  },
+  {
+   "codec": "brotli",
+   "name": "xml",
+   "size": "65536",
+   "level": "11",
+   "base_vort_ns": 7091309.5,
+   "candidate_vort_ns": 6334826.0,
+   "base_reference_ns": 4306742.5,
+   "candidate_reference_ns": 4280281.0
+  },
+  {
+   "codec": "brotli",
+   "name": "xml",
+   "size": "65536",
+   "level": "6",
+   "base_vort_ns": 5298193.0,
+   "candidate_vort_ns": 5284445.0,
+   "base_reference_ns": 3675865.0,
+   "candidate_reference_ns": 3695089.0
+  },
+  {
+   "codec": "brotli",
+   "name": "xml",
+   "size": "full",
+   "level": "11",
+   "base_vort_ns": 4541237.5,
+   "candidate_vort_ns": 4510837.5,
+   "base_reference_ns": 3812469.5,
+   "candidate_reference_ns": 3736063.0
+  },
+  {
+   "codec": "brotli",
+   "name": "xml",
+   "size": "full",
+   "level": "6",
+   "base_vort_ns": 4620678.5,
+   "candidate_vort_ns": 4541916.0,
+   "base_reference_ns": 3913187.5,
+   "candidate_reference_ns": 3848790.0
+  }
+ ],
+ "aggregate": {
+  "deflate": {
+   "rows": 72,
+   "vort_speedup_gm": 1.0003607384193407,
+   "vort_speedup_ci": [
+    0.997363446308207,
+    1.0033670380392543
+   ],
+   "reference_gm": 0.9998839094906827,
+   "base_vort_over_reference_gm": 0.8769982348328752,
+   "candidate_vort_over_reference_gm": 0.877416461513774,
+   "rows_below_0_98": 3
+  },
+  "zstd": {
+   "rows": 72,
+   "vort_speedup_gm": 1.040863458430264,
+   "vort_speedup_ci": [
+    1.0334207727905431,
+    1.0483597462144265
+   ],
+   "reference_gm": 0.9991405998228035,
+   "base_vort_over_reference_gm": 0.7899588789436635,
+   "candidate_vort_over_reference_gm": 0.8229465711840948,
+   "rows_below_0_98": 1
+  },
+  "brotli": {
+   "rows": 72,
+   "vort_speedup_gm": 1.014811295052749,
+   "vort_speedup_ci": [
+    1.00604013575458,
+    1.0236589256890878
+   ],
+   "reference_gm": 1.0020655094043827,
+   "base_vort_over_reference_gm": 0.8212934799247221,
+   "candidate_vort_over_reference_gm": 0.8317399333264995,
+   "rows_below_0_98": 0
+  }
+ }
+}
