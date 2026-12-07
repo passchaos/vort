@@ -43,6 +43,6 @@ and the complete header.
 Validation: all 37 `Zstd legacy` tests pass, including the five-path mutation
 differential, and `check-zstd-source-reverse -Doptimize=ReleaseSafe` passes
 17/17 steps, 180/180 native and x86 tests and 90/90 tests executed in WASI.
-The full gate on the parent tree was 426/426 steps and 6229/6231 tests
-(2 skipped). This increment makes no wire or performance claim; frames that
-both decoders already accepted are unchanged.
+The full gate on the cumulative tree passes: **426/426 steps, 6230/6232 tests
+(2 skipped), exit 0**. This increment makes no wire or performance claim;
+frames that both decoders already accepted are unchanged.

@@ -152,7 +152,8 @@ like the history workspace. The same run found `legacy.framePrefixInfo`
 slicing a truncated v0.7 header before checking its length; the parser now
 returns `TruncatedFrame`, with a public cut-position test. All 37
 `Zstd legacy` tests and the source-reverse gate (17/17 steps, 180/180 tests,
-90/90 WASI) pass. Evidence:
+90/90 WASI) pass. The full gate on the cumulative tree passes **426/426
+steps, 6230/6232 tests (2 skipped), exit 0**. Evidence:
 [mutation differential](zstd-legacy-mutation-differential-20261208.md).
 
 ## 2026-12-06 Zstd per-block clears (not adopted alone)
