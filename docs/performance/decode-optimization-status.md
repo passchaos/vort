@@ -156,6 +156,15 @@ returns `TruncatedFrame`, with a public cut-position test. All 37
 steps, 6230/6232 tests (2 skipped), exit 0**. Evidence:
 [mutation differential](zstd-legacy-mutation-differential-20261208.md).
 
+## 2026-12-08 Decoder plateau consolidation
+
+The current-source baseline, the rejected 2026-12-08 Brotli and Zstd
+experiments, and the earlier register/layout screens are consolidated in
+[decode-plateau-20261208.md](decode-plateau-20261208.md). The next attempt
+must change the executor structure (compact state, measured classifier or a
+separately compiled literal loop), not add another local state or branch.
+No production change accompanies the consolidation.
+
 ## 2026-12-08 Zstd dense executor out-of-line literal copy (not adopted)
 
 Moving the dense executor's Huffman literal copy out of line through a
