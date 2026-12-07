@@ -27,6 +27,21 @@ frequencies and the joint literal entropy plan are collected on separate
 paths, so simply relaxing `supported` would skip the per-form literal state
 and change the wire.
 
+## Current smoke baseline
+
+`zig build run-br-planned-encode-bench` on the built-in samples, ReleaseFast
+for `skylake+pku+sgx`, one thread, quality 8:
+
+| Sample | Vort MiB/s | libbrotli MiB/s | Vort/reference | Vort bytes | Reference bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `source32k` | 46.70 | 45.78 | 1.020 | 8,091 | 7,205 |
+| `records_q8` | 83.91 | 67.22 | 1.248 | 4,354 | 3,117 |
+
+The three-form overhead is already inside these times. The source row is close
+to parity, so recovering even part of the repeated command/distance
+preparation can move it below 1.0; the records row is dominated by its size
+gap, not by the preparation.
+
 ## Proposed refactor
 
 1. Split the writer's counting pass into a command/distance part and a
