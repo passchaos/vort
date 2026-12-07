@@ -24999,8 +24999,10 @@ noinline fn expandPackedLiteralPrefixForDecode(header: *MinimalCompressedHeader,
     for (header.packed_literal_cache_indices, 0..) |cached, slot| {
         if (cached == index) return &header.packed_literal_cache[slot];
     }
+    const packed_index = index - inline_literal_tree_count;
+    if (packed_index >= header.packed_literal_trees.len) return error.UnsupportedBrotliFeature;
     const slot = header.packed_literal_cache_next;
-    header.packed_literal_cache[slot] = try header.packed_literal_trees[index - inline_literal_tree_count].expand();
+    header.packed_literal_cache[slot] = try header.packed_literal_trees[packed_index].expand();
     header.packed_literal_cache_indices[slot] = index;
     header.packed_literal_cache_next = @intCast((@as(usize, slot) + 1) % packed_literal_cache_slots);
     return &header.packed_literal_cache[slot];
@@ -25022,8 +25024,10 @@ noinline fn switchDistancePrefixForDecode(header: *MinimalCompressedHeader, inde
         }
     }
     const slot = cached_slot orelse blk: {
+        const packed_index = index - inline_distance_tree_count;
+        if (packed_index >= header.packed_distance_trees.len) return error.UnsupportedBrotliFeature;
         const chosen = header.packed_distance_cache_next;
-        header.packed_distance_cache[chosen] = try header.packed_distance_trees[index - inline_distance_tree_count].expand();
+        header.packed_distance_cache[chosen] = try header.packed_distance_trees[packed_index].expand();
         header.packed_distance_cache_indices[chosen] = index;
         header.packed_distance_cache_next = @intCast((@as(usize, chosen) + 1) % packed_distance_cache_slots);
         break :blk chosen;
@@ -25723,8 +25727,10 @@ noinline fn expandPackedLargeLiteralPrefixForDecode(header: *LargeWindowCompress
     for (header.packed_literal_cache_indices, 0..) |cached, slot| {
         if (cached == index) return &header.packed_literal_cache[slot];
     }
+    const packed_index = index - inline_literal_tree_count;
+    if (packed_index >= header.packed_literal_trees.len) return error.UnsupportedBrotliFeature;
     const slot = header.packed_literal_cache_next;
-    header.packed_literal_cache[slot] = try header.packed_literal_trees[index - inline_literal_tree_count].expand();
+    header.packed_literal_cache[slot] = try header.packed_literal_trees[packed_index].expand();
     header.packed_literal_cache_indices[slot] = index;
     header.packed_literal_cache_next = @intCast((@as(usize, slot) + 1) % packed_literal_cache_slots);
     return &header.packed_literal_cache[slot];
@@ -25746,8 +25752,10 @@ noinline fn switchLargeDistancePrefixForDecode(header: *LargeWindowCompressedHea
         }
     }
     const slot = cached_slot orelse blk: {
+        const packed_index = index - inline_distance_tree_count;
+        if (packed_index >= header.packed_distance_trees.len) return error.UnsupportedBrotliFeature;
         const chosen = header.packed_distance_cache_next;
-        header.packed_distance_cache[chosen] = try header.packed_distance_trees[index - inline_distance_tree_count].expand();
+        header.packed_distance_cache[chosen] = try header.packed_distance_trees[packed_index].expand();
         header.packed_distance_cache_indices[chosen] = index;
         header.packed_distance_cache_next = @intCast((@as(usize, chosen) + 1) % packed_distance_cache_slots);
         break :blk chosen;
