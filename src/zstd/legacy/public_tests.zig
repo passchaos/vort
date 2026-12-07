@@ -8,6 +8,7 @@ const v05_tests = @import("v05_tests.zig");
 const v06_tests = @import("v06_tests.zig");
 const v07_tests = @import("v07_tests.zig");
 const support = @import("test_support.zig");
+const legacy_frames = @import("legacy.zig");
 
 const allocator = support.allocator;
 const expectHash = support.expectHash;
@@ -154,6 +155,16 @@ pub fn contracts(zstd: anytype) !void {
     const empty_set = zstd.NativeDictionarySet.init(&.{});
     try std.testing.expectError(error.NeedDictionary, zstd.decodeFrameIntoWithOptions(allocator, dictionary_frame, dictionary_output, .{ .dictionary_set = empty_set }));
     try std.testing.expectError(error.NeedDictionary, zstd.decodedFrameSizeWithOptions(dictionary_frame, .{ .dictionary_set = empty_set }));
+
+    // A header cut before its declared length is a wire truncation, not a
+    // slice failure in the prefix parser.
+    const version = legacy_frames.versionOfPrefix(legacy).?;
+    const header_size = try legacy_frames.frameHeaderSize(version, legacy);
+    var cut: usize = 5;
+    while (cut < header_size) : (cut += 1) {
+        try std.testing.expectError(error.TruncatedFrame, zstd.decodedFrameSizeWithOptions(legacy[0..cut], .{}));
+        try std.testing.expectError(error.TruncatedFrame, zstd.decodeFrameIntoWithOptions(allocator, legacy[0..cut], dictionary_output, .{}));
+    }
 
     // The checksum of a legacy frame can be ignored like the current one.
     const corrupt = try allocator.dupe(u8, legacy);

@@ -82,6 +82,7 @@ pub const FramePrefixInfo = struct {
 pub fn framePrefixInfo(frame: []const u8) Error!?FramePrefixInfo {
     const version = versionOfPrefix(frame) orelse return null;
     const size = try frameHeaderSize(version, frame);
+    if (frame.len < size) return error.TruncatedFrame;
     return .{ .version = version, .header = try frameHeaderOf(version, frame[0..size]) };
 }
 

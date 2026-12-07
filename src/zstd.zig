@@ -9648,6 +9648,15 @@ pub const NativeIncrementalFrameDecoder = struct {
             // block being decoded lies after it in the same buffer.
             const backend = self.stable_binding.historyBackend() catch |err| return legacyStreamError(err);
             const current = written.* - block_start;
+            // The backend is window-bounded, but the current block's output
+            // can extend past the window. Apply the same visible-history rule
+            // as the history workspace before copying.
+            const dictionary_len: Count = @intCast(self.direct_dictionary_history.len);
+            const window = std.math.sub(Count, self.direct_history_window_len, dictionary_len) catch return error.CorruptFrame;
+            const total = std.math.add(Count, position, @intCast(current)) catch return error.CorruptFrame;
+            const available = std.math.add(Count, backend.len, @intCast(current)) catch return error.CorruptFrame;
+            const visible: Count = if (total < window) available else window;
+            if (distance == 0 or stream_count.fromLocal(distance) > visible) return error.CorruptFrame;
             // The bytes of the match that lie in the block being decoded
             // follow those that lie in the history.
             const in_block = length -| (distance -| current);

@@ -146,9 +146,13 @@ The expanded differential adds two-byte mutations, the incremental decoder
 with random chunk sizes and the three legacy dictionary frames. It found the
 same leniency in the incremental direct-history path: the stored history was
 window-bounded but the current block's output was added without the window
-cap. That path now computes the visible history exactly like the history
-workspace. All 37 `Zstd legacy` tests and the source-reverse gate (17/17
-steps, 180/180 tests, 90/90 WASI) pass. Evidence:
+cap. It also found the stable-output path copying the block-local part of a
+match without that cap. Both paths now compute the visible history exactly
+like the history workspace. The same run found `legacy.framePrefixInfo`
+slicing a truncated v0.7 header before checking its length; the parser now
+returns `TruncatedFrame`, with a public cut-position test. All 37
+`Zstd legacy` tests and the source-reverse gate (17/17 steps, 180/180 tests,
+90/90 WASI) pass. Evidence:
 [mutation differential](zstd-legacy-mutation-differential-20261208.md).
 
 ## 2026-12-06 Zstd per-block clears (not adopted alone)

@@ -332,7 +332,9 @@ validated without reading a payload.
 A frame of 0.4 to 0.7 also rejects a match whose distance exceeds the window
 its header declares once its output reaches that window; a dictionary's
 content is additional history before then. The source and incremental
-decoders apply the same rule through their history storage.
+decoders apply the same rule through their history storage, including the
+caller-history and stable-output modes. A header cut before its declared
+length reports `TruncatedFrame`.
 
 The incremental decoder streams legacy frames as it streams frames of the
 current format: it retains one block of compressed input, decodes it into
