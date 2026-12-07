@@ -75,6 +75,22 @@ commands and 2 KiB for distances, plus alphabets, lengths and encoders. This
 belongs in encoder state or the heap, not in another large stack local on the
 wasm path.
 
+## Call-site distinction
+
+The three-form comparison lives in `considerPlannedMetaBlockCommands`. The
+ratio planner's joint literal candidate is built by
+`encodeEntropySplitWireCandidateInternalAllocRecorded` through
+`splitCandidatePrimaryOptions` and calls the writer directly, so the
+joint-literal test does not reach the three-form cache. A cache attached in
+`considerPlannedMetaBlockCommands` must be verified with a test that drives
+the planned policy, not the ratio candidate path.
+
+A fixed-plus-adaptive split cache was implemented (292-line diff, kept in
+`/tmp/vort-br-adaptive-split-cache-20261208.diff`). It compiles and the
+focused suite passes, but the joint-literal test's path never reaches it, so
+the cache hit and the wire identity remain unverified. The production change
+was reverted.
+
 ## Split-frequency cache design
 
 The writer carries two split shapes: a fixed three/two-region
