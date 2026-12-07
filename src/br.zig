@@ -9291,6 +9291,12 @@ fn considerPlannedMetaBlockCommands(
         .initial_output_pos = wire_state.output_pos,
         .starting_last_distances = wire_state.last_distances,
     };
+    if (comptime builtin.is_test) {
+        planned_form_probe.meta_block_calls += 1;
+        if (enhanced.use_recent_distances) planned_form_probe.recent_forms += 1;
+        if (enhanced.command_split != null or enhanced.distance_split != null) planned_form_probe.fixed_split_forms += 1;
+        if (enhanced.adaptive_command_split != null or enhanced.adaptive_distance_split != null) planned_form_probe.adaptive_split_forms += 1;
+    }
     // The adaptive literal plan, and at q10 and q11 the joint context plan
     // built on it, used to take the place of the plain literal candidate in
     // this encoding without a comparison. That made binary blocks up to 8.8%
@@ -9323,11 +9329,15 @@ fn considerPlannedMetaBlockCommands(
     };
     var enhanced_bits: ?usize = null;
     enhanced_bits = try Encode.run(allocator, candidate_wire, start_byte, start_bit_index, input, commands, wire_state, enhanced, best, best_wire);
+    if (comptime builtin.is_test) {
+        if (enhanced_bits != null) planned_form_probe.enhanced_forms += 1;
+    }
     if (adaptive_literal) |*plan| {
         var adaptive = enhanced;
         adaptive.literal_split = null;
         adaptive.adaptive_literal_split = plan;
         if (try Encode.run(allocator, candidate_wire, start_byte, start_bit_index, input, commands, wire_state, adaptive, best, best_wire)) |bits| {
+            if (comptime builtin.is_test) planned_form_probe.adaptive_forms += 1;
             if (enhanced_bits == null or bits < enhanced_bits.?) {
                 enhanced = adaptive;
                 enhanced_bits = bits;
@@ -9341,6 +9351,7 @@ fn considerPlannedMetaBlockCommands(
         joint.adaptive_literal_split = null;
         joint.literal_entropy_plan = plan;
         if (try Encode.run(allocator, candidate_wire, start_byte, start_bit_index, input, commands, wire_state, joint, best, best_wire)) |bits| {
+            if (comptime builtin.is_test) planned_form_probe.joint_forms += 1;
             if (enhanced_bits == null or bits < enhanced_bits.?) {
                 enhanced = joint;
                 enhanced_bits = bits;
@@ -10892,6 +10903,8 @@ var test_disable_context_proposal_workspace = false;
 var test_shared_command_candidate_groups: usize = 0;
 var test_shared_adaptive_literal_models: usize = 0;
 var test_shared_adaptive_distance_models: usize = 0;
+const planned_form_probe = @import("br/encoder/planned_form_probe.zig");
+pub const PlannedCacheProbe = planned_form_probe.Probe;
 var test_disable_literal_model_reuse = false;
 var test_literal_model_groups: usize = 0;
 var test_literal_model_counters: literal_model_owner.Counters = .{};

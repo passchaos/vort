@@ -227,6 +227,73 @@ test "quality streams use the complete standard 16-bit history" {
     try std.testing.expectEqualSlices(u8, input, decoded);
 }
 
+fn fillPlannedProbe(input: []u8) void {
+    var prng = std.Random.DefaultPrng.init(0xadab_1e11_6400_2026);
+    const random = prng.random();
+    const alphabets = [_]usize{ 2, 16, 64, 4 };
+    const bases = [_]u8{ 0x10, 0x80, 0x30, 0xe0 };
+    const records = input.len / 64;
+    for (0..records) |record| {
+        const block = input[record * 64 ..][0..64];
+        const region = @min(@as(usize, 3), record * 4 / records);
+        for (block[0..46]) |*byte| byte.* = bases[region] + random.uintLessThan(u8, @intCast(alphabets[region]));
+        block[46] = @truncate(record);
+        block[47] = @truncate(record >> 8);
+        @memcpy(block[48..64], " repeated phrase");
+    }
+}
+
+test "incremental planned quality ladder exposes command form counts" {
+    const block_len = 32 * 1024;
+    const text = try std.testing.allocator.alloc(u8, block_len);
+    defer std.testing.allocator.free(text);
+    var prng = std.Random.DefaultPrng.init(0x8bad_f00d_2026_1208);
+    const random = prng.random();
+    const words = [_][]const u8{ "alpha ", "beta ", "gamma ", "delta ", "epsilon ", "the ", "quick ", "brown ", "fox " };
+    var offset: usize = 0;
+    while (offset < text.len) {
+        const word = words[random.uintLessThan(usize, words.len)];
+        const count = @min(word.len, text.len - offset);
+        @memcpy(text[offset..][0..count], word[0..count]);
+        offset += count;
+    }
+    const binary = try std.testing.allocator.alloc(u8, block_len);
+    defer std.testing.allocator.free(binary);
+    fillPlannedProbe(binary);
+    for ([_][]const u8{ text, binary }) |input| {
+        for ([_]u4{ 8, 10, 11 }) |quality| {
+            var encoder = br.IncrementalPlannedStreamEncoder.initWithOptions(
+                std.testing.allocator,
+                .{
+                    .stream = .{ .quality = quality, .window_bits = 16, .block_len = block_len },
+                    .block_len = block_len,
+                },
+            );
+            defer encoder.deinit();
+            br.PlannedCacheProbe.reset();
+            const encoded = try encodeIncremental(&encoder, input, 257, 13);
+            defer std.testing.allocator.free(encoded);
+            const counts = br.PlannedCacheProbe.counts();
+            std.debug.print("planned shape={s} q{d} forms calls={d} enhanced={d} adaptive={d} joint={d} recent={d} fixed_splits={d} adaptive_splits={d}\n", .{
+                if (input.ptr == text.ptr) "text" else "binary",
+                quality,
+                counts.calls,
+                counts.enhanced,
+                counts.adaptive,
+                counts.joint,
+                counts.recent,
+                counts.fixed_splits,
+                counts.adaptive_splits,
+            });
+            try std.testing.expect(counts.calls > 0);
+            try std.testing.expect(counts.recent > 0);
+            const decoded = try br.decodeStreamAllocExactSize(std.testing.allocator, encoded, input.len);
+            defer std.testing.allocator.free(decoded);
+            try std.testing.expectEqualSlices(u8, input, decoded);
+        }
+    }
+}
+
 test "incremental planned encoder bounds history to the advertised window" {
     const block_len = 8 * 1024;
     const input_len = block_len * 2;

@@ -157,6 +157,36 @@ counters, and compare the complete wire against the current encoder. The
 stored 257-line diff also needs a fresh `TestOptions`/key update; do not
 reapply it as-is.
 
+## Form-count probe and rejection, 2026-12-08
+
+Test-only counters in `considerPlannedMetaBlockCommands` were driven from
+`src/br/incremental/planned_encoder_tests.zig` with 32 KiB text and binary
+inputs at q8/q10/q11. Counts for each 32 KiB block set:
+
+| Input | Quality | Calls | Enhanced | Adaptive | Joint | Recent | Fixed splits | Adaptive splits |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| text | q8 | 3 | 3 | 0 | 0 | 3 | 0 | 1 |
+| text | q10 | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| text | q11 | 6 | 6 | 0 | 0 | 6 | 0 | 0 |
+| binary | q8 | 3 | 0 | 0 | 0 | 3 | 0 | 3 |
+| binary | q10 | 5 | 0 | 0 | 0 | 5 | 0 | 5 |
+| binary | q11 | 10 | 0 | 0 | 0 | 10 | 0 | 10 |
+
+The planned writer never runs more than one form on these inputs. Text runs
+the enhanced form; binary makes every planned form return
+`InvalidBlockPlan`, so the encoder falls back. There is no second form to
+share command/distance preparation with, and the split-frequency cache has
+no q8/q9 (or q10/q11) opportunity in this path. The one-shot q8 path already
+shares through the context candidate group.
+
+This rejects the split-frequency cache as a planned-writer optimization. The
+next Brotli q8 speed work must target the matcher, distance chooser and
+context physical encode identified by the q8 profile
+(`br/q8-perf-profile-20261103.md`: `findBestHashMatchWithLayout` 46.24% of
+process, lazy parse 20.36%, context group 9.72%, distance chooser 5.67%).
+The probe and its test remain as reproducible evidence; they assert only that
+the planned path is reached, not that a second form exists.
+
 ## Split-frequency cache design
 
 The writer carries two split shapes: a fixed three/two-region
