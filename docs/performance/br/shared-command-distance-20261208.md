@@ -91,6 +91,21 @@ focused suite passes, but the joint-literal test's path never reaches it, so
 the cache hit and the wire identity remain unverified. The production change
 was reverted.
 
+## Recent-distance contract
+
+A fresh fixed-plus-adaptive implementation (257-line diff in
+`/tmp/vort-br-split-cache-fresh-20261208.diff`) compiled and passed the
+focused suite, but neither the q8 prepared-distance test nor the joint-literal
+test hit the planned-writer cache. The remaining likely blocker is
+`supportedForPlannedWriter`'s `use_recent_distances` requirement: the
+`Prepared` cache is tied to the recent-distance encoding path, and the q8
+planned policy does not necessarily enable recent distances. A cache for the
+non-recent path needs a separate key and encoder contract; the current
+`Prepared` cannot be reused as-is.
+
+The production change was reverted; the clean tree passes the q8
+prepared-distance test 36/36.
+
 ## Split-frequency cache design
 
 The writer carries two split shapes: a fixed three/two-region
