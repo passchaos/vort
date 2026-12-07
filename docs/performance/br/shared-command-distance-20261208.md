@@ -42,16 +42,36 @@ to parity, so recovering even part of the repeated command/distance
 preparation can move it below 1.0; the records row is dominated by its size
 gap, not by the preparation.
 
+## Second blocker: the planned writer's final state
+
+`Prepared.supported` also returns false when `options.final_wire_state` is
+set, and `encodePlannedMetaBlockCandidate` always sets it to the candidate's
+wire state. The prepared cache therefore cannot serve the planned writer even
+after the literal fields are relaxed.
+
+The final wire state (`output_pos` and `last_distances`) depends only on the
+command stream and distance parameters, not on the literal plan, so the
+planned-writer cache can store it during the first form's counting pass and
+assign it on a hit. This is a separate contract from the context-candidate
+cache, which leaves `final_wire_state` null.
+
+The command and distance split options are also excluded by `supported`.
+A full sharing design must either cache the per-block split frequencies or
+scope the first increment to blocks without command/distance splits.
+
 ## Proposed refactor
 
 1. Split the writer's counting pass into a command/distance part and a
    literal part. The command/distance part may be served by `Prepared`; the
    literal part still runs for every form with its split/plan.
-2. Relax `supported` to allow the literal options while keeping the key
+2. Add the final wire state to the cache and let a hit assign it, so the
+   planned writer can use the cache without re-walking the command stream.
+3. Relax `supported` to allow the literal options while keeping the key
    unchanged, and make the `common_ready` path run the literal block/context
    frequency collection for the active form.
-3. Keep the prepared cache scoped to the ordinary 79-capacity writer and to
-   a single immutable command group, as today.
+4. Keep the prepared cache scoped to the ordinary 79-capacity writer and to
+   a single immutable command group, as today. Command/distance splits are a
+   follow-up unless their per-block frequencies are cached in the same pass.
 
 ## Acceptance
 
