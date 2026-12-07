@@ -106,6 +106,37 @@ non-recent path needs a separate key and encoder contract; the current
 The production change was reverted; the clean tree passes the q8
 prepared-distance test 36/36.
 
+## Verified writer state, 2026-12-08
+
+A source inspection of the current tree corrects two points in the earlier
+hypothesis:
+
+- The q8 quality schedule enables `use_recent_distances` (q >= 3) and
+  `adaptive_literal` (q >= 8), so `PlannedMetaBlockPolicy.fromSchedule`
+  produces both the enhanced and adaptive-literal forms. The recent-distance
+  gate is not the only reason the q8 test misses.
+- The physical writer already publishes an unsplit `Prepared` on a miss:
+  `encodeCommandPlanWithOptionsWriteInternal` fills the cached command and
+  distance frequencies, alphabets, lengths, encoders and command symbols and
+  sets `cached.ready` (`src/br.zig:15199`). Only the split-frequency part is
+  unpublished.
+- The physical writer's emission pass recomputes `last_distances` and assigns
+  `options.final_wire_state` at the end (`src/br.zig:15458`). A cache hit
+  skips the counting pass, not the emission walk, so the final state does not
+  need to be stored in `Prepared`; `supportedForPlannedWriter` can allow
+  `final_wire_state` without adding cache state.
+
+The earlier 257-line candidate added `supportedForPlannedWriter`, fixed and
+adaptive split tables, the key identity and the publish/copy blocks, but its
+test counter stayed zero. The next step is to instrument the first-form
+publish and the second-form cache selection (`supportedForPlannedWriter`, key
+match, split pointer presence, and whether the adaptive-literal form is
+encoded at all) before adding more cache structure. The non-hit must be
+localized first; wire identity alone cannot distinguish a rejected cache from
+a form that never ran.
+
+This supersedes the likely-blocker wording above.
+
 ## Split-frequency cache design
 
 The writer carries two split shapes: a fixed three/two-region
