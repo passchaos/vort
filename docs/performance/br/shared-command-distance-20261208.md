@@ -75,6 +75,31 @@ commands and 2 KiB for distances, plus alphabets, lengths and encoders. This
 belongs in encoder state or the heap, not in another large stack local on the
 wasm path.
 
+## Split-frequency cache design
+
+The writer carries two split shapes: a fixed three/two-region
+`command_block_split.Result` / `distance_block_split.Result` (six regions
+maximum) and an adaptive `block_split_plan.Plan` with a dynamic type count.
+The first increment should cache the fixed-result frequencies only; adaptive
+plans need a heap-sized table and are a follow-up.
+
+- Extend `Prepared` with an optional heap `SplitFrequencies`:
+  command `[6][704]u32`, distance `[6][79]u32`, and the two type counts. The
+  `Prepared` struct keeps its current size; the split tables are allocated
+  only when the planned options carry fixed splits.
+- Extend `Key` with the split identity: the types/lengths slice pointers and
+  lengths and the type counts for command and distance. The three forms share
+  the same `Result`, so pointer/length identity is sufficient; adaptive plan
+  pointers are a separate key extension.
+- On a cache miss, the writer counts into its existing stack arrays, publishes
+  them into `SplitFrequencies`, and builds the alphabets, lengths and encoders
+  as today. On a hit, the writer copies the split frequencies, skips the
+  command/distance counting, and rebuilds the tables from the frequencies.
+- Allocate the `SplitFrequencies` per meta-block in
+  `considerPlannedMetaBlockCommands` through the encoder allocator and free it
+  after the forms; do not grow the existing stack `Prepared` used by the
+  context candidate group.
+
 ## Proposed refactor
 
 1. Split the writer's counting pass into a command/distance part and a
