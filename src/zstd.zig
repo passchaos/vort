@@ -1404,6 +1404,10 @@ test "Zstd legacy frames through the public decode functions" {
     try @import("zstd/legacy/public_tests.zig").contracts(@This());
 }
 
+test "Zstd legacy mutation differential" {
+    try @import("zstd/legacy/mutation_differential_tests.zig").contracts(@This());
+}
+
 test "Zstd frame window limit contracts" {
     try @import("zstd/frame/window_limit_tests.zig").contracts(@This());
 }

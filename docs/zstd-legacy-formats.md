@@ -329,6 +329,11 @@ the block headers of a legacy frame in the original chunks before
 coalescing, so a finite `max_frames` counts it and a later frame is still
 validated without reading a payload.
 
+A frame of 0.4 to 0.7 also rejects a match whose distance exceeds the window
+its header declares once its output reaches that window; a dictionary's
+content is additional history before then. The source and incremental
+decoders apply the same rule through their history storage.
+
 The incremental decoder streams legacy frames as it streams frames of the
 current format: it retains one block of compressed input, decodes it into
 a buffer of its own and takes the bytes before a match from the history of

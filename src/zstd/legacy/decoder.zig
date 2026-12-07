@@ -344,9 +344,12 @@ pub fn DecoderOf(comptime version: Version) type {
         /// Position of the current block in the output of the whole frame.
         committed: Count = 0,
         block_start: usize = 0,
-        /// The checksum flag and the declared size of the frame being decoded.
+        /// The checksum flag, the declared size and the maximum back-reference
+        /// distance of the frame being decoded. The formats before 0.4 state
+        /// no window.
         frame_checksum: bool = false,
         frame_content_size: ?u64 = null,
+        frame_window: ?u64 = null,
         /// Skip the comparison of the checksum, which is still parsed.
         ignore_checksum: bool = false,
         /// Room the output may take, in bytes.
@@ -442,6 +445,7 @@ pub fn DecoderOf(comptime version: Version) type {
                 .match_source = match_source,
                 .frame_checksum = header.checksum,
                 .frame_content_size = header.content_size,
+                .frame_window = header.window_size,
             };
             if (version == .v07 and self.dictionary_tables) {
                 // The dictionary's tables and repeat offsets start each frame.
@@ -920,6 +924,17 @@ pub fn DecoderOf(comptime version: Version) type {
             // match from its own position and returns whatever the output
             // buffer held.
             if (offset == 0) return error.CorruptFrame;
+            // A declared window bounds the frame's own history once its
+            // output reaches the window. Before that, a dictionary's content
+            // is additional history and may be farther away; the dictionary
+            // bound below already covers that case. The streaming decoder
+            // enforces the same window through its history source.
+            if (self.match_source == null) {
+                if (self.frame_window) |window| {
+                    const position = out.* + lit_length;
+                    if (position >= window and @as(u64, offset) > window) return error.CorruptFrame;
+                }
+            }
             if (lit_length + match_length > self.capacity - out.*) return error.OutputTooSmall;
             if (!self.count_only) @memcpy(output[out.*..][0..lit_length], self.literals[lit.*..][0..lit_length]);
             out.* += lit_length;

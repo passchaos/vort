@@ -130,6 +130,20 @@ The combined increment on `0c4aea9af` passes the full gate: **426/426 steps,
 1773/1774 with one skip, and the Zstd source-reverse gate passes 17/17 steps,
 180/180 tests and 90/90 WASI executions.
 
+## 2026-12-08 Legacy mutation differential
+
+A sampled single-byte flip and truncation differential over the 35 legacy
+fixtures compares the source-backed decoder and the finite-`max_frames` chunk
+facades against the one-shot legacy decoder. It found that the one-shot
+decoder did not enforce the window a v0.5 frame declares: shrinking the
+window descriptor from 4096 to 2048 still decoded a distance above 2048,
+while the source path rejected it. The one-shot path now rejects a match
+beyond the declared window once its output reaches the window; dictionary
+content remains additional history before that point, matching the source
+history binding. All 37 `Zstd legacy` tests and the source-reverse gate
+(17/17 steps, 180/180 tests, 90/90 WASI) pass. Evidence:
+[mutation differential](zstd-legacy-mutation-differential-20261208.md).
+
 ## 2026-12-06 Zstd per-block clears (not adopted alone)
 
 `mozilla` 1 MiB L3 has 54 blocks. For every block whose three sequence
