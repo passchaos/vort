@@ -1799,6 +1799,50 @@ const Harness = struct {
             }
         }
     }
+
+    /// Encode a bounded real-file prefix with Vort and validate the produced
+    /// wire through the same one-shot, exact-size, reference and incremental
+    /// contracts as the reference-produced real-file wires.
+    fn runVortEncodeReal(
+        self: *Harness,
+        stdout: *std.Io.Writer,
+        path: []const u8,
+        input: []const u8,
+        limit: usize,
+    ) !void {
+        const prefix = input[0..@min(input.len, limit)];
+        if (prefix.len == 0) return;
+        const prefix_hash = upstream_real.digest(prefix);
+        for (codecs) |codec| {
+            if (self.only) |only_codec| if (codec != only_codec) continue;
+            const level: u4 = switch (codec) {
+                .raw, .zlib, .gzip => 6,
+                .zstd => 3,
+                .br => 5,
+            };
+            const wire = try self.buildBaselineWire(codec, prefix, level);
+            defer self.allocator.free(wire);
+            const wire_hash = upstream_real.digest(wire);
+            try stdout.writeAll("vort_real_encode_json: ");
+            try std.json.Stringify.value(.{
+                .schema = "vort.codec-differential.vort-real-encode.v1",
+                .path = path,
+                .codec = codec.label(),
+                .level = level,
+                .source_bytes = prefix.len,
+                .source_sha256 = &prefix_hash,
+                .wire_bytes = wire.len,
+                .wire_sha256 = &wire_hash,
+            }, .{}, stdout);
+            try stdout.writeByte('\n');
+            try self.checkWire(codec, .real_file, .{
+                .label = "vort-real-encode",
+                .wire = wire,
+                .source = prefix,
+                .upstream_real = true,
+            }, level);
+        }
+    }
 };
 
 const smoke_sizes = [_]usize{
@@ -1843,6 +1887,8 @@ pub fn main(init: std.process.Init) !void {
     var real_limit: usize = upstream_real.default_file_limit;
     var real_brotli_wide = false;
     var real_flush_cuts = false;
+    var real_vort_encode = false;
+    var real_vort_limit: usize = 1024 * 1024;
     var real_dictionary_path: ?[]const u8 = null;
     var real_dictionary_smoke = false;
     var divergence_directory: ?[]const u8 = null;
@@ -1878,6 +1924,11 @@ pub fn main(init: std.process.Init) !void {
             if (real_dictionary_path.?.len == 0) return error.InvalidRealDictionaryMode;
         } else if (std.mem.eql(u8, arg, "--real-dictionary-smoke")) {
             real_dictionary_smoke = true;
+        } else if (std.mem.eql(u8, arg, "--real-vort-encode")) {
+            real_vort_encode = true;
+        } else if (std.mem.startsWith(u8, arg, "--real-vort-limit=")) {
+            real_vort_limit = try std.fmt.parseInt(usize, arg["--real-vort-limit=".len..], 0);
+            if (real_vort_limit == 0 or real_vort_limit > upstream_real.maximum_file_limit) return error.InvalidRealVortLimit;
         } else if (std.mem.eql(u8, arg, "--incremental-valid-only")) {
             incremental_valid_only = true;
         } else if (std.mem.startsWith(u8, arg, "--only=")) {
@@ -1905,6 +1956,7 @@ pub fn main(init: std.process.Init) !void {
             (!real_dictionary_smoke and real_files.items.len == 0)) return error.InvalidRealDictionaryMode;
         real_flush_cuts = true;
     }
+    if (real_vort_encode and real_files.items.len == 0) return error.InvalidRealVortEncodeMode;
     if (real_flush_cuts and (real_brotli_wide or (real_files.items.len == 0 and !real_dictionary_smoke))) return error.InvalidRealFlushCutMode;
     if (real_brotli_wide) {
         if (only != null and only != .br) return error.ConflictingRealBrotliFilter;
@@ -1976,6 +2028,8 @@ pub fn main(init: std.process.Init) !void {
                 .brotli_wide = real_brotli_wide,
                 .record_flushes = real_flush_cuts,
                 .raw_dictionary = real_dictionary,
+                .vort_encode = real_vort_encode,
+                .vort_limit = real_vort_limit,
             });
         }
         if (real_dictionary_smoke) {
@@ -2155,6 +2209,7 @@ fn runRealInput(harness: *Harness, stdout: *std.Io.Writer, path: []const u8, inp
             try stdout.writeByte('\n');
         }
     }
+    if (mode.vort_encode) try harness.runVortEncodeReal(stdout, path, input, mode.vort_limit);
 }
 
 const DictionaryFault = enum { missing, wrong };
@@ -2237,6 +2292,7 @@ fn printUsage(init: std.process.Init) !void {
         \\                                   [--zlib-reference-exact-input]
         \\                                   [--incremental-valid-only]
         \\                                   [--real-file=PATH ...] [--real-limit=BYTES]
+        \\                                   [--real-vort-encode] [--real-vort-limit=BYTES]
         \\                                   [--real-flush-cuts | --real-brotli-wide]
         \\                                   [--real-dictionary=PATH | --real-dictionary-smoke]
         \\                                   [--divergence-dir=NEW_DIRECTORY]

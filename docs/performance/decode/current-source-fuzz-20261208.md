@@ -67,6 +67,28 @@ ARGS=(); for f in ~/Work/corpora/silesia-20261025/files/*; do ARGS+=("--real-fil
 - Wide Brotli smoke (`--real-brotli-wide`): exit 0, one long-distance wire,
   1/1 external check, 2/2 schedules and 10,224 calls pass.
 
+### Vort-encoder real-file lane
+
+The reference-encoder lane above checks only reference-produced wires. The
+new `--real-vort-encode` mode also encodes a bounded prefix with Vort and
+runs the same one-shot, exact-size, reference and incremental contracts,
+closing the encoder side of the real-file differential.
+
+```sh
+BIN=$(ls -t .zig-cache/o/*/vort-codec-differential-fuzz | head -1)
+ARGS=(); for f in /tmp/vort-real-vort-20261208/*.bin; do ARGS+=("--real-file=$f"); done
+"$BIN" "${ARGS[@]}" --real-limit=2097152 \
+  --real-vort-encode --real-vort-limit=1048576
+```
+
+- 12 Silesia 1 MiB prefixes, 12 MiB source. Vort levels: raw Deflate, zlib
+  and gzip 6; Zstd 3; Brotli 5. `--real-vort-limit` defaults to 1 MiB.
+- 60/60 Vort wires pass Vort round-trip, exact-size and reference interop;
+  the 60 reference-produced wires on the same prefixes also pass, so the
+  classification reports 120/120 external checks.
+- Incremental tail: 48/48 schedules per codec (12 files x 2 wire sources x 2
+  schedules), 2,477,349 calls, zero failures.
+
 ## Raw-dictionary smoke, libbrotli 1.2.0
 
 The system libbrotli 1.0.9 has no shared-dictionary API, so the smoke is run
@@ -147,6 +169,10 @@ LD_LIBRARY_PATH=~/Work/brotli/build-vort \
   counters above are copied from those lines.
 - `/tmp/vort-fuzz-real-silesia-20261208.log`: Silesia real-file campaign,
   per-file wire hashes, flush checkpoints and final counts.
+- `/tmp/vort-fuzz-vort-real-silesia-20261208.log`: Vort-encoder real-file
+  lane over 12 Silesia 1 MiB prefixes.
+- `/tmp/vort-fuzz-vort-real-smoke-20261208.log`: README smoke for the new
+  `--real-vort-encode` mode.
 - `/tmp/vort-fuzz-br-wide-20261208.log`: wide Brotli smoke.
 - `/tmp/vort-fuzz-real-dict-20261208.log`: raw-dictionary smoke against
   libbrotli 1.2.0, including the fault matrix, zlib admission schedules and
@@ -173,5 +199,8 @@ the missing/wrong dictionary matrix, zlib admission and Zstd rotation. The
 real-file dictionary lane repeats the contract on 88.2 MiB of Silesia input
 with a load-bearing 32 KiB prefix per file: 48/48 wires, 96/96 tail
 schedules, 288/288 flush-cut schedules, 96/96 fault checks and 12/12 zlib
-admission receipts pass. This is a functional-validation increment, not a
-performance claim.
+admission receipts pass. The new Vort-encoder real-file lane validates
+Vort-produced wires on 12 MiB of real input: 60/60 wires pass round-trip,
+exact-size and reference interop, and 2,477,349 incremental calls pass with
+zero failures. This is a functional-validation increment, not a performance
+claim.

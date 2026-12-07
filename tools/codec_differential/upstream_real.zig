@@ -14,6 +14,8 @@ pub const Options = struct {
     brotli_wide: bool = false,
     record_flushes: bool = false,
     raw_dictionary: ?[]const u8 = null,
+    vort_encode: bool = false,
+    vort_limit: usize = 0,
 };
 
 pub const DictionaryFixture = struct {

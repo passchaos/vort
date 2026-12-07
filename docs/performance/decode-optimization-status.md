@@ -218,8 +218,10 @@ wires plus the missing/wrong dictionary matrix, zlib admission and Zstd
 rotation. A per-file real-file dictionary lane adds 88.2 MiB with a
 load-bearing 32 KiB prefix per file: 48/48 wires, 96/96 tail schedules,
 288/288 flush-cut schedules, 96/96 fault checks and 12/12 zlib admission
-receipts pass. Counters, commands and raw logs:
-[current-source-fuzz-20261208](decode/current-source-fuzz-20261208.md).
+receipts pass. A new Vort-encoder real-file lane (`--real-vort-encode`)
+validates 60/60 Vort-produced wires over 12 Silesia 1 MiB prefixes with
+2,477,349 incremental calls and zero failures. Counters, commands and raw
+logs: [current-source-fuzz-20261208](decode/current-source-fuzz-20261208.md).
 
 ## 2026-12-06 Zstd per-block clears (not adopted alone)
 
