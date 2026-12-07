@@ -201,6 +201,17 @@ and `nci` 64 KiB q11 (1.5495). The package and exact command are in
 [current-baseline-20261208](decode/current-baseline-20261208/README.md).
 This is the control for the next decoder experiment.
 
+## 2026-12-08 Current-source differential fuzz
+
+One default and four deep (`--deep --max-size=65536`) campaigns on `f7ba900`
+complete with **zero output mismatches**. The four deep seeds cover 58,734
+valid wires, 1,627,123 truncation cuts, 1,995,793 mutations and 55,310
+external valid checks; one-sided acceptances stay in the documented protocol
+classes (magicless Zstd and Brotli shared-dictionary wires). The cumulative
+legacy Zstd window fixes and the Brotli packed-tree index rejection show no
+regression on this seed set. Counters, commands and raw logs:
+[current-source-fuzz-20261208](decode/current-source-fuzz-20261208.md).
+
 ## 2026-12-06 Zstd per-block clears (not adopted alone)
 
 `mozilla` 1 MiB L3 has 54 blocks. For every block whose three sequence
