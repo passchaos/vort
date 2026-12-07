@@ -156,6 +156,17 @@ returns `TruncatedFrame`, with a public cut-position test. All 37
 steps, 6230/6232 tests (2 skipped), exit 0**. Evidence:
 [mutation differential](zstd-legacy-mutation-differential-20261208.md).
 
+## 2026-12-08 Zstd dense executor out-of-line literal copy (not adopted)
+
+Moving the dense executor's Huffman literal copy out of line through a
+`noinline` wrapper measured **1.00186** candidate/base over the 72 Zstd rows;
+Deflate and Brotli controls are 1.00058 and 1.00237, so the movement is
+control drift. The call barrier and per-sequence call overhead offset the
+register relief, and the Huffman state is not the binding live-value set.
+Not merged; [the screen](zstd/dense-literal-out-of-line-20261208.md) keeps
+the numbers and the conclusion that the executor remains register- and
+overlap-bound.
+
 ## 2026-12-08 Brotli context-independent literal reservoir split (not adopted)
 
 The December 6 prerequisite was tried directly: `context_independent` became
