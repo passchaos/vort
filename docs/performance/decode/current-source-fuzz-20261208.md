@@ -8,7 +8,10 @@ over the current source. Every run completes with zero output mismatches.
 - Source: `f7ba900`; the last code commit is `d087366` and every later
   commit is documentation, so the probe binary equals the current code.
 - Probe: `tools/codec_differential_fuzz.zig`, Debug x86_64-linux-gnu build.
-- References: zlib 1.2.11, zstd 1.4.8, libbrotli decoder 16777225.
+- References: zlib 1.2.11, zstd 1.4.8, and libbrotli decoder 16777225
+  (system 1.0.9) for the synthetic and real-file lanes. The dictionary smoke
+  uses the local RAW-capable libbrotli 1.2.0 build
+  (`~/Work/brotli/build-vort`, decoder version 16785408).
 - Default campaign: the built-in seed `0x766f72742d667a7a`
   (`8534165662193842810`), built-in 8 KiB size bound.
 - Deep campaigns: `--deep --max-size=65536` with seeds `0x5eed20261208`,
@@ -48,7 +51,7 @@ ARGS=(); for f in ~/Work/corpora/silesia-20261025/files/*; do ARGS+=("--real-fil
 "$BIN" "${ARGS[@]}" --real-limit=67108864 --real-flush-cuts
 ```
 
-- Corpus: 12 files, 202.1 MiB source. Reference wires total 337.8 MB:
+- Corpus: 12 files, 202.1 MiB source. Reference wires total 322.1 MiB:
   raw Deflate, zlib and gzip 65.1 MiB each, Zstd 65.9 MiB, Brotli 61.0 MiB.
 - Reference encoders: libz level 6, window bits -15/15/31, memLevel 8,
   `Z_SYNC_FLUSH` per chunk; libzstd level 3, windowLog 17, checksum,
@@ -63,10 +66,32 @@ ARGS=(); for f in ~/Work/corpora/silesia-20261025/files/*; do ARGS+=("--real-fil
   decoder rejects every unfinished stream after its flush.
 - Wide Brotli smoke (`--real-brotli-wide`): exit 0, one long-distance wire,
   1/1 external check, 2/2 schedules and 10,224 calls pass.
-- The raw-dictionary smoke cannot run in this environment: the installed
-  libbrotli has no shared-dictionary API, so `--real-dictionary-smoke`
-  returns `ReferenceRawDictionaryUnavailable`. The synthetic lane still
-  covers the Vort-only shared-dictionary contracts one-sidedly.
+
+## Raw-dictionary smoke, libbrotli 1.2.0
+
+The system libbrotli 1.0.9 has no shared-dictionary API, so the smoke is run
+against the local RAW-capable 1.2.0 build instead of the system library:
+
+```sh
+LD_LIBRARY_PATH=~/Work/brotli/build-vort \
+  "$BIN" --real-dictionary-smoke
+```
+
+The built-in fixture is a 32 KiB raw dictionary plus a 196,941-byte input
+with cross-chunk repeats and forced flushes. Exit 0, zero failures.
+
+- Four wires (raw Deflate, zlib, Zstd, Brotli; gzip is excluded by the raw
+  dictionary contract) pass Vort round-trip, exact-size and reference
+  interop, 4/4 external checks.
+- Tail schedules pass 2/2 per codec and flush-cut schedules 6/6 per codec.
+- Fault matrix: a missing dictionary is rejected by all four decoders; a
+  wrong dictionary is rejected by zlib and Zstd (required) and produces
+  different output for raw Deflate and Brotli (allowed); no fault returns
+  the original plaintext.
+- Zstd dictionary rotation verifies two frames with different dictionary
+  IDs; the reference decoder rejects both wrong-history variants.
+- zlib dictionary admission verifies the bytewise and paused incremental
+  schedules, including a wrong-ID request followed by resumption.
 
 ## Counter scope
 
@@ -95,8 +120,9 @@ ARGS=(); for f in ~/Work/corpora/silesia-20261025/files/*; do ARGS+=("--real-fil
 - `/tmp/vort-fuzz-real-silesia-20261208.log`: Silesia real-file campaign,
   per-file wire hashes, flush checkpoints and final counts.
 - `/tmp/vort-fuzz-br-wide-20261208.log`: wide Brotli smoke.
-- `/tmp/vort-fuzz-real-dict-20261208.log`: the
-  `ReferenceRawDictionaryUnavailable` environment result.
+- `/tmp/vort-fuzz-real-dict-20261208.log`: raw-dictionary smoke against
+  libbrotli 1.2.0, including the fault matrix, zlib admission schedules and
+  Zstd rotation receipts.
 
 ## What this establishes
 
@@ -110,5 +136,7 @@ The real-file lane extends the same source to 202.1 MiB of Silesia input
 with 64 KiB flush boundaries: every complete wire round-trips, matches the
 exact-size contract and interoperates with the reference decoder, and
 47,806,812 incremental calls over the tail and flush-cut schedules pass with
-zero failures. This is a functional-validation increment, not a performance
-claim.
+zero failures. The raw-dictionary smoke against libbrotli 1.2.0 confirms the
+shared-dictionary contract for raw Deflate, zlib, Zstd and Brotli, including
+the missing/wrong dictionary matrix, zlib admission and Zstd rotation. This
+is a functional-validation increment, not a performance claim.
