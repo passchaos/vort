@@ -31,6 +31,9 @@ Weakest rows: Zstd `mozilla` 1 MiB L3 1.6103, Brotli `x-ray` 64 KiB q6
   won 1.12x on a large SVG.
 - [2026-12-08 out-of-line literal copy](zstd/dense-literal-out-of-line-20261208.md):
   1.00186 over 72 rows, control drift.
+- [2026-12-08 forced-wide split screen](zstd/forced-wide-split-20261208.md):
+  1.01138 overall; wide wins on large L19 rows and loses on 64 KiB rows, so a
+  size-only classifier has about one percent of measured upside.
 - [December 6 entry field loads](decode/zstd-entry-fields-brotli-tree-cache-20261206/README.md):
   4.09% landed; every later local executor change was neutral or worse.
 
