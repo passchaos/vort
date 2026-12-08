@@ -368,12 +368,18 @@ pub inline fn appendForwardWildcopy16(
 ) void {
     const destination_start = written.*;
     const distance = destination_start - repeat_start;
-    const rounded_len = (match_len + 15) & ~@as(usize, 15);
     std.debug.assert(match_len != 0);
     std.debug.assert(distance >= 16);
-    std.debug.assert(output.len - destination_start >= rounded_len);
+    std.debug.assert(output.len - destination_start >= (match_len + 15) & ~@as(usize, 15));
 
+    const rounded_len = (match_len + 15) & ~@as(usize, 15);
     var copied: usize = 0;
+    while (copied + 32 <= rounded_len) : (copied += 32) {
+        const pair_first: @Vector(16, u8) = output[repeat_start + copied ..][0..16].*;
+        output[destination_start + copied ..][0..16].* = pair_first;
+        const pair_second: @Vector(16, u8) = output[repeat_start + copied + 16 ..][0..16].*;
+        output[destination_start + copied + 16 ..][0..16].* = pair_second;
+    }
     while (copied < rounded_len) : (copied += 16) {
         const chunk: @Vector(16, u8) = output[repeat_start + copied ..][0..16].*;
         output[destination_start + copied ..][0..16].* = chunk;

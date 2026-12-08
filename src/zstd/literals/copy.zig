@@ -74,7 +74,17 @@ pub inline fn appendBulkWildcopy16(
 
     const whole_chunks = literal_len / 16;
     var index: usize = 0;
-    while (index < whole_chunks) : (index += 1) {
+    // The source is an independent literal buffer, so two 16-byte moves per
+    // iteration halve the loop overhead without changing the exact tail.
+    while (index + 2 <= whole_chunks) : (index += 2) {
+        const pair_first: @Vector(16, u8) =
+            literals[source_start + index * 16 ..][0..16].*;
+        output[destination_start + index * 16 ..][0..16].* = pair_first;
+        const pair_second: @Vector(16, u8) =
+            literals[source_start + (index + 1) * 16 ..][0..16].*;
+        output[destination_start + (index + 1) * 16 ..][0..16].* = pair_second;
+    }
+    if (index < whole_chunks) {
         const chunk: @Vector(16, u8) =
             literals[source_start + index * 16 ..][0..16].*;
         output[destination_start + index * 16 ..][0..16].* = chunk;
