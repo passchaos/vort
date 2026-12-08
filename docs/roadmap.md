@@ -19,6 +19,14 @@ new work starts from current evidence rather than historical numbers.
   (Brotli preload, safe-run and separately compiled run; Zstd 16-byte
   literal copy; u16 sequence states). See
   [decode-plateau-20261208.md](performance/decode-plateau-20261208.md).
+- Zstd per-block state: removing the accidental 12 KiB all-predefined spec
+  zeroing and skipping previous-table snapshots when the next block cannot
+  use Repeat_Mode takes the `mozilla` 1 MiB L3 row from 1.6103 to 1.4171
+  (-12.0%). The Zstd 1 MiB group moves 1.2322 -> 1.2236, 64 KiB 1.1836 ->
+  1.1906 and full 1.2202 -> 1.2190; control groups stay within 0.2%. A
+  repeat-offset retention bug in the first guard version was found and
+  fixed. See
+  [zstd-block-state-20261209.md](performance/zstd-block-state-20261209.md).
 - Brotli encoder speed: the resolved command cache plus the O(1) command
   alphabet seen bitmap reach geometric mean 1.1784 on the 24-row 1 MiB
   q8/q9 matrix and 1.1662 on the 8-row full-file subset, with byte-identical
@@ -33,9 +41,9 @@ new work starts from current evidence rather than historical numbers.
   HQ path and a command-stream hybrid were all ruled out or rejected. See
   [q10-q11-size-20261208.md](performance/br/q10-q11-size-20261208.md).
 - Next structural targets: a Brotli parser and entropy model co-designed for
-  short-match density; a Zstd decoder state/copy structure change that
-  shortens the remaining match-source load; a Deflate copy/dispatch
-  structure change. Local micro-optimizations are exhausted.
+  short-match density; a Zstd change that cuts every-row cost, namely FSE
+  table construction or the literal loop; a Deflate copy/dispatch structure
+  change. Local micro-optimizations are exhausted.
 
 The first architecture wave removes repeated work before adding more isolated
 micro-kernels:
