@@ -55,8 +55,10 @@ new work starts from current evidence rather than historical numbers.
 - Next structural targets: a Brotli parser and entropy model co-designed for
   short-match density; a Zstd sequence-state or copy-shape change that removes
   the register spills in the dense executor (Vort self time 47% versus
-  libzstd 41% on `dickens` 1 MiB L19); a Deflate copy/dispatch structure
-  change. Local micro-optimizations are exhausted.
+  libzstd 41% on `dickens` 1 MiB L19); a Deflate per-block setup change (the
+  dynamic-header parse plus table build is about 8% of the weakest `mr`
+  64 KiB L6 row, against about 1% for libdeflate's table builder). Local
+  micro-optimizations are exhausted.
 
 The first architecture wave removes repeated work before adding more isolated
 micro-kernels:
