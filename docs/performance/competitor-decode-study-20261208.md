@@ -93,8 +93,19 @@ adds register pressure and a redundant peek after the last symbol. The change
 was reverted. The safe-run count without the preload remains a separate,
 untested candidate.
 
+## Rejected: context-independent safe-run
+
+The safe-run count without the preload (skip `hasDecodedBits` for
+`remaining_bits / 10` leading symbols, then fall back to the checked path)
+was implemented and measured on the same 64 KiB cold matrix. The Brotli
+group regressed from **1.23671** to **1.26288** time ratio (80.86% to 79.18%
+throughput; both intervals exclude parity). The per-symbol staged-bits check
+is cheap; the safe-count computation and its branch cost more than they save,
+and the loop remains serial-chain bound. The change was reverted.
+
 ## Ranked next experiments
 
-1. Brotli safe-run count without the preload (64 KiB q6 group).
-2. Zstd dense-executor alignment/section test (1 MiB group).
-3. Deflate copy-shape or dispatch structure change (`mr` 64 KiB L6).
+1. Zstd dense-executor alignment/section test (1 MiB group).
+2. Deflate copy-shape or dispatch structure change (`mr` 64 KiB L6).
+3. Brotli context-dependent literal loop structural split (compact state or
+   separately compiled loop), not another per-symbol check removal.
