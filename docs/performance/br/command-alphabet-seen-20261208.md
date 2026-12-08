@@ -27,7 +27,9 @@ commands unsplit. The byte alphabet already used a 256-bit seen mask, so the
   weakest row 0.9832, zero wire differences. The resolved command cache is
   disabled below 128 KiB, so this is the seen bitmap's standalone small-row
   result.
-- The full repository gate is pending on this tree.
+- Full repository gate on `ae186bb`: **426/426 steps, 6231/6233 tests (2
+  skipped), exit 0**. The two `failed command` WASI diagnostics are known and
+  non-fatal; the final exit is authoritative.
 
 ## Method
 
