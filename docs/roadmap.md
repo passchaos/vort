@@ -7,6 +7,36 @@ Correctness, compatibility, safety, deterministic behavior and explicit
 resource ownership remain hard constraints, but feature breadth is no longer a
 substitute for competitive throughput, ratio, latency or memory evidence.
 
+## Current status, 2026-12-08
+
+The measured state and the next structural targets are consolidated here so
+new work starts from current evidence rather than historical numbers.
+
+- Decode: the full 216-row cold matrix on the current source measures
+  Deflate 1.1390 (87.79% of libdeflate 1.26), Zstd 1.2124 (82.48% of libzstd
+  1.6.0) and Brotli 1.2013 (83.24% of libbrotli 1.2.0). The decoder is on a
+  plateau: every recent local candidate regressed or stayed below the 3% bar
+  (Brotli preload, safe-run and separately compiled run; Zstd 16-byte
+  literal copy; u16 sequence states). See
+  [decode-plateau-20261208.md](performance/decode-plateau-20261208.md).
+- Brotli encoder speed: the resolved command cache plus the O(1) command
+  alphabet seen bitmap reach geometric mean 1.1784 on the 24-row 1 MiB
+  q8/q9 matrix and 1.1662 on the 8-row full-file subset, with byte-identical
+  wires and a passing full gate (426/426 steps, 6231/6233 tests). See
+  [resolved-command-cache-20261208.md](performance/br/resolved-command-cache-20261208.md)
+  and [command-alphabet-seen-20261208.md](performance/br/command-alphabet-seen-20261208.md).
+- Brotli quality: matched-quality q10/q11 wires are 1.6%/4.0% larger than
+  libbrotli over the 36-row small matrix, worst binary rows 11-16%. Wire
+  structure shows the gap is parser match density (Vort 310 commands /
+  1,601 match bytes versus libbrotli 1,271 / 4,199 on x-ray 16 KiB q11).
+  Block splits, context pruning, the command-state cap, distance search, the
+  HQ path and a command-stream hybrid were all ruled out or rejected. See
+  [q10-q11-size-20261208.md](performance/br/q10-q11-size-20261208.md).
+- Next structural targets: a Brotli parser and entropy model co-designed for
+  short-match density; a Zstd decoder state/copy structure change that
+  shortens the remaining match-source load; a Deflate copy/dispatch
+  structure change. Local micro-optimizations are exhausted.
+
 The first architecture wave removes repeated work before adding more isolated
 micro-kernels:
 
