@@ -30,8 +30,9 @@ commands unsplit. The byte alphabet already used a 256-bit seen mask, so the
   below 128 KiB, so this is the seen bitmap's standalone small-row result.
 - Full repository gate on the main-writer commit `ae186bb`: **426/426 steps,
   6231/6233 tests (2 skipped), exit 0**. The two `failed command` WASI
-  diagnostics are known and non-fatal. The prepared-path extension is a
-  later code change; its gate is recorded separately after it runs.
+  diagnostics are known and non-fatal.
+- Full repository gate on the prepared-path extension `7a6c92f`: **426/426
+  steps, 6231/6233 tests (2 skipped), exit 0**.
 
 ## Method
 
