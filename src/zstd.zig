@@ -13415,6 +13415,8 @@ noinline fn decodeRawOrRleZstandardFrameIntoBufferWithSequenceWorkspace(
             },
             2 => {
                 if (frame.len - offset.* < block_len) return error.TruncatedFrame;
+                frame_state.retain_sequence_tables = !last and
+                    nextBlockMayUsePreviousSequenceTables(frame, offset.* + block_len);
                 if (use_sequence_cache and sequence_workspace == null)
                     sequence_workspace = decoder.sequenceWorkspace();
                 if (sequence_workspace) |workspace| {
