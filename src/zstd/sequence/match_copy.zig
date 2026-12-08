@@ -806,6 +806,29 @@ test "Zstd bounded forward wildcopy handles overlapping long matches" {
     }
 }
 
+test "Zstd paired forward wildcopy preserves long overlapping matches" {
+    // Lengths above one chunk exercise the two-move loop; distances from one
+    // chunk up to several chunks keep every load ordered after the store that
+    // initializes it.
+    inline for (.{ @as(usize, 17), 32, 33, 64, 127, 191, 255 }) |match_len| {
+        inline for (.{ @as(usize, 16), 17, 31, 32, 47, 64 }) |distance| {
+            var expected: [512]u8 = undefined;
+            for (&expected, 0..) |*byte, index| byte.* = @truncate(index * 29 + 13);
+            var actual = expected;
+            const destination_start = 160;
+            const rounded_len = (match_len + 15) & ~@as(usize, 15);
+            const logical_end = destination_start + rounded_len;
+            var expected_written: usize = destination_start;
+            var actual_written: usize = destination_start;
+            append(&expected, &expected_written, destination_start - distance, match_len);
+            appendForwardWildcopy16(actual[0..logical_end], &actual_written, destination_start - distance, match_len);
+            try std.testing.expectEqual(expected_written, actual_written);
+            try std.testing.expectEqualSlices(u8, expected[0..expected_written], actual[0..actual_written]);
+            try std.testing.expectEqualSlices(u8, expected[logical_end..], actual[logical_end..]);
+        }
+    }
+}
+
 test "Zstd single-move 16-byte wildcopy preserves logical output and suffix" {
     for (3..17) |match_len| {
         inline for (.{ @as(usize, 16), 23, 32 }) |distance| {
