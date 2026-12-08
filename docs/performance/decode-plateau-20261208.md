@@ -83,3 +83,12 @@ The acceptance gate remains the 72-row matched matrix: at least 3% geometric
 mean with a confidence interval excluding parity, weak-row improvement of at
 least 20% when repairing a cliff, and no control row below 0.98. No production
 change accompanies this consolidation.
+
+## Current-source 1 MiB recheck, 2026-12-08
+
+A 1 MiB recheck on `4f5f42b` (the decode code is unchanged since `1c4af02`;
+the later commits are Brotli encoder and documentation changes) gives time
+ratios Brotli 1.1508, Deflate 1.1094 and Zstd 1.2357, all within noise of the
+baseline table above. The 1 MiB throughputs are 86.9%, 90.1% and 80.9%.
+The plateau numbers are current; no decode regression came from the encoder
+work.
