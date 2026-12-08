@@ -28,6 +28,11 @@ commands unsplit. The byte alphabet already used a 256-bit seen mask, so the
   zero wire differences. The one 0.9792 single-iteration row repeated at
   0.9937-1.0295 over three iterations. The resolved command cache is disabled
   below 128 KiB, so this is the seen bitmap's standalone small-row result.
+- Full-file subset (`xml`, `ooffice`, `reymont`, `x-ray`; q8/q9; 8 rows):
+  geometric mean **1.1662**, weakest row 1.1214, zero wire differences.
+- The final q8 profile no longer lists `recordFrequency`; the top remaining
+  costs are the adaptive split writer (21.59% self) and the hash matcher
+  (19.42% self).
 - Full repository gate on the main-writer commit `ae186bb`: **426/426 steps,
   6231/6233 tests (2 skipped), exit 0**. The two `failed command` WASI
   diagnostics are known and non-fatal.
