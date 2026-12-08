@@ -27,6 +27,12 @@ new work starts from current evidence rather than historical numbers.
   repeat-offset retention bug in the first guard version was found and
   fixed. See
   [zstd-block-state-20261209.md](performance/zstd-block-state-20261209.md).
+- Zstd copy loops: unrolling the 16-byte match and literal copy loops to two
+  moves per iteration moves the Zstd 1 MiB group 1.2322 -> 1.2113 (-1.70%),
+  64 KiB 1.1836 -> 1.1758 and full 1.2202 -> 1.2061; all 72 Zstd rows
+  1.2119 -> 1.1976 (83.50% of libzstd 1.6.0). Controls stay within 0.55%.
+  The `mozilla` 1 MiB L3 row now reaches 1.387. See
+  [zstd-copy-unroll-20261209.md](performance/zstd-copy-unroll-20261209.md).
 - Brotli encoder speed: the resolved command cache plus the O(1) command
   alphabet seen bitmap reach geometric mean 1.1784 on the 24-row 1 MiB
   q8/q9 matrix and 1.1662 on the 8-row full-file subset, with byte-identical
@@ -41,8 +47,9 @@ new work starts from current evidence rather than historical numbers.
   HQ path and a command-stream hybrid were all ruled out or rejected. See
   [q10-q11-size-20261208.md](performance/br/q10-q11-size-20261208.md).
 - Next structural targets: a Brotli parser and entropy model co-designed for
-  short-match density; a Zstd change that cuts every-row cost, namely FSE
-  table construction or the literal loop; a Deflate copy/dispatch structure
+  short-match density; a Zstd sequence-state or copy-shape change that removes
+  the register spills in the dense executor (Vort self time 47% versus
+  libzstd 41% on `dickens` 1 MiB L19); a Deflate copy/dispatch structure
   change. Local micro-optimizations are exhausted.
 
 The first architecture wave removes repeated work before adding more isolated

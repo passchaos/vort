@@ -1,0 +1,130 @@
+{
+  "schema": "vort.decode-matrix-summary.v1",
+  "complete": true,
+  "completed_rows": 216,
+  "expected_rows": 216,
+  "elapsed_seconds": 336.6190822124481,
+  "groups": {
+    "brotli/cold/1048576": {
+      "time_ratio_geomean": 1.1526614380584912,
+      "throughput_ratio_geomean": 0.8675574344573983,
+      "ci95": [
+        1.1513253254787323,
+        1.1540561729807246
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365649,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.3275925828932829
+    },
+    "brotli/cold/65536": {
+      "time_ratio_geomean": 1.233451860498679,
+      "throughput_ratio_geomean": 0.8107328968604454,
+      "ci95": [
+        1.2305330028529964,
+        1.2362016465793133
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365650,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.5716524310211293
+    },
+    "brotli/cold/full": {
+      "time_ratio_geomean": 1.215370019346205,
+      "throughput_ratio_geomean": 0.8227946913960731,
+      "ci95": [
+        1.212626517043086,
+        1.2181471367200796
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365651,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.53906816690551
+    },
+    "deflate/cold/1048576": {
+      "time_ratio_geomean": 1.1089522329861137,
+      "throughput_ratio_geomean": 0.9017520955859981,
+      "ci95": [
+        1.1070537589516176,
+        1.1108257396042203
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365652,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.199147122427128
+    },
+    "deflate/cold/65536": {
+      "time_ratio_geomean": 1.1656772567389686,
+      "throughput_ratio_geomean": 0.8578703875526766,
+      "ci95": [
+        1.163830833130774,
+        1.1674494633867425
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365653,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.2450318010331187
+    },
+    "deflate/cold/full": {
+      "time_ratio_geomean": 1.1410793932237795,
+      "throughput_ratio_geomean": 0.876363210078484,
+      "ci95": [
+        1.137688129447059,
+        1.1444031589791666
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365654,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.2100637917821233
+    },
+    "zstd/cold/1048576": {
+      "time_ratio_geomean": 1.2112860213460988,
+      "throughput_ratio_geomean": 0.8255688436730267,
+      "ci95": [
+        1.2085465833730453,
+        1.214081138941309
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365655,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.43382834914142
+    },
+    "zstd/cold/65536": {
+      "time_ratio_geomean": 1.1758045110608155,
+      "throughput_ratio_geomean": 0.8504815133748688,
+      "ci95": [
+        1.174656298869527,
+        1.1769187591192714
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365656,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.530015492476097
+    },
+    "zstd/cold/full": {
+      "time_ratio_geomean": 1.2061170817266065,
+      "throughput_ratio_geomean": 0.829106904421301,
+      "ci95": [
+        1.2023968558915814,
+        1.2101300641065622
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365657,
+      "resamples": 2000,
+      "rows": 24,
+      "weakest_time_ratio": 1.483280991170752
+    }
+  },
+  "interpretation": "time ratios above one mean Vort slower; Deflate prepared rows retain only reference context and are separately labeled; developer-host observations do not prove industry leadership",
+  "sampling_mode": "paired-wall-time",
+  "perf_group": null,
+  "wall_time_scope": "declared paired API lifecycles; development-host observations"
+}
