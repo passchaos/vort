@@ -15301,15 +15301,22 @@ fn parseSequenceModeSpecInto(
         const bitstream_offset = offset.*;
         if (bitstream_offset >= block.len) return error.TruncatedFrame;
         offset.* = block.len;
-        spec.* = .{
-            .ll_mode = .predefined,
-            .of_mode = .predefined,
-            .ml_mode = .predefined,
-            .literal_rle = null,
-            .offset_rle = null,
-            .match_rle = null,
-            .bitstream_offset = bitstream_offset,
-        };
+        // Field-wise assignment keeps the 12 KiB of FSE entry arrays
+        // uninitialized. The predefined modes never read them, while a struct
+        // literal makes the compiler zero the whole spec per block.
+        spec.ll_mode = .predefined;
+        spec.of_mode = .predefined;
+        spec.ml_mode = .predefined;
+        spec.literal_rle = null;
+        spec.offset_rle = null;
+        spec.match_rle = null;
+        spec.literal_fse.len = 0;
+        spec.literal_fse.accuracy_log = 0;
+        spec.offset_fse.len = 0;
+        spec.offset_fse.accuracy_log = 0;
+        spec.match_fse.len = 0;
+        spec.match_fse.accuracy_log = 0;
+        spec.bitstream_offset = bitstream_offset;
         return;
     }
 
@@ -16074,7 +16081,7 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
         try copyLiteralsFromSection(block, section, literal_offset, output, written, last_literals);
     }
     if (continuation.retainsState()) {
-        frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -16167,7 +16174,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
                 &state,
                 allow_wildcopy,
             )) {
-                if (continuation.retainsState()) frame_state.previous_tables = spec.tables();
+                if (continuation.retainsState() and frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
                 return;
             }
         } else if (section.regenerated_size <= split_huffman_literal_capacity) {
@@ -16181,7 +16188,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
                 &state,
                 allow_wildcopy,
             )) {
-                if (continuation.retainsState()) frame_state.previous_tables = spec.tables();
+                if (continuation.retainsState() and frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
                 return;
             }
         } else if (try tryDecodeAllFseSplitWideHuffmanSequences(
@@ -16194,7 +16201,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
             &state,
             allow_wildcopy,
         )) {
-            if (continuation.retainsState()) frame_state.previous_tables = spec.tables();
+            if (continuation.retainsState() and frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
             return;
         }
     }
@@ -16349,7 +16356,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
         try copyLiteralsFromSection(block, section, literal_offset, output, written, last_literals);
     }
     if (continuation.retainsState()) {
-        frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -16688,7 +16695,7 @@ noinline fn decodeAllFseRawSequences(
     state.remaining = remaining;
     state.reader = reader;
     if (continuation.retainsState()) {
-        frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -16842,7 +16849,7 @@ inline fn decodeAllFseHuffmanSequencesImpl(
     try copyLiteralsFromHuffmanStateFast(&huffman_state, &section, literal_offset, output[written.*..][0..last_literals]);
     written.* += last_literals;
     if (continuation.retainsState()) {
-        frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -17055,7 +17062,7 @@ inline fn tryDecodeMediumSplitHuffmanSequencesImpl(
     state.ml_state = ml_state;
     state.of_state = of_state;
     if (continuation.retainsState()) {
-        frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
     return true;
@@ -18113,7 +18120,7 @@ noinline fn decodeFseFseRleSequences(
     @memcpy(output[written.*..][0..last_literals], literals[literal_offset..]);
     written.* += last_literals;
     if (continuation.retainsState()) {
-        frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -18190,7 +18197,7 @@ noinline fn decodeFseRleRleRawSequences(
     @memcpy(output[written.*..][0..last_literals], literals[literal_offset..]);
     written.* += last_literals;
     if (continuation.retainsState()) {
-        frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
