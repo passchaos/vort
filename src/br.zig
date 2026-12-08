@@ -14216,6 +14216,16 @@ fn chooseDistanceContextPlan(
     return .{ .tree_count = best_tree_count, .map = best_map };
 }
 
+/// Per-command resolution shared by the writer's counting and emission passes.
+/// Large plans would otherwise recompute the distance, recent symbol and
+/// command entry for every command in the second pass.
+const ResolvedCommand = struct {
+    symbol: u16,
+    wire_distance: u32,
+    recent_symbol: u8,
+};
+const no_recent_symbol: u8 = 0xff;
+
 inline fn encodeCommandPlanWithOptionsWriteInternal(
     comptime allow_adaptive_split: bool,
     comptime distance_capacity: usize,
@@ -14453,6 +14463,18 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
     // prior recomputation path rather than scaling stack usage with input size.
     var command_symbols: [planned_command_symbol_cache_capacity]u16 = undefined;
     const cache_command_symbols = commands.len <= command_symbols.len;
+    // The counting pass already resolves every command. Retain that resolution
+    // for the emission pass on plans too large for the stack symbol cache.
+    // Exact HQ commands keep the recomputation path because their selection
+    // also carries repeated-distance state.
+    // The same-last plan is chosen after the counting pass and rewrites the
+    // command symbol during emission, so those plans keep the recomputation
+    // path. Recent-distance plans never enable it.
+    const resolved_commands = if (!common_ready and !has_exact_commands and !optimize_same_last_distance and commands.len > command_symbols.len)
+        try allocator.alloc(ResolvedCommand, commands.len)
+    else
+        null;
+    defer if (resolved_commands) |resolved| allocator.free(resolved);
     const frequency_start = if (io) |active| std.Io.Clock.awake.now(active) else null;
     var last_distances = options.starting_last_distances;
     var literal_index: usize = 0;
@@ -14507,6 +14529,11 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
                 same_last_shape_counts[shape.insert_code][shape.copy_code] += 1;
             }
             if (cache_command_symbols) command_symbols[command_index] = encoding.symbol;
+            if (resolved_commands) |resolved| resolved[command_index] = .{
+                .symbol = encoding.symbol,
+                .wire_distance = @intCast(wire_distance),
+                .recent_symbol = if (recent_symbol) |symbol| @intCast(symbol) else no_recent_symbol,
+            };
             if (options.command_split) |split| {
                 command_block_frequencies[split.blockIndex(command_index)][encoding.symbol] += 1;
             } else if (adaptive_command_split) |split| {
@@ -15236,15 +15263,31 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
     adaptive_distance_block_index = 0;
     adaptive_distance_block_end = if (adaptive_distance_split) |split| split.lengths[0] else 0;
     for (commands, 0..) |command, command_index| {
-        const wire_distance = if (command.has_copy) try commandWireDistance(
-            command,
-            options.window_bits,
-            options.compound_dictionary_size,
-            options.initial_output_pos,
-        ) else 0;
-        const exact_selection = try resolveHqCommand(command, wire_distance, options.distance_parameters, last_distances, distance_format);
-        const optimized_shape = if (same_last_distance_plan.enabled) sameLastDistanceShape(command, wire_distance, last_distances[3]) else null;
-        const recent_symbol = if (exact_selection) |selected|
+        const resolved = if (resolved_commands) |cache| cache[command_index] else null;
+        const wire_distance = if (resolved) |cached|
+            @as(usize, cached.wire_distance)
+        else if (command.has_copy)
+            try commandWireDistance(
+                command,
+                options.window_bits,
+                options.compound_dictionary_size,
+                options.initial_output_pos,
+            )
+        else
+            0;
+        const exact_selection = if (resolved != null)
+            null
+        else
+            try resolveHqCommand(command, wire_distance, options.distance_parameters, last_distances, distance_format);
+        const optimized_shape: ?SameLastDistanceShape = if (resolved != null)
+            null
+        else if (same_last_distance_plan.enabled)
+            sameLastDistanceShape(command, wire_distance, last_distances[3])
+        else
+            null;
+        const recent_symbol = if (resolved) |cached|
+            if (cached.recent_symbol != no_recent_symbol) @as(?u4, @intCast(cached.recent_symbol)) else null
+        else if (exact_selection) |selected|
             selected.recent_symbol
         else if (optimized_shape != null)
             @as(?u4, 0)
@@ -15256,11 +15299,18 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
             same_last_distance_plan.use_implicit[shape.insert_code][shape.copy_code]
         else
             recent_symbol == 0;
-        const encoding = if (exact_selection) |selected| selected.command else if (cache_command_symbols and !same_last_distance_plan.enabled) blk: {
+        const encoding = if (resolved) |cached|
+            CommandEncoding{ .symbol = cached.symbol, .command = command_lut.entries[cached.symbol] }
+        else if (exact_selection) |selected|
+            selected.command
+        else if (cache_command_symbols and !same_last_distance_plan.enabled) blk: {
             const symbol = command_symbols[command_index];
             break :blk CommandEncoding{ .symbol = symbol, .command = command_lut.entries[symbol] };
-        } else if (optimized_shape) |shape| commandEntryForCodes(shape.insert_code, shape.copy_code, use_last_distance) orelse unreachable else commandEntryForLengthsAndDistance(command.insert_len, command.copy_len, use_last_distance) orelse
-            commandEntryForLengths(command.insert_len, command.copy_len) orelse unreachable;
+        } else if (optimized_shape) |shape|
+            commandEntryForCodes(shape.insert_code, shape.copy_code, use_last_distance) orelse unreachable
+        else
+            commandEntryForLengthsAndDistance(command.insert_len, command.copy_len, use_last_distance) orelse
+                commandEntryForLengths(command.insert_len, command.copy_len) orelse unreachable;
         if (adaptive_command_split) |split| {
             if (command_index > adaptive_command_block_end) return error.InvalidBlockPlan;
             if (command_index == adaptive_command_block_end) {
