@@ -39,6 +39,13 @@ pass and consume it during emission, skipping `commandWireDistance`,
 recomputation path. Same-last plans also keep it: the plan is chosen after
 the counting pass and rewrites the command symbol during emission.
 
+The array is allocated in both the plain and prepared paths even when the
+prepared cache hits. Only the counting pass fills it, and a hit leaves it
+unused. This preserves the prepared-cache allocation-parity contract, which
+compares the plain and cached writers' allocation sequences and fail-index
+sweeps. The first version allocated only on a counting miss and failed
+`Brotli prepared command distance context wire and resource parity`.
+
 ## Wire identity
 
 Interleaved baseline/candidate runs on the same XML input, three pairs, all
@@ -54,21 +61,23 @@ round per process:
 
 | Pair | Baseline ns | Candidate ns | Speedup |
 | --- | ---: | ---: | ---: |
-| 1 | 4,004,757,216 | 3,580,110,082 | 1.1186 |
-| 2 | 4,040,778,236 | 3,589,531,750 | 1.1257 |
-| 3 | 4,015,409,176 | 3,566,218,140 | 1.1260 |
+| 1 | 4,020,259,286 | 3,557,822,455 | 1.1300 |
+| 2 | 4,018,243,685 | 3,553,771,040 | 1.1307 |
 
-Geometric mean speedup is about **1.123x** (12.3% faster) on this row.
+Geometric mean speedup is about **1.130x** (13.0% faster) on this row. An
+earlier three-pair screen before the allocation-parity fix measured
+1.1186/1.1257/1.1260; the fix adds only an unused allocation on a prepared
+hit, so the gain is stable.
 
 ## Validation status
 
-- Focused `Brotli q8 prepared distance pair extends beyond 64 KiB` passes.
-- The full Brotli suite and the `br shared split planning` resource sweep
-  were started but not completed in this session; the split sweep was stopped
-  after 28 minutes. The full gate and the frozen 36-row level ladder remain
-  pending.
+- Focused `Brotli q8 prepared distance pair extends beyond 64 KiB` and
+  `Brotli prepared command distance context wire and resource parity` pass.
+- The first repository gate found the parity failure above and stopped; the
+  allocation-parity fix is applied and the full gate is rerunning.
+- The frozen 36-row level ladder and q10/q11 rows remain pending.
 - This is a one-row ReleaseFast screen on a Core i7-10700K, not the formal
-  72-row acceptance matrix. q10/q11 rows are not measured here.
+  72-row acceptance matrix.
 
 ## Raw evidence
 

@@ -14469,12 +14469,16 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
     // also carries repeated-distance state.
     // The same-last plan is chosen after the counting pass and rewrites the
     // command symbol during emission, so those plans keep the recomputation
-    // path. Recent-distance plans never enable it.
-    const resolved_commands = if (!common_ready and !has_exact_commands and !optimize_same_last_distance and commands.len > command_symbols.len)
+    // path. Recent-distance plans never enable it. Allocate the array in both
+    // the plain and prepared paths so the prepared-cache allocation parity
+    // contract sees the same allocation sequence; only the counting pass
+    // fills it, and a prepared hit leaves it unused.
+    const resolved_commands = if (!has_exact_commands and !optimize_same_last_distance and commands.len > command_symbols.len)
         try allocator.alloc(ResolvedCommand, commands.len)
     else
         null;
     defer if (resolved_commands) |resolved| allocator.free(resolved);
+    const resolved_ready = !common_ready and resolved_commands != null;
     const frequency_start = if (io) |active| std.Io.Clock.awake.now(active) else null;
     var last_distances = options.starting_last_distances;
     var literal_index: usize = 0;
@@ -15263,7 +15267,7 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
     adaptive_distance_block_index = 0;
     adaptive_distance_block_end = if (adaptive_distance_split) |split| split.lengths[0] else 0;
     for (commands, 0..) |command, command_index| {
-        const resolved = if (resolved_commands) |cache| cache[command_index] else null;
+        const resolved = if (resolved_ready) resolved_commands.?[command_index] else null;
         const wire_distance = if (resolved) |cached|
             @as(usize, cached.wire_distance)
         else if (command.has_copy)
