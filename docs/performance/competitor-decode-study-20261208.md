@@ -1,0 +1,89 @@
+# Competitor decode implementation study, 2026-12-08
+
+A source-level comparison against the local best implementations, tied to
+the [2026-12-08 cold matrix](decode/current-baseline-20261208/README.md):
+Deflate 87.71% of libdeflate 1.26, Zstd 82.49% of libzstd 1.6.0, Brotli
+83.39% of libbrotli 1.2.0 over 72 rows each.
+
+Local checkouts: `~/Work/brotli` (v1.2.0-169), `~/Work/zstd`
+(v1.4.7-3067), `~/Work/libdeflate` (c7e5386), `~/Work/zlib-ng` (a046705).
+This is a code study, not a new measurement; every candidate below still
+needs the 216-row cold matrix and the full gate.
+
+## Brotli
+
+The reference splits the literal work by context shape:
+
+- `c/dec/decode.c:438-530`: `PreloadSymbol` peeks the next Huffman entry's
+  packed `bits`/`value` into registers; `ReadPreloadedSymbol` consumes the
+  current entry and preloads the next in the same iteration.
+  `BrotliCopyPreloadedSymbolsToU8` first derives a safe symbol count from the
+  input guard (`(guard_in - next_in) * 8 / 15 - 4`) and then runs a literal
+  loop with no per-symbol input check.
+- `c/dec/decode.c:2058-2120`: the trivial-literal-context path batches a
+  whole insert run with that loop. The context-dependent path cannot preload
+  because the next tree depends on the current literal.
+
+Vort already separates the same two shapes in
+`src/br.zig:20654 processExternalLiteralLookupCompressedPayload` and hoists
+block switches per run, but each literal still calls
+`decodeValueFast10` (`src/huffman.zig:962`) with a per-symbol bit-availability
+check. It has neither the preload pipeline nor the guard-derived safe run.
+
+Candidate: add a preload pipeline and a safe-run count to the
+context-independent path only; keep the context-dependent code byte-identical.
+Target: the Brotli 64 KiB q6 group (81.18% of libbrotli).
+
+## Zstd
+
+- `lib/decompress/zstd_decompress_block.c:1530-1570`: the sequence loops are
+  explicitly aligned (`.p2align 6/5/4`) because loop placement between the
+  DSB and MITE caused about 10% swings on Coffee Lake. `ZSTD_execSequence`
+  (1009) uses a 32-byte wildcopy with a separate split-literal-buffer path;
+  `ZSTD_decodeSequence` (1237) keeps the FSE states compact.
+- Vort landed the entry-field loads (4.09%); every later local executor
+  change was neutral or worse. The remaining 17.5% gap is register- and
+  out-of-order-overlap-bound.
+
+Candidate: test a dedicated aligned hot-loop section for the dense executor
+(the Brotli code already uses `code_sections` for placement), measured on
+the Zstd 1 MiB group (81.13%). If alignment is neutral, the next structural
+step is a compact sequence-state representation, as recorded in the plateau
+note.
+
+## Deflate
+
+- libdeflate `lib/decompress_template.h:337-600`: a fastloop with precomputed
+  safe input/output bounds, branchless refill, the next litlen entry
+  preloaded before each iteration, up to two extra fast literals per
+  iteration under precise `CAN_CONSUME_AND_THEN_PRELOAD` accounting, and an
+  unconditional five-word wildcopy for offset >= word plus an RLE path for
+  offset 1.
+- zlib-ng `inffast_tpl.h`: 8-byte refill, safe bounds and `chunkcopy_safe`;
+  libdeflate remains the faster reference on this host.
+- Vort `src/deflate/semantic/fast_block.zig` already implements stride runs:
+  it loads a whole run of table entries at a stride before any of them is
+  known, then keeps the run when every entry is a stride literal. That is
+  competitive with the reference's two-extra-literal batching. The remaining
+  12.3% gap is about seven instructions per token and the
+  literal-versus-length dispatch branch, which libdeflate also pays.
+
+Candidate: no further local loop edit is justified by this study; the next
+Deflate gain needs a different copy shape or block/decoder structure,
+measured on the `mr` 64 KiB L6 row (80.4%).
+
+## Cross-cutting observations
+
+- All three references use a safe-region fast loop with a checked slow tail;
+  Vort uses the same pattern.
+- The reference comments show that hot-loop placement and alignment can move
+  whole-codec results on some CPUs; Vort's `code_sections` mechanism can test
+  this without changing wire behavior.
+- None of the candidate techniques changes the wire. Each one must pass the
+  216-row cold matrix, the control floor, and the full repository gate.
+
+## Ranked next experiments
+
+1. Brotli context-independent preload and safe-run loop (64 KiB q6 group).
+2. Zstd dense-executor alignment/section test (1 MiB group).
+3. Deflate copy-shape or dispatch structure change (`mr` 64 KiB L6).
