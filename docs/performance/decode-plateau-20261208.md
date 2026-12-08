@@ -84,6 +84,15 @@ mean with a confidence interval excluding parity, weak-row improvement of at
 least 20% when repairing a cliff, and no control row below 0.98. No production
 change accompanies this consolidation.
 
+## Rejected: u16 Zstd sequence states
+
+Narrowing the three FSE states in `SequenceDecodeState` from `usize` to
+`u16` requires casts across the parser, executor and cursor APIs, while
+x86-64 registers are 64-bit and the reference libzstd also uses `size_t`
+FSE states. The prototype was abandoned at the compile stage. A compact
+state representation needs a different packing or ownership design, not a
+field-width change.
+
 ## Rejected: 16-byte Zstd literal copy
 
 A 16-byte unconditional literal copy in the dense wildcopy path (with a
