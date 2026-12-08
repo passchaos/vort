@@ -99,5 +99,8 @@ A 1 MiB recheck on `4f5f42b` (the decode code is unchanged since `1c4af02`;
 the later commits are Brotli encoder and documentation changes) gives time
 ratios Brotli 1.1508, Deflate 1.1094 and Zstd 1.2357, all within noise of the
 baseline table above. The 1 MiB throughputs are 86.9%, 90.1% and 80.9%.
-The plateau numbers are current; no decode regression came from the encoder
-work.
+
+A full 216-row cold recheck on the same source gives all-72-row ratios
+Deflate **1.1390** (87.79%), Zstd **1.2124** (82.48%) and Brotli **1.2013**
+(83.24%), within noise of the baseline table. The plateau numbers are
+current; no decode regression came from the encoder work.
