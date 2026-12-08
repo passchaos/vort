@@ -247,6 +247,28 @@ pub fn PrefixAlphabetFor(comptime capacity: usize) type {
                 (left_frequency == right_frequency and left_symbol < right_symbol);
         }
 
+        /// Number of 64-bit words needed for the active-symbol bitmap.
+        pub const seen_words = (capacity + 63) / 64;
+        pub const Seen = [seen_words]u64;
+
+        /// O(1) sparse collection for any alphabet width. `seen` is cleared
+        /// once per plan; the first-seen symbol order matches
+        /// `recordFrequency`.
+        pub fn recordFrequencySeen(self: *Self, frequencies: *[capacity]u32, seen: *Seen, symbol: usize) !void {
+            if (symbol >= capacity) return error.InvalidBlockPlan;
+            const word = symbol >> 6;
+            const mask = @as(u64, 1) << @intCast(symbol & 63);
+            if (seen[word] & mask != 0) {
+                frequencies[symbol] += 1;
+                return;
+            }
+            if (self.len == capacity) return error.InvalidBlockPlan;
+            seen[word] |= mask;
+            frequencies[symbol] = 1;
+            self.symbols[self.len] = @intCast(symbol);
+            self.len += 1;
+        }
+
         /// Increment one symbol without requiring the dense frequency array to
         /// be zero-initialized. This is intended for small event streams such
         /// as Brotli command plans, where the active set is much smaller than

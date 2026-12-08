@@ -14420,6 +14420,7 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
     var command_frequencies: [704]u32 = undefined;
     var command_alphabet: command_plan.PrefixAlphabet = undefined;
     command_alphabet.len = 0;
+    var command_seen: command_plan.PrefixAlphabet.Seen = @splat(0);
     var command_block_frequencies: [command_block_split.max_regions][704]u32 = undefined;
     if (options.command_split != null) @memset(&command_block_frequencies, @splat(0));
     const adaptive_command_type_count: usize = if (adaptive_command_split) |split| split.type_count else 0;
@@ -14556,7 +14557,7 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
                     ) catch return error.IntegerOverflow;
                 }
                 adaptive_command_block_frequencies.?[split.types[adaptive_command_block_index]][encoding.symbol] += 1;
-            } else try command_alphabet.recordFrequency(&command_frequencies, encoding.symbol);
+            } else try command_alphabet.recordFrequencySeen(&command_frequencies, &command_seen, encoding.symbol);
             const literal_bytes: []const u8 = if (literal_model == null) input[command.insert_start..][0..command.insert_len] else &.{};
             for (literal_bytes, command.insert_start..) |literal, position| {
                 if (options.literal_split) |split| {
