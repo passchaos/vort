@@ -84,6 +84,15 @@ mean with a confidence interval excluding parity, weak-row improvement of at
 least 20% when repairing a cliff, and no control row below 0.98. No production
 change accompanies this consolidation.
 
+## Rejected: 16-byte Zstd literal copy
+
+A 16-byte unconditional literal copy in the dense wildcopy path (with a
+`literal_offset + 16 <= literals.len` tail guard) removed the 1-byte and
+2..15-byte literal branches. The 1 MiB matrix moved the Zstd time ratio from
+**1.23572** to **1.23080**, but the 95% intervals overlap
+(1.2327-1.2390 versus 1.2281-1.2334). The result does not establish a gain
+and is below the 3% bar; the change was reverted.
+
 ## Current-source 1 MiB recheck, 2026-12-08
 
 A 1 MiB recheck on `4f5f42b` (the decode code is unchanged since `1c4af02`;
