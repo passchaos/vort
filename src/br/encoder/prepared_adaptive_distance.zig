@@ -180,6 +180,7 @@ pub const Prepared = struct {
         var command_frequencies: [command_capacity]u32 = undefined;
         var command_alphabet: command_plan.PrefixAlphabet = undefined;
         command_alphabet.len = 0;
+        var command_seen: command_plan.PrefixAlphabet.Seen = @splat(0);
         var payload_extra_bits: bit_count.BitCount = 0;
         var last_distances = options.starting_last_distances;
         var distance_count: usize = 0;
@@ -208,7 +209,7 @@ pub const Prepared = struct {
                 return error.InvalidBlockPlan;
             command_symbol.* = encoding.symbol;
             if (borrowed == null)
-                try command_alphabet.recordFrequency(&command_frequencies, encoding.symbol);
+                try command_alphabet.recordFrequencySeen(&command_frequencies, &command_seen, encoding.symbol);
             payload_extra_bits = try weighted_payload.add(
                 payload_extra_bits,
                 @as(bit_count.BitCount, encoding.command.insert_extra_bits) + encoding.command.copy_extra_bits,

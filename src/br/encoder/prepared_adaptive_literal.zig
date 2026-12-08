@@ -134,6 +134,7 @@ pub const Prepared = struct {
         var distance_frequencies: [common_plan.distance_capacity]u32 = @splat(0);
         var command_alphabet: command_plan.PrefixAlphabet = undefined;
         command_alphabet.len = 0;
+        var command_seen: command_plan.PrefixAlphabet.Seen = @splat(0);
         var command_symbols: [common_plan.symbol_capacity]u16 = undefined;
         const cache_symbols = commands.len <= command_symbols.len;
         var literal_count: usize = 0;
@@ -153,7 +154,7 @@ pub const Prepared = struct {
             const recent = if (command.has_copy and compound_wire.canUseRecentDistance(command.source)) S.recentDistance(physical, &repeats) else null;
             const encoded = command_encoding.forLengths(command.insert_len, command.copy_len, recent == 0) orelse
                 command_encoding.forLengths(command.insert_len, command.copy_len, false) orelse return error.InvalidBlockPlan;
-            try command_alphabet.recordFrequency(&command_frequencies, encoded.symbol);
+            try command_alphabet.recordFrequencySeen(&command_frequencies, &command_seen, encoded.symbol);
             if (cache_symbols) command_symbols[command_index] = encoded.symbol;
             extras = try weighted.add(extras, @as(bit_count.BitCount, encoded.command.insert_extra_bits) + encoded.command.copy_extra_bits);
             for (input[command.insert_start..][0..command.insert_len]) |literal| {
