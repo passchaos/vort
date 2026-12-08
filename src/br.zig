@@ -14225,6 +14225,10 @@ const ResolvedCommand = struct {
     recent_symbol: u8,
 };
 const no_recent_symbol: u8 = 0xff;
+/// The cache wins on the measured 1 MiB rows but loses on some 16 KiB
+/// single-block rows. Enable it only for writer inputs of at least 128 KiB;
+/// the 4/16/64 KiB ladder rows keep the old path.
+const resolved_command_min_input_len: usize = 128 * 1024;
 
 inline fn encodeCommandPlanWithOptionsWriteInternal(
     comptime allow_adaptive_split: bool,
@@ -14473,7 +14477,8 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
     // the plain and prepared paths so the prepared-cache allocation parity
     // contract sees the same allocation sequence; only the counting pass
     // fills it, and a prepared hit leaves it unused.
-    const resolved_commands = if (!has_exact_commands and !optimize_same_last_distance and commands.len > command_symbols.len)
+    const resolved_commands = if (!has_exact_commands and !optimize_same_last_distance and
+        input.len >= resolved_command_min_input_len and commands.len > command_symbols.len)
         try allocator.alloc(ResolvedCommand, commands.len)
     else
         null;
