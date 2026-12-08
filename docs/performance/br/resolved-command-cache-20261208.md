@@ -114,6 +114,15 @@ Four 1 MiB prefixes (`dickens`, `mozilla`, `xml`, `x-ray`) at q10 and q11,
   geometric mean 1.0988, weakest row 1.0093, zero wire changes.
 - Measurements are from a Core i7-10700K ReleaseFast development host.
 
+## Rejected explicit-distance extension
+
+Caching the explicit distance encoding in `ResolvedCommand` as well, to
+remove the emission-side `distance.encodeWithFormat`, was tried after the
+accepted cache. On the 1 MiB XML q8 row the candidate/candidate speedup was
+1.0133 and 0.9998 across two pairs, within noise, while the record grew from
+8 to 16 bytes per command. The extension was reverted; the accepted cache
+stores only the symbol, wire distance and recent symbol.
+
 ## Raw evidence
 
 - `/tmp/vort-br-q8-xml-20261208.perf`: perf data.
