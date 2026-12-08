@@ -95,18 +95,23 @@ single-iteration row was 0.9429; three-iteration repeats of `nci` 16 KiB q9,
 `x-ray` 64 KiB q9 and `dickens` 64 KiB q8 stayed in 0.9836-1.0203,
 consistent with measurement noise on the unchanged path.
 
+### q10/q11 non-regression subset
+
+Four 1 MiB prefixes (`dickens`, `mozilla`, `xml`, `x-ray`) at q10 and q11,
+8 rows: geometric mean 1.0988, weakest row 1.0093, zero wire changes.
+
 ## Validation status
 
 - Focused `Brotli q8 prepared distance pair extends beyond 64 KiB` and
   `Brotli prepared command distance context wire and resource parity` pass.
-- Full repository gate on `7681c3c`: **426/426 steps, 6231/6233 tests (2
+- Full repository gate on `2e06154`: **426/426 steps, 6231/6233 tests (2
   skipped), exit 0**. The two `failed command` WASI diagnostics are known and
-  non-fatal; the final exit is authoritative. The 128 KiB threshold is a
-  code change after that gate, so the gate is rerunning on the final tree.
+  non-fatal; the final exit is authoritative.
 - The 1 MiB q8/q9 target matrix passes the 3% bar with no row below 0.98 and
   no wire change. The 36-row ladder is neutral because the cache is disabled
   below 128 KiB.
-- q10/q11 rows remain pending.
+- q10/q11 1 MiB subset (`dickens`, `mozilla`, `xml`, `x-ray`; 8 rows):
+  geometric mean 1.0988, weakest row 1.0093, zero wire changes.
 - Measurements are from a Core i7-10700K ReleaseFast development host.
 
 ## Raw evidence
