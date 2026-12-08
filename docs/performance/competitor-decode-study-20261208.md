@@ -82,8 +82,19 @@ measured on the `mr` 64 KiB L6 row (80.4%).
 - None of the candidate techniques changes the wire. Each one must pass the
   216-row cold matrix, the control floor, and the full repository gate.
 
+## Rejected: context-independent preload pipeline
+
+The reference-style preload (`preloadPacked`/`consumePacked` in the
+context-independent literal path) was implemented and measured on the 64 KiB
+cold matrix. The Brotli group regressed from **1.23377** to **1.25952** time
+ratio (81.05% to 79.40% throughput; both 95% intervals exclude parity). The
+compiler already schedules the per-symbol lookup well; the explicit pipeline
+adds register pressure and a redundant peek after the last symbol. The change
+was reverted. The safe-run count without the preload remains a separate,
+untested candidate.
+
 ## Ranked next experiments
 
-1. Brotli context-independent preload and safe-run loop (64 KiB q6 group).
+1. Brotli safe-run count without the preload (64 KiB q6 group).
 2. Zstd dense-executor alignment/section test (1 MiB group).
 3. Deflate copy-shape or dispatch structure change (`mr` 64 KiB L6).
