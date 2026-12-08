@@ -39,6 +39,14 @@ commands unsplit. The byte alphabet already used a 256-bit seen mask, so the
 - Full repository gate on the prepared-path extension `7a6c92f`: **426/426
   steps, 6231/6233 tests (2 skipped), exit 0**.
 
+## Rejected micro-optimization
+
+A per-block pointer cache for the adaptive literal frequency table and
+encoder was tried to remove the per-literal `split.types[...]` load and
+two-dimensional indexing. The 1 MiB XML q8 A/B measured 1.0014 and 0.9876
+against the accepted tree, within noise. The change was reverted; the
+per-literal type load is already cheap and well predicted.
+
 ## Method
 
 The matrices use the same public planned encode bench and Silesia corpus as
