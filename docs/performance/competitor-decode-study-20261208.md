@@ -103,9 +103,21 @@ throughput; both intervals exclude parity). The per-symbol staged-bits check
 is cheap; the safe-count computation and its branch cost more than they save,
 and the loop remains serial-chain bound. The change was reverted.
 
+## Rejected: separately compiled context-independent run
+
+Extracting the context-independent literal run into a `noinline` function,
+leaving the context-dependent code in the caller, regressed the Brotli 64 KiB
+group from **1.23671** to **1.26935** time ratio (80.86% to 78.78%; both
+intervals exclude parity). The call overhead and the layout change cost more
+than the isolated compilation saves. The change was reverted. The weakest
+single row moved from 1.59234 to 1.58030, but the group geometric mean
+regressed.
+
 ## Ranked next experiments
 
-1. Zstd dense-executor alignment/section test (1 MiB group).
+1. Zstd compact sequence-state representation (1 MiB group). The existing
+   decoder already places several helpers in aligned sections, so another
+   alignment-only test is not justified.
 2. Deflate copy-shape or dispatch structure change (`mr` 64 KiB L6).
-3. Brotli context-dependent literal loop structural split (compact state or
-   separately compiled loop), not another per-symbol check removal.
+3. Brotli context-dependent literal loop structural split with a measured
+   serial-chain shortening, not another layout-only change.
