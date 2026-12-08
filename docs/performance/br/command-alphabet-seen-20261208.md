@@ -47,6 +47,14 @@ two-dimensional indexing. The 1 MiB XML q8 A/B measured 1.0014 and 0.9876
 against the accepted tree, within noise. The change was reverted; the
 per-literal type load is already cheap and well predicted.
 
+## Rejected matcher prefetch
+
+A prefetch of the node after `next_candidate` in
+`findBestHashMatchWithLayout` was tried to overlap the dependent chain load
+with the vector match scan. The 1 MiB XML q8 A/B measured 0.9952 and 1.0021
+against the accepted tree, within noise. The chain walk is not limited by
+that prefetch; the change was reverted.
+
 ## Method
 
 The matrices use the same public planned encode bench and Silesia corpus as
