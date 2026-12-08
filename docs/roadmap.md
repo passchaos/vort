@@ -33,6 +33,12 @@ new work starts from current evidence rather than historical numbers.
   1.2119 -> 1.1976 (83.50% of libzstd 1.6.0). Controls stay within 0.55%.
   The `mozilla` 1 MiB L3 row now reaches 1.387. See
   [zstd-copy-unroll-20261209.md](performance/zstd-copy-unroll-20261209.md).
+- Zstd prepared decoder: the warmed frame loop now sets the same
+  `retain_sequence_tables` flag as the cold loop, so it skips previous-table
+  snapshots when the next block cannot use Repeat_Mode. Prepared 1 MiB group
+  1.2231 -> 1.2126 and full 1.2137 -> 1.2037; all 36 prepared rows -0.52%,
+  Deflate controls within 0.2%. See
+  [zstd-prepared-retain-20261209.md](performance/zstd-prepared-retain-20261209.md).
 - Brotli encoder speed: the resolved command cache plus the O(1) command
   alphabet seen bitmap reach geometric mean 1.1784 on the 24-row 1 MiB
   q8/q9 matrix and 1.1662 on the 8-row full-file subset, with byte-identical
