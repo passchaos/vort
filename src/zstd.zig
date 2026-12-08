@@ -15406,6 +15406,64 @@ fn resolveSequenceModeSpec(spec: SequenceModeSpec, previous: ?SequenceTables) co
     };
 }
 
+test "Zstd predefined sequence mode spec leaves FSE arrays unread" {
+    // A zero mode byte means LL/OF/ML predefined. The entry arrays must stay
+    // untouched: the parser only records modes, RLE symbols, table lengths and
+    // the bitstream offset, so predefined modes never observe the arrays.
+    const block = [_]u8{ 0x00, 0x00 };
+    var offset: usize = 0;
+    var spec: SequenceModeSpec = undefined;
+    @memset(std.mem.asBytes(&spec), 0xa5);
+    try parseSequenceModeSpecInto(&spec, &block, &offset, 1);
+    try std.testing.expectEqual(SymbolMode.predefined, spec.ll_mode);
+    try std.testing.expectEqual(SymbolMode.predefined, spec.of_mode);
+    try std.testing.expectEqual(SymbolMode.predefined, spec.ml_mode);
+    try std.testing.expectEqual(@as(?SequenceSymbol, null), spec.literal_rle);
+    try std.testing.expectEqual(@as(?SequenceSymbol, null), spec.offset_rle);
+    try std.testing.expectEqual(@as(?SequenceSymbol, null), spec.match_rle);
+    try std.testing.expectEqual(@as(usize, 0), spec.literal_fse.len);
+    try std.testing.expectEqual(@as(u8, 0), spec.literal_fse.accuracy_log);
+    try std.testing.expectEqual(@as(usize, 0), spec.offset_fse.len);
+    try std.testing.expectEqual(@as(u8, 0), spec.offset_fse.accuracy_log);
+    try std.testing.expectEqual(@as(usize, 0), spec.match_fse.len);
+    try std.testing.expectEqual(@as(u8, 0), spec.match_fse.accuracy_log);
+    try std.testing.expectEqual(@as(usize, 1), spec.bitstream_offset);
+    try std.testing.expectEqual(@as(usize, block.len), offset);
+}
+
+test "Zstd sequence table snapshot copies only compressed tables" {
+    var spec: SequenceModeSpec = undefined;
+    @memset(std.mem.asBytes(&spec), 0xa5);
+    spec.ll_mode = .compressed;
+    spec.of_mode = .rle;
+    spec.ml_mode = .predefined;
+    spec.literal_rle = null;
+    spec.offset_rle = .{ .base = 7, .additional_bits = 2, .next_state = 0, .state_bits = 0 };
+    spec.match_rle = null;
+    spec.literal_fse.len = 3;
+    spec.literal_fse.accuracy_log = 2;
+    spec.literal_fse.entries[0] = .{ .base = 11, .additional_bits = 0, .next_state = 0, .state_bits = 0 };
+    spec.literal_fse.entries[1] = .{ .base = 13, .additional_bits = 0, .next_state = 0, .state_bits = 0 };
+    spec.literal_fse.entries[2] = .{ .base = 17, .additional_bits = 0, .next_state = 0, .state_bits = 0 };
+    spec.offset_fse.len = 0;
+    spec.offset_fse.accuracy_log = 0;
+    spec.match_fse.len = 0;
+    spec.match_fse.accuracy_log = 0;
+    spec.bitstream_offset = 0;
+
+    const snapshot = spec.tables();
+    try std.testing.expectEqual(SymbolMode.compressed, snapshot.ll_mode);
+    try std.testing.expectEqual(@as(usize, 3), snapshot.literal_fse.len);
+    try std.testing.expectEqual(@as(u32, 11), snapshot.literal_fse.entries[0].base);
+    try std.testing.expectEqual(@as(u32, 17), snapshot.literal_fse.entries[2].base);
+    try std.testing.expectEqual(SymbolMode.rle, snapshot.of_mode);
+    try std.testing.expectEqual(@as(usize, 0), snapshot.offset_fse.len);
+    try std.testing.expectEqual(@as(u8, 0), snapshot.offset_fse.accuracy_log);
+    try std.testing.expectEqual(SymbolMode.predefined, snapshot.ml_mode);
+    try std.testing.expectEqual(@as(usize, 0), snapshot.match_fse.len);
+    try std.testing.expectEqual(@as(u8, 0), snapshot.match_fse.accuracy_log);
+}
+
 fn expectSequenceModeSpecsEqual(expected: *const SequenceModeSpec, actual: *const SequenceModeSpec) !void {
     try std.testing.expectEqual(expected.ll_mode, actual.ll_mode);
     try std.testing.expectEqual(expected.of_mode, actual.of_mode);
