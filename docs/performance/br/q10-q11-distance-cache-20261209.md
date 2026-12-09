@@ -1,6 +1,6 @@
 # Brotli q10/q11 distance-cache experiments, 2026-12-09
 
-The [matched-quality size note](br/q10-q11-size-20261208.md) shows the q11
+The [matched-quality size note](q10-q11-size-20261208.md) shows the q11
 wire is 4.0% larger than libbrotli and that the gap is parser match density:
 on `x-ray` 16 KiB q11 Vort emits 310 commands / 1,601 match bytes / 0 short
 distances, libbrotli 1,271 / 4,199 / 371. This note records two attempts to
@@ -157,3 +157,16 @@ costs), not another parser-only change. That is a multi-turn project; until it
 exists, the sparse backward plan remains the best q11 wire.
 
 No code change accompanies this note.
+
+## Controlled writer follow-up
+
+The [fixed-command study](wide-split-command-rewrite-20261209/README.md)
+now isolates the reference command stream directly. On `x-ray` 16 KiB q11,
+Vort emits 10,466 bytes from those commands, versus the reference's 9,326.
+Retaining the reference's complete temporal/context literal plan reduces this
+to 9,557, and enabling its postfix-distance parameters with that joint plan
+reduces it to 9,486. The reference uses ten literal block types and 22 trees;
+the automatic Vort rewrite uses eight types and eight trees. This directly
+supports prioritizing temporal/context plan generation. It does not remove
+the separate parser gap: the reference also contains 102 two-byte LZ copies,
+which the earlier minimum-three-byte experiments did not exercise.

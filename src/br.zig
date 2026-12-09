@@ -2501,6 +2501,65 @@ const support_inline_distance_tree_count = inline_distance_tree_count;
 const support_commandPrefixForDecode = commandPrefixForDecode;
 const support_distancePrefixForDecode = distancePrefixForDecode;
 pub const BrTestSupport = struct {
+    /// Bounded diagnostics over an already validated single compressed block.
+    pub const CommandRewrite = @import("br/encoder/command_rewrite.zig").Inspector(struct {
+        pub const Framing = LegacyHqInspectionCodec;
+        pub const Copy = IncrementalCopyCodec;
+        pub const Command = support_command_plan.Command;
+        pub const initial_distances = support_initial_last_distances;
+        pub const decodeExact = decodeStreamAllocExactSize;
+
+        pub fn readHeader(reader: *support_bitstream.BitReader, header: *Copy.Header, len: usize, final: bool) br.Error!void {
+            try readMinimalCompressedHeaderIntoWithOptions(reader, &header.compressed, false);
+            header.decoded_len = len;
+            header.final = final;
+            header.large_window = false;
+            Copy.resetLookupStates(header);
+        }
+
+        pub fn encode(allocator: std.mem.Allocator, input: []const u8, commands: []const Command, quality: u4, window_bits: u5) br.Error![]u8 {
+            const options: PlannedEncodeOptions = .{ .quality = quality, .window_bits = window_bits };
+            const schedule = try resolvedQualitySchedule(options);
+            var stats: support_encoder_stats.PlannedEncodeStats = .{};
+            return encodeLazyCommandPlanAlloc(allocator, input, commands, &stats, qualityWireOptions(schedule, options, window_bits));
+        }
+
+        pub fn encodeFixedContext(allocator: std.mem.Allocator, input: []const u8, commands: []const Command, context: literal_context_split.Candidate, window_bits: u5, npostfix: u2, ndirect: u16, distance_contexts: bool) br.Error![]u8 {
+            var stats: support_encoder_stats.PlannedEncodeStats = .{};
+            return support_encodeCommandPlanWithOptionsAlloc(allocator, input, commands, null, &stats, .{
+                .use_recent_distances = true,
+                .literal_context_candidate = if (context.tree_count > 1) context else null,
+                .literal_context_mode = context.mode,
+                .window_bits = window_bits,
+                .distance_parameters = encoder_distance.Parameters.init(npostfix, @intCast(ndirect >> npostfix)),
+                .distance_context_trees = distance_contexts,
+                .optimize_same_last_distance = false,
+            });
+        }
+
+        pub fn encodeFixedJoint(allocator: std.mem.Allocator, input: []const u8, commands: []const Command, joint: *const literal_entropy_plan.Plan, window_bits: u5, npostfix: u2, ndirect: u16) br.Error![]u8 {
+            if (joint.block_plan.type_count == 1 and joint.tree_count <= literal_context_split.max_trees) return encodeFixedContext(allocator, input, commands, .{
+                .mode = joint.context_modes[0],
+                .tree_count = @intCast(joint.tree_count),
+                .context_map = joint.context_map[0..64].*,
+                .savings_bits = 0,
+            }, window_bits, npostfix, ndirect, false);
+            var stats: support_encoder_stats.PlannedEncodeStats = .{};
+            return support_encodeCommandPlanWithOptionsAlloc(allocator, input, commands, null, &stats, .{
+                .use_recent_distances = true,
+                .adaptive_literal_split = &joint.block_plan,
+                .literal_entropy_plan = joint,
+                .window_bits = window_bits,
+                .distance_parameters = encoder_distance.Parameters.init(npostfix, @intCast(ndirect >> npostfix)),
+                .optimize_same_last_distance = false,
+            });
+        }
+
+        pub fn remodel(allocator: std.mem.Allocator, input: []const u8, commands: []const Command, seed: *const literal_entropy_plan.Plan) !?literal_entropy_plan.Plan {
+            return literal_joint_context_split.chooseAlloc(allocator, input, commands, seed.block_plan, .{ .max_block_types = 16 });
+        }
+    });
+
     pub const BitWriter = support_BitWriter;
     pub const command_plan = support_command_plan;
     pub const encoder_stats = support_encoder_stats;
@@ -2637,6 +2696,18 @@ test {
     _ = serialized_dictionary;
     _ = serialized_dictionary_builder;
     _ = serialized_dictionary_trainer;
+}
+
+test "br command rewrite preserves short matches and accounts for all wire bits" {
+    try @import("br/encoder/command_rewrite_tests.zig").contracts(@This());
+}
+
+test "br command rewrite preserves static dictionary commands" {
+    try @import("br/encoder/command_rewrite_tests.zig").dictionary(@This());
+}
+
+test "br command rewrite releases every failed allocation" {
+    try @import("br/encoder/command_rewrite_tests.zig").allocationFailures(@This());
 }
 
 pub const IncrementalTestSupport = struct {

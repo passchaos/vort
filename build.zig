@@ -4321,6 +4321,21 @@ pub fn build(b: *std.Build) void {
     if (b.args) |args| run_br_quality_compare_probe.addArgs(args);
     b.step("run-br-quality-compare-probe", "Compare Vort and libbrotli wire structure on one prefix").dependOn(&run_br_quality_compare_probe.step);
 
+    const br_command_rewrite_probe = b.addExecutable(.{
+        .name = "vort-br-command-rewrite-probe",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/br/command_rewrite_probe.zig"),
+            .target = target,
+            .optimize = .ReleaseFast,
+            .link_libc = true,
+            .imports = &.{
+                .{ .name = "vort_br", .module = br_encode_bench_mod },
+                .{ .name = "benchmark_provenance", .module = benchmark_provenance_mod },
+            },
+        }),
+    });
+    b.step("build-br-command-rewrite-probe", "Build fixed-command Brotli writer diagnostics").dependOn(&b.addInstallArtifact(br_command_rewrite_probe, .{}).step);
+
     const br_hq_encode_probe = b.addExecutable(.{
         .name = "vort-br-hq-encode-probe",
         .root_module = b.createModule(.{
@@ -8190,6 +8205,7 @@ pub fn build(b: *std.Build) void {
     competitor_gap_report_smoke_step.dependOn(&competitor_gap_report_smoke.step);
 
     const check_step = b.step("check", "Compile library tests, CLI, benchmark, fuzz-smoke, and differential entrypoints");
+    check_step.dependOn(&br_command_rewrite_probe.step);
     check_step.dependOn(decode_compare_compile);
     check_step.dependOn(br_prefix_decode_gates.compile_all);
     check_step.dependOn(zlib_or_gzip_auto_gates.compile_all);

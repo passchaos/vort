@@ -79,6 +79,14 @@ new work starts from current evidence rather than historical numbers.
   on dense command streams. See
   [q10-q11-size-20261209.md](performance/br/q10-q11-size-20261209.md) and
   [q10-q11-distance-cache-20261209.md](performance/br/q10-q11-distance-cache-20261209.md).
+- Brotli writer composition: standard postfix-distance alphabets can now be
+  combined with fixed/adaptive literal, command and distance splits, including
+  joint literal context plans. Native and WASI contract matrices cover the new
+  combinations. Controlled `x-ray` 16 KiB q11 rewrites move 10,466 -> 9,557 ->
+  9,486 bytes when the reference literal plan and distance parameters are held
+  fixed; the public default remains 10,511. The full 72-row size refresh uses
+  pinned libbrotli 1.2.0 and corrects the older CSV's mislabeled 1.0.9 reference.
+  See [wide-split-command-rewrite-20261209](performance/br/wide-split-command-rewrite-20261209/README.md).
 - Next structural targets: a Brotli writer-side entropy and context model
   co-designed with the dense cache-aware parser (the parser prototype already
   converges to within 0.3% of the sparse wire); a Zstd sequence-state or

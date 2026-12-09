@@ -1,0 +1,51 @@
+{
+  "schema": "vort.brotli.command-rewrite-evidence.v1",
+  "base_revision": "bbc9f0dfb82315db6266e1fe55bfea6f71d88b06",
+  "status": "working-tree implementation; production and diagnostic paths validated separately",
+  "build_command": "zig build -j2 build-br-command-rewrite-probe -Doptimize=ReleaseFast -Dcpu=skylake+pku+sgx",
+  "reference": {
+    "encoder": "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlienc.so.1.2.0",
+    "decoder": "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlidec.so.1.2.0",
+    "common": "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlicommon.so.1.2.0",
+    "version": "1.2.0",
+    "source_revision": "558fc647cdaf391228d614ca85f711e02e4e583b",
+    "compiler": "GCC11.4.0",
+    "flags": "Release -O3 -march=skylake",
+    "provenance_cache": "/home/passchaos/project-z/vort/zig-out/br-interval-cost-20261102/reference/CMakeCache.txt",
+    "file_sha256": {
+      "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlienc.so.1.2.0": "916611262bd0975d4b75e6a19d957de5747eb182f2c36022a459bd21b6e40b6d",
+      "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlidec.so.1.2.0": "916a4e22b249bb9b5024ed6d6956431fbcdea31f0cf157474de36c529a961750",
+      "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlicommon.so.1.2.0": "d049d028ce0ee836b2f90579b1fba73ac2c8cdde4e2014721eb93c107a399dfb"
+    }
+  },
+  "reference_options": {
+    "quality": [
+      10,
+      11
+    ],
+    "lgwin": 22,
+    "mode": 0
+  },
+  "vort_options": {
+    "quality": [
+      10,
+      11
+    ],
+    "mode": "generic",
+    "window_bits": "automatic default"
+  },
+  "diagnostic_scope": "one standard compressed meta-block, nonempty input <=64 KiB; fixed plans retain source window; no throughput or RSS claim",
+  "corpus": "Silesia 12 files, 4/16/64 KiB prefixes",
+  "source_sha256": {
+    "src/br.zig": "832c892e2b9a1deade56a47d1c5cc9eca67dda1e15a99907b2b77dddbb41a18e",
+    "src/br/encoder/command_rewrite.zig": "895f0337ad86472fa685538745baf4c19c21a03568597059ef5db126257867f6",
+    "tools/br/command_rewrite_probe.zig": "5949a602c7ce2657ff07ca4a2e2d56e0fba5cd361d7c65a0687cce0ff99ff042"
+  },
+  "measured_executables": [
+    "de037db8bded7186c463fe312edc745845b4a2db1da22ddd9b1f0abf326ee4d5"
+  ],
+  "historical_csv_sha256": "5171c06d3b4daa72066ffcd2e3d8b84fab848f2e5408606b33814667099c7f41",
+  "historical_csv_reference_version_hex": "1000009",
+  "historical_reference_version": "1.0.9",
+  "reference_version_correction": "The old CSV was mislabeled as 1.2.0. Fresh pinned 1.2.0 sizes match all 72 historical reference sizes; wire identity across versions was not tested."
+}

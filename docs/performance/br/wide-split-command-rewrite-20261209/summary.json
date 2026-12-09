@@ -1,0 +1,11 @@
+{
+  "schema": "vort.brotli.command-rewrite-summary.v1",
+  "rows": 72,
+  "independent_reference_decodes": 357,
+  "normal_size_changes": 0,
+  "reference_size_changes_vs_1_0_9": 0,
+  "quality_ratios": {
+    "10": 1.015749594650235,
+    "11": 1.040411727161853
+  }
+}
