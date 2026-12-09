@@ -12,13 +12,15 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 The measured state and the next structural targets are consolidated here so
 new work starts from current evidence rather than historical numbers.
 
-- Decode: the full 216-row cold matrix on the current source measures
-  Deflate 1.1390 (87.79% of libdeflate 1.26), Zstd 1.2124 (82.48% of libzstd
-  1.6.0) and Brotli 1.2013 (83.24% of libbrotli 1.2.0). The decoder is on a
-  plateau: every recent local candidate regressed or stayed below the 3% bar
-  (Brotli preload, safe-run and separately compiled run; Zstd 16-byte
-  literal copy; u16 sequence states). See
-  [decode-plateau-20261208.md](performance/decode-plateau-20261208.md).
+- Decode: the current 360-row cold+prepared matrix measures Deflate cold
+  1.1401 (87.71% of libdeflate 1.26), Zstd cold 1.1939 (83.76% of libzstd
+  1.6.0), Zstd prepared 1.1668 (85.70%) and Brotli cold 1.2015 (83.23% of
+  libbrotli 1.2.0). The decoder is on a plateau: local candidates regressed or
+  stayed below the 3% bar (Brotli preload, safe-run and separately compiled
+  run; Zstd 16-byte literal copy; u16 sequence states; inline repcode
+  exchanges). See
+  [zstd-current-20261209](performance/decode/zstd-current-20261209/README.md)
+  and [decode-plateau-20261208.md](performance/decode-plateau-20261208.md).
 - Zstd per-block state: removing the accidental 12 KiB all-predefined spec
   zeroing and skipping previous-table snapshots when the next block cannot
   use Repeat_Mode takes the `mozilla` 1 MiB L3 row from 1.6103 to 1.4171
