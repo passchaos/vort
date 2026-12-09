@@ -52,6 +52,18 @@ Measured q11 sizes, baseline -> min_match 3:
 Mixed and net negative; three-byte copies displace better long-match parses
 under the current cost model. Rejected.
 
+## Experiment 3: cache-aware lazy seed model
+
+The quality path already builds its lazy seed with `recent_distances`
+enabled, and that seed is cache-friendly: on `x-ray` 16 KiB q11 its command
+stream has 199 reusable recent distances, well above the writer's 64-hit
+threshold. Feeding that seed into the entropy model (including the repcode
+bonus) and re-planning with the modeled optimal DP produced a 10,513-byte
+candidate, two bytes above the 10,511-byte non-cache plan. The cache-aware
+lazy seed wire itself is 10,845 bytes; its cache advantage does not offset
+the optimal parser's longer-match advantage, and the heuristic chain cannot
+move the final size. Rejected.
+
 ## Structural finding and next step
 
 The q11 gap needs the parser state libbrotli has: a per-position four-entry
