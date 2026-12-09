@@ -1,6 +1,6 @@
 const std = @import("std");
 
-const filters: []const []const u8 = &.{"br prepared joint literal"};
+const filters: []const []const u8 = &.{ "br prepared joint literal", "joint retained model" };
 
 pub fn register(
     b: *std.Build,

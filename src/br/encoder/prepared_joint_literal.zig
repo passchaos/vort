@@ -8,6 +8,7 @@ const compound_wire = @import("compound_wire.zig");
 const distance = @import("distance.zig");
 const literal_context = @import("literal_context.zig");
 const literal_plan = @import("literal_entropy_plan.zig");
+const retained_model = @import("joint_context/model.zig");
 const block_code = @import("adaptive_block_code.zig");
 const context_map = @import("dynamic_context_map.zig");
 const counting = @import("counting_writer.zig");
@@ -53,8 +54,10 @@ const Key = struct {
 pub const Prepared = struct {
     key: Key,
     common: common_plan.Prepared,
-    alphabets: []Alphabet,
-    lengths: [][256]u4,
+    borrowed_common: ?*const common_plan.Prepared = null,
+    borrowed_model: ?*const retained_model.Model = null,
+    alphabets: []const Alphabet,
+    lengths: []const [256]u4,
     split_code: block_code.Code,
     context_map: context_map.Plan,
     literal_count: usize,
@@ -85,6 +88,8 @@ pub const Prepared = struct {
         errdefer allocator.free(lengths);
         const result = try allocator.create(Prepared);
         errdefer allocator.destroy(result);
+        result.borrowed_common = null;
+        result.borrowed_model = null;
         result.common = common_plan.Prepared.init(options, commands);
         var command_frequencies: [common_plan.command_capacity]u32 = undefined;
         var command_alphabet: command_plan.PrefixAlphabet = undefined;
@@ -162,14 +167,113 @@ pub const Prepared = struct {
         return result;
     }
 
+    pub fn commonPlan(self: *const Prepared) *const common_plan.Prepared {
+        return self.borrowed_common orelse &self.common;
+    }
+
+    /// Model and optional common state remain immutable borrows until deinit.
+    /// Literal histograms, Huffman lengths and map planning are already complete.
+    pub fn initFromModel(comptime S: type, allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, options: S.Options, model: *const retained_model.Model, shared_common: ?*const common_plan.Prepared) !*Prepared {
+        if (!S.supported(input, commands, options)) return error.InvalidBlockPlan;
+        const joint = options.literal_entropy_plan.?;
+        if (!model.matches(input, commands, joint)) return error.InvalidBlockPlan;
+        if (shared_common) |common| {
+            if (!common.ready or common.has_exact_commands or !common.key.matches(options, commands))
+                return error.InvalidBlockPlan;
+        }
+        var literal_count: usize = 0;
+        var produced: usize = 0;
+        for (commands) |command| {
+            if (command.insert_start != produced or command.insert_len > input.len - produced) return error.InvalidBlockPlan;
+            literal_count += command.insert_len;
+            produced += command.insert_len;
+            if (command.outputLen() > input.len - produced) return error.InvalidBlockPlan;
+            produced += command.outputLen();
+        }
+        if (produced != input.len or literal_count != model.literal_count) return error.InvalidBlockPlan;
+        try joint.validate(literal_count);
+        const result = try allocator.create(Prepared);
+        errdefer allocator.destroy(result);
+        var code = try block_code.Code.init(allocator, &joint.block_plan, literal_count);
+        errdefer code.deinit(allocator);
+        result.* = .{
+            .key = Key.init(input, commands, options),
+            .common = undefined,
+            .borrowed_common = shared_common,
+            .borrowed_model = model,
+            .alphabets = model.alphabetSlice(),
+            .lengths = model.lengthSlice(),
+            .split_code = code,
+            .context_map = model.context_map,
+            .literal_count = literal_count,
+            .header_bits = 0,
+            .payload_bits = 0,
+            .wire_len = 0,
+        };
+        if (shared_common == null) try prepareCommon(S, commands, options, &result.common);
+        const common = result.commonPlan();
+        var header = counting.Writer.init(0);
+        try S.header(allocator, &header, input, options, result);
+        result.header_bits = try header.checkedBitPosition();
+        var payload = try weighted.histogram(common_plan.command_capacity, &common.command_frequencies, &common.command_alphabet, &common.command_lengths, true);
+        payload = try weighted.add(payload, try weighted.histogram(common_plan.distance_capacity, &common.distance_frequencies, &common.distance_alphabet, &common.distance_lengths, true));
+        payload = try weighted.add(payload, common.payload_extra_bits);
+        payload = try weighted.add(payload, model.literal_payload_bits);
+        var switches = counting.Writer.init(0);
+        for (1..joint.block_plan.blockCount()) |i| try code.writeSwitch(allocator, &switches, i);
+        result.payload_bits = try weighted.add(payload, try switches.checkedBitPosition());
+        result.wire_len = try weighted.ceilBytes(try weighted.add(result.header_bits, result.payload_bits));
+        return result;
+    }
+
     pub fn deinit(self: *Prepared, allocator: std.mem.Allocator) void {
-        allocator.free(self.alphabets);
-        allocator.free(self.lengths);
+        if (self.borrowed_model == null) {
+            allocator.free(self.alphabets);
+            allocator.free(self.lengths);
+            self.context_map.deinit(allocator);
+        }
         self.split_code.deinit(allocator);
-        self.context_map.deinit(allocator);
         allocator.destroy(self);
     }
 };
+
+/// Cold command/distance preparation for a retained literal model. Its literal
+/// evidence is independent, so no literal walk or tree rebuild belongs here.
+fn prepareCommon(comptime S: type, commands: []const command_plan.Command, options: S.Options, result: *common_plan.Prepared) !void {
+    result.* = common_plan.Prepared.init(options, commands);
+    var command_frequencies: [common_plan.command_capacity]u32 = undefined;
+    var command_alphabet: command_plan.PrefixAlphabet = undefined;
+    command_alphabet.len = 0;
+    var seen: command_plan.PrefixAlphabet.Seen = @splat(0);
+    var symbols: [common_plan.symbol_capacity]u16 = undefined;
+    var distance_frequencies: [common_plan.distance_capacity]u32 = @splat(0);
+    var repeats = options.starting_last_distances;
+    var extras: BitCount = 0;
+    for (commands, 0..) |command, index| {
+        const physical = if (command.has_copy) try S.wireDistance(command, options.window_bits, options.compound_dictionary_size, options.initial_output_pos) else 0;
+        const recent = if (options.use_recent_distances and command.has_copy and compound_wire.canUseRecentDistance(command.source)) S.recentDistance(physical, &repeats) else null;
+        const encoded = command_encoding.forLengths(command.insert_len, command.copy_len, recent == 0) orelse command_encoding.forLengths(command.insert_len, command.copy_len, false) orelse return error.InvalidBlockPlan;
+        try command_alphabet.recordFrequencySeen(&command_frequencies, &seen, encoded.symbol);
+        if (commands.len <= symbols.len) symbols[index] = encoded.symbol;
+        extras = try weighted.add(extras, @as(BitCount, encoded.command.insert_extra_bits) + encoded.command.copy_extra_bits);
+        if (command.has_copy and encoded.command.distance_code == -1) {
+            const value = if (recent) |symbol| distance.Encoding{ .symbol = symbol } else distance.encodeWithFormat(physical, options.distance_parameters, .standard) orelse return error.InvalidBlockPlan;
+            if (value.symbol >= common_plan.distance_capacity) return error.InvalidBlockPlan;
+            distance_frequencies[value.symbol] += 1;
+            extras = try weighted.add(extras, value.extra_bits);
+        }
+        if (command.has_copy and compound_wire.updatesRecentDistance(command.source, recent == 0)) S.pushDistance(&repeats, physical);
+    }
+    if (for (distance_frequencies) |frequency| {
+        if (frequency != 0) break false;
+    } else true) distance_frequencies[0] = 1;
+    try command_alphabet.sortByFrequencies(&command_frequencies);
+    const command_lengths = if (command_alphabet.len <= 4) @as([common_plan.command_capacity]u4, @splat(0)) else try command_alphabet.codeLengths(&command_frequencies);
+    var distance_alphabet: command_plan.PrefixAlphabetFor(common_plan.distance_capacity) = undefined;
+    try command_plan.alphabetFromFrequenciesInto(common_plan.distance_capacity, &distance_alphabet, &distance_frequencies);
+    const distance_lengths = if (distance_alphabet.len <= 4) @as([common_plan.distance_capacity]u4, @splat(0)) else try distance_alphabet.codeLengths(&distance_frequencies);
+    try result.captureCounted(&command_frequencies, &command_alphabet, &command_lengths, &distance_frequencies, &distance_alphabet, &distance_lengths, extras, if (commands.len <= symbols.len) &symbols else null);
+}
 
 fn treeFor(input: []const u8, position: usize, joint: *const literal_plan.Plan, block_type: usize, initial: [2]u8) u8 {
     const previous = if (position == 0) initial[1] else input[position - 1];
@@ -179,9 +283,13 @@ fn treeFor(input: []const u8, position: usize, joint: *const literal_plan.Plan, 
 }
 
 pub fn write(comptime S: type, allocator: std.mem.Allocator, writer: anytype, input: []const u8, commands: []const command_plan.Command, options: S.Options, prepared: *const Prepared) !void {
-    if (!S.supported(input, commands, options) or !prepared.key.matches(input, commands, options) or !prepared.common.ready) return error.InvalidBlockPlan;
+    if (!S.supported(input, commands, options) or !prepared.key.matches(input, commands, options) or !prepared.commonPlan().ready) return error.InvalidBlockPlan;
     const joint = options.literal_entropy_plan.?;
-    const common = &prepared.common;
+    if (prepared.borrowed_model) |model| if (!model.matches(input, commands, joint)) return error.InvalidBlockPlan;
+    if (prepared.borrowed_common) |common| {
+        if (common.has_exact_commands or !common.key.matches(options, commands)) return error.InvalidBlockPlan;
+    }
+    const common = prepared.commonPlan();
     const encoders = try allocator.alloc(huffman.HuffmanTable(256).Encoder, joint.tree_count);
     defer allocator.free(encoders);
     for (encoders, prepared.alphabets, prepared.lengths) |*encoder, *alphabet, *lengths| encoder.* = try S.literalEncoder(lengths, alphabet);

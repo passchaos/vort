@@ -1,6 +1,7 @@
 const std = @import("std");
 const prepared_adaptive_literal = @import("br/encoder/prepared_adaptive_literal.zig");
 const prepared_joint_literal = @import("br/encoder/prepared_joint_literal.zig");
+const retained_joint_model = @import("br/encoder/joint_context/model.zig");
 const allocator_dispatch = @import("br/allocator_dispatch.zig");
 const decode_budget = @import("br/decode/budget.zig");
 const decode_operation = @import("br/decode/one_shot.zig");
@@ -2510,6 +2511,13 @@ pub const BrTestSupport = struct {
         }
         pub fn resetCounters() void {
             test_joint_literal_counts = .{};
+            test_split_plan_counters = .{};
+        }
+        pub fn splitCounters() @TypeOf(test_split_plan_counters) {
+            return test_split_plan_counters;
+        }
+        pub fn reuseModels(value: bool) void {
+            test_rebuild_joint_model = !value;
         }
         pub fn counters() @TypeOf(test_joint_literal_counts) {
             return test_joint_literal_counts;
@@ -2517,9 +2525,15 @@ pub const BrTestSupport = struct {
         pub fn prepare(allocator: std.mem.Allocator, input: []const u8, commands: []const support_command_plan.Command, options: Options) !*State {
             return State.init(PreparedJointLiteralStrategy, allocator, input, commands, options);
         }
+        pub const Model = retained_joint_model.Model;
+        pub const Family = SplitPlanReuseTestCodec;
+        pub const chooseModel = literal_joint_context_split.chooseWithModelAlloc;
+        pub fn prepareFromModel(allocator: std.mem.Allocator, input: []const u8, commands: []const support_command_plan.Command, options: Options, model: *const Model, common: ?*const @import("br/encoder/prepared_command_distance.zig").Prepared) !*State {
+            return State.initFromModel(PreparedJointLiteralStrategy, allocator, input, commands, options, model, common);
+        }
         pub fn select(allocator: std.mem.Allocator, input: []const u8, commands: []const support_command_plan.Command, joint: *const literal_entropy_plan.Plan, window_bits: u5, incumbent_bytes: usize) !?[]u8 {
             var stats: support_encoder_stats.PlannedEncodeStats = .{};
-            return encodeCountedJointLiteralCandidateRecorded(false, .{}, allocator, input, commands, &stats, .{ .window_bits = window_bits }, .{ .use_recent_distances = true }, joint, .{ .bytes = incumbent_bytes });
+            return encodeCountedJointLiteralCandidateRecorded(false, .{}, allocator, input, commands, &stats, .{ .window_bits = window_bits }, .{ .use_recent_distances = true }, joint, null, .{ .bytes = incumbent_bytes });
         }
         pub fn emit(allocator: std.mem.Allocator, input: []const u8, commands: []const support_command_plan.Command, options: Options, state: *const State) ![]u8 {
             var out: std.ArrayList(u8) = .empty;
@@ -2749,6 +2763,14 @@ test "br prepared joint literal releases every allocation failure" {
 
 test "br prepared joint literal preserves complete quality winners" {
     try @import("br/encoder/prepared_joint_literal_tests.zig").publicParity(@This());
+}
+
+test "br prepared joint literal retains scored models" {
+    try @import("br/encoder/joint_context/prepared_tests.zig").run(@This());
+}
+
+test "br prepared joint literal retained model owner contracts" {
+    try @import("br/encoder/joint_context/owner_tests.zig").run();
 }
 
 pub const IncrementalTestSupport = struct {
@@ -12546,22 +12568,54 @@ fn encodeEntropySplitCandidateWithReferenceRecorded(comptime trace_enabled: bool
     } else null;
     defer if (adaptive_literal_owned) if (adaptive_literal) |plan| plan.deinit(allocator);
     var joint_literal_owned = true;
+    var joint_model: ?*const retained_joint_model.Model = null;
+    var owned_joint_model: ?*retained_joint_model.Model = null;
+    errdefer if (owned_joint_model) |model| model.deinit(allocator);
     var joint_literal: ?literal_entropy_plan.Plan = if (adaptive_literal != null and literal_context_policy.allowed(options, options.try_joint_literal_contexts)) blk: {
         if (options.shared_split_plans) |owner| if (owner.getJoint(input, commands, adaptive_literal.?)) |cached| {
             joint_literal_owned = false;
+            joint_model = cached.model;
             break :blk cached.plan;
         };
-        const plan = literal_joint_context_split.chooseAlloc(allocator, input, commands, adaptive_literal.?, .{}) catch |err| switch (err) {
+        const rebuild_model = if (comptime builtin.is_test) test_rebuild_joint_model or test_materialize_joint_literal else false;
+        // Match the existing split/model reuse range so retained workspace is
+        // amortized over normal distance families rather than tiny operations.
+        const retain_model = !rebuild_model and input.len >= 8 * 1024 and input.len <= prepared_joint_literal.max_input and
+            commands.len != 0 and commands.len <= prepared_joint_literal.max_input and
+            !options.large_window and options.window_bits >= 10 and options.window_bits <= 24 and
+            options.metadata.len == 0 and options.initial_output_pos == 0 and options.compound_dictionary_size == 0 and
+            baseline.use_recent_distances and !commandsHaveExactEncoding(commands) and
+            adaptive_literal.?.type_count >= 2 and adaptive_literal.?.type_count <= prepared_joint_literal.max_types;
+        const plan = (if (retain_model) model_plan: {
+            const selected = literal_joint_context_split.chooseWithModelAlloc(allocator, input, commands, adaptive_literal.?, .{}) catch |err| switch (err) {
+                error.OutOfMemory => return error.OutOfMemory,
+                error.IntegerOverflow => return error.IntegerOverflow,
+                else => return error.InvalidBlockPlan,
+            };
+            if (selected) |value| {
+                owned_joint_model = value.model;
+                joint_model = value.model;
+                break :model_plan @as(?literal_entropy_plan.Plan, value.plan);
+            }
+            break :model_plan @as(?literal_entropy_plan.Plan, null);
+        } else literal_joint_context_split.chooseAlloc(allocator, input, commands, adaptive_literal.?, .{})) catch |err| switch (err) {
             error.OutOfMemory => return error.OutOfMemory,
             error.IntegerOverflow => return error.IntegerOverflow,
             else => return error.InvalidBlockPlan,
         };
         if (options.shared_split_plans) |owner| if (owner.publishJoint(input, commands, adaptive_literal.?, plan)) {
             joint_literal_owned = false;
+            if (owned_joint_model) |model| if (owner.publishJointModel(input, commands, adaptive_literal.?, model)) {
+                owned_joint_model = null;
+            };
         };
         break :blk plan;
     } else null;
     defer if (joint_literal_owned) if (joint_literal) |plan| plan.deinit(allocator);
+    defer {
+        if (owned_joint_model) |model| model.deinit(allocator);
+        owned_joint_model = null;
+    }
     const split_key: SplitPlanOwner.Key = .{
         .use_recent_distances = baseline.use_recent_distances,
         .try_command_split = options.try_command_split,
@@ -12753,6 +12807,7 @@ fn encodeEntropySplitCandidateWithReferenceRecorded(comptime trace_enabled: bool
             options,
             baseline,
             joint,
+            joint_model,
             selection.currentReference(trace_enabled, trace),
         );
         if (joint_candidate) |wire| considerCounted(9, &selection, trace_enabled, trace, allocator, wire, joint_stats);
@@ -13178,13 +13233,14 @@ const PreparedJointLiteralStrategy = struct {
         try writeBlockTypeCount(allocator, writer, 1);
         for (state.alphabets, state.lengths) |*alphabet, *lengths|
             try writePrefixSymbolsWithLengths(allocator, writer, 256, alphabet, lengths);
-        try writePrefixSymbolsWithLengths(allocator, writer, 704, &state.common.command_alphabet, &state.common.command_lengths);
-        try writePrefixSymbolsWithAlphabetSizes(allocator, writer, options.distance_parameters.activeAlphabetSize(.standard), options.distance_parameters.wireAlphabetSize(.standard), &state.common.distance_alphabet, &state.common.distance_lengths);
+        try writePrefixSymbolsWithLengths(allocator, writer, 704, &state.commonPlan().command_alphabet, &state.commonPlan().command_lengths);
+        try writePrefixSymbolsWithAlphabetSizes(allocator, writer, options.distance_parameters.activeAlphabetSize(.standard), options.distance_parameters.wireAlphabetSize(.standard), &state.commonPlan().distance_alphabet, &state.commonPlan().distance_lengths);
     }
 };
 
 var test_materialize_joint_literal = false;
-var test_joint_literal_counts: struct { prepared: usize = 0, skipped: usize = 0, emitted: usize = 0 } = .{};
+var test_rebuild_joint_model = false;
+var test_joint_literal_counts: struct { prepared: usize = 0, skipped: usize = 0, emitted: usize = 0, models_reused: usize = 0, common_reused: usize = 0 } = .{};
 
 fn encodeCountedJointLiteralCandidateRecorded(
     comptime traced: bool,
@@ -13196,6 +13252,7 @@ fn encodeCountedJointLiteralCandidateRecorded(
     options: LazyWireOptions,
     baseline: PreferredShape,
     joint: *const literal_entropy_plan.Plan,
+    model: ?*const retained_joint_model.Model,
     incumbent: quality_profile.CandidateRef,
 ) Error!?[]u8 {
     const wire_options = splitCandidatePrimaryOptions(options, baseline, null, &joint.block_plan, joint, null, null, null, null);
@@ -13204,7 +13261,14 @@ fn encodeCountedJointLiteralCandidateRecorded(
         return try encodeEntropyAdaptiveLiteralContextWireCandidateAllocRecorded(traced, trace, allocator, input, commands, stats, options, baseline, joint);
     var evaluation = trace.begin(.evaluate, input.len, commands.len);
     evaluation.config(wire_options);
-    const state = prepared_joint_literal.Prepared.init(PreparedJointLiteralStrategy, allocator, input, commands, wire_options) catch |err| {
+    const common: ?*const prepared_command_distance.Prepared = if (options.shared_common) |value|
+        if (sharedCommandModelMatches(value, commands, wire_options)) value else null
+    else
+        null;
+    const state = (if (model) |literal_model|
+        prepared_joint_literal.Prepared.initFromModel(PreparedJointLiteralStrategy, allocator, input, commands, wire_options, literal_model, common)
+    else
+        prepared_joint_literal.Prepared.init(PreparedJointLiteralStrategy, allocator, input, commands, wire_options)) catch |err| {
         evaluation.failure(err);
         evaluation.finish();
         return switch (err) {
@@ -13214,11 +13278,15 @@ fn encodeCountedJointLiteralCandidateRecorded(
         };
     };
     defer state.deinit(allocator);
-    if (comptime builtin.is_test) test_joint_literal_counts.prepared += 1;
+    if (comptime builtin.is_test) {
+        test_joint_literal_counts.prepared += 1;
+        if (model != null) test_joint_literal_counts.models_reused += 1;
+        if (state.borrowed_common != null) test_joint_literal_counts.common_reused += 1;
+    }
     stats.literal_symbol_count = 0;
     for (state.alphabets) |alphabet| stats.literal_symbol_count += alphabet.len;
-    stats.command_symbol_count = state.common.command_alphabet.len;
-    stats.distance_symbol_count = state.common.distance_alphabet.len;
+    stats.command_symbol_count = state.commonPlan().command_alphabet.len;
+    stats.distance_symbol_count = state.commonPlan().distance_alphabet.len;
     const reference = evaluation.evaluated(state.wire_len);
     evaluation.finish();
     if (!trace.preferReferences(reference, incumbent)) {

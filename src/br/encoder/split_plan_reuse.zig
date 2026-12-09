@@ -7,8 +7,11 @@ const command_split = @import("command_block_split.zig");
 const distance_split = @import("distance_block_split.zig");
 const block = @import("block_split_plan.zig");
 const literal = @import("literal_entropy_plan.zig");
+const retained_joint_model = @import("joint_context/model.zig");
 
 pub const budget_bytes: usize = 64 * 1024;
+/// Independent bound for retained literal models; does not enlarge plan budget.
+pub const model_budget_bytes: usize = 128 * 1024;
 pub const SymbolPlans = struct {
     command: command_split.Proposals = .{},
     adaptive_command: ?block.Plan = null,
@@ -53,6 +56,10 @@ const CounterFields = struct {
     symbol_capacity_refusals: usize = 0,
     retained_payload_bytes: usize = 0,
     retained_requested_bytes: usize = 0,
+    joint_model_hits: usize = 0,
+    joint_model_captures: usize = 0,
+    joint_model_cap_refusals: usize = 0,
+    retained_model_requested_bytes: usize = 0,
 };
 
 pub const Counters = CounterFields;
@@ -64,7 +71,7 @@ pub fn Owner(comptime WireContext: type) type {
         pub const Counters = CounterFields;
         const SymbolKey = keyType(WireContext);
         pub const LiteralResult = struct { plan: ?block.Plan };
-        pub const JointResult = struct { plan: ?literal.Plan };
+        pub const JointResult = struct { plan: ?literal.Plan, model: ?*const retained_joint_model.Model = null };
         const SymbolSlot = struct { key: Self.Key, plans: SymbolPlans };
 
         input: []const u8,
@@ -75,6 +82,8 @@ pub fn Owner(comptime WireContext: type) type {
         literal_plan: ?block.Plan = null,
         joint_ready: bool = false,
         joint_plan: ?literal.Plan = null,
+        joint_model: ?*retained_joint_model.Model = null,
+        model_cap_bytes: usize = model_budget_bytes,
         symbols: [2]SymbolSlot = undefined,
         symbol_count: usize = 0,
         payload_bytes: usize = 0,
@@ -117,7 +126,8 @@ pub fn Owner(comptime WireContext: type) type {
             if (!self.matches(input, commands) or !self.joint_ready or !self.literalMatches(source)) return null;
             self.counters.joint_hits += 1;
             if (self.joint_plan == null) self.counters.joint_null_hits += 1;
-            return .{ .plan = self.joint_plan };
+            if (self.joint_model != null) self.counters.joint_model_hits += 1;
+            return .{ .plan = self.joint_plan, .model = self.joint_model };
         }
 
         pub fn publishJoint(self: *Self, input: []const u8, commands: []const command_plan.Command, source: block.Plan, result: ?literal.Plan) bool {
@@ -128,6 +138,26 @@ pub fn Owner(comptime WireContext: type) type {
             self.joint_ready = true;
             self.counters.joint_captures += 1;
             return true;
+        }
+
+        /// Transfer a completed model only after its matching plan publishes.
+        /// Rejection leaves ownership with the caller. A cached plan without a
+        /// model remains a cache hit, so later families do not repeat planning.
+        pub fn publishJointModel(self: *Self, input: []const u8, commands: []const command_plan.Command, source: block.Plan, model: *retained_joint_model.Model) bool {
+            if (!self.matches(input, commands) or !self.joint_ready or self.joint_model != null or !self.literalMatches(source)) return false;
+            const plan = self.joint_plan orelse return false;
+            if (!model.matches(input, commands, &plan)) return false;
+            const bytes = model.requestedBytes() catch return self.refuseModel();
+            if (bytes > @min(self.model_cap_bytes, model_budget_bytes)) return self.refuseModel();
+            self.joint_model = model;
+            self.counters.joint_model_captures += 1;
+            self.counters.retained_model_requested_bytes = bytes;
+            return true;
+        }
+
+        fn refuseModel(self: *Self) bool {
+            self.counters.joint_model_cap_refusals += 1;
+            return false;
         }
 
         pub fn getSymbols(self: *Self, input: []const u8, commands: []const command_plan.Command, key: Self.Key) ?SymbolPlans {
@@ -178,6 +208,8 @@ pub fn Owner(comptime WireContext: type) type {
 
         pub fn deinit(self: *Self, allocator: std.mem.Allocator) void {
             if (!self.active) return;
+            if (self.joint_model) |model| model.deinit(allocator);
+            self.joint_model = null;
             if (self.joint_plan) |plan| plan.deinit(allocator);
             if (self.literal_plan) |plan| plan.deinit(allocator);
             for (self.symbols[0..self.symbol_count]) |*slot| slot.plans.deinit(allocator);
@@ -189,6 +221,7 @@ pub fn Owner(comptime WireContext: type) type {
             self.payload_bytes = 0;
             self.counters.retained_payload_bytes = 0;
             self.counters.retained_requested_bytes = 0;
+            self.counters.retained_model_requested_bytes = 0;
             self.active = false;
         }
     };

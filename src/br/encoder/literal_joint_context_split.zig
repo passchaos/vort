@@ -10,6 +10,7 @@ const literal_entropy_plan = @import("literal_entropy_plan.zig");
 const Histogram = histogram_model.Histogram(256);
 const kernels = @import("joint_context/kernels.zig");
 const joint_assignment = @import("joint_context/assignment.zig");
+const retained_model = @import("joint_context/model.zig");
 const contexts_per_type = literal_entropy_plan.contexts_per_type;
 
 pub const Options = struct {
@@ -30,6 +31,38 @@ pub const Error = error{
     InvalidHuffmanCode,
 };
 
+const ChooseError = std.mem.Allocator.Error || block_split_plan.Error || literal_entropy_plan.Error || Error;
+
+pub const Selection = struct {
+    plan: literal_entropy_plan.Plan,
+    model: *retained_model.Model,
+
+    pub fn deinit(self: Selection, allocator: std.mem.Allocator) void {
+        self.model.deinit(allocator);
+        self.plan.deinit(allocator);
+    }
+};
+
+/// Direct reusable array requests only. Winner arrays are counted while used as
+/// scratch, even though they later transfer to Model. Nested tree/map-planner
+/// transient allocations, retained map tokens, and final Plan/Model descriptor
+/// and plan-slice output allocations are excluded. This admission estimate is
+/// not a hard total working-memory cap; the outer budget allocator enforces that.
+pub fn directScratchRequestedBytes(type_count: usize, requested_max_trees: usize, retain_model: bool) error{IntegerOverflow}!usize {
+    const context_count = std.math.mul(usize, type_count, contexts_per_type) catch return error.IntegerOverflow;
+    const max_trees = @min(requested_max_trees, context_count);
+    const context_size = @sizeOf(Histogram) + @sizeOf(joint_assignment.SparseView) +
+        @sizeOf(kernels.TreeMove) + @sizeOf(u16) + 3 * @sizeOf(u8);
+    const tree_size = @sizeOf(Histogram) + @sizeOf([256]u16) +
+        (if (retain_model) 2 * (@sizeOf(retained_model.Alphabet) + @sizeOf([256]u4)) else @as(usize, 0));
+    var bytes: usize = 0;
+    for ([_]usize{ context_count, max_trees, type_count }, [_]usize{ context_size, tree_size, @sizeOf(u2) + @sizeOf(u64) }) |count, size| {
+        const allocation = std.math.mul(usize, count, size) catch return error.IntegerOverflow;
+        bytes = std.math.add(usize, bytes, allocation) catch return error.IntegerOverflow;
+    }
+    return bytes;
+}
+
 /// Jointly select one RFC literal context mode per temporal block type, then
 /// cluster every populated `(block_type, context)` histogram into one global
 /// tree set. The returned plan owns all of its slices; exact complete-wire
@@ -41,6 +74,49 @@ pub fn chooseAlloc(
     block_plan: block_split_plan.Plan,
     options: Options,
 ) (std.mem.Allocator.Error || block_split_plan.Error || literal_entropy_plan.Error || Error)!?literal_entropy_plan.Plan {
+    return chooseCore(false, false, allocator, input, commands, block_plan, options, {});
+}
+
+/// Same candidate order and strict score ties as chooseAlloc, retaining only
+/// the scored winner. Input/commands and the returned plan remain immutable
+/// borrows until Selection.deinit. Unsupported retention geometry is explicit.
+pub fn chooseWithModelAlloc(
+    allocator: std.mem.Allocator,
+    input: []const u8,
+    commands: []const command_plan.Command,
+    block_plan: block_split_plan.Plan,
+    options: Options,
+) ChooseError!?Selection {
+    return chooseCore(true, false, allocator, input, commands, block_plan, options, {});
+}
+
+/// Explicit, caller-owned counters exist only in tests. Both public production
+/// paths compile out instrumentation and perform no allocation for pruning.
+pub const testing = if (@import("builtin").is_test) struct {
+    pub const PruneCounts = struct {
+        duplicate_models: usize = 0,
+        bound_candidates: usize = 0,
+        remaining_tree_scores: usize = 0,
+    };
+
+    pub fn chooseCountedAlloc(allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, block_plan: block_split_plan.Plan, options: Options, counts: *PruneCounts) ChooseError!?Selection {
+        return chooseCore(true, true, allocator, input, commands, block_plan, options, counts);
+    }
+} else struct {};
+
+fn chooseCore(
+    comptime retain_model: bool,
+    comptime count_prunes: bool,
+    allocator: std.mem.Allocator,
+    input: []const u8,
+    commands: []const command_plan.Command,
+    block_plan: block_split_plan.Plan,
+    options: Options,
+    prune_counts: if (count_prunes) *testing.PruneCounts else void,
+) ChooseError!?(if (retain_model) Selection else literal_entropy_plan.Plan) {
+    if (retain_model and (input.len > retained_model.max_input or block_plan.type_count > retained_model.max_types or
+        options.max_block_types > retained_model.max_types or options.max_tree_count > retained_model.max_trees))
+        return error.InvalidOptions;
     if (options.max_block_types == 0 or options.max_tree_count < 2 or
         options.max_tree_count > literal_entropy_plan.max_tree_count or
         options.iterations == 0)
@@ -51,22 +127,8 @@ pub fn chooseAlloc(
     if (type_count > options.max_block_types) return null;
     const context_count = std.math.mul(usize, type_count, contexts_per_type) catch
         return error.IntegerOverflow;
-    const histogram_bytes = std.math.mul(usize, context_count, @sizeOf(Histogram)) catch
-        return error.IntegerOverflow;
     const max_trees = @min(@as(usize, options.max_tree_count), context_count);
-    const tree_bytes = std.math.mul(usize, max_trees, @sizeOf(Histogram)) catch
-        return error.IntegerOverflow;
-    const cost_bytes = std.math.mul(usize, max_trees, @sizeOf([256]u16)) catch
-        return error.IntegerOverflow;
-    const view_bytes = std.math.mul(usize, context_count, @sizeOf(joint_assignment.SparseView)) catch
-        return error.IntegerOverflow;
-    const move_bytes = std.math.mul(usize, context_count, @sizeOf(kernels.TreeMove)) catch
-        return error.IntegerOverflow;
-    const scratch_bytes = std.math.add(
-        usize,
-        histogram_bytes + view_bytes + move_bytes,
-        tree_bytes + cost_bytes + 3 * context_count + 2 * type_count,
-    ) catch return error.IntegerOverflow;
+    const scratch_bytes = try directScratchRequestedBytes(type_count, options.max_tree_count, retain_model);
     if (scratch_bytes > options.scratch_budget_bytes) return error.ScratchBudgetExceeded;
 
     const contexts = try allocator.alloc(Histogram, context_count);
@@ -127,11 +189,13 @@ pub fn chooseAlloc(
     const requested_counts = [_]usize{ 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256 };
     const tree_moves = try allocator.alloc(kernels.TreeMove, context_count);
     defer allocator.free(tree_moves);
+    var retention: if (retain_model) Retention else void = if (retain_model) try Retention.init(allocator, max_trees) else {};
+    defer if (retain_model) retention.deinit(allocator);
     var best_score: u64 = std.math.maxInt(u64);
     var best_tree_count: usize = 0;
     for (requested_counts) |requested| {
         if (requested > max_trees or requested > populated_count) continue;
-        for ([_]Seed{ .ordered, .interleaved }) |seed| {
+        seeds: for ([_]Seed{ .ordered, .interleaved }) |seed| {
             @memset(candidate_assignment, 0);
             for (populated[0..populated_count], 0..) |context_index, rank| {
                 candidate_assignment[context_index] = @intCast(switch (seed) {
@@ -181,11 +245,39 @@ pub fn chooseAlloc(
             for (populated[0..populated_count]) |context_index|
                 assignment[context_index] = remap[candidate_assignment[context_index]];
 
+            // Modes and histogram evidence are fixed for this call. The same
+            // normalized assignment therefore reproduces the existing winner;
+            // a strict tie cannot replace it, so do no tree or map work again.
+            if (retain_model and tree_count == best_tree_count and std.mem.eql(u8, assignment, best_assignment)) {
+                if (count_prunes) prune_counts.duplicate_models += 1;
+                continue :seeds;
+            }
             var score: u64 = 2 * type_count;
-            for (trees[0..tree_count]) |*tree| score +|= try treeBitCost(allocator, tree);
+            var literal_payload_bits: u64 = 0;
+            for (trees[0..tree_count], 0..) |*tree, tree_index| {
+                if (retain_model) {
+                    const bits = try treeBitCostInto(allocator, tree, &retention.trial_alphabets[tree_index], &retention.trial_lengths[tree_index]);
+                    score +|= bits.total;
+                    literal_payload_bits += bits.payload;
+                } else score +|= try treeBitCost(allocator, tree);
+                // Only complete exact tree costs are accumulated. Remaining
+                // trees and the map have nonnegative costs, so equality already
+                // loses the strict comparison. Partial trial buffers never win.
+                if (retain_model and best_tree_count != 0 and score >= best_score) {
+                    if (count_prunes) {
+                        prune_counts.bound_candidates += 1;
+                        prune_counts.remaining_tree_scores += tree_count - tree_index - 1;
+                    }
+                    continue :seeds;
+                }
+            }
             const map_plan = try dynamic_context_map.choose(allocator, assignment, tree_count);
             score +|= map_plan.bit_cost;
-            map_plan.deinit(allocator);
+            if (retain_model) {
+                if (score < best_score) {
+                    retention.keep(allocator, map_plan, literal_payload_bits);
+                } else map_plan.deinit(allocator);
+            } else map_plan.deinit(allocator);
             if (score < best_score) {
                 best_score = score;
                 best_tree_count = tree_count;
@@ -194,7 +286,7 @@ pub fn chooseAlloc(
         }
     }
     if (best_tree_count < 2) return null;
-    return try literal_entropy_plan.Plan.initCopy(
+    const plan = try literal_entropy_plan.Plan.initCopy(
         allocator,
         block_plan,
         context_modes,
@@ -202,7 +294,56 @@ pub fn chooseAlloc(
         @intCast(best_tree_count),
         literal_count,
     );
+    errdefer plan.deinit(allocator);
+    if (retain_model) {
+        const model = try retained_model.Model.initOwned(allocator, input, commands, &plan, retention.winner_alphabets, retention.winner_lengths, literal_count, retention.payload_bits, retention.map.?);
+        retention.winner_alphabets = &.{};
+        retention.winner_lengths = &.{};
+        retention.map = null;
+        return .{ .plan = plan, .model = model };
+    }
+    return plan;
 }
+
+const Retention = struct {
+    trial_alphabets: []retained_model.Alphabet,
+    trial_lengths: [][256]u4,
+    winner_alphabets: []retained_model.Alphabet,
+    winner_lengths: [][256]u4,
+    map: ?dynamic_context_map.Plan = null,
+    payload_bits: u64 = 0,
+
+    fn init(allocator: std.mem.Allocator, capacity: usize) !Retention {
+        const trial_alphabets = try allocator.alloc(retained_model.Alphabet, capacity);
+        errdefer allocator.free(trial_alphabets);
+        const trial_lengths = try allocator.alloc([256]u4, capacity);
+        errdefer allocator.free(trial_lengths);
+        const winner_alphabets = try allocator.alloc(retained_model.Alphabet, capacity);
+        errdefer allocator.free(winner_alphabets);
+        return .{
+            .trial_alphabets = trial_alphabets,
+            .trial_lengths = trial_lengths,
+            .winner_alphabets = winner_alphabets,
+            .winner_lengths = try allocator.alloc([256]u4, capacity),
+        };
+    }
+
+    fn keep(self: *Retention, allocator: std.mem.Allocator, map: dynamic_context_map.Plan, payload_bits: u64) void {
+        if (self.map) |previous| previous.deinit(allocator);
+        self.map = map;
+        self.payload_bits = payload_bits;
+        std.mem.swap([]retained_model.Alphabet, &self.trial_alphabets, &self.winner_alphabets);
+        std.mem.swap([][256]u4, &self.trial_lengths, &self.winner_lengths);
+    }
+
+    fn deinit(self: Retention, allocator: std.mem.Allocator) void {
+        allocator.free(self.trial_alphabets);
+        allocator.free(self.trial_lengths);
+        allocator.free(self.winner_alphabets);
+        allocator.free(self.winner_lengths);
+        if (self.map) |map| map.deinit(allocator);
+    }
+};
 
 const Seed = enum { ordered, interleaved };
 
@@ -257,18 +398,23 @@ fn collectHistograms(
 }
 
 fn treeBitCost(allocator: std.mem.Allocator, histogram: *const Histogram) !u64 {
-    var alphabet: command_plan.PrefixAlphabetFor(256) = undefined;
-    try command_plan.alphabetFromFrequenciesInto(256, &alphabet, &histogram.counts);
-    const lengths = try alphabet.codeLengths(&histogram.counts);
+    var alphabet: retained_model.Alphabet = undefined;
+    var lengths: [256]u4 = undefined;
+    return (try treeBitCostInto(allocator, histogram, &alphabet, &lengths)).total;
+}
+
+fn treeBitCostInto(allocator: std.mem.Allocator, histogram: *const Histogram, alphabet: *retained_model.Alphabet, lengths: *[256]u4) !struct { total: u64, payload: u64 } {
+    try command_plan.alphabetFromFrequenciesInto(256, alphabet, &histogram.counts);
+    lengths.* = try alphabet.codeLengths(&histogram.counts);
     var payload_bits: u64 = 0;
     for (histogram.counts, lengths) |frequency, length|
         payload_bits += @as(u64, frequency) * length;
     if (alphabet.len <= 4) {
-        return payload_bits + 4 + @as(u64, alphabet.len) * 8 + @intFromBool(alphabet.len == 4);
+        return .{ .total = payload_bits + 4 + @as(u64, alphabet.len) * 8 + @intFromBool(alphabet.len == 4), .payload = payload_bits };
     }
     var highest: usize = 0;
     for (alphabet.symbols[0..alphabet.len]) |symbol| highest = @max(highest, symbol);
-    return payload_bits + try complex_prefix.bitCost(allocator, 256, &lengths, highest + 1);
+    return .{ .total = payload_bits + try complex_prefix.bitCost(allocator, 256, lengths, highest + 1), .payload = payload_bits };
 }
 
 test "joint literal clustering selects multiple global context trees" {
@@ -325,4 +471,8 @@ test "joint literal clustering is deterministic and cleans allocation failures" 
         Test.run,
         .{ payload[0..], commands[0..], block_plan },
     );
+}
+
+test {
+    _ = @import("joint_context/model_tests.zig");
 }
