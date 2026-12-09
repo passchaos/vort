@@ -14074,8 +14074,26 @@ noinline fn encodeCommandPlanWithWideDistanceWrite(
     stats: *encoder_stats.PlannedEncodeStats,
     options: CommandPlanEncodeOptions,
 ) linksection(distance_parameter_text_section) Error!void {
+    if (options.adaptive_literal_split != null or options.adaptive_command_split != null or options.adaptive_distance_split != null)
+        return encodeCommandPlanWithWideDistanceWriteBody(true, allocator, writer, input, commands, io, stats, options);
+    return encodeCommandPlanWithWideDistanceWriteBody(false, allocator, writer, input, commands, io, stats, options);
+}
+
+// Keep the two fixed-scratch specializations in separate frames, as for the
+// Large Window route. Standard postfix distances can accompany the same
+// literal, command, and distance block plans.
+noinline fn encodeCommandPlanWithWideDistanceWriteBody(
+    comptime allow_adaptive_split: bool,
+    allocator: std.mem.Allocator,
+    writer: *BitWriter,
+    input: []const u8,
+    commands: []const command_plan.Command,
+    io: ?std.Io,
+    stats: *encoder_stats.PlannedEncodeStats,
+    options: CommandPlanEncodeOptions,
+) linksection(distance_parameter_text_section) Error!void {
     return encodeCommandPlanWithOptionsWriteInternal(
-        false,
+        allow_adaptive_split,
         planned_wide_distance_alphabet_size,
         allocator,
         writer,
@@ -14267,8 +14285,6 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
             distance_capacity != planned_wide_distance_alphabet_size and
             distance_capacity != large_max_distance_alphabet_size)
             @compileError("unsupported planned Brotli distance capacity");
-        if (allow_adaptive_split and distance_capacity != planned_distance_alphabet_size and distance_capacity != large_max_distance_alphabet_size)
-            @compileError("adaptive Brotli split writer must use narrow distance capacity");
     }
     if (commands.len == 0) return error.InvalidBlockPlan;
     if (options.large_window) {
@@ -14355,9 +14371,7 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
     if (options.distance_parameters.activeAlphabetSize(distance_format) > distance_capacity)
         return error.InvalidBlockPlan;
     if (comptime distance_capacity == planned_wide_distance_alphabet_size) {
-        if (options.literal_split != null or options.adaptive_literal_split != null or options.literal_entropy_plan != null or options.command_split != null or
-            options.adaptive_command_split != null or options.distance_split != null or
-            options.adaptive_distance_split != null or (options.optimize_same_last_distance and !has_exact_commands))
+        if (options.optimize_same_last_distance and !has_exact_commands)
             return error.InvalidBlockPlan;
     }
     if (options.command_split) |split| {
@@ -29098,7 +29112,15 @@ test "br adaptive distance split writes all 256 types and context trees" {
     try std.testing.expectEqualSlices(u8, fixture.payload, decoded);
 }
 
-test "br wide distance writer rejects unsupported split and same-last combinations" {
+test "br wide distance fixed adaptive and joint split contracts" {
+    try @import("br/encoder/wide_split_tests.zig").check(@This());
+}
+
+test "br wide distance joint split allocation failures release all state" {
+    try @import("br/encoder/wide_split_tests.zig").allocationFailures(@This());
+}
+
+test "br wide distance writer accepts adaptive splits and retains same-last admission" {
     const command_count = 32;
     const payload_len = four_distance_seed_len + command_count * four_distance_copy_len;
     const payload = try std.testing.allocator.alloc(u8, payload_len);
@@ -29127,7 +29149,7 @@ test "br wide distance writer rejects unsupported split and same-last combinatio
         0,
     );
     defer plan.deinit(std.testing.allocator);
-    try std.testing.expectError(error.InvalidBlockPlan, encodeCommandPlanWithOptionsAlloc(
+    const encoded = try encodeCommandPlanWithOptionsAlloc(
         std.testing.allocator,
         payload,
         commands,
@@ -29138,7 +29160,14 @@ test "br wide distance writer rejects unsupported split and same-last combinatio
             .adaptive_distance_split = &plan,
             .optimize_same_last_distance = false,
         },
-    ));
+    );
+    defer std.testing.allocator.free(encoded);
+    const decoded = try decodeStreamAllocExactSize(std.testing.allocator, encoded, payload.len);
+    defer std.testing.allocator.free(decoded);
+    try std.testing.expectEqualSlices(u8, payload, decoded);
+    const summary = try summarizeStreamAlloc(std.testing.allocator, encoded);
+    try std.testing.expectEqual(@as(usize, 2), summary.max_distance_block_types);
+    try std.testing.expectEqual(@as(u2, 1), summary.max_distance_postfix_bits);
 }
 
 test "br ratio distance parameter search selects a nonzero postfix complete wire" {

@@ -173,6 +173,16 @@ pub fn build(b: *std.Build) void {
     wasm_mod.addObject(wasm_zstd_huffman_x2_obj);
     const wasm_lib = b.addLibrary(.{ .name = "vort-wasm-check", .root_module = wasm_mod });
     const wasm_check_step = b.step("check-wasm", "Compile the complete Vort library for wasm32-wasi");
+    @import("build/codec_test_gate.zig").registerGate(
+        b,
+        target,
+        optimize,
+        wasm_check_step,
+        "br",
+        "br-wide-splits",
+        "br wide distance",
+        "Verify standard Brotli postfix distances with fixed and adaptive splits",
+    );
     wasm_check_step.dependOn(&wasm_lib.step);
     const xz_parallel_wasm_mod = b.createModule(.{ .root_source_file = b.path("src/xz.zig"), .target = wasm_target, .optimize = optimize, .single_threaded = true });
     const xz_parallel_wasm = b.addExecutable(.{
