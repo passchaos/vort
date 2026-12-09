@@ -1,7 +1,7 @@
 {
   "schema": "vort.brotli.command-rewrite-evidence.v1",
   "base_revision": "bbc9f0dfb82315db6266e1fe55bfea6f71d88b06",
-  "status": "working-tree implementation; production and diagnostic paths validated separately",
+  "status": "validated implementation and diagnostic evidence; candidate models remain unadopted",
   "build_command": "zig build -j2 build-br-command-rewrite-probe -Doptimize=ReleaseFast -Dcpu=skylake+pku+sgx",
   "reference": {
     "encoder": "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlienc.so.1.2.0",
@@ -47,5 +47,17 @@
   "historical_csv_sha256": "5171c06d3b4daa72066ffcd2e3d8b84fab848f2e5408606b33814667099c7f41",
   "historical_csv_reference_version_hex": "1000009",
   "historical_reference_version": "1.0.9",
-  "reference_version_correction": "The old CSV was mislabeled as 1.2.0. Fresh pinned 1.2.0 sizes match all 72 historical reference sizes; wire identity across versions was not tested."
+  "reference_version_correction": "The old CSV was mislabeled as 1.2.0. Fresh pinned 1.2.0 sizes match all 72 historical reference sizes; wire identity across versions was not tested.",
+  "validation": {
+    "command": "zig build -j8 test-br check check-wasm -Doptimize=ReleaseSafe --seed 0x8a503175 --summary all",
+    "completed_date": "2026-12-10",
+    "exit_code": 0,
+    "steps_succeeded": 429,
+    "steps_total": 429,
+    "brotli_tests_passed": 1779,
+    "brotli_tests_total": 1780,
+    "brotli_tests_skipped": 1,
+    "log": "broad-gate.log.gz",
+    "scope": "complete Brotli test suite plus repository compile checks"
+  }
 }

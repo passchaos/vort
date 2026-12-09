@@ -112,9 +112,19 @@ source revision and build flags are recorded in `manifest.json`.
   round trip. The archived rewritten wires additionally decode byte-for-byte
   through pinned libbrotli 1.2.0.
 
-Broader Brotli tests and repository compile checks are recorded separately
-when the current run completes. No full-corpus speed acceptance is inferred
-from these functional checks.
+The broader gate completed successfully on 2026-12-10:
+
+```sh
+zig build -j8 test-br check check-wasm -Doptimize=ReleaseSafe --seed 0x8a503175 --summary all
+```
+
+It reports **429/429 steps succeeded; 1779/1780 Brotli tests passed, one
+skipped**, with process exit code 0. The original two-worker invocation was
+stopped explicitly after the largest compilations to increase concurrency;
+the completed invocation keeps its seed, source and ReleaseSafe settings and
+reuses successful cache entries. `broad-gate.log.gz` retains the full successful
+log. These are the complete Brotli tests plus library/CLI/tool/WASI compile
+checks; no full-corpus speed acceptance is inferred from them.
 
 ## Reproduce
 
