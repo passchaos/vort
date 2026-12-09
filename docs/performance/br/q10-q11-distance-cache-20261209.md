@@ -64,6 +64,22 @@ lazy seed wire itself is 10,845 bytes; its cache advantage does not offset
 the optimal parser's longer-match advantage, and the heuristic chain cannot
 move the final size. Rejected.
 
+## Experiment 4: distance alignment post-pass
+
+A post-pass walked the modeled plan forward with the writer's distance
+history and, for every copy, tried to replace its regular distance with the
+cheapest short-code distance that still matched the full copy length at the
+same position (all 16 cache-derived distances, including the +/-1..3
+variants). Command boundaries and lengths were unchanged, so the wire writer
+re-encoded only the distance.
+
+On `x-ray` 16 KiB q11 the pass made **zero replacements**: none of the 309
+copies has a full-length match at any cached distance at its position. The
+chosen copies are long-range and have no same-length short-distance
+equivalent, so re-encoding distances cannot create the reference's 371 short
+codes. The parser must choose different matches; a post-pass is too late.
+Rejected.
+
 ## Structural finding and next step
 
 The q11 gap needs the parser state libbrotli has: a per-position four-entry
