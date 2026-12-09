@@ -4448,6 +4448,26 @@ fn BlockSwitchState(comptime max_block_types: usize) type {
         remaining: usize = max_uncompressed_meta_block_len,
         type_tree: PrefixCode(max_block_types + 2) = .{},
         length_tree: PrefixCode(26) = .{},
+
+        /// Reset a freshly parsed meta-block's switch state. The two trees are
+        /// overwritten by the header readers when the block type count is at
+        /// least two and are never decoded otherwise, so only their scalar
+        /// state is reset. A struct literal would zero about 3.5 KiB per
+        /// block switch type per meta-block.
+        fn resetForCount(self: *@This(), count: u16) void {
+            self.block_type_count = count;
+            self.current_type = 0;
+            self.previous_type = 1;
+            self.remaining = max_uncompressed_meta_block_len;
+            self.type_tree.single_symbol = null;
+            self.type_tree.table.len = 0;
+            self.type_tree.table.max_bits = 0;
+            self.type_tree.prepared = false;
+            self.length_tree.single_symbol = null;
+            self.length_tree.table.len = 0;
+            self.length_tree.table.max_bits = 0;
+            self.length_tree.prepared = false;
+        }
     };
 }
 
@@ -18275,7 +18295,7 @@ const PrefixCodeFamily = header_profile.Family;
 inline fn readCompressedHeaderBlockSwitches(reader: *bitstream.BitReader, header: *MinimalCompressedHeader) Error!CompressedHeaderShape {
     const nbltypes_l = try readBlockTypeCount(reader);
     if (nbltypes_l > max_literal_block_types) return error.UnsupportedBrotliFeature;
-    header.literal_block = .{ .block_type_count = nbltypes_l };
+    header.literal_block.resetForCount(nbltypes_l);
     if (nbltypes_l >= 2) {
         header.literal_block.type_tree = try readPrefixCodeRuntime(max_literal_block_types + 2, @as(usize, nbltypes_l) + 2, reader);
         header.literal_block.length_tree = try readPrefixCode(26, reader);
@@ -18283,7 +18303,7 @@ inline fn readCompressedHeaderBlockSwitches(reader: *bitstream.BitReader, header
     }
     const nbltypes_i = try readBlockTypeCount(reader);
     if (nbltypes_i > max_command_block_types) return error.UnsupportedBrotliFeature;
-    header.command_block = .{ .block_type_count = nbltypes_i };
+    header.command_block.resetForCount(nbltypes_i);
     if (nbltypes_i >= 2) {
         header.command_block.type_tree = try readPrefixCodeRuntime(max_command_block_types + 2, @as(usize, nbltypes_i) + 2, reader);
         header.command_block.length_tree = try readPrefixCode(26, reader);
@@ -18291,7 +18311,7 @@ inline fn readCompressedHeaderBlockSwitches(reader: *bitstream.BitReader, header
     }
     const nbltypes_d = try readBlockTypeCount(reader);
     if (nbltypes_d > max_distance_block_types) return error.UnsupportedBrotliFeature;
-    header.distance_block = .{ .block_type_count = nbltypes_d };
+    header.distance_block.resetForCount(nbltypes_d);
     if (nbltypes_d >= 2) {
         header.distance_block.type_tree = try readPrefixCodeRuntime(max_distance_block_types + 2, @as(usize, nbltypes_d) + 2, reader);
         header.distance_block.length_tree = try readPrefixCode(26, reader);
@@ -18455,7 +18475,7 @@ pub const CompressedHeaderParseProgress = struct {
 inline fn readLargeCompressedHeaderBlockSwitches(reader: *bitstream.BitReader, header: *LargeWindowCompressedHeader, large_window: bool) Error!LargeCompressedHeaderShape {
     const nbltypes_l = try readBlockTypeCount(reader);
     if (nbltypes_l > max_literal_block_types) return error.UnsupportedBrotliFeature;
-    header.literal_block = .{ .block_type_count = nbltypes_l };
+    header.literal_block.resetForCount(nbltypes_l);
     if (nbltypes_l >= 2) {
         header.literal_block.type_tree = try readLargePrefixCodeRuntime(max_literal_block_types + 2, @as(usize, nbltypes_l) + 2, reader);
         header.literal_block.length_tree = try readLargePrefixCode(26, reader);
@@ -18463,7 +18483,7 @@ inline fn readLargeCompressedHeaderBlockSwitches(reader: *bitstream.BitReader, h
     }
     const nbltypes_i = try readBlockTypeCount(reader);
     if (nbltypes_i > max_command_block_types) return error.UnsupportedBrotliFeature;
-    header.command_block = .{ .block_type_count = nbltypes_i };
+    header.command_block.resetForCount(nbltypes_i);
     if (nbltypes_i >= 2) {
         header.command_block.type_tree = try readLargePrefixCodeRuntime(max_command_block_types + 2, @as(usize, nbltypes_i) + 2, reader);
         header.command_block.length_tree = try readLargePrefixCode(26, reader);
@@ -18471,7 +18491,7 @@ inline fn readLargeCompressedHeaderBlockSwitches(reader: *bitstream.BitReader, h
     }
     const nbltypes_d = try readBlockTypeCount(reader);
     if (nbltypes_d > max_distance_block_types) return error.UnsupportedBrotliFeature;
-    header.distance_block = .{ .block_type_count = nbltypes_d };
+    header.distance_block.resetForCount(nbltypes_d);
     if (nbltypes_d >= 2) {
         header.distance_block.type_tree = try readLargePrefixCodeRuntime(max_distance_block_types + 2, @as(usize, nbltypes_d) + 2, reader);
         header.distance_block.length_tree = try readLargePrefixCode(26, reader);
