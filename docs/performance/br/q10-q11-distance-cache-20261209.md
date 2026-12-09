@@ -120,15 +120,40 @@ choose many more short copies; the seed-derived literal/length/distance prices
 are calibrated for the sparse long-match parse and do not make the dense parse
 pay. Encode time also rose to about 2.6 s for 16 KiB. Reverted.
 
+## Experiment 7: self-consistent forward model rounds
+
+The forward cache-aware planner was re-run with its own entropy model: round
+1 used the backward seed model, round 2 used a model built from round 1's
+commands, and round 3 used round 2's. Each round's complete wire was
+arbitrated against the existing candidates.
+
+`x-ray` 16 KiB q11:
+
+| Round | Matches | Candidate bytes |
+| --- | ---: | ---: |
+| 1 (seed model) | 386 | 10,665 |
+| 2 (self model) | 737 | 10,597 |
+| 3 (self model) | 1,025 | 10,543 |
+
+The dense parse converges toward the sparse plan (10,511) but never beats it,
+and the reference remains 9,326. On `mozilla` 16 KiB, `mr` 64 KiB and
+`dickens` 64 KiB the final size was unchanged and encode time roughly
+doubled. Reverted.
+
+This narrows the remaining q11 gap to the writer-side entropy and context
+model on dense plans: the cache-aware parser and short matches can be built,
+but Vort's current literal/command/distance context costs do not make the
+dense wire smaller. The next Brotli quality work should improve the entropy
+model on dense command streams before another parser change.
+
 ## Structural finding and next step
 
-The parser state alone is not sufficient. libbrotli's dense q11 wire is the
-product of the parser, the command/literal/distance entropy model and the
-context model being co-designed: the forward prototype with a real distance
-cache and short-match candidates still encodes larger under Vort's seed-derived
-prices. Closing the q11 gap therefore needs the full HQ-style pipeline
-(cache-aware parser plus jointly learned command, literal-context and
-distance-context costs), not another parser-only change. That is a multi-turn
-project; until it exists, the sparse backward plan remains the best q11 wire.
+The parser state alone is not sufficient, and neither is a self-consistent
+parser model: the dense forward plans converge to within about 0.3% of the
+sparse plan but never beat it, while the reference is 12% smaller. Closing the
+q11 gap therefore needs the writer-side entropy and context model to reward
+the dense command stream (joint command/literal-context/distance-context
+costs), not another parser-only change. That is a multi-turn project; until it
+exists, the sparse backward plan remains the best q11 wire.
 
 No code change accompanies this note.
