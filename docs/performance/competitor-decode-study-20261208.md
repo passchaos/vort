@@ -121,3 +121,25 @@ regressed.
 2. Deflate copy-shape or dispatch structure change (`mr` 64 KiB L6).
 3. Brotli context-dependent literal loop structural split with a measured
    serial-chain shortening, not another layout-only change.
+
+## 2026-12-09 profile: Brotli q6 64 KiB setup
+
+A fresh profile of `nci` 64 KiB q6 cold decode (probe built from the current
+source, `perf record -e cycles:u`, logical CPU 15) shows:
+
+| Symbol | Share |
+| --- | ---: |
+| `br.processExternalLiteralLookupCompressedPayload` | 37.75% |
+| `ProcessCommands` (libbrotli) | 29.79% |
+| `compiler_rt.memset` | 4.08% |
+| `readPrefixCodeRuntimeInto` (three instantiations) | 4.30% |
+| `BrotliBuildHuffmanTable` / `ReadHuffmanCode` (libbrotli) | 2.50% |
+| `prepareAuxiliaryTailLookups` | 0.99% |
+
+The annotation attributes 2.46% of the memset to `readMinimalCompressedHeaderInto`
+in 3,472-byte blocks, and 0.63% to `prepareAuxiliaryTailLookups`. Vort's
+per-meta-block prefix-code setup plus zeroing is therefore roughly double the
+reference's table build on this row, while the literal loop remains the
+dominant cost. The next Brotli decode candidate is reducing the per-meta-block
+tree setup/zeroing (without changing the literal loop layout); it is not yet
+implemented or measured on the matrix.
