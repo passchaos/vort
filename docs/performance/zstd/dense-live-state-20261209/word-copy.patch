@@ -1,0 +1,75 @@
+diff --git a/src/zstd.zig b/src/zstd.zig
+index 050a999..898ca1e 100644
+--- a/src/zstd.zig
++++ b/src/zstd.zig
+@@ -17351,7 +17351,7 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
+                         literal_len,
+                     );
+                 if (match_len <= 16)
+-                    sequence_match_copy.appendForwardWildcopy16Once(
++                    sequence_match_copy.appendForwardWildcopy16WordsOnce(
+                         output,
+                         &output_cursor,
+                         output_cursor - match_offset,
+diff --git a/src/zstd/sequence/match_copy.zig b/src/zstd/sequence/match_copy.zig
+index ab5d349..352a34a 100644
+--- a/src/zstd/sequence/match_copy.zig
++++ b/src/zstd/sequence/match_copy.zig
+@@ -406,6 +406,31 @@ pub inline fn appendForwardWildcopy16Once(
+     written.* += match_len;
+ }
+ 
++/// Keep the 16-byte source and writable-padding contract while issuing two
++/// ordered word moves. The dense decoder already selects the short-match
++/// branch, so this copy shape adds no length-dependent branch.
++pub inline fn appendForwardWildcopy16WordsOnce(
++    output: []u8,
++    written: *usize,
++    repeat_start: usize,
++    match_len: usize,
++) void {
++    const destination_start = written.*;
++    std.debug.assert(match_len > 0 and match_len <= 16);
++    std.debug.assert(destination_start - repeat_start >= 16);
++    std.debug.assert(output.len - destination_start >= 16);
++
++    const first = output[repeat_start..][0..8].*;
++    output[destination_start..][0..8].* = first;
++    const second = output[repeat_start + 8 ..][0..8].*;
++    output[destination_start + 8 ..][0..8].* = second;
++    written.* += match_len;
++}
++
++test "Zstd two-word short copy preserves exact frame bounds at every alignment" {
++    try @import("short_copy_tests.zig").check(appendForwardWildcopy16WordsOnce);
++}
++
+ /// Copy a match in 32-byte forward chunks when the initialized history and
+ /// caller-owned frame suffix both cover the wider access. Callers retain the
+ /// 16-byte helper when either side has less than one complete 32-byte window.
+diff --git a/src/zstd/sequence/short_copy_tests.zig b/src/zstd/sequence/short_copy_tests.zig
+new file mode 100644
+index 0000000..0e7604a
+--- /dev/null
++++ b/src/zstd/sequence/short_copy_tests.zig
+@@ -0,0 +1,20 @@
++const std = @import("std");
++
++pub fn check(comptime copy: anytype) !void {
++    for (0..32) |alignment| {
++        const destination = 128 + alignment;
++        for (16..129) |distance| {
++            for (1..17) |length| {
++                var expected: [224]u8 = undefined;
++                for (&expected, 0..) |*byte, i| byte.* = @truncate(i * 31 + alignment * 17 + distance);
++                var actual = expected;
++                for (0..length) |i| expected[destination + i] = expected[destination + i - distance];
++                var written = destination;
++                copy(actual[0 .. destination + 16], &written, destination - distance, length);
++                try std.testing.expectEqual(destination + length, written);
++                try std.testing.expectEqualSlices(u8, expected[0..written], actual[0..written]);
++                try std.testing.expectEqualSlices(u8, expected[destination + 16 ..], actual[destination + 16 ..]);
++            }
++        }
++    }
++}

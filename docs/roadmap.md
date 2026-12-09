@@ -54,6 +54,13 @@ new work starts from current evidence rather than historical numbers.
   reducing overlapping live state in the single-pass Zstd dense executor,
   with an assembly-level mechanism check before the full paired gate. See
   [decode next-wave targets](performance/decode/next-wave-20261209.md).
+- Zstd dense follow-up: delayed loads, entry-pointer state, two-word short
+  copies and an output-tail slice all fail the screen. The best aggregate is
+  1.0107x with a confidence interval including parity; all groups contain a
+  row below 0.98. Matched-build reruns and Vort-only PMU counts are retained,
+  and all four production candidates are reverted. Further work must reduce
+  generated instructions instead of repeating these state representations.
+  See [dense-live-state-20261209](performance/zstd/dense-live-state-20261209/README.md).
 - Brotli encoder speed: the resolved command cache plus the O(1) command
   alphabet seen bitmap reach geometric mean 1.1784 on the 24-row 1 MiB
   q8/q9 matrix and 1.1662 on the 8-row full-file subset, with byte-identical

@@ -1,0 +1,72 @@
+diff --git a/src/zstd.zig b/src/zstd.zig
+index 050a999..7243851 100644
+--- a/src/zstd.zig
++++ b/src/zstd.zig
+@@ -17248,16 +17248,22 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
+     const spec = state.spec;
+     var reader = state.reader;
+     var remaining = state.remaining;
+-    var ll_state = state.ll_state;
+-    var ml_state = state.ml_state;
+-    var of_state = state.of_state;
++    const ll_table: [*]const SequenceSymbol = &spec.literal_fse.entries;
++    const ml_table: [*]const SequenceSymbol = &spec.match_fse.entries;
++    const of_table: [*]const SequenceSymbol = &spec.offset_fse.entries;
++    var ll_cursor = ll_table + state.ll_state;
++    var ml_cursor = ml_table + state.ml_state;
++    var of_cursor = of_table + state.of_state;
+     var output_cursor = written.*;
+     defer written.* = output_cursor;
+     var literal_offset: usize = 0;
+     while (remaining != 0) {
+-        const ll_entry = spec.literal_fse.entryUnchecked(ll_state);
+-        const of_entry = spec.offset_fse.entryUnchecked(of_state);
+-        const ml_entry = spec.match_fse.entryUnchecked(ml_state);
++        const ll_entry = &ll_cursor[0];
++        const of_entry = &of_cursor[0];
++        const ml_entry = &ml_cursor[0];
++        std.debug.assert((@intFromPtr(ll_cursor) - @intFromPtr(ll_table)) / @sizeOf(SequenceSymbol) < spec.literal_fse.len);
++        std.debug.assert((@intFromPtr(ml_cursor) - @intFromPtr(ml_table)) / @sizeOf(SequenceSymbol) < spec.match_fse.len);
++        std.debug.assert((@intFromPtr(of_cursor) - @intFromPtr(of_table)) / @sizeOf(SequenceSymbol) < spec.offset_fse.len);
+         const literal_base_value = @as(usize, ll_entry.base);
+         const offset_base_value = @as(usize, of_entry.base);
+         const match_base_value = @as(usize, ml_entry.base);
+@@ -17293,9 +17299,9 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
+             literal_extra = group.read(ll_additional_bits);
+             if (remaining != 0) {
+                 const transitions = sequence_transition_group.read(&group, ll_state_bits, ml_state_bits, of_state_bits);
+-                ll_state = ll_next_state + transitions[0];
+-                ml_state = ml_next_state + transitions[1];
+-                of_state = of_next_state + transitions[2];
++                ll_cursor = ll_table + (ll_next_state + transitions[0]);
++                ml_cursor = ml_table + (ml_next_state + transitions[1]);
++                of_cursor = of_table + (of_next_state + transitions[2]);
+             }
+         } else {
+             const ungrouped = try readUngroupedSequenceFields(
+@@ -17311,9 +17317,9 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
+             offset_extra = ungrouped.offset_extra;
+             match_extra = ungrouped.match_extra;
+             literal_extra = ungrouped.literal_extra;
+-            ll_state = ll_next_state + ungrouped.ll_state_delta;
+-            ml_state = ml_next_state + ungrouped.ml_state_delta;
+-            of_state = of_next_state + ungrouped.of_state_delta;
++            ll_cursor = ll_table + (ll_next_state + ungrouped.ll_state_delta);
++            ml_cursor = ml_table + (ml_next_state + ungrouped.ml_state_delta);
++            of_cursor = of_table + (of_next_state + ungrouped.of_state_delta);
+         }
+         if (remaining == 0) try reader.expectEnd();
+         const match_len = match_base_value + match_extra;
+@@ -17387,9 +17393,9 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
+     output_cursor += last_literals;
+     state.remaining = remaining;
+     state.reader = reader;
+-    state.ll_state = ll_state;
+-    state.ml_state = ml_state;
+-    state.of_state = of_state;
++    state.ll_state = (@intFromPtr(ll_cursor) - @intFromPtr(ll_table)) / @sizeOf(SequenceSymbol);
++    state.ml_state = (@intFromPtr(ml_cursor) - @intFromPtr(ml_table)) / @sizeOf(SequenceSymbol);
++    state.of_state = (@intFromPtr(of_cursor) - @intFromPtr(of_table)) / @sizeOf(SequenceSymbol);
+     if (continuation.retainsState()) frame_state.repeated_offsets = state.repeated_offsets;
+     return true;
+ }

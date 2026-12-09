@@ -1,0 +1,203 @@
+{
+  "schema": "vort.zstd-dense-screen-summary.v1",
+  "status": "all-rejected",
+  "candidates": {
+    "late-loads": {
+      "method": "fixed-row paired-log bootstrap resampling outer AB/BA pairs within each row; 5000 resamples, seed 0x1209",
+      "rows": 16,
+      "elapsed_s": 27.90834379196167,
+      "groups": {
+        "cold": {
+          "speedup_geomean": 1.0008069057726383,
+          "ci95": [
+            0.9942177113588606,
+            1.0101936462873762
+          ],
+          "min_row": 0.9697613745590108,
+          "reference_drift": 0.996807658057608
+        }
+      }
+    },
+    "entry-cursors": {
+      "method": "fixed-row paired-log bootstrap resampling outer AB/BA pairs within each row; 5000 resamples, seed 0x1209",
+      "rows": 16,
+      "elapsed_s": 28.42384147644043,
+      "groups": {
+        "cold": {
+          "speedup_geomean": 0.9592512415923397,
+          "ci95": [
+            0.9550312840119818,
+            0.9633413193043334
+          ],
+          "min_row": 0.9058507939824141,
+          "reference_drift": 1.0013123973428817
+        }
+      }
+    },
+    "word-copy": {
+      "method": "fixed-row paired-log bootstrap resampling outer AB/BA pairs within each row; 5000 resamples, seed 0x1209",
+      "rows": 32,
+      "elapsed_s": 56.1145966053009,
+      "groups": {
+        "cold": {
+          "speedup_geomean": 0.9885031258802651,
+          "ci95": [
+            0.9848759227175145,
+            0.9920865511618312
+          ],
+          "min_row": 0.9638474700492308,
+          "reference_drift": 1.0011174113612766
+        },
+        "prepared": {
+          "speedup_geomean": 0.995259848155805,
+          "ci95": [
+            0.9922610694127222,
+            0.9982535877839901
+          ],
+          "min_row": 0.9601895584715328,
+          "reference_drift": 1.001196469565812
+        }
+      }
+    },
+    "output-tail": {
+      "method": "fixed-row paired-log bootstrap resampling outer AB/BA pairs within each row; 5000 resamples, seed 0x1209",
+      "rows": 32,
+      "elapsed_s": 56.101667404174805,
+      "groups": {
+        "cold": {
+          "speedup_geomean": 0.9714428267744559,
+          "ci95": [
+            0.9690126886959846,
+            0.9739198486873807
+          ],
+          "min_row": 0.9314311028860469,
+          "reference_drift": 1.0003220243570659
+        },
+        "prepared": {
+          "speedup_geomean": 0.9742597725166274,
+          "ci95": [
+            0.9704630044948778,
+            0.9781304509775641
+          ],
+          "min_row": 0.924462847370707,
+          "reference_drift": 1.0043616959841597
+        }
+      }
+    }
+  },
+  "pmu": {
+    "scope": "per decode; medians of six rounds; Vort-only unscheduled PMU diagnostics, not A/B performance acceptance",
+    "rows": [
+      {
+        "label": "base",
+        "name": "dickens",
+        "level": 19,
+        "cycles": 4763511.858333333,
+        "instructions": 16362685.096666666,
+        "third_event": 8209.976666666666,
+        "ipc": 3.4350045897422565,
+        "instruction_ratio": 1.0,
+        "cycle_ratio": 1.0
+      },
+      {
+        "label": "late-loads",
+        "name": "dickens",
+        "level": 19,
+        "cycles": 4823740.08,
+        "instructions": 16612596.106666667,
+        "third_event": 8118.678333333333,
+        "ipc": 3.4439243887839552,
+        "instruction_ratio": 1.0152732273782445,
+        "cycle_ratio": 1.0126436594382153
+      },
+      {
+        "label": "entry-cursors",
+        "name": "dickens",
+        "level": 19,
+        "cycles": 5229851.59,
+        "instructions": 18060823.178333335,
+        "third_event": 8301.793333333335,
+        "ipc": 3.4534102674858764,
+        "instruction_ratio": 1.10378113809772,
+        "cycle_ratio": 1.097898303926933
+      },
+      {
+        "label": "word-copy",
+        "name": "dickens",
+        "level": 19,
+        "cycles": 4860675.84,
+        "instructions": 16579939.105,
+        "third_event": 8234.081666666665,
+        "ipc": 3.4110357593811482,
+        "instruction_ratio": 1.0132774056977722,
+        "cycle_ratio": 1.020397552175017
+      },
+      {
+        "label": "output-tail",
+        "name": "dickens",
+        "level": 19,
+        "cycles": 5085523.415,
+        "instructions": 17293359.15,
+        "third_event": 8294.375,
+        "ipc": 3.4005072317615115,
+        "instruction_ratio": 1.0568778319594334,
+        "cycle_ratio": 1.0675996126898135
+      },
+      {
+        "label": "base",
+        "name": "mozilla",
+        "level": 3,
+        "cycles": 1712060.4533333334,
+        "instructions": 3980835.4683333337,
+        "third_event": 23706.231666666667,
+        "ipc": 2.325172256962515,
+        "instruction_ratio": 1.0,
+        "cycle_ratio": 1.0
+      },
+      {
+        "label": "late-loads",
+        "name": "mozilla",
+        "level": 3,
+        "cycles": 1714317.6616666666,
+        "instructions": 4040314.46,
+        "third_event": 23636.446666666667,
+        "ipc": 2.356806180292158,
+        "instruction_ratio": 1.0149413338330129,
+        "cycle_ratio": 1.0013184162562359
+      },
+      {
+        "label": "entry-cursors",
+        "name": "mozilla",
+        "level": 3,
+        "cycles": 1761821.71,
+        "instructions": 4198126.471666667,
+        "third_event": 23691.036666666667,
+        "ipc": 2.382832750804658,
+        "instruction_ratio": 1.0545842713324465,
+        "cycle_ratio": 1.0290651282609693
+      },
+      {
+        "label": "word-copy",
+        "name": "mozilla",
+        "level": 3,
+        "cycles": 1714070.1516666668,
+        "instructions": 3997906.466666667,
+        "third_event": 23693.753333333334,
+        "ipc": 2.332405393547822,
+        "instruction_ratio": 1.0042882953764678,
+        "cycle_ratio": 1.0011738477630394
+      },
+      {
+        "label": "output-tail",
+        "name": "mozilla",
+        "level": 3,
+        "cycles": 1757795.8316666665,
+        "instructions": 4131567.4716666667,
+        "third_event": 23866.891666666666,
+        "ipc": 2.3504251160666887,
+        "instruction_ratio": 1.0378644142749363,
+        "cycle_ratio": 1.0267136468483269
+      }
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+diff --git a/src/zstd.zig b/src/zstd.zig
+index 050a999..0761a26 100644
+--- a/src/zstd.zig
++++ b/src/zstd.zig
+@@ -17251,8 +17251,9 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
+     var ll_state = state.ll_state;
+     var ml_state = state.ml_state;
+     var of_state = state.of_state;
+-    var output_cursor = written.*;
+-    defer written.* = output_cursor;
++    var output_tail = output[written.*..];
++    const frame_capacity = output.len - frame_output_start;
++    defer written.* = output.len - output_tail.len;
+     var literal_offset: usize = 0;
+     while (remaining != 0) {
+         const ll_entry = spec.literal_fse.entryUnchecked(ll_state);
+@@ -17331,60 +17332,66 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
+             if (literal_offset <= section.regenerated_size and
+                 section.regenerated_size - literal_offset >= literal_len and
+                 match_offset >= 16 and
+-                match_offset <= output_cursor - frame_output_start + literal_len and
+-                output.len - output_cursor >= literal_len + rounded_match_len)
++                match_offset <= frame_capacity - output_tail.len + literal_len and
++                output_tail.len >= literal_len + rounded_match_len)
+             {
++                var literal_written: usize = 0;
+                 if (literal_len <= 16)
+                     literal_copy.appendUpTo16Wildcopy16(
+-                        output,
+-                        &output_cursor,
++                        output_tail,
++                        &literal_written,
+                         &literals,
+                         &literal_offset,
+                         literal_len,
+                     )
+                 else
+                     literal_copy.appendBulkWildcopy16(
+-                        output,
+-                        &output_cursor,
++                        output_tail,
++                        &literal_written,
+                         &literals,
+                         &literal_offset,
+                         literal_len,
+                     );
+-                if (match_len <= 16)
+-                    sequence_match_copy.appendForwardWildcopy16Once(
+-                        output,
+-                        &output_cursor,
+-                        output_cursor - match_offset,
+-                        match_len,
+-                    )
+-                else
+-                    _ = sequence_match_copy.appendForwardWildcopy(
+-                        output,
+-                        &output_cursor,
+-                        output_cursor - match_offset,
++                output_tail = output_tail[literal_len..];
++                const source = output_tail.ptr - match_offset;
++                if (match_len <= 16) {
++                    const chunk: @Vector(16, u8) = source[0..16].*;
++                    output_tail[0..16].* = chunk;
++                } else {
++                    var match_written = match_offset;
++                    sequence_match_copy.appendForwardWildcopy16(
++                        source[0 .. match_offset + output_tail.len],
++                        &match_written,
++                        0,
+                         match_len,
+                     );
++                }
++                output_tail = output_tail[match_len..];
+                 continue;
+             }
+         }
+ 
+-        try executeSplitHuffmanSequenceCold(
+-            &literals,
+-            section.regenerated_size,
+-            output,
+-            &output_cursor,
+-            frame_output_start,
+-            &literal_offset,
+-            literal_len,
+-            match_offset,
+-            match_len,
+-        );
++        {
++            var output_cursor = output.len - output_tail.len;
++            defer output_tail = output[output_cursor..];
++            try executeSplitHuffmanSequenceCold(
++                &literals,
++                section.regenerated_size,
++                output,
++                &output_cursor,
++                frame_output_start,
++                &literal_offset,
++                literal_len,
++                match_offset,
++                match_len,
++            );
++        }
+     }
+     if (section.regenerated_size < literal_offset) return error.CorruptFrame;
+     const last_literals = section.regenerated_size - literal_offset;
+-    if (output.len - output_cursor < last_literals) return error.OutputTooSmall;
+-    @memcpy(output[output_cursor..][0..last_literals], literals[literal_offset..][0..last_literals]);
+-    output_cursor += last_literals;
++    if (output_tail.len < last_literals) return error.OutputTooSmall;
++    @memcpy(output_tail[0..last_literals], literals[literal_offset..][0..last_literals]);
++    output_tail = output_tail[last_literals..];
+     state.remaining = remaining;
+     state.reader = reader;
+     state.ll_state = ll_state;
