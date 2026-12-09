@@ -140,6 +140,26 @@ The annotation attributes 2.46% of the memset to `readMinimalCompressedHeaderInt
 in 3,472-byte blocks, and 0.63% to `prepareAuxiliaryTailLookups`. Vort's
 per-meta-block prefix-code setup plus zeroing is therefore roughly double the
 reference's table build on this row, while the literal loop remains the
-dominant cost. The next Brotli decode candidate is reducing the per-meta-block
-tree setup/zeroing (without changing the literal loop layout); it is not yet
-implemented or measured on the matrix.
+dominant cost. This profile selected reducing per-meta-block tree setup/zeroing
+(without changing the literal loop layout) as the next Brotli decode candidate.
+The follow-up below records its implementation and measurement.
+
+### Follow-up, 2026-12-09
+
+The block-switch reset is now implemented in `e46076c` and measured in the
+[216-row cold campaign](decode/br-block-switch-reset-20261209/README.md).
+It removes about 10.4 KiB of table zeroing per meta-block. The Brotli 64 KiB
+time ratio moves from 1.2333 to 1.2180; the other size groups remain within
+0.2%. This is an incremental development-host observation below the default
+3% optimization gate. The reported confidence intervals describe the
+Vort/reference ratio, not an interleaved before/after effect for this patch.
+
+The [Deflate setup follow-up](deflate-block-setup-20261209.md) also narrows
+the earlier hypothesis: reference header parsing is inlined into its main
+decoder, so comparing Vort's entire wrapper with the reference's table-builder
+symbol overstates the difference. The duplicate distance-table build accounts
+for roughly 0.1% of a 64 KiB decode. Deleting it alone cannot close the gap.
+
+The [next-wave targets](decode/next-wave-20261209.md) quantify the remaining
+distance and define the next source-level experiment. Neither these profile
+shares nor the small cross-campaign movements establish performance leadership.

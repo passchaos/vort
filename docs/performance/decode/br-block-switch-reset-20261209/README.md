@@ -54,3 +54,14 @@ and are unchanged by this patch (the code path is Brotli-only).
 
 `summary.json`, `matrix.csv` and `manifest.json.gz` keep the statistics, rows
 and frozen source/probe/reference provenance.
+
+## Verification completed, 2026-12-09
+
+`zig fmt --check src/br.zig` and the full `zig build -j2 test check
+check-wasm --summary all` gate completed successfully. After rebasing on
+`origin/main`, repeating the gate with the original `--seed 0x6a95162`
+reported **426/426 steps succeeded**, reusing the successful main test run.
+The source manifest's 2,330 file hashes, the probe hash, and all five pinned
+reference-library hashes match the measured artifacts. This verifies source
+identity and correctness; it does not upgrade the development-host performance
+observation to dedicated-host acceptance.

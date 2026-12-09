@@ -7,7 +7,7 @@ Correctness, compatibility, safety, deterministic behavior and explicit
 resource ownership remain hard constraints, but feature breadth is no longer a
 substitute for competitive throughput, ratio, latency or memory evidence.
 
-## Current status, 2026-12-08
+## Current status, 2026-12-09
 
 The measured state and the next structural targets are consolidated here so
 new work starts from current evidence rather than historical numbers.
@@ -47,6 +47,13 @@ new work starts from current evidence rather than historical numbers.
   with `nci` 64 KiB q6 -5.1% and `xml` 64 KiB q6 -3.5%; 1 MiB and full stay
   within 0.2%. See
   [br-block-switch-reset-20261209](performance/decode/br-block-switch-reset-20261209/README.md).
+- Decode next wave: aggregating that latest cold campaign gives Deflate
+  87.71%, Zstd 83.70% and Brotli 83.68% of the pinned references' throughput.
+  Parity needs another 14.0%/19.5%/19.5% throughput from Vort; leading those
+  references by 5% needs 19.7%/25.5%/25.5%. The next bounded experiment is
+  reducing overlapping live state in the single-pass Zstd dense executor,
+  with an assembly-level mechanism check before the full paired gate. See
+  [decode next-wave targets](performance/decode/next-wave-20261209.md).
 - Brotli encoder speed: the resolved command cache plus the O(1) command
   alphabet seen bitmap reach geometric mean 1.1784 on the 24-row 1 MiB
   q8/q9 matrix and 1.1662 on the 8-row full-file subset, with byte-identical
@@ -69,10 +76,13 @@ new work starts from current evidence rather than historical numbers.
   co-designed with the dense cache-aware parser (the parser prototype already
   converges to within 0.3% of the sparse wire); a Zstd sequence-state or
   copy-shape change that removes the register spills in the dense executor
-  (Vort self time 47% versus libzstd 41% on `dickens` 1 MiB L19); a Deflate
-  per-block setup change (the dynamic-header parse plus table build is about
-  8% of the weakest `mr` 64 KiB L6 row, against about 1% for libdeflate's
-  table builder). Local micro-optimizations are exhausted.
+  (Vort self time 47% versus libzstd 41% of the paired probe on `dickens`
+  1 MiB L19); a Deflate copy/dispatch or header representation change.
+  The apparent Deflate setup gap compared differently inlined functions;
+  the duplicate distance-table build alone is only about 0.1% of a 64 KiB
+  decode. See the
+  [setup follow-up](performance/deflate-block-setup-20261209.md).
+  The recorded local variants have not closed the remaining gap.
 
 The first architecture wave removes repeated work before adding more isolated
 micro-kernels:
