@@ -1,0 +1,25 @@
+{
+  "implementation": "5366fb6fb258d59f129eda5e6e730d005ce18fec",
+  "focused": {
+    "command": "zig build -j2 test-br-prepared-joint test-br-prepared-joint-wasm -Doptimize=ReleaseSafe --summary all",
+    "native_passed": 49,
+    "wasi_passed": 49,
+    "exit_code": 0
+  },
+  "broad": {
+    "command": "zig build -j2 test-br -Doptimize=ReleaseSafe --summary all",
+    "seed": "0x50a62b24",
+    "steps_passed": 9,
+    "steps_total": 9,
+    "tests_passed": 1793,
+    "tests_total": 1794,
+    "tests_skipped": 1,
+    "exit_code": 0,
+    "wall_time_note": "Includes the documented performance-isolation pause; the same test process was resumed."
+  },
+  "log": {
+    "path": "validation.log",
+    "sha256": "98fd8350c6801ba6cb997ededceac5ab842bb78cc85932a711a06ccca4e221ba"
+  },
+  "note": "The raw log retains failed command diagnostics preceding an authoritative all-steps-success summary; actual gate exits were zero."
+}

@@ -1698,6 +1698,33 @@ actual exit 0. Next, retain the
 planner's already computed literal trees/map before adding deeper temporal
 proposals; preserve the complete old winner and its global tie priority.
 
+## Retained joint models and exact trial pruning (2026-12-10)
+
+The [follow-up encoding slice](br/joint-model-reuse-20261210/README.md)
+retains already scored literal alphabets, lengths, payload bits and context-map
+encoding. It borrows matching command/distance state, rejects exact duplicates
+of the current best, and stops a trial when complete tree costs already reach
+the best complete score. No partial model is published and strict ties retain
+the prior winner. Plan/model retention have separate 64/128 KiB admissions;
+the outer requested-heap hard cap still charges all actual allocations.
+
+Model retention alone was neutral in the twelve-row pilot (1.000524x). Exact
+pruning advanced to a full 108-row q8/q10/q11, 4/16/64 KiB matrix. Formal
+samples plus every targeted repeat total 345 pairs: overall 1.003564x,
+95% CI [1.001598, 1.004888]; the 48 q10/q11 16/64 KiB targets reach 1.013495x,
+CI [1.010936, 1.015084]. The lowest median is 0.981251x; some row intervals
+extend below 0.98x. q8's geomean is 0.995301x. Selected pilot rows remain
+separate from formal acceptance and no samples are excluded.
+
+Four q11/window16/default-command-state resource rows reduce allocation counts
+14%–24%, with unchanged requested peaks and 0.2%–0.7% more cumulative requested
+bytes. Exact-cap/minus-one, cleanup and wire identity pass. Native/actual WASI
+focused gates each pass 49 tests; the broad Brotli gate passes 1,793 tests with
+one skipped, all nine steps successful and actual exit zero.
+This is a resource/ownership increment below the 3% throughput target, not
+decoder convergence or industry leadership. Source, both prototypes and raw
+timing/resource evidence are retained with replay verification.
+
 ## Remaining structural options
 
 1. Deflate fastloop rewrite with libdeflate entry semantics (low byte = total
