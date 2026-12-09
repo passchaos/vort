@@ -3,8 +3,11 @@ const bit_count = @import("../../io/bit_count.zig");
 const summary = @import("../summary/types.zig");
 const dispatch = @import("../decoder/prepared_dispatch.zig");
 const distance_shape = @import("distance_shape.zig");
+const literal_pairs = @import("literal_pairs.zig");
 
 pub const DistanceBlockShape = distance_shape.DistanceBlockShape;
+pub const LiteralPairStats = literal_pairs.Stats;
+pub const LiteralPairScope = literal_pairs.Scope;
 
 pub const Options = struct {
     max_output_len: usize = 256 * 1024 * 1024,
@@ -12,6 +15,12 @@ pub const Options = struct {
     /// When true, every compressed record also captures a header-only distance
     /// plane shape in `Report.distance_shapes`. Production decode is unchanged.
     capture_distance_shape: bool = false,
+    /// Replay greedy W10/W11 literal pairing outside the stage clocks.
+    capture_literal_pairs: bool = false,
+    literal_pair_scope: LiteralPairScope = .inline_external,
+    /// Maximum literal trees admitted by the diagnostic pairing proposal.
+    /// When capture is enabled: 1..64 for inline_external, 1..256 for all_prepared.
+    literal_pair_tree_limit: u16 = 8,
 };
 
 pub const Record = struct {
@@ -46,11 +55,15 @@ pub const Report = struct {
     /// distance shape capture. Stored separately so ordinary reports keep
     /// their original record size and JSON shape.
     distance_shapes: []DistanceBlockShape = &.{},
+    /// Independently parallel to compressed records when requested; neither
+    /// enabling distance shapes nor changing Record layout is required.
+    literal_pairs: []LiteralPairStats = &.{},
 
     pub fn deinit(self: *Report, allocator: std.mem.Allocator) void {
         allocator.free(self.records);
         allocator.free(self.output);
         if (self.distance_shapes.len != 0) allocator.free(self.distance_shapes);
+        if (self.literal_pairs.len != 0) allocator.free(self.literal_pairs);
         self.* = undefined;
     }
 };
@@ -59,7 +72,7 @@ pub const Report = struct {
 /// bounded replay window. Clocks describe instrumented per-block work, not
 /// competitor timing or the production decoder's allocation requirements.
 pub fn inspect(comptime Codec: type, io: std.Io, allocator: std.mem.Allocator, stream: []const u8, options: Options) Codec.Error!Report {
-    if (options.max_meta_blocks == 0) return error.InvalidBlockPlan;
+    try validateOptions(options);
     var reader = Codec.Reader.init(stream);
     const window_bits = try Codec.readWindow(&reader);
     const window_len = (@as(usize, 1) << window_bits) - 16;
@@ -79,6 +92,8 @@ pub fn inspect(comptime Codec: type, io: std.Io, allocator: std.mem.Allocator, s
     errdefer records.deinit(allocator);
     var shapes: std.ArrayList(DistanceBlockShape) = .empty;
     errdefer shapes.deinit(allocator);
+    var pairs: std.ArrayList(LiteralPairStats) = .empty;
+    errdefer pairs.deinit(allocator);
     var written: usize = 0;
     var last_distances = Codec.initial_distances;
     var replay_distances = last_distances;
@@ -88,7 +103,7 @@ pub fn inspect(comptime Codec: type, io: std.Io, allocator: std.mem.Allocator, s
         switch (meta) {
             .end => {
                 try Codec.finish(reader);
-                return own(allocator, window_bits, history_bytes, &output, &records, &shapes);
+                return own(allocator, window_bits, history_bytes, &output, &records, &shapes, &pairs);
             },
             else => {},
         }
@@ -113,7 +128,7 @@ pub fn inspect(comptime Codec: type, io: std.Io, allocator: std.mem.Allocator, s
                     record.payload_end = reader.bitPosition();
                     records.appendAssumeCapacity(record);
                     try Codec.finish(reader);
-                    return own(allocator, window_bits, history_bytes, &output, &records, &shapes);
+                    return own(allocator, window_bits, history_bytes, &output, &records, &shapes, &pairs);
                 }
             },
             .uncompressed => |len| {
@@ -151,12 +166,17 @@ pub fn inspect(comptime Codec: type, io: std.Io, allocator: std.mem.Allocator, s
                 if (written != end) return error.SizeMismatch;
                 record.route = route;
                 var replay_reader = payload_start;
+                var pair_tracker: ?literal_pairs.Tracker = if (options.capture_literal_pairs)
+                    literal_pairs.Tracker.initWithScope(record.meta_block_index, route, replay_header.literal_tree_count, Codec.literalContextIndependent(replay_header), options.literal_pair_tree_limit, options.literal_pair_scope)
+                else
+                    null;
                 // Replay counters and compare semantic state outside every
                 // reported production-stage clock. Use the pre-execution header.
-                try Codec.replay(&replay_reader, decoded_start, end, &replay_distances, history, &record.stats, window_bits, replay_header);
+                try Codec.replay(&replay_reader, decoded_start, end, &replay_distances, history, &record.stats, window_bits, replay_header, if (pair_tracker) |*tracker| tracker else null);
                 if (replay_reader.bitPosition() != reader.bitPosition() or
                     !std.mem.eql(usize, &last_distances, &replay_distances) or
                     !Codec.historyMatches(history, output.items)) return error.InvalidBlockPlan;
+                if (pair_tracker) |*tracker| try pairs.append(allocator, tracker.finish());
                 record.payload_end = reader.bitPosition();
                 record.decoded_end = written;
                 records.appendAssumeCapacity(record);
@@ -170,7 +190,7 @@ pub fn inspect(comptime Codec: type, io: std.Io, allocator: std.mem.Allocator, s
                 }
                 if (compressed.final) {
                     try Codec.finish(reader);
-                    return own(allocator, window_bits, history_bytes, &output, &records, &shapes);
+                    return own(allocator, window_bits, history_bytes, &output, &records, &shapes, &pairs);
                 }
                 continue;
             },
@@ -187,19 +207,39 @@ fn limitedEnd(comptime Error: type, start: usize, len: usize, limit: usize) Erro
     return end;
 }
 
-fn own(allocator: std.mem.Allocator, window_bits: u5, history_bytes: usize, output: *std.ArrayList(u8), records: *std.ArrayList(Record), shapes: *std.ArrayList(DistanceBlockShape)) std.mem.Allocator.Error!Report {
+fn own(allocator: std.mem.Allocator, window_bits: u5, history_bytes: usize, output: *std.ArrayList(u8), records: *std.ArrayList(Record), shapes: *std.ArrayList(DistanceBlockShape), pairs: *std.ArrayList(LiteralPairStats)) std.mem.Allocator.Error!Report {
     const bytes = try output.toOwnedSlice(allocator);
     errdefer allocator.free(bytes);
     const owned_records = try records.toOwnedSlice(allocator);
     errdefer allocator.free(owned_records);
     const owned_shapes = try shapes.toOwnedSlice(allocator);
+    errdefer allocator.free(owned_shapes);
+    const owned_pairs = try pairs.toOwnedSlice(allocator);
     return .{
         .window_bits = window_bits,
         .records = owned_records,
         .output = bytes,
         .replay_history_bytes = history_bytes,
         .distance_shapes = owned_shapes,
+        .literal_pairs = owned_pairs,
     };
+}
+
+fn validateOptions(options: Options) error{InvalidBlockPlan}!void {
+    const max_trees: u16 = if (options.literal_pair_scope == .inline_external) 64 else 256;
+    if (options.max_meta_blocks == 0 or (options.capture_literal_pairs and
+        (options.literal_pair_tree_limit == 0 or options.literal_pair_tree_limit > max_trees)))
+        return error.InvalidBlockPlan;
+}
+
+test "Brotli literal pair diagnostic validates enabled tree limits" {
+    for ([_]LiteralPairScope{ .inline_external, .all_prepared }) |scope| for ([_]u16{ 0, 1, 8, 64, 65, 256, 257, std.math.maxInt(u16) }) |limit| {
+        try validateOptions(.{ .literal_pair_tree_limit = limit, .literal_pair_scope = scope });
+        const options: Options = .{ .capture_literal_pairs = true, .literal_pair_tree_limit = limit, .literal_pair_scope = scope };
+        const max_trees: u16 = if (scope == .inline_external) 64 else 256;
+        if (limit >= 1 and limit <= max_trees) try validateOptions(options) else try std.testing.expectError(error.InvalidBlockPlan, validateOptions(options));
+    };
+    try std.testing.expectError(error.InvalidBlockPlan, validateOptions(.{ .max_meta_blocks = 0 }));
 }
 
 fn seedShape(stats: *summary.MetaBlockStats, header: anytype) void {

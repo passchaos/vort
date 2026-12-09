@@ -116,4 +116,32 @@ pub fn register(b: *std.Build, target: std.Build.ResolvedTarget, br: *std.Build.
     });
     b.step("test-br-distance-shape", "Test distance shape diagnostic option parsing")
         .dependOn(&b.addRunArtifact(distance_shape_tests).step);
+
+    const literal_pairs = b.addExecutable(.{
+        .name = "vort-br-literal-pair-probe",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/br/decode_mozilla/literal_pair_probe.zig"),
+            .target = target,
+            .optimize = .ReleaseFast,
+            .imports = &.{ .{ .name = "br", .module = br }, .{ .name = "sampling", .module = sampling } },
+        }),
+    });
+    b.step("build-br-literal-pair-probe", "Build guarded Brotli literal pair coverage diagnostics")
+        .dependOn(&b.addInstallArtifact(literal_pairs, .{}).step);
+    const literal_pairs_run = b.addRunArtifact(literal_pairs);
+    if (b.args) |args| literal_pairs_run.addArgs(args);
+    b.step("run-br-literal-pair-probe", "Inspect greedy W10 and W11 literal pairing without throughput claims")
+        .dependOn(&literal_pairs_run.step);
+    const literal_pairs_tests = b.addTest(.{
+        .name = "vort-br-literal-pair-probe-tests",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/br/decode_mozilla/literal_pair_probe.zig"),
+            .target = target,
+            .optimize = .ReleaseSafe,
+            .imports = &.{ .{ .name = "br", .module = safe_br }, .{ .name = "sampling", .module = safe_sampling } },
+        }),
+        .filters = &.{ "literal pair probe", "Brotli literal pair diagnostic", "Brotli literal pairs" },
+    });
+    b.step("test-br-literal-pair-probe", "Test literal pair diagnostic options and coverage accounting")
+        .dependOn(&b.addRunArtifact(literal_pairs_tests).step);
 }

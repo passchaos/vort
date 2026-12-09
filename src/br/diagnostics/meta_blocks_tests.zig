@@ -8,6 +8,7 @@ pub fn contracts(comptime Br: type) !void {
     try mixedTransitions(Br);
     try shortSwitches(Br);
     try resourceLimits(Br);
+    try literalPairCoverage(Br);
     try allocationFailures(Br);
     try malformedAndTruncated(Br);
 }
@@ -389,10 +390,51 @@ fn allocationFailures(comptime Br: type) !void {
     // Force each toOwnedSlice to allocate, including failure after records
     // have transferred but later optional report arrays have not.
     try oomSweepOptions(Br, wire, .{ .capture_distance_shape = true });
+    try oomSweepOptions(Br, wire, .{ .capture_literal_pairs = true });
+    try oomSweepOptions(Br, wire, .{ .capture_distance_shape = true, .capture_literal_pairs = true });
     for ([_]Switch{ .command, .literal, .distance }) |kind| {
         const short = switchWire(kind);
         try oomSweep(Br, short.slice());
     }
+}
+
+fn literalPairCoverage(comptime Br: type) !void {
+    const S = Br.BrTestSupport;
+    var input: [65536]u8 = undefined;
+    for (&input, 0..) |*byte, i| byte.* = @intCast('A' + i % 2);
+    const commands = [_]S.command_plan.Command{.{ .insert_start = 0, .insert_len = input.len }};
+    var stats: S.encoder_stats.PlannedEncodeStats = .{};
+    const wire = try S.encodeCommandPlanWithOptionsAlloc(allocator, &input, &commands, null, &stats, .{ .window_bits = 16 });
+    defer allocator.free(wire);
+    var plain = try inspect(Br, wire, .{ .max_output_len = input.len });
+    defer plain.deinit(allocator);
+    try testing.expectEqual(0, plain.literal_pairs.len);
+    var observed = try inspect(Br, wire, .{ .max_output_len = input.len, .capture_literal_pairs = true });
+    defer observed.deinit(allocator);
+    try checkReport(Br, wire, &input, observed);
+    try testing.expectEqual(1, observed.literal_pairs.len);
+    const pairs = observed.literal_pairs[0];
+    try testing.expect(pairs.eligible and pairs.context_independent);
+    try testing.expectEqual(.single_external_literal, pairs.route);
+    try testing.expectEqual(input.len, pairs.literal_symbols);
+    try testing.expectEqual(input.len, pairs.code_length_histogram[1]);
+    try testing.expectEqual(input.len / 2, pairs.w10.pairs);
+    try testing.expectEqual(input.len / 2, pairs.w11.pairs);
+    try testing.expectEqual(0, pairs.w10.singles);
+    try testing.expectEqual(1, pairs.runs);
+    try testing.expectEqual(1, pairs.segments);
+    try testing.expectEqual(input.len, pairs.max_run_literals);
+    try testing.expectEqual(input.len, pairs.max_segment_literals);
+    try testing.expectEqualSlices(u8, plain.output, observed.output);
+    var all_prepared = try inspect(Br, wire, .{ .max_output_len = input.len, .capture_literal_pairs = true, .literal_pair_scope = .all_prepared, .literal_pair_tree_limit = 256 });
+    defer all_prepared.deinit(allocator);
+    try testing.expectEqual(.all_prepared, all_prepared.literal_pairs[0].scope);
+    try testing.expectEqual(pairs.w10.pairs, all_prepared.literal_pairs[0].w10.pairs);
+    try testing.expectEqual(pairs.w11.pairs, all_prepared.literal_pairs[0].w11.pairs);
+    try testing.expectEqualSlices(u8, observed.output, all_prepared.output);
+    try testing.expectError(error.InvalidBlockPlan, inspect(Br, wire, .{ .capture_literal_pairs = true, .literal_pair_tree_limit = 0 }));
+    try testing.expectError(error.InvalidBlockPlan, inspect(Br, wire, .{ .capture_literal_pairs = true, .literal_pair_tree_limit = 65 }));
+    try testing.expectError(error.InvalidBlockPlan, inspect(Br, wire, .{ .capture_literal_pairs = true, .literal_pair_scope = .all_prepared, .literal_pair_tree_limit = 257 }));
 }
 
 fn reject(comptime Br: type, wire: []const u8) !void {

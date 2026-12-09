@@ -25,6 +25,7 @@ const dictionary_copy = @import("br/dictionary_copy.zig");
 const single_command_lookup = @import("br/single_command_lookup.zig");
 const prepared_dispatch = @import("br/decoder/prepared_dispatch.zig");
 const meta_block_diagnostics = @import("br/diagnostics/meta_blocks.zig");
+const literal_pair_diagnostics = @import("br/diagnostics/literal_pairs.zig");
 const static_dictionary = @import("br/static_dictionary.zig");
 const command_lut = @import("br/command_lut.zig");
 const br_length = @import("br/length.zig");
@@ -19681,6 +19682,7 @@ fn processLargeCompressedMetaBlock(
 pub const DecodeMetaBlockDiagnosticOptions = meta_block_diagnostics.Options;
 pub const DecodeMetaBlockDiagnosticReport = meta_block_diagnostics.Report;
 pub const DecodeDistanceBlockShape = meta_block_diagnostics.DistanceBlockShape;
+pub const DecodeLiteralPairStats = meta_block_diagnostics.LiteralPairStats;
 
 pub fn diagnoseMetaBlocksAlloc(io: std.Io, allocator: std.mem.Allocator, stream: []const u8, options: DecodeMetaBlockDiagnosticOptions) Error!DecodeMetaBlockDiagnosticReport {
     return meta_block_diagnostics.inspect(MetaBlockDiagnosticCodec, io, allocator, stream, options);
@@ -19699,6 +19701,7 @@ const MetaBlockDiagnosticCodec = struct {
     pub const skipMetadata = skipMetadataMetaBlock;
     pub const consumePadding = consumeZeroPaddingToByte;
     pub const readHeader = readMinimalCompressedHeaderInto;
+    pub const literalContextIndependent = allLiteralContextMapsAreIndependent;
     pub fn pushHistory(history: *History, bytes: []const u8) void {
         history.pushSlice(bytes);
     }
@@ -19713,8 +19716,11 @@ const MetaBlockDiagnosticCodec = struct {
         }
         return prepared_dispatch.execute(PreparedDispatchCodec, reader, output, written, meta_len, end, recent, window_bits, header, route);
     }
-    pub fn replay(reader: *Reader, start: usize, end: usize, recent: *[4]usize, history: *History, stats: *StreamSummaryMetaBlockStats, window_bits: u5, header: *Header) br.Error!void {
-        return skipDecodedCompressedPayload(false, false, reader, start, end, recent, history, stats, window_bits, header, null) catch |err| switch (err) {
+    pub fn replay(reader: *Reader, start: usize, end: usize, recent: *[4]usize, history: *History, stats: *StreamSummaryMetaBlockStats, window_bits: u5, header: *Header, pairs: ?*literal_pair_diagnostics.Tracker) br.Error!void {
+        return (if (pairs) |trace|
+            skipDecodedCompressedPayloadImpl(false, false, true, reader, start, end, recent, history, stats, window_bits, header, null, trace)
+        else
+            skipDecodedCompressedPayload(false, false, reader, start, end, recent, history, stats, window_bits, header, null)) catch |err| switch (err) {
             error.SummaryHistoryExhausted => error.UnsupportedBrotliFeature,
             else => |public_err| public_err,
         };
@@ -22096,6 +22102,24 @@ noinline fn skipDecodedCompressedPayload(
     header: *MinimalCompressedHeader,
     dictionary: ?*const DecodeSharedDictionary,
 ) SummaryError!void {
+    return skipDecodedCompressedPayloadImpl(literal_tail_lookup, auxiliary_tail_lookups, false, reader, start_written, meta_block_end, last_distances, literal_history, stats, window_bits, header, dictionary, null);
+}
+
+inline fn skipDecodedCompressedPayloadImpl(
+    comptime literal_tail_lookup: bool,
+    comptime auxiliary_tail_lookups: bool,
+    comptime capture_pairs: bool,
+    reader: *bitstream.BitReader,
+    start_written: Counter,
+    meta_block_end: Counter,
+    last_distances: *[4]usize,
+    literal_history: *LiteralHistory,
+    stats: ?*StreamSummaryMetaBlockStats,
+    window_bits: u5,
+    header: *MinimalCompressedHeader,
+    dictionary: ?*const DecodeSharedDictionary,
+    pair_trace: ?*literal_pair_diagnostics.Tracker,
+) SummaryError!void {
     var transformed_dictionary_word: [serialized_dictionary.max_transformed_word_len]u8 = undefined;
     var written = start_written;
     while (written < meta_block_end) {
@@ -22106,21 +22130,26 @@ noinline fn skipDecodedCompressedPayload(
         const lengths = try readInsertCopyLengths(command_symbol, reader);
         try recordSummaryCommand(stats, lengths);
         if (lengths.insert_len > meta_block_end - written) return error.CorruptFrame;
+        if (comptime capture_pairs) pair_trace.?.beginRun();
         var i: usize = 0;
         while (i < lengths.insert_len) : (i += 1) {
+            if (comptime capture_pairs) if (header.literal_block.remaining == 0) pair_trace.?.splitBlock();
             try ensureLiteralBlock(header, reader);
             const literal_mode = header.literal_context_modes[header.literal_block.current_type];
             const context = try literal_history.context(header);
             const tree_index = header.literal_context_map[@as(usize, header.literal_block.current_type) * 64 + context];
             if (tree_index >= max_literal_context_trees) return error.UnsupportedBrotliFeature;
             const tree = try literalPrefixForDecode(header, tree_index);
+            const literal_start = if (comptime capture_pairs) reader.bitPosition() else 0;
             const literal = if (literal_tail_lookup) try tree.decodeTailLookup(reader) else try tree.decode(reader);
             if (literal > 0xff) return error.InvalidHuffmanCode;
+            if (comptime capture_pairs) pair_trace.?.observe(@intCast(reader.bitPosition() - literal_start));
             literal_history.push(@intCast(literal));
             try stream_count.advance(&written, 1);
             if (stats) |s| s.literal_context_mode_bytes[literal_mode] = std.math.add(usize, s.literal_context_mode_bytes[literal_mode], 1) catch return error.IntegerOverflow;
             if (header.literal_block.remaining != 0) header.literal_block.remaining -= 1;
         }
+        if (comptime capture_pairs) pair_trace.?.endRun();
         if (written == meta_block_end) {
             return;
         }
