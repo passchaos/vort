@@ -96,14 +96,39 @@ short-distance codes. The writer's cache state depends on the whole chosen
 path, which the backward DP cannot observe; a per-position hint cannot make
 the chosen distances cache-resident. Rejected.
 
+## Experiment 6: forward cache-aware DP prototype
+
+A new forward shortest-path planner was implemented as a candidate generator:
+predecessor hash chains, a four-entry distance cache stored per position,
+short-code pricing for cache hits, relaxation of every copy length per match
+(the reference HQ shape), a short-distance scan over the last 64 positions
+with a three-byte minimum, and an optional per-copy command-entropy charge
+learned from the seed plan.
+
+Measured on `x-ray` 16 KiB q11 (final wire always the 10,511-byte backward
+plan):
+
+| Variant | Matches | Candidate bytes |
+| --- | ---: | ---: |
+| chain only, longest length per match | 314 | 10,521 |
+| chain only, all lengths | 314 | 10,521 |
+| + short-distance scan (min 3) | 621 | 10,625 |
+| + per-copy command entropy | 386 | 10,665 |
+
+The dense forward plans encode larger under Vort's model even though they
+choose many more short copies; the seed-derived literal/length/distance prices
+are calibrated for the sparse long-match parse and do not make the dense parse
+pay. Encode time also rose to about 2.6 s for 16 KiB. Reverted.
+
 ## Structural finding and next step
 
-The q11 gap needs the parser state libbrotli has: a per-position four-entry
-distance cache used both to price short codes and to keep chosen distances
-cache-resident, plus two-byte match candidates at short distances. The next
-attempt should add the per-node cache to the modeled optimal DP (the wire
-writer already supports recent distances; only the plan needs the state), and
-extend the match index to two-byte short-distance candidates. Both are
-multi-step changes and need the 36-row size matrix plus the full wire gate.
+The parser state alone is not sufficient. libbrotli's dense q11 wire is the
+product of the parser, the command/literal/distance entropy model and the
+context model being co-designed: the forward prototype with a real distance
+cache and short-match candidates still encodes larger under Vort's seed-derived
+prices. Closing the q11 gap therefore needs the full HQ-style pipeline
+(cache-aware parser plus jointly learned command, literal-context and
+distance-context costs), not another parser-only change. That is a multi-turn
+project; until it exists, the sparse backward plan remains the best q11 wire.
 
 No code change accompanies this note.
