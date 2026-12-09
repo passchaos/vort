@@ -1,0 +1,324 @@
+=== focused_native_wasi ===
+1/38 br.test_0...OK
+2/38 br.test.br prepared joint literal counts and emits the reference wire...OK
+3/38 br.test.br prepared joint literal releases every allocation failure...OK
+4/38 br.test.br prepared joint literal preserves complete quality winners...OK
+5/38 br.encoder.total_budget.test_0...OK
+6/38 br.encoder.hq_options.test_0...OK
+7/38 br.encoder.distance.test_0...OK
+8/38 br.encoder.literal_context_policy.test_0...OK
+9/38 lz77.test_0...OK
+10/38 lz77.test_1...OK
+11/38 br.encoder.literal_context_split.test_0...OK
+12/38 br.encoder.literal_context_split.workspace.test_0...OK
+13/38 br.encoder.hq_types.test_0...OK
+14/38 br.encoder.code_length_rle.test_0...OK
+15/38 br.encoder.stored_bit_bound.test_0...OK
+16/38 br.encoder.fixed_split.length_code.test_0...OK
+17/38 br.encoder.scoped_static_dictionary.test_0...OK
+18/38 br.encoder.static_dictionary_matcher.test_0...OK
+19/38 br.encoder.histogram_model.log_q8.test_0...OK
+20/38 br.encoder.joint_context.kernels.test_0...OK
+21/38 br.encoder.hq_dictionary.test_0...OK
+22/38 br.encoder.hq_tree.test_0...OK
+23/38 br.encoder.hq_codec.alias.test_0...OK
+24/38 br.incremental.stored.encoder.test_0...OK
+25/38 bitstream.test_0...OK
+26/38 io.requested_heap_budget.test_0...OK
+27/38 br.encoder.hq_parser.test_0...OK
+28/38 br.encoder.hq_parser.command_storage.test_0...OK
+29/38 br.encoder.total_retained.test_0...OK
+30/38 br.encoder.hq_parser.tests.test_0...OK
+31/38 br.encoder.joint_context.kernels_tests.test_0...OK
+32/38 br.encoder.total_budget.tests.test_0...OK
+33/38 br.incremental.copy_decoder.test_0...OK
+34/38 br.incremental.owned_copy_decoder.test_0...OK
+35/38 tests.br_total_memory_contracts.test_0...OK
+36/38 br.encoder.stored_memory_owner.test_0...OK
+37/38 br.encoder.stored_memory_reuse.test_0...OK
+38/38 br.encoder.hq_tree_oracle_tests.test_0...OK
+All 38 tests passed.
+(node:3965118) ExperimentalWarning: WASI is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"target":"wasm32-wasi","node_version":"v26.10.0","wasm_sha256":"720f8f5b1cd8be7cd41188288f7cad54225ef87f268aad92f975445d10466685","tests_passed":38,"test_names":["br prepared joint literal counts and emits the reference wire","br prepared joint literal releases every allocation failure","br prepared joint literal preserves complete quality winners"],"exit_code":0,"stack_limit_bytes":8388608,"measured_stack":false}
+Build Summary: 14/14 steps succeeded; 38/38 tests passed
+test-br-prepared-joint success
++- run test vort-br-prepared-joint-tests 38 pass (38 total) 923ms MaxRSS:11M
+   +- compile test vort-br-prepared-joint-tests ReleaseSafe native success 1m MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseSafe native cached 5ms MaxRSS:40M
+      +- WriteFile cached
+      +- compile obj vort-crc32-pclmul ReleaseSafe x86_64-linux-gnu cached 5ms MaxRSS:41M
+      +- WriteFile cached
+      +- compile obj vort-crc32c-sse42 ReleaseSafe x86_64-linux-gnu cached 5ms MaxRSS:40M
+      +- compile obj vort-br-record-optimal ReleaseSafe native (reused)
+      +- compile obj vort-crc32-pclmul ReleaseSafe x86_64-linux-gnu (reused)
+      +- compile obj vort-crc32c-sse42 ReleaseSafe x86_64-linux-gnu (reused)
+test-br-prepared-joint-wasm success
++- run node success 1s
+   +- compile test vort-br-prepared-joint-wasm-tests ReleaseSafe wasm32-wasi success 1m MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal-wasm-check ReleaseSafe wasm32-wasi cached 5ms MaxRSS:40M
+      +- compile obj vort-br-record-optimal-wasm-check ReleaseSafe wasm32-wasi (reused)
+
+
+=== full_brotli ===
+test-br
++- run test vort-br-tests w
+Brotli literal context contract audit: frames=199 disabled_frames=113 compressed_frames=198 compressed_blocks=492 disabled_compressed_blocks=305 literal_types=495 max_literal_types=4 disabled_max_literal_types=4 nonconstant_default_types=1 max_distance_types=1 max_distance_trees=1 distance_parameter_headers=358 lz77_copies=1735 disabled_lz77_copies=991 dictionary_copies=664 decoded_bytes=439366
+parameter_pair resources init_allocations=0 init_oom=0 emit_allocations=1 emit_oom=1 graph_allocations=2 graph_oom=2 peak=14368
+parameter_pair against allocations=3 profiled_oom=6 peak=7176
+literal_model_writer seeded_history_diagnostic uncached_first_difference=0 cached_first_difference=0 decoded_equal=true
+literal_model_writer variant_wire_oracles=162 fresh_frame_decodes=126 seeded_history_oracles=36
+literal_model_public corpus=mozilla wire_bytes=13924 groups=10 hits=24 builds=34 misses=34
+literal_model_public corpus=xray wire_bytes=41180 groups=8 hits=28 builds=36 misses=40
+literal_model_public corpus=nci wire_bytes=4206 groups=8 hits=0 builds=28 misses=28
+literal_model_public corpus=xml wire_bytes=4407 groups=8 hits=0 builds=32 misses=32
+literal_model_resource stage=disabled-probe corpus=mozilla limit=null peak=5115910 live=0 allocated_bytes=22278941 freed_bytes=22278941 allocations=510 backing_alloc_attempts=510 backing_resize_attempts=0 backing_remap_attempts=261 wire_bytes=13924 groups=0 hits=0 builds=0 misses=0
+literal_model_resource stage=enabled-probe corpus=mozilla limit=null peak=5115910 live=0 allocated_bytes=22203855 freed_bytes=22203855 allocations=569 backing_alloc_attempts=569 backing_resize_attempts=0 backing_remap_attempts=252 wire_bytes=13924 groups=10 hits=24 builds=34 misses=34
+literal_model_resource stage=exact-D corpus=mozilla limit=5115910 peak=5115910 live=0 allocated_bytes=22203855 freed_bytes=22203855 allocations=569 backing_alloc_attempts=569 backing_resize_attempts=0 backing_remap_attempts=252 wire_bytes=13924 groups=10 hits=24 builds=34 misses=34
+literal_model_resource stage=D-minus-one-refused corpus=mozilla limit=5115909 peak=4955938 live=0 allocated_bytes=14427254 freed_bytes=14427254 allocations=329 backing_alloc_attempts=329 backing_resize_attempts=0 backing_remap_attempts=152 wire_bytes=null groups=null hits=null builds=null misses=null
+literal_model_resource stage=quota-unlimited-retry corpus=mozilla limit=null peak=5115910 live=0 allocated_bytes=36631109 freed_bytes=36631109 allocations=898 backing_alloc_attempts=898 backing_resize_attempts=0 backing_remap_attempts=404 wire_bytes=13924 groups=10 hits=24 builds=34 misses=34
+literal_model_resource stage=sweep corpus=mozilla allocation_ordinals=569 observed_OOMs=569 retries=569 retry_groups=5690 retry_hits=13656 backing_alloc_attempts=485995 allocated_bytes=19112381851 freed_bytes=19112381851
+literal_model_resource stage=disabled-probe corpus=xray limit=null peak=7901911 live=0 allocated_bytes=35434513 freed_bytes=35434513 allocations=687 backing_alloc_attempts=687 backing_resize_attempts=0 backing_remap_attempts=550 wire_bytes=41180 groups=0 hits=0 builds=0 misses=0
+literal_model_resource stage=enabled-probe corpus=xray limit=null peak=7901911 live=0 allocated_bytes=35436880 freed_bytes=35436880 allocations=756 backing_alloc_attempts=756 backing_resize_attempts=0 backing_remap_attempts=547 wire_bytes=41180 groups=8 hits=28 builds=36 misses=40
+literal_model_resource stage=exact-D corpus=xray limit=7901911 peak=7901911 live=0 allocated_bytes=35436880 freed_bytes=35436880 allocations=756 backing_alloc_attempts=756 backing_resize_attempts=0 backing_remap_attempts=547 wire_bytes=41180 groups=8 hits=28 builds=36 misses=40
+literal_model_resource stage=D-minus-one-refused corpus=xray limit=7901910 peak=7452158 live=0 allocated_bytes=21427995 freed_bytes=21427995 allocations=360 backing_alloc_attempts=360 backing_resize_attempts=0 backing_remap_attempts=244 wire_bytes=null groups=null hits=null builds=null misses=null
+literal_model_resource stage=quota-unlimited-retry corpus=xray limit=null peak=7901911 live=0 allocated_bytes=56864875 freed_bytes=56864875 allocations=1116 backing_alloc_attempts=1116 backing_resize_attempts=0 backing_remap_attempts=791 wire_bytes=41180 groups=8 hits=28 builds=36 misses=40
+split_plan_public stage=gold corpus=mozilla wire_bytes=13924 groups=1 counters=.{ .literal_hits = 2, .joint_hits = 0, .symbol_hits = 2, .literal_null_hits = 0, .joint_null_hits = 0, .symbol_empty_hits = 0, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 145, .retained_requested_bytes = 3969 }
+split_plan_public stage=gold corpus=xray wire_bytes=41180 groups=1 counters=.{ .literal_hits = 2, .joint_hits = 0, .symbol_hits = 2, .literal_null_hits = 0, .joint_null_hits = 0, .symbol_empty_hits = 0, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 125, .retained_requested_bytes = 3949 }
+split_plan_public stage=gold corpus=nci wire_bytes=4206 groups=1 counters=.{ .literal_hits = 1, .joint_hits = 0, .symbol_hits = 1, .literal_null_hits = 1, .joint_null_hits = 0, .symbol_empty_hits = 1, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 0, .retained_requested_bytes = 3824 }
+split_plan_public stage=gold corpus=xml wire_bytes=4407 groups=1 counters=.{ .literal_hits = 1, .joint_hits = 0, .symbol_hits = 1, .literal_null_hits = 1, .joint_null_hits = 0, .symbol_empty_hits = 1, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 0, .retained_requested_bytes = 3824 }
+split_plan_public stage=repeated corpus=xray groups=1 counters=.{ .literal_hits = 2, .joint_hits = 0, .symbol_hits = 2, .literal_null_hits = 0, .joint_null_hits = 0, .symbol_empty_hits = 0, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 125, .retained_requested_bytes = 3949 }
+split_plan_public stage=repeated corpus=mozilla groups=1 counters=.{ .literal_hits = 2, .joint_hits = 0, .symbol_hits = 2, .literal_null_hits = 0, .joint_null_hits = 0, .symbol_empty_hits = 0, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 145, .retained_requested_bytes = 3969 }
+split_plan_public stage=repeated corpus=xml groups=1 counters=.{ .literal_hits = 1, .joint_hits = 0, .symbol_hits = 1, .literal_null_hits = 1, .joint_null_hits = 0, .symbol_empty_hits = 1, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 0, .retained_requested_bytes = 3824 }
+split_plan_public stage=repeated corpus=xray groups=1 counters=.{ .literal_hits = 2, .joint_hits = 0, .symbol_hits = 2, .literal_null_hits = 0, .joint_null_hits = 0, .symbol_empty_hits = 0, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 125, .retained_requested_bytes = 3949 }
+split_plan_public stage=excluded case=quality4 input_bytes=8192 wire_bytes=2589 groups=0
+split_plan_public stage=excluded case=quality11-cap8 input_bytes=8192 wire_bytes=2427 groups=0
+split_plan_public stage=excluded case=ratio input_bytes=8192 wire_bytes=2572 groups=0
+split_plan_public stage=excluded case=implicit-window input_bytes=8192 wire_bytes=2451 groups=0
+split_plan_public stage=excluded case=window15 input_bytes=8192 wire_bytes=2452 groups=0
+split_plan_public stage=excluded case=window17 input_bytes=8192 wire_bytes=2452 groups=0
+split_plan_public stage=excluded case=metadata input_bytes=8192 wire_bytes=2469 groups=0
+split_plan_public stage=excluded case=disabled-contexts input_bytes=8192 wire_bytes=2467 groups=0
+split_plan_public stage=excluded case=text-mode input_bytes=8192 wire_bytes=2451 groups=0
+split_plan_public stage=excluded case=large-window input_bytes=8192 wire_bytes=2453 groups=0
+split_plan_public stage=excluded case=raw-dictionary input_bytes=8192 wire_bytes=45 groups=0
+split_plan_public stage=excluded case=empty input_bytes=0 wire_bytes=1 groups=0
+split_plan_public stage=excluded case=below8k input_bytes=4096 wire_bytes=1196 groups=0
+split_plan_public stage=searched-null input_bytes=8192 groups=1 counters=.{ .literal_hits = 2, .joint_hits = 0, .symbol_hits = 2, .literal_null_hits = 2, .joint_null_hits = 0, .symbol_empty_hits = 2, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 0, .retained_requested_bytes = 3824 }
+split_plan_resource stage=disabled-unlimited corpus=mozilla limit=null profile_peak=5115910 allocator_peak=5115910 profile_live=0 live=0 active=0 allocated=30605220 freed=30605220 alloc_attempts=713 successful_ordinals=713 resize_attempts=0 remap_attempts=252 forced_growth_refusals=218 wire_bytes=13924 groups=0 counters=.{ .literal_hits = 0, .joint_hits = 0, .symbol_hits = 0, .literal_null_hits = 0, .joint_null_hits = 0, .symbol_empty_hits = 0, .literal_captures = 0, .joint_captures = 0, .symbol_captures = 0, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 0, .retained_requested_bytes = 0 }
+split_plan_resource stage=enabled-unlimited corpus=mozilla limit=null profile_peak=5115910 allocator_peak=5115910 profile_live=0 live=0 active=0 allocated=30352298 freed=30352298 alloc_attempts=671 successful_ordinals=671 resize_attempts=0 remap_attempts=252 forced_growth_refusals=218 wire_bytes=13924 groups=1 counters=.{ .literal_hits = 2, .joint_hits = 0, .symbol_hits = 2, .literal_null_hits = 0, .joint_null_hits = 0, .symbol_empty_hits = 0, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 145, .retained_requested_bytes = 3969 }
+split_plan_resource stage=disabled-unlimited corpus=xray limit=null profile_peak=8168439 allocator_peak=8168439 profile_live=0 live=0 active=0 allocated=56199877 freed=56199877 alloc_attempts=1016 successful_ordinals=1016 resize_attempts=0 remap_attempts=547 forced_growth_refusals=486 wire_bytes=41180 groups=0 counters=.{ .literal_hits = 0, .joint_hits = 0, .symbol_hits = 0, .literal_null_hits = 0, .joint_null_hits = 0, .symbol_empty_hits = 0, .literal_captures = 0, .joint_captures = 0, .symbol_captures = 0, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 0, .retained_requested_bytes = 0 }
+split_plan_resource stage=enabled-unlimited corpus=xray limit=null profile_peak=8168439 allocator_peak=8168439 profile_live=0 live=0 active=0 allocated=55415717 freed=55415717 alloc_attempts=974 successful_ordinals=974 resize_attempts=0 remap_attempts=547 forced_growth_refusals=486 wire_bytes=41180 groups=1 counters=.{ .literal_hits = 2, .joint_hits = 0, .symbol_hits = 2, .literal_null_hits = 0, .joint_null_hits = 0, .symbol_empty_hits = 0, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 125, .retained_requested_bytes = 3949 }
+split_plan_resource stage=SCREENS-PASS rows=2 quota_and_OOM_sweeps_authorized_by_resource_result=true
+split_plan_resource stage=exactpeak corpus=mozilla limit=5115910 profile_peak=5115910 allocator_peak=5115910 profile_live=0 live=0 active=0 allocated=30352298 freed=30352298 alloc_attempts=671 successful_ordinals=671 resize_attempts=0 remap_attempts=252 forced_growth_refusals=218 wire_bytes=13924 groups=1 counters=.{ .literal_hits = 2, .joint_hits = 0, .symbol_hits = 2, .literal_null_hits = 0, .joint_null_hits = 0, .symbol_empty_hits = 0, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 145, .retained_requested_bytes = 3969 }
+split_plan_resource stage=peakminus1-refused corpus=mozilla limit=5115909 profile_peak=5073754 allocator_peak=5073754 profile_live=0 live=0 active=0 allocated=19106333 freed=19106333 alloc_attempts=389 successful_ordinals=389 resize_attempts=0 remap_attempts=152 forced_growth_refusals=132 wire_bytes=null groups=null counters=null
+split_plan_resource stage=quota-unlimited-recovery corpus=mozilla limit=null profile_peak=5115910 allocator_peak=5115910 profile_live=0 live=0 active=0 allocated=49458631 freed=49458631 alloc_attempts=1060 successful_ordinals=1060 resize_attempts=0 remap_attempts=404 forced_growth_refusals=350 wire_bytes=13924 groups=1 counters=.{ .literal_hits = 2, .joint_hits = 0, .symbol_hits = 2, .literal_null_hits = 0, .joint_null_hits = 0, .symbol_empty_hits = 0, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 145, .retained_requested_bytes = 3969 }
+split_plan_resource stage=exactpeak corpus=xray limit=8168439 profile_peak=8168439 allocator_peak=8168439 profile_live=0 live=0 active=0 allocated=55415717 freed=55415717 alloc_attempts=974 successful_ordinals=974 resize_attempts=0 remap_attempts=547 forced_growth_refusals=486 wire_bytes=41180 groups=1 counters=.{ .literal_hits = 2, .joint_hits = 0, .symbol_hits = 2, .literal_null_hits = 0, .joint_null_hits = 0, .symbol_empty_hits = 0, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 125, .retained_requested_bytes = 3949 }
+split_plan_resource stage=peakminus1-refused corpus=xray limit=8168438 profile_peak=7901911 allocator_peak=7901911 profile_live=0 live=0 active=0 allocated=46105079 freed=46105079 alloc_attempts=665 successful_ordinals=665 resize_attempts=0 remap_attempts=366 forced_growth_refusals=328 wire_bytes=null groups=null counters=null
+split_plan_resource stage=quota-unlimited-recovery corpus=xray limit=null profile_peak=8168439 allocator_peak=8168439 profile_live=0 live=0 active=0 allocated=101520796 freed=101520796 alloc_attempts=1639 successful_ordinals=1639 resize_attempts=0 remap_attempts=913 forced_growth_refusals=814 wire_bytes=41180 groups=1 counters=.{ .literal_hits = 2, .joint_hits = 0, .symbol_hits = 2, .literal_null_hits = 0, .joint_null_hits = 0, .symbol_empty_hits = 0, .literal_captures = 1, .joint_captures = 0, .symbol_captures = 1, .cap_refusals = 0, .symbol_capacity_refusals = 0, .retained_payload_bytes = 125, .retained_requested_bytes = 3949 }
+split_plan_resource stage=backing-sweep corpus=mozilla actual_successful_ordinals=671 observed_OutOfMemory=671 active_retries=671 retry_groups=671 retry_getter_hits=2684 allocated=30910439754 freed=30910439754
+split_plan_joint case=mozilla input=65536 commands=4959 literals=7164 joint_captures=1 joint_hits=1 joint_null_hits=0 retained=4524
+split_plan_joint case=xray input=65536 commands=13635 literals=20482 joint_captures=1 joint_hits=1 joint_null_hits=0 retained=4474
+split_plan_joint case=nci input=65536 commands=1716 literals=1414 joint_captures=0 joint_hits=0 joint_null_hits=0 retained=3824
+split_plan_joint case=xml input=65536 commands=1534 literals=1765 joint_captures=0 joint_hits=0 joint_null_hits=0 retained=3824
+split_plan_joint real_lazy_corpus_nonnull=2/4
+split_plan_joint case=off-grid-literal-only input=8192 commands=1 literals=8192 joint_captures=1 joint_hits=1 joint_null_hits=0 retained=4069
+primary_count success_cases=52 fault_configs=16 paired_paths=136
+context primary phase: parity
+context primary fixture input=1 commands=1 command_alphabet=1 distance_alphabet=1
+context primary fixture input=2 commands=1 command_alphabet=1 distance_alphabet=1
+context primary fixture input=3 commands=1 command_alphabet=1 distance_alphabet=1
+context primary fixture input=4 commands=1 command_alphabet=1 distance_alphabet=1
+context primary fixture input=5 commands=1 command_alphabet=1 distance_alphabet=1
+context primary fixture input=18 commands=1 command_alphabet=1 distance_alphabet=1
+context primary fixture input=20 commands=1 command_alphabet=1 distance_alphabet=1
+context primary fixture input=37 commands=2 command_alphabet=2 distance_alphabet=1
+context primary fixture input=40 commands=2 command_alphabet=1 distance_alphabet=2
+context primary fixture input=57 commands=3 command_alphabet=3 distance_alphabet=1
+context primary fixture input=60 commands=3 command_alphabet=1 distance_alphabet=3
+context primary fixture input=78 commands=4 command_alphabet=4 distance_alphabet=1
+context primary fixture input=80 commands=4 command_alphabet=1 distance_alphabet=4
+context primary fixture input=303 commands=16 command_alphabet=13 distance_alphabet=1
+context primary fixture input=160 commands=8 command_alphabet=1 distance_alphabet=8
+context primary fixture input=3489 commands=160 command_alphabet=79 distance_alphabet=1
+context primary fixture input=235 commands=33 command_alphabet=23 distance_alphabet=11
+context primary fixture input=1134 commands=161 command_alphabet=23 distance_alphabet=21
+context primary phase: resources
+context primary allocation sweep: count_allocations=0, count_oom=0, late_common_ready_oom=0, emit_oom=3
+context primary phase: capture
+context primary phase: public q8
+context primary public input=8192 recent_max=76 count_attempted=1 count_successful=1
+context primary public input=8192 recent_max=82 count_attempted=1 count_successful=1
+context primary public input=8192 recent_max=82 count_attempted=1 count_successful=1
+context primary public input=8192 recent_max=23 count_attempted=1 count_successful=1
+context primary public input=16384 recent_max=151 count_attempted=1 count_successful=1
+context primary public input=16384 recent_max=163 count_attempted=1 count_successful=1
+context primary public input=16384 recent_max=162 count_attempted=1 count_successful=1
+context primary public input=16384 recent_max=34 count_attempted=1 count_successful=1
+context primary public input=16384 recent_max=56 count_attempted=2 count_successful=2
+context primary public input=16384 recent_max=154 count_attempted=4 count_successful=4
+context primary public input=16384 recent_max=538 count_attempted=6 count_successful=6
+context primary public input=32768 recent_max=1061 count_attempted=6 count_successful=6
+context primary real oracle: count_allocations=0, count_oom=0, late_common_ready_oom=0, emit_oom=3, public_cold_successes=26
+command group public bytes=8192 groups=6 captures=9->7 literal_borrows=2 distance_builds=0->0 distance_borrows=0
+command group public bytes=16384 groups=6 captures=13->9 literal_borrows=4 distance_builds=0->0 distance_borrows=0
+command group public bytes=65536 groups=7 captures=15->9 literal_borrows=6 distance_builds=7->1 distance_borrows=6
+command group public literal_borrows=12 distance_borrows=6
+command_group random bytes=8192 groups=1 lz_copies=0 literal_models=0 distance_models=0
+command_group memory bytes=8192 groups=6 original_peak=1409228 current_peak=1409228 equal=true
+borrowed adaptive literal oracle: init_allocations=2, init_oom=2, emit_oom=1
+adaptive literal public input=8192 actual_prepares=4
+adaptive literal public input=16384 actual_prepares=6
+adaptive literal public input=65536 actual_prepares=7
+adaptive literal real oracle: init_allocations=2, init_oom=2, emit_oom=1, public_prepares=17
+deferred_preferred_public case=mozilla wire=13924 views=9 late_emits=0 physical_split_winners=9
+split_candidate_kinds case=mozilla legacy=0/0 adaptive_literal=0/10 adaptive_command=0/0 adaptive_distance=0/0 (won/taken)
+split_cascade case=mozilla materialized=9 replaced=9 losers=0
+split_cascade_sites case=mozilla taken={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0 } won={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0 }
+adaptive_literal_outcomes case=mozilla prepared=10 lost=10 emitted=0 materialized=0
+adaptive_literal_unsupported case=mozilla first_failing_condition={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+deferred_preferred_public case=xray wire=41180 views=3 late_emits=0 physical_split_winners=3
+split_candidate_kinds case=xray legacy=0/0 adaptive_literal=0/8 adaptive_command=0/0 adaptive_distance=0/0 (won/taken)
+split_cascade case=xray materialized=11 replaced=3 losers=8
+split_cascade_sites case=xray taken={ 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0 } won={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0 }
+adaptive_literal_outcomes case=xray prepared=4 lost=4 emitted=0 materialized=4
+adaptive_literal_unsupported case=xray first_failing_condition={ 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0 }
+deferred_preferred_public case=nci wire=4206 views=8 late_emits=8 physical_split_winners=0
+split_candidate_kinds case=nci legacy=0/0 adaptive_literal=0/4 adaptive_command=0/0 adaptive_distance=0/0 (won/taken)
+split_cascade case=nci materialized=0 replaced=0 losers=0
+split_cascade_sites case=nci taken={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } won={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+adaptive_literal_outcomes case=nci prepared=4 lost=4 emitted=0 materialized=0
+adaptive_literal_unsupported case=nci first_failing_condition={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+deferred_preferred_public case=xml wire=4407 views=8 late_emits=8 physical_split_winners=0
+split_candidate_kinds case=xml legacy=0/0 adaptive_literal=0/5 adaptive_command=0/0 adaptive_distance=0/0 (won/taken)
+split_cascade case=xml materialized=0 replaced=0 losers=0
+split_cascade_sites case=xml taken={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } won={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+adaptive_literal_outcomes case=xml prepared=5 lost=5 emitted=0 materialized=0
+adaptive_literal_unsupported case=xml first_failing_condition={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+deferred_preferred_group_options disabled=true window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group_options disabled=false window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group input_kind=0 group_kind=preferred_only bytes=1063 views=1 late=1 split=0
+adaptive_literal_outcomes_group input_kind=0 group_kind=preferred_only prepared=0 lost=0 emitted=0 materialized=0 cascade_taken={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } cascade_won={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+deferred_preferred_group_options disabled=true window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group_options disabled=false window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group input_kind=0 group_kind=adaptive_literal_and_joint bytes=943 views=1 late=0 split=1
+adaptive_literal_outcomes_group input_kind=0 group_kind=adaptive_literal_and_joint prepared=1 lost=1 emitted=0 materialized=0 cascade_taken={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } cascade_won={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+deferred_preferred_group_options disabled=true window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group_options disabled=false window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group input_kind=1 group_kind=preferred_only bytes=1416 views=1 late=1 split=0
+adaptive_literal_outcomes_group input_kind=1 group_kind=preferred_only prepared=0 lost=0 emitted=0 materialized=0 cascade_taken={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } cascade_won={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+deferred_preferred_group_options disabled=true window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group_options disabled=false window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group input_kind=1 group_kind=adaptive_literal_and_joint bytes=1416 views=1 late=1 split=0
+adaptive_literal_outcomes_group input_kind=1 group_kind=adaptive_literal_and_joint prepared=0 lost=0 emitted=0 materialized=0 cascade_taken={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } cascade_won={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+deferred_preferred_group_options disabled=true window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group_options disabled=false window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group input_kind=2 group_kind=preferred_only bytes=2622 views=1 late=1 split=0
+adaptive_literal_outcomes_group input_kind=2 group_kind=preferred_only prepared=0 lost=0 emitted=0 materialized=0 cascade_taken={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } cascade_won={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+deferred_preferred_group_options disabled=true window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group_options disabled=false window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group input_kind=2 group_kind=adaptive_literal_and_joint bytes=2178 views=1 late=0 split=1
+adaptive_literal_outcomes_group input_kind=2 group_kind=adaptive_literal_and_joint prepared=1 lost=1 emitted=0 materialized=0 cascade_taken={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } cascade_won={ 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+deferred_preferred_stage owner-absent begin
+deferred_preferred_group_options disabled=true window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group_options disabled=false window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_stage owner-absent passed bytes=1063 counters=.{ .views = 0, .late_emits = 0, .split_winners = 0, .split_taken = { 0, 0, 0, 0 }, .split_won = { 0, 0, 0, 0 }, .cascade_taken = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .cascade_won = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .literal_outcomes = { 0, 0, 0, 0 }, .literal_unsupported = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } }
+deferred_preferred_stage capacity-miss begin
+deferred_preferred_capacity stage=prefill disabled=true index=0 models_len=1 state_ready=true counters=.{ .hits = 0, .misses = 1, .builds = 1, .capacity_misses = 0, .memory_misses = 0, .captured_trees = 1 }
+deferred_preferred_capacity stage=prefill disabled=true index=1 models_len=2 state_ready=true counters=.{ .hits = 0, .misses = 2, .builds = 2, .capacity_misses = 0, .memory_misses = 0, .captured_trees = 2 }
+deferred_preferred_capacity stage=prefill disabled=true index=2 models_len=3 state_ready=true counters=.{ .hits = 0, .misses = 3, .builds = 3, .capacity_misses = 0, .memory_misses = 0, .captured_trees = 3 }
+deferred_preferred_capacity stage=prefill disabled=true index=3 models_len=4 state_ready=true counters=.{ .hits = 0, .misses = 4, .builds = 4, .capacity_misses = 0, .memory_misses = 0, .captured_trees = 4 }
+deferred_preferred_capacity stage=prefill disabled=true index=4 models_len=5 state_ready=true counters=.{ .hits = 0, .misses = 5, .builds = 5, .capacity_misses = 0, .memory_misses = 0, .captured_trees = 5 }
+deferred_preferred_capacity stage=builder-full-refusal disabled=true models_len=5 requests=0 owner_counters_unchanged=true counters=.{ .hits = 0, .misses = 5, .builds = 5, .capacity_misses = 0, .memory_misses = 0, .captured_trees = 5 }
+deferred_preferred_capacity stage=group-return disabled=true bytes=1063 models_len=5 counters=.{ .hits = 0, .misses = 10, .builds = 5, .capacity_misses = 0, .memory_misses = 0, .captured_trees = 5 } deferred=.{ .views = 0, .late_emits = 0, .split_winners = 0, .split_taken = { 0, 0, 0, 0 }, .split_won = { 0, 0, 0, 0 }, .cascade_taken = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .cascade_won = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .literal_outcomes = { 0, 0, 0, 0 }, .literal_unsupported = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } }
+deferred_preferred_capacity stage=prefill disabled=false index=0 models_len=1 state_ready=true counters=.{ .hits = 0, .misses = 1, .builds = 1, .capacity_misses = 0, .memory_misses = 0, .captured_trees = 1 }
+deferred_preferred_capacity stage=prefill disabled=false index=1 models_len=2 state_ready=true counters=.{ .hits = 0, .misses = 2, .builds = 2, .capacity_misses = 0, .memory_misses = 0, .captured_trees = 2 }
+deferred_preferred_capacity stage=prefill disabled=false index=2 models_len=3 state_ready=true counters=.{ .hits = 0, .misses = 3, .builds = 3, .capacity_misses = 0, .memory_misses = 0, .captured_trees = 3 }
+deferred_preferred_capacity stage=prefill disabled=false index=3 models_len=4 state_ready=true counters=.{ .hits = 0, .misses = 4, .builds = 4, .capacity_misses = 0, .memory_misses = 0, .captured_trees = 4 }
+deferred_preferred_capacity stage=prefill disabled=false index=4 models_len=5 state_ready=true counters=.{ .hits = 0, .misses = 5, .builds = 5, .capacity_misses = 0, .memory_misses = 0, .captured_trees = 5 }
+deferred_preferred_capacity stage=builder-full-refusal disabled=false models_len=5 requests=0 owner_counters_unchanged=true counters=.{ .hits = 0, .misses = 5, .builds = 5, .capacity_misses = 0, .memory_misses = 0, .captured_trees = 5 }
+deferred_preferred_capacity stage=group-return disabled=false bytes=1063 models_len=5 counters=.{ .hits = 0, .misses = 10, .builds = 5, .capacity_misses = 0, .memory_misses = 0, .captured_trees = 5 } deferred=.{ .views = 0, .late_emits = 0, .split_winners = 0, .split_taken = { 0, 0, 0, 0 }, .split_won = { 0, 0, 0, 0 }, .cascade_taken = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .cascade_won = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .literal_outcomes = { 0, 0, 0, 0 }, .literal_unsupported = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } }
+deferred_preferred_stage capacity-miss passed old=0 new=0 counters=.{ .views = 0, .late_emits = 0, .split_winners = 0, .split_taken = { 0, 0, 0, 0 }, .split_won = { 0, 0, 0, 0 }, .cascade_taken = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .cascade_won = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .literal_outcomes = { 0, 0, 0, 0 }, .literal_unsupported = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } }
+deferred_preferred_stage nonrecent-plain begin
+deferred_preferred_group_options disabled=true window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=false has_copy=false exact_commands=false
+deferred_preferred_group_options disabled=false window=16 npostfix=0 high=15 alphabet=79 prepared_capacity=79 optimize_same_last_requested=true force_recent=false has_copy=false exact_commands=false
+deferred_preferred_stage nonrecent-plain passed
+deferred_preferred_stage parameters window=15 npostfix=0 ndirect_high=0 begin
+deferred_preferred_group_options disabled=true window=15 npostfix=0 high=0 alphabet=64 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group_options disabled=false window=15 npostfix=0 high=0 alphabet=64 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_parameters mode=original-supported window=15 npostfix=0 high=0 bytes=1063 legacy=.{ .views = 0, .late_emits = 0, .split_winners = 0, .split_taken = { 0, 0, 0, 0 }, .split_won = { 0, 0, 0, 0 }, .cascade_taken = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .cascade_won = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .literal_outcomes = { 0, 0, 0, 0 }, .literal_unsupported = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } } deferred=.{ .views = 1, .late_emits = 1, .split_winners = 0, .split_taken = { 0, 0, 0, 0 }, .split_won = { 0, 0, 0, 0 }, .cascade_taken = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .cascade_won = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .literal_outcomes = { 0, 0, 0, 0 }, .literal_unsupported = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } } fullwire_stats_decode_equal=true
+deferred_preferred_stage parameters window=17 npostfix=1 ndirect_high=2 begin
+deferred_preferred_group_options disabled=true window=17 npostfix=1 high=2 alphabet=116 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_parameters phase=legacy original_error=InvalidBlockPlan window=17 npostfix=1 high=2 alphabet=116 optimize_same_last_requested=true
+deferred_preferred_group_options disabled=false window=17 npostfix=1 high=2 alphabet=116 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_parameters phase=deferred original_error=InvalidBlockPlan window=17 npostfix=1 high=2 alphabet=116 optimize_same_last_requested=true
+deferred_preferred_group_options disabled=true window=17 npostfix=1 high=2 alphabet=116 prepared_capacity=79 optimize_same_last_requested=false force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group_options disabled=false window=17 npostfix=1 high=2 alphabet=116 prepared_capacity=79 optimize_same_last_requested=false force_recent=true has_copy=false exact_commands=false
+deferred_preferred_parameters mode=producer-normalized-wide window=17 npostfix=1 high=2 bytes=1063 legacy=.{ .views = 0, .late_emits = 0, .split_winners = 0, .split_taken = { 0, 0, 0, 0 }, .split_won = { 0, 0, 0, 0 }, .cascade_taken = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .cascade_won = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .literal_outcomes = { 0, 0, 0, 0 }, .literal_unsupported = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } } deferred=.{ .views = 0, .late_emits = 0, .split_winners = 0, .split_taken = { 0, 0, 0, 0 }, .split_won = { 0, 0, 0, 0 }, .cascade_taken = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .cascade_won = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .literal_outcomes = { 0, 0, 0, 0 }, .literal_unsupported = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } } fullwire_stats_decode_equal=true
+deferred_preferred_stage parameters window=16 npostfix=2 ndirect_high=0 begin
+deferred_preferred_group_options disabled=true window=16 npostfix=2 high=0 alphabet=208 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_parameters phase=legacy original_error=InvalidBlockPlan window=16 npostfix=2 high=0 alphabet=208 optimize_same_last_requested=true
+deferred_preferred_group_options disabled=false window=16 npostfix=2 high=0 alphabet=208 prepared_capacity=79 optimize_same_last_requested=true force_recent=true has_copy=false exact_commands=false
+deferred_preferred_parameters phase=deferred original_error=InvalidBlockPlan window=16 npostfix=2 high=0 alphabet=208 optimize_same_last_requested=true
+deferred_preferred_group_options disabled=true window=16 npostfix=2 high=0 alphabet=208 prepared_capacity=79 optimize_same_last_requested=false force_recent=true has_copy=false exact_commands=false
+deferred_preferred_group_options disabled=false window=16 npostfix=2 high=0 alphabet=208 prepared_capacity=79 optimize_same_last_requested=false force_recent=true has_copy=false exact_commands=false
+deferred_preferred_parameters mode=producer-normalized-wide window=16 npostfix=2 high=0 bytes=1063 legacy=.{ .views = 0, .late_emits = 0, .split_winners = 0, .split_taken = { 0, 0, 0, 0 }, .split_won = { 0, 0, 0, 0 }, .cascade_taken = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .cascade_won = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .literal_outcomes = { 0, 0, 0, 0 }, .literal_unsupported = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } } deferred=.{ .views = 0, .late_emits = 0, .split_winners = 0, .split_taken = { 0, 0, 0, 0 }, .split_won = { 0, 0, 0, 0 }, .cascade_taken = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .cascade_won = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, .literal_outcomes = { 0, 0, 0, 0 }, .literal_unsupported = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } } fullwire_stats_decode_equal=true
+deferred_preferred_stage reference-associations begin
+deferred_preferred_reference legacy_associations=1 new_associations=1 profile_times_not_compared=true
+deferred_preferred_stage view-keys begin
+deferred_preferred_stage error-checkpoints begin
+deferred_preferred_error split_failure=false actual_OOM_ordinal=2 balanced=true
+deferred_preferred_error split_failure=true actual_OOM_ordinal=2 balanced=true
+deferred_preferred_stage quota begin
+entropy_selection selection_cases=64 failure_frontiers=12 traced_cases=1
+q8_order sort_cases=651 evaluations=28214 complete=9487 pruned=7792 reached_errors=10935 skipped_errors=3083
+code_length_huffman oracle_cases=1881 empty=19 singleton=33 bounded=1385 over_depth=444
+br_interval cases=180 empty=123 invalid=30 fragmented=57 proposals(two/three/clustered/alternating/reuse/four/dynamic)={ 57, 31, 11, 8, 5, 10, 8 }
+optimal_prefix cases=110 bound_rejections=132007 prefix_rejections=31420 matches=10886 alloc_failures=6 warm_reuses=220 safety_neighbors=22 checked_slacks=18 targeted_bounds=53357
+ordinal_plan cases=110 bound_rejections=132007 prefix_rejections=31420 matches=10886 alloc_failures=12 warm_reuses=220 safety_neighbors=22 checked_slacks=18 targeted_bounds=53357
+adaptive_distance_borrow model_cases=18 key_rejections=13 revoked_owner_writes=18
+assignment scalar comparisons=2560 supports=5 tree_counts=256 strides=count/256
+assignment exact model preparations=26
+literal_model sizeofOwner=1336 sizeofModel=248 treeBytes=776 activeTrees=320 requestedBytes=249656 cap=262144
+planned shape=text q8 forms calls=3 enhanced=3 adaptive=0 joint=0 recent=3 fixed_splits=0 adaptive_splits=1
+planned shape=text q10 forms calls=3 enhanced=3 adaptive=0 joint=0 recent=3 fixed_splits=0 adaptive_splits=0
+planned shape=text q11 forms calls=6 enhanced=6 adaptive=0 joint=0 recent=6 fixed_splits=0 adaptive_splits=0
+planned shape=binary q8 forms calls=3 enhanced=0 adaptive=0 joint=0 recent=3 fixed_splits=0 adaptive_splits=3
+planned shape=binary q10 forms calls=5 enhanced=0 adaptive=0 joint=0 recent=5 fixed_splits=0 adaptive_splits=5
+planned shape=binary q11 forms calls=10 enhanced=0 adaptive=0 joint=0 recent=10 fixed_splits=0 adaptive_splits=10
+total-memory setting=fast requested-peak=2096 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=balanced requested-peak=2096 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=ratio requested-peak=690035 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=q0 requested-peak=4433 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=q1 requested-peak=2766 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=q2 requested-peak=689974 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=q3 requested-peak=689960 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=q4 requested-peak=690034 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=q5 requested-peak=690034 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=q6 requested-peak=690034 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=q7 requested-peak=690034 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=q8 requested-peak=690034 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=q9 requested-peak=690034 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=q10 requested-peak=690034 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=q11 requested-peak=690034 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=hq10 requested-peak=8953273 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+total-memory setting=hq11 requested-peak=9355743 exact=pass below=WorkingMemoryLimitExceeded final-live=0
+whole-block moving workspace peak=1938400 exact=pass one-below=WorkingMemoryLimitExceeded live=0
+whole-block wide trace commands=33792 moving-peak=21070392 returned-live=3244032
+failed command: ./.zig-cache/o/32de2922928b7bd029bb27202ab9d62a/vort-br-tests --cache-dir=./.zig-cache --seed=0xef4fda4b --listen=-
+
+Build Summary: 9/9 steps succeeded; 1782/1783 tests passed (1 skipped)
+test-br success
++- run test vort-br-tests 1782 pass, 1 skip (1783 total) 47m MaxRSS:222M
+   +- compile test vort-br-tests ReleaseSafe native success 4m MaxRSS:4G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseSafe native cached 5ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-crc32-pclmul ReleaseSafe x86_64-linux-gnu cached 5ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-crc32c-sse42 ReleaseSafe x86_64-linux-gnu cached 5ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal ReleaseSafe native (reused)
+      +- compile obj vort-crc32-pclmul ReleaseSafe x86_64-linux-gnu (reused)
+      +- compile obj vort-crc32c-sse42 ReleaseSafe x86_64-linux-gnu (reused)

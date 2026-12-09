@@ -1,0 +1,6258 @@
+{
+  "schema": "vort.br.prepared_joint_literal_ab.v1",
+  "acceptance": "informational_only",
+  "ratio": "baseline_median_of_5_ns / candidate_median_of_5_ns; higher is faster",
+  "bootstrap": "2000 fixed-seed paired outer-sample resamples within each row; percentile95",
+  "geomean_bootstrap": "geomean of independently resampled row medians; fixed corpus",
+  "limitations": "Small outer samples give coarse intervals; this does not approve a production path.",
+  "wire_identity": "exact Vort and reference SHA256 and size checked for every pair",
+  "geomean_speed_ratio": 1.0077035828665044,
+  "geomean_bootstrap95": [
+    1.0060413960657926,
+    1.0094766328395928
+  ],
+  "control_scope": "all selected rows",
+  "control_floor": 0.98,
+  "rows_below_control_floor": 0,
+  "worst_controls": [
+    {
+      "name": "webster",
+      "size": 16384,
+      "quality": 8,
+      "median_speed_ratio": 0.9818217647046587,
+      "bootstrap95": [
+        0.9815339833705342,
+        0.9874883616603628
+      ]
+    },
+    {
+      "name": "nci",
+      "size": 16384,
+      "quality": 11,
+      "median_speed_ratio": 0.9884664158720846,
+      "bootstrap95": [
+        0.985728269582129,
+        1.0064159229245113
+      ]
+    },
+    {
+      "name": "xml",
+      "size": 16384,
+      "quality": 8,
+      "median_speed_ratio": 0.9903246314622319,
+      "bootstrap95": [
+        0.9805844398413904,
+        1.0432823834781535
+      ]
+    },
+    {
+      "name": "webster",
+      "size": 4096,
+      "quality": 11,
+      "median_speed_ratio": 0.9907738816329562,
+      "bootstrap95": [
+        0.9825133249079059,
+        1.0001310793615286
+      ]
+    },
+    {
+      "name": "samba",
+      "size": 16384,
+      "quality": 8,
+      "median_speed_ratio": 0.9921451549603713,
+      "bootstrap95": [
+        0.9859496800768839,
+        1.0009319844259033
+      ]
+    },
+    {
+      "name": "osdb",
+      "size": 4096,
+      "quality": 8,
+      "median_speed_ratio": 0.9924270710771125,
+      "bootstrap95": [
+        0.9895199724437074,
+        0.9970516388978519
+      ]
+    },
+    {
+      "name": "xml",
+      "size": 4096,
+      "quality": 10,
+      "median_speed_ratio": 0.992551496908135,
+      "bootstrap95": [
+        0.9800544768624082,
+        1.0078930134780844
+      ]
+    },
+    {
+      "name": "sao",
+      "size": 16384,
+      "quality": 8,
+      "median_speed_ratio": 0.9927860256304839,
+      "bootstrap95": [
+        0.9487245591995289,
+        1.0202130698035905
+      ]
+    },
+    {
+      "name": "nci",
+      "size": 16384,
+      "quality": 10,
+      "median_speed_ratio": 0.9931349527648418,
+      "bootstrap95": [
+        0.9792815624557102,
+        1.0153647238579624
+      ]
+    },
+    {
+      "name": "samba",
+      "size": 4096,
+      "quality": 10,
+      "median_speed_ratio": 0.993465645450882,
+      "bootstrap95": [
+        0.9628646867764802,
+        1.0064698058500465
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "name": "dickens",
+      "size": 4096,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/dickens.4096.plain",
+        "sha256": "5c5e01ba63f560e6385e38bea918caf3cc4dae1847bc19411dcef339a3c708a1",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.0115511762753997,
+        0.9987210965227936,
+        1.0060047194735264
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0000.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0000.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0000.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0000.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0000.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0000.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0060047194735264,
+      "bootstrap95": [
+        0.9987210965227936,
+        1.0115511762753997
+      ]
+    },
+    {
+      "name": "dickens",
+      "size": 4096,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/dickens.4096.plain",
+        "sha256": "5c5e01ba63f560e6385e38bea918caf3cc4dae1847bc19411dcef339a3c708a1",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.9518179538922545,
+        1.0046508089306878,
+        0.9965691778481001
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0001.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0001.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0001.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0001.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0001.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0001.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9965691778481001,
+      "bootstrap95": [
+        0.9518179538922545,
+        1.0046508089306878
+      ]
+    },
+    {
+      "name": "dickens",
+      "size": 4096,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/dickens.4096.plain",
+        "sha256": "5c5e01ba63f560e6385e38bea918caf3cc4dae1847bc19411dcef339a3c708a1",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.9984105053726231,
+        0.9860798053123597,
+        1.011293291485886
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0002.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0002.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0002.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0002.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0002.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0002.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9984105053726231,
+      "bootstrap95": [
+        0.9860798053123597,
+        1.011293291485886
+      ]
+    },
+    {
+      "name": "dickens",
+      "size": 16384,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/dickens.16384.plain",
+        "sha256": "626287fc08506a3f5c970220e11a187237abd7a24c86e907699a781b1e6ef88d",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.009865762709649,
+        0.9878815405014507,
+        0.9976659323485851
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0003.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0003.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0003.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0003.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0003.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0003.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9976659323485851,
+      "bootstrap95": [
+        0.9878815405014507,
+        1.009865762709649
+      ]
+    },
+    {
+      "name": "dickens",
+      "size": 16384,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/dickens.16384.plain",
+        "sha256": "626287fc08506a3f5c970220e11a187237abd7a24c86e907699a781b1e6ef88d",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.0094401459930276,
+        1.009427369581822,
+        0.9977724840484195
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0004.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0004.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0004.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0004.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0004.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0004.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.009427369581822,
+      "bootstrap95": [
+        0.9977724840484195,
+        1.0094401459930276
+      ]
+    },
+    {
+      "name": "dickens",
+      "size": 16384,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/dickens.16384.plain",
+        "sha256": "626287fc08506a3f5c970220e11a187237abd7a24c86e907699a781b1e6ef88d",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.0163234696536227,
+        1.0173942488797292,
+        1.0142896186627917
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0005.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0005.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0005.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0005.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0005.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0005.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0163234696536227,
+      "bootstrap95": [
+        1.0142896186627917,
+        1.0173942488797292
+      ]
+    },
+    {
+      "name": "dickens",
+      "size": 65536,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/dickens.65536.plain",
+        "sha256": "134ad989a7b8b40c900a3b9c0f4895317dfd827d9e6e933895b08d2f4a8a8293",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        0.9969452511648333,
+        1.0011173897851322,
+        0.9942394198283786
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0006.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0006.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0006.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0006.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0006.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0006.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9969452511648333,
+      "bootstrap95": [
+        0.9942394198283786,
+        1.0011173897851322
+      ]
+    },
+    {
+      "name": "dickens",
+      "size": 65536,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/dickens.65536.plain",
+        "sha256": "134ad989a7b8b40c900a3b9c0f4895317dfd827d9e6e933895b08d2f4a8a8293",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0466315572018077,
+        1.0486833970924851,
+        1.0558384968686745
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0007.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0007.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0007.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0007.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0007.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0007.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0486833970924851,
+      "bootstrap95": [
+        1.0466315572018077,
+        1.0558384968686745
+      ]
+    },
+    {
+      "name": "dickens",
+      "size": 65536,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/dickens.65536.plain",
+        "sha256": "134ad989a7b8b40c900a3b9c0f4895317dfd827d9e6e933895b08d2f4a8a8293",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0720821758143813,
+        1.0400626585885941,
+        1.044072993504402
+      ],
+      "pairs": [
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0008.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0008.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0008.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0008.r002.candidate.json"
+          }
+        },
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "replace-dickens/raw/row0000.r000.baseline.json",
+            "candidate": "replace-dickens/raw/row0000.r000.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.044072993504402,
+      "bootstrap95": [
+        1.0400626585885941,
+        1.0720821758143813
+      ]
+    },
+    {
+      "name": "mozilla",
+      "size": 4096,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mozilla.4096.plain",
+        "sha256": "e2492e694b093f2faf8e1a7e3596e4c585db3e1141a26a85ca73f8d72b88c640",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.0066225862867668,
+        0.9981684708178818,
+        0.9995920059275621
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0009.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0009.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0009.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0009.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0009.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0009.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9995920059275621,
+      "bootstrap95": [
+        0.9981684708178818,
+        1.0066225862867668
+      ]
+    },
+    {
+      "name": "mozilla",
+      "size": 4096,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mozilla.4096.plain",
+        "sha256": "e2492e694b093f2faf8e1a7e3596e4c585db3e1141a26a85ca73f8d72b88c640",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.0183212472125727,
+        1.001995323748257,
+        1.0161233217802368
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0010.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0010.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0010.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0010.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0010.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0010.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0161233217802368,
+      "bootstrap95": [
+        1.001995323748257,
+        1.0183212472125727
+      ]
+    },
+    {
+      "name": "mozilla",
+      "size": 4096,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mozilla.4096.plain",
+        "sha256": "e2492e694b093f2faf8e1a7e3596e4c585db3e1141a26a85ca73f8d72b88c640",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.0016335964606131,
+        1.0088160002651692,
+        1.0055628717559708
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0011.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0011.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0011.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0011.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0011.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0011.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0055628717559708,
+      "bootstrap95": [
+        1.0016335964606131,
+        1.0088160002651692
+      ]
+    },
+    {
+      "name": "mozilla",
+      "size": 16384,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mozilla.16384.plain",
+        "sha256": "227bb1ae54a92c0d7199598e77e6e1c5ca3cdbeca784e106c9c68639a70bae21",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.0124810368382693,
+        1.0508389401735072,
+        1.004346134989308
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0012.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0012.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0012.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0012.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0012.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0012.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0124810368382693,
+      "bootstrap95": [
+        1.004346134989308,
+        1.0508389401735072
+      ]
+    },
+    {
+      "name": "mozilla",
+      "size": 16384,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mozilla.16384.plain",
+        "sha256": "227bb1ae54a92c0d7199598e77e6e1c5ca3cdbeca784e106c9c68639a70bae21",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.007458588340454,
+        1.01257843677619,
+        1.0109871184497958
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0013.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0013.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0013.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0013.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0013.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0013.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0109871184497958,
+      "bootstrap95": [
+        1.007458588340454,
+        1.01257843677619
+      ]
+    },
+    {
+      "name": "mozilla",
+      "size": 16384,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mozilla.16384.plain",
+        "sha256": "227bb1ae54a92c0d7199598e77e6e1c5ca3cdbeca784e106c9c68639a70bae21",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9967598391976011,
+        1.0047369992264699,
+        1.0028989809348425
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0014.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0014.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0014.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0014.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0014.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0014.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0028989809348425,
+      "bootstrap95": [
+        0.9967598391976011,
+        1.0047369992264699
+      ]
+    },
+    {
+      "name": "mozilla",
+      "size": 65536,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mozilla.65536.plain",
+        "sha256": "b0050240663f54371d372303eeaba0a59ab0758bcd565f4f639d06561e6bc996",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        0.9925260122938914,
+        1.0039374903660416,
+        0.9953687476848099
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0015.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0015.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0015.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0015.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0015.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0015.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9953687476848099,
+      "bootstrap95": [
+        0.9925260122938914,
+        1.0039374903660416
+      ]
+    },
+    {
+      "name": "mozilla",
+      "size": 65536,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mozilla.65536.plain",
+        "sha256": "b0050240663f54371d372303eeaba0a59ab0758bcd565f4f639d06561e6bc996",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0196946385033707,
+        1.0317934555423507,
+        1.0241877952647747
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0016.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0016.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0016.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0016.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0016.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0016.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0241877952647747,
+      "bootstrap95": [
+        1.0196946385033707,
+        1.0317934555423507
+      ]
+    },
+    {
+      "name": "mozilla",
+      "size": 65536,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mozilla.65536.plain",
+        "sha256": "b0050240663f54371d372303eeaba0a59ab0758bcd565f4f639d06561e6bc996",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0213357100084794,
+        1.0128294954059787,
+        1.0304838859860372
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0017.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0017.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0017.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0017.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0017.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0017.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0213357100084794,
+      "bootstrap95": [
+        1.0128294954059787,
+        1.0304838859860372
+      ]
+    },
+    {
+      "name": "mr",
+      "size": 4096,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mr.4096.plain",
+        "sha256": "ee4d10385f9eb17cdfe50c411ace6478e51410c886c9fc16e4e5c02455ecdcd5",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.9949598255915877,
+        1.0044701106329608,
+        0.9736909720687832
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0018.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0018.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0018.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0018.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0018.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0018.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9949598255915877,
+      "bootstrap95": [
+        0.9736909720687832,
+        1.0044701106329608
+      ]
+    },
+    {
+      "name": "mr",
+      "size": 4096,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mr.4096.plain",
+        "sha256": "ee4d10385f9eb17cdfe50c411ace6478e51410c886c9fc16e4e5c02455ecdcd5",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.006826431646261,
+        1.0002632213647917,
+        0.9950445153154703
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0019.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0019.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0019.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0019.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0019.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0019.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0002632213647917,
+      "bootstrap95": [
+        0.9950445153154703,
+        1.006826431646261
+      ]
+    },
+    {
+      "name": "mr",
+      "size": 4096,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mr.4096.plain",
+        "sha256": "ee4d10385f9eb17cdfe50c411ace6478e51410c886c9fc16e4e5c02455ecdcd5",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.067783077945973,
+        0.995324107273784,
+        1.0026801211541838
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0020.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0020.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0020.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0020.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0020.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0020.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0026801211541838,
+      "bootstrap95": [
+        0.995324107273784,
+        1.067783077945973
+      ]
+    },
+    {
+      "name": "mr",
+      "size": 16384,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mr.16384.plain",
+        "sha256": "c00aabad04d794e4ee24d15b8f3df85f9987c715be4283e9620a6a79b13708fa",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9948700589665173,
+        1.0081646083083402,
+        0.992521827249096
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0021.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0021.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0021.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0021.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0021.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0021.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9948700589665173,
+      "bootstrap95": [
+        0.992521827249096,
+        1.0081646083083402
+      ]
+    },
+    {
+      "name": "mr",
+      "size": 16384,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mr.16384.plain",
+        "sha256": "c00aabad04d794e4ee24d15b8f3df85f9987c715be4283e9620a6a79b13708fa",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.0030076880940408,
+        1.0004108052630731,
+        1.002251581201459
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0022.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0022.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0022.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0022.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0022.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0022.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.002251581201459,
+      "bootstrap95": [
+        1.0004108052630731,
+        1.0030076880940408
+      ]
+    },
+    {
+      "name": "mr",
+      "size": 16384,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mr.16384.plain",
+        "sha256": "c00aabad04d794e4ee24d15b8f3df85f9987c715be4283e9620a6a79b13708fa",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.0034755431651745,
+        0.9963160671582565,
+        1.0017503888283534
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0023.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0023.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0023.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0023.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0023.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0023.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0017503888283534,
+      "bootstrap95": [
+        0.9963160671582565,
+        1.0034755431651745
+      ]
+    },
+    {
+      "name": "mr",
+      "size": 65536,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mr.65536.plain",
+        "sha256": "cab7b6408934009a4bbfedb57beb4943bf5478cf8b3688d01f004e0422ebc651",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0054033411917447,
+        1.0082007333566883,
+        1.0049279289958557
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0024.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0024.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0024.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0024.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0024.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0024.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0054033411917447,
+      "bootstrap95": [
+        1.0049279289958557,
+        1.0082007333566883
+      ]
+    },
+    {
+      "name": "mr",
+      "size": 65536,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mr.65536.plain",
+        "sha256": "cab7b6408934009a4bbfedb57beb4943bf5478cf8b3688d01f004e0422ebc651",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0236930500661854,
+        1.0230916869467754,
+        1.018628740546125
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0025.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0025.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0025.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0025.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0025.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0025.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0230916869467754,
+      "bootstrap95": [
+        1.018628740546125,
+        1.0236930500661854
+      ]
+    },
+    {
+      "name": "mr",
+      "size": 65536,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mr.65536.plain",
+        "sha256": "cab7b6408934009a4bbfedb57beb4943bf5478cf8b3688d01f004e0422ebc651",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.022103103185664,
+        1.030610912101599,
+        1.0288770288421627
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0026.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0026.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0026.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0026.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0026.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0026.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0288770288421627,
+      "bootstrap95": [
+        1.022103103185664,
+        1.030610912101599
+      ]
+    },
+    {
+      "name": "nci",
+      "size": 4096,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/nci.4096.plain",
+        "sha256": "ba4b093b246232b6fca2836587cee3afb07f8b243a01e549a5afca66559bd8b1",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.0219969172041157,
+        0.9653170000503395,
+        1.0190771720023288
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0027.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0027.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0027.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0027.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0027.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0027.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0190771720023288,
+      "bootstrap95": [
+        0.9653170000503395,
+        1.0219969172041157
+      ]
+    },
+    {
+      "name": "nci",
+      "size": 4096,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/nci.4096.plain",
+        "sha256": "ba4b093b246232b6fca2836587cee3afb07f8b243a01e549a5afca66559bd8b1",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.0267299028780177,
+        1.0106223122163358,
+        0.9934032169216351
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0028.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0028.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0028.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0028.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0028.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0028.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0106223122163358,
+      "bootstrap95": [
+        0.9934032169216351,
+        1.0267299028780177
+      ]
+    },
+    {
+      "name": "nci",
+      "size": 4096,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/nci.4096.plain",
+        "sha256": "ba4b093b246232b6fca2836587cee3afb07f8b243a01e549a5afca66559bd8b1",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.9981349871747442,
+        0.9979221668679409,
+        1.005563253508433
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0029.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0029.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0029.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0029.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0029.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0029.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9981349871747442,
+      "bootstrap95": [
+        0.9979221668679409,
+        1.005563253508433
+      ]
+    },
+    {
+      "name": "nci",
+      "size": 16384,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/nci.16384.plain",
+        "sha256": "de22c94d1e89528f08d92f7defe874f107950dd5a007af9f6f5f3f71d0eb18e7",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9579781151370098,
+        0.9638216208788385,
+        1.0308728994425618,
+        1.0059224086969596,
+        1.0013916889139611,
+        1.0127426711870844,
+        0.9861569474324726,
+        0.9967137317369583,
+        1.0030638595461205,
+        1.0066257508776841
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0030.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0030.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0030.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0030.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0030.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0030.r002.candidate.json"
+          }
+        },
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "repeat-nci/raw/row0000.r000.baseline.json",
+            "candidate": "repeat-nci/raw/row0000.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "repeat-nci/raw/row0000.r001.candidate.json",
+            "baseline": "repeat-nci/raw/row0000.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "repeat-nci/raw/row0000.r002.baseline.json",
+            "candidate": "repeat-nci/raw/row0000.r002.candidate.json"
+          }
+        },
+        {
+          "round": 3,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "repeat-nci/raw/row0000.r003.candidate.json",
+            "baseline": "repeat-nci/raw/row0000.r003.baseline.json"
+          }
+        },
+        {
+          "round": 4,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "repeat-nci/raw/row0000.r004.baseline.json",
+            "candidate": "repeat-nci/raw/row0000.r004.candidate.json"
+          }
+        },
+        {
+          "round": 5,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "repeat-nci/raw/row0000.r005.candidate.json",
+            "baseline": "repeat-nci/raw/row0000.r005.baseline.json"
+          }
+        },
+        {
+          "round": 6,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "repeat-nci/raw/row0000.r006.baseline.json",
+            "candidate": "repeat-nci/raw/row0000.r006.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.002227774230041,
+      "bootstrap95": [
+        0.9826066548963999,
+        1.0066257508776841
+      ]
+    },
+    {
+      "name": "nci",
+      "size": 16384,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/nci.16384.plain",
+        "sha256": "de22c94d1e89528f08d92f7defe874f107950dd5a007af9f6f5f3f71d0eb18e7",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9931349527648418,
+        0.9792815624557102,
+        1.0153647238579624
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0031.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0031.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0031.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0031.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0031.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0031.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9931349527648418,
+      "bootstrap95": [
+        0.9792815624557102,
+        1.0153647238579624
+      ]
+    },
+    {
+      "name": "nci",
+      "size": 16384,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/nci.16384.plain",
+        "sha256": "de22c94d1e89528f08d92f7defe874f107950dd5a007af9f6f5f3f71d0eb18e7",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9884664158720846,
+        1.0064159229245113,
+        0.985728269582129
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0032.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0032.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0032.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0032.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0032.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0032.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9884664158720846,
+      "bootstrap95": [
+        0.985728269582129,
+        1.0064159229245113
+      ]
+    },
+    {
+      "name": "nci",
+      "size": 65536,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/nci.65536.plain",
+        "sha256": "b01b411ac3b5ce2fbf37242c0c59d2d236d2f7039937c1b1a0f18f4cc02549fe",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0036839193931164,
+        1.0156103068785345,
+        1.0016636877217122
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0033.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0033.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0033.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0033.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0033.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0033.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0036839193931164,
+      "bootstrap95": [
+        1.0016636877217122,
+        1.0156103068785345
+      ]
+    },
+    {
+      "name": "nci",
+      "size": 65536,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/nci.65536.plain",
+        "sha256": "b01b411ac3b5ce2fbf37242c0c59d2d236d2f7039937c1b1a0f18f4cc02549fe",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0081507437819388,
+        1.0166829017633674,
+        1.0043211858277064
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0034.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0034.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0034.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0034.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0034.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0034.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0081507437819388,
+      "bootstrap95": [
+        1.0043211858277064,
+        1.0166829017633674
+      ]
+    },
+    {
+      "name": "nci",
+      "size": 65536,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/nci.65536.plain",
+        "sha256": "b01b411ac3b5ce2fbf37242c0c59d2d236d2f7039937c1b1a0f18f4cc02549fe",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        0.9923936341908571,
+        1.0043662361683752,
+        1.0043803130880538
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0035.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0035.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0035.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0035.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0035.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0035.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0043662361683752,
+      "bootstrap95": [
+        0.9923936341908571,
+        1.0043803130880538
+      ]
+    },
+    {
+      "name": "ooffice",
+      "size": 4096,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/ooffice.4096.plain",
+        "sha256": "e5c705e97c5069fd0e0f58a98dc73c6103f4cb2ad8097c64c82534e701a8326a",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.9939519289441942,
+        1.0095738697927965,
+        0.9955813503402485
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0036.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0036.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0036.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0036.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0036.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0036.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9955813503402485,
+      "bootstrap95": [
+        0.9939519289441942,
+        1.0095738697927965
+      ]
+    },
+    {
+      "name": "ooffice",
+      "size": 4096,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/ooffice.4096.plain",
+        "sha256": "e5c705e97c5069fd0e0f58a98dc73c6103f4cb2ad8097c64c82534e701a8326a",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.0493778497281592,
+        1.0014720458284767,
+        1.0129013338335322
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0037.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0037.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0037.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0037.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0037.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0037.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0129013338335322,
+      "bootstrap95": [
+        1.0014720458284767,
+        1.0493778497281592
+      ]
+    },
+    {
+      "name": "ooffice",
+      "size": 4096,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/ooffice.4096.plain",
+        "sha256": "e5c705e97c5069fd0e0f58a98dc73c6103f4cb2ad8097c64c82534e701a8326a",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.0074100846583538,
+        1.0140946234558237,
+        0.9924998683990448
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0038.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0038.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0038.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0038.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0038.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0038.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0074100846583538,
+      "bootstrap95": [
+        0.9924998683990448,
+        1.0140946234558237
+      ]
+    },
+    {
+      "name": "ooffice",
+      "size": 16384,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/ooffice.16384.plain",
+        "sha256": "848ac05888dbf7de7059e2fdb72f83e131234eb81acb076814791eadbb3f426b",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9992914179014842,
+        0.9971742587166019,
+        1.0075770964674626
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0039.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0039.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0039.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0039.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0039.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0039.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9992914179014842,
+      "bootstrap95": [
+        0.9971742587166019,
+        1.0075770964674626
+      ]
+    },
+    {
+      "name": "ooffice",
+      "size": 16384,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/ooffice.16384.plain",
+        "sha256": "848ac05888dbf7de7059e2fdb72f83e131234eb81acb076814791eadbb3f426b",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.004502814040882,
+        1.0151043523831633,
+        1.0230046276321454
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0040.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0040.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0040.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0040.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0040.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0040.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0151043523831633,
+      "bootstrap95": [
+        1.004502814040882,
+        1.0230046276321454
+      ]
+    },
+    {
+      "name": "ooffice",
+      "size": 16384,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/ooffice.16384.plain",
+        "sha256": "848ac05888dbf7de7059e2fdb72f83e131234eb81acb076814791eadbb3f426b",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9993201757258229,
+        1.0197412652000197,
+        1.0209619586596363
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0041.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0041.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0041.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0041.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0041.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0041.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0197412652000197,
+      "bootstrap95": [
+        0.9993201757258229,
+        1.0209619586596363
+      ]
+    },
+    {
+      "name": "ooffice",
+      "size": 65536,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/ooffice.65536.plain",
+        "sha256": "9d30521922187d0a26f56cf2df85001f9585d0d4ec6a0a8797466afcc367f825",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        0.9951955858546744,
+        1.0015209286429003,
+        1.0034550473004866
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0042.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0042.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0042.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0042.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0042.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0042.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0015209286429003,
+      "bootstrap95": [
+        0.9951955858546744,
+        1.0034550473004866
+      ]
+    },
+    {
+      "name": "ooffice",
+      "size": 65536,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/ooffice.65536.plain",
+        "sha256": "9d30521922187d0a26f56cf2df85001f9585d0d4ec6a0a8797466afcc367f825",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0115986840590798,
+        1.0189149600770258,
+        1.0257380816217119
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0043.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0043.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0043.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0043.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0043.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0043.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0189149600770258,
+      "bootstrap95": [
+        1.0115986840590798,
+        1.0257380816217119
+      ]
+    },
+    {
+      "name": "ooffice",
+      "size": 65536,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/ooffice.65536.plain",
+        "sha256": "9d30521922187d0a26f56cf2df85001f9585d0d4ec6a0a8797466afcc367f825",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0234329463984362,
+        1.0190292158340375,
+        1.031859968934673
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0044.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0044.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0044.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0044.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0044.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0044.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0234329463984362,
+      "bootstrap95": [
+        1.0190292158340375,
+        1.031859968934673
+      ]
+    },
+    {
+      "name": "osdb",
+      "size": 4096,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/osdb.4096.plain",
+        "sha256": "d7d2353e029d7745a76dfa82a69084ad3896c16dd07eb7397916a2f2838ec38c",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.9924270710771125,
+        0.9895199724437074,
+        0.9970516388978519
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0045.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0045.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0045.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0045.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0045.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0045.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9924270710771125,
+      "bootstrap95": [
+        0.9895199724437074,
+        0.9970516388978519
+      ]
+    },
+    {
+      "name": "osdb",
+      "size": 4096,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/osdb.4096.plain",
+        "sha256": "d7d2353e029d7745a76dfa82a69084ad3896c16dd07eb7397916a2f2838ec38c",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.0040695054211963,
+        1.0083504185205296,
+        1.0017775832932383
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0046.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0046.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0046.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0046.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0046.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0046.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0040695054211963,
+      "bootstrap95": [
+        1.0017775832932383,
+        1.0083504185205296
+      ]
+    },
+    {
+      "name": "osdb",
+      "size": 4096,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/osdb.4096.plain",
+        "sha256": "d7d2353e029d7745a76dfa82a69084ad3896c16dd07eb7397916a2f2838ec38c",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.0056907381364273,
+        1.0064610519352821,
+        0.9948581890203161
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0047.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0047.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0047.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0047.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0047.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0047.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0056907381364273,
+      "bootstrap95": [
+        0.9948581890203161,
+        1.0064610519352821
+      ]
+    },
+    {
+      "name": "osdb",
+      "size": 16384,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/osdb.16384.plain",
+        "sha256": "a0ade42dfe00837c696794bb4edfcad1c54c5a76951c4d04c1858a8b94a65716",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9864703534094057,
+        1.0035575798101697,
+        1.0034180472253988
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0048.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0048.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0048.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0048.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0048.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0048.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0034180472253988,
+      "bootstrap95": [
+        0.9864703534094057,
+        1.0035575798101697
+      ]
+    },
+    {
+      "name": "osdb",
+      "size": 16384,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/osdb.16384.plain",
+        "sha256": "a0ade42dfe00837c696794bb4edfcad1c54c5a76951c4d04c1858a8b94a65716",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.018159491520025,
+        0.9995603895556017,
+        1.0076637114202835
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0049.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0049.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0049.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0049.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0049.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0049.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0076637114202835,
+      "bootstrap95": [
+        0.9995603895556017,
+        1.018159491520025
+      ]
+    },
+    {
+      "name": "osdb",
+      "size": 16384,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/osdb.16384.plain",
+        "sha256": "a0ade42dfe00837c696794bb4edfcad1c54c5a76951c4d04c1858a8b94a65716",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.0104072555882784,
+        1.012306513379929,
+        0.99862961666355
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0050.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0050.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0050.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0050.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0050.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0050.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0104072555882784,
+      "bootstrap95": [
+        0.99862961666355,
+        1.012306513379929
+      ]
+    },
+    {
+      "name": "osdb",
+      "size": 65536,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/osdb.65536.plain",
+        "sha256": "f8fe629325a07588118ba0b65880a87ded43ef249ccbc91f0e977bbacae0c125",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0017869476259025,
+        1.0037375885404765,
+        1.000277644659961
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0051.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0051.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0051.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0051.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0051.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0051.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0017869476259025,
+      "bootstrap95": [
+        1.000277644659961,
+        1.0037375885404765
+      ]
+    },
+    {
+      "name": "osdb",
+      "size": 65536,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/osdb.65536.plain",
+        "sha256": "f8fe629325a07588118ba0b65880a87ded43ef249ccbc91f0e977bbacae0c125",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0182677418798824,
+        1.0544459933067594,
+        1.0159533068207103
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0052.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0052.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0052.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0052.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0052.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0052.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0182677418798824,
+      "bootstrap95": [
+        1.0159533068207103,
+        1.0544459933067594
+      ]
+    },
+    {
+      "name": "osdb",
+      "size": 65536,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/osdb.65536.plain",
+        "sha256": "f8fe629325a07588118ba0b65880a87ded43ef249ccbc91f0e977bbacae0c125",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0270815743414279,
+        1.0592083396241032,
+        1.0151331270307518
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0053.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0053.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0053.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0053.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0053.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0053.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0270815743414279,
+      "bootstrap95": [
+        1.0151331270307518,
+        1.0592083396241032
+      ]
+    },
+    {
+      "name": "reymont",
+      "size": 4096,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/reymont.4096.plain",
+        "sha256": "849382ed7bd61eddf344a7ab603377c5bc5cfcc6a4ae6a2dc3d62936bbaea7ba",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.00749224298545,
+        1.006328184963077,
+        0.9872771984468811
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0054.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0054.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0054.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0054.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0054.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0054.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.006328184963077,
+      "bootstrap95": [
+        0.9872771984468811,
+        1.00749224298545
+      ]
+    },
+    {
+      "name": "reymont",
+      "size": 4096,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/reymont.4096.plain",
+        "sha256": "849382ed7bd61eddf344a7ab603377c5bc5cfcc6a4ae6a2dc3d62936bbaea7ba",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.978034647151044,
+        1.0127545428280198,
+        0.9951053226358028
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0055.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0055.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0055.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0055.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0055.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0055.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9951053226358028,
+      "bootstrap95": [
+        0.978034647151044,
+        1.0127545428280198
+      ]
+    },
+    {
+      "name": "reymont",
+      "size": 4096,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/reymont.4096.plain",
+        "sha256": "849382ed7bd61eddf344a7ab603377c5bc5cfcc6a4ae6a2dc3d62936bbaea7ba",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.9953181093546817,
+        0.9963437116671731,
+        1.0016237361188023
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0056.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0056.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0056.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0056.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0056.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0056.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9963437116671731,
+      "bootstrap95": [
+        0.9953181093546817,
+        1.0016237361188023
+      ]
+    },
+    {
+      "name": "reymont",
+      "size": 16384,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/reymont.16384.plain",
+        "sha256": "70823c4a173b66ac4a1caa8344635af23c4b07bddd97702938bcbd421e7a192a",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9913156371832359,
+        1.033200777027207,
+        1.0019078479981385
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0057.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0057.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0057.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0057.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0057.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0057.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0019078479981385,
+      "bootstrap95": [
+        0.9913156371832359,
+        1.033200777027207
+      ]
+    },
+    {
+      "name": "reymont",
+      "size": 16384,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/reymont.16384.plain",
+        "sha256": "70823c4a173b66ac4a1caa8344635af23c4b07bddd97702938bcbd421e7a192a",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.010878876030682,
+        1.0158935543066339,
+        1.0165692135787
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0058.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0058.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0058.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0058.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0058.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0058.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0158935543066339,
+      "bootstrap95": [
+        1.010878876030682,
+        1.0165692135787
+      ]
+    },
+    {
+      "name": "reymont",
+      "size": 16384,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/reymont.16384.plain",
+        "sha256": "70823c4a173b66ac4a1caa8344635af23c4b07bddd97702938bcbd421e7a192a",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.0126281810188558,
+        1.0275320745138952,
+        1.0028124629648838
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0059.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0059.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0059.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0059.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0059.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0059.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0126281810188558,
+      "bootstrap95": [
+        1.0028124629648838,
+        1.0275320745138952
+      ]
+    },
+    {
+      "name": "reymont",
+      "size": 65536,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/reymont.65536.plain",
+        "sha256": "a5ecaaabb133f1adf8de6062be6381d143e87f9f8050eea9b5be6f92b88c3c22",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        0.9868676411153771,
+        0.9956419575242677,
+        1.0002257516168014
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0060.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0060.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0060.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0060.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0060.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0060.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9956419575242677,
+      "bootstrap95": [
+        0.9868676411153771,
+        1.0002257516168014
+      ]
+    },
+    {
+      "name": "reymont",
+      "size": 65536,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/reymont.65536.plain",
+        "sha256": "a5ecaaabb133f1adf8de6062be6381d143e87f9f8050eea9b5be6f92b88c3c22",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0396663916178617,
+        1.0303184975180928,
+        1.0243656605751992
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0061.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0061.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0061.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0061.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0061.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0061.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0303184975180928,
+      "bootstrap95": [
+        1.0243656605751992,
+        1.0396663916178617
+      ]
+    },
+    {
+      "name": "reymont",
+      "size": 65536,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/reymont.65536.plain",
+        "sha256": "a5ecaaabb133f1adf8de6062be6381d143e87f9f8050eea9b5be6f92b88c3c22",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0344756460785405,
+        1.0450341914926917,
+        1.0349844312536918
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0062.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0062.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0062.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0062.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0062.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0062.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0349844312536918,
+      "bootstrap95": [
+        1.0344756460785405,
+        1.0450341914926917
+      ]
+    },
+    {
+      "name": "samba",
+      "size": 4096,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/samba.4096.plain",
+        "sha256": "12ba8dcff0666f96815a671f3940d6cda6407e8227d336e9009c12f630fb5ec6",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.0087797123414564,
+        0.9968577048909897,
+        0.9988127041260971
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0063.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0063.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0063.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0063.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0063.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0063.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9988127041260971,
+      "bootstrap95": [
+        0.9968577048909897,
+        1.0087797123414564
+      ]
+    },
+    {
+      "name": "samba",
+      "size": 4096,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/samba.4096.plain",
+        "sha256": "12ba8dcff0666f96815a671f3940d6cda6407e8227d336e9009c12f630fb5ec6",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.993465645450882,
+        1.0064698058500465,
+        0.9628646867764802
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0064.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0064.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0064.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0064.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0064.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0064.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.993465645450882,
+      "bootstrap95": [
+        0.9628646867764802,
+        1.0064698058500465
+      ]
+    },
+    {
+      "name": "samba",
+      "size": 4096,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/samba.4096.plain",
+        "sha256": "12ba8dcff0666f96815a671f3940d6cda6407e8227d336e9009c12f630fb5ec6",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.00451760659857,
+        0.9974309764078897,
+        1.017211749163443
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0065.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0065.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0065.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0065.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0065.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0065.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.00451760659857,
+      "bootstrap95": [
+        0.9974309764078897,
+        1.017211749163443
+      ]
+    },
+    {
+      "name": "samba",
+      "size": 16384,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/samba.16384.plain",
+        "sha256": "25fae21136b3d2d46b3a84e41873ca16627a418d5c6af084dd460d0ff220845e",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9859496800768839,
+        0.9921451549603713,
+        1.0009319844259033
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0066.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0066.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0066.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0066.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0066.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0066.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9921451549603713,
+      "bootstrap95": [
+        0.9859496800768839,
+        1.0009319844259033
+      ]
+    },
+    {
+      "name": "samba",
+      "size": 16384,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/samba.16384.plain",
+        "sha256": "25fae21136b3d2d46b3a84e41873ca16627a418d5c6af084dd460d0ff220845e",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9992866279485482,
+        0.9970676531541128,
+        0.9996867184003793
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0067.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0067.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0067.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0067.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0067.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0067.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9992866279485482,
+      "bootstrap95": [
+        0.9970676531541128,
+        0.9996867184003793
+      ]
+    },
+    {
+      "name": "samba",
+      "size": 16384,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/samba.16384.plain",
+        "sha256": "25fae21136b3d2d46b3a84e41873ca16627a418d5c6af084dd460d0ff220845e",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9947890283398154,
+        0.9974798000244092,
+        1.0003653912945505
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0068.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0068.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0068.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0068.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0068.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0068.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9974798000244092,
+      "bootstrap95": [
+        0.9947890283398154,
+        1.0003653912945505
+      ]
+    },
+    {
+      "name": "samba",
+      "size": 65536,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/samba.65536.plain",
+        "sha256": "3e0420984c0f260ea7350734600cea9d8500b745e2e4b7dbd4d1da1d1adac421",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0061190376389175,
+        1.0061823616940864,
+        0.9985793560863595
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0069.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0069.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0069.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0069.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0069.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0069.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0061190376389175,
+      "bootstrap95": [
+        0.9985793560863595,
+        1.0061823616940864
+      ]
+    },
+    {
+      "name": "samba",
+      "size": 65536,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/samba.65536.plain",
+        "sha256": "3e0420984c0f260ea7350734600cea9d8500b745e2e4b7dbd4d1da1d1adac421",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0417115180342273,
+        1.0364550505128929,
+        1.0517311485572052
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0070.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0070.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0070.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0070.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0070.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0070.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0417115180342273,
+      "bootstrap95": [
+        1.0364550505128929,
+        1.0517311485572052
+      ]
+    },
+    {
+      "name": "samba",
+      "size": 65536,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/samba.65536.plain",
+        "sha256": "3e0420984c0f260ea7350734600cea9d8500b745e2e4b7dbd4d1da1d1adac421",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.039691794430879,
+        1.020737236413407,
+        1.0473480238422093
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0071.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0071.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0071.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0071.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0071.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0071.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.039691794430879,
+      "bootstrap95": [
+        1.020737236413407,
+        1.0473480238422093
+      ]
+    },
+    {
+      "name": "sao",
+      "size": 4096,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/sao.4096.plain",
+        "sha256": "92e08af9eee68c2457011bc93bee210576ba580a9692b659d552919be74b75cb",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.9903288723869026,
+        1.0014829012208402,
+        1.0060980965497608
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0072.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0072.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0072.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0072.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0072.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0072.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0014829012208402,
+      "bootstrap95": [
+        0.9903288723869026,
+        1.0060980965497608
+      ]
+    },
+    {
+      "name": "sao",
+      "size": 4096,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/sao.4096.plain",
+        "sha256": "92e08af9eee68c2457011bc93bee210576ba580a9692b659d552919be74b75cb",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.9616564959720385,
+        1.0040082343960095,
+        0.9968678556710502
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0073.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0073.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0073.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0073.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0073.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0073.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9968678556710502,
+      "bootstrap95": [
+        0.9616564959720385,
+        1.0040082343960095
+      ]
+    },
+    {
+      "name": "sao",
+      "size": 4096,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/sao.4096.plain",
+        "sha256": "92e08af9eee68c2457011bc93bee210576ba580a9692b659d552919be74b75cb",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.9996094484378547,
+        1.00477641370195,
+        0.9645317501876473
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0074.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0074.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0074.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0074.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0074.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0074.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9996094484378547,
+      "bootstrap95": [
+        0.9645317501876473,
+        1.00477641370195
+      ]
+    },
+    {
+      "name": "sao",
+      "size": 16384,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/sao.16384.plain",
+        "sha256": "87fc2512664a93d8fcae73c6acd7677095cd4ee028cc9af8a74a8bda0263ab9e",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9487245591995289,
+        0.9927860256304839,
+        1.0202130698035905
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0075.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0075.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0075.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0075.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0075.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0075.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9927860256304839,
+      "bootstrap95": [
+        0.9487245591995289,
+        1.0202130698035905
+      ]
+    },
+    {
+      "name": "sao",
+      "size": 16384,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/sao.16384.plain",
+        "sha256": "87fc2512664a93d8fcae73c6acd7677095cd4ee028cc9af8a74a8bda0263ab9e",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.004782086831795,
+        1.0039029321980577,
+        1.0011628693487304
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0076.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0076.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0076.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0076.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0076.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0076.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0039029321980577,
+      "bootstrap95": [
+        1.0011628693487304,
+        1.004782086831795
+      ]
+    },
+    {
+      "name": "sao",
+      "size": 16384,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/sao.16384.plain",
+        "sha256": "87fc2512664a93d8fcae73c6acd7677095cd4ee028cc9af8a74a8bda0263ab9e",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.0200802266100497,
+        1.007598720516213,
+        0.9970500883239815
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0077.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0077.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0077.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0077.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0077.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0077.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.007598720516213,
+      "bootstrap95": [
+        0.9970500883239815,
+        1.0200802266100497
+      ]
+    },
+    {
+      "name": "sao",
+      "size": 65536,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/sao.65536.plain",
+        "sha256": "17cbd7166a47786139f60ba33b4e771ce0154f6fa56986883d129bc23f78ebee",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0033949165301899,
+        1.0160939785343717,
+        1.0073040720540378
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0078.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0078.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0078.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0078.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0078.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0078.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0073040720540378,
+      "bootstrap95": [
+        1.0033949165301899,
+        1.0160939785343717
+      ]
+    },
+    {
+      "name": "sao",
+      "size": 65536,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/sao.65536.plain",
+        "sha256": "17cbd7166a47786139f60ba33b4e771ce0154f6fa56986883d129bc23f78ebee",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0038262972198027,
+        1.0091640879213257,
+        1.0173643484965724
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0079.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0079.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0079.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0079.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0079.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0079.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0091640879213257,
+      "bootstrap95": [
+        1.0038262972198027,
+        1.0173643484965724
+      ]
+    },
+    {
+      "name": "sao",
+      "size": 65536,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/sao.65536.plain",
+        "sha256": "17cbd7166a47786139f60ba33b4e771ce0154f6fa56986883d129bc23f78ebee",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0196791325543202,
+        1.0132404992656225,
+        1.005359021986995
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0080.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0080.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0080.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0080.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0080.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0080.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0132404992656225,
+      "bootstrap95": [
+        1.005359021986995,
+        1.0196791325543202
+      ]
+    },
+    {
+      "name": "webster",
+      "size": 4096,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/webster.4096.plain",
+        "sha256": "0f1c23dda964a6e7ef0ce5ab7440d320ab99b2925c7d3a910c30803462718e6b",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.9975450330902622,
+        0.998390000964419,
+        1.003234391099199
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0081.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0081.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0081.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0081.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0081.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0081.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.998390000964419,
+      "bootstrap95": [
+        0.9975450330902622,
+        1.003234391099199
+      ]
+    },
+    {
+      "name": "webster",
+      "size": 4096,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/webster.4096.plain",
+        "sha256": "0f1c23dda964a6e7ef0ce5ab7440d320ab99b2925c7d3a910c30803462718e6b",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.0051058555572077,
+        1.0046458341512328,
+        0.9961524861636296
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0082.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0082.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0082.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0082.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0082.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0082.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0046458341512328,
+      "bootstrap95": [
+        0.9961524861636296,
+        1.0051058555572077
+      ]
+    },
+    {
+      "name": "webster",
+      "size": 4096,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/webster.4096.plain",
+        "sha256": "0f1c23dda964a6e7ef0ce5ab7440d320ab99b2925c7d3a910c30803462718e6b",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.9907738816329562,
+        1.0001310793615286,
+        0.9825133249079059
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0083.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0083.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0083.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0083.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0083.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0083.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9907738816329562,
+      "bootstrap95": [
+        0.9825133249079059,
+        1.0001310793615286
+      ]
+    },
+    {
+      "name": "webster",
+      "size": 16384,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/webster.16384.plain",
+        "sha256": "a483d242ad86dedad4025c937f50d26e484a349e0dd3e9596b0cb8d0ba27281e",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9874883616603628,
+        0.9818217647046587,
+        0.9815339833705342
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0084.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0084.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0084.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0084.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0084.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0084.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9818217647046587,
+      "bootstrap95": [
+        0.9815339833705342,
+        0.9874883616603628
+      ]
+    },
+    {
+      "name": "webster",
+      "size": 16384,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/webster.16384.plain",
+        "sha256": "a483d242ad86dedad4025c937f50d26e484a349e0dd3e9596b0cb8d0ba27281e",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.0128228869336098,
+        1.0047509888643336,
+        1.0119389078940473
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0085.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0085.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0085.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0085.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0085.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0085.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0119389078940473,
+      "bootstrap95": [
+        1.0047509888643336,
+        1.0128228869336098
+      ]
+    },
+    {
+      "name": "webster",
+      "size": 16384,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/webster.16384.plain",
+        "sha256": "a483d242ad86dedad4025c937f50d26e484a349e0dd3e9596b0cb8d0ba27281e",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.0395722625152788,
+        1.0176228237034017,
+        1.0101598362949964
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0086.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0086.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0086.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0086.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0086.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0086.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0176228237034017,
+      "bootstrap95": [
+        1.0101598362949964,
+        1.0395722625152788
+      ]
+    },
+    {
+      "name": "webster",
+      "size": 65536,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/webster.65536.plain",
+        "sha256": "262258811321382f9e4f44d2184b6b7fed0336cf831446d8336c47d6ccc2b32e",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        0.9905943526877364,
+        1.0071798878133025,
+        0.9982270169925261
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0087.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0087.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0087.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0087.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0087.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0087.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9982270169925261,
+      "bootstrap95": [
+        0.9905943526877364,
+        1.0071798878133025
+      ]
+    },
+    {
+      "name": "webster",
+      "size": 65536,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/webster.65536.plain",
+        "sha256": "262258811321382f9e4f44d2184b6b7fed0336cf831446d8336c47d6ccc2b32e",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0326399400007298,
+        1.0341383430129707,
+        1.0426232732356215
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0088.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0088.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0088.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0088.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0088.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0088.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0341383430129707,
+      "bootstrap95": [
+        1.0326399400007298,
+        1.0426232732356215
+      ]
+    },
+    {
+      "name": "webster",
+      "size": 65536,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/webster.65536.plain",
+        "sha256": "262258811321382f9e4f44d2184b6b7fed0336cf831446d8336c47d6ccc2b32e",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0281767776205146,
+        1.0394802486102739,
+        1.0331477463595329
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0089.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0089.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0089.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0089.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0089.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0089.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0331477463595329,
+      "bootstrap95": [
+        1.0281767776205146,
+        1.0394802486102739
+      ]
+    },
+    {
+      "name": "x-ray",
+      "size": 4096,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/x-ray.4096.plain",
+        "sha256": "6873e82888ca6fe7f1a60bd40f8cdbb087e0ce2f0bdfd48de8685604815c6901",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.024581762327125,
+        0.9690814951631463,
+        1.0022403912640958
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0090.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0090.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0090.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0090.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0090.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0090.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0022403912640958,
+      "bootstrap95": [
+        0.9690814951631463,
+        1.024581762327125
+      ]
+    },
+    {
+      "name": "x-ray",
+      "size": 4096,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/x-ray.4096.plain",
+        "sha256": "6873e82888ca6fe7f1a60bd40f8cdbb087e0ce2f0bdfd48de8685604815c6901",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.0068995437318151,
+        1.0122167795410095,
+        1.0010564182233201
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0091.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0091.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0091.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0091.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0091.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0091.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0068995437318151,
+      "bootstrap95": [
+        1.0010564182233201,
+        1.0122167795410095
+      ]
+    },
+    {
+      "name": "x-ray",
+      "size": 4096,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/x-ray.4096.plain",
+        "sha256": "6873e82888ca6fe7f1a60bd40f8cdbb087e0ce2f0bdfd48de8685604815c6901",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.0057303386923784,
+        1.008479374612756,
+        1.0053639860928698
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0092.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0092.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0092.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0092.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0092.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0092.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0057303386923784,
+      "bootstrap95": [
+        1.0053639860928698,
+        1.008479374612756
+      ]
+    },
+    {
+      "name": "x-ray",
+      "size": 16384,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/x-ray.16384.plain",
+        "sha256": "22060074497a51b2c6b0072d5d58f7a991a62258b4797d4df8765dca2cd0641b",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.0062329328591197,
+        1.028917297520331,
+        1.0026214535593472
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0093.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0093.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0093.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0093.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0093.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0093.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0062329328591197,
+      "bootstrap95": [
+        1.0026214535593472,
+        1.028917297520331
+      ]
+    },
+    {
+      "name": "x-ray",
+      "size": 16384,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/x-ray.16384.plain",
+        "sha256": "22060074497a51b2c6b0072d5d58f7a991a62258b4797d4df8765dca2cd0641b",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.01795424082671,
+        1.033330601788556,
+        1.009304781774758
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0094.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0094.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0094.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0094.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0094.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0094.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.01795424082671,
+      "bootstrap95": [
+        1.009304781774758,
+        1.033330601788556
+      ]
+    },
+    {
+      "name": "x-ray",
+      "size": 16384,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/x-ray.16384.plain",
+        "sha256": "22060074497a51b2c6b0072d5d58f7a991a62258b4797d4df8765dca2cd0641b",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        1.0224394137341262,
+        1.0205981586575206,
+        1.0276161491587374
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0095.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0095.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0095.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0095.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0095.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0095.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0224394137341262,
+      "bootstrap95": [
+        1.0205981586575206,
+        1.0276161491587374
+      ]
+    },
+    {
+      "name": "x-ray",
+      "size": 65536,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/x-ray.65536.plain",
+        "sha256": "b5a07146616bcd7c2d10071d41e07d204de0ac629c4ca37d8e867ff00574d0d8",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0204298169349564,
+        1.00334329870953,
+        1.006242664816993
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0096.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0096.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0096.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0096.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0096.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0096.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.006242664816993,
+      "bootstrap95": [
+        1.00334329870953,
+        1.0204298169349564
+      ]
+    },
+    {
+      "name": "x-ray",
+      "size": 65536,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/x-ray.65536.plain",
+        "sha256": "b5a07146616bcd7c2d10071d41e07d204de0ac629c4ca37d8e867ff00574d0d8",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0256801824422386,
+        1.0061589403086963,
+        1.027092837209424
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0097.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0097.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0097.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0097.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0097.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0097.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0256801824422386,
+      "bootstrap95": [
+        1.0061589403086963,
+        1.027092837209424
+      ]
+    },
+    {
+      "name": "x-ray",
+      "size": 65536,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/x-ray.65536.plain",
+        "sha256": "b5a07146616bcd7c2d10071d41e07d204de0ac629c4ca37d8e867ff00574d0d8",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0263485185094217,
+        1.0367413899352953,
+        1.0312034513494472
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0098.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0098.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0098.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0098.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0098.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0098.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0312034513494472,
+      "bootstrap95": [
+        1.0263485185094217,
+        1.0367413899352953
+      ]
+    },
+    {
+      "name": "xml",
+      "size": 4096,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/xml.4096.plain",
+        "sha256": "69395e24d385f078cc45aaf0cc440a900b739f02a2a6415acd246cde64384742",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        1.001950837167489,
+        0.9821424001783314,
+        1.0022138310905884
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0099.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0099.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0099.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0099.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0099.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0099.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.001950837167489,
+      "bootstrap95": [
+        0.9821424001783314,
+        1.0022138310905884
+      ]
+    },
+    {
+      "name": "xml",
+      "size": 4096,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/xml.4096.plain",
+        "sha256": "69395e24d385f078cc45aaf0cc440a900b739f02a2a6415acd246cde64384742",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.9637884339594469,
+        0.9904572527918099,
+        0.9696517009330065,
+        1.0078930134780844,
+        0.9942912006450103,
+        1.016828924779772,
+        0.9861855324647366,
+        1.0155126510198376,
+        0.9910126484563678,
+        0.9940903453599021
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0100.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0100.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0100.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0100.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0100.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0100.r002.candidate.json"
+          }
+        },
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "repeat-xml/raw/row0000.r000.baseline.json",
+            "candidate": "repeat-xml/raw/row0000.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "repeat-xml/raw/row0000.r001.candidate.json",
+            "baseline": "repeat-xml/raw/row0000.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "repeat-xml/raw/row0000.r002.baseline.json",
+            "candidate": "repeat-xml/raw/row0000.r002.candidate.json"
+          }
+        },
+        {
+          "round": 3,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "repeat-xml/raw/row0000.r003.candidate.json",
+            "baseline": "repeat-xml/raw/row0000.r003.baseline.json"
+          }
+        },
+        {
+          "round": 4,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "repeat-xml/raw/row0000.r004.baseline.json",
+            "candidate": "repeat-xml/raw/row0000.r004.candidate.json"
+          }
+        },
+        {
+          "round": 5,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "repeat-xml/raw/row0000.r005.candidate.json",
+            "baseline": "repeat-xml/raw/row0000.r005.baseline.json"
+          }
+        },
+        {
+          "round": 6,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "repeat-xml/raw/row0000.r006.baseline.json",
+            "candidate": "repeat-xml/raw/row0000.r006.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.992551496908135,
+      "bootstrap95": [
+        0.9800544768624082,
+        1.0078930134780844
+      ]
+    },
+    {
+      "name": "xml",
+      "size": 4096,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/xml.4096.plain",
+        "sha256": "69395e24d385f078cc45aaf0cc440a900b739f02a2a6415acd246cde64384742",
+        "bytes": 4096
+      },
+      "paired_speed_ratios": [
+        0.9862881395653107,
+        1.011653600701422,
+        1.0104780122387502
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0101.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0101.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0101.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0101.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0101.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0101.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0104780122387502,
+      "bootstrap95": [
+        0.9862881395653107,
+        1.011653600701422
+      ]
+    },
+    {
+      "name": "xml",
+      "size": 16384,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/xml.16384.plain",
+        "sha256": "8af3e8eebb5386b540baa90b8ad66843e167e6dc7b3fe19f6b70c171e1fad6f6",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9903246314622319,
+        1.0432823834781535,
+        0.9805844398413904
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0102.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0102.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0102.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0102.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0102.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0102.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9903246314622319,
+      "bootstrap95": [
+        0.9805844398413904,
+        1.0432823834781535
+      ]
+    },
+    {
+      "name": "xml",
+      "size": 16384,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/xml.16384.plain",
+        "sha256": "8af3e8eebb5386b540baa90b8ad66843e167e6dc7b3fe19f6b70c171e1fad6f6",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.999170841839609,
+        0.9883116003497991,
+        0.9957517776762669
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0103.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0103.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0103.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0103.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0103.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0103.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9957517776762669,
+      "bootstrap95": [
+        0.9883116003497991,
+        0.999170841839609
+      ]
+    },
+    {
+      "name": "xml",
+      "size": 16384,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/xml.16384.plain",
+        "sha256": "8af3e8eebb5386b540baa90b8ad66843e167e6dc7b3fe19f6b70c171e1fad6f6",
+        "bytes": 16384
+      },
+      "paired_speed_ratios": [
+        0.9979444488337261,
+        1.0036716778669634,
+        0.9962534337728779
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0104.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0104.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0104.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0104.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0104.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0104.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 0.9979444488337261,
+      "bootstrap95": [
+        0.9962534337728779,
+        1.0036716778669634
+      ]
+    },
+    {
+      "name": "xml",
+      "size": 65536,
+      "quality": 8,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/xml.65536.plain",
+        "sha256": "e32aff2bebf00105a17dd57f5490c1986d17543cee837b42eb56b3e0e6f8e7f1",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.006573179543993,
+        0.9988448295406716,
+        1.0054899277374503
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0105.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0105.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0105.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0105.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0105.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0105.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0054899277374503,
+      "bootstrap95": [
+        0.9988448295406716,
+        1.006573179543993
+      ]
+    },
+    {
+      "name": "xml",
+      "size": 65536,
+      "quality": 10,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/xml.65536.plain",
+        "sha256": "e32aff2bebf00105a17dd57f5490c1986d17543cee837b42eb56b3e0e6f8e7f1",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.005126325969071,
+        1.0003741446458814,
+        1.0032213702764434
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0106.r000.baseline.json",
+            "candidate": "full-ab-v2/raw/row0106.r000.candidate.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0106.r001.candidate.json",
+            "baseline": "full-ab-v2/raw/row0106.r001.baseline.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0106.r002.baseline.json",
+            "candidate": "full-ab-v2/raw/row0106.r002.candidate.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.0032213702764434,
+      "bootstrap95": [
+        1.0003741446458814,
+        1.005126325969071
+      ]
+    },
+    {
+      "name": "xml",
+      "size": 65536,
+      "quality": 11,
+      "fixture": {
+        "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/xml.65536.plain",
+        "sha256": "e32aff2bebf00105a17dd57f5490c1986d17543cee837b42eb56b3e0e6f8e7f1",
+        "bytes": 65536
+      },
+      "paired_speed_ratios": [
+        1.0051349076860734,
+        1.004047080314095,
+        1.0007363390941568
+      ],
+      "pairs": [
+        {
+          "round": 0,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0107.r000.candidate.json",
+            "baseline": "full-ab-v2/raw/row0107.r000.baseline.json"
+          }
+        },
+        {
+          "round": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "artifacts": {
+            "baseline": "full-ab-v2/raw/row0107.r001.baseline.json",
+            "candidate": "full-ab-v2/raw/row0107.r001.candidate.json"
+          }
+        },
+        {
+          "round": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "artifacts": {
+            "candidate": "full-ab-v2/raw/row0107.r002.candidate.json",
+            "baseline": "full-ab-v2/raw/row0107.r002.baseline.json"
+          }
+        }
+      ],
+      "median_speed_ratio": 1.004047080314095,
+      "bootstrap95": [
+        1.0007363390941568,
+        1.0051349076860734
+      ]
+    }
+  ],
+  "campaigns": [
+    "full-ab-v2",
+    "repeat-nci",
+    "repeat-xml",
+    "replace-dickens"
+  ],
+  "exclusions": {
+    "reason": "Main agent packed resource evidence during this interval; exclude overlapping outer timing pairs and replace with fresh pairs after full run. Wire identity remains valid.",
+    "start": "2026-12-09T20:07:03.574052+00:00",
+    "end": "2026-12-09T20:07:06.578043+00:00",
+    "pairs": [
+      [
+        8,
+        0
+      ]
+    ]
+  },
+  "per_quality": {
+    "8": {
+      "geomean_speed_ratio": 1.000415432016552
+    },
+    "10": {
+      "geomean_speed_ratio": 1.0109926147044117
+    },
+    "11": {
+      "geomean_speed_ratio": 1.01174261401783
+    }
+  },
+  "decision_scope": "Resource/ownership structural slice; throughput gain is below 3%. All controls must remain >=0.98x using every retained paired sample."
+}

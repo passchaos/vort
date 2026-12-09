@@ -1,0 +1,221 @@
+{
+  "quality": 11,
+  "window_bits": 16,
+  "command_state_limit": "default policy, no override",
+  "memory_scope": "Codec requested heap, force-moving growth; excludes caller input, tracker and profile; not RSS or stack",
+  "rows": [
+    {
+      "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/x-ray.16384.plain",
+      "input_sha256": "22060074497a51b2c6b0072d5d58f7a991a62258b4797d4df8765dca2cd0641b",
+      "wire_bytes": 10511,
+      "wire_sha256": "a1af433e68caf9d6614f1cc02a0fdbbf20ee1c71cc3323cc62ff82e6d1000517",
+      "baseline": {
+        "peak_requested_bytes": 7028899,
+        "allocated_bytes": 37564307,
+        "alloc_attempts": 2003,
+        "live_after_caller_free": 0,
+        "wire_attempts": 72,
+        "evaluation_attempts": 26,
+        "contracts": {
+          "roundtrip_verified": true,
+          "ordinary_profile_ledgers_equal": true,
+          "uncapped_exact_ledgers_equal": true,
+          "exact_peak_succeeded": true,
+          "peak_minus_one_failed": true,
+          "profile_live_after_budget_end_zero": true,
+          "caller_free_live_zero": true
+        }
+      },
+      "candidate": {
+        "peak_requested_bytes": 7028899,
+        "allocated_bytes": 37423795,
+        "alloc_attempts": 1963,
+        "live_after_caller_free": 0,
+        "wire_attempts": 64,
+        "evaluation_attempts": 34,
+        "contracts": {
+          "roundtrip_verified": true,
+          "ordinary_profile_ledgers_equal": true,
+          "uncapped_exact_ledgers_equal": true,
+          "exact_peak_succeeded": true,
+          "peak_minus_one_failed": true,
+          "profile_live_after_budget_end_zero": true,
+          "caller_free_live_zero": true
+        }
+      }
+    },
+    {
+      "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/x-ray.65536.plain",
+      "input_sha256": "b5a07146616bcd7c2d10071d41e07d204de0ac629c4ca37d8e867ff00574d0d8",
+      "wire_bytes": 39217,
+      "wire_sha256": "8f262739a188f5d80a48b752e6bfc032661791e4f5b8e464c5421c4ba9192091",
+      "baseline": {
+        "peak_requested_bytes": 26329016,
+        "allocated_bytes": 116164887,
+        "alloc_attempts": 2883,
+        "live_after_caller_free": 0,
+        "wire_attempts": 96,
+        "evaluation_attempts": 38,
+        "contracts": {
+          "roundtrip_verified": true,
+          "ordinary_profile_ledgers_equal": true,
+          "uncapped_exact_ledgers_equal": true,
+          "exact_peak_succeeded": true,
+          "peak_minus_one_failed": true,
+          "profile_live_after_budget_end_zero": true,
+          "caller_free_live_zero": true
+        }
+      },
+      "candidate": {
+        "peak_requested_bytes": 26329016,
+        "allocated_bytes": 115138831,
+        "alloc_attempts": 2827,
+        "live_after_caller_free": 0,
+        "wire_attempts": 88,
+        "evaluation_attempts": 46,
+        "contracts": {
+          "roundtrip_verified": true,
+          "ordinary_profile_ledgers_equal": true,
+          "uncapped_exact_ledgers_equal": true,
+          "exact_peak_succeeded": true,
+          "peak_minus_one_failed": true,
+          "profile_live_after_budget_end_zero": true,
+          "caller_free_live_zero": true
+        }
+      }
+    },
+    {
+      "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/mozilla.65536.plain",
+      "input_sha256": "b0050240663f54371d372303eeaba0a59ab0758bcd565f4f639d06561e6bc996",
+      "wire_bytes": 13906,
+      "wire_sha256": "29b934881ef4fa6cb7ff8215d470c79c909168113eee66dd043de9edba48bcc9",
+      "baseline": {
+        "peak_requested_bytes": 23358356,
+        "allocated_bytes": 77608508,
+        "alloc_attempts": 2645,
+        "live_after_caller_free": 0,
+        "wire_attempts": 83,
+        "evaluation_attempts": 68,
+        "contracts": {
+          "roundtrip_verified": true,
+          "ordinary_profile_ledgers_equal": true,
+          "uncapped_exact_ledgers_equal": true,
+          "exact_peak_succeeded": true,
+          "peak_minus_one_failed": true,
+          "profile_live_after_budget_end_zero": true,
+          "caller_free_live_zero": true
+        }
+      },
+      "candidate": {
+        "peak_requested_bytes": 23358356,
+        "allocated_bytes": 77161281,
+        "alloc_attempts": 2584,
+        "live_after_caller_free": 0,
+        "wire_attempts": 71,
+        "evaluation_attempts": 82,
+        "contracts": {
+          "roundtrip_verified": true,
+          "ordinary_profile_ledgers_equal": true,
+          "uncapped_exact_ledgers_equal": true,
+          "exact_peak_succeeded": true,
+          "peak_minus_one_failed": true,
+          "profile_live_after_budget_end_zero": true,
+          "caller_free_live_zero": true
+        }
+      }
+    },
+    {
+      "path": "/tmp/vort-br-command-rewrite-20261209.s43x73e5/full-size/dickens.65536.plain",
+      "input_sha256": "134ad989a7b8b40c900a3b9c0f4895317dfd827d9e6e933895b08d2f4a8a8293",
+      "wire_bytes": 22352,
+      "wire_sha256": "91a8a845516d93a75675168a3b34541affc8d72810fbdee004847614a9801d39",
+      "baseline": {
+        "peak_requested_bytes": 24644573,
+        "allocated_bytes": 94351125,
+        "alloc_attempts": 2133,
+        "live_after_caller_free": 0,
+        "wire_attempts": 50,
+        "evaluation_attempts": 54,
+        "contracts": {
+          "roundtrip_verified": true,
+          "ordinary_profile_ledgers_equal": true,
+          "uncapped_exact_ledgers_equal": true,
+          "exact_peak_succeeded": true,
+          "peak_minus_one_failed": true,
+          "profile_live_after_budget_end_zero": true,
+          "caller_free_live_zero": true
+        }
+      },
+      "candidate": {
+        "peak_requested_bytes": 24644573,
+        "allocated_bytes": 93469225,
+        "alloc_attempts": 2067,
+        "live_after_caller_free": 0,
+        "wire_attempts": 40,
+        "evaluation_attempts": 64,
+        "contracts": {
+          "roundtrip_verified": true,
+          "ordinary_profile_ledgers_equal": true,
+          "uncapped_exact_ledgers_equal": true,
+          "exact_peak_succeeded": true,
+          "peak_minus_one_failed": true,
+          "profile_live_after_budget_end_zero": true,
+          "caller_free_live_zero": true
+        }
+      }
+    }
+  ],
+  "build_flags": "-OReleaseFast -mcpu=skylake+pku+sgx",
+  "binaries": {
+    "baseline": "5a585e850971b39e256e22953c6b62ed67dfb86281733fcb31deb6fdffc0d4e1",
+    "candidate": "ca2441da4f1eefdd26eb3dff0964b3a57543fbec4c1f6c88d1d773fc7fcf7332"
+  },
+  "probe_source_sha256": "7d312f5d25f0719ae916a5680cf3bb988ffa694a6712a0d9355b1bacccfa9cbc",
+  "probe_base_source_sha256": "829361ff30320b6cc106a9649ed6aa175db7b39586b4043a0cf4b360025f3478",
+  "probe_builds": {
+    "baseline": {
+      "cwd": "/tmp/vort-br-counted-joint-20261210.5mklm_q9/baseline",
+      "argv": [
+        "zig",
+        "build-exe",
+        "-OReleaseFast",
+        "-mcpu=skylake+pku+sgx",
+        "--dep",
+        "vort_br",
+        "--dep",
+        "tracker",
+        "-Mroot=/tmp/vort-br-counted-joint-20261210.5mklm_q9/q11_memory_probe.zig",
+        "-OReleaseFast",
+        "-Mtracker=tools/br/candidate_memory_tracker.zig",
+        ".zig-cache/o/1ce4443d2778e0b187892cf1213a7bdd/vort-br-record-optimal-releasefast.o",
+        "-OReleaseFast",
+        "-mcpu=skylake+pku+sgx",
+        "-Mvort_br=src/br.zig",
+        "-lc",
+        "-femit-bin=/tmp/vort-br-counted-joint-20261210.5mklm_q9/baseline-q11-memory"
+      ]
+    },
+    "candidate": {
+      "cwd": "/home/passchaos/project-z/vort",
+      "argv": [
+        "zig",
+        "build-exe",
+        "-OReleaseFast",
+        "-mcpu=skylake+pku+sgx",
+        "--dep",
+        "vort_br",
+        "--dep",
+        "tracker",
+        "-Mroot=/tmp/vort-br-counted-joint-20261210.5mklm_q9/q11_memory_probe.zig",
+        "-OReleaseFast",
+        "-Mtracker=tools/br/candidate_memory_tracker.zig",
+        ".zig-cache/o/1ce4443d2778e0b187892cf1213a7bdd/vort-br-record-optimal-releasefast.o",
+        "-OReleaseFast",
+        "-mcpu=skylake+pku+sgx",
+        "-Mvort_br=src/br.zig",
+        "-lc",
+        "-femit-bin=/tmp/vort-br-counted-joint-20261210.5mklm_q9/candidate-q11-memory"
+      ]
+    }
+  }
+}

@@ -1672,6 +1672,32 @@ the historical regression and overall reference performance gap remain
 unresolved. Prioritize larger repeated planning/assignment/wire costs, and
 retain the historical and reference anchors in subsequent reports.
 
+## Prepared joint literal candidate counting (2026-12-10)
+
+The [Brotli encoding slice](br/prepared-joint-literal-20261210/README.md)
+prepares the existing joint temporal/context candidate, counts its exact wire,
+and emits from retained state only when it beats the incumbent. It preserves
+candidate policy, strict ties and all 108 public corpus-row wire hashes.
+Native and actual WASI each pass 38 focused tests, including maximum shape,
+cache boundary, ownership/OOM, strict arbitration and public quality parity.
+
+The paired q8/q10/q11 4/16/64 KiB Silesia matrix improves 1.007704x overall,
+paired 95% CI [1.006041, 1.009477]. q10/q11 use an explicit 8 KiB command-state
+ceiling; q8 keeps its default policy. All original valid samples and two
+seven-pair follow-ups are combined; one pair overlapping artifact packing is
+explicitly excluded and replaced. The weakest row is webster 16 KiB q8 at
+0.981822x. The independent four-row q11/default-command-policy/window16 resource
+probe reduces 8–12 physical emissions and about 2%–3% of allocations, with
+unchanged requested-heap peaks and exact-cap/one-byte-below-cap behavior.
+
+This qualifies as a resource/ownership increment under architecture section
+10.4; its throughput gain is below the 3% target. It does not establish decoder
+improvement, reference parity, or one physical emission per public operation.
+The broader Brotli regression gate passes 1,782 tests with one skipped and
+actual exit 0. Next, retain the
+planner's already computed literal trees/map before adding deeper temporal
+proposals; preserve the complete old winner and its global tie priority.
+
 ## Remaining structural options
 
 1. Deflate fastloop rewrite with libdeflate entry semantics (low byte = total

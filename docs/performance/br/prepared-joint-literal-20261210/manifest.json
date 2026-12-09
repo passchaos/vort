@@ -1,0 +1,86 @@
+{
+  "baseline_revision": "80a96493de4389c580eecc3635524588aa71545d",
+  "candidate_source": {
+    "base": "80a96493de4389c580eecc3635524588aa71545d",
+    "files": {
+      "src/br.zig": "20694a41a90b748b1c7a21ec533882a65bdb4d1ab342f798b83e07e52cceadac",
+      "src/br/encoder/prepared_joint_literal.zig": "944792cedce9b3a4a84a3fd8ca15acc941df340f7667d132efb66142afef48f4",
+      "src/br/encoder/prepared_joint_literal_tests.zig": "f685988a6a782c649eea6cc46f3aef816d44203e0af9b2f2aa5d951cb75d5fbf",
+      "build.zig": "e29c5237c7d82d7484d9d80535d831b31b2bf3acfa5e263e98760715b9a23943",
+      "build/br_prepared_joint.zig": "99d65eec758b67b0b1b2038ca422ff2e5b9a899af0646d8bcb0021d8f0560d5b",
+      "tools/br/prepared_joint_wasm_gate.js": "2e264ba4772f2b57b9807fba403c46a5edf58d3b8430737a4f27765866445efd"
+    }
+  },
+  "build": "zig build -j2 build-br-planned-encode-bench -Doptimize=ReleaseFast -Dcpu=skylake+pku+sgx",
+  "sections": {
+    "baseline": {
+      ".rodata": 1227979,
+      ".text": 2124425,
+      ".data": 19408,
+      ".bss": 33032
+    },
+    "candidate": {
+      ".rodata": 1228843,
+      ".text": 2147529,
+      ".data": 19408,
+      ".bss": 33032
+    }
+  },
+  "host_measurement": {
+    "time": "2026-12-09T20:06:00.538994+00:00",
+    "full_test_pid": 3966557,
+    "full_test_paused_for_timing": true,
+    "scope": "Only ordinary system services remain; no compiler or codec tests run during A/B. Restore with SIGCONT after campaign.",
+    "power_governor": "powersave",
+    "full_test_resumed": "2026-12-09T20:37:24.005561+00:00"
+  },
+  "timing_exclusions": {
+    "reason": "Main agent packed resource evidence during this interval; exclude overlapping outer timing pairs and replace with fresh pairs after full run. Wire identity remains valid.",
+    "start": "2026-12-09T20:07:03.574052+00:00",
+    "end": "2026-12-09T20:07:06.578043+00:00",
+    "pairs": [
+      [
+        8,
+        0
+      ]
+    ]
+  },
+  "reference": "libbrotli 1.2.0 at 558fc647cdaf391228d614ca85f711e02e4e583b",
+  "raw_counts": {
+    "public_rows": 108,
+    "physical_process_pairs": 339,
+    "retained_process_pairs": 338,
+    "processes": 678
+  },
+  "files": {
+    "samples.raw.json.xz": {
+      "sha256": "957883a5bcaedebbad1df1057f7fa68df415a21b6af2da855857dce0118f5248",
+      "bytes": 96272
+    },
+    "resources.raw.json.xz": {
+      "sha256": "aa7cec752cff2cae44cec42be4959ff5b53db9bb0146f4161c670fa147890839",
+      "bytes": 264880
+    }
+  },
+  "verification": {
+    "focused_native_tests": 38,
+    "focused_wasi_tests": 38,
+    "full_brotli_suite": {
+      "command": "zig build -j2 test-br -Doptimize=ReleaseSafe --summary all",
+      "seed": "0xef4fda4b",
+      "exit_code": 0,
+      "steps_succeeded": 9,
+      "steps_total": 9,
+      "tests_passed": 1782,
+      "tests_total": 1783,
+      "tests_skipped": 1,
+      "wall_time_note": "Includes intentional benchmark-isolation pause recorded in host_measurement.",
+      "diagnostic_note": "Log retains a failed command diagnostic followed by the authoritative all-steps-success summary and actual exit 0."
+    },
+    "log": {
+      "path": "validation.log",
+      "sha256": "b228372757d0307ddb0ab538a3d971f5d4584425b44f16d7166c70c244b97b62"
+    }
+  },
+  "candidate_revision": "1e1a5459da756075cc249187b09b011c4ec6e352"
+}

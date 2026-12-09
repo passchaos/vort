@@ -1,0 +1,13 @@
+--- a/tools/br/candidate_memory_probe.zig
++++ b/tools/br/candidate_memory_probe.zig
+@@ -6 +6 @@
+-const tracker = @import("candidate_memory_tracker.zig");
++const tracker = @import("tracker");
+@@ -75 +75 @@
+-    try json.writer.writeAll("{\"schema\":\"vort.brotli.q8-candidate-memory.v1\",\"measurement\":\"non_timed_independent_requested_heap\",\"quality\":8,\"mode\":\"generic\",\"window_bits\":16,\"force_moving_growth\":true,");
++    try json.writer.writeAll("{\"schema\":\"vort.brotli.q11-candidate-memory.v1\",\"measurement\":\"non_timed_independent_requested_heap\",\"quality\":11,\"mode\":\"generic\",\"window_bits\":16,\"force_moving_growth\":true,");
+@@ -154,2 +154,2 @@
+-        .ordinary => br.encodePlannedStreamWithOptionsAlloc(tracked.allocator(), input, .{ .quality = 8, .mode = .generic, .window_bits = 16, .max_total_working_memory = limit, .memory_profile = &memory }),
+-        .profile => br.benchmarkQualityQ8ProfileAlloc(tracked.allocator(), input, io, trace),
++        .ordinary => br.encodePlannedStreamWithOptionsAlloc(tracked.allocator(), input, .{ .quality = 11, .mode = .generic, .window_bits = 16, .max_total_working_memory = limit, .memory_profile = &memory }),
++        .profile => br.benchmarkQualityProfileAlloc(tracked.allocator(), input, io, .{ .quality = 11, .mode = .generic, .window_bits = 16, .max_total_working_memory = limit, .memory_profile = &memory }, trace),
