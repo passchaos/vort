@@ -329,25 +329,53 @@ fn resourceLimits(comptime Br: type) !void {
     @memcpy(wire, before);
 }
 
-fn oomSweep(comptime Br: type, wire: []const u8) !void {
+const MovingFailures = struct {
+    failing: testing.FailingAllocator,
+    fn init(config: testing.FailingAllocator.Config) @This() {
+        return .{ .failing = .init(allocator, config) };
+    }
+    fn get(self: *@This()) std.mem.Allocator {
+        return .{ .ptr = self, .vtable = &.{ .alloc = alloc, .resize = resize, .remap = remap, .free = free } };
+    }
+    fn alloc(raw: *anyopaque, len: usize, alignment: std.mem.Alignment, address: usize) ?[*]u8 {
+        const self: *@This() = @ptrCast(@alignCast(raw));
+        return self.failing.allocator().rawAlloc(len, alignment, address);
+    }
+    fn resize(_: *anyopaque, _: []u8, _: std.mem.Alignment, _: usize, _: usize) bool {
+        return false;
+    }
+    fn remap(_: *anyopaque, _: []u8, _: std.mem.Alignment, _: usize, _: usize) ?[*]u8 {
+        return null;
+    }
+    fn free(raw: *anyopaque, bytes: []u8, alignment: std.mem.Alignment, address: usize) void {
+        const self: *@This() = @ptrCast(@alignCast(raw));
+        self.failing.allocator().rawFree(bytes, alignment, address);
+    }
+};
+
+fn oomSweepOptions(comptime Br: type, wire: []const u8, options: Br.DecodeMetaBlockDiagnosticOptions) !void {
     const before = try allocator.dupe(u8, wire);
     defer allocator.free(before);
-    var baseline = testing.FailingAllocator.init(allocator, .{});
-    var report = try Br.diagnoseMetaBlocksAlloc(testing.io, baseline.allocator(), wire, .{});
-    report.deinit(baseline.allocator());
-    try testing.expectEqual(baseline.allocated_bytes, baseline.freed_bytes);
-    for (0..baseline.alloc_index) |failure| {
-        var failing = testing.FailingAllocator.init(allocator, .{ .fail_index = failure });
-        const result = Br.diagnoseMetaBlocksAlloc(testing.io, failing.allocator(), wire, .{});
+    var baseline = MovingFailures.init(.{});
+    var report = try Br.diagnoseMetaBlocksAlloc(testing.io, baseline.get(), wire, options);
+    report.deinit(baseline.get());
+    try testing.expectEqual(baseline.failing.allocated_bytes, baseline.failing.freed_bytes);
+    for (0..baseline.failing.alloc_index) |failure| {
+        var failing = MovingFailures.init(.{ .fail_index = failure });
+        const result = Br.diagnoseMetaBlocksAlloc(testing.io, failing.get(), wire, options);
         if (result) |owned| {
             var unexpected = owned;
-            unexpected.deinit(failing.allocator());
+            unexpected.deinit(failing.get());
             return error.ExpectedAllocationFailure;
         } else |err| try testing.expectEqual(error.OutOfMemory, err);
-        try testing.expect(failing.has_induced_failure);
-        try testing.expectEqual(failing.allocated_bytes, failing.freed_bytes);
+        try testing.expect(failing.failing.has_induced_failure);
+        try testing.expectEqual(failing.failing.allocated_bytes, failing.failing.freed_bytes);
         try testing.expectEqualSlices(u8, before, wire);
     }
+}
+
+fn oomSweep(comptime Br: type, wire: []const u8) !void {
+    try oomSweepOptions(Br, wire, .{});
 }
 
 fn allocationFailures(comptime Br: type) !void {
@@ -358,6 +386,9 @@ fn allocationFailures(comptime Br: type) !void {
     const wire = try Br.IncrementalTestSupport.encodeCompressedHelloThenMetadataAndStoredBlocks(allocator, "metadata", &.{ "ABC", "def" });
     defer allocator.free(wire);
     try oomSweep(Br, wire);
+    // Force each toOwnedSlice to allocate, including failure after records
+    // have transferred but later optional report arrays have not.
+    try oomSweepOptions(Br, wire, .{ .capture_distance_shape = true });
     for ([_]Switch{ .command, .literal, .distance }) |kind| {
         const short = switchWire(kind);
         try oomSweep(Br, short.slice());

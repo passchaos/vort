@@ -190,12 +190,15 @@ fn limitedEnd(comptime Error: type, start: usize, len: usize, limit: usize) Erro
 fn own(allocator: std.mem.Allocator, window_bits: u5, history_bytes: usize, output: *std.ArrayList(u8), records: *std.ArrayList(Record), shapes: *std.ArrayList(DistanceBlockShape)) std.mem.Allocator.Error!Report {
     const bytes = try output.toOwnedSlice(allocator);
     errdefer allocator.free(bytes);
+    const owned_records = try records.toOwnedSlice(allocator);
+    errdefer allocator.free(owned_records);
+    const owned_shapes = try shapes.toOwnedSlice(allocator);
     return .{
         .window_bits = window_bits,
-        .records = try records.toOwnedSlice(allocator),
+        .records = owned_records,
         .output = bytes,
         .replay_history_bytes = history_bytes,
-        .distance_shapes = try shapes.toOwnedSlice(allocator),
+        .distance_shapes = owned_shapes,
     };
 }
 
