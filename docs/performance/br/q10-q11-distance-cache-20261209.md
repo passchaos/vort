@@ -80,6 +80,22 @@ equivalent, so re-encoding distances cannot create the reference's 371 short
 codes. The parser must choose different matches; a post-pass is too late.
 Rejected.
 
+## Experiment 5: hinted distance edges in the backward DP
+
+The modeled optimal DP gained optional per-position hint distances: a
+cache-aware forward parse (the quality path's lazy seed) supplies one
+distance per copy position, and the DP relaxes that edge with a configurable
+discount (two and four bits were tried) while keeping its normal chain
+candidates. The intent was to let the backward plan adopt cache-resident
+matches without carrying the cache itself.
+
+On `x-ray` 16 KiB q11 the hint plan used 313-314 matches (the lazy seed has
+3,001 hint positions) and its wire was 10,514-10,517 bytes against the
+10,511-byte plan; the final size never moved, and the wire still had zero
+short-distance codes. The writer's cache state depends on the whole chosen
+path, which the backward DP cannot observe; a per-position hint cannot make
+the chosen distances cache-resident. Rejected.
+
 ## Structural finding and next step
 
 The q11 gap needs the parser state libbrotli has: a per-position four-entry
