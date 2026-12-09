@@ -1,0 +1,65 @@
+# Brotli q10/q11 distance-cache experiments, 2026-12-09
+
+The [matched-quality size note](br/q10-q11-size-20261208.md) shows the q11
+wire is 4.0% larger than libbrotli and that the gap is parser match density:
+on `x-ray` 16 KiB q11 Vort emits 310 commands / 1,601 match bytes / 0 short
+distances, libbrotli 1,271 / 4,199 / 371. This note records two attempts to
+move that metric and the structural finding behind them.
+
+## Why the cache matters
+
+libbrotli's HQ DP stores, for every position, the last four distances of the
+best path (`posdata.distance_cache`) and the chosen short code
+(`ZopfliNode.dcode_insert_length`). Its HQ match finder also scans the last
+64 bytes for matches as short as two bytes (`FindAllMatches`, `best_len`
+starts at 1). Vort's backward optimal DP has neither: `OptimalCostModel`
+prices every copy by its explicit distance, and the match index hashes three
+bytes with `min_match = 4` in the quality path.
+
+## Experiment 1: state-free distance-frequency bonus
+
+Added a modeled candidate that discounts the seed plan's four most frequent
+distances by up to two bits, then re-plans and keeps the result only if the
+complete wire is smaller.
+
+Result on `x-ray` 16 KiB q11: the seed plan's top distances occur only 3-4
+times each (d=6 n=4, d=4 n=4, d=3798 n=4, d=12 n=3); the re-plan had 315
+matches with only 14 reusable recent distances, below the writer's 64-hit
+threshold, and its wire was 10,515 bytes against the retained 10,513. The
+final size stayed at **10,511**. The state-free prior cannot create cache
+residency when the seed plan has almost no distance reuse. Rejected.
+
+## Experiment 2: minimum copy length 3
+
+Lowered the q10/q11 optimal `min_match` from 4 to 3 (the lz77 format minimum;
+two-byte copies would also need a wider hash). This also selects the
+unbounded modeled path because the bounded path requires `min_match == 4`.
+
+Measured q11 sizes, baseline -> min_match 3:
+
+| Row | Baseline | min_match 3 | Delta |
+| --- | ---: | ---: | ---: |
+| `x-ray` 4 KiB | 2,658 | 2,740 | +3.1% |
+| `x-ray` 16 KiB | 10,511 | 10,477 | -0.3% |
+| `x-ray` 64 KiB | 39,217 | 40,813 | +4.1% |
+| `mozilla` 16 KiB | 4,264 | 4,232 | -0.8% |
+| `mozilla` 64 KiB | 13,906 | 13,906 | 0.0% |
+| `mr` 16 KiB | 4,039 | 4,056 | +0.4% |
+| `mr` 64 KiB | 15,159 | 15,166 | +0.05% |
+| `dickens` 64 KiB | 22,352 | 22,406 | +0.2% |
+| `webster` 64 KiB | 19,541 | 19,531 | -0.05% |
+
+Mixed and net negative; three-byte copies displace better long-match parses
+under the current cost model. Rejected.
+
+## Structural finding and next step
+
+The q11 gap needs the parser state libbrotli has: a per-position four-entry
+distance cache used both to price short codes and to keep chosen distances
+cache-resident, plus two-byte match candidates at short distances. The next
+attempt should add the per-node cache to the modeled optimal DP (the wire
+writer already supports recent distances; only the plan needs the state), and
+extend the match index to two-byte short-distance candidates. Both are
+multi-step changes and need the 36-row size matrix plus the full wire gate.
+
+No code change accompanies this note.
