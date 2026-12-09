@@ -41,6 +41,12 @@ new work starts from current evidence rather than historical numbers.
   1.2231 -> 1.2126 and full 1.2137 -> 1.2037; all 36 prepared rows -0.52%,
   Deflate controls within 0.2%. See
   [zstd-prepared-retain-20261209.md](performance/zstd-prepared-retain-20261209.md).
+- Brotli decode setup: parsed meta-blocks no longer zero the three
+  block-switch tree pairs (about 10.4 KiB per meta-block); only their scalar
+  state is reset. The Brotli 64 KiB group moves 1.2333 -> 1.2180 (-1.24%)
+  with `nci` 64 KiB q6 -5.1% and `xml` 64 KiB q6 -3.5%; 1 MiB and full stay
+  within 0.2%. See
+  [br-block-switch-reset-20261209](performance/decode/br-block-switch-reset-20261209/README.md).
 - Brotli encoder speed: the resolved command cache plus the O(1) command
   alphabet seen bitmap reach geometric mean 1.1784 on the 24-row 1 MiB
   q8/q9 matrix and 1.1662 on the 8-row full-file subset, with byte-identical
