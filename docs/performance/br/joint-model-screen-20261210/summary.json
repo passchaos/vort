@@ -1,0 +1,56 @@
+{
+  "schema": "vort.br.joint-model-screen.v1",
+  "decision": "no production model change",
+  "groups": {
+    "mode-entropy": {
+      "rows": 14,
+      "new_over_base_size_geomean": 1.0011782413289512,
+      "improved": 0,
+      "unchanged": 12,
+      "regressed": 2,
+      "worst_new_over_base_size": 1.0082768999247556,
+      "probe_sha256": "6f9a6180c26110364c1179856324ed09bda2369f044c2a1dea56de2a0b213738",
+      "independently_decoded_wires": 55
+    },
+    "empty-inactive": {
+      "rows": 14,
+      "new_over_base_size_geomean": 0.9986226179394987,
+      "improved": 4,
+      "unchanged": 10,
+      "regressed": 0,
+      "worst_new_over_base_size": 1.0,
+      "probe_sha256": "6d72503b91f9cbad188c7d7df579d53721de31f92b124ce2fc4e4f5be0a75cd7",
+      "independently_decoded_wires": 55
+    },
+    "similarity": {
+      "rows": 14,
+      "new_over_base_size_geomean": 0.9983494767798994,
+      "improved": 6,
+      "unchanged": 8,
+      "regressed": 0,
+      "worst_new_over_base_size": 1.0,
+      "probe_sha256": "aa88ea773143f8b97a296e8fde6c22840d4b061f6e95414c2d116a6073360483",
+      "independently_decoded_wires": 55
+    },
+    "temporal16": {
+      "rows": 14,
+      "new_over_base_size_geomean": 0.9874688243684552,
+      "improved": 6,
+      "unchanged": 6,
+      "regressed": 2,
+      "worst_new_over_base_size": 1.0005937067088857,
+      "probe_sha256": "5caf03e040b4118189e6348303b8cb8a7f02a13ba60eed21f9cc52c9ceb0440b",
+      "independently_decoded_wires": 55
+    },
+    "temporal16-full": {
+      "rows": 72,
+      "new_over_base_size_geomean": 0.9975913946490469,
+      "improved": 8,
+      "unchanged": 60,
+      "regressed": 4,
+      "worst_new_over_base_size": 1.0027004219409283,
+      "probe_sha256": "5caf03e040b4118189e6348303b8cb8a7f02a13ba60eed21f9cc52c9ceb0440b",
+      "independently_decoded_wires": 357
+    }
+  }
+}

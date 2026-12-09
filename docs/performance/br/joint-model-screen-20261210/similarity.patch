@@ -1,0 +1,139 @@
+diff --git a/src/br/encoder/joint_context/assignment.zig b/src/br/encoder/joint_context/assignment.zig
+index 954e288..4ebc61c 100644
+--- a/src/br/encoder/joint_context/assignment.zig
++++ b/src/br/encoder/joint_context/assignment.zig
+@@ -21,7 +21,7 @@ const Sparse = struct {
+ pub fn prepare(trees: []const Histogram, costs: []u16, stride: usize) void {
+     std.debug.assert(trees.len <= stride and costs.len == 256 * stride);
+     for (trees, 0..) |*tree, index| {
+-        const row = tree.symbolCostsQ8();
++        const row = if (tree.total == 0) @as([256]u16, @splat(std.math.maxInt(u16))) else tree.symbolCostsQ8();
+         for (row, 0..) |cost, symbol| costs[symbol * stride + index] = cost;
+     }
+ }
+diff --git a/src/br/encoder/literal_joint_context_split.zig b/src/br/encoder/literal_joint_context_split.zig
+index 61c0ad7..bf1b444 100644
+--- a/src/br/encoder/literal_joint_context_split.zig
++++ b/src/br/encoder/literal_joint_context_split.zig
+@@ -10,6 +10,7 @@ const literal_entropy_plan = @import("literal_entropy_plan.zig");
+ const Histogram = histogram_model.Histogram(256);
+ const kernels = @import("joint_context/kernels.zig");
+ const joint_assignment = @import("joint_context/assignment.zig");
++const similarity_seed = @import("joint_context/similarity_seed.zig");
+ const contexts_per_type = literal_entropy_plan.contexts_per_type;
+ 
+ pub const Options = struct {
+@@ -64,7 +65,7 @@ pub fn chooseAlloc(
+         return error.IntegerOverflow;
+     const scratch_bytes = std.math.add(
+         usize,
+-        histogram_bytes + view_bytes + move_bytes,
++        histogram_bytes + view_bytes + move_bytes + context_count * @sizeOf(similarity_seed.Scratch),
+         tree_bytes + cost_bytes + 3 * context_count + 2 * type_count,
+     ) catch return error.IntegerOverflow;
+     if (scratch_bytes > options.scratch_budget_bytes) return error.ScratchBudgetExceeded;
+@@ -127,17 +128,24 @@ pub fn chooseAlloc(
+     const requested_counts = [_]usize{ 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256 };
+     const tree_moves = try allocator.alloc(kernels.TreeMove, context_count);
+     defer allocator.free(tree_moves);
++    const seed_scratch = try allocator.alloc(similarity_seed.Scratch, context_count);
++    defer allocator.free(seed_scratch);
+     var best_score: u64 = std.math.maxInt(u64);
+     var best_tree_count: usize = 0;
+     for (requested_counts) |requested| {
+         if (requested > max_trees or requested > populated_count) continue;
+-        for ([_]Seed{ .ordered, .interleaved }) |seed| {
++        for ([_]Seed{ .ordered, .interleaved, .similarity }) |seed| {
+             @memset(candidate_assignment, 0);
+-            for (populated[0..populated_count], 0..) |context_index, rank| {
+-                candidate_assignment[context_index] = @intCast(switch (seed) {
+-                    .ordered => rank * requested / populated_count,
+-                    .interleaved => rank % requested,
+-                });
++            if (seed == .similarity) {
++                similarity_seed.initialize(contexts, populated[0..populated_count], sparse_views, requested, candidate_assignment, seed_scratch);
++            } else {
++                for (populated[0..populated_count], 0..) |context_index, rank| {
++                    candidate_assignment[context_index] = @intCast(switch (seed) {
++                        .ordered => rank * requested / populated_count,
++                        .interleaved => rank % requested,
++                        .similarity => unreachable,
++                    });
++                }
+             }
+             kernels.aggregateTrees(contexts, candidate_assignment, requested, trees, literal_count);
+             for (0..options.iterations) |_| {
+@@ -204,7 +212,7 @@ pub fn chooseAlloc(
+     );
+ }
+ 
+-const Seed = enum { ordered, interleaved };
++const Seed = enum { ordered, interleaved, similarity };
+ 
+ fn countLiterals(input: []const u8, commands: []const command_plan.Command) Error!usize {
+     var literal_count: usize = 0;
+diff --git a/src/br/encoder/joint_context/similarity_seed.zig b/src/br/encoder/joint_context/similarity_seed.zig
+new file mode 100644
+index 0000000..89a6d39
+--- /dev/null
++++ b/src/br/encoder/joint_context/similarity_seed.zig
+@@ -0,0 +1,59 @@
++const std = @import("std");
++const Histogram = @import("../histogram_model.zig").Histogram(256);
++const assignment = @import("assignment.zig");
++
++pub const Scratch = struct {
++    nearest: u64,
++    self_cost: u64,
++};
++
++/// Deterministic weighted farthest-first centers under the same frozen
++/// histogram prices as refinement. Every center keeps its own nonempty
++/// context, including when several contexts have identical distributions.
++pub fn initialize(
++    contexts: []const Histogram,
++    populated: []const u16,
++    views: []const assignment.SparseView,
++    requested: usize,
++    result: []u8,
++    scratch: []Scratch,
++) void {
++    std.debug.assert(requested > 0 and requested <= 256 and requested <= populated.len);
++    std.debug.assert(scratch.len == contexts.len and result.len == contexts.len);
++    var centers: [256]u16 = undefined;
++    var selected = populated[0];
++    for (populated) |index| {
++        scratch[index] = .{ .nearest = std.math.maxInt(u64), .self_cost = contexts[index].entropyCostQ8() };
++        if (contexts[index].total > contexts[selected].total) selected = index;
++    }
++    for (0..requested) |tree| {
++        centers[tree] = selected;
++        const prices = contexts[selected].symbolCostsQ8();
++        for (populated) |index| {
++            var cost: u64 = 0;
++            const histogram = &contexts[index];
++            for (views[index].symbols[0..views[index].len]) |symbol|
++                cost += @as(u64, histogram.counts[symbol]) * prices[symbol];
++            if (cost < scratch[index].nearest) {
++                scratch[index].nearest = cost;
++                result[index] = @intCast(tree);
++            }
++        }
++        for (centers[0 .. tree + 1], 0..) |center, center_tree| {
++            result[center] = @intCast(center_tree);
++            scratch[center].nearest = scratch[center].self_cost;
++        }
++        if (tree + 1 == requested) break;
++        var next: ?u16 = null;
++        var largest: u64 = 0;
++        for (populated) |index| {
++            if (std.mem.indexOfScalar(u16, centers[0 .. tree + 1], index) != null) continue;
++            const excess = scratch[index].nearest -| scratch[index].self_cost;
++            if (next == null or excess > largest) {
++                next = index;
++                largest = excess;
++            }
++        }
++        selected = next.?;
++    }
++}

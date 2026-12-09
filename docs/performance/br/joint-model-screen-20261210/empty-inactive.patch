@@ -1,0 +1,13 @@
+diff --git a/src/br/encoder/joint_context/assignment.zig b/src/br/encoder/joint_context/assignment.zig
+index 954e288..4ebc61c 100644
+--- a/src/br/encoder/joint_context/assignment.zig
++++ b/src/br/encoder/joint_context/assignment.zig
+@@ -21,7 +21,7 @@ const Sparse = struct {
+ pub fn prepare(trees: []const Histogram, costs: []u16, stride: usize) void {
+     std.debug.assert(trees.len <= stride and costs.len == 256 * stride);
+     for (trees, 0..) |*tree, index| {
+-        const row = tree.symbolCostsQ8();
++        const row = if (tree.total == 0) @as([256]u16, @splat(std.math.maxInt(u16))) else tree.symbolCostsQ8();
+         for (row, 0..) |cost, symbol| costs[symbol * stride + index] = cost;
+     }
+ }

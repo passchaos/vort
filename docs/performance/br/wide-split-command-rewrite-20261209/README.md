@@ -135,3 +135,8 @@ Next work should improve bounded temporal/context candidate generation while
 retaining exact complete-wire arbitration. The writer can now represent the
 reference's wider distance parameters together with those plans; it still
 needs to discover comparable plans from the input on its own.
+
+The [first follow-up screens](../joint-model-screen-20261210/README.md) test
+mode costs, empty-cluster pricing, histogram-based initialization and deeper
+temporal budgets. They preserve the production model and identify the need
+to retain the old temporal candidate when adding a deeper one.

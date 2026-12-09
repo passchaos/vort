@@ -1,0 +1,16 @@
+{
+  "base_revision": "f71ae5a",
+  "parent_revision": "f71ae5a",
+  "isolated_worktree": "/tmp/vort-br-joint-20261210.3k0tvfar/tree",
+  "build": "zig build -j1 build-br-command-rewrite-probe -Doptimize=ReleaseFast -Dcpu=skylake+pku+sgx",
+  "scope": "deterministic size-only screening; root verification compiler was active, so no throughput acceptance measurements",
+  "baseline": "../wide-split-command-rewrite-20261209/rows.json.gz",
+  "reference": "same pinned libbrotli 1.2.0 and hashed fixtures as baseline",
+  "patch_sha256": {
+    "mode-entropy": "ad4184fc14ed2e140b8f13bd5f59694f98885db832f673ce42567ef51a8f662c",
+    "empty-inactive": "8869c35b40410fb1520d026488cf30b6010617e9020b5b972052ec0a1d5da528",
+    "similarity": "3e5f88f7c1df609f9dfeb5b3d3daf4995e5ee86ed0cbe7d1e5a1f91339c5c453",
+    "temporal16": "0a7bc885ba5fcafe8d3631e6e9c838297952fba80e8c4dfaa81b427cee30a430"
+  },
+  "raw_sha256": "57b9075eee4e3ccef2041ae322877b72ac1405937b95d5abb2264fe8d7b60cc1"
+}

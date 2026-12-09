@@ -87,6 +87,13 @@ new work starts from current evidence rather than historical numbers.
   fixed; the public default remains 10,511. The full 72-row size refresh uses
   pinned libbrotli 1.2.0 and corrects the older CSV's mislabeled 1.0.9 reference.
   See [wide-split-command-rewrite-20261209](performance/br/wide-split-command-rewrite-20261209/README.md).
+- Brotli joint-model follow-up: empty-cluster admission, histogram-based seeds
+  and a 16-type/two-pass temporal candidate were screened in isolation. The
+  combined candidate improves `x-ray` 16/64 KiB by 3.55%/4.20%, but the full
+  72-row size gain is only 0.24% with four regressions. No model change is
+  retained; the next design must keep the old temporal plan in complete-wire
+  arbitration. See
+  [joint-model-screen-20261210](performance/br/joint-model-screen-20261210/README.md).
 - Next structural targets: a Brotli writer-side entropy and context model
   co-designed with the dense cache-aware parser (the parser prototype already
   converges to within 0.3% of the sparse wire); a Zstd sequence-state or

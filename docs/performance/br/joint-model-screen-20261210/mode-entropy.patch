@@ -1,0 +1,13 @@
+diff --git a/src/br/encoder/literal_joint_context_split.zig b/src/br/encoder/literal_joint_context_split.zig
+index 61c0ad7..076ec45 100644
+--- a/src/br/encoder/literal_joint_context_split.zig
++++ b/src/br/encoder/literal_joint_context_split.zig
+@@ -97,7 +97,7 @@ pub fn chooseAlloc(
+         for (0..type_count) |block_type| {
+             var cost: u64 = 0;
+             for (contexts[block_type * contexts_per_type ..][0..contexts_per_type]) |*histogram| {
+-                if (histogram.total != 0) cost +|= histogram.populationCostQ8();
++                if (histogram.total != 0) cost +|= histogram.entropyCostQ8();
+             }
+             if (cost < best_mode_costs[block_type]) {
+                 best_mode_costs[block_type] = cost;
