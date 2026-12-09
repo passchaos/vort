@@ -40,3 +40,16 @@ differential and compatibility tests, and be measured on the 216-row matrix
 with the usual control floor.
 
 No code change accompanies this note.
+
+## Follow-up: the comparison is not directly separable
+
+libdeflate's dynamic-header parsing is inlined into `deflate_decompress_bmi2`,
+so its 1.02% `build_decode_table` share is only the table build, not the whole
+setup. Re-reading the wrapper shows the Vort-specific dead work is smaller
+than the raw shares suggest: the distance Huffman table is built twice on the
+fast path (once for `DynamicDistanceDecoder`, once as the semantic table), but
+that duplicate is about 1.3 KiB of work per block, roughly 0.1% of a 64 KiB
+decode. The rest of the wrapper share is the code-length decode, which
+libdeflate also pays. Treat the Deflate setup as largely irreducible until a
+different header/table structure is designed; do not expect a three-percent
+group gain from deleting the duplicate build alone.
