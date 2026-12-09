@@ -654,6 +654,7 @@ pub fn build(b: *std.Build) void {
     if (crc32c_sse42_obj) |obj| br_tests_mod.addObject(obj);
     @import("build/br_fixed_lengths.zig").register(b, target, optimize, br_tests_mod);
     @import("build/br_deferred_preferred.zig").register(b, optimize, br_tests_mod, wasm_target, wasm_br_record_optimal_obj, wasm_check_step);
+    @import("build/br_prepared_joint.zig").register(b, optimize, br_tests_mod, wasm_target, wasm_br_record_optimal_obj, wasm_check_step);
     const br_test_filter = b.option(
         []const u8,
         "br-test-filter",

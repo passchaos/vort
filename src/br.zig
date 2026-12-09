@@ -1,5 +1,6 @@
 const std = @import("std");
 const prepared_adaptive_literal = @import("br/encoder/prepared_adaptive_literal.zig");
+const prepared_joint_literal = @import("br/encoder/prepared_joint_literal.zig");
 const allocator_dispatch = @import("br/allocator_dispatch.zig");
 const decode_budget = @import("br/decode/budget.zig");
 const decode_operation = @import("br/decode/one_shot.zig");
@@ -2501,6 +2502,34 @@ const support_inline_distance_tree_count = inline_distance_tree_count;
 const support_commandPrefixForDecode = commandPrefixForDecode;
 const support_distancePrefixForDecode = distancePrefixForDecode;
 pub const BrTestSupport = struct {
+    pub const PreparedJoint = struct {
+        pub const Options = CommandPlanEncodeOptions;
+        pub const State = prepared_joint_literal.Prepared;
+        pub fn materialized(value: bool) void {
+            test_materialize_joint_literal = value;
+        }
+        pub fn resetCounters() void {
+            test_joint_literal_counts = .{};
+        }
+        pub fn counters() @TypeOf(test_joint_literal_counts) {
+            return test_joint_literal_counts;
+        }
+        pub fn prepare(allocator: std.mem.Allocator, input: []const u8, commands: []const support_command_plan.Command, options: Options) !*State {
+            return State.init(PreparedJointLiteralStrategy, allocator, input, commands, options);
+        }
+        pub fn select(allocator: std.mem.Allocator, input: []const u8, commands: []const support_command_plan.Command, joint: *const literal_entropy_plan.Plan, window_bits: u5, incumbent_bytes: usize) !?[]u8 {
+            var stats: support_encoder_stats.PlannedEncodeStats = .{};
+            return encodeCountedJointLiteralCandidateRecorded(false, .{}, allocator, input, commands, &stats, .{ .window_bits = window_bits }, .{ .use_recent_distances = true }, joint, .{ .bytes = incumbent_bytes });
+        }
+        pub fn emit(allocator: std.mem.Allocator, input: []const u8, commands: []const support_command_plan.Command, options: Options, state: *const State) ![]u8 {
+            var out: std.ArrayList(u8) = .empty;
+            errdefer out.deinit(allocator);
+            var writer = support_BitWriter{ .out = &out };
+            try prepared_joint_literal.write(PreparedJointLiteralStrategy, allocator, &writer, input, commands, options, state);
+            return out.toOwnedSlice(allocator);
+        }
+    };
+
     /// Bounded diagnostics over an already validated single compressed block.
     pub const CommandRewrite = @import("br/encoder/command_rewrite.zig").Inspector(struct {
         pub const Framing = LegacyHqInspectionCodec;
@@ -2708,6 +2737,18 @@ test "br command rewrite preserves static dictionary commands" {
 
 test "br command rewrite releases every failed allocation" {
     try @import("br/encoder/command_rewrite_tests.zig").allocationFailures(@This());
+}
+
+test "br prepared joint literal counts and emits the reference wire" {
+    try @import("br/encoder/prepared_joint_literal_tests.zig").parity(@This());
+}
+
+test "br prepared joint literal releases every allocation failure" {
+    try @import("br/encoder/prepared_joint_literal_tests.zig").failures(@This());
+}
+
+test "br prepared joint literal preserves complete quality winners" {
+    try @import("br/encoder/prepared_joint_literal_tests.zig").publicParity(@This());
 }
 
 pub const IncrementalTestSupport = struct {
@@ -12702,7 +12743,7 @@ fn encodeEntropySplitCandidateWithReferenceRecorded(comptime trace_enabled: bool
     };
     if (joint_literal) |*joint| {
         var joint_stats = baseline_stats;
-        const joint_candidate = try encodeEntropyAdaptiveLiteralContextWireCandidateAllocRecorded(
+        const joint_candidate = try encodeCountedJointLiteralCandidateRecorded(
             trace_enabled,
             trace,
             allocator,
@@ -12712,8 +12753,9 @@ fn encodeEntropySplitCandidateWithReferenceRecorded(comptime trace_enabled: bool
             options,
             baseline,
             joint,
+            selection.currentReference(trace_enabled, trace),
         );
-        considerCounted(9, &selection, trace_enabled, trace, allocator, joint_candidate, joint_stats);
+        if (joint_candidate) |wire| considerCounted(9, &selection, trace_enabled, trace, allocator, wire, joint_stats);
     }
     if (symbol_splits.command.clustered) |clustered| {
         var clustered_stats = baseline_stats;
@@ -13084,6 +13126,125 @@ const PreparedAdaptiveLiteralStrategy = struct {
         try writePrefixSymbolsWithAlphabetSizes(allocator, writer, options.distance_parameters.activeAlphabetSize(.standard), options.distance_parameters.wireAlphabetSize(.standard), &state.commonPlan().distance_alphabet, &state.commonPlan().distance_lengths);
     }
 };
+
+const PreparedJointLiteralStrategy = struct {
+    pub const Error = br.Error;
+    pub const Options = CommandPlanEncodeOptions;
+    pub const wireDistance = commandWireDistance;
+    pub const recentDistance = recentDistanceSymbol;
+    pub const pushDistance = pushLastDistance;
+    pub const literalEncoder = initPlannedLiteralEncoder;
+    pub const writeExtras = writeCommandLengthExtras;
+    pub const commandEncoding = PreparedLiteralEmissionStrategy.commandEncoding;
+
+    pub fn supported(input: []const u8, commands: []const command_plan.Command, options: Options) bool {
+        const joint = options.literal_entropy_plan orelse return false;
+        const split = options.adaptive_literal_split orelse return false;
+        return input.len != 0 and input.len <= prepared_joint_literal.max_input and commands.len != 0 and commands.len <= prepared_joint_literal.max_input and
+            !literal_context_policy.disabled(options) and options.prepared_literal == null and
+            !options.large_window and options.window_bits >= 10 and options.window_bits <= 24 and
+            options.distance_parameters.alphabetSize() <= prepared_command_distance.distance_capacity and
+            options.write_stream_prefix and options.final_meta_block and options.metadata.len == 0 and
+            options.initial_output_pos == 0 and options.compound_dictionary_size == 0 and
+            std.mem.eql(u8, &options.initial_previous, &.{ 0, 0 }) and
+            (options.use_recent_distances or !options.optimize_same_last_distance) and
+            !commandsHaveExactEncoding(commands) and
+            split.type_count >= 2 and split.type_count <= prepared_joint_literal.max_types and
+            joint.tree_count >= 2 and joint.tree_count <= prepared_joint_literal.max_trees and
+            split.type_count == joint.block_plan.type_count and
+            std.mem.eql(u32, split.lengths, joint.block_plan.lengths) and std.mem.eql(u8, split.types, joint.block_plan.types) and
+            options.literal_split == null and options.literal_context_candidate == null and !options.use_utf8_text_contexts and
+            options.command_split == null and options.adaptive_command_split == null and
+            options.distance_split == null and options.adaptive_distance_split == null and !options.distance_context_trees and
+            options.hq_model_output == null and options.final_wire_state == null;
+    }
+
+    pub fn header(allocator: std.mem.Allocator, writer: anytype, input: []const u8, options: Options, state: *const prepared_joint_literal.Prepared) br.Error!void {
+        const joint = options.literal_entropy_plan.?;
+        const split = &joint.block_plan;
+        try writePlannedWindowBits(allocator, writer, options.window_bits, false);
+        try writeCompressedMetaBlockHeader(allocator, writer, input.len, true);
+        try writeBlockTypeCount(allocator, writer, @intCast(split.type_count));
+        try writePrefixSymbolsWithLengths(allocator, writer, @as(usize, split.type_count) + 2, &state.split_code.type_alphabet, &state.split_code.type_lengths);
+        try writePrefixSymbolsWithLengths(allocator, writer, 26, &state.split_code.length_alphabet, &state.split_code.length_lengths);
+        try state.split_code.writeInitialLength(allocator, writer);
+        try writeBlockTypeCount(allocator, writer, 1);
+        try writeBlockTypeCount(allocator, writer, 1);
+        try writer.writeBits(allocator, options.distance_parameters.npostfix, 2);
+        try writer.writeBits(allocator, options.distance_parameters.ndirect_high, 4);
+        for (joint.context_modes) |mode| try writer.writeBits(allocator, mode, 2);
+        try writeBlockTypeCount(allocator, writer, joint.tree_count);
+        try state.context_map.write(allocator, writer);
+        try writeBlockTypeCount(allocator, writer, 1);
+        for (state.alphabets, state.lengths) |*alphabet, *lengths|
+            try writePrefixSymbolsWithLengths(allocator, writer, 256, alphabet, lengths);
+        try writePrefixSymbolsWithLengths(allocator, writer, 704, &state.common.command_alphabet, &state.common.command_lengths);
+        try writePrefixSymbolsWithAlphabetSizes(allocator, writer, options.distance_parameters.activeAlphabetSize(.standard), options.distance_parameters.wireAlphabetSize(.standard), &state.common.distance_alphabet, &state.common.distance_lengths);
+    }
+};
+
+var test_materialize_joint_literal = false;
+var test_joint_literal_counts: struct { prepared: usize = 0, skipped: usize = 0, emitted: usize = 0 } = .{};
+
+fn encodeCountedJointLiteralCandidateRecorded(
+    comptime traced: bool,
+    trace: quality_profile.Recorder(traced),
+    allocator: std.mem.Allocator,
+    input: []const u8,
+    commands: []const command_plan.Command,
+    stats: *encoder_stats.PlannedEncodeStats,
+    options: LazyWireOptions,
+    baseline: PreferredShape,
+    joint: *const literal_entropy_plan.Plan,
+    incumbent: quality_profile.CandidateRef,
+) Error!?[]u8 {
+    const wire_options = splitCandidatePrimaryOptions(options, baseline, null, &joint.block_plan, joint, null, null, null, null);
+    const materialize = if (comptime builtin.is_test) test_materialize_joint_literal else false;
+    if (materialize or !PreparedJointLiteralStrategy.supported(input, commands, wire_options))
+        return try encodeEntropyAdaptiveLiteralContextWireCandidateAllocRecorded(traced, trace, allocator, input, commands, stats, options, baseline, joint);
+    var evaluation = trace.begin(.evaluate, input.len, commands.len);
+    evaluation.config(wire_options);
+    const state = prepared_joint_literal.Prepared.init(PreparedJointLiteralStrategy, allocator, input, commands, wire_options) catch |err| {
+        evaluation.failure(err);
+        evaluation.finish();
+        return switch (err) {
+            error.OutOfMemory => error.OutOfMemory,
+            error.IntegerOverflow => error.IntegerOverflow,
+            else => error.InvalidBlockPlan,
+        };
+    };
+    defer state.deinit(allocator);
+    if (comptime builtin.is_test) test_joint_literal_counts.prepared += 1;
+    stats.literal_symbol_count = 0;
+    for (state.alphabets) |alphabet| stats.literal_symbol_count += alphabet.len;
+    stats.command_symbol_count = state.common.command_alphabet.len;
+    stats.distance_symbol_count = state.common.distance_alphabet.len;
+    const reference = evaluation.evaluated(state.wire_len);
+    evaluation.finish();
+    if (!trace.preferReferences(reference, incumbent)) {
+        if (comptime builtin.is_test) test_joint_literal_counts.skipped += 1;
+        return null;
+    }
+    if (comptime builtin.is_test) test_joint_literal_counts.emitted += 1;
+
+    var emission = trace.begin(.wire, input.len, commands.len);
+    emission.config(wire_options);
+    emission.emissionOf(reference);
+    defer emission.finish();
+    errdefer |err| emission.failure(err);
+    var out = try std.ArrayList(u8).initCapacity(allocator, state.wire_len);
+    errdefer out.deinit(allocator);
+    var writer = BitWriter{ .out = &out, .bounded = true };
+    prepared_joint_literal.write(PreparedJointLiteralStrategy, allocator, &writer, input, commands, wire_options, state) catch |err| return switch (err) {
+        error.OutOfMemory => error.OutOfMemory,
+        error.IntegerOverflow => error.IntegerOverflow,
+        else => error.InvalidBlockPlan,
+    };
+    if (out.items.len != state.wire_len) return error.InvalidBlockPlan;
+    const wire = try out.toOwnedSlice(allocator);
+    emission.wire(wire);
+    return wire;
+}
 
 fn sharedCommandModelMatches(common: *const prepared_command_distance.Prepared, commands: []const command_plan.Command, options: CommandPlanEncodeOptions) bool {
     return common.ready and !common.has_exact_commands and
