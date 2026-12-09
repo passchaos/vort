@@ -48,19 +48,25 @@ new work starts from current evidence rather than historical numbers.
   [resolved-command-cache-20261208.md](performance/br/resolved-command-cache-20261208.md)
   and [command-alphabet-seen-20261208.md](performance/br/command-alphabet-seen-20261208.md).
 - Brotli quality: matched-quality q10/q11 wires are 1.6%/4.0% larger than
-  libbrotli over the 36-row small matrix, worst binary rows 11-16%. Wire
-  structure shows the gap is parser match density (Vort 310 commands /
-  1,601 match bytes versus libbrotli 1,271 / 4,199 on x-ray 16 KiB q11).
-  Block splits, context pruning, the command-state cap, distance search, the
-  HQ path and a command-stream hybrid were all ruled out or rejected. See
-  [q10-q11-size-20261208.md](performance/br/q10-q11-size-20261208.md).
-- Next structural targets: a Brotli parser and entropy model co-designed for
-  short-match density; a Zstd sequence-state or copy-shape change that removes
-  the register spills in the dense executor (Vort self time 47% versus
-  libzstd 41% on `dickens` 1 MiB L19); a Deflate per-block setup change (the
-  dynamic-header parse plus table build is about 8% of the weakest `mr`
-  64 KiB L6 row, against about 1% for libdeflate's table builder). Local
-  micro-optimizations are exhausted.
+  libbrotli over the 36-row small matrix (confirmed unchanged on 2026-12-09),
+  worst binary rows 11-16%. Wire structure shows the gap is parser match
+  density (Vort 310 commands / 1,601 match bytes versus libbrotli 1,271 /
+  4,199 on x-ray 16 KiB q11). Block splits, context pruning, the command-state
+  cap, distance search, the HQ path and a command-stream hybrid were all ruled
+  out or rejected. Seven parser-side experiments now show that a cache-aware
+  forward parser converges to within about 0.3% of the sparse wire but never
+  beats it, so the remaining gap is the writer-side entropy and context model
+  on dense command streams. See
+  [q10-q11-size-20261209.md](performance/br/q10-q11-size-20261209.md) and
+  [q10-q11-distance-cache-20261209.md](performance/br/q10-q11-distance-cache-20261209.md).
+- Next structural targets: a Brotli writer-side entropy and context model
+  co-designed with the dense cache-aware parser (the parser prototype already
+  converges to within 0.3% of the sparse wire); a Zstd sequence-state or
+  copy-shape change that removes the register spills in the dense executor
+  (Vort self time 47% versus libzstd 41% on `dickens` 1 MiB L19); a Deflate
+  per-block setup change (the dynamic-header parse plus table build is about
+  8% of the weakest `mr` 64 KiB L6 row, against about 1% for libdeflate's
+  table builder). Local micro-optimizations are exhausted.
 
 The first architecture wave removes repeated work before adding more isolated
 micro-kernels:
