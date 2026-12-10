@@ -1,0 +1,282 @@
+{
+  "schema": "vort.decode-frozen-aggregate.v1",
+  "frozen_revision": "7aea36c41805e81e72e309f97d01073e98b33afa",
+  "selection_policy": "first minimum of sum(vort_ns + reference_ns) over all six measured pairs; three children; warmup excluded",
+  "rss_scope": "whole isolated child including loaded libraries, input/output buffers, validation and contexts; not codec-only heap",
+  "ci_scope": "Fixed rows and fixed selected children; order-stratified timing resampling only, excluding child-selection, host and corpus uncertainty",
+  "groups": {
+    "brotli/cold": {
+      "rows": 72,
+      "time_ratio_geomean": 1.1953666754032293,
+      "throughput_ratio_geomean": 0.8365633914486307,
+      "ci95": [
+        1.193404268958846,
+        1.1972566640503282
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365904,
+      "resamples": 2000,
+      "lifecycle_match": "matched-cold",
+      "vort_api": "brDecodeStreamInto",
+      "reference_api": "BrotliDecoderDecompress;one-shot-state-and-internal-heap-per-call",
+      "reference_version": "1.2.0",
+      "reference_version_origin": "queried-BrotliEncoderVersion+BrotliDecoderVersion",
+      "reference_abi": "Brotli-public-C-ABI",
+      "ci95_quantity": "Vort/reference time ratio",
+      "throughput_ratio_ci95": [
+        0.8352427929839142,
+        0.8379390169874484
+      ],
+      "vort_mib_per_second_geomean": 400.8339147487198,
+      "reference_mib_per_second_geomean": 479.1435040620389,
+      "paired_child_rss_kib": {
+        "min": 4848,
+        "median": 10444.0,
+        "max": 243016
+      },
+      "weakest_task": "brotli_x-ray_65536_6_cold",
+      "weakest_throughput_ratio": 0.6547616943066219
+    },
+    "deflate/cold": {
+      "rows": 72,
+      "time_ratio_geomean": 1.1407366445429379,
+      "throughput_ratio_geomean": 0.8766265244338431,
+      "ci95": [
+        1.1392105363125975,
+        1.1423561651564074
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365905,
+      "resamples": 2000,
+      "lifecycle_match": "matched-cold",
+      "vort_api": "decodeRawDeflate",
+      "reference_api": "libdeflate_alloc_decompressor+libdeflate_deflate_decompress_ex+libdeflate_free_decompressor",
+      "reference_version": "1.26",
+      "reference_version_origin": "declared-pinned-header",
+      "reference_abi": "opaque-libdeflate_decompressor;LIBDEFLATE_SUCCESS=0;decompress_ex",
+      "ci95_quantity": "Vort/reference time ratio",
+      "throughput_ratio_ci95": [
+        0.8753837292619535,
+        0.8778008700979936
+      ],
+      "vort_mib_per_second_geomean": 1122.693489928891,
+      "reference_mib_per_second_geomean": 1280.6976045516847,
+      "paired_child_rss_kib": {
+        "min": 3556,
+        "median": 8112.0,
+        "max": 240624
+      },
+      "weakest_task": "deflate_mr_65536_6_cold",
+      "weakest_throughput_ratio": 0.8015963370117682
+    },
+    "deflate/prepared": {
+      "rows": 72,
+      "time_ratio_geomean": 1.1409086561903012,
+      "throughput_ratio_geomean": 0.8764943578736438,
+      "ci95": [
+        1.1392010371048924,
+        1.1427260602335936
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365906,
+      "resamples": 2000,
+      "lifecycle_match": "reference-only-prepared",
+      "vort_api": "decodeRawDeflate",
+      "reference_api": "libdeflate_deflate_decompress_ex;retained-decompressor",
+      "reference_version": "1.26",
+      "reference_version_origin": "declared-pinned-header",
+      "reference_abi": "opaque-libdeflate_decompressor;LIBDEFLATE_SUCCESS=0;decompress_ex",
+      "ci95_quantity": "Vort/reference time ratio",
+      "throughput_ratio_ci95": [
+        0.8751003716460113,
+        0.877808189625028
+      ],
+      "vort_mib_per_second_geomean": 1122.906576072445,
+      "reference_mib_per_second_geomean": 1281.1338327340663,
+      "paired_child_rss_kib": {
+        "min": 3568,
+        "median": 8112.0,
+        "max": 240624
+      },
+      "weakest_task": "deflate_mr_65536_6_prepared",
+      "weakest_throughput_ratio": 0.8088638626043098
+    },
+    "zstd/cold": {
+      "rows": 72,
+      "time_ratio_geomean": 1.1939357618369528,
+      "throughput_ratio_geomean": 0.8375659997497945,
+      "ci95": [
+        1.1920294901341744,
+        1.195811551286982
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365907,
+      "resamples": 2000,
+      "lifecycle_match": "matched-cold",
+      "vort_api": "decodeFrameInto",
+      "reference_api": "ZSTD_decompress",
+      "reference_version": "1.6.0",
+      "reference_version_origin": "queried-ZSTD_versionString",
+      "reference_abi": "ZSTD-public-C-ABI",
+      "ci95_quantity": "Vort/reference time ratio",
+      "throughput_ratio_ci95": [
+        0.8362521660906842,
+        0.8389054199384282
+      ],
+      "vort_mib_per_second_geomean": 1171.5108199001543,
+      "reference_mib_per_second_geomean": 1398.7086632577232,
+      "paired_child_rss_kib": {
+        "min": 3952,
+        "median": 8568.0,
+        "max": 239600
+      },
+      "weakest_task": "zstd_nci_65536_19_cold",
+      "weakest_throughput_ratio": 0.6548784247328784
+    },
+    "zstd/prepared": {
+      "rows": 72,
+      "time_ratio_geomean": 1.1672234465229454,
+      "throughput_ratio_geomean": 0.8567339895192397,
+      "ci95": [
+        1.1651974550775455,
+        1.1693499568998609
+      ],
+      "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+      "seed": 539365908,
+      "resamples": 2000,
+      "lifecycle_match": "matched-prepared",
+      "vort_api": "NativeFrameDecoder.decodeIntoSlice",
+      "reference_api": "ZSTD_decompressDCtx;retained-DCtx",
+      "reference_version": "1.6.0",
+      "reference_version_origin": "queried-ZSTD_versionString",
+      "reference_abi": "ZSTD-public-C-ABI",
+      "ci95_quantity": "Vort/reference time ratio",
+      "throughput_ratio_ci95": [
+        0.8551759839724666,
+        0.8582236389569257
+      ],
+      "vort_mib_per_second_geomean": 1201.4337031101352,
+      "reference_mib_per_second_geomean": 1402.341587713037,
+      "paired_child_rss_kib": {
+        "min": 4208,
+        "median": 8576.0,
+        "max": 239488
+      },
+      "weakest_task": "zstd_sao_full_3_prepared",
+      "weakest_throughput_ratio": 0.6675935072663052
+    }
+  },
+  "children": {
+    "per_row": 3,
+    "selected_rows": 360,
+    "raw_children": 1080,
+    "selected_measured_pairs": 2160,
+    "raw_measured_pairs": 6480,
+    "raw_warmup_pairs": 2160,
+    "selected_index_counts": [
+      111,
+      114,
+      135
+    ],
+    "max_total_time_spread": 1.5916374005428324,
+    "median_total_time_spread": 1.015743910754844
+  },
+  "diagnostics": {
+    "scopes": {
+      "legacy_inline": {
+        "rows": 72,
+        "blocks": 123,
+        "eligible_blocks": 18,
+        "decoded_bytes": 450615848,
+        "literal_symbols": 53223649,
+        "eligible_literals": 5303264,
+        "w10_pairs": 34654,
+        "w11_pairs": 66839,
+        "w10_table_bytes_sum": 204800,
+        "w11_table_bytes_sum": 409600,
+        "w10_coverage": {
+          "paired_literals": 69308,
+          "eligible_literal_fraction": 0.013068932642236932,
+          "decoded_byte_fraction": 0.0001538072846474765
+        },
+        "w11_coverage": {
+          "paired_literals": 133678,
+          "eligible_literal_fraction": 0.02520674060352266,
+          "decoded_byte_fraction": 0.0002966562330049253
+        }
+      },
+      "inline_external": {
+        "rows": 72,
+        "blocks": 123,
+        "eligible_blocks": 18,
+        "decoded_bytes": 450615848,
+        "literal_symbols": 53223649,
+        "eligible_literals": 5303264,
+        "w10_pairs": 34654,
+        "w11_pairs": 66839,
+        "w10_table_bytes_sum": 204800,
+        "w11_table_bytes_sum": 409600,
+        "w10_coverage": {
+          "paired_literals": 69308,
+          "eligible_literal_fraction": 0.013068932642236932,
+          "decoded_byte_fraction": 0.0001538072846474765
+        },
+        "w11_coverage": {
+          "paired_literals": 133678,
+          "eligible_literal_fraction": 0.02520674060352266,
+          "decoded_byte_fraction": 0.0002966562330049253
+        }
+      },
+      "all_prepared": {
+        "rows": 72,
+        "blocks": 123,
+        "eligible_blocks": 43,
+        "decoded_bytes": 450615848,
+        "literal_symbols": 53223649,
+        "eligible_literals": 23869194,
+        "w10_pairs": 617969,
+        "w11_pairs": 1097305,
+        "w10_table_bytes_sum": 13058048,
+        "w11_table_bytes_sum": 26116096,
+        "w10_coverage": {
+          "paired_literals": 1235938,
+          "eligible_literal_fraction": 0.051779628587375004,
+          "decoded_byte_fraction": 0.0027427752607582503
+        },
+        "w11_coverage": {
+          "paired_literals": 2194610,
+          "eligible_literal_fraction": 0.091943196741373,
+          "decoded_byte_fraction": 0.0048702459306313615
+        }
+      }
+    },
+    "baseline_manifest_sha256": "2823448cb0df3cf2cd4ab9f562883dc3916ae09622c69c59f806bee7f500428c",
+    "source_binding": {
+      "legacy_source_status": "recorded-base-and-hash-bound-executable; exact modified source unavailable",
+      "scope_source_status": "recorded-base-plus-hash-bound-ten-file-overlay",
+      "scope_probe_path": "/tmp/vort-br-dual-literals-20261210.umus3cqk/scope-probe",
+      "legacy_probe_path": "/tmp/vort-br-dual-literals-20261210.umus3cqk/tree/.zig-cache/o/a3e93f2d521668cdd72157f4a73ad6bf/vort-br-literal-pair-probe"
+    },
+    "scope_source_file_count": 10,
+    "legacy_probe": {
+      "path": "/tmp/vort-br-dual-literals-20261210.umus3cqk/tree/.zig-cache/o/a3e93f2d521668cdd72157f4a73ad6bf/vort-br-literal-pair-probe",
+      "sha256": "8eff5b0ae4d5fba96a426bd5b881c86f3bfbb77ccf87c15ec7dac08f3cfe2218",
+      "bytes": 5491576
+    },
+    "scope_probe": {
+      "path": "/tmp/vort-br-dual-literals-20261210.umus3cqk/scope-probe",
+      "sha256": "350d83b296414c004548ca708484df2ce76f38df6087f045986c862338f459b8",
+      "bytes": 5514528
+    },
+    "legacy_inline_semantics_equal_scoped_inline": true,
+    "offline_scope": "Verifies recorded counters, conservation, eligibility and aggregation; per-literal order was not saved, so greedy simulation is not rerun",
+    "root_interpretation": {
+      "pair_counts": "abstract_greedy_two_code_potential",
+      "root_width_verified": false,
+      "w10_minimum_root_bits": 9,
+      "w11_minimum_root_bits": 10,
+      "table_bytes_are_capacity_sum_not_peak_heap": true,
+      "throughput_measured": false
+    }
+  }
+}

@@ -1725,6 +1725,30 @@ This is a resource/ownership increment below the 3% throughput target, not
 decoder convergence or industry leadership. Source, both prototypes and raw
 timing/resource evidence are retained with replay verification.
 
+## Frozen current-source decode baseline and literal coverage (2026-12-10)
+
+The [complete baseline](decode/current-baseline-20261210/README.md) binds
+7aea36c to 216 reference wires, 360 lifecycle rows and all 1,080 child reports.
+Cold throughput is 87.66% of libdeflate 1.26, 83.76% of libzstd 1.6.0 and
+83.66% of libbrotli 1.2.0. Matched prepared Zstd is 85.67%; Deflate's prepared
+rows retain only the reference context and are not matched warmed evidence.
+This is a powersave-governor development host observation, not leadership.
+Raw reports, exact source/reference/wire bindings and bootstrap replay are
+preserved. Earlier decoder ratios remain historical source observations.
+
+The [literal context diagnostic](br/literal-context-coverage-20261210.md)
+records actual production routes and independent semantic replay. The complete
+72-wire survey in two scopes finds 3 wide9 context-independent rows, seven
+blocks and 5,277,701 literals. The small inline-tree pair-table proposal does
+not cover the x-ray 64 KiB q6 cliff; removing its per-literal context work is
+therefore the next measured candidate. W10/W11 pair counts remain abstract
+opportunities and do not prove table-root or workspace feasibility.
+
+Diagnostic allocation-failure tests also reproduce an existing 1,856-byte
+staged-publication leak. Commit a2d2c0a fixes ownership before a later fallible
+array transfer; the same forced-moving OOM sweep passes on the repair. The
+opt-in diagnostics pass native/CLI 41 tests and actual WASI 37 tests.
+
 ## Remaining structural options
 
 1. Deflate fastloop rewrite with libdeflate entry semantics (low byte = total

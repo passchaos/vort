@@ -96,7 +96,7 @@ with the original iteration count. Its wire identity remains valid. The
 exclusion interval and every raw sample are retained; the initial unadjusted
 matrix is available separately. Other compilation/tests were stopped during
 timing; the full Brotli test process was resumed afterward. Ordinary background
-system services remained active, and the governor was `performance`.
+system services remained active, and the recorded governor was `powersave`.
 
 `summary.json` records all row medians and intervals. `samples.raw.json.xz`
 retains all 678 process reports and campaign manifests, including the excluded
