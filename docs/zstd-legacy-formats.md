@@ -345,11 +345,22 @@ the two buffers of a block take about 430 KiB, which the decoder allocates
 for a frame and releases at its end. The reference library streams the
 frames of 0.4 and later only.
 
-The source-backed decoder reports a legacy frame as a `legacy` element of
-its cursor and decodes it through the same driver, which lives with the
-buffers of a block in the legacy part of the workspace, of
-`SourceFrameLegacyWorkspaceLen` bytes. A stream without a legacy frame
-needs no such part.
+The source-backed single-frame functions recognize v0.1 through v0.7 in
+standard mode. `inspectSourceFrame` reports the version in `legacy_version`,
+the v0.7 single-segment flag, the exact end offset, and the decoded size when
+the headers establish it. `sourceFrameDecodedSize` returns that optional
+size. A v0.6 header's declared content size remains visible as metadata.
+Compressed v0.6 blocks can leave the decoded size unknown.
+
+`decodeSourceFrameInto`, `decodeSourceFrameAppend` and
+`decodeSourceFrameAlloc` consume one data frame and leave any following
+bytes unread. The stream cursor reports a legacy frame as a `legacy`
+element. Both interfaces use the same driver. Provide 128 KiB plus three
+bytes of staging and `SourceFrameLegacyWorkspaceLen()` bytes in the
+workspace's `legacy` slice, aligned to `SourceFrameLegacyWorkspaceAlignment`.
+Supply history for the advertised window and any applicable dictionary
+content. For v0.1–v0.3 the caller chooses the history capacity and the
+decoder ignores dictionary bindings. A modern frame needs no legacy workspace.
 
 The streaming paths keep cumulative decoded positions and advertised sizes
 in 64 bits on 32-bit targets. A v0.7 frame may omit its content size; this
@@ -373,3 +384,12 @@ window limit applies to destination-slice and allocating/append operations.
 A frame of 0.1 to 0.3 states no window. Its history grows with its output,
 or stays within the history workspace of the caller, and a match that
 reaches further than that fails.
+
+The single-frame source contracts exercise 29 reference frames from all seven
+versions with a trailing frame that the source refuses to read. Three
+additional fixtures use dictionaries formatted by v0.5, v0.6 and v0.7. The
+libzstd reference at `01b7154f`, built with full legacy support, matched the
+expected decoded length and XXH64 for 31 of these 32 fixtures through
+`ZSTD_decompress_usingDict`. The remaining v0.6 long-match fixture declares
+the wrong size as described above. `ZSTDv06_decompress` produced the expected
+70,000 bytes and XXH64 `11ac2d3b5eeb65f8`.

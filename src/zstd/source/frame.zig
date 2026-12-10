@@ -78,6 +78,11 @@ pub const StreamElement = union(enum) {
     legacy: LegacyFrameLayout,
 };
 
+pub const DataHeader = union(enum) {
+    data: DataFrameLayout,
+    legacy: LegacyFrameLayout,
+};
+
 pub const BlockLayout = struct {
     header: frame_block.Header,
     header_range: source_input.Range,
@@ -149,6 +154,17 @@ pub fn parseDataFrameHeader(
     const prefix = try parsePrefix(available, format);
     if (prefix.kind != .data) return error.InvalidMagic;
     return parseDataAfterPrefix(available, format, prefix.range, frame_count_limit.unlimited);
+}
+
+/// Parse a single data frame of any supported version. Reject a skippable
+/// magic before reading its length or checking its payload.
+pub fn parseSingleFrameHeader(available: source_input.Range, format: FrameFormat) Error!DataHeader {
+    const prefix = try parsePrefix(available, format);
+    return switch (prefix.kind) {
+        .data => .{ .data = try parseDataAfterPrefix(available, format, prefix.range, frame_count_limit.unlimited) },
+        .legacy => .{ .legacy = try parseLegacyAfterPrefix(available, prefix, frame_count_limit.unlimited) },
+        .skippable => error.InvalidMagic,
+    };
 }
 
 fn parseSkippableAfterPrefix(

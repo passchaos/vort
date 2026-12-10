@@ -3,7 +3,8 @@
 `decodeSourceFrameInto`, `decodeSourceStreamInto` and
 `SourceStreamCursor.decodeInto` publish complete decoded blocks into caller
 storage. Their entire offered destination must be separate from every slice
-in `SourceFrameWorkspace`: history, staging, literal page and sequence page.
+in `SourceFrameWorkspace`, including history, staging, both entropy pages
+and the legacy decoder storage when provided.
 Unused destination tails and unused workspace capacity participate in this
 check. History and pages remain mutable during later blocks and frames, so
 using them as output can corrupt previously published bytes even when the
@@ -21,7 +22,7 @@ allocation; it cannot undo initialization or poisoning performed by the
 allocator itself before returning that allocation.
 
 Mutable output/workspace storage must also be separate from configured
-dictionary content, full standard-dictionary encoding, prepared entropy state
+dictionary content, full standard or legacy dictionary encoding, prepared entropy state
 and dictionary-set descriptors. The complete configured catalog is admitted
 at operation entry: an early frame must not overwrite a later frame's
 dictionary or descriptor. Dictionaries may share immutable backing with one

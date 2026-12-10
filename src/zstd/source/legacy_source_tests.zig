@@ -14,6 +14,7 @@ const v04_tests = @import("../legacy/v04_tests.zig");
 const v05_tests = @import("../legacy/v05_tests.zig");
 const v06_tests = @import("../legacy/v06_tests.zig");
 const v07_tests = @import("../legacy/v07_tests.zig");
+const tracking = @import("stream_cursor_tests/common.zig");
 
 const allocator = support.allocator;
 
@@ -108,12 +109,16 @@ pub fn contracts(comptime Z: type) !void {
         _ = try inspecting.next();
         const inspected = try inspecting.inspectPending(.{});
         try std.testing.expectEqual(@as(u64, wire.len), inspected.frame_end_offset);
+        try std.testing.expectEqual(info.version, inspected.legacy_version.?);
         try std.testing.expectEqual(@as(u32, 0), inspected.dictionary_id);
         try std.testing.expectEqual(@as(usize, 128 * 1024), inspected.block_size_max);
         if (comptime std.mem.eql(u8, fixture.name, "legacy-v07-single-stream-checksum")) {
             // A single-segment frame of 0.7 declares its size.
             try std.testing.expectEqual(@as(?core.StreamCount, 100), inspected.decoded_size);
+            try std.testing.expect(inspected.single_segment);
         }
+
+        try singleFrame(Z, wire, fixture, output, owner.view(), inspected);
 
         // The stream functions decode the frame.
         const stream = try Z.inspectStream(view, .{});
@@ -142,6 +147,7 @@ pub fn contracts(comptime Z: type) !void {
     defer owner.deinit();
     var source = byte_source.SliceSource{ .bytes = stream };
     const view = source.source();
+    try singleFrameBoundaries(Z, legacy7, output, owner.view());
     const info = try Z.inspectStream(view, .{});
     try std.testing.expectEqual(@as(usize, 3), info.data_frames);
     try std.testing.expectEqual(@as(usize, 1), info.skippable_frames);
@@ -189,12 +195,25 @@ pub fn contracts(comptime Z: type) !void {
         const wire = try support.decodeHex(name ++ "-frame.frame.hex");
         defer allocator.free(wire);
         var dictionary_source = byte_source.SliceSource{ .bytes = wire };
+        const single = try Z.decodeInto(dictionary_source.source(), output, owner.view(), .{ .dictionary = dictionary });
+        try std.testing.expectEqual(@as(u64, wire.len), single.frame_end_offset);
+        try std.testing.expectEqual(@as(u64, 999), single.decoded_len);
+        try support.expectHash(0x248e8a4662c09d01, output[0..999]);
         const decoded = try Z.decodeStreamInto(dictionary_source.source(), output, owner.view(), .{ .dictionary = dictionary });
         try std.testing.expectEqual(@as(usize, 999), decoded.decoded_len);
         try support.expectHash(0x248e8a4662c09d01, output[0..999]);
         if (comptime std.mem.eql(u8, name, "legacy-v07-dictionary")) {
             const catalog_entries = [_]Z.DecodeDictionary{dictionary};
             const catalog = Z.DecodeDictionarySet.init(&catalog_entries);
+            const one = try Z.decodeAlloc(allocator, dictionary_source.source(), owner.view(), .{ .dictionary_set = catalog });
+            defer allocator.free(one);
+            try support.expectHash(0x248e8a4662c09d01, one);
+            try std.testing.expectError(error.NeedDictionary, Z.inspect(dictionary_source.source(), .{}));
+            try std.testing.expectError(error.NeedDictionary, Z.decodeInto(dictionary_source.source(), output, owner.view(), .{}));
+            // Skipping walks the same headers without requiring that dictionary.
+            var skipping = try Z.StreamCursor.init(dictionary_source.source(), .standard);
+            _ = try skipping.next();
+            try std.testing.expectEqual(@as(u64, wire.len), (try skipping.skipData(.{})).frame_end_offset);
             const from_catalog = try Z.decodeStreamInto(dictionary_source.source(), output, owner.view(), .{ .dictionary_set = catalog });
             try std.testing.expectEqual(@as(u64, 999), from_catalog.decoded_len);
             try support.expectHash(0x248e8a4662c09d01, output[0..999]);
@@ -246,4 +265,71 @@ pub fn contracts(comptime Z: type) !void {
         try std.testing.expectError(error.OutputLimitExceeded, Z.decodeStreamInto(many_source.source(), output, owner.view(), .{ .max_window_size = 1023 }));
         try std.testing.expectError(error.OutputLimitExceeded, Z.decodeStreamAlloc(allocator, many_source.source(), owner.view(), .{ .max_window_size = 1023 }));
     }
+}
+
+/// Every reference fixture is the first frame of a source with an unreadable
+/// suffix. Validate the reported boundary and plaintext through each facade.
+fn singleFrame(comptime Z: type, wire: []const u8, fixture: support.Fixture, output: []u8, workspace: Z.Workspace, inspected: anytype) !void {
+    const joined = try std.mem.concat(allocator, u8, &.{ wire, &modern });
+    defer allocator.free(joined);
+    const suffix = [_]tracking.Span{.{ .offset = wire.len, .len = modern.len }};
+    var guarded = tracking.TrackingSource{ .bytes = joined, .forbidden = &suffix };
+    const view = guarded.source();
+    const options: Z.Options = .{
+        .frame_decoded_max = fixture.output_len,
+        // The earliest formats have no dictionaries; an ID-less fallback has
+        // no effect on their history requirements.
+        .dictionary = switch (inspected.legacy_version.?) {
+            .v01, .v02, .v03 => Z.DecodeDictionary.initRawContent("fallback"),
+            else => null,
+        },
+    };
+    try std.testing.expectEqualDeep(inspected, try Z.inspect(view, options));
+    try std.testing.expectEqual(inspected.decoded_size, try Z.decodedSize(view, options));
+    const result = try Z.decodeInto(view, output[0..fixture.output_len], workspace, options);
+    try std.testing.expectEqual(fixture.output_len, result.decoded_len);
+    try std.testing.expectEqual(@as(u64, wire.len), result.frame_end_offset);
+    try support.expectHash(fixture.output_hash, output[0..fixture.output_len]);
+    var list: std.ArrayList(u8) = .empty;
+    defer list.deinit(allocator);
+    try list.appendSlice(allocator, "prefix");
+    try std.testing.expectEqual(result, try Z.decodeAppend(allocator, view, workspace, &list, options));
+    try std.testing.expectEqualStrings("prefix", list.items[0..6]);
+    try std.testing.expectEqualSlices(u8, output[0..fixture.output_len], list.items[6..]);
+    const owned = try Z.decodeAlloc(allocator, view, workspace, options);
+    defer allocator.free(owned);
+    try std.testing.expectEqualSlices(u8, list.items[6..], owned);
+    try std.testing.expect(!guarded.forbidden_read);
+}
+
+fn singleFrameBoundaries(comptime Z: type, checksum_frame: []const u8, output: []u8, workspace: Z.Workspace) !void {
+    var source = byte_source.SliceSource{ .bytes = checksum_frame };
+    var incomplete = workspace;
+    incomplete.legacy = &.{};
+    try std.testing.expectError(error.OutputTooSmall, Z.decodeInto(source.source(), output, incomplete, .{}));
+    var overlapping = workspace;
+    overlapping.staging = overlapping.legacy[0..workspace.staging.len];
+    try std.testing.expectError(error.InvalidBlockPlan, Z.decodeInto(source.source(), output, overlapping, .{}));
+    try std.testing.expectError(error.OutputLimitExceeded, Z.decodeInto(source.source(), output, workspace, .{ .frame_decoded_max = 99 }));
+    try std.testing.expectError(error.OutputLimitExceeded, Z.inspect(source.source(), .{ .max_window_size = 99 }));
+    try std.testing.expectError(error.OutputTooSmall, Z.decodeInto(source.source(), output[0..99], workspace, .{}));
+    source.bytes = checksum_frame[0 .. checksum_frame.len - 1];
+    try std.testing.expectError(error.TruncatedFrame, Z.decodedSize(source.source(), .{}));
+    const corrupt = try allocator.dupe(u8, checksum_frame);
+    defer allocator.free(corrupt);
+    corrupt[corrupt.len - 1] ^= 1;
+    source.bytes = corrupt;
+    try std.testing.expectError(error.ChecksumMismatch, Z.decodeAlloc(allocator, source.source(), workspace, .{}));
+    const ignored = try Z.decodeInto(source.source(), output, workspace, .{ .ignore_checksum = true });
+    try support.expectHash(v07_tests.fixtures[0].output_hash, output[0..@intCast(ignored.decoded_len)]);
+
+    // The known Raw block length disagrees with v0.7's declared size.
+    source.bytes = "\x27\xb5\x2f\xfd\x20\x02\x40\x00\x01a\xc0\x00\x00";
+    try std.testing.expectError(error.SizeMismatch, Z.inspect(source.source(), .{}));
+    // A skippable magic is sufficient to reject a single data-frame request.
+    source.bytes = skippable[0..4];
+    try std.testing.expectError(error.InvalidMagic, Z.inspect(source.source(), .{}));
+    try std.testing.expectError(error.InvalidMagic, Z.decodeInto(source.source(), output, workspace, .{}));
+    source.bytes = &modern;
+    try std.testing.expect((try Z.inspect(source.source(), .{})).legacy_version == null);
 }

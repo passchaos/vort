@@ -85,6 +85,7 @@ pub const FrameHeader = struct {
     content_size: ?u64,
     dictionary_id: u32,
     checksum: bool,
+    single_segment: bool = false,
     /// Bytes from the magic number up to the first block header.
     size: usize,
     /// Most bytes a match may reach back. The formats before 0.4 state
@@ -239,6 +240,7 @@ pub fn frameHeaderOf(version: Version, frame: []const u8) Error!FrameHeader {
         .content_size = content_size,
         .dictionary_id = dictionary_id,
         .checksum = descriptor & 0x04 != 0,
+        .single_segment = single_segment,
         .size = size,
         .window_size = if (single_segment) content_size.? else window_size,
     };

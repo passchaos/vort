@@ -48,7 +48,8 @@ pub fn Facade(comptime Support: type) type {
         pub const Workspace = struct {
             /// At least `requiredLen(window, dictionary.len)` bytes.
             history: []u8,
-            /// At least the frame's `Block_Maximum_Size` bytes.
+            /// At least the frame's `Block_Maximum_Size` bytes, or 128 KiB
+            /// plus the three-byte block header for a legacy frame.
             staging: []u8,
             /// At least the reverse-reader minimum page length.
             literal_page: []u8,
@@ -102,6 +103,8 @@ pub fn Facade(comptime Support: type) type {
         };
 
         pub const FrameInfo = struct {
+            /// Selects the legacy workspace when this frame uses v0.1–v0.7.
+            legacy_version: ?legacy_decoder.Version = null,
             content_size: ?u64,
             has_checksum: bool,
             single_segment: bool,
@@ -234,7 +237,7 @@ pub fn Facade(comptime Support: type) type {
                 .window_size = frame.header.window_size orelse 0,
                 .content_size = frame.header.content_size,
                 .has_checksum = frame.header.checksum,
-                .single_segment = false,
+                .single_segment = frame.header.single_segment,
                 .block_size_max = legacy_stream.block_size_max,
             };
         }
@@ -244,25 +247,24 @@ pub fn Facade(comptime Support: type) type {
         /// output must match.
         fn inspectLegacyFrameLayout(
             frame: source_frame.LegacyFrameLayout,
-            options: StreamOptions,
+            frame_decoded_max: Count,
         ) Error!InspectedFrame {
-            if (frame.header.window_size) |window|
-                if (window > options.max_window_size) return error.OutputLimitExceeded;
-            _ = try resolveDictionary(frame.header.dictionary_id, options.dictionary, options.dictionary_set);
             const end = try source_frame.findLegacyFrameEnd(frame);
             const declared: ?Count = if (frame.version == .v07) frame.header.content_size else null;
             if (declared) |expected| {
-                if (end.uncompressed_decoded > expected) return error.SizeMismatch;
+                if (end.uncompressed_decoded > expected or (!end.compressed and end.uncompressed_decoded != expected))
+                    return error.SizeMismatch;
             }
             const decoded_size: ?Count = if (end.compressed) declared else end.uncompressed_decoded;
             const decoded_min = decoded_size orelse end.uncompressed_decoded;
-            if (decoded_min > options.frame_decoded_max)
+            if (decoded_min > frame_decoded_max)
                 return error.OutputLimitExceeded;
             return .{
                 .info = .{
+                    .legacy_version = frame.version,
                     .content_size = frame.header.content_size,
                     .has_checksum = frame.header.checksum,
-                    .single_segment = false,
+                    .single_segment = frame.header.single_segment,
                     .window_size = frame.header.window_size orelse 0,
                     .block_size_max = legacy_stream.block_size_max,
                     .dictionary_id = frame.header.dictionary_id,
@@ -317,20 +319,13 @@ pub fn Facade(comptime Support: type) type {
             options: Options,
             history: *history_workspace.Binding,
         ) Error!legacy_frame_executor.LegacyExecutor {
-            const window: Count = frame.header.window_size orelse std.math.maxInt(Count) / 2;
-            if (frame.header.window_size != null) {
-                if (window > options.max_window_size) return error.OutputLimitExceeded;
-                const required_history = try history_workspace.requiredLen(window, 0);
-                if (workspace.history.len < required_history)
-                    return error.OutputTooSmall;
-            }
-            const dictionary = try resolveDictionary(frame.header.dictionary_id, options.dictionary, options.dictionary_set);
+            const dictionary = try admitLegacyFrame(frame, options);
+            const window = frame.header.window_size orelse count.fromLocal(workspace.history.len);
             const history_len: usize = if (dictionary) |value| value.content.len else 0;
+            const buffers = [_][]const u8{ workspace.legacy, workspace.staging, workspace.history, workspace.literal_page, workspace.sequence_page };
+            for (buffers, 0..) |buffer, i| try output_alias.validateRegions(buffer, buffers[i + 1 ..]);
             history.* = try history_workspace.Binding.init(workspace.history);
-            try history.beginFrame(
-                @min(window, @as(Count, @intCast(history.capacity()))),
-                history_len,
-            );
+            try history.beginFrame(window, history_len);
             // A dictionary in the format of the frame lends its tables.
             const legacy_dictionary: []const u8 = if (dictionary) |value| value.legacy_bytes orelse value.content else &.{};
             return legacy_frame_executor.LegacyExecutor.init(
@@ -388,6 +383,13 @@ pub fn Facade(comptime Support: type) type {
             return fallback;
         }
 
+        fn admitLegacyFrame(frame: source_frame.LegacyFrameLayout, options: anytype) Error!?Support.DecodeDictionary {
+            // v0.1 to v0.3 support neither a dictionary nor a declared window.
+            const window = frame.header.window_size orelse return null;
+            if (window > options.max_window_size) return error.OutputLimitExceeded;
+            return resolveDictionary(frame.header.dictionary_id, options.dictionary, options.dictionary_set);
+        }
+
         pub fn admitFrame(
             frame: source_frame.DataFrameLayout,
             options: anytype,
@@ -408,23 +410,23 @@ pub fn Facade(comptime Support: type) type {
             };
         }
 
-        fn parse(source: byte_source.Source, options: Options) Error!Parsed {
-            const available = try source_input.Range.init(
-                source,
-                0,
-                source.len,
-            );
-            const frame = try source_frame.parseDataFrameHeader(
-                available,
-                options.format,
-            );
-            return admitFrame(frame, options);
-        }
-
         const InspectedFrame = struct {
             info: FrameInfo,
             decoded_min: Count,
         };
+
+        fn inspectData(frame: source_frame.DataHeader, options: anytype) Error!InspectedFrame {
+            return switch (frame) {
+                .data => |data| blk: {
+                    _ = try admitFrame(data, options);
+                    break :blk inspectFrameLayout(data, options.frame_decoded_max);
+                },
+                .legacy => |legacy| blk: {
+                    _ = try admitLegacyFrame(legacy, options);
+                    break :blk inspectLegacyFrameLayout(legacy, options.frame_decoded_max);
+                },
+            };
+        }
 
         fn inspectFrameLayout(
             frame: source_frame.DataFrameLayout,
@@ -488,8 +490,8 @@ pub fn Facade(comptime Support: type) type {
             source: byte_source.Source,
             options: Options,
         ) Error!FrameInfo {
-            const parsed = try parse(source, options);
-            return (try inspectFrameLayout(parsed.frame, options.frame_decoded_max)).info;
+            const frame = try source_frame.parseSingleFrameHeader(try streamRange(source), options.format);
+            return (try inspectData(frame, options)).info;
         }
 
         pub fn decodedSize(
@@ -541,12 +543,15 @@ pub fn Facade(comptime Support: type) type {
         }
 
         fn decodeFrameInto(
-            parsed: Parsed,
+            frame: source_frame.DataHeader,
             destination: []u8,
             workspace: Workspace,
             options: Options,
         ) Error!Result {
-            return decodeFrameIntoObserved(parsed, destination, workspace, options, null);
+            return switch (frame) {
+                .data => |data| decodeFrameIntoObserved(try admitFrame(data, options), destination, workspace, options, null),
+                .legacy => |legacy| decodeLegacyFrameIntoObserved(legacy, destination, workspace, options, null),
+            };
         }
 
         fn decodeFrameIntoObserved(
@@ -669,12 +674,8 @@ pub fn Facade(comptime Support: type) type {
             options: Options,
         ) Error!Result {
             try output_alias.validateOperation(destination, workspace, options);
-            return decodeFrameInto(
-                try parse(source, options),
-                destination,
-                workspace,
-                options,
-            );
+            const frame = try source_frame.parseSingleFrameHeader(try streamRange(source), options.format);
+            return decodeFrameInto(frame, destination, workspace, options);
         }
 
         /// Append one decoded frame to a growable caller list. Output is
@@ -688,13 +689,11 @@ pub fn Facade(comptime Support: type) type {
             options: Options,
         ) Error!Result {
             try validateAppend(out, workspace, options);
-            return decodeFrameAppend(
-                try parse(source, options),
-                allocator,
-                out,
-                workspace,
-                options,
-            );
+            const frame = try source_frame.parseSingleFrameHeader(try streamRange(source), options.format);
+            return switch (frame) {
+                .data => |data| decodeFrameAppend(try admitFrame(data, options), allocator, out, workspace, options),
+                .legacy => |legacy| decodeLegacyFrameAppend(legacy, allocator, out, workspace, options),
+            };
         }
 
         /// Decode into a newly allocated buffer.
@@ -746,28 +745,20 @@ pub fn Facade(comptime Support: type) type {
             var data_frames: usize = 0;
             var skippable_frames: usize = 0;
             while (try cursor.next()) |element| {
-                switch (element) {
-                    .skippable => skippable_frames += 1,
-                    .data => |frame| {
-                        const parsed = try admitFrame(frame, options);
-                        const inspected = try inspectFrameLayout(parsed.frame, options.frame_decoded_max);
-                        total_min = try count.add(total_min, inspected.decoded_min);
-                        if (total_min > options.total_decoded_max)
-                            return error.OutputLimitExceeded;
-                        total_known = total_known and inspected.info.decoded_size != null;
-                        data_frames += 1;
-                        try cursor.finishData(inspected.info.frame_end_offset);
+                const frame: source_frame.DataHeader = switch (element) {
+                    .skippable => {
+                        skippable_frames += 1;
+                        continue;
                     },
-                    .legacy => |frame| {
-                        const inspected = try inspectLegacyFrameLayout(frame, options);
-                        total_min = try count.add(total_min, inspected.decoded_min);
-                        if (total_min > options.total_decoded_max)
-                            return error.OutputLimitExceeded;
-                        total_known = total_known and inspected.info.decoded_size != null;
-                        data_frames += 1;
-                        try cursor.finishData(inspected.info.frame_end_offset);
-                    },
-                }
+                    .data => |data| .{ .data = data },
+                    .legacy => |legacy| .{ .legacy = legacy },
+                };
+                const inspected = try inspectData(frame, options);
+                total_min = try count.add(total_min, inspected.decoded_min);
+                if (total_min > options.total_decoded_max) return error.OutputLimitExceeded;
+                total_known = total_known and inspected.info.decoded_size != null;
+                data_frames += 1;
+                try cursor.finishData(inspected.info.frame_end_offset);
             }
             return .{
                 .total_decoded = if (total_known) total_min else null,
@@ -1027,10 +1018,7 @@ pub fn Facade(comptime Support: type) type {
             pending_legacy: ?source_frame.LegacyFrameLayout = null,
             total_decoded: Count = 0,
 
-            const PendingFrame = union(enum) {
-                data: source_frame.DataFrameLayout,
-                legacy: source_frame.LegacyFrameLayout,
-            };
+            const PendingFrame = source_frame.DataHeader;
 
             fn pendingFrame(self: *const Cursor) ?PendingFrame {
                 if (self.pending_frame) |frame| return .{ .data = frame };
@@ -1115,10 +1103,7 @@ pub fn Facade(comptime Support: type) type {
                     options,
                     @min(options.frame_decoded_max, cap),
                 );
-                const result = switch (frame) {
-                    .data => |data| try decodeFrameInto(try admitFrame(data, options), destination, workspace, frame_options),
-                    .legacy => |legacy| try decodeLegacyFrameIntoObserved(legacy, destination, workspace, frame_options, null),
-                };
+                const result = try decodeFrameInto(frame, destination, workspace, frame_options);
                 const next_total = try count.add(
                     self.total_decoded,
                     result.decoded_len,
@@ -1139,13 +1124,7 @@ pub fn Facade(comptime Support: type) type {
                 options: StreamOptions,
             ) Error!FrameInfo {
                 const frame: PendingFrame = self.pendingFrame() orelse return error.InvalidStreamState;
-                const inspected = switch (frame) {
-                    .data => |data| blk: {
-                        const parsed = try admitFrame(data, options);
-                        break :blk try inspectFrameLayout(parsed.frame, options.frame_decoded_max);
-                    },
-                    .legacy => |legacy| try inspectLegacyFrameLayout(legacy, options),
-                };
+                const inspected = try inspectData(frame, options);
                 try self.inner.finishData(inspected.info.frame_end_offset);
                 self.pending_frame = null;
                 self.pending_legacy = null;
@@ -1163,7 +1142,7 @@ pub fn Facade(comptime Support: type) type {
                 const frame: PendingFrame = self.pendingFrame() orelse return error.InvalidStreamState;
                 const inspected = switch (frame) {
                     .data => |data| try inspectFrameLayout(data, std.math.maxInt(Count)),
-                    .legacy => |legacy| try inspectLegacyFrameLayout(legacy, .{ .max_window_size = std.math.maxInt(Count) }),
+                    .legacy => |legacy| try inspectLegacyFrameLayout(legacy, std.math.maxInt(Count)),
                 };
                 try self.inner.finishData(inspected.info.frame_end_offset);
                 self.pending_frame = null;
