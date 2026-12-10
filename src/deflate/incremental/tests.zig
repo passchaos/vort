@@ -42,6 +42,7 @@ test {
     _ = size_preflight_tests;
     _ = wrapper_continuation_tests;
     _ = zlib_dictionary_tests;
+    _ = @import("../zlib/prepared_dictionary_tests.zig");
     _ = dictionary_borrow_tests;
     _ = @import("fuzz_driver.zig");
     _ = @import("encoder/png_ultrafast/root.zig");

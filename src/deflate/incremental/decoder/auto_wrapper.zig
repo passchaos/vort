@@ -8,6 +8,7 @@ const block_position = @import("../block_boundary_position.zig");
 const block_restart = @import("../block_restart.zig");
 const step_borrows = @import("step_borrows.zig");
 const dictionary_borrows = @import("dictionary_borrows.zig");
+const PreparedDictionary = @import("../../zlib/prepared_dictionary.zig").PreparedDictionary;
 
 pub fn Decoder(comptime Codec: type) type {
     return struct {
@@ -71,7 +72,17 @@ pub fn Decoder(comptime Codec: type) type {
         const DictionaryConfig = union(enum) {
             none,
             single: []const u8,
+            prepared: PreparedDictionary,
             set: DictionarySet,
+
+            pub fn validate(self: DictionaryConfig, receiver: []const u8, history: []const u8, writers: []const u8) Error!void {
+                switch (self) {
+                    .none => {},
+                    .single => |dictionary| try step_borrows.validateDictionary(receiver, history, writers, dictionary),
+                    .prepared => |dictionary| try step_borrows.validateDictionary(receiver, history, writers, dictionary.history),
+                    .set => |dictionaries| try step_borrows.validateSet(receiver, history, writers, dictionaries),
+                }
+            }
         };
         const Active = union(enum) {
             detecting,
@@ -89,6 +100,14 @@ pub fn Decoder(comptime Codec: type) type {
             _ = try Codec.ZlibDecoder.initWithDictionary(zlibOptions(options), history, dictionary);
             _ = try Codec.GzipDecoder.init(gzipOptions(options), history);
             return .{ .options = options, .history = history, .configured_dictionary = .{ .single = dictionary } };
+        }
+
+        /// Retain the precomputed ID and borrow its immutable history suffix
+        /// for zlib detection and for subsequent resets.
+        pub fn initWithPreparedDictionary(options: Options, history: []u8, dictionary: PreparedDictionary) Error!Self {
+            var decoder = try init(options, history);
+            decoder.configured_dictionary = .{ .prepared = dictionary };
+            return decoder;
         }
 
         pub fn initWithDictionarySet(options: Options, history: []u8, dictionaries: DictionarySet) Error!Self {
@@ -125,6 +144,7 @@ pub fn Decoder(comptime Codec: type) type {
             switch (self.configured_dictionary) {
                 .none => {},
                 .single => |dictionary| try clone_storage.rejectDestinationOverlap(destination, storage, dictionary),
+                .prepared => |dictionary| try clone_storage.rejectDestinationOverlap(destination, storage, dictionary.history),
                 .set => |dictionaries| {
                     try clone_storage.rejectDestinationOverlap(destination, storage, std.mem.sliceAsBytes(dictionaries.entries));
                     for (dictionaries.entries) |entry| try clone_storage.rejectDestinationOverlap(destination, storage, entry.bytes);
@@ -173,16 +193,22 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         pub fn provideDictionary(self: *Self, dictionary: []const u8) Error!void {
-            return switch (self.active) {
-                .zlib => |*decoder| blk: {
-                    // The child's seed must preserve outer facade metadata too.
-                    // Temporary sources may still borrow any receiver bytes.
-                    if (decoder.requiredDictionaryId() != null and !decoder.input_finished)
-                        try dictionary_borrows.validateSeed(std.mem.asBytes(self), decoder.raw.history, dictionary);
-                    break :blk decoder.provideDictionary(dictionary);
-                },
-                else => error.InvalidStreamState,
-            };
+            const decoder = try self.dictionaryRecipient(dictionary);
+            return decoder.provideDictionary(dictionary);
+        }
+
+        pub fn providePreparedDictionary(self: *Self, dictionary: PreparedDictionary) Error!void {
+            const decoder = try self.dictionaryRecipient(dictionary.history);
+            return decoder.providePreparedDictionary(dictionary);
+        }
+
+        fn dictionaryRecipient(self: *Self, history: []const u8) Error!*Codec.ZlibDecoder {
+            if (self.active != .zlib) return error.InvalidStreamState;
+            const decoder = &self.active.zlib;
+            if (decoder.requiredDictionaryId() == null or decoder.input_finished) return error.InvalidStreamState;
+            // The child's seed must preserve outer facade metadata too.
+            try dictionary_borrows.validateSeed(std.mem.asBytes(self), decoder.raw.history, history);
+            return decoder;
         }
 
         pub fn memberEndOffset(self: *const Self) ?Count {
@@ -218,11 +244,10 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         pub fn captureBlockRestart(self: *const Self, history_output: []u8) Error!block_restart.Point {
-            const receiver = std.mem.asBytes(self);
             return switch (self.active) {
                 .detecting => error.InvalidStreamState,
-                .zlib => |*decoder| block_restart.captureWrapper(decoder, receiver, history_output),
-                .gzip => |*decoder| block_restart.captureWrapper(decoder, receiver, history_output),
+                .zlib => |*decoder| block_restart.captureWrapper(decoder, self, history_output),
+                .gzip => |*decoder| block_restart.captureWrapper(decoder, self, history_output),
             };
         }
 
@@ -352,11 +377,7 @@ pub fn Decoder(comptime Codec: type) type {
                     const writers = step_borrows.outputPrefix(self.options, 0, output);
                     const history = self.history[0..@TypeOf(@as(Codec.ZlibDecoder, undefined).raw).required_history_len];
                     try step_borrows.validate(receiver, input, writers, history);
-                    switch (self.configured_dictionary) {
-                        .none => {},
-                        .single => |dictionary| try step_borrows.validateDictionary(receiver, history, writers, dictionary),
-                        .set => |dictionaries| try step_borrows.validateSet(receiver, history, writers, dictionaries),
-                    }
+                    try self.configured_dictionary.validate(receiver, history, writers);
                     return true;
                 },
                 .zlib => |*decoder| return self.admitSelected(receiver, decoder, input, output),
@@ -373,6 +394,7 @@ pub fn Decoder(comptime Codec: type) type {
             const configured_admitted = switch (self.configured_dictionary) {
                 .none => true,
                 .single => |dictionary| try step_borrows.dictionaryAdmission(receiver, &decoder.raw, writers, dictionary),
+                .prepared => |dictionary| try step_borrows.dictionaryAdmission(receiver, &decoder.raw, writers, dictionary.history),
                 .set => |dictionaries| try step_borrows.setAdmission(receiver, &decoder.raw, writers, dictionaries),
             };
             admitted = admitted and configured_admitted;
@@ -392,6 +414,7 @@ pub fn Decoder(comptime Codec: type) type {
             const decoder = switch (self.configured_dictionary) {
                 .none => try Codec.ZlibDecoder.init(zlibOptions(self.options), self.history),
                 .single => |dictionary| try Codec.ZlibDecoder.initWithDictionary(zlibOptions(self.options), self.history, dictionary),
+                .prepared => |dictionary| try Codec.ZlibDecoder.initWithPreparedDictionary(zlibOptions(self.options), self.history, dictionary),
                 .set => |dictionaries| try Codec.ZlibDecoder.initWithDictionarySet(zlibOptions(self.options), self.history, dictionaries),
             };
             self.active = .{ .zlib = decoder };

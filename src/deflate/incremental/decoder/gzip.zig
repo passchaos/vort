@@ -254,7 +254,7 @@ pub fn Decoder(comptime Codec: type) type {
 
         /// Capture the next payload block for raw restart, not wrapper replay.
         pub fn captureBlockRestart(self: *const Self, history_output: []u8) Error!block_restart.Point {
-            return block_restart.captureWrapper(self, std.mem.asBytes(self), history_output);
+            return block_restart.captureWrapper(self, self, history_output);
         }
 
         /// Resume raw-DEFLATE decoding after an external scanner consumed the

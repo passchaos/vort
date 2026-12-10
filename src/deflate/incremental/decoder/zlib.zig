@@ -10,6 +10,7 @@ const block_position = @import("../block_boundary_position.zig");
 const block_restart = @import("../block_restart.zig");
 const step_borrows = @import("step_borrows.zig");
 const dictionary_borrows = @import("dictionary_borrows.zig");
+const PreparedDictionary = @import("../../zlib/prepared_dictionary.zig").PreparedDictionary;
 
 /// Incremental zlib wrapper around the raw stored/fixed/dynamic decoder. The
 /// raw decoder stops at the final DEFLATE block and leaves the Adler footer
@@ -31,6 +32,7 @@ pub fn Decoder(comptime Codec: type) type {
         required_dictionary_id: ?u32 = null,
         dictionary: []const u8 = &.{},
         dictionary_available: bool = false,
+        prepared_dictionary_id: ?u32 = null,
         dictionaries: ?Codec.DictionarySet = null,
         adler: Codec.Adler32 = Codec.Adler32.init(),
         input_finished: bool = false,
@@ -130,16 +132,17 @@ pub fn Decoder(comptime Codec: type) type {
         /// is seeded, decoding uses its copied history suffix rather than the
         /// borrowed bytes; retain the configuration for any future reuse.
         pub fn initWithDictionary(options: Options, history: []u8, dictionary: []const u8) Error!Self {
-            return .{
-                .options = options,
-                .raw = try Codec.RawDecoder.initWithHistory(.{
-                    .max_output_len = initialRawLimit(options),
-                    .expected_output_len = if (options.allow_concatenated) null else options.expected_output_len,
-                    .allow_trailing_data = true,
-                }, history),
-                .dictionary = dictionary,
-                .dictionary_available = true,
-            };
+            var decoder = try init(options, history);
+            decoder.dictionary = dictionary;
+            decoder.dictionary_available = true;
+            return decoder;
+        }
+        /// Reuse the complete dictionary ID across members and reset. Only
+        /// the prepared history suffix remains borrowed by this decoder.
+        pub fn initWithPreparedDictionary(options: Options, history: []u8, dictionary: PreparedDictionary) Error!Self {
+            var decoder = try initWithDictionary(options, history, dictionary.history);
+            decoder.prepared_dictionary_id = dictionary.id;
+            return decoder;
         }
         /// The set and its dictionary bytes remain borrowed for member lookup.
         /// A missing entry may be supplied explicitly for the current member.
@@ -204,10 +207,18 @@ pub fn Decoder(comptime Codec: type) type {
         /// or later members. On mismatch the same request remains resumable.
         /// Supply the unconsumed input suffix again after successful provision.
         pub fn provideDictionary(self: *Self, dictionary: []const u8) Error!void {
+            return self.provide(dictionary, null);
+        }
+        /// Copy the prepared suffix for this member only. The caller may
+        /// release its storage as soon as this operation returns.
+        pub fn providePreparedDictionary(self: *Self, dictionary: PreparedDictionary) Error!void {
+            return self.provide(dictionary.history, dictionary.id);
+        }
+        fn provide(self: *Self, dictionary: []const u8, prepared_id: ?u32) Error!void {
             const id = self.requiredDictionaryId() orelse return error.InvalidStreamState;
             if (self.input_finished) return error.InvalidStreamState;
             try dictionary_borrows.validateSeed(std.mem.asBytes(self), self.raw.history, dictionary);
-            if (Codec.Adler32.hash(dictionary) != id) return self.fail(.dictid, error.DictionaryMismatch);
+            if ((prepared_id orelse Codec.Adler32.hash(dictionary)) != id) return self.fail(.dictid, error.DictionaryMismatch);
             try self.acceptDictionary(dictionary);
         }
         pub fn snapshot(self: *const Self) Snapshot {
@@ -315,7 +326,7 @@ pub fn Decoder(comptime Codec: type) type {
 
         /// Capture the next payload block for raw restart, not wrapper replay.
         pub fn captureBlockRestart(self: *const Self, history_output: []u8) Error!block_restart.Point {
-            return block_restart.captureWrapper(self, std.mem.asBytes(self), history_output);
+            return block_restart.captureWrapper(self, self, history_output);
         }
 
         /// Resume raw-DEFLATE decoding after an external scanner consumed the
@@ -392,7 +403,7 @@ pub fn Decoder(comptime Codec: type) type {
                                 continue;
                             }
                         }
-                    } else if (self.dictionary_available and id == Codec.Adler32.hash(self.dictionary)) {
+                    } else if (self.dictionary_available and id == (self.prepared_dictionary_id orelse Codec.Adler32.hash(self.dictionary))) {
                         try self.acceptDictionary(self.dictionary);
                         continue;
                     }

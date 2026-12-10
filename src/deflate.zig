@@ -195,6 +195,7 @@ pub fn decodeRawDeflateAfterSyncAllocLimited(allocator: std.mem.Allocator, input
 }
 pub const ZlibDictionaryEntry = zlib_dictionary_set.Entry;
 pub const ZlibDictionarySet = zlib_dictionary_set.Set;
+pub const ZlibPreparedDictionary = @import("deflate/zlib/prepared_dictionary.zig").PreparedDictionary;
 pub const max_stored_block_len: usize = std.math.maxInt(u16);
 pub const png_windowed_history_scratch_len =
     png_windowed_history.general_scratch_len;

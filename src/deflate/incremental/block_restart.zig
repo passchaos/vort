@@ -21,11 +21,16 @@ pub fn captureRaw(raw: anytype, output: []u8) core.Error!Point {
     return capturePrepared(raw, at, saved);
 }
 
-pub fn captureWrapper(wrapper: anytype, receiver: []const u8, output: []u8) core.Error!Point {
+pub fn captureWrapper(wrapper: anytype, owner: anytype, output: []u8) core.Error!Point {
     if (wrapper.phase != .raw) return error.InvalidStreamState;
     const at = wrapper.blockBoundaryPosition() orelse return error.InvalidStreamState;
     const raw = &wrapper.raw;
+    const receiver = std.mem.asBytes(owner);
     const saved = try prepareCapture(raw, receiver, output);
+    // The autodetector retains its zlib configuration for a future reset,
+    // including when the current stream selected gzip.
+    if (comptime @hasField(@TypeOf(owner.*), "configured_dictionary"))
+        try owner.configured_dictionary.validate(receiver, raw.history, saved);
     // The zlib decoder retains dictionary bindings across member transitions.
     if (comptime @hasField(@TypeOf(wrapper.*), "dictionary_available")) {
         if (wrapper.dictionary_available)

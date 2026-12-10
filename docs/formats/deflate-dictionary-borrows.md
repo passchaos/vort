@@ -121,3 +121,44 @@ Admission lives in `src/deflate/incremental/decoder/dictionary_borrows.zig`.
 Independent tests under `src/deflate/incremental/tests/dictionary_borrows/`
 use RFC fixed dictionary-only matches verified with Python zlib, complete
 state rejection snapshots and independent retries.
+
+## Preparing zlib dictionaries
+
+RFC 1950 stores the Adler-32 of the entire preset dictionary in DICTID.
+Deflate can refer to at most its final 32 KiB. For a contiguous dictionary,
+`ZlibPreparedDictionary.init(bytes)` hashes the full slice once and returns
+its ID and a borrowed view of that suffix in `history`. The caller can reuse
+the prefix immediately. Keep the suffix readable and immutable until all
+users of the view have released it.
+
+For chunked input, keep a `ZlibPreparedDictionary.Builder` in caller-owned
+storage and feed each chunk to it.
+
+```zig
+var builder: vort.ZlibPreparedDictionary.Builder = .{};
+for (chunks) |chunk| try builder.update(chunk);
+const prepared = builder.finish();
+var decoder = try vort.ZlibIncrementalDecoder.initWithPreparedDictionary(
+    .{ .allow_concatenated = true }, &history, prepared,
+);
+```
+
+The builder maintains a rolling 32 KiB window and an incremental checksum
+without heap allocation. Each chunk can be released after `update`.
+An input chunk overlapping the builder returns `InvalidBlockPlan` before any
+change. `finish` arranges its history in oldest-first order. The returned view
+borrows the builder's storage, so keep the builder at a stable address and
+resume updates only after releasing that view.
+
+Both `ZlibIncrementalDecoder` and `ZlibOrGzipIncrementalDecoder` accept
+`initWithPreparedDictionary`. Each FDICT member compares its ID against the
+cached value, including after reset or cloning. Each decoder borrows only
+the retained suffix. Output and restart snapshots can use the discarded
+prefix. A prepared dictionary configured on the autodetector stays borrowed
+while reading gzip so it can be reused on the next reset.
+
+For a single unresolved request, call `providePreparedDictionary(prepared)`.
+An ID mismatch keeps the request pending. Success copies the suffix into the
+decoder's history, and the caller can then release the prepared dictionary.
+The existing `initWithDictionary` and `provideDictionary` APIs compute the ID
+from the supplied bytes when resolving a request.
