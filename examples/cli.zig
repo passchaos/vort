@@ -61,6 +61,7 @@ const zstd_seekable_range_cli = @import("cli/zstd_seekable_range.zig");
 const decoded_output = @import("cli/decode_output.zig");
 const fast_cover_cli = @import("cli/fast_cover.zig");
 const brotli_cli = @import("cli/brotli.zig");
+const deflate_decode_cli = @import("cli/deflate_decode.zig");
 const deflate_cli = @import("cli/deflate.zig");
 const parseCompressionOptions = deflate_cli.parseCompressionOptions;
 
@@ -2135,35 +2136,8 @@ pub fn main(init: std.process.Init) !void {
             try vort.decodeRawDeflateAllocWithDictionary(init.gpa, compressed, dictionary);
         defer init.gpa.free(decoded);
         try printDecoded(stdout, "raw_dict", compressed.len, decoded);
-    } else if (std.mem.eql(u8, command, "decode-raw-file")) {
-        const input_path = args.next() orelse return error.MissingCorpusPath;
-        const output_path = args.next() orelse return error.MissingCorpusPath;
-        const max_output_len = try parseOptionalLimit(args.next());
-        const compressed = try std.Io.Dir.cwd().readFileAlloc(init.io, input_path, init.gpa, .limited(128 * 1024 * 1024));
-        defer init.gpa.free(compressed);
-        const decoded = if (max_output_len) |limit|
-            try vort.decodeRawDeflateAllocLimited(init.gpa, compressed, limit)
-        else
-            try vort.decodeRawDeflateAlloc(init.gpa, compressed);
-        defer init.gpa.free(decoded);
-        try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = output_path, .data = decoded });
-        try stdout.print("compressed_bytes={d} decoded_bytes={d} path={s}\n", .{ compressed.len, decoded.len, output_path });
-    } else if (std.mem.eql(u8, command, "decode-raw-dict-file")) {
-        const input_path = args.next() orelse return error.MissingCorpusPath;
-        const output_path = args.next() orelse return error.MissingCorpusPath;
-        const dictionary_path = args.next() orelse return error.MissingCorpusPath;
-        const max_output_len = try parseOptionalLimit(args.next());
-        const compressed = try std.Io.Dir.cwd().readFileAlloc(init.io, input_path, init.gpa, .limited(128 * 1024 * 1024));
-        defer init.gpa.free(compressed);
-        const dictionary = try std.Io.Dir.cwd().readFileAlloc(init.io, dictionary_path, init.gpa, .limited(128 * 1024 * 1024));
-        defer init.gpa.free(dictionary);
-        const decoded = if (max_output_len) |limit|
-            try vort.decodeRawDeflateAllocWithDictionaryLimited(init.gpa, compressed, dictionary, limit)
-        else
-            try vort.decodeRawDeflateAllocWithDictionary(init.gpa, compressed, dictionary);
-        defer init.gpa.free(decoded);
-        try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = output_path, .data = decoded });
-        try stdout.print("compressed_bytes={d} dictionary_bytes={d} decoded_bytes={d} path={s}\n", .{ compressed.len, dictionary.len, decoded.len, output_path });
+    } else if (deflate_decode_cli.commandMode(command)) |mode| {
+        try deflate_decode_cli.decodeFile(mode, init, &args, stdout);
     } else if (std.mem.eql(u8, command, "inspect-raw-header-file")) {
         const input_path = args.next() orelse return error.MissingCorpusPath;
         const output_format = try parseHeaderInspectOutputFormat(args.next());
@@ -2171,48 +2145,6 @@ pub fn main(init: std.process.Init) !void {
         defer init.gpa.free(compressed);
         const info = try vort.parseRawDeflateHeaderInfo(compressed);
         try printRawHeaderInfo(stdout, compressed.len, info, output_format);
-    } else if (std.mem.eql(u8, command, "decode-zlib-file")) {
-        const input_path = args.next() orelse return error.MissingCorpusPath;
-        const output_path = args.next() orelse return error.MissingCorpusPath;
-        const max_output_len = try parseOptionalLimit(args.next());
-        const compressed = try std.Io.Dir.cwd().readFileAlloc(init.io, input_path, init.gpa, .limited(128 * 1024 * 1024));
-        defer init.gpa.free(compressed);
-        const decoded = if (max_output_len) |limit|
-            try vort.decodeZlibAllocLimited(init.gpa, compressed, limit)
-        else
-            try vort.decodeZlibAlloc(init.gpa, compressed);
-        defer init.gpa.free(decoded);
-        try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = output_path, .data = decoded });
-        try stdout.print("compressed_bytes={d} decoded_bytes={d} path={s}\n", .{ compressed.len, decoded.len, output_path });
-    } else if (std.mem.eql(u8, command, "decode-zlib-concat-file")) {
-        const input_path = args.next() orelse return error.MissingCorpusPath;
-        const output_path = args.next() orelse return error.MissingCorpusPath;
-        const max_output_len = try parseOptionalLimit(args.next());
-        const compressed = try std.Io.Dir.cwd().readFileAlloc(init.io, input_path, init.gpa, .limited(128 * 1024 * 1024));
-        defer init.gpa.free(compressed);
-        const decoded = if (max_output_len) |limit|
-            try vort.decodeZlibConcatenatedAllocLimited(init.gpa, compressed, limit)
-        else
-            try vort.decodeZlibConcatenatedAlloc(init.gpa, compressed);
-        defer init.gpa.free(decoded);
-        try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = output_path, .data = decoded });
-        try stdout.print("compressed_bytes={d} decoded_bytes={d} path={s}\n", .{ compressed.len, decoded.len, output_path });
-    } else if (std.mem.eql(u8, command, "decode-zlib-dict-concat-file")) {
-        const input_path = args.next() orelse return error.MissingCorpusPath;
-        const output_path = args.next() orelse return error.MissingCorpusPath;
-        const dictionary_path = args.next() orelse return error.MissingCorpusPath;
-        const max_output_len = try parseOptionalLimit(args.next());
-        const compressed = try std.Io.Dir.cwd().readFileAlloc(init.io, input_path, init.gpa, .limited(128 * 1024 * 1024));
-        defer init.gpa.free(compressed);
-        const dictionary = try std.Io.Dir.cwd().readFileAlloc(init.io, dictionary_path, init.gpa, .limited(128 * 1024 * 1024));
-        defer init.gpa.free(dictionary);
-        const decoded = if (max_output_len) |limit|
-            try vort.decodeZlibConcatenatedAllocWithDictionaryLimited(init.gpa, compressed, dictionary, limit)
-        else
-            try vort.decodeZlibConcatenatedAllocWithDictionary(init.gpa, compressed, dictionary);
-        defer init.gpa.free(decoded);
-        try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = output_path, .data = decoded });
-        try stdout.print("compressed_bytes={d} dictionary_bytes={d} decoded_bytes={d} path={s}\n", .{ compressed.len, dictionary.len, decoded.len, output_path });
     } else if (std.mem.eql(u8, command, "inspect-zlib-header-file")) {
         const input_path = args.next() orelse return error.MissingCorpusPath;
         const output_format = try parseHeaderInspectOutputFormat(args.next());
@@ -2249,22 +2181,6 @@ pub fn main(init: std.process.Init) !void {
         } else {
             try printRawHeaderInfo(stdout, compressed.len - wrapper.data_offset, info, output_format);
         }
-    } else if (std.mem.eql(u8, command, "decode-zlib-dict-file")) {
-        const input_path = args.next() orelse return error.MissingCorpusPath;
-        const output_path = args.next() orelse return error.MissingCorpusPath;
-        const dictionary_path = args.next() orelse return error.MissingCorpusPath;
-        const max_output_len = try parseOptionalLimit(args.next());
-        const compressed = try std.Io.Dir.cwd().readFileAlloc(init.io, input_path, init.gpa, .limited(128 * 1024 * 1024));
-        defer init.gpa.free(compressed);
-        const dictionary = try std.Io.Dir.cwd().readFileAlloc(init.io, dictionary_path, init.gpa, .limited(128 * 1024 * 1024));
-        defer init.gpa.free(dictionary);
-        const decoded = if (max_output_len) |limit|
-            try vort.decodeZlibAllocWithDictionaryLimited(init.gpa, compressed, dictionary, limit)
-        else
-            try vort.decodeZlibAllocWithDictionary(init.gpa, compressed, dictionary);
-        defer init.gpa.free(decoded);
-        try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = output_path, .data = decoded });
-        try stdout.print("compressed_bytes={d} dictionary_bytes={d} decoded_bytes={d} path={s}\n", .{ compressed.len, dictionary.len, decoded.len, output_path });
     } else if (deflate_cli.isGzipDecodeFileCommand(command)) {
         try deflate_cli.decodeGzipFile(init, &args, stdout);
     } else if (std.mem.eql(u8, command, "inspect-gzip-header-file")) {
@@ -2926,9 +2842,9 @@ fn printHelp(stdout: *std.Io.Writer) !void {
         \\                              Decode raw deflate hex to text
         \\  decode-raw-dict-hex [hex] [dict] [max_output]
         \\                              Decode raw deflate hex with a preset dictionary
-        \\  decode-raw-file <in> <out> [max_output]
+        \\  decode-raw-file <in|-> <out|-> [max_output]
         \\                              Decode raw deflate file bytes with an optional output limit
-        \\  decode-raw-dict-file <in> <out> <dict> [max_output]
+        \\  decode-raw-dict-file <in|-> <out|-> <dict> [max_output]
         \\                              Decode raw deflate file bytes with a preset dictionary file
         \\  inspect-raw-header-hex [hex] [text|json]
         \\                              Print parsed raw deflate first-block metadata for hex input
@@ -2942,13 +2858,13 @@ fn printHelp(stdout: *std.Io.Writer) !void {
         \\                              Decode concatenated zlib FDICT stream hex with a preset dictionary
         \\  decode-zlib-dict-hex [hex] [dict] [max_output]
         \\                              Decode zlib-wrapped deflate hex with a preset dictionary
-        \\  decode-zlib-file <in> <out> [max_output]
+        \\  decode-zlib-file <in|-> <out|-> [max_output]
         \\                              Decode a zlib file with an optional output limit
-        \\  decode-zlib-concat-file <in> <out> [max_output]
+        \\  decode-zlib-concat-file <in|-> <out|-> [max_output]
         \\                              Decode a concatenated zlib file with an optional output limit
-        \\  decode-zlib-dict-concat-file <in> <out> <dict> [max_output]
+        \\  decode-zlib-dict-concat-file <in|-> <out|-> <dict> [max_output]
         \\                              Decode a concatenated zlib FDICT file with a preset dictionary file
-        \\  decode-zlib-dict-file <in> <out> <dict> [max_output]
+        \\  decode-zlib-dict-file <in|-> <out|-> <dict> [max_output]
         \\                              Decode a zlib file with a preset dictionary file
         \\  inspect-zlib-header-hex [hex] [text|json]
         \\                              Print parsed zlib header metadata for hex input

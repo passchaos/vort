@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-10
 
+- Raw Deflate and zlib file, preset-dictionary and concatenated-zlib commands
+  accept stdin and binary stdout through the public incremental decoders.
+  [CLI behavior and reference checks](formats/deflate-stdio-cli.md)
 - Brotli allocating summaries recover literal and dictionary contexts using
   the observed backward-copy distance. With a 24-bit window, a 1 MiB Silesia
   XML stream now passes a 1,100,000-byte codec heap cap. The public

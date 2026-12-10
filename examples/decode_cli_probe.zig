@@ -1,6 +1,7 @@
 //! Focused executable for testing the actual codec CLI adapters on WASI.
 const std = @import("std");
 const brotli = @import("cli/brotli.zig");
+const deflate_decode = @import("cli/deflate_decode.zig");
 const deflate = @import("cli/deflate.zig");
 const zstd = @import("cli/zstd_decode.zig");
 const zstd_encoder = @import("zstd_cli_probe.zig");
@@ -26,6 +27,8 @@ pub fn main(init: std.process.Init) !void {
         try deflate.encodeGzipBestFile(init, &args, &writer.interface);
     } else if (deflate.isGzipDecodeFileCommand(command)) {
         try deflate.decodeGzipFile(init, &args, &writer.interface);
+    } else if (deflate_decode.commandMode(command)) |mode| {
+        try deflate_decode.decodeFile(mode, init, &args, &writer.interface);
     } else if (!try zstd.dispatch(command, init, &args, &writer.interface) and
         !try zstd_encoder.dispatch(command, init, &args, &writer.interface))
     {
