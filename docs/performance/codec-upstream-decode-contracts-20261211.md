@@ -71,3 +71,11 @@ also bounds useful ring growth. On the same 1 MiB Silesia XML stream with
 a 24-bit window, this reduced peak codec-requested heap from 16,777,280
 to 1,048,656 bytes. The measurements compare Vort revisions using the
 same libbrotli-produced bytes. [Matched inputs, budgets and reproduction](brotli-summary-history-budget-20261210.md)
+
+A simple Huffman tree with one symbol consumes zero input bits. libbrotli's
+simple-table builder records zero in the code's bit-count field. Vort's
+distance diagnostics now derive that width from the singleton tag. Reading
+the inactive table width had made the allocation-failure diagnostic test
+index a 16-bin histogram at 170 in Debug. The regression seeds the unused
+table with width 15 and requires the referenced singleton in bin zero.
+[Upstream simple-table builder](https://github.com/google/brotli/blob/558fc647cdaf391228d614ca85f711e02e4e583b/c/dec/huffman.c#L261)

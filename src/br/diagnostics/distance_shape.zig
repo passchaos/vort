@@ -69,9 +69,9 @@ pub fn capture(
     std.debug.assert(tree_count <= max_trees);
     for (0..tree_count) |tree_index| {
         if (tree_index < inline_count) {
-            const tree = header.distance_trees[tree_index];
+            const tree = &header.distance_trees[tree_index];
             shape.tree_single_symbol[tree_index] = tree.single_symbol != null;
-            shape.tree_max_bits[tree_index] = tree.table.max_bits;
+            shape.tree_max_bits[tree_index] = if (tree.single_symbol != null) 0 else tree.table.max_bits;
             shape.tree_tail9_space_eligible[tree_index] =
                 tree.single_symbol != null or tree.table.canBuildTailLookup9();
         } else {
@@ -169,7 +169,7 @@ test "Brotli distance shape captures tier and distinct context structure" {
         // Row 0 collapses to one inline tree; row 1 spans inline and packed.
         .distance_context_map = .{ 1, 1, 1, 1, 2, 2, 3, 3 },
         .distance_trees = .{
-            .{ .single_symbol = 0 },
+            .{ .single_symbol = 0, .table = .{ .max_bits = 15, .tail9_space = false } },
             .{ .table = .{ .max_bits = 8, .tail9_space = false } },
             .{ .table = .{ .max_bits = 10 } },
             undefined,
@@ -200,4 +200,13 @@ test "Brotli distance shape captures tier and distinct context structure" {
     try std.testing.expectEqual(@as(u32, 1), shape.packed_context3_rows);
     try std.testing.expectEqual(@as(u16, 1), shape.context_rows[0][0]);
     try std.testing.expectEqual(@as(u16, 3), shape.context_rows[1][3]);
+
+    // A singleton consumes no bits, even when its unused lookup table
+    // retains a width from an earlier tree.
+    header.distance_context_map[0] = 0;
+    const reused = capture(3, 9, &header, 3);
+    try std.testing.expectEqual(@as(u4, 0), reused.tree_max_bits[0]);
+    try std.testing.expectEqual(@as(u32, 2), reused.tree_max_bits_histogram[0]);
+    try std.testing.expectEqual(@as(u32, 0), reused.tree_max_bits_histogram[15]);
+    try std.testing.expect(reused.tree_tail9_space_eligible[0]);
 }
