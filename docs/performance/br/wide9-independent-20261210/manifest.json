@@ -1,0 +1,64 @@
+{
+  "schema": "vort.wide9-evidence-package.v2",
+  "archive_members": 11815,
+  "counts": {
+    "full_raw_children": 1872,
+    "full_outer_pairs": 312,
+    "full_selected_reports": 624,
+    "full_measured_inner_pairs": 11232,
+    "isolation_checkpoints": 157,
+    "quarantined_full_raw_children": 1872,
+    "quarantined_confirmation_raw_children": 120,
+    "pinned_screen_reports": 72,
+    "pmu_reports": 24,
+    "rejected_epoch_reports": 9
+  },
+  "source_members": {
+    "confirm_control.py": "b1536499bba91e4f5641d8fc0acfb1ce5c7a11dad3aaa518e1a4dd8031e5988b",
+    "full-spec.json": "1628146e969c555308498158e85849e4a1fa105dd82acc431ebfee1a1251e523",
+    "full_matrix.py": "0337b1ea90d4b90f13483610ab19dc260bf8d851e9ccb0ea2e47749ac08ca8f0",
+    "full_matrix_isolated.py": "093f6c1d8a18fc8ad77866667d65b78efa296115f3c40016b3666637eeb4f865",
+    "isolation-regression.json": "bc6fdeeca0dd2c03dda3f3e2c4abc2665436ebb1aac0736ee55db335406e262a",
+    "isolation.py": "6aa170550075931d3d78e28eb2cc8e14181ed20eb187180da5313d7980a9709b",
+    "isolation_regression.py": "388f55d4eac7b633f00e3cb7e456915eaa4357aadaa90e1f6a95a7ae43db1db5",
+    "pmu.py": "bc96291383f4c3101279666a629e0d4701a3f0b90d957ad06b94bd408a90bf66",
+    "screen.py": "456e423f2cf75c18319f12761797a5f1e42c9817a846b3d62ed12a175ccc1fbd",
+    "control-confirmation/plan.json": "662a86d884f25a3c32ee7012068a8505ac693d3d1f8092c564843aa71ed4c23b",
+    "sources/prototype/src/br.zig": "bcba95917b931d25ae910f8bab686c7482cfdcdb9247728f26d89b3e48a3608f",
+    "sources/prototype/src/br/format/code_sections.zig": "3be8fe9ee54b653954f23b8e23a0af731b1b2732ea39fc1dd97288b0aba2cbbf",
+    "sources/prototype/src/br/decoder/wide9_independent_tests.zig": "5db1ee6388807de5a325da97f1639a952510c4d3fe1eeb6ee3da2b9618f34572",
+    "sources/integrated/src/br.zig": "44613ae9f541c5f81c55474804d9ce2fad71e1d1c990a9904b871a0fdb0f2f5c",
+    "sources/integrated/src/br/format/code_sections.zig": "3be8fe9ee54b653954f23b8e23a0af731b1b2732ea39fc1dd97288b0aba2cbbf",
+    "sources/integrated/src/br/decoder/wide9_independent_tests.zig": "5db1ee6388807de5a325da97f1639a952510c4d3fe1eeb6ee3da2b9618f34572",
+    "sources/integrated/build.zig": "63c0dbb4beb16b107b0b9084a414a75323aac034d2d9e9c2e660606075aa9c48",
+    "tools/decode/matrix.py": "6fe4d34d115f5dc38e98e8b72fd528d76e9da38c98552de89cdc0a99fab21ae9",
+    "tools/decode/evidence.py": "99964c4902808177fc9bd8346aa98fc94767d3efb2fdc6aa9b5f8663b15e5458",
+    "tools/decode/fixtures.py": "a05d1bdec9ef3c17bfe81c4dcad0c2b1a127b392ccbbf5fc50f39104a0d6e0b4",
+    "tools/decode/pmu_evidence.py": "94b4eb5dcaf25cf446e8c56faf823246aec5aaa841f34d6dc3aef2f8f140a9e0",
+    "support/baseline_verify.py": "f2f055bfaf21cde979eb51a03833a37495b0b0dcaa665e7462d98aea27b319ec"
+  },
+  "timing_eligibility": {
+    "full-matrix": false,
+    "control-confirmation": false,
+    "full-matrix-isolated": true
+  },
+  "binary_policy": "No ELF, WASM, raw sections or input/wire fixtures archived; hashes and text identities retained",
+  "files": {
+    "evidence.tar.xz": {
+      "sha256": "370230911b0083d704d4fbe7e2354ae78443f558f52d5a160f0c88881678a882",
+      "bytes": 1177192
+    },
+    "summary.json": {
+      "sha256": "64d448af3150a60a27b3650f0d2410759192b9a037b1d3c3478bafb6a51f9049",
+      "bytes": 83878
+    },
+    "pack.py": {
+      "sha256": "7ab37c0743ce52f91758797adf3c15dd4cfd52247ed83b4319419e6f49bc8e64",
+      "bytes": 6683
+    },
+    "verify.py": {
+      "sha256": "36b8fcebe9f01160bd3df05fc0ce1acc6da8ef8321d61c6b35b61015340614e4",
+      "bytes": 50081
+    }
+  }
+}

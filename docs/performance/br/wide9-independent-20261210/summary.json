@@ -1,0 +1,2914 @@
+{
+  "schema": "vort.wide9-archive-summary.v2",
+  "baseline_revision": "7aea36c41805e81e72e309f97d01073e98b33afa",
+  "source_binding": {
+    "prototype": {
+      "base_revision": "7aea36c41805e81e72e309f97d01073e98b33afa",
+      "files": {
+        "src/br.zig": "bcba95917b931d25ae910f8bab686c7482cfdcdb9247728f26d89b3e48a3608f",
+        "src/br/format/code_sections.zig": "3be8fe9ee54b653954f23b8e23a0af731b1b2732ea39fc1dd97288b0aba2cbbf",
+        "src/br/decoder/wide9_independent_tests.zig": "5db1ee6388807de5a325da97f1639a952510c4d3fe1eeb6ee3da2b9618f34572"
+      },
+      "executable": {
+        "path": "/tmp/vort-br-wide-independent-20261210.97phvfzu/candidate-probe",
+        "sha256": "166fa257ac2350a17291b28d0368fe26cc22c6639b7942543ed1c484a0bf3689",
+        "bytes": 10214368
+      },
+      "baseline": {
+        "path": "/tmp/vort-decode-current-20261210.mplc50q2/base-probe",
+        "sha256": "3be3e8b57050c9137a25bac491759e33e11d8ecbd50e652a3682a9119aeeeab6",
+        "bytes": 10111640
+      },
+      "build_argv": [
+        "zig",
+        "build",
+        "-j2",
+        "build-decode-compare",
+        "-Doptimize=ReleaseFast",
+        "-Dcpu=skylake+pku+sgx",
+        "--summary",
+        "all"
+      ],
+      "measurement": "No timed benchmarks run by implementation worker"
+    },
+    "integrated": {
+      "revision": "0cdfae2746c784822685b7ccd50bdebec6ed8bdd",
+      "files": {
+        "src/br.zig": "44613ae9f541c5f81c55474804d9ce2fad71e1d1c990a9904b871a0fdb0f2f5c",
+        "src/br/format/code_sections.zig": "3be8fe9ee54b653954f23b8e23a0af731b1b2732ea39fc1dd97288b0aba2cbbf",
+        "src/br/decoder/wide9_independent_tests.zig": "5db1ee6388807de5a325da97f1639a952510c4d3fe1eeb6ee3da2b9618f34572",
+        "build.zig": "63c0dbb4beb16b107b0b9084a414a75323aac034d2d9e9c2e660606075aa9c48"
+      },
+      "probe_sha256": "d1265874c68d6953b63f5a722d0fade70d6a2be94a1804aa7aaecce594794619",
+      "build_log": "integrated-final-build.log",
+      "performance_source": "integrated diagnostics plus frozen wide9 specialization; test-only portability fix"
+    },
+    "committed": {
+      "commit": "d7826de594ccd3ec494b5c289f5c8eac7132afca",
+      "matches_frozen_integrated_files": true,
+      "files": {
+        "src/br.zig": "44613ae9f541c5f81c55474804d9ce2fad71e1d1c990a9904b871a0fdb0f2f5c",
+        "src/br/format/code_sections.zig": "3be8fe9ee54b653954f23b8e23a0af731b1b2732ea39fc1dd97288b0aba2cbbf",
+        "src/br/decoder/wide9_independent_tests.zig": "5db1ee6388807de5a325da97f1639a952510c4d3fe1eeb6ee3da2b9618f34572",
+        "build.zig": "63c0dbb4beb16b107b0b9084a414a75323aac034d2d9e9c2e660606075aa9c48"
+      },
+      "measured_probe_sha256": "d1265874c68d6953b63f5a722d0fade70d6a2be94a1804aa7aaecce594794619"
+    }
+  },
+  "screen": {
+    "rows": 9,
+    "raw_reports": 72,
+    "children_per_variant_pair": 1,
+    "rss_stderr_recorded": false,
+    "stats": {
+      "speedup_geomean": 1.0544435266085632,
+      "ci95": [
+        1.0485963999644106,
+        1.060162396536282
+      ],
+      "min_row": 0.9849501027490289,
+      "reference_drift": 1.0067949943083019
+    },
+    "rejected_epoch": {
+      "raw_reports": 9,
+      "invalid_loader_reports": [
+        "brotli-mozilla-1048576-l6-cold-p0-base.json"
+      ],
+      "included_in_performance_results": false,
+      "original_runner_preserved": false
+    }
+  },
+  "pmu": [
+    {
+      "key": "brotli/sao/full/6",
+      "group": "branches",
+      "scope": "Vort only; excludes full output validation; no throughput conclusion from PMU timing",
+      "cycles": {
+        "base_per_call": 142369579.75,
+        "candidate_per_call": 109245713.25,
+        "candidate_over_base": 0.7673388756350529
+      },
+      "instructions": {
+        "base_per_call": 350761039.0,
+        "candidate_per_call": 285203917.0,
+        "candidate_over_base": 0.8131003312485912
+      },
+      "third_event": {
+        "base_per_call": 47949782.5,
+        "candidate_per_call": 46866710.5,
+        "candidate_over_base": 0.9774123688673666
+      }
+    },
+    {
+      "key": "brotli/sao/full/6",
+      "group": "branch-misses",
+      "scope": "Vort only; excludes full output validation; no throughput conclusion from PMU timing",
+      "cycles": {
+        "base_per_call": 141068021.25,
+        "candidate_per_call": 109309726.5,
+        "candidate_over_base": 0.7748724730907076
+      },
+      "instructions": {
+        "base_per_call": 350761038.75,
+        "candidate_per_call": 285203917.5,
+        "candidate_over_base": 0.8131003332535889
+      },
+      "third_event": {
+        "base_per_call": 1044141.25,
+        "candidate_per_call": 1060195.0,
+        "candidate_over_base": 1.0153750749718968
+      }
+    },
+    {
+      "key": "brotli/x-ray/65536/6",
+      "group": "branches",
+      "scope": "Vort only; excludes full output validation; no throughput conclusion from PMU timing",
+      "cycles": {
+        "base_per_call": 2704253.56,
+        "candidate_per_call": 2253571.82,
+        "candidate_over_base": 0.8333433866312447
+      },
+      "instructions": {
+        "base_per_call": 6719445.87,
+        "candidate_per_call": 5784984.78,
+        "candidate_over_base": 0.8609318226415
+      },
+      "third_event": {
+        "base_per_call": 913091.64,
+        "candidate_per_call": 911112.55,
+        "candidate_over_base": 0.9978325395685367
+      }
+    },
+    {
+      "key": "brotli/x-ray/65536/6",
+      "group": "branch-misses",
+      "scope": "Vort only; excludes full output validation; no throughput conclusion from PMU timing",
+      "cycles": {
+        "base_per_call": 2698126.91,
+        "candidate_per_call": 2257915.845,
+        "candidate_over_base": 0.8368456786193204
+      },
+      "instructions": {
+        "base_per_call": 6719445.87,
+        "candidate_per_call": 5784984.79,
+        "candidate_over_base": 0.860931824129718
+      },
+      "third_event": {
+        "base_per_call": 17337.145,
+        "candidate_per_call": 17230.01,
+        "candidate_over_base": 0.9938204935126285
+      }
+    }
+  ],
+  "full_matrix": {
+    "schema": "vort.wide9-paired-summary.v2",
+    "method": "5000 fixed-row paired-log bootstrap resamples of outer AB/BA pairs; three children per variant with least-combined-time selection",
+    "seed": 4617,
+    "complete": true,
+    "groups": {
+      "target": {
+        "rows": 3,
+        "speedup_geomean": 1.1644208105802707,
+        "ci95": [
+          1.1606303565982743,
+          1.1680440748939616
+        ],
+        "minimum_row": 1.0174327731067998,
+        "reference_drift_geomean": 0.9992338298154441
+      },
+      "brotli": {
+        "rows": 72,
+        "speedup_geomean": 1.006608078731075,
+        "ci95": [
+          1.00573921498116,
+          1.0074958511454915
+        ],
+        "minimum_row": 0.9917714155696766,
+        "reference_drift_geomean": 0.9998114242090771
+      },
+      "controls": {
+        "rows": 75,
+        "speedup_geomean": 1.000295823550951,
+        "ci95": [
+          0.9994378022277134,
+          1.0011374815789258
+        ],
+        "minimum_row": 0.9917714155696766,
+        "reference_drift_geomean": 0.9998569623127204
+      },
+      "cross_codec": {
+        "rows": 6,
+        "speedup_geomean": 1.0007733559120247,
+        "ci95": [
+          0.9977939969479362,
+          1.0034875979523084
+        ],
+        "minimum_row": 0.9947158864896245,
+        "reference_drift_geomean": 1.0000917961976057
+      }
+    },
+    "rows": [
+      {
+        "key": "brotli-dickens-65536-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0029871833776502,
+        "ci95": [
+          0.9925297829578519,
+          1.0135547640917004
+        ],
+        "minimum_row": 1.0029871833776502,
+        "reference_drift_geomean": 0.9949802452294624
+      },
+      {
+        "key": "brotli-dickens-65536-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.998376680383516,
+        "ci95": [
+          0.9885894675704735,
+          1.010929515475451
+        ],
+        "minimum_row": 0.998376680383516,
+        "reference_drift_geomean": 1.0240746625304324
+      },
+      {
+        "key": "brotli-dickens-1048576-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9995899495299484,
+        "ci95": [
+          0.9968171993589625,
+          1.0014329337263006
+        ],
+        "minimum_row": 0.9995899495299484,
+        "reference_drift_geomean": 1.0027793036684476
+      },
+      {
+        "key": "brotli-dickens-1048576-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9986796373881215,
+        "ci95": [
+          0.9925685580548984,
+          1.0061498751613862
+        ],
+        "minimum_row": 0.9986796373881215,
+        "reference_drift_geomean": 1.0105639112211762
+      },
+      {
+        "key": "brotli-dickens-full-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0015926606587442,
+        "ci95": [
+          0.9991845859914029,
+          1.0044326939018806
+        ],
+        "minimum_row": 1.0015926606587442,
+        "reference_drift_geomean": 0.9957448906510568
+      },
+      {
+        "key": "brotli-dickens-full-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0055006023884367,
+        "ci95": [
+          0.9947213835275153,
+          1.016396629394006
+        ],
+        "minimum_row": 1.0055006023884367,
+        "reference_drift_geomean": 0.9958823567386381
+      },
+      {
+        "key": "brotli-mozilla-65536-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9987751817171038,
+        "ci95": [
+          0.9956773588065486,
+          1.0022994202371525
+        ],
+        "minimum_row": 0.9987751817171038,
+        "reference_drift_geomean": 0.999568718273144
+      },
+      {
+        "key": "brotli-mozilla-65536-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9969965667483458,
+        "ci95": [
+          0.9910955291386353,
+          1.0049364734322497
+        ],
+        "minimum_row": 0.9969965667483458,
+        "reference_drift_geomean": 0.9940335111226962
+      },
+      {
+        "key": "zstd-mozilla-1048576-3-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9947158864896245,
+        "ci95": [
+          0.9843618247194256,
+          1.0007197884033383
+        ],
+        "minimum_row": 0.9947158864896245,
+        "reference_drift_geomean": 0.9994288800555068
+      },
+      {
+        "key": "zstd-mozilla-1048576-3-prepared",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9997179487809885,
+        "ci95": [
+          0.9984101418473058,
+          1.000639689169381
+        ],
+        "minimum_row": 0.9997179487809885,
+        "reference_drift_geomean": 0.9958746066511774
+      },
+      {
+        "key": "brotli-mozilla-1048576-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0025594126655941,
+        "ci95": [
+          0.9992179155916395,
+          1.0060089023828431
+        ],
+        "minimum_row": 1.0025594126655941,
+        "reference_drift_geomean": 1.0031410092444888
+      },
+      {
+        "key": "brotli-mozilla-1048576-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0039574220482146,
+        "ci95": [
+          1.0008322213611371,
+          1.0066993713208086
+        ],
+        "minimum_row": 1.0039574220482146,
+        "reference_drift_geomean": 1.0045649554613674
+      },
+      {
+        "key": "brotli-mozilla-full-6-cold",
+        "target": true,
+        "rows": 1,
+        "speedup_geomean": 1.0174327731067998,
+        "ci95": [
+          1.0130847662375306,
+          1.0236108209895964
+        ],
+        "minimum_row": 1.0174327731067998,
+        "reference_drift_geomean": 1.0019383449186565
+      },
+      {
+        "key": "brotli-mozilla-full-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9982813890356484,
+        "ci95": [
+          0.9929233690058982,
+          1.00323639815952
+        ],
+        "minimum_row": 0.9982813890356484,
+        "reference_drift_geomean": 1.0009445212956498
+      },
+      {
+        "key": "deflate-mr-65536-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0013858843793064,
+        "ci95": [
+          0.9977968350865767,
+          1.0034707623029553
+        ],
+        "minimum_row": 1.0013858843793064,
+        "reference_drift_geomean": 1.001498831735635
+      },
+      {
+        "key": "deflate-mr-65536-6-prepared",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9988790822814466,
+        "ci95": [
+          0.9914704511285684,
+          1.002724621926948
+        ],
+        "minimum_row": 0.9988790822814466,
+        "reference_drift_geomean": 0.9958921132323474
+      },
+      {
+        "key": "brotli-mr-65536-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9926100659179931,
+        "ci95": [
+          0.988136547041724,
+          0.9979163786405312
+        ],
+        "minimum_row": 0.9926100659179931,
+        "reference_drift_geomean": 0.9947456084308949
+      },
+      {
+        "key": "brotli-mr-65536-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.001543037734725,
+        "ci95": [
+          0.9986579269308086,
+          1.0048510799434685
+        ],
+        "minimum_row": 1.001543037734725,
+        "reference_drift_geomean": 0.9999244128580882
+      },
+      {
+        "key": "brotli-mr-1048576-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9917714155696766,
+        "ci95": [
+          0.9802247506646847,
+          1.0034540956796894
+        ],
+        "minimum_row": 0.9917714155696766,
+        "reference_drift_geomean": 1.0000732145808113
+      },
+      {
+        "key": "brotli-mr-1048576-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0007770397553457,
+        "ci95": [
+          0.9986859547551067,
+          1.0022509764319878
+        ],
+        "minimum_row": 1.0007770397553457,
+        "reference_drift_geomean": 1.000074962824023
+      },
+      {
+        "key": "brotli-mr-full-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.008078278197009,
+        "ci95": [
+          1.0024906528347335,
+          1.0127953140591501
+        ],
+        "minimum_row": 1.008078278197009,
+        "reference_drift_geomean": 1.0008473970047667
+      },
+      {
+        "key": "brotli-mr-full-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0003458653604356,
+        "ci95": [
+          0.9963489004816856,
+          1.0043588645101467
+        ],
+        "minimum_row": 1.0003458653604356,
+        "reference_drift_geomean": 1.0020981789886485
+      },
+      {
+        "key": "zstd-nci-65536-19-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9990712355073775,
+        "ci95": [
+          0.988012498819058,
+          1.0080643759130299
+        ],
+        "minimum_row": 0.9990712355073775,
+        "reference_drift_geomean": 1.003620821509944
+      },
+      {
+        "key": "zstd-nci-65536-19-prepared",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0109438248282852,
+        "ci95": [
+          1.0031769264606887,
+          1.0202856534326048
+        ],
+        "minimum_row": 1.0109438248282852,
+        "reference_drift_geomean": 1.004269404901857
+      },
+      {
+        "key": "brotli-nci-65536-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9994204175708352,
+        "ci95": [
+          0.9904881056121102,
+          1.0054734944445407
+        ],
+        "minimum_row": 0.9994204175708352,
+        "reference_drift_geomean": 0.9955058386489422
+      },
+      {
+        "key": "brotli-nci-65536-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.994682676245939,
+        "ci95": [
+          0.9858349824261073,
+          1.00085900728022
+        ],
+        "minimum_row": 0.994682676245939,
+        "reference_drift_geomean": 1.0003762573816855
+      },
+      {
+        "key": "brotli-nci-1048576-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0028303441933006,
+        "ci95": [
+          0.9973085239871448,
+          1.008382737183761
+        ],
+        "minimum_row": 1.0028303441933006,
+        "reference_drift_geomean": 1.0030565389301738
+      },
+      {
+        "key": "brotli-nci-1048576-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.005709852222735,
+        "ci95": [
+          1.0008256872085466,
+          1.0090845031544873
+        ],
+        "minimum_row": 1.005709852222735,
+        "reference_drift_geomean": 0.9974553859339396
+      },
+      {
+        "key": "brotli-nci-full-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.003628275184771,
+        "ci95": [
+          1.0001611842516362,
+          1.0067642581626968
+        ],
+        "minimum_row": 1.003628275184771,
+        "reference_drift_geomean": 0.9994921806014404
+      },
+      {
+        "key": "brotli-nci-full-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0019741850594077,
+        "ci95": [
+          0.9956152232068681,
+          1.0107964281931325
+        ],
+        "minimum_row": 1.0019741850594077,
+        "reference_drift_geomean": 1.0008966115955478
+      },
+      {
+        "key": "brotli-ooffice-65536-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0078675184993258,
+        "ci95": [
+          1.0017288370712252,
+          1.0119207692748937
+        ],
+        "minimum_row": 1.0078675184993258,
+        "reference_drift_geomean": 1.003318754116645
+      },
+      {
+        "key": "brotli-ooffice-65536-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9970812344629888,
+        "ci95": [
+          0.9960146197891788,
+          0.9982425542818416
+        ],
+        "minimum_row": 0.9970812344629888,
+        "reference_drift_geomean": 1.0024421209686047
+      },
+      {
+        "key": "brotli-ooffice-1048576-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0062222900124282,
+        "ci95": [
+          1.001402751779311,
+          1.0113929483246622
+        ],
+        "minimum_row": 1.0062222900124282,
+        "reference_drift_geomean": 1.0013313514729925
+      },
+      {
+        "key": "brotli-ooffice-1048576-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9924697868440034,
+        "ci95": [
+          0.9872203377788724,
+          0.9980583292655392
+        ],
+        "minimum_row": 0.9924697868440034,
+        "reference_drift_geomean": 0.9920554931422261
+      },
+      {
+        "key": "brotli-ooffice-full-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0005469439930055,
+        "ci95": [
+          0.9947472032601374,
+          1.0052742394679803
+        ],
+        "minimum_row": 1.0005469439930055,
+        "reference_drift_geomean": 0.9975081327288309
+      },
+      {
+        "key": "brotli-ooffice-full-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0030972836471703,
+        "ci95": [
+          1.00089632584462,
+          1.0053030813268624
+        ],
+        "minimum_row": 1.0030972836471703,
+        "reference_drift_geomean": 1.0001131561223948
+      },
+      {
+        "key": "brotli-osdb-65536-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9960378306742969,
+        "ci95": [
+          0.9893819545150749,
+          1.0036271970872277
+        ],
+        "minimum_row": 0.9960378306742969,
+        "reference_drift_geomean": 1.0001560798310074
+      },
+      {
+        "key": "brotli-osdb-65536-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9976961897815217,
+        "ci95": [
+          0.9922095280647051,
+          1.0032131913166362
+        ],
+        "minimum_row": 0.9976961897815217,
+        "reference_drift_geomean": 1.0033380988405303
+      },
+      {
+        "key": "brotli-osdb-1048576-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9974122778286441,
+        "ci95": [
+          0.9869243821835578,
+          1.0049533722817037
+        ],
+        "minimum_row": 0.9974122778286441,
+        "reference_drift_geomean": 1.0048566228321503
+      },
+      {
+        "key": "brotli-osdb-1048576-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9977508295634928,
+        "ci95": [
+          0.9881515943089265,
+          1.0070548039506704
+        ],
+        "minimum_row": 0.9977508295634928,
+        "reference_drift_geomean": 1.00142497853199
+      },
+      {
+        "key": "brotli-osdb-full-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0023821927608085,
+        "ci95": [
+          0.995660090996616,
+          1.0093886472083242
+        ],
+        "minimum_row": 1.0023821927608085,
+        "reference_drift_geomean": 0.9980284680565015
+      },
+      {
+        "key": "brotli-osdb-full-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.999596522299848,
+        "ci95": [
+          0.9918470601262404,
+          1.0112781790432022
+        ],
+        "minimum_row": 0.999596522299848,
+        "reference_drift_geomean": 1.000574212130869
+      },
+      {
+        "key": "brotli-reymont-65536-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0021290674544145,
+        "ci95": [
+          0.9966229021977336,
+          1.0096809720587656
+        ],
+        "minimum_row": 1.0021290674544145,
+        "reference_drift_geomean": 1.0011808960604154
+      },
+      {
+        "key": "brotli-reymont-65536-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0012954594311256,
+        "ci95": [
+          0.9949922539422034,
+          1.0080914182320602
+        ],
+        "minimum_row": 1.0012954594311256,
+        "reference_drift_geomean": 1.0016855147161972
+      },
+      {
+        "key": "brotli-reymont-1048576-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9997722956874726,
+        "ci95": [
+          0.9976587156990754,
+          1.0023863112768785
+        ],
+        "minimum_row": 0.9997722956874726,
+        "reference_drift_geomean": 0.9987045905636226
+      },
+      {
+        "key": "brotli-reymont-1048576-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.003333451323034,
+        "ci95": [
+          0.9991918309864946,
+          1.0074922385523366
+        ],
+        "minimum_row": 1.003333451323034,
+        "reference_drift_geomean": 0.9946242511190935
+      },
+      {
+        "key": "brotli-reymont-full-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0001709521904412,
+        "ci95": [
+          0.9922657147497465,
+          1.0092143452917608
+        ],
+        "minimum_row": 1.0001709521904412,
+        "reference_drift_geomean": 1.000640418037861
+      },
+      {
+        "key": "brotli-reymont-full-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9926644309043441,
+        "ci95": [
+          0.9857971824758459,
+          0.9995795178759189
+        ],
+        "minimum_row": 0.9926644309043441,
+        "reference_drift_geomean": 0.9994324923450901
+      },
+      {
+        "key": "brotli-samba-65536-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9989561463758084,
+        "ci95": [
+          0.99311712994375,
+          1.0048294932124746
+        ],
+        "minimum_row": 0.9989561463758084,
+        "reference_drift_geomean": 0.9907817299933293
+      },
+      {
+        "key": "brotli-samba-65536-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0004287038294892,
+        "ci95": [
+          0.9993500344339079,
+          1.0017788463458974
+        ],
+        "minimum_row": 1.0004287038294892,
+        "reference_drift_geomean": 0.9918684911397686
+      },
+      {
+        "key": "brotli-samba-1048576-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9974210658717629,
+        "ci95": [
+          0.9911393603552081,
+          1.0037425839775207
+        ],
+        "minimum_row": 0.9974210658717629,
+        "reference_drift_geomean": 1.0007577080746
+      },
+      {
+        "key": "brotli-samba-1048576-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0073597434662944,
+        "ci95": [
+          0.9955577281095722,
+          1.019763213271892
+        ],
+        "minimum_row": 1.0073597434662944,
+        "reference_drift_geomean": 1.0010457621483797
+      },
+      {
+        "key": "brotli-samba-full-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0051721665025954,
+        "ci95": [
+          0.9982901688503536,
+          1.011988146908539
+        ],
+        "minimum_row": 1.0051721665025954,
+        "reference_drift_geomean": 1.0039601760973262
+      },
+      {
+        "key": "brotli-samba-full-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9999832868127967,
+        "ci95": [
+          0.99636073722156,
+          1.0040074440963678
+        ],
+        "minimum_row": 0.9999832868127967,
+        "reference_drift_geomean": 1.0012762502960624
+      },
+      {
+        "key": "brotli-sao-65536-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9983801626409333,
+        "ci95": [
+          0.9962124659742583,
+          1.0002224145208287
+        ],
+        "minimum_row": 0.9983801626409333,
+        "reference_drift_geomean": 1.0013179256732285
+      },
+      {
+        "key": "brotli-sao-65536-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9962139816210377,
+        "ci95": [
+          0.993126771116974,
+          0.9993107889550062
+        ],
+        "minimum_row": 0.9962139816210377,
+        "reference_drift_geomean": 1.0038617513219608
+      },
+      {
+        "key": "brotli-sao-1048576-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9971358213144517,
+        "ci95": [
+          0.9929410230306596,
+          1.001348341026036
+        ],
+        "minimum_row": 0.9971358213144517,
+        "reference_drift_geomean": 0.9999866309964428
+      },
+      {
+        "key": "brotli-sao-1048576-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9987163904770903,
+        "ci95": [
+          0.9942487410064421,
+          1.0054665039070854
+        ],
+        "minimum_row": 0.9987163904770903,
+        "reference_drift_geomean": 0.9995814096543577
+      },
+      {
+        "key": "brotli-sao-full-6-cold",
+        "target": true,
+        "rows": 1,
+        "speedup_geomean": 1.2890714404613701,
+        "ci95": [
+          1.2814745706629505,
+          1.2961743488220725
+        ],
+        "minimum_row": 1.2890714404613701,
+        "reference_drift_geomean": 0.9948241873567027
+      },
+      {
+        "key": "brotli-sao-full-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9987894484305357,
+        "ci95": [
+          0.9904018288752698,
+          1.007248101943689
+        ],
+        "minimum_row": 0.9987894484305357,
+        "reference_drift_geomean": 0.9973327949769659
+      },
+      {
+        "key": "brotli-webster-65536-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0038568302399875,
+        "ci95": [
+          0.9977636935243266,
+          1.012134768794902
+        ],
+        "minimum_row": 1.0038568302399875,
+        "reference_drift_geomean": 0.9970538808674724
+      },
+      {
+        "key": "brotli-webster-65536-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9974384984792202,
+        "ci95": [
+          0.9850204395022667,
+          1.0086893403044288
+        ],
+        "minimum_row": 0.9974384984792202,
+        "reference_drift_geomean": 1.0000358166797274
+      },
+      {
+        "key": "brotli-webster-1048576-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9935822147068974,
+        "ci95": [
+          0.9819606769001947,
+          1.0111259011451947
+        ],
+        "minimum_row": 0.9935822147068974,
+        "reference_drift_geomean": 0.993070494092736
+      },
+      {
+        "key": "brotli-webster-1048576-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.001821222154108,
+        "ci95": [
+          0.9991738895560347,
+          1.0039906883547054
+        ],
+        "minimum_row": 1.001821222154108,
+        "reference_drift_geomean": 0.9998357079263496
+      },
+      {
+        "key": "brotli-webster-full-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9992879115331484,
+        "ci95": [
+          0.9947994610848988,
+          1.0067371220517527
+        ],
+        "minimum_row": 0.9992879115331484,
+        "reference_drift_geomean": 1.005205754566746
+      },
+      {
+        "key": "brotli-webster-full-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0055992333105563,
+        "ci95": [
+          0.9903472137115266,
+          1.021086144368489
+        ],
+        "minimum_row": 1.0055992333105563,
+        "reference_drift_geomean": 1.0054491011931825
+      },
+      {
+        "key": "brotli-xml-65536-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9950817190185767,
+        "ci95": [
+          0.9857681888094122,
+          1.0014340322679163
+        ],
+        "minimum_row": 0.9950817190185767,
+        "reference_drift_geomean": 0.9938621727964434
+      },
+      {
+        "key": "brotli-xml-65536-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9968251016698595,
+        "ci95": [
+          0.9858084422035562,
+          1.0079648751009054
+        ],
+        "minimum_row": 0.9968251016698595,
+        "reference_drift_geomean": 0.9981217712834429
+      },
+      {
+        "key": "brotli-xml-1048576-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0063287232798315,
+        "ci95": [
+          0.9935720676850905,
+          1.0192491639358232
+        ],
+        "minimum_row": 1.0063287232798315,
+        "reference_drift_geomean": 0.9952068899760047
+      },
+      {
+        "key": "brotli-xml-1048576-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9962658460314852,
+        "ci95": [
+          0.9921551483190054,
+          1.0004795607881425
+        ],
+        "minimum_row": 0.9962658460314852,
+        "reference_drift_geomean": 0.9902635017640811
+      },
+      {
+        "key": "brotli-xml-full-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9976418923970579,
+        "ci95": [
+          0.9926700946092863,
+          1.000988830647341
+        ],
+        "minimum_row": 0.9976418923970579,
+        "reference_drift_geomean": 0.9963876346646178
+      },
+      {
+        "key": "brotli-xml-full-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0084299628903282,
+        "ci95": [
+          0.9976076486726101,
+          1.0150278328558773
+        ],
+        "minimum_row": 1.0084299628903282,
+        "reference_drift_geomean": 1.0038393867317044
+      },
+      {
+        "key": "brotli-x-ray-65536-6-cold",
+        "target": true,
+        "rows": 1,
+        "speedup_geomean": 1.2037801182824532,
+        "ci95": [
+          1.1972681036353097,
+          1.2101372842750688
+        ],
+        "minimum_row": 1.2037801182824532,
+        "reference_drift_geomean": 1.000953847902899
+      },
+      {
+        "key": "brotli-x-ray-65536-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0068182495242406,
+        "ci95": [
+          0.9945306639866699,
+          1.0174975326331333
+        ],
+        "minimum_row": 1.0068182495242406,
+        "reference_drift_geomean": 1.0022663307917068
+      },
+      {
+        "key": "brotli-x-ray-1048576-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0036873001272832,
+        "ci95": [
+          0.9932136052983257,
+          1.0142714427821515
+        ],
+        "minimum_row": 1.0036873001272832,
+        "reference_drift_geomean": 1.0029020405589568
+      },
+      {
+        "key": "brotli-x-ray-1048576-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0021243963167166,
+        "ci95": [
+          0.99872703266869,
+          1.0055333167559175
+        ],
+        "minimum_row": 1.0021243963167166,
+        "reference_drift_geomean": 0.9990782470126779
+      },
+      {
+        "key": "brotli-x-ray-full-6-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 1.0008053994120014,
+        "ci95": [
+          0.9982486518823666,
+          1.0039155181207657
+        ],
+        "minimum_row": 1.0008053994120014,
+        "reference_drift_geomean": 0.9968191043833886
+      },
+      {
+        "key": "brotli-x-ray-full-11-cold",
+        "target": false,
+        "rows": 1,
+        "speedup_geomean": 0.9957524456458405,
+        "ci95": [
+          0.9910358361486445,
+          1.0015017544007674
+        ],
+        "minimum_row": 0.9957524456458405,
+        "reference_drift_geomean": 0.9961057061734291
+      }
+    ],
+    "gates": {
+      "target_geomean": true,
+      "target_ci_excludes_parity": true,
+      "cliff": true,
+      "controls": true,
+      "whole_brotli_positive": true
+    },
+    "interpretation": "Development host observation on declared target; no claim of industry parity or dedicated-host certification"
+  },
+  "current_brotli_reference_points": {
+    "schema": "vort.wide9-reference-points.v1",
+    "epoch": "full-matrix-isolated",
+    "rows": 72,
+    "lifecycle": "matched-cold",
+    "reference": {
+      "encoder": "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlienc.so.1.2.0",
+      "decoder": "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlidec.so.1.2.0",
+      "common": "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlicommon.so.1.2.0",
+      "version": "1.2.0",
+      "source_revision": "558fc647cdaf391228d614ca85f711e02e4e583b",
+      "compiler": "GCC11.4.0",
+      "flags": "Release -O3 -march=skylake",
+      "provenance_cache": "/home/passchaos/project-z/vort/zig-out/br-interval-cost-20261102/reference/CMakeCache.txt",
+      "file_sha256": {
+        "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlienc.so.1.2.0": "916611262bd0975d4b75e6a19d957de5747eb182f2c36022a459bd21b6e40b6d",
+        "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlidec.so.1.2.0": "916a4e22b249bb9b5024ed6d6956431fbcdea31f0cf157474de36c529a961750",
+        "/tmp/vort-decode-current-20261125.NcQHi5/references/brotli/libbrotlicommon.so.1.2.0": "d049d028ce0ee836b2f90579b1fba73ac2c8cdde4e2014721eb93c107a399dfb"
+      }
+    },
+    "probes": {
+      "base": "3be3e8b57050c9137a25bac491759e33e11d8ecbd50e652a3682a9119aeeeab6",
+      "candidate": "d1265874c68d6953b63f5a722d0fade70d6a2be94a1804aa7aaecce594794619"
+    },
+    "method": "Equal fixed-row log means of four selected outer children per variant and all six measured Vort/reference pairs; no new timing and no ranking confidence interval claimed",
+    "groups": {
+      "base": {
+        "time_ratio": 1.1951897350581728,
+        "throughput_ratio": 0.8366872394125168,
+        "vort_mib_s": 399.756139201917,
+        "reference_mib_s": 477.7844341006172
+      },
+      "candidate": {
+        "time_ratio": 1.1881591952722765,
+        "throughput_ratio": 0.841638059932568,
+        "vort_mib_s": 402.2159755304924,
+        "reference_mib_s": 477.89660981196363
+      }
+    }
+  },
+  "codec_text": {
+    "scope": "Union of br.* function symbol ranges plus complete .vort_br_* executable sections; includes their padding, excludes shared Huffman/match-copy/stdlib functions",
+    "base": {
+      "brotli_exclusive_code_bytes": 192081,
+      "all_executable_section_bytes": 1239368,
+      "dedicated_brotli_sections": {
+        ".vort_br_wide_lookup10_aux": 7793,
+        ".vort_br_paired_literal": 15035,
+        ".vort_br_wide_lookup9": 26985
+      },
+      "merged_brotli_code_ranges": [
+        [
+          19011632,
+          19021882
+        ],
+        [
+          19022256,
+          19023015
+        ],
+        [
+          19023024,
+          19023152
+        ],
+        [
+          19024512,
+          19024822
+        ],
+        [
+          19024832,
+          19027105
+        ],
+        [
+          19027120,
+          19027450
+        ],
+        [
+          19027456,
+          19029178
+        ],
+        [
+          19031968,
+          19032572
+        ],
+        [
+          19032576,
+          19032767
+        ],
+        [
+          19032768,
+          19033349
+        ],
+        [
+          19033712,
+          19038630
+        ],
+        [
+          19038640,
+          19040796
+        ],
+        [
+          19040800,
+          19042806
+        ],
+        [
+          19042816,
+          19047221
+        ],
+        [
+          19047232,
+          19051371
+        ],
+        [
+          19051888,
+          19052291
+        ],
+        [
+          19054192,
+          19054523
+        ],
+        [
+          19054944,
+          19056223
+        ],
+        [
+          19057728,
+          19062523
+        ],
+        [
+          19062528,
+          19063350
+        ],
+        [
+          19063360,
+          19064042
+        ],
+        [
+          19064048,
+          19069141
+        ],
+        [
+          19070192,
+          19075783
+        ],
+        [
+          19075792,
+          19076487
+        ],
+        [
+          19076496,
+          19080344
+        ],
+        [
+          19081392,
+          19082202
+        ],
+        [
+          19082208,
+          19087164
+        ],
+        [
+          19087168,
+          19092136
+        ],
+        [
+          19092144,
+          19094146
+        ],
+        [
+          19094704,
+          19099945
+        ],
+        [
+          19102560,
+          19110324
+        ],
+        [
+          19110336,
+          19111414
+        ],
+        [
+          19111424,
+          19112133
+        ],
+        [
+          19112144,
+          19119960
+        ],
+        [
+          19119968,
+          19129914
+        ],
+        [
+          19129920,
+          19138085
+        ],
+        [
+          19138096,
+          19145997
+        ],
+        [
+          19146000,
+          19146348
+        ],
+        [
+          19146352,
+          19149944
+        ],
+        [
+          19149952,
+          19154875
+        ],
+        [
+          19154880,
+          19157561
+        ],
+        [
+          19157568,
+          19162078
+        ],
+        [
+          19162080,
+          19162667
+        ],
+        [
+          19162672,
+          19163511
+        ],
+        [
+          19163520,
+          19168315
+        ],
+        [
+          19168320,
+          19168646
+        ],
+        [
+          19531520,
+          19539313
+        ],
+        [
+          19539328,
+          19554363
+        ],
+        [
+          19554368,
+          19581353
+        ]
+      ]
+    },
+    "candidate": {
+      "brotli_exclusive_code_bytes": 208630,
+      "all_executable_section_bytes": 1255917,
+      "dedicated_brotli_sections": {
+        ".vort_br_wide_lookup10_aux": 7793,
+        ".vort_br_paired_literal": 15035,
+        ".vort_br_wide_lookup9": 27305,
+        ".vort_br_wide_lookup9_independent": 16229
+      },
+      "merged_brotli_code_ranges": [
+        [
+          19011888,
+          19022138
+        ],
+        [
+          19022512,
+          19023271
+        ],
+        [
+          19023280,
+          19023408
+        ],
+        [
+          19024768,
+          19025078
+        ],
+        [
+          19025088,
+          19027361
+        ],
+        [
+          19027376,
+          19027706
+        ],
+        [
+          19027712,
+          19029434
+        ],
+        [
+          19032224,
+          19032828
+        ],
+        [
+          19032832,
+          19033023
+        ],
+        [
+          19033024,
+          19033605
+        ],
+        [
+          19033968,
+          19038886
+        ],
+        [
+          19038896,
+          19041052
+        ],
+        [
+          19041056,
+          19043062
+        ],
+        [
+          19043072,
+          19047477
+        ],
+        [
+          19047488,
+          19051627
+        ],
+        [
+          19052144,
+          19052547
+        ],
+        [
+          19054448,
+          19054779
+        ],
+        [
+          19055200,
+          19056479
+        ],
+        [
+          19057984,
+          19062779
+        ],
+        [
+          19062784,
+          19063606
+        ],
+        [
+          19063616,
+          19064298
+        ],
+        [
+          19064304,
+          19069397
+        ],
+        [
+          19070448,
+          19076039
+        ],
+        [
+          19076048,
+          19076743
+        ],
+        [
+          19076752,
+          19080600
+        ],
+        [
+          19081648,
+          19082458
+        ],
+        [
+          19082464,
+          19087420
+        ],
+        [
+          19087424,
+          19092392
+        ],
+        [
+          19092400,
+          19094402
+        ],
+        [
+          19094960,
+          19100201
+        ],
+        [
+          19102816,
+          19110580
+        ],
+        [
+          19110592,
+          19111670
+        ],
+        [
+          19111680,
+          19112389
+        ],
+        [
+          19112400,
+          19120216
+        ],
+        [
+          19120224,
+          19130170
+        ],
+        [
+          19130176,
+          19138341
+        ],
+        [
+          19138352,
+          19146253
+        ],
+        [
+          19146256,
+          19146604
+        ],
+        [
+          19146608,
+          19150200
+        ],
+        [
+          19150208,
+          19155131
+        ],
+        [
+          19155136,
+          19157817
+        ],
+        [
+          19157824,
+          19162334
+        ],
+        [
+          19162336,
+          19162923
+        ],
+        [
+          19162928,
+          19163767
+        ],
+        [
+          19163776,
+          19168571
+        ],
+        [
+          19168576,
+          19168902
+        ],
+        [
+          19531776,
+          19539569
+        ],
+        [
+          19539584,
+          19554619
+        ],
+        [
+          19554624,
+          19581929
+        ],
+        [
+          19581952,
+          19598181
+        ]
+      ]
+    },
+    "brotli_exclusive_growth": 0.08615636111848657,
+    "whole_executable_growth": 0.013352773348997315
+  },
+  "counts": {
+    "full_raw_children": 1872,
+    "full_outer_pairs": 312,
+    "full_selected_reports": 624,
+    "full_measured_inner_pairs": 11232,
+    "isolation_checkpoints": 157,
+    "quarantined_full_raw_children": 1872,
+    "quarantined_confirmation_raw_children": 120,
+    "pinned_screen_reports": 72,
+    "pmu_reports": 24,
+    "rejected_epoch_reports": 9
+  },
+  "timing_eligibility": {
+    "full-matrix": false,
+    "control-confirmation": false,
+    "full-matrix-isolated": true
+  },
+  "timing_quarantine": {
+    "schema": "vort.wide9-timing-quarantine.v1",
+    "timing_eligible": false,
+    "epochs": [
+      "full-matrix",
+      "control-confirmation"
+    ],
+    "reason": "Compiler child 221777, PPID209868, was omitted by single-thread children-file traversal. Parent SIGSTOP does not stop its children; the intended no-build timing condition was not established.",
+    "root_cause": "/proc/PID/task/PID/children lists only children of that thread; build worker threads created other child processes.",
+    "original_paused_pids": [
+      209866,
+      209868,
+      257021
+    ],
+    "omitted_compiler_observed_at_correction": {
+      "pid": 221777,
+      "ppid": 209868,
+      "command": "zig",
+      "state": "R",
+      "cpu_ticks": 288328,
+      "starttime": 265225000
+    },
+    "policy": "Retain every original sample and original gate result, including confirmation acceptance=true, as inadmissible timing evidence. Do not pool into the corrected isolated epoch. Output and guard validation remain recorded correctness observations.",
+    "original_artifact_sha256": {
+      "full-matrix/manifest.json": "e6517ec8bde5233b49faa617ea9b078d19f7463702af4309ec71da52843e9cf3",
+      "full-matrix/rows.json": "328ab19bd809a4e38ace0850bb6203a629e118716c7a2218ce32edd3ecc105fa",
+      "full-matrix/summary.json": "f24f4d640f27be4fd6500d8d250a85ff376fee0676a9637b1d13a73aefef56c3",
+      "control-confirmation/plan.json": "662a86d884f25a3c32ee7012068a8505ac693d3d1f8092c564843aa71ed4c23b",
+      "control-confirmation/summary.json": "35bd31031fe2324398212f2a3c59df8952fbe261c9672a6a2aeefa285d727768"
+    }
+  },
+  "quarantined_results": {
+    "full-matrix": {
+      "timing_eligible": false,
+      "original_summary": {
+        "schema": "vort.wide9-paired-summary.v1",
+        "method": "5000 fixed-row paired-log bootstrap resamples of outer AB/BA pairs; three children per variant with least-combined-time selection",
+        "seed": 4617,
+        "complete": true,
+        "groups": {
+          "target": {
+            "rows": 3,
+            "speedup_geomean": 1.1636778762949984,
+            "ci95": [
+              1.1621148427231391,
+              1.1653495915280168
+            ],
+            "minimum_row": 1.0168523680960577,
+            "reference_drift_geomean": 0.9988862701047444
+          },
+          "brotli": {
+            "rows": 72,
+            "speedup_geomean": 1.006197982362676,
+            "ci95": [
+              1.0050366340967292,
+              1.0072621244066682
+            ],
+            "minimum_row": 0.9717138263100811,
+            "reference_drift_geomean": 1.0001646274859741
+          },
+          "controls": {
+            "rows": 75,
+            "speedup_geomean": 0.9998479853818267,
+            "ci95": [
+              0.9987140362252128,
+              1.000916574901279
+            ],
+            "minimum_row": 0.9717138263100811,
+            "reference_drift_geomean": 0.9999620117881143
+          },
+          "cross_codec": {
+            "rows": 6,
+            "speedup_geomean": 0.9997462448314328,
+            "ci95": [
+              0.9959089025957957,
+              1.0035081382682582
+            ],
+            "minimum_row": 0.9932965712659743,
+            "reference_drift_geomean": 0.9969971135288441
+          }
+        },
+        "rows": [
+          {
+            "key": "brotli-dickens-65536-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9945672898110961,
+            "ci95": [
+              0.9871584450752585,
+              1.00203173958237
+            ],
+            "minimum_row": 0.9945672898110961,
+            "reference_drift_geomean": 0.9921911475129461
+          },
+          {
+            "key": "brotli-dickens-65536-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9987185730863,
+            "ci95": [
+              0.9934033576124929,
+              1.0068096945099618
+            ],
+            "minimum_row": 0.9987185730863,
+            "reference_drift_geomean": 1.0030914876065984
+          },
+          {
+            "key": "brotli-dickens-1048576-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9969275906826996,
+            "ci95": [
+              0.9916327344709801,
+              1.0023027442521362
+            ],
+            "minimum_row": 0.9969275906826996,
+            "reference_drift_geomean": 1.0031185748525842
+          },
+          {
+            "key": "brotli-dickens-1048576-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9970036326487696,
+            "ci95": [
+              0.9854726611848068,
+              1.0061262316360744
+            ],
+            "minimum_row": 0.9970036326487696,
+            "reference_drift_geomean": 0.9941775320141623
+          },
+          {
+            "key": "brotli-dickens-full-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.991653328507237,
+            "ci95": [
+              0.9872235249623813,
+              0.9957722966890378
+            ],
+            "minimum_row": 0.991653328507237,
+            "reference_drift_geomean": 1.00677475337631
+          },
+          {
+            "key": "brotli-dickens-full-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9717138263100811,
+            "ci95": [
+              0.9168674478654364,
+              1.0059899030015684
+            ],
+            "minimum_row": 0.9717138263100811,
+            "reference_drift_geomean": 0.9967667017879889
+          },
+          {
+            "key": "brotli-mozilla-65536-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0043560393719158,
+            "ci95": [
+              0.9988056181097099,
+              1.0099373046498434
+            ],
+            "minimum_row": 1.0043560393719158,
+            "reference_drift_geomean": 1.0022830580018889
+          },
+          {
+            "key": "brotli-mozilla-65536-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0067154418131348,
+            "ci95": [
+              1.0027481791864787,
+              1.010507083906307
+            ],
+            "minimum_row": 1.0067154418131348,
+            "reference_drift_geomean": 1.0077218810759248
+          },
+          {
+            "key": "zstd-mozilla-1048576-3-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9932965712659743,
+            "ci95": [
+              0.982915240878006,
+              1.0037875469378308
+            ],
+            "minimum_row": 0.9932965712659743,
+            "reference_drift_geomean": 0.995527347575409
+          },
+          {
+            "key": "zstd-mozilla-1048576-3-prepared",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9981027040087929,
+            "ci95": [
+              0.9868038073431126,
+              1.0095309729619653
+            ],
+            "minimum_row": 0.9981027040087929,
+            "reference_drift_geomean": 0.9987958098126692
+          },
+          {
+            "key": "brotli-mozilla-1048576-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9984893658277009,
+            "ci95": [
+              0.991392548961977,
+              1.007810108473397
+            ],
+            "minimum_row": 0.9984893658277009,
+            "reference_drift_geomean": 1.0000026881657555
+          },
+          {
+            "key": "brotli-mozilla-1048576-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0023776597261407,
+            "ci95": [
+              0.9968025145165906,
+              1.0079335687292896
+            ],
+            "minimum_row": 1.0023776597261407,
+            "reference_drift_geomean": 0.9990534982387446
+          },
+          {
+            "key": "brotli-mozilla-full-6-cold",
+            "target": true,
+            "rows": 1,
+            "speedup_geomean": 1.0168523680960577,
+            "ci95": [
+              1.014399189625863,
+              1.0197695819128318
+            ],
+            "minimum_row": 1.0168523680960577,
+            "reference_drift_geomean": 0.9958587151124534
+          },
+          {
+            "key": "brotli-mozilla-full-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9920892412947956,
+            "ci95": [
+              0.981256431325328,
+              1.0019557252185443
+            ],
+            "minimum_row": 0.9920892412947956,
+            "reference_drift_geomean": 0.9944550630602805
+          },
+          {
+            "key": "deflate-mr-65536-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.999018653366708,
+            "ci95": [
+              0.9919149085555953,
+              1.002670614237565
+            ],
+            "minimum_row": 0.999018653366708,
+            "reference_drift_geomean": 0.9938250207934521
+          },
+          {
+            "key": "deflate-mr-65536-6-prepared",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0019824224877565,
+            "ci95": [
+              0.9989537687188569,
+              1.0039564934401788
+            ],
+            "minimum_row": 1.0019824224877565,
+            "reference_drift_geomean": 0.999093220114207
+          },
+          {
+            "key": "brotli-mr-65536-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9974907050657754,
+            "ci95": [
+              0.9887122230387412,
+              1.006347128626153
+            ],
+            "minimum_row": 0.9974907050657754,
+            "reference_drift_geomean": 0.9963180605257907
+          },
+          {
+            "key": "brotli-mr-65536-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0039065229396151,
+            "ci95": [
+              0.9986081548292103,
+              1.010162320179118
+            ],
+            "minimum_row": 1.0039065229396151,
+            "reference_drift_geomean": 1.0021878781017386
+          },
+          {
+            "key": "brotli-mr-1048576-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9905232919793965,
+            "ci95": [
+              0.9866200050558731,
+              0.9937926459580999
+            ],
+            "minimum_row": 0.9905232919793965,
+            "reference_drift_geomean": 0.9960178611488204
+          },
+          {
+            "key": "brotli-mr-1048576-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9993846574856426,
+            "ci95": [
+              0.9927753230227921,
+              1.0063992926158427
+            ],
+            "minimum_row": 0.9993846574856426,
+            "reference_drift_geomean": 0.9957547958607528
+          },
+          {
+            "key": "brotli-mr-full-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9964279352785099,
+            "ci95": [
+              0.9924296637061624,
+              1.0014239952301092
+            ],
+            "minimum_row": 0.9964279352785099,
+            "reference_drift_geomean": 0.9923802998745348
+          },
+          {
+            "key": "brotli-mr-full-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9955540876854808,
+            "ci95": [
+              0.9890799624213412,
+              1.0064652072880949
+            ],
+            "minimum_row": 0.9955540876854808,
+            "reference_drift_geomean": 1.0055659529592154
+          },
+          {
+            "key": "zstd-nci-65536-19-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.00328836924932,
+            "ci95": [
+              0.9969647047646737,
+              1.0096521442136281
+            ],
+            "minimum_row": 1.00328836924932,
+            "reference_drift_geomean": 1.0001233560861216
+          },
+          {
+            "key": "zstd-nci-65536-19-prepared",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0028247476496128,
+            "ci95": [
+              0.9896412472442312,
+              1.0135349877223716
+            ],
+            "minimum_row": 1.0028247476496128,
+            "reference_drift_geomean": 0.9946355815591037
+          },
+          {
+            "key": "brotli-nci-65536-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0105596971349886,
+            "ci95": [
+              1.0043016468635104,
+              1.0162722730386158
+            ],
+            "minimum_row": 1.0105596971349886,
+            "reference_drift_geomean": 1.0034882345441147
+          },
+          {
+            "key": "brotli-nci-65536-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.993514809590704,
+            "ci95": [
+              0.9850552390698657,
+              1.0005866214371573
+            ],
+            "minimum_row": 0.993514809590704,
+            "reference_drift_geomean": 1.0025644370048807
+          },
+          {
+            "key": "brotli-nci-1048576-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0036371476580443,
+            "ci95": [
+              1.0007224912272832,
+              1.0069091654619644
+            ],
+            "minimum_row": 1.0036371476580443,
+            "reference_drift_geomean": 0.9917012781048692
+          },
+          {
+            "key": "brotli-nci-1048576-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.000030048478979,
+            "ci95": [
+              0.9973184909305969,
+              1.002016504903762
+            ],
+            "minimum_row": 1.000030048478979,
+            "reference_drift_geomean": 1.0003204114342081
+          },
+          {
+            "key": "brotli-nci-full-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0023748455442887,
+            "ci95": [
+              0.9947526955681595,
+              1.0087844445402327
+            ],
+            "minimum_row": 1.0023748455442887,
+            "reference_drift_geomean": 1.003064625433543
+          },
+          {
+            "key": "brotli-nci-full-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9834236041929195,
+            "ci95": [
+              0.957914764610342,
+              1.007852272800845
+            ],
+            "minimum_row": 0.9834236041929195,
+            "reference_drift_geomean": 0.9600005083821462
+          },
+          {
+            "key": "brotli-ooffice-65536-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0131583080188615,
+            "ci95": [
+              1.0071729451921252,
+              1.0191792402761894
+            ],
+            "minimum_row": 1.0131583080188615,
+            "reference_drift_geomean": 0.997909075003558
+          },
+          {
+            "key": "brotli-ooffice-65536-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0004892874526374,
+            "ci95": [
+              0.9957502177002654,
+              1.004891011536692
+            ],
+            "minimum_row": 1.0004892874526374,
+            "reference_drift_geomean": 0.9978990326906915
+          },
+          {
+            "key": "brotli-ooffice-1048576-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0009329763380603,
+            "ci95": [
+              0.9959124386583126,
+              1.005801489193122
+            ],
+            "minimum_row": 1.0009329763380603,
+            "reference_drift_geomean": 1.0048828851904477
+          },
+          {
+            "key": "brotli-ooffice-1048576-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0038764771621682,
+            "ci95": [
+              0.9957312423438256,
+              1.0142387488281874
+            ],
+            "minimum_row": 1.0038764771621682,
+            "reference_drift_geomean": 1.010863689292196
+          },
+          {
+            "key": "brotli-ooffice-full-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9984285076202256,
+            "ci95": [
+              0.9935264553996015,
+              1.0032745065095265
+            ],
+            "minimum_row": 0.9984285076202256,
+            "reference_drift_geomean": 0.9973838680323538
+          },
+          {
+            "key": "brotli-ooffice-full-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.000320770203471,
+            "ci95": [
+              0.9875595638156638,
+              1.0075257096769707
+            ],
+            "minimum_row": 1.000320770203471,
+            "reference_drift_geomean": 1.0119683851362504
+          },
+          {
+            "key": "brotli-osdb-65536-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9967218073070926,
+            "ci95": [
+              0.989375625588648,
+              1.0041225349274623
+            ],
+            "minimum_row": 0.9967218073070926,
+            "reference_drift_geomean": 0.9952260279459473
+          },
+          {
+            "key": "brotli-osdb-65536-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0038135225605451,
+            "ci95": [
+              0.9990886443342112,
+              1.0106927994764474
+            ],
+            "minimum_row": 1.0038135225605451,
+            "reference_drift_geomean": 1.000261397265021
+          },
+          {
+            "key": "brotli-osdb-1048576-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.000117753399465,
+            "ci95": [
+              0.9977370414277625,
+              1.0024633747025513
+            ],
+            "minimum_row": 1.000117753399465,
+            "reference_drift_geomean": 1.001302375040679
+          },
+          {
+            "key": "brotli-osdb-1048576-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.998946475018308,
+            "ci95": [
+              0.9948134528645011,
+              1.0030966681020765
+            ],
+            "minimum_row": 0.998946475018308,
+            "reference_drift_geomean": 0.9988739586819053
+          },
+          {
+            "key": "brotli-osdb-full-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.995126990010066,
+            "ci95": [
+              0.9816856464882074,
+              1.0091246922740313
+            ],
+            "minimum_row": 0.995126990010066,
+            "reference_drift_geomean": 1.0004903248569403
+          },
+          {
+            "key": "brotli-osdb-full-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0136956567414106,
+            "ci95": [
+              1.00723871832389,
+              1.0201939875845492
+            ],
+            "minimum_row": 1.0136956567414106,
+            "reference_drift_geomean": 1.0212168001873667
+          },
+          {
+            "key": "brotli-reymont-65536-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0048474876171365,
+            "ci95": [
+              0.9943873126223683,
+              1.015417695452763
+            ],
+            "minimum_row": 1.0048474876171365,
+            "reference_drift_geomean": 1.001035879891709
+          },
+          {
+            "key": "brotli-reymont-65536-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0064907388675997,
+            "ci95": [
+              1.0004808904170706,
+              1.012536688235942
+            ],
+            "minimum_row": 1.0064907388675997,
+            "reference_drift_geomean": 1.0043439402544942
+          },
+          {
+            "key": "brotli-reymont-1048576-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9915149563106223,
+            "ci95": [
+              0.975607413344823,
+              1.0043311309145009
+            ],
+            "minimum_row": 0.9915149563106223,
+            "reference_drift_geomean": 0.9925276935355076
+          },
+          {
+            "key": "brotli-reymont-1048576-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0158840421266428,
+            "ci95": [
+              1.0081489682900178,
+              1.0232807668823891
+            ],
+            "minimum_row": 1.0158840421266428,
+            "reference_drift_geomean": 1.007639995114147
+          },
+          {
+            "key": "brotli-reymont-full-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9974682042195434,
+            "ci95": [
+              0.9914233186605239,
+              1.0033486773592533
+            ],
+            "minimum_row": 0.9974682042195434,
+            "reference_drift_geomean": 1.0025478579405884
+          },
+          {
+            "key": "brotli-reymont-full-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9949297337582956,
+            "ci95": [
+              0.9813609532415344,
+              1.0093062423944452
+            ],
+            "minimum_row": 0.9949297337582956,
+            "reference_drift_geomean": 1.0110622088706853
+          },
+          {
+            "key": "brotli-samba-65536-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0037536146625945,
+            "ci95": [
+              0.997151334885747,
+              1.0078643484038017
+            ],
+            "minimum_row": 1.0037536146625945,
+            "reference_drift_geomean": 0.9969775334928486
+          },
+          {
+            "key": "brotli-samba-65536-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9988762403057746,
+            "ci95": [
+              0.9882322001757524,
+              1.0098428382722315
+            ],
+            "minimum_row": 0.9988762403057746,
+            "reference_drift_geomean": 0.9990352790981235
+          },
+          {
+            "key": "brotli-samba-1048576-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0017178930723933,
+            "ci95": [
+              0.9965328177212398,
+              1.0069299469694803
+            ],
+            "minimum_row": 1.0017178930723933,
+            "reference_drift_geomean": 0.9997821549474273
+          },
+          {
+            "key": "brotli-samba-1048576-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0022114326531508,
+            "ci95": [
+              0.9995809587814306,
+              1.0059423360133586
+            ],
+            "minimum_row": 1.0022114326531508,
+            "reference_drift_geomean": 0.9991324167499649
+          },
+          {
+            "key": "brotli-samba-full-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9984414930005113,
+            "ci95": [
+              0.9945463553749269,
+              1.0009172937749382
+            ],
+            "minimum_row": 0.9984414930005113,
+            "reference_drift_geomean": 0.9990202010662244
+          },
+          {
+            "key": "brotli-samba-full-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0008941495145522,
+            "ci95": [
+              0.9930885541639545,
+              1.0072454422542438
+            ],
+            "minimum_row": 1.0008941495145522,
+            "reference_drift_geomean": 1.0033865348955635
+          },
+          {
+            "key": "brotli-sao-65536-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0008257433960677,
+            "ci95": [
+              0.9974257944056151,
+              1.003425893460095
+            ],
+            "minimum_row": 1.0008257433960677,
+            "reference_drift_geomean": 1.0005911603093725
+          },
+          {
+            "key": "brotli-sao-65536-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9981163509706594,
+            "ci95": [
+              0.9934302711192583,
+              1.0028245353874359
+            ],
+            "minimum_row": 0.9981163509706594,
+            "reference_drift_geomean": 0.9978040478764397
+          },
+          {
+            "key": "brotli-sao-1048576-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9997124888513765,
+            "ci95": [
+              0.9934514150130532,
+              1.0049510964670445
+            ],
+            "minimum_row": 0.9997124888513765,
+            "reference_drift_geomean": 0.9996130156858218
+          },
+          {
+            "key": "brotli-sao-1048576-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0004908973951439,
+            "ci95": [
+              0.9917548970350286,
+              1.0073574954441573
+            ],
+            "minimum_row": 1.0004908973951439,
+            "reference_drift_geomean": 1.00156806183075
+          },
+          {
+            "key": "brotli-sao-full-6-cold",
+            "target": true,
+            "rows": 1,
+            "speedup_geomean": 1.2896872015631031,
+            "ci95": [
+              1.2866083698258866,
+              1.2929471576973164
+            ],
+            "minimum_row": 1.2896872015631031,
+            "reference_drift_geomean": 0.9982628004315467
+          },
+          {
+            "key": "brotli-sao-full-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.998808963891911,
+            "ci95": [
+              0.9864048927015584,
+              1.0073902854329355
+            ],
+            "minimum_row": 0.998808963891911,
+            "reference_drift_geomean": 0.9979125244195455
+          },
+          {
+            "key": "brotli-webster-65536-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0007321198958774,
+            "ci95": [
+              0.9983635622649497,
+              1.0023284897999847
+            ],
+            "minimum_row": 1.0007321198958774,
+            "reference_drift_geomean": 1.0022059397931595
+          },
+          {
+            "key": "brotli-webster-65536-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.00338593685074,
+            "ci95": [
+              0.996349311967407,
+              1.0098059955475713
+            ],
+            "minimum_row": 1.00338593685074,
+            "reference_drift_geomean": 1.001076962415914
+          },
+          {
+            "key": "brotli-webster-1048576-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9965039046143453,
+            "ci95": [
+              0.9946104212015237,
+              0.9986061527970564
+            ],
+            "minimum_row": 0.9965039046143453,
+            "reference_drift_geomean": 1.0020947689992767
+          },
+          {
+            "key": "brotli-webster-1048576-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0002495445515989,
+            "ci95": [
+              0.9980459565710197,
+              1.0027384232281544
+            ],
+            "minimum_row": 1.0002495445515989,
+            "reference_drift_geomean": 0.9968049864072565
+          },
+          {
+            "key": "brotli-webster-full-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0087727789586125,
+            "ci95": [
+              1.0044367774236322,
+              1.0131274983559153
+            ],
+            "minimum_row": 1.0087727789586125,
+            "reference_drift_geomean": 1.0021946025784445
+          },
+          {
+            "key": "brotli-webster-full-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9989633540647356,
+            "ci95": [
+              0.9971696834956936,
+              1.0007602510195808
+            ],
+            "minimum_row": 0.9989633540647356,
+            "reference_drift_geomean": 1.0002771932198162
+          },
+          {
+            "key": "brotli-xml-65536-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.002013473272142,
+            "ci95": [
+              0.9956900823812013,
+              1.0086576869308346
+            ],
+            "minimum_row": 1.002013473272142,
+            "reference_drift_geomean": 1.0008315032213702
+          },
+          {
+            "key": "brotli-xml-65536-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.003959198917128,
+            "ci95": [
+              0.9991889198545391,
+              1.0076241480330512
+            ],
+            "minimum_row": 1.003959198917128,
+            "reference_drift_geomean": 1.0023254120141627
+          },
+          {
+            "key": "brotli-xml-1048576-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0049333732794468,
+            "ci95": [
+              0.9987261407017556,
+              1.0120410246952625
+            ],
+            "minimum_row": 1.0049333732794468,
+            "reference_drift_geomean": 1.0038793108100303
+          },
+          {
+            "key": "brotli-xml-1048576-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9991755828876887,
+            "ci95": [
+              0.9958124296916857,
+              1.002633215010866
+            ],
+            "minimum_row": 0.9991755828876887,
+            "reference_drift_geomean": 0.9997545102256156
+          },
+          {
+            "key": "brotli-xml-full-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0017597141219436,
+            "ci95": [
+              0.9914839987008041,
+              1.0119885388490664
+            ],
+            "minimum_row": 1.0017597141219436,
+            "reference_drift_geomean": 1.0018233767670632
+          },
+          {
+            "key": "brotli-xml-full-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9956382324306978,
+            "ci95": [
+              0.9888739871799163,
+              1.0006539710468598
+            ],
+            "minimum_row": 0.9956382324306978,
+            "reference_drift_geomean": 0.9962037698393476
+          },
+          {
+            "key": "brotli-x-ray-65536-6-cold",
+            "target": true,
+            "rows": 1,
+            "speedup_geomean": 1.2015892616979293,
+            "ci95": [
+              1.1991250624480025,
+              1.2043845648625393
+            ],
+            "minimum_row": 1.2015892616979293,
+            "reference_drift_geomean": 1.002548784989665
+          },
+          {
+            "key": "brotli-x-ray-65536-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.996697133824928,
+            "ci95": [
+              0.995368890543841,
+              0.9975923079369388
+            ],
+            "minimum_row": 0.996697133824928,
+            "reference_drift_geomean": 0.995882032984636
+          },
+          {
+            "key": "brotli-x-ray-1048576-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 0.9993060397142521,
+            "ci95": [
+              0.9963554422092677,
+              1.0030501370186602
+            ],
+            "minimum_row": 0.9993060397142521,
+            "reference_drift_geomean": 1.0047724575024495
+          },
+          {
+            "key": "brotli-x-ray-1048576-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0015367716403747,
+            "ci95": [
+              0.997428683217561,
+              1.005939530173082
+            ],
+            "minimum_row": 1.0015367716403747,
+            "reference_drift_geomean": 0.9966956813315346
+          },
+          {
+            "key": "brotli-x-ray-full-6-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0018369481588338,
+            "ci95": [
+              1.0004201004770221,
+              1.0032558024550193
+            ],
+            "minimum_row": 1.0018369481588338,
+            "reference_drift_geomean": 1.004197609619349
+          },
+          {
+            "key": "brotli-x-ray-full-11-cold",
+            "target": false,
+            "rows": 1,
+            "speedup_geomean": 1.0039766088405353,
+            "ci95": [
+              0.9996004741279327,
+              1.0075076328743673
+            ],
+            "minimum_row": 1.0039766088405353,
+            "reference_drift_geomean": 1.0046010502524618
+          }
+        ],
+        "gates": {
+          "target_geomean": true,
+          "target_ci_excludes_parity": true,
+          "cliff": true,
+          "controls": false,
+          "whole_brotli_positive": true
+        },
+        "interpretation": "Development host observation on declared target; no claim of industry parity or dedicated-host certification"
+      }
+    },
+    "control-confirmation": {
+      "timing_eligible": false,
+      "original_summary": {
+        "schema": "vort.wide9-confirmation-summary.v1",
+        "complete": true,
+        "new_only": {
+          "rows": 1,
+          "outer_pairs": 20,
+          "speedup_geomean": 1.004682901467905,
+          "ci95": [
+            0.9987334612920952,
+            1.0106063297268335
+          ],
+          "minimum_row": 1.004682901467905
+        },
+        "pooled_control": {
+          "rows": 1,
+          "outer_pairs": 24,
+          "speedup_geomean": 0.9991113815112026,
+          "ci95": [
+            0.9864535621907105,
+            1.0080013326714237
+          ],
+          "minimum_row": 0.9991113815112026
+        },
+        "full_brotli_with_all_control_pairs": {
+          "rows": 72,
+          "outer_pairs": 308,
+          "speedup_geomean": 1.006586630403425,
+          "ci95": [
+            1.0056582451721539,
+            1.0074624235351965
+          ],
+          "minimum_row": 0.9834236041929195
+        },
+        "all_controls_with_all_control_pairs": {
+          "rows": 75,
+          "outer_pairs": 320,
+          "speedup_geomean": 1.000218730033736,
+          "ci95": [
+            0.9992897036148364,
+            1.0010968029765173
+          ],
+          "minimum_row": 0.9834236041929195
+        },
+        "gates": {
+          "initial_target": true,
+          "initial_cliff": true,
+          "initial_whole_brotli": true,
+          "other_controls": true,
+          "new_control_lower_ci": true,
+          "pooled_control_lower_ci": true
+        },
+        "acceptance": true,
+        "original_full_controls_gate": false,
+        "interpretation": "Development-host fixed-row observational bootstrap; confirmation was predeclared after an imprecise initial control estimate, not a sequentially adjusted confidence guarantee",
+        "no_original_samples_excluded": true
+      }
+    }
+  },
+  "adoption_gate_source": "full-matrix-isolated only; no pooling with quarantined epochs",
+  "performance_gates_pass": true,
+  "background_policy": {
+    "schema": "vort.build-isolation.v2",
+    "root_pid": 209866,
+    "pids": [
+      209866,
+      209868,
+      221777,
+      306270,
+      310582
+    ],
+    "at_pause": [
+      {
+        "pid": 209866,
+        "ppid": 209863,
+        "command": "zig",
+        "state": "T",
+        "cpu_ticks": 0,
+        "starttime": 265192243,
+        "thread_ids": [
+          209866,
+          209867
+        ]
+      },
+      {
+        "pid": 209868,
+        "ppid": 209866,
+        "command": "build",
+        "state": "T",
+        "cpu_ticks": 40,
+        "starttime": 265192244,
+        "thread_ids": [
+          209868,
+          209869,
+          209870
+        ]
+      },
+      {
+        "pid": 221777,
+        "ppid": 209868,
+        "command": "zig",
+        "state": "T",
+        "cpu_ticks": 288329,
+        "starttime": 265225000,
+        "thread_ids": [
+          221777,
+          221778,
+          221779,
+          221780,
+          221781,
+          221782,
+          221783,
+          221784,
+          221785,
+          221786,
+          221787,
+          221788,
+          221789,
+          221790,
+          221791,
+          221792
+        ]
+      },
+      {
+        "pid": 306270,
+        "ppid": 209868,
+        "command": "zig",
+        "state": "T",
+        "cpu_ticks": 19639,
+        "starttime": 265493602,
+        "thread_ids": [
+          306270,
+          306277,
+          306278,
+          306279,
+          306280,
+          306281,
+          306282,
+          306283,
+          306284,
+          306285,
+          306286,
+          306287,
+          306288,
+          306289,
+          306290,
+          306291
+        ]
+      },
+      {
+        "pid": 310582,
+        "ppid": 209868,
+        "command": "zig",
+        "state": "T",
+        "cpu_ticks": 4866,
+        "starttime": 265508501,
+        "thread_ids": [
+          310582,
+          310583,
+          310584,
+          310585,
+          310586,
+          310587,
+          310588,
+          310589,
+          310590,
+          310591,
+          310592,
+          310593,
+          310594,
+          310595,
+          310596,
+          310597
+        ]
+      }
+    ],
+    "paused_unix": 1796864109.384834,
+    "clock_ticks_per_second": 100,
+    "discovery": "Fixed-point PPID closure across all /proc process entries; covers children spawned by any parent thread",
+    "policy": "All owned build processes stopped; starttime and total user+system CPU ticks checked before every row and at completion; reject any other active Zig process",
+    "before_pause": [
+      {
+        "pid": 209866,
+        "ppid": 209863,
+        "command": "zig",
+        "state": "T",
+        "cpu_ticks": 0,
+        "starttime": 265192243
+      },
+      {
+        "pid": 209868,
+        "ppid": 209866,
+        "command": "build",
+        "state": "T",
+        "cpu_ticks": 40,
+        "starttime": 265192244
+      },
+      {
+        "pid": 221777,
+        "ppid": 209868,
+        "command": "zig",
+        "state": "T",
+        "cpu_ticks": 288329,
+        "starttime": 265225000
+      },
+      {
+        "pid": 306270,
+        "ppid": 209868,
+        "command": "zig",
+        "state": "T",
+        "cpu_ticks": 19639,
+        "starttime": 265493602
+      },
+      {
+        "pid": 310582,
+        "ppid": 209868,
+        "command": "zig",
+        "state": "T",
+        "cpu_ticks": 4866,
+        "starttime": 265508501
+      }
+    ]
+  },
+  "isolation_verification": {
+    "checkpoints": 157,
+    "owned_processes": 5,
+    "owned_threads": 53,
+    "cpu_ticks_unchanged": true,
+    "measured_epoch_exit_code": 0,
+    "resumed_after_completion": {
+      "resumed_pids": [
+        310582,
+        306270,
+        221777,
+        209868,
+        209866
+      ],
+      "resumed_unix": 1796865743.4244826,
+      "after_corrected_isolated_matrix_exit_0": true
+    },
+    "producer_sha256": "093f6c1d8a18fc8ad77866667d65b78efa296115f3c40016b3666637eeb4f865",
+    "isolation_helper_sha256": "6aa170550075931d3d78e28eb2cc8e14181ed20eb187180da5313d7980a9709b",
+    "scope": "Recorded process identities, CPU ticks, thread IDs and process states match every checkpoint; frozen helper checks each thread state and other active Zig processes at those checkpoints, not continuously across the whole system",
+    "per_thread_state_storage": "Thread IDs retained; individual thread states are checked by the hash-bound helper but not separately serialized"
+  },
+  "section_identity_scope": "Offline checks recorded executable section identities; --verify-live rereads ELF bytes without modifying them"
+}

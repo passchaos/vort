@@ -4,7 +4,29 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
-## Current state, 2026-12-06 16:20
+## Latest complete three-codec baseline, 2026-12-10
+
+The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
+contains 72 cold rows per codec, plus separately labeled lifecycle comparisons.
+It predates the wide9 specialization; later source changes must cite their own
+before/after evidence instead of treating these numbers as a new HEAD ranking.
+
+| Codec and pinned reference | Vort / reference cold throughput | Vort / reference time |
+| --- | ---: | ---: |
+| Deflate / libdeflate 1.26 | 87.66% | 1.14074x |
+| Zstd / libzstd 1.6.0 | 83.76% | 1.19394x |
+| Brotli / libbrotli 1.2.0 | 83.66% | 1.19537x |
+
+CPU15 on i7-10700K, ReleaseFast/skylake+pku+sgx, powersave governor,
+one thread, explicit library closure. This is a development-host observation.
+The [wide9 specialization](br/wide9-independent-20261210/README.md) passes its
+corrected isolated 78-row matrix: target throughput +16.44%, whole-Brotli
++0.66%, minimum control 0.99177x. Candidate cold Brotli throughput is 84.16%
+of the pinned reference under the separately documented point estimator. Two earlier matrix epochs were quarantined
+because a worker-thread compiler child escaped the initial pause traversal.
+No result from those two epochs is eligible for performance adoption.
+
+## Historical state, 2026-12-06 16:20
 
 Matched cold throughput against the December 3 reference builds, 72 rows
 per codec, source `7393a7336`:
@@ -1748,6 +1770,38 @@ Diagnostic allocation-failure tests also reproduce an existing 1,856-byte
 staged-publication leak. Commit a2d2c0a fixes ownership before a later fallible
 array transfer; the same forced-moving OOM sweep passes on the repair. The
 opt-in diagnostics pass native/CLI 41 tests and actual WASI 37 tests.
+
+## Wide9 independent literal contexts pass isolated gates (2026-12-10)
+
+The [wide9 specialization and complete evidence](br/wide9-independent-20261210/README.md)
+remove per-literal context calculation, context-map indexing and previous-byte
+updates in independent literal runs. It checks complete maps once per meta-block,
+refreshes immutable tree/root lookup on literal switches, and preserves the
+original dependent path, packed fallback and progress/error semantics.
+
+The eligible isolated 78-row campaign retains all 1,872 raw children and
+157 build-tree checkpoints. Declared targets improve 1.164421x
+[1.160630, 1.168044]: x-ray64KiB/q6 1.203780x, sao/full/q6 1.289071x,
+mozilla/full/q6 1.017433x. All 72 Brotli rows improve 1.006608x
+[1.005739, 1.007496]; every control point passes, minimum 0.991771x.
+Native full Brotli passes 1,795 tests with one skip; integrated narrow gates
+pass 85 native tests and actual WASI groups 25/23/37. Vort-only PMU shows
+x-ray/sao instruction reductions of 13.91%/18.69%. No table or heap allocation
+is added; executable sections grow 16,549 bytes, with the old .text start
+moving 256 bytes. Decoder-exclusive code grows 8.62%; the evidence package
+records a narrow text-budget exception for the 16.44% target / 20.38% cliff
+win without new tables or heap allocation. A separately recorded one-increment
+section 10.4 exception accepts this isolated development-host merge evidence;
+dedicated-host merge verification and product qualification, as well as the
+1.10x Brotli convergence target, remain outstanding. These are
+declared-scope observations, not industry parity.
+
+Two earlier complete/follow-up timing epochs are retained as ineligible:
+a single-thread children-file traversal missed a build worker's compiler
+child. The corrected PPID closure checks every captured process/thread and
+cumulative CPU time before/after each row. All earlier samples and original
+gate values remain archived, including the discarded follow-up acceptance;
+none are mixed into the eligible matrix or determine adoption.
 
 ## Remaining structural options
 
