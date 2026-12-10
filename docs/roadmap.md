@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-10
 
+- The Brotli and Zstd decode and size commands expose the library's codec
+  heap limits on files, hex input and streaming routes.
+  [Brotli options](formats/brotli-stdio-cli.md) and [Zstd options](formats/zstd-stdio-cli.md)
 - Raw Deflate and zlib file, preset-dictionary and concatenated-zlib commands
   accept stdin and binary stdout through the public incremental decoders.
   [CLI behavior and reference checks](formats/deflate-stdio-cli.md)

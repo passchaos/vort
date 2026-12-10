@@ -18,21 +18,15 @@ const modes = std.StaticStringMap(Mode).initComptime(.{
 const Options = struct {
     max_output: ?vort.StreamCount = null,
     max_window_size: ?vort.StreamCount = null,
+    max_total_memory: ?usize = null,
 
     fn parse(args: *std.process.Args.Iterator) !Options {
         var options: Options = .{};
-        const name = "--max-window-size";
         while (args.next()) |arg| {
-            const window = if (std.mem.eql(u8, arg, name))
-                args.next() orelse return error.InvalidZstdDecodeOption
-            else if (std.mem.startsWith(u8, arg, name ++ "="))
-                arg[name.len + 1 ..]
-            else
-                null;
-            if (window) |text| {
-                if (options.max_window_size != null or text.len == 0) return error.InvalidZstdDecodeOption;
-                for (text) |char| if (!std.ascii.isDigit(char)) return error.InvalidZstdDecodeOption;
-                options.max_window_size = try std.fmt.parseInt(vort.StreamCount, text, 10);
+            if (controls.optionValue("--max-window-size", arg, args) catch return error.InvalidZstdDecodeOption) |text| {
+                try setLimit(vort.StreamCount, &options.max_window_size, text);
+            } else if (controls.optionValue("--max-total-memory", arg, args) catch return error.InvalidZstdDecodeOption) |text| {
+                try setLimit(usize, &options.max_total_memory, text);
             } else {
                 if (std.mem.startsWith(u8, arg, "--") or options.max_output != null)
                     return error.InvalidZstdDecodeOption;
@@ -42,24 +36,32 @@ const Options = struct {
         return options;
     }
 
-    fn frameOptions(self: Options, window: vort.StreamCount) vort.ZstdFrameDecodeOptions {
+    fn setLimit(comptime T: type, limit: *?T, text: []const u8) !void {
+        if (limit.* != null or text.len == 0) return error.InvalidZstdDecodeOption;
+        for (text) |char| if (!std.ascii.isDigit(char)) return error.InvalidZstdDecodeOption;
+        limit.* = try std.fmt.parseInt(T, text, 10);
+    }
+
+    fn frameOptions(self: Options) ?vort.ZstdFrameDecodeOptions {
+        if (self.max_window_size == null and self.max_total_memory == null) return null;
         return .{
-            .max_window_size = window,
+            .max_window_size = self.max_window_size orelse std.math.maxInt(vort.StreamCount),
             .max_output_len = self.max_output orelse std.math.maxInt(vort.StreamCount),
+            .max_total_working_memory = self.max_total_memory,
         };
     }
 
     fn decodedSize(self: Options, compressed: []const u8) !vort.StreamCount {
-        if (self.max_window_size) |window|
-            return vort.zstdDecodedFrameSizeWithOptions(compressed, self.frameOptions(window));
+        if (self.frameOptions()) |options|
+            return vort.zstdDecodedFrameSizeWithOptions(compressed, options);
         if (self.max_output) |limit|
             return vort.zstdDecodedNativeFrameSizeLimited(compressed, limit);
         return vort.zstdDecodedNativeFrameSize(compressed);
     }
 
     fn decodeAlloc(self: Options, allocator: std.mem.Allocator, compressed: []const u8, legacy_limit: ?usize) ![]u8 {
-        if (self.max_window_size) |window|
-            return vort.zstdDecodeFrameAllocWithOptions(allocator, compressed, self.frameOptions(window));
+        if (self.frameOptions()) |options|
+            return vort.zstdDecodeFrameAllocWithOptions(allocator, compressed, options);
         if (legacy_limit) |limit|
             return vort.zstdDecodeNativeFrameAllocLimited(allocator, compressed, limit);
         return vort.zstdDecodeNativeFrameAlloc(allocator, compressed);
@@ -92,6 +94,7 @@ pub fn dispatch(command: []const u8, init: std.process.Init, args: *std.process.
             var decoder = vort.ZstdNativeIncrementalFrameDecoder.initWithOptions(init.gpa, .{
                 .max_output_len = options.max_output orelse std.math.maxInt(vort.StreamCount),
                 .max_window_size = window,
+                .max_working_memory = options.max_total_memory orelse std.math.maxInt(usize),
             });
             defer decoder.deinit();
             stdio.decode(init.io, input, path, &decoder) catch |err| {
@@ -102,7 +105,7 @@ pub fn dispatch(command: []const u8, init: std.process.Init, args: *std.process.
             return true;
         }
     }
-    const legacy_limit = if (!is_size and options.max_window_size == null) try controls.localLimit(options.max_output) else null;
+    const legacy_limit = if (!is_size and options.frameOptions() == null) try controls.localLimit(options.max_output) else null;
     const compressed = if (is_hex)
         try decoded_output.hexToOwnedBytes(init.gpa, input)
     else

@@ -19,6 +19,14 @@ bounded by the admitted window; the default advertised-window limit is
 128 MiB. `--max-window-size` overrides that limit, and the optional
 `max_output` counts decoded bytes across the whole stream.
 
+`--max-total-memory=BYTES` caps live codec-requested heap for the five Zstd
+decode and size commands. Pipe decoding applies it to incremental history
+and block workspace. One-shot decoding charges owned output, staging and
+accounting storage. Size inspection uses zero codec-requested heap and can
+run with a zero-byte cap. CLI input files and I/O buffers are outside the
+codec heap budget. Output and window refusals report `OutputLimitExceeded`.
+A codec heap refusal reports `WorkingMemoryLimitExceeded`.
+
 When stdout is selected it carries only decoded bytes, with no statistics or
 error text. The command still checks termination and content checksums and exits
 nonzero on failure. A prefix already written to stdout cannot be withdrawn.

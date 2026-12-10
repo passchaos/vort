@@ -44,7 +44,7 @@ class Gate:
         self.cwd = cwd
         self.calls = 0
 
-    def check(self, command, fixture, *options, failure=False, window=None):
+    def check(self, command, fixture, *options, failure=False, window=None, error=None):
         by_hex = command.endswith("-hex")
         file_to = command.endswith("-file-to")
         args = [command, fixture.wire.hex() if by_hex else fixture.path]
@@ -81,6 +81,8 @@ class Gate:
 
             if failure:
                 require(result.returncode > 0 and result.stdout == b"", "failure with empty stdout")
+                if error is not None:
+                    require(f"error: {error}".encode() in result.stderr.splitlines(), error)
                 if file_to:
                     if seed is None:
                         require(not dst.exists(), "destination not to be created")
@@ -129,6 +131,13 @@ def check_contract(gate):
         ("--max-output=3",), ("3", "--unknown"), ("3", "4"),
     )
     for command in COMMANDS:
+        gate.check(command, concat, "--max-total-memory", "8388608", WINDOW, str(wide_window))
+        if command.startswith("size-"):
+            gate.check(command, concat, "--max-total-memory=0")
+        else:
+            gate.check(command, concat, "--max-total-memory=0", failure=True, error="WorkingMemoryLimitExceeded")
+        gate.check(command, narrow, "--max-total-memory=1", "--max-total-memory", "2",
+                   failure=True, error="InvalidZstdDecodeOption")
         # Existing stdout and positional max_output, without a window cap.
         gate.check(command, concat)
         gate.check(command, concat, str(len(concat.plain)))

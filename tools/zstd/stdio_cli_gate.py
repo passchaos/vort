@@ -96,6 +96,13 @@ def check_modes(prefix, cwd):
     reject("truncated second frame", wire[:-1], "TruncatedFrame", plain)
     reject("output cap", wire, "OutputLimitExceeded", plain[:-1], str(len(plain) - 1), window)
     reject("window cap", wire, "OutputLimitExceeded", first, "--max-window-size=1151")
+    # libzstd 1.6.0, ZSTD_compress(level=3), one compressed block.
+    heap_plain = b"heap-budget\x00\xff" * 512
+    heap_wire = bytes.fromhex("28b52ffd600019ad000068686561702d62756467657400ff0100f009fdfc02")
+    success("compressed block with heap budget", decode("-", "-", "--max-total-memory=8388608", wire=heap_wire),
+            heap_plain)
+    reject("compressed block with zero heap", heap_wire, "WorkingMemoryLimitExceeded", b"",
+           "--max-total-memory", "0")
     out.unlink()
     failure("truncation to a missing file", decode("-", out.name, wire=wire[:-1]), "TruncatedFrame")
     require(not out.exists(), "truncation published a new destination")

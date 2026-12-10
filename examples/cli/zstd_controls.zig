@@ -227,7 +227,7 @@ pub fn isControlArgument(arg: []const u8) bool {
     return false;
 }
 
-fn optionValue(comptime name: []const u8, arg: []const u8, args: anytype) !?[]const u8 {
+pub fn optionValue(comptime name: []const u8, arg: []const u8, args: anytype) !?[]const u8 {
     if (std.mem.eql(u8, arg, name)) return args.next() orelse error.MissingZstdOptionValue;
     if (std.mem.startsWith(u8, arg, name ++ "=")) return arg[name.len + 1 ..];
     return null;
