@@ -183,6 +183,19 @@ pub fn build(b: *std.Build) void {
         "br wide distance",
         "Verify standard Brotli postfix distances with fixed and adaptive splits",
     );
+    inline for (.{
+        .{ "br-wide9", "br wide9", "Verify wide9 literal specialization state and error contracts" },
+        .{ "br-wide-tiers", "br full wide auxiliary roots route public tier boundaries", "Verify Brotli public wide literal tier boundaries" },
+    }) |gate| @import("build/codec_test_gate.zig").registerGate(
+        b,
+        target,
+        optimize,
+        wasm_check_step,
+        "br",
+        gate[0],
+        gate[1],
+        gate[2],
+    );
     wasm_check_step.dependOn(&wasm_lib.step);
     const xz_parallel_wasm_mod = b.createModule(.{ .root_source_file = b.path("src/xz.zig"), .target = wasm_target, .optimize = optimize, .single_threaded = true });
     const xz_parallel_wasm = b.addExecutable(.{

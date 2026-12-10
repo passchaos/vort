@@ -135,6 +135,8 @@ var test_external_literal_lookup_hits: usize = 0;
 var test_context_independent_literal_lookup_hits: usize = 0;
 var test_single_tree_external_lookup_hits: usize = 0;
 var test_wide_auxiliary_lookup10_hits: usize = 0;
+var test_wide9_independent_hits: usize = 0;
+var test_force_dependent_wide9: bool = false;
 var test_q0_one_pass_writer_hits: usize = 0;
 var test_q1_two_pass_writer_hits: usize = 0;
 var test_q2_fast_writer_hits: usize = 0;
@@ -2504,6 +2506,39 @@ const support_inline_distance_tree_count = inline_distance_tree_count;
 const support_commandPrefixForDecode = commandPrefixForDecode;
 const support_distancePrefixForDecode = distancePrefixForDecode;
 pub const BrTestSupport = struct {
+    pub const Wide9Independent = struct {
+        pub const Header = support_MinimalCompressedHeader;
+        pub const Reader = support_bitstream.BitReader;
+        pub const Fixtures = IncrementalTestSupport;
+        pub const Packed = support_PackedPrefixCode(256);
+        pub const Prefix = PrefixCode(256);
+        pub const Huffman = support_huffman.HuffmanTable(256);
+        pub const Writer = support_BitWriter;
+        pub const inline_trees = support_inline_literal_tree_count;
+        pub const initial_distances = support_initial_last_distances;
+        pub const window = default_window_bits;
+        pub const readWindow = readWindowBitsValue;
+        pub const readMeta = readStreamMetaBlockHeader;
+        pub const readHeader = readMinimalCompressedHeaderInto;
+        pub const independent = allLiteralContextMapsAreIndependent;
+        pub const decode = processWideExternalLiteralLookup9MetaBlock;
+        pub const commandEntry = commandEntryForLengths;
+        pub const writeExtras = writeCommandLengthExtras;
+
+        pub fn pack(tree: *const Prefix) Packed {
+            return Packed.init(tree);
+        }
+
+        pub fn reference(enabled: bool) void {
+            test_force_dependent_wide9 = enabled;
+            test_wide9_independent_hits = 0;
+        }
+
+        pub fn entries() usize {
+            return test_wide9_independent_hits;
+        }
+    };
+
     pub const PreparedJoint = struct {
         pub const Options = CommandPlanEncodeOptions;
         pub const State = prepared_joint_literal.Prepared;
@@ -19865,6 +19900,14 @@ test "br external literal executor rejects a symbol above the byte alphabet" {
     try std.testing.expectEqual(@as(usize, 0), written);
 }
 
+test "br wide9 independent literal specialization preserves transitions and errors" {
+    try @import("br/decoder/wide9_independent_tests.zig").transitions();
+}
+
+test "br wide9 independent literal specialization preserves long-code truncation" {
+    try @import("br/decoder/wide9_independent_tests.zig").longCodes();
+}
+
 test "br wide9 literal executor rejects a symbol above the byte alphabet" {
     // Drives the nine-bit wide external executor with all optional planes
     // disabled, so command/distance lookups stay null and the literal packed
@@ -19889,32 +19932,37 @@ test "br wide9 literal executor rejects a symbol above the byte alphabet" {
         try WideExternalLiteralLookup9.initSingle(256),
     };
 
-    var reader = fast_bit_reader.Reader.initFrom(bitstream.BitReader.init(&.{}));
-    var output: [32]u8 = @splat(0xa5);
-    const output_slice: []u8 = &output;
-    var written: usize = 0;
-    var last_distances = initial_last_distances;
-    try std.testing.expectError(
-        error.InvalidHuffmanCode,
-        processWideExternalLiteralLookup9CompressedPayloadNative(
-            false, // auxiliary_tail_lookups
-            false, // fixed_nine_bit_peek
-            false, // command_lookup10
-            false, // zero_postfix_distance
-            false, // force_utf8_context
-            &reader,
-            output_slice,
-            &written,
-            1,
-            &last_distances,
-            default_window_bits,
-            &header,
-            &literal_lookups,
-            null,
-            null,
-        ),
-    );
-    try std.testing.expectEqual(@as(usize, 0), written);
+    defer test_wide9_independent_hits = 0;
+    inline for (.{ false, true }) |independent| {
+        var reader = fast_bit_reader.Reader.initFrom(bitstream.BitReader.init(&.{}));
+        var output: [32]u8 = @splat(0xa5);
+        const output_slice: []u8 = &output;
+        var written: usize = 0;
+        var last_distances = initial_last_distances;
+        try std.testing.expectError(
+            error.InvalidHuffmanCode,
+            selectWide9LiteralPayload(
+                independent,
+                false, // auxiliary_tail_lookups
+                false, // fixed_nine_bit_peek
+                false, // command_lookup10
+                false, // zero_postfix_distance
+                false, // force_utf8_context
+                &reader,
+                output_slice,
+                &written,
+                1,
+                &last_distances,
+                default_window_bits,
+                &header,
+                &literal_lookups,
+                null,
+                null,
+            ),
+        );
+        try std.testing.expectEqual(@as(usize, 0), written);
+        for (output) |byte| try std.testing.expectEqual(@as(u8, 0xa5), byte);
+    }
 }
 
 test "br tail-lookup executor rejects a literal symbol above the byte alphabet" {
@@ -20371,6 +20419,7 @@ const external_literal_lookup_middle_tree_limit: usize = 128;
 const external_literal_lookup_meta_block_min: usize = 64 * 1024;
 const multi_tree_zero_insert_command_limit: usize = 4;
 const wide_literal_lookup9_text_section = code_sections.wide_literal_lookup9;
+const wide_literal_lookup9_independent_text_section = code_sections.wide_literal_lookup9_independent;
 const wide_literal_lookup10_auxiliary_text_section = code_sections.wide_literal_lookup10_auxiliary;
 const paired_literal_text_section = paired_literal_lookup.text_section;
 const ExternalLiteralLookup = huffman.PackedLookup(10);
@@ -20670,6 +20719,7 @@ noinline fn processWideExternalLiteralLookup9MetaBlock(
     try prepareWideExternalLiteralLookups9(capacity, header, &literal_lookups);
     if (builtin.is_test) test_external_literal_lookup_hits += 1;
     const auxiliary_tail_lookups = prepareAuxiliaryTailLookups(header);
+    const context_independent = allLiteralContextMapsAreIndependent(header) and !(builtin.is_test and test_force_dependent_wide9);
     var fast_reader = fast_bit_reader.Reader.initFrom(reader.*);
     defer fast_reader.syncTo(reader);
     if (auxiliary_tail_lookups and header.command_block.block_type_count <= inline_command_tree_count) {
@@ -20688,8 +20738,9 @@ noinline fn processWideExternalLiteralLookup9MetaBlock(
                 try ExternalDistanceLookup.init(&tree.table);
         }
         if (header.npostfix == 0 and header.ndirect == 0) {
-            if (allLiteralContextModesAreUtf8(header.literal_context_modes[0..header.literal_block.block_type_count]))
-                return processWideExternalLiteralLookup9CompressedPayload(
+            if (!context_independent and allLiteralContextModesAreUtf8(header.literal_context_modes[0..header.literal_block.block_type_count]))
+                return selectWide9LiteralPayload(
+                    context_independent,
                     true,
                     wideAuxiliaryUsesFixedNineBitPeek(capacity),
                     true,
@@ -20706,7 +20757,8 @@ noinline fn processWideExternalLiteralLookup9MetaBlock(
                     &command_lookups,
                     &distance_lookups,
                 );
-            return processWideExternalLiteralLookup9CompressedPayload(
+            return selectWide9LiteralPayload(
+                context_independent,
                 true,
                 wideAuxiliaryUsesFixedNineBitPeek(capacity),
                 true,
@@ -20724,7 +20776,8 @@ noinline fn processWideExternalLiteralLookup9MetaBlock(
                 &distance_lookups,
             );
         }
-        return processWideExternalLiteralLookup9CompressedPayload(
+        return selectWide9LiteralPayload(
+            context_independent,
             true,
             wideAuxiliaryUsesFixedNineBitPeek(capacity),
             true,
@@ -20743,8 +20796,8 @@ noinline fn processWideExternalLiteralLookup9MetaBlock(
         );
     }
     if (auxiliary_tail_lookups)
-        return processWideExternalLiteralLookup9CompressedPayload(true, wideAuxiliaryUsesFixedNineBitPeek(capacity), false, false, false, &fast_reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups[0..header.literal_tree_count], null, null);
-    return processWideExternalLiteralLookup9CompressedPayload(false, false, false, false, false, &fast_reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups[0..header.literal_tree_count], null, null);
+        return selectWide9LiteralPayload(context_independent, true, wideAuxiliaryUsesFixedNineBitPeek(capacity), false, false, false, &fast_reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups[0..header.literal_tree_count], null, null);
+    return selectWide9LiteralPayload(context_independent, false, false, false, false, false, &fast_reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups[0..header.literal_tree_count], null, null);
 }
 
 fn wideAuxiliaryUsesFixedNineBitPeek(comptime capacity: usize) bool {
@@ -21303,7 +21356,7 @@ noinline fn processWideExternalLiteralLookup9CompressedPayloadNative(
     command_lookups: ?*const [inline_command_tree_count]single_command_lookup.Lookup,
     distance_lookups: ?*const [inline_distance_tree_count]ExternalDistanceLookup,
 ) align(64) linksection(wide_literal_lookup9_text_section) Error!void {
-    return @call(.always_inline, processWideExternalLiteralLookup9CompressedPayloadCore, .{ auxiliary_tail_lookups, fixed_nine_bit_peek, command_lookup10, zero_postfix_distance, force_utf8_context, reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups, command_lookups, distance_lookups });
+    return @call(.always_inline, processWideExternalLiteralLookup9CompressedPayloadCore, .{ auxiliary_tail_lookups, fixed_nine_bit_peek, command_lookup10, zero_postfix_distance, force_utf8_context, false, reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups, command_lookups, distance_lookups });
 }
 
 noinline fn processWideExternalLiteralLookup9CompressedPayloadPortable(
@@ -21325,7 +21378,73 @@ noinline fn processWideExternalLiteralLookup9CompressedPayloadPortable(
     command_lookups: ?*const [inline_command_tree_count]single_command_lookup.Lookup,
     distance_lookups: ?*const [inline_distance_tree_count]ExternalDistanceLookup,
 ) linksection(wide_literal_lookup9_text_section) Error!void {
-    return @call(.always_inline, processWideExternalLiteralLookup9CompressedPayloadCore, .{ auxiliary_tail_lookups, fixed_nine_bit_peek, command_lookup10, zero_postfix_distance, force_utf8_context, reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups, command_lookups, distance_lookups });
+    return @call(.always_inline, processWideExternalLiteralLookup9CompressedPayloadCore, .{ auxiliary_tail_lookups, fixed_nine_bit_peek, command_lookup10, zero_postfix_distance, force_utf8_context, false, reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups, command_lookups, distance_lookups });
+}
+
+inline fn selectWide9LiteralPayload(
+    context_independent: bool,
+    comptime auxiliary_tail_lookups: bool,
+    comptime fixed_nine_bit_peek: bool,
+    comptime command_lookup10: bool,
+    comptime zero_postfix_distance: bool,
+    comptime force_utf8_context: bool,
+    noalias reader: anytype,
+    output: []u8,
+    written: *usize,
+    meta_block_end: usize,
+    last_distances: *[4]usize,
+    window_bits: u5,
+    header: *MinimalCompressedHeader,
+    literal_lookups: []const WideExternalLiteralLookup9,
+    command_lookups: ?*const [inline_command_tree_count]single_command_lookup.Lookup,
+    distance_lookups: ?*const [inline_distance_tree_count]ExternalDistanceLookup,
+) Error!void {
+    if (context_independent)
+        return processIndependentWide9LiteralPayload(auxiliary_tail_lookups, fixed_nine_bit_peek, command_lookup10, zero_postfix_distance, reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups, command_lookups, distance_lookups);
+    return processWideExternalLiteralLookup9CompressedPayload(auxiliary_tail_lookups, fixed_nine_bit_peek, command_lookup10, zero_postfix_distance, force_utf8_context, reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups, command_lookups, distance_lookups);
+}
+
+const processIndependentWide9LiteralPayload = if (builtin.target.cpu.arch.isWasm())
+    processIndependentWide9LiteralPayloadPortable
+else
+    processIndependentWide9LiteralPayloadNative;
+
+noinline fn processIndependentWide9LiteralPayloadNative(
+    comptime auxiliary_tail_lookups: bool,
+    comptime fixed_nine_bit_peek: bool,
+    comptime command_lookup10: bool,
+    comptime zero_postfix_distance: bool,
+    noalias reader: anytype,
+    output: []u8,
+    written: *usize,
+    meta_block_end: usize,
+    last_distances: *[4]usize,
+    window_bits: u5,
+    header: *MinimalCompressedHeader,
+    literal_lookups: []const WideExternalLiteralLookup9,
+    command_lookups: ?*const [inline_command_tree_count]single_command_lookup.Lookup,
+    distance_lookups: ?*const [inline_distance_tree_count]ExternalDistanceLookup,
+) align(64) linksection(wide_literal_lookup9_independent_text_section) Error!void {
+    return @call(.always_inline, processWideExternalLiteralLookup9CompressedPayloadCore, .{ auxiliary_tail_lookups, fixed_nine_bit_peek, command_lookup10, zero_postfix_distance, false, true, reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups, command_lookups, distance_lookups });
+}
+
+noinline fn processIndependentWide9LiteralPayloadPortable(
+    comptime auxiliary_tail_lookups: bool,
+    comptime fixed_nine_bit_peek: bool,
+    comptime command_lookup10: bool,
+    comptime zero_postfix_distance: bool,
+    noalias reader: anytype,
+    output: []u8,
+    written: *usize,
+    meta_block_end: usize,
+    last_distances: *[4]usize,
+    window_bits: u5,
+    header: *MinimalCompressedHeader,
+    literal_lookups: []const WideExternalLiteralLookup9,
+    command_lookups: ?*const [inline_command_tree_count]single_command_lookup.Lookup,
+    distance_lookups: ?*const [inline_distance_tree_count]ExternalDistanceLookup,
+) linksection(wide_literal_lookup9_independent_text_section) Error!void {
+    return @call(.always_inline, processWideExternalLiteralLookup9CompressedPayloadCore, .{ auxiliary_tail_lookups, fixed_nine_bit_peek, command_lookup10, zero_postfix_distance, false, true, reader, output, written, meta_block_end, last_distances, window_bits, header, literal_lookups, command_lookups, distance_lookups });
 }
 
 inline fn processWideExternalLiteralLookup9CompressedPayloadCore(
@@ -21334,6 +21453,7 @@ inline fn processWideExternalLiteralLookup9CompressedPayloadCore(
     comptime command_lookup10: bool,
     comptime zero_postfix_distance: bool,
     comptime force_utf8_context: bool,
+    comptime context_independent: bool,
     // The wrapper owns this reservoir independently of output, header state,
     // distance history, and every optional lookup plane passed below.
     noalias reader: anytype,
@@ -21347,15 +21467,18 @@ inline fn processWideExternalLiteralLookup9CompressedPayloadCore(
     command_lookups: ?*const [inline_command_tree_count]single_command_lookup.Lookup,
     distance_lookups: ?*const [inline_distance_tree_count]ExternalDistanceLookup,
 ) Error!void {
+    if (builtin.is_test and context_independent) test_wide9_independent_hits += 1;
     var transformed_dictionary_word: [64]u8 = undefined;
-    const utf8_context_only = if (comptime force_utf8_context)
+    const utf8_context_only = if (comptime context_independent)
+        false
+    else if (comptime force_utf8_context)
         true
     else
         allLiteralContextModesAreUtf8(header.literal_context_modes[0..header.literal_block.block_type_count]);
     const literal_lookup_ptr = literal_lookups.ptr;
     var literal_block_remaining = header.literal_block.remaining;
     var active_literal_context_map: [*]const u8 = @ptrCast(&header.literal_context_map[@as(usize, header.literal_block.current_type) * 64]);
-    var active_literal_context_mode = header.literal_context_modes[header.literal_block.current_type];
+    var active_literal_context_mode: u2 = if (comptime context_independent) 0 else header.literal_context_modes[header.literal_block.current_type];
     var active_command_lookup: *const single_command_lookup.Lookup = undefined;
     var active_command_tree: *const PrefixCode(704) = undefined;
     var active_distance_context_map: [*]const u8 = undefined;
@@ -21401,8 +21524,8 @@ inline fn processWideExternalLiteralLookup9CompressedPayloadCore(
         };
         if (lengths.insert_len > meta_block_end - output_cursor) return error.CorruptFrame;
         if (lengths.insert_len != 0) {
-            var previous: u8 = if (output_cursor == 0) 0 else output[output_cursor - 1];
-            var second_previous: u8 = if (output_cursor < 2) 0 else output[output_cursor - 2];
+            var previous: u8 = if (comptime context_independent) undefined else if (output_cursor == 0) 0 else output[output_cursor - 1];
+            var second_previous: u8 = if (comptime context_independent) undefined else if (output_cursor < 2) 0 else output[output_cursor - 2];
             var i: usize = 0;
             while (i < lengths.insert_len) {
                 if (literal_block_remaining == 0 and header.literal_block.block_type_count > 1) {
@@ -21411,7 +21534,7 @@ inline fn processWideExternalLiteralLookup9CompressedPayloadCore(
                     literal_block_remaining = header.literal_block.remaining;
                     const literal_type = header.literal_block.current_type;
                     active_literal_context_map = @ptrCast(&header.literal_context_map[@as(usize, literal_type) * 64]);
-                    active_literal_context_mode = header.literal_context_modes[literal_type];
+                    if (comptime !context_independent) active_literal_context_mode = header.literal_context_modes[literal_type];
                 }
                 const remaining_insert = lengths.insert_len - i;
                 const run_len = if (lengths.insert_len == 1)
@@ -21422,15 +21545,22 @@ inline fn processWideExternalLiteralLookup9CompressedPayloadCore(
                     remaining_insert;
                 std.debug.assert(run_len != 0);
                 const run_end = i + run_len;
+                // The full-map predicate admits one tree per literal block.
+                // Pin it for this run after any block switch; no context or
+                // prior-output loads belong in the independent symbol loop.
+                const run_tree_index: u8 = if (comptime context_independent) active_literal_context_map[0] else undefined;
+                const run_lookup = if (comptime context_independent) &literal_lookup_ptr[run_tree_index] else undefined;
                 while (i < run_end) : (i += 1) {
-                    const context = if (comptime force_utf8_context)
-                        literal_context.valueUtf8Clustered(previous, second_previous)
-                    else if (utf8_context_only)
-                        literal_context.valueUtf8Clustered(previous, second_previous)
-                    else
-                        literal_context.valueClustered(active_literal_context_mode, previous, second_previous);
-                    const tree_index = active_literal_context_map[context];
-                    const lookup = &literal_lookup_ptr[tree_index];
+                    const tree_index = if (comptime context_independent) run_tree_index else blk: {
+                        const context = if (comptime force_utf8_context)
+                            literal_context.valueUtf8Clustered(previous, second_previous)
+                        else if (utf8_context_only)
+                            literal_context.valueUtf8Clustered(previous, second_previous)
+                        else
+                            literal_context.valueClustered(active_literal_context_mode, previous, second_previous);
+                        break :blk active_literal_context_map[context];
+                    };
+                    const lookup = if (comptime context_independent) run_lookup else &literal_lookup_ptr[tree_index];
                     const literal = (try lookup.decodeValueFast9(reader)) orelse blk: {
                         const tree = try literalPrefixForDecode(header, tree_index);
                         break :blk if (tree_index < inline_literal_tree_count)
@@ -21441,8 +21571,10 @@ inline fn processWideExternalLiteralLookup9CompressedPayloadCore(
                     if (literal > 0xff) return error.InvalidHuffmanCode;
                     output[output_cursor] = @intCast(literal);
                     output_cursor += 1;
-                    second_previous = previous;
-                    previous = @intCast(literal);
+                    if (comptime !context_independent) {
+                        second_previous = previous;
+                        previous = @intCast(literal);
+                    }
                 }
                 if (header.literal_block.block_type_count > 1)
                     literal_block_remaining -= run_len;
@@ -32280,6 +32412,7 @@ test "br full wide auxiliary roots route public tier boundaries" {
     const output = try allocator.alloc(u8, decoded_len + 16);
     defer allocator.free(output);
     defer test_wide_auxiliary_lookup10_hits = 0;
+    defer test_wide9_independent_hits = 0;
     inline for ([_]u16{ 128, 129, 256 }) |tree_count| {
         var encoded: std.ArrayList(u8) = .empty;
         defer encoded.deinit(allocator);
@@ -32303,8 +32436,10 @@ test "br full wide auxiliary roots route public tier boundaries" {
         if (writer.bit_index != 0) writer.alignToByte();
         @memset(output, 0xa5);
         test_wide_auxiliary_lookup10_hits = 0;
+        test_wide9_independent_hits = 0;
         try std.testing.expectEqual(decoded_len, try decodeStreamInto(encoded.items, output[0..decoded_len]));
         try std.testing.expectEqual(@as(usize, @intFromBool(tree_count > 128)), test_wide_auxiliary_lookup10_hits);
+        try std.testing.expectEqual(@as(usize, @intFromBool(tree_count == 128)), test_wide9_independent_hits);
         for (output[0..decoded_len]) |byte| try std.testing.expectEqual(@as(u8, 'A'), byte);
         for (output[decoded_len..]) |byte| try std.testing.expectEqual(@as(u8, 0xa5), byte);
         for (1..3) |missing_bytes| {

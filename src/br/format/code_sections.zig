@@ -35,6 +35,13 @@ pub const wide_literal_lookup9 = switch (builtin.object_format) {
     else => ".text",
 };
 
+pub const wide_literal_lookup9_independent = switch (builtin.object_format) {
+    .elf => ".vort_br_wide_lookup9_independent",
+    .macho => "__TEXT,__vort_br_w9i",
+    .coff => ".text$vort_br_wide9_independent",
+    else => ".text",
+};
+
 pub const wide_literal_lookup10_auxiliary = switch (builtin.object_format) {
     .elf => ".vort_br_wide_lookup10_aux",
     .macho => "__TEXT,__vort_br_w10",
