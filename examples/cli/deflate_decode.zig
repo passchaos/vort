@@ -41,9 +41,9 @@ pub fn decodeFile(mode: Mode, init: std.process.Init, args: *std.process.Args.It
     const file_limit: std.Io.Limit = .limited(128 * 1024 * 1024);
     if (stdio.isStdio(input) or stdio.isStdio(output)) {
         const limit = if (limit_text) |text| try std.fmt.parseInt(vort.StreamCount, text, 10) else std.math.maxInt(vort.StreamCount);
-        const dict = if (dict_path) |path| try dir.readFileAlloc(init.io, path, init.gpa, file_limit) else null;
-        defer if (dict) |bytes| init.gpa.free(bytes);
-        return decodePipe(mode, init.io, input, output, dict, limit);
+        const file = if (dict_path) |path| try dir.openFile(init.io, path, .{}) else null;
+        defer if (file) |dict| dict.close(init.io);
+        return decodePipe(mode, init.io, input, output, file, limit);
     }
 
     const limit = if (limit_text) |text| try std.fmt.parseInt(usize, text, 10) else null;
@@ -59,12 +59,33 @@ pub fn decodeFile(mode: Mode, init: std.process.Init, args: *std.process.Args.It
     try stdout.print(" decoded_bytes={d} path={s}\n", .{ decoded.len, output });
 }
 
-fn decodePipe(mode: Mode, io: std.Io, input: []const u8, output: []const u8, dict: ?[]const u8, limit: vort.StreamCount) !void {
+fn readPipeDictionary(io: std.Io, file: std.Io.File, target: anytype, comptime raw: bool) !void {
+    var chunk: [vort.lz77.default_window_len]u8 = undefined;
+    if (raw) {
+        // Raw Deflate addresses only the suffix and carries no DICTID.
+        const stat = try file.stat(io);
+        if (stat.kind == .file and stat.size > chunk.len) {
+            if (try file.readPositionalAll(io, &chunk, stat.size - chunk.len) != chunk.len)
+                return error.EndOfStream;
+            return target.seedDictionary(&chunk);
+        }
+    }
+    while (true) {
+        const n = file.readStreaming(io, &.{&chunk}) catch |err| switch (err) {
+            error.EndOfStream => break,
+            else => return err,
+        };
+        if (raw) try target.appendDictionary(chunk[0..n]) else try target.update(chunk[0..n]);
+    }
+}
+
+fn decodePipe(mode: Mode, io: std.Io, input: []const u8, output: []const u8, dict: ?std.Io.File, limit: vort.StreamCount) !void {
     var history: [vort.lz77.default_window_len]u8 = undefined;
     switch (mode) {
         .raw, .raw_dict => {
             const Decoder = vort.RawDeflateIncrementalFixedLiteralDecoder;
-            var decoder = try Decoder.initWithDictionary(.{ .max_output_len = limit }, &history, dict orelse &.{});
+            var decoder = try Decoder.initWithHistory(.{ .max_output_len = limit }, &history);
+            if (dict) |file| try readPipeDictionary(io, file, &decoder, true);
             try stdio.decode(io, input, output, &decoder);
         },
         else => {
@@ -73,10 +94,11 @@ fn decodePipe(mode: Mode, io: std.Io, input: []const u8, output: []const u8, dic
                 .allow_concatenated = mode == .zlib_concat or mode == .zlib_dict_concat,
                 .max_output_len = limit,
             };
-            var decoder = if (dict) |bytes|
-                try Decoder.initWithDictionary(options, &history, bytes)
-            else
-                try Decoder.init(options, &history);
+            var builder: vort.ZlibPreparedDictionary.Builder = .{};
+            var decoder = if (dict) |file| prepared: {
+                try readPipeDictionary(io, file, &builder, false);
+                break :prepared try Decoder.initWithPreparedDictionary(options, &history, builder.finish());
+            } else try Decoder.init(options, &history);
             stdio.decode(io, input, output, &decoder) catch |err| {
                 // The incremental API can request another dictionary. The
                 // file command has one explicit binding and uses the same

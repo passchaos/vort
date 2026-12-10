@@ -2,6 +2,7 @@
 """Exercise raw and zlib file and pipe commands against zlib-produced streams."""
 
 import argparse
+import mmap
 from pathlib import Path
 import subprocess
 import tempfile
@@ -105,6 +106,22 @@ def check_live(prefix, cwd):
                     proc.kill()
 
 
+def check_large_dictionary(prefix, cwd):
+    preset = cwd / "large.dict"
+    with preset.open("w+b") as f:
+        f.seek(128 * 1024 * 1024)
+        f.write(DICTIONARY)
+        f.flush()
+        with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as full:
+            wire = encode(PLAIN, 15, full)
+            require(wire[1] & 32 and int.from_bytes(wire[2:6], "big") == zlib.adler32(full),
+                    "missing full-dictionary reference ID")
+    for cmd, data in [("decode-zlib-dict-concat-file", wire * 2), ("decode-raw-dict-file", wire[6:-4])]:
+        result = subprocess.run([*prefix, cmd, "-", "-", preset.name], cwd=cwd, input=data,
+                                capture_output=True, timeout=TIMEOUT)
+        success(cmd, result, PLAIN * 2 if cmd == "decode-zlib-dict-concat-file" else PLAIN)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cli", type=Path)
@@ -116,6 +133,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="vort-deflate-stdio-") as directory:
         cwd = Path(directory)
         check_modes(prefix, cwd)
+        check_large_dictionary(prefix, cwd)
         if pipe_select_supported():
             check_live(prefix, cwd)
     print(f"raw_zlib_stdio_cli mode={'wasi' if args.wasi_runner else 'native'} zlib={zlib.ZLIB_RUNTIME_VERSION} status=ok")

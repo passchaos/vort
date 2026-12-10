@@ -23,8 +23,13 @@ is still open. A later truncation, checksum error or excess output fails the
 command, and earlier bytes can already have reached the reader. When stdin
 feeds a named destination, the CLI replaces the file only after validating
 the entire input through EOF. Two named endpoints use the existing one-shot
-decoder and print the compressed and decoded sizes. The 128 MiB named
-dictionary-file limit applies to both routes.
+decoder and print the compressed and decoded sizes.
+
+On a pipe, zlib reads the preset file in chunks, computes its DICTID over
+the full contents and retains only its last 32 KiB for every member. Raw
+Deflate can read the last 32 KiB directly from a large regular preset file.
+Pipe dictionaries can exceed 128 MiB. Two named payload endpoints keep the
+one-shot 128 MiB compressed-input and preset-file limits.
 
 `zig build test-deflate-stdio-cli` runs reference zlib data through all six
 commands on native and WASI. Gzip pipe behavior is documented separately.
