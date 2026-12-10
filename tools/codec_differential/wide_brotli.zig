@@ -16,6 +16,8 @@ pub const Receipt = struct {
     compressed_meta_blocks: vort.StreamCount,
     fixed_preflight: enum { ok, history_exhausted },
     peak_requested_bytes: usize,
+    allocating_summary_budget: usize,
+    allocating_summary_peak: usize,
 };
 
 /// Two identical 128 KiB spans separated by more than the old history cap.
@@ -43,6 +45,18 @@ pub fn verify(a: std.mem.Allocator, wire: []const u8, plain: []const u8) !Receip
     if (summary.large_window or summary.window_bits > window_bits or summary.decoded_bytes != plain.len)
         return error.UnexpectedBrotliSummary;
     if (summary.max_lz77_distance <= fixed_history) return error.MissingWideBrotliCopy;
+
+    // Bound history by a distance observed independently with caller scratch.
+    // Allow 1 KiB for allocator accounting in this public-API comparison.
+    const summary_budget = summary.max_lz77_distance + 1024;
+    var summary_profile: vort.BrotliDecodeMemoryProfile = .{};
+    const bounded = try vort.brSummarizeStreamAllocWithOptions(a, wire, .{
+        .max_total_working_memory = summary_budget,
+        .memory_profile = &summary_profile,
+    });
+    if (!std.meta.eql(summary, bounded) or !summary_profile.available or
+        summary_profile.peak_requested_bytes > summary_budget or summary_profile.live_requested_bytes != 0)
+        return error.UnexpectedBrotliSummary;
 
     const fixed_preflight: @FieldType(Receipt, "fixed_preflight") = if (vort.brDecodedStreamSize(wire)) |size| result: {
         if (size != plain.len) return error.PreflightSizeMismatch;
@@ -94,6 +108,8 @@ pub fn verify(a: std.mem.Allocator, wire: []const u8, plain: []const u8) !Receip
         .compressed_meta_blocks = summary.compressed_meta_block_count,
         .fixed_preflight = fixed_preflight,
         .peak_requested_bytes = profile.peak_requested_bytes,
+        .allocating_summary_budget = summary_budget,
+        .allocating_summary_peak = summary_profile.peak_requested_bytes,
     };
 }
 

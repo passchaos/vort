@@ -5,6 +5,7 @@ const retained_joint_model = @import("br/encoder/joint_context/model.zig");
 const allocator_dispatch = @import("br/allocator_dispatch.zig");
 const decode_budget = @import("br/decode/budget.zig");
 const decode_operation = @import("br/decode/one_shot.zig");
+const SummaryHistoryReplay = @import("br/summary/history_replay.zig").Replay;
 const decode_output_size = @import("br/decode/output_size.zig");
 pub const DecodeMemoryProfile = decode_budget.DecodeMemoryProfile;
 const builtin = @import("builtin");
@@ -1430,11 +1431,9 @@ const DecodeBudgetCodec = struct {
     pub const decodeStreamPrefixAllocLimitedWithOptions = decodeStreamPrefixAllocLimitedWithOptionsInternal;
     pub const decodeStreamAllocExactSizeWithOptions = decodeStreamAllocExactSizeWithOptionsInternal;
     pub const decodeStreamPrefixAllocExactSizeWithOptions = decodeStreamPrefixAllocExactSizeWithOptionsInternal;
-    pub const decodeStreamAppendLimitedWithOptions = decodeStreamAppendLimitedWithOptionsInternal;
     pub const decodeStreamAppendExactSizeWithOptions = decodeStreamAppendExactSizeWithOptionsInternal;
     pub const decodeStreamPrefixAppendLimitedWithOptions = decodeStreamPrefixAppendLimitedWithOptionsInternal;
     pub const decodeStreamPrefixAppendExactSizeWithOptions = decodeStreamPrefixAppendExactSizeWithOptionsInternal;
-    pub const summarizeStreamAllocLimitedWithOptionsAndDiagnostics = summarizeStreamAllocLimitedWithOptionsAndDiagnosticsInternal;
     pub const summaryAfterFixed = summarizeStreamAllocAfterHistoryExhausted;
 
     pub fn fixedSummary(stream: []const u8, max_output_len: br.Counter, options: br.DecodeOptions, diagnostics: *br.StreamSummaryDiagnostics) br.Error!?br.StreamSummary {
@@ -4667,6 +4666,7 @@ const LiteralHistory = struct {
     // begin known. A copy beyond this bounded summary history invalidates them;
     // two subsequently decoded literals are required to restore both values.
     known_suffix_len: u2 = 2,
+    missed_distance: usize = 0,
 
     fn context(self: *const LiteralHistory, header: *const MinimalCompressedHeader) SummaryError!usize {
         const mode = header.literal_context_modes[header.literal_block.current_type];
@@ -4766,6 +4766,13 @@ const LiteralHistory = struct {
     fn copy(self: *LiteralHistory, distance: usize, len: usize) void {
         if (len == 0) return;
         if (distance == 0 or distance > self.tail_len) {
+            // Once the entire ring is known again, an older discarded copy
+            // need not size the next retry. Preserve chains of unknown copies
+            // while their predecessors can still affect the literal context.
+            self.missed_distance = if (self.tail_len == self.storage().len)
+                distance
+            else
+                @max(self.missed_distance, distance);
             self.markUnknown();
             return;
         }
@@ -17267,53 +17274,34 @@ pub fn summarizeStreamAllocLimitedWithOptionsAndDiagnostics(allocator: std.mem.A
 
 fn summarizeStreamAllocLimitedWithOptionsAndDiagnosticsInternal(allocator: std.mem.Allocator, stream: []const u8, max_output_len: Counter, options: DecodeOptions, diagnostics: *StreamSummaryDiagnostics) Error!StreamSummary {
     if (allocatingSummaryHistoryHint(stream, max_output_len, options)) |history_len| {
-        const history = allocator.alloc(u8, history_len) catch |alloc_err| {
-            // The header-only hint is deliberately speculative. Preserve the
-            // old error precedence when allocation fails: malformed streams
-            // and streams that never need the larger history still complete
-            // through the fixed in-state ring, while a genuine exhaustion
-            // reports the original allocation failure.
-            return summarizeStreamLimitedWithDiagnosticsAndHistory(stream, max_output_len, options, diagnostics, null, null) catch |summary_err| switch (summary_err) {
-                error.SummaryHistoryExhausted => return alloc_err,
-                else => |public_err| return public_err,
+        // This hint covers a single final block. If the speculative allocation
+        // fails, the fixed pass can admit a smaller observed distance or report
+        // a format error without allocating.
+        if (allocator.alloc(u8, history_len) catch null) |history| {
+            defer allocator.free(history);
+            return summarizeStreamLimitedWithDiagnosticsAndHistory(stream, max_output_len, options, diagnostics, history, null) catch |err| switch (err) {
+                error.SummaryHistoryExhausted => error.UnsupportedBrotliFeature,
+                else => |public_err| public_err,
             };
-        };
-        defer allocator.free(history);
-        return summarizeStreamLimitedWithDiagnosticsAndHistory(stream, max_output_len, options, diagnostics, history, null) catch |err| switch (err) {
-            error.SummaryHistoryExhausted => error.UnsupportedBrotliFeature,
-            else => |public_err| public_err,
-        };
+        }
     }
 
-    // Most Brotli streams never reference history beyond the encoder's common
-    // 16-bit window. Avoid reserving as much as 16 MiB merely because the wire
-    // header advertises WBITS=24; retry with the declared window only when the
-    // fixed summary actually loses context needed to select a literal tree.
-    const fixed_summary = summarizeStreamLimitedWithDiagnosticsAndHistory(stream, max_output_len, options, diagnostics, null, null) catch |err| switch (err) {
-        error.SummaryHistoryExhausted => null,
-        else => |public_err| return public_err,
-    };
-    if (fixed_summary) |summary| return summary;
-
-    return summarizeStreamAllocAfterHistoryExhausted(allocator, stream, max_output_len, options, diagnostics);
+    if (try DecodeBudgetCodec.fixedSummary(stream, max_output_len, options, diagnostics)) |summary| return summary;
+    return summarizeStreamAllocAfterHistoryExhausted(allocator, stream, max_output_len, options, diagnostics, std.math.maxInt(usize));
 }
 
-fn summarizeStreamAllocAfterHistoryExhausted(allocator: std.mem.Allocator, stream: []const u8, max_output_len: Counter, options: DecodeOptions, diagnostics: *StreamSummaryDiagnostics) Error!StreamSummary {
-    var reader = bitstream.BitReader.init(stream);
-    const window_bits = (readWindowInfo(&reader, options) catch |err| {
-        diagnostics.* = .{ .phase = .window_bits };
-        return err;
-    }).bits;
-    const history_len = stream_count.bounded(max_output_len, (@as(usize, 1) << window_bits) - 16);
-    const history = try allocator.alloc(u8, history_len);
-    defer allocator.free(history);
-    return summarizeStreamLimitedWithDiagnosticsAndHistory(stream, max_output_len, options, diagnostics, history, null) catch |err| switch (err) {
-        // A full RFC window can replay every legal backward copy. Preserve the
-        // public error contract if a future decoder extension violates that
-        // invariant rather than leaking this private retry signal.
-        error.SummaryHistoryExhausted => error.UnsupportedBrotliFeature,
-        else => |public_err| public_err,
+fn summarizeStreamAllocAfterHistoryExhausted(allocator: std.mem.Allocator, stream: []const u8, max_output_len: Counter, options: DecodeOptions, diagnostics: *StreamSummaryDiagnostics, spare_limit: usize) Error!StreamSummary {
+    var replay = SummaryHistoryReplay{
+        .spare_limit = spare_limit,
     };
+    while (true) {
+        const history = try replay.allocate(allocator, diagnostics.suggested_history_bytes, diagnostics.max_history_bytes);
+        defer allocator.free(history);
+        return summarizeStreamLimitedWithDiagnosticsAndHistory(stream, max_output_len, options, diagnostics, history, null) catch |err| switch (err) {
+            error.SummaryHistoryExhausted => continue,
+            else => |public_err| return public_err,
+        };
+    }
 }
 
 const eager_summary_history_decoded_len_max = 2 * 1024 * 1024;
@@ -17485,16 +17473,26 @@ fn summarizeStreamLimitedWithDiagnosticsAndHistory(stream: []const u8, max_outpu
             return err;
         };
         summary.meta_block_count = std.math.add(Counter, summary.meta_block_count, 1) catch return error.IntegerOverflow;
-        if (is_last) {
+        // ISUNCOMPRESSED is present only in a non-final data block.
+        const uncompressed_bit = if (is_last) 0 else reader.readBits(u1, 1) catch |err| {
+            recordSummaryError(diagnostics, .meta_block_header, reader, meta_block_index);
+            return err;
+        };
+        if (uncompressed_bit == 0) {
             summary.compressed_meta_block_count = std.math.add(Counter, summary.compressed_meta_block_count, 1) catch return error.IntegerOverflow;
             summary.uses_compressed_meta_blocks = true;
             summary.stored_only = false;
             var block_stats: StreamSummaryMetaBlockStats = .{};
             skipMinimalCompressedMetaBlock(&reader, meta_block_start, meta_block_len, &last_distances, &literal_history, &block_stats, window, dictionary) catch |err| {
                 recordSummaryError(diagnostics, .compressed_meta_block, reader, meta_block_index);
+                if (err == error.SummaryHistoryExhausted) {
+                    diagnostics.suggested_history_bytes = literal_history.missed_distance;
+                    diagnostics.max_history_bytes = maxBackwardDistanceForWindow(window.bits, if (is_last) summary.decoded_bytes else max_output_len);
+                }
                 return err;
             };
             try applySummaryMetaBlockStats(&summary, block_stats);
+            if (!is_last) continue;
             const input_read = finishStreamPrefix(reader) catch |err| {
                 recordSummaryError(diagnostics, .padding, reader, meta_block_index);
                 return err;
@@ -17505,23 +17503,6 @@ fn summarizeStreamLimitedWithDiagnosticsAndHistory(stream: []const u8, max_outpu
             }
             summary.input_bytes = input_read;
             return summary;
-        }
-        const is_uncompressed_bit = reader.readBits(u1, 1) catch |err| {
-            recordSummaryError(diagnostics, .meta_block_header, reader, meta_block_index);
-            return err;
-        };
-        const is_uncompressed = is_uncompressed_bit == 1;
-        if (!is_uncompressed) {
-            summary.compressed_meta_block_count = std.math.add(Counter, summary.compressed_meta_block_count, 1) catch return error.IntegerOverflow;
-            summary.uses_compressed_meta_blocks = true;
-            summary.stored_only = false;
-            var block_stats: StreamSummaryMetaBlockStats = .{};
-            skipMinimalCompressedMetaBlock(&reader, meta_block_start, meta_block_len, &last_distances, &literal_history, &block_stats, window, dictionary) catch |err| {
-                recordSummaryError(diagnostics, .compressed_meta_block, reader, meta_block_index);
-                return err;
-            };
-            try applySummaryMetaBlockStats(&summary, block_stats);
-            continue;
         }
         summary.uncompressed_meta_block_count = std.math.add(Counter, summary.uncompressed_meta_block_count, 1) catch return error.IntegerOverflow;
         summary.uses_uncompressed_meta_blocks = true;

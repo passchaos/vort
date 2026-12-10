@@ -86,11 +86,25 @@ Valid empty owned streams, including preceding metadata and prefix tails, also
 retain zero heap. Exact-size owned calls with an expected size of zero allocate
 no control state before applying the existing size/error contract.
 
-An allocating summary first tries its fixed automatic history for an opted-in
-policy. If that suffices, the operation likewise accepts cap zero and records
-zero. Only genuine context-history exhaustion admits the shared control state
-and the full advertised-window history fallback. The default summary keeps its
-existing eager-history hint and retry strategy.
+An allocating summary with a memory policy starts with fixed automatic
+history. When it can resolve all literal and dictionary contexts, a zero-byte
+budget suffices. If a context depends on discarded history, the summary
+replays with a ring sized to the observed missing backward distance.
+`StreamSummaryDiagnostics.suggested_history_bytes` reports that distance on
+history exhaustion. A later copy may need a larger ring. The companion
+`max_history_bytes` gives a sufficient capacity for the whole stream under
+the same output limit and includes the decoded size bound once the parser
+reaches the final data block. Each pass releases
+its ring before the next allocation. Subsequent passes can reserve geometric
+spare capacity within the window, output limit and available heap budget.
+The ledger charges the control allocation and one live ring during replay.
+
+With the default allocator policy, a large first and final compressed block
+can still use the existing header-based history hint. If that allocation
+fails, the fixed pass and distance-based replay remain available.
+
+The [Silesia XML budget measurements](../performance/brotli-summary-history-budget-20261210.md)
+cover two input sizes and both 22-bit and 24-bit reference windows.
 
 Scalar dictionary validation, window codes, first meta-block headers, metadata
 and empty-stream padding are read before metadata admission. Allocating summaries

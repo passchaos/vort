@@ -7,6 +7,14 @@ Correctness, compatibility, safety, deterministic behavior and explicit
 resource ownership remain hard constraints, but feature breadth is no longer a
 substitute for competitive throughput, ratio, latency or memory evidence.
 
+## Codec functionality, 2026-12-10
+
+- Brotli allocating summaries recover literal and dictionary contexts using
+  the observed backward-copy distance. With a 24-bit window, a 1 MiB Silesia
+  XML stream now passes a 1,100,000-byte codec heap cap. The public
+  wide-stream differential checks the complete summary under a cap derived
+  from the farthest actual copy. [Budget evidence](performance/brotli-summary-history-budget-20261210.md)
+
 ## Current status, 2026-12-09
 
 The measured state and the next structural targets are consolidated here so

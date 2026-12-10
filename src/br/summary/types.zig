@@ -81,6 +81,13 @@ pub const StreamSummaryDiagnostics = struct {
     phase: StreamSummaryErrorPhase = .stream,
     offset: Counter = 0,
     meta_block_index: Counter = 0,
+    /// On context-history exhaustion, a replay can use this many history
+    /// bytes to recover discarded copies. Later blocks may need more.
+    suggested_history_bytes: usize = 0,
+    /// Sufficient history for every legal copy under this output limit.
+    /// Available on the same failure. A final block also bounds the remaining
+    /// history requirement by the stream's now known decoded size.
+    max_history_bytes: usize = 0,
 };
 
 pub const StreamProbeResult = struct {

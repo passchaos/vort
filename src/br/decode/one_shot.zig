@@ -76,16 +76,17 @@ pub fn append(comptime Codec: type, comptime prefix: bool, comptime exact: bool,
     defer if (protected) |*snapshot| snapshot.deinit();
     const source = if (protected) |*snapshot| snapshot.source else stream;
     if (protected) |*snapshot| inner.shared_dictionary = snapshot.dictionary();
-    if (preflighted) |checked| return Codec.appendPreflighted(entry.allocator(), out, source, checked.decoded_bytes, inner) catch |err|
-        @errorCast(entry.mapError(err));
+    if (!prefix and !exact) {
+        const checked = preflighted orelse try replaySummary(Codec, &entry, source, output_len, inner, &diagnostics);
+        return Codec.appendPreflighted(entry.allocator(), out, source, checked.decoded_bytes, inner) catch |err|
+            @errorCast(entry.mapError(err));
+    }
     return (if (prefix and exact)
         Codec.decodeStreamPrefixAppendExactSizeWithOptions(entry.allocator(), out, source, output_len, inner)
     else if (prefix)
         Codec.decodeStreamPrefixAppendLimitedWithOptions(entry.allocator(), out, source, output_len, inner)
-    else if (exact)
-        Codec.decodeStreamAppendExactSizeWithOptions(entry.allocator(), out, source, output_len, inner)
     else
-        Codec.decodeStreamAppendLimitedWithOptions(entry.allocator(), out, source, output_len, inner)) catch |err|
+        Codec.decodeStreamAppendExactSizeWithOptions(entry.allocator(), out, source, output_len, inner)) catch |err|
         @errorCast(entry.mapError(err));
 }
 
@@ -105,7 +106,13 @@ pub fn summary(comptime Codec: type, caller: std.mem.Allocator, stream: []const 
     }
     var entry = try budget.Entry.init(caller, options);
     defer entry.deinit();
-    return Codec.summaryAfterFixed(entry.allocator(), stream, max_output_len, entry.forward(options), diagnostics) catch |err|
+    return replaySummary(Codec, &entry, stream, max_output_len, entry.forward(options), diagnostics);
+}
+
+fn replaySummary(comptime Codec: type, entry: *const budget.Entry, stream: []const u8, max_output_len: Codec.Counter, options: Codec.DecodeOptions, diagnostics: *Codec.StreamSummaryDiagnostics) Codec.Error!Codec.StreamSummary {
+    const memory = entry.snapshot();
+    const spare_limit = (memory.limit orelse std.math.maxInt(usize)) -| memory.live_requested_bytes -| memory.reserved_bytes;
+    return Codec.summaryAfterFixed(entry.allocator(), stream, max_output_len, options, diagnostics, spare_limit) catch |err|
         @errorCast(entry.mapError(err));
 }
 

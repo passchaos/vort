@@ -242,8 +242,11 @@ logical limit, final-byte truncation, and trailing bytes must fail strict prefli
 without writing to caller output. Tail replay still checks the emitted prefix
 byte-for-byte; unlike the flushed mode, it does not assume the last 64 KiB is
 the only unpublished data.
-`upstream_brotli_preflight_json` records the observed window, maximum distance,
-legacy fixed-history outcome, and requested heap.
+The same mode runs an allocating summary with the observed maximum distance
+plus 1 KiB of bookkeeping space as its heap cap and compares the complete
+result with the caller-history oracle. `upstream_brotli_preflight_json`
+records the observed window, maximum distance, fixed-history outcome,
+zero-heap preflight and allocating-summary budget and peak.
 
 ```sh
 # Deterministic long-copy input, no corpus download (included in ci-smoke).
