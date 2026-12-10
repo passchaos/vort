@@ -73,6 +73,13 @@ zero heap limit. They retain the normal format, dictionary and output-size
 validation rules. Allocating methods also account for their control storage;
 a zero limit cannot admit such an allocation.
 
+`decodeFrameAppendWithOptions` decodes directly into spare capacity when the
+exact destination span is disjoint from its input and configured dictionary
+storage. A compressed frame, dictionary backing, prepared state or catalog
+inside that span selects charged staging. The complete decoded result is
+published only after validation succeeds. Input can reside in the same
+allocation immediately after the destination and still use direct decode.
+
 ## Validation
 
 `run-zstd-full-dictionary-diff` extends the single-dictionary comparison with

@@ -79,8 +79,9 @@ creates owned output and copies it. Audited compressed-corpus decode was about
 ROI is policy separation, a metadata-only `BlockPlan`, winner-only emission,
 persistent scheduling, and direct options decode. Note that
 `formatted_decode.owned` already decodes directly into its exact allocation.
-`append` now decodes directly into caller-owned spare capacity when it fits,
-avoiding the staging allocation and copy; growth still stages a complete
+`append` now decodes directly into caller-owned spare capacity when it fits
+and the write span is disjoint from the compressed input and dictionary
+borrows. Growth and overlapping borrows still stage a complete
 decoded buffer before publishing to preserve all-or-nothing capacity behavior
 and charged-budget accounting. `into` also stages, because the caller's prior
 bytes must remain untouched on error; a direct `into` needs a transactional

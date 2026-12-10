@@ -1,7 +1,7 @@
 //! Output publication must preserve every borrowed workspace and dictionary.
-const std = @import("std");
 const core = @import("../../core.zig");
 const stable = @import("../decode/stable_output.zig");
+const dictionary_borrows = @import("../decode/dictionary_borrows.zig");
 
 pub fn validateRegions(destination: []const u8, regions: []const []const u8) core.Error!void {
     for (regions) |region| try stable.validateAlias(destination, region);
@@ -11,22 +11,10 @@ pub fn validateWorkspace(destination: []const u8, workspace: anytype) core.Error
     try validateRegions(destination, &.{ workspace.history, workspace.staging, workspace.literal_page, workspace.sequence_page, workspace.legacy });
 }
 
-fn validateDictionary(destination: []const u8, dictionary: anytype) core.Error!void {
-    try stable.validateAlias(destination, dictionary.content);
-    if (dictionary.standard_bytes) |bytes| try stable.validateAlias(destination, bytes);
-    if (dictionary.legacy_bytes) |bytes| try stable.validateAlias(destination, bytes);
-    if (dictionary.prepared) |prepared| try stable.validateAlias(destination, std.mem.asBytes(prepared));
-}
-
 /// Validate the complete configured catalog before an earlier frame can
 /// overwrite a dictionary or a descriptor needed by a later frame.
 pub fn validateOptions(destination: []const u8, options: anytype) core.Error!void {
-    if (options.dictionary) |dictionary| try validateDictionary(destination, dictionary);
-    if (options.dictionary_set) |set| {
-        _ = std.math.mul(usize, set.dictionaries.len, @sizeOf(@TypeOf(set.dictionaries[0]))) catch return error.IntegerOverflow;
-        try stable.validateAlias(destination, std.mem.sliceAsBytes(set.dictionaries));
-        for (set.dictionaries) |dictionary| try validateDictionary(destination, dictionary);
-    }
+    if (try dictionary_borrows.overlapsOptions(destination, options)) return error.InvalidBlockPlan;
 }
 
 pub fn validateOperation(destination: []const u8, workspace: anytype, options: anytype) core.Error!void {

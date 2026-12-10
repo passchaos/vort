@@ -1,6 +1,8 @@
 const std = @import("std");
 const budget = @import("../decode/budget.zig");
 const stream_count = @import("../../core.zig").stream_count;
+const overlaps = @import("../decode/stable_output.zig").overlaps;
+const dictionary_borrows = @import("../decode/dictionary_borrows.zig");
 
 /// Publication helpers receive the codec's full size and entropy decoders.
 /// Only decoded bytes are staged: compressed frames and dictionaries remain
@@ -44,18 +46,18 @@ pub fn append(comptime Codec: type, allocator: std.mem.Allocator, out: *std.Arra
     defer entry.deinit();
     var publication = try budget.AppendScope.initCharged(entry.lease, allocator, out);
     defer publication.deinit();
-    // Caller-owned spare capacity is already admitted by initExisting. Decode
-    // directly into it instead of allocating and copying a complete staging
-    // buffer. On error the list length is unchanged; bytes beyond `items.len`
-    // are not observable.
+    // An early block must not overwrite compressed bytes or dictionary state
+    // that a later block or frame still needs. Check only the bytes we write.
     if (out.capacity - out.items.len >= size) {
         const start = out.items.len;
         const target = out.items.ptr[start..][0..size];
-        const written = Codec.decode(frame, target, entry.forward(options)) catch |err|
-            return @errorCast(entry.mapError(err));
-        if (written != size) return error.SizeMismatch;
-        out.items.len = start + size;
-        return size;
+        if (!overlaps(target, frame) and !try dictionary_borrows.overlapsOptions(target, options)) {
+            const written = Codec.decode(frame, target, entry.forward(options)) catch |err|
+                return @errorCast(entry.mapError(err));
+            if (written != size) return error.SizeMismatch;
+            out.items.len = start + size;
+            return size;
+        }
     }
     const decoded = ownedSized(Codec, entry.allocator(), frame, entry.forward(options), size) catch |err|
         return @errorCast(entry.mapError(err));
