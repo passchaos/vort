@@ -1,3 +1,4 @@
+const decode_output = @import("decode_output.zig");
 const std = @import("std");
 const vort = @import("vort");
 const controls = @import("brotli_controls.zig");
@@ -174,7 +175,10 @@ pub fn parseDecodeArguments(args: *std.process.Args.Iterator) !DecodeArguments {
     var parsed: DecodeArguments = .{};
     while (args.next()) |arg| {
         if (try parsed.dictionary.consume(arg, args)) continue;
-        if (std.mem.eql(u8, arg, "--large-window")) {
+        if (try controls.optionValue("--max-total-memory", arg, args)) |value| {
+            if (parsed.options.max_total_working_memory != null) return error.DuplicateBrotliOption;
+            parsed.options.max_total_working_memory = try std.fmt.parseInt(usize, value, 10);
+        } else if (std.mem.eql(u8, arg, "--large-window")) {
             if (parsed.options.allow_large_window) return error.DuplicateBrotliOption;
             parsed.options.allow_large_window = true;
         } else if (std.mem.startsWith(u8, arg, "--")) {
@@ -200,6 +204,10 @@ pub fn decodeFile(init: std.process.Init, args: *std.process.Args.Iterator, stdo
             .decode = arguments.options,
             .max_output_len = arguments.max_output_len orelse std.math.maxInt(vort.StreamCount),
         };
+        if (options.decode.max_total_working_memory) |limit| {
+            options.max_working_memory = limit;
+            options.decode.max_total_working_memory = null;
+        }
         if (options.decode.allow_large_window) options.max_history_len = (@as(usize, 1) << 30) - 16;
         var decoder = Decoder.initWithOptions(init.gpa, options);
         defer decoder.deinit();
@@ -219,4 +227,34 @@ pub fn decodeAlloc(allocator: std.mem.Allocator, input: []const u8, arguments: D
     if (try controls.localLimit(arguments.max_output_len)) |limit|
         return vort.brDecodeStreamAllocLimitedWithOptions(allocator, input, limit, arguments.options);
     return vort.brDecodeStreamAllocWithOptions(allocator, input, arguments.options);
+}
+
+pub fn sizeFile(init: std.process.Init, args: *std.process.Args.Iterator, stdout: *std.Io.Writer) !void {
+    const input_path = args.next() orelse return error.MissingCorpusPath;
+    var arguments = try parseDecodeArguments(args);
+    const dictionary = try arguments.dictionary.load(init.io, init.gpa);
+    defer dictionary.deinit(init.gpa);
+    arguments.options.shared_dictionary = dictionary.shared();
+    const compressed = try std.Io.Dir.cwd().readFileAlloc(init.io, input_path, init.gpa, .limited(128 * 1024 * 1024));
+    defer init.gpa.free(compressed);
+    const summary = try vort.brSummarizeStreamAllocLimitedWithOptions(
+        init.gpa,
+        compressed,
+        arguments.max_output_len orelse std.math.maxInt(vort.StreamCount),
+        arguments.options,
+    );
+    try stdout.print("br_compressed_bytes={d} decoded_bytes={d}\n", .{ compressed.len, summary.decoded_bytes });
+}
+
+pub fn decodeHex(init: std.process.Init, args: *std.process.Args.Iterator, stdout: *std.Io.Writer) !void {
+    const hex = args.next() orelse return error.MissingCorpusPath;
+    var arguments = try parseDecodeArguments(args);
+    const dictionary = try arguments.dictionary.load(init.io, init.gpa);
+    defer dictionary.deinit(init.gpa);
+    arguments.options.shared_dictionary = dictionary.shared();
+    const compressed = try decode_output.hexToOwnedBytes(init.gpa, hex);
+    defer init.gpa.free(compressed);
+    const decoded = try decodeAlloc(init.gpa, compressed, arguments);
+    defer init.gpa.free(decoded);
+    try decode_output.printDecoded(stdout, "br", compressed.len, decoded);
 }

@@ -492,16 +492,7 @@ pub fn main(init: std.process.Init) !void {
     } else if (std.mem.eql(u8, command, "encode-br-stored-hex")) {
         try brotli_cli.encodeStoredHex(init, &args, stdout);
     } else if (std.mem.eql(u8, command, "decode-br-hex")) {
-        const hex = args.next() orelse return error.MissingCorpusPath;
-        var arguments = try brotli_cli.parseDecodeArguments(&args);
-        const dictionary = try arguments.dictionary.load(init.io, init.gpa);
-        defer dictionary.deinit(init.gpa);
-        arguments.options.shared_dictionary = dictionary.shared();
-        const compressed = try hexToOwnedBytes(init.gpa, hex);
-        defer init.gpa.free(compressed);
-        const decoded = try brotli_cli.decodeAlloc(init.gpa, compressed, arguments);
-        defer init.gpa.free(decoded);
-        try printDecoded(stdout, "br", compressed.len, decoded);
+        try brotli_cli.decodeHex(init, &args, stdout);
     } else if (std.mem.eql(u8, command, "encode-br-stored-file")) {
         try brotli_cli.encodeStoredFile(init, &args, stdout);
     } else if (std.mem.eql(u8, command, "decode-br-file-to")) {
@@ -1061,20 +1052,7 @@ pub fn main(init: std.process.Init) !void {
     } else if (std.mem.eql(u8, command, "extract-zip-stream-file")) {
         try zip_stream_cli.extractArchive(init, &args, stdout);
     } else if (std.mem.eql(u8, command, "size-br-file")) {
-        const input_path = args.next() orelse return error.MissingCorpusPath;
-        var arguments = try brotli_cli.parseDecodeArguments(&args);
-        const dictionary = try arguments.dictionary.load(init.io, init.gpa);
-        defer dictionary.deinit(init.gpa);
-        arguments.options.shared_dictionary = dictionary.shared();
-        const compressed = try std.Io.Dir.cwd().readFileAlloc(init.io, input_path, init.gpa, .limited(128 * 1024 * 1024));
-        defer init.gpa.free(compressed);
-        const summary = try vort.brSummarizeStreamAllocLimitedWithOptions(
-            init.gpa,
-            compressed,
-            arguments.max_output_len orelse std.math.maxInt(vort.StreamCount),
-            arguments.options,
-        );
-        try stdout.print("br_compressed_bytes={d} decoded_bytes={d}\n", .{ compressed.len, summary.decoded_bytes });
+        try brotli_cli.sizeFile(init, &args, stdout);
     } else if (std.mem.eql(u8, command, "encode-raw-fixed-hex")) {
         const payload = args.next() orelse "";
         const options = parseCompressionOptions(args.next());
@@ -2639,14 +2617,14 @@ fn printHelp(stdout: *std.Io.Writer) !void {
         \\                              Stream totals and file pledges use wide counters; one-shot inputs remain limited to 128 MiB
         \\  encode-br-stored-hex [text] [window_bits] [metadata] [--large-window] [--window-bits=N] [--metadata=TEXT] [stored_memory_options]
         \\                              Encode text as dependency-free Brotli stored-stream hex
-        \\  decode-br-hex <hex> [max_output] [--large-window] [br_dictionary_options]
-        \\                              Decode dependency-free Brotli stored-stream hex
+        \\  decode-br-hex <hex> [max_output] [--large-window] [--max-total-memory=BYTES] [br_dictionary_options]
+        \\                              Decode a Brotli stream from hex
         \\  encode-br-stored-file <in> <out> [window_bits] [metadata] [--large-window] [--window-bits=N] [--metadata=TEXT] [stored_memory_options]
         \\                              Encode file bytes as dependency-free Brotli stored stream
         \\    stored_memory_options: --max-total-memory=BYTES --memory-profile
         \\                              Total budget covers encoder-owned requested heap; 0 rejects allocated wire
         \\                              Memory profile reports released encoder heap after output handoff
-        \\  decode-br-file-to <in|-> <out|-> [max_output] [--large-window] [br_dictionary_options]
+        \\  decode-br-file-to <in|-> <out|-> [max_output] [--large-window] [--max-total-memory=BYTES] [br_dictionary_options]
         \\                              Decode Brotli; '-' selects streaming stdin or binary stdout
         \\  encode-bzip2-file <in> <out> [block_size_100k]
         \\                              Encode a deterministic Bzip2 stream
@@ -2819,8 +2797,8 @@ fn printHelp(stdout: *std.Io.Writer) !void {
         \\                              Incrementally extract one Stored/Deflate ZIP entry
         \\  extract-zip-stream-file <zip> <entry> <out> [max_output] [password|-]
         \\                              Sequentially parse and extract a supported ZIP entry
-        \\  size-br-file <path> [max_output] [--large-window] [br_dictionary_options]
-        \\                              Preflight dependency-free Brotli stored stream decoded size
+        \\  size-br-file <path> [max_output] [--large-window] [--max-total-memory=BYTES] [br_dictionary_options]
+        \\                              Validate one Brotli stream and report its decoded size
         \\  encode-zstd-native-hex [text] [auto|raw_or_rle|literal_only|fast_compressed] [checksum] [content_size] [zstd_options]
         \\                              Encode text as dependency-free native-subset Zstandard hex
         \\  encode-zstd-native-bytes-hex [hex] [auto|raw_or_rle|literal_only|fast_compressed] [checksum] [content_size] [zstd_options]

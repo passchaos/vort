@@ -63,6 +63,8 @@ def check_modes(prefix, cwd):
     low_cap = str(len(PLAIN) - 1)
 
     success("stdin to stdout with exact cap", decode("-", "-", cap, wire=WIRE), PLAIN)
+    success("stdin with output and codec heap caps",
+            decode("-", "-", cap, "--max-total-memory", "1048576", wire=WIRE), PLAIN)
     success("file to stdout with exact cap", decode(source.name, "-", cap), PLAIN)
     out.write_bytes(SENTINEL)
     old_inode = out.stat().st_ino
@@ -76,7 +78,20 @@ def check_modes(prefix, cwd):
     success("legacy file to file", decode(source.name, out.name, cap), summary)
     require(out.read_bytes() == PLAIN, "legacy file to file: wrong payload")
 
+    zero_heap = "--max-total-memory=0"
+    out.write_bytes(SENTINEL)
+    failure("file to file with zero codec heap", decode(source.name, out.name, zero_heap),
+            "WorkingMemoryLimitExceeded")
+    require(out.read_bytes() == SENTINEL, "one-shot heap refusal changed the destination")
+    size = subprocess.run([*prefix, "size-br-file", source.name, zero_heap], cwd=cwd,
+                          capture_output=True, timeout=TIMEOUT)
+    success("fixed-history size with zero codec heap", size,
+            f"br_compressed_bytes={len(WIRE)} decoded_bytes={len(PLAIN)}\n".encode())
+    hex_result = subprocess.run([*prefix, "decode-br-hex", WIRE.hex(), zero_heap], cwd=cwd,
+                                capture_output=True, timeout=TIMEOUT)
+    failure("hex decode with zero codec heap", hex_result, "WorkingMemoryLimitExceeded")
     success("encoded empty Brotli stream with zero cap", decode("-", "-", "0", wire=EMPTY_WIRE))
+    success("empty stream with zero codec heap", decode("-", "-", zero_heap, wire=EMPTY_WIRE))
 
     def reject(label, bad_wire, error, allowed_prefix=b"", *options):
         failure(label, decode("-", "-", *options, wire=bad_wire), error, allowed_prefix)
@@ -89,6 +104,9 @@ def check_modes(prefix, cwd):
     reject("truncated stream", WIRE[:-1], "TruncatedFrame", PLAIN)
     reject("trailing byte", WIRE + TRAILING, "TrailingData", PLAIN)
     reject("insufficient output cap", WIRE, "OutputLimitExceeded", PLAIN[:-1], low_cap)
+    reject("zero incremental codec heap", WIRE, "WorkingMemoryLimitExceeded", b"", zero_heap)
+    reject("duplicate heap option", WIRE, "DuplicateBrotliOption", b"", zero_heap, zero_heap)
+    reject("missing heap option value", WIRE, "MissingBrotliOptionValue", b"", "--max-total-memory")
     failure("file to stdout with insufficient cap", decode(source.name, "-", low_cap),
             "OutputLimitExceeded", PLAIN[:-1])
     out.unlink()

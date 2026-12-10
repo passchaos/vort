@@ -192,7 +192,7 @@ fn set(controls: *Controls, comptime field: []const u8, value: anytype) !void {
     if (@field(controls.*, field) != null) return error.DuplicateBrotliOption;
     @field(controls.*, field) = value;
 }
-fn optionValue(comptime name: []const u8, arg: []const u8, args: anytype) !?[]const u8 {
+pub fn optionValue(comptime name: []const u8, arg: []const u8, args: anytype) !?[]const u8 {
     if (std.mem.eql(u8, arg, name)) return args.next() orelse error.MissingBrotliOptionValue;
     if (std.mem.startsWith(u8, arg, name ++ "=")) return arg[name.len + 1 ..];
     return null;

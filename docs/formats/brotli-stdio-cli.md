@@ -9,6 +9,7 @@ file literally named `-`.
 vort decode-br-file-to - - < data.br > data.bin
 vort decode-br-file-to data.br - 1048576
 vort decode-br-file-to - data.bin --large-window < wide.br
+vort size-br-file data.br --max-total-memory=1100000
 ```
 
 When either endpoint is `-`, the command uses the library's incremental
@@ -25,6 +26,16 @@ stdout cannot be withdrawn. When decoding stdin to a named file, the command is
 quiet on success and replaces the destination only after the entire stream,
 including EOF, is validated. Two named paths retain the original one-shot
 route and summary.
+
+`decode-br-file-to`, `decode-br-hex` and `size-br-file` accept
+`--max-total-memory=BYTES` to cap live heap requested by the codec. With
+stdin or stdout the cap covers owned incremental history and header scratch.
+For two named files and hex decoding it covers owned output, growth and
+accounting storage. For size inspection it covers any allocated history and
+accounting storage. A stream that fits in fixed summary history accepts a
+zero-byte cap. CLI input buffers, dictionary file storage and I/O buffers
+are outside these scopes. The positional `max_output` independently limits
+the decoded byte count.
 
 `zig build test-br-stdio-cli` runs native and WASI checks using upstream
 Brotli fixtures, including a flushed prefix, output limits, and Large Window
