@@ -1,8 +1,6 @@
 const std = @import("std");
 const h = @import("helpers.zig");
-const Writer = @import("../../encoder/bit_writer.zig").Writer;
-const command = @import("../../encoder/command_encoding.zig");
-const distance = @import("../../encoder/distance.zig");
+const replay = @import("summary_history.zig");
 
 pub fn contracts(comptime B: type) !void {
     const gap = 65537;
@@ -11,87 +9,79 @@ pub fn contracts(comptime B: type) !void {
     @memset(plain, 'a');
     plain[1] = 'b';
     @memcpy(plain[gap..], "abc");
-    const stored = try B.encodeStoredStreamWithOptionsAlloc(h.a, plain[0..gap], .{ .window_bits = 17 });
-    defer h.a.free(stored);
-    var wire: std.ArrayList(u8) = .empty;
-    defer wire.deinit(h.a);
-    try wire.appendSlice(h.a, stored[0 .. stored.len - 1]); // Replace final empty block.
-    var writer: Writer = .{ .out = &wire };
-    try writer.writeBits(h.a, 1, 1); // Final compressed block.
-    try writer.writeBits(h.a, 0, 1);
-    try writer.writeBits(h.a, 0, 2);
-    try writer.writeBits(h.a, 2, 16); // Three decoded bytes.
-    try writer.writeBits(h.a, 0, 3); // One literal, command and distance block type.
-    try writer.writeBits(h.a, 0, 2); // NPOSTFIX.
-    try writer.writeBits(h.a, 0, 4); // NDIRECT.
-    try writer.writeBits(h.a, 0, 2); // LSB6 context mode.
-    try writer.writeBits(h.a, 1, 1);
-    try writer.writeBits(h.a, 0, 3); // Two literal trees.
-    try writer.writeBits(h.a, 0, 1); // Context-map RLE disabled.
-    try writer.writeBits(h.a, 1, 2);
-    try writer.writeBits(h.a, 1, 2);
-    try writer.writeBits(h.a, 0, 1);
-    try writer.writeBits(h.a, 1, 1); // Two-symbol context-map tree.
-    for (0..64) |context| try writer.writeBits(h.a, @intFromBool(context == ('b' & 63)), 1);
-    try writer.writeBits(h.a, 0, 1); // IMTF disabled.
-    try writer.writeBits(h.a, 0, 1); // One distance tree.
-    try single(&writer, 'd', 8);
-    try single(&writer, 'c', 8);
-    const copied = command.forLengths(0, 2, false).?;
-    const tail = command.forLengths(1, 2, true).?;
-    try writer.writeBits(h.a, 1, 2);
-    try writer.writeBits(h.a, 1, 2);
-    try writer.writeBits(h.a, copied.symbol, 10);
-    try writer.writeBits(h.a, tail.symbol, 10);
-    const dist = distance.encode(gap, 0).?;
-    try single(&writer, dist.symbol, 6);
-    try writer.writeBits(h.a, @intFromBool(copied.symbol > tail.symbol), 1);
-    try writer.writeBits(h.a, dist.extra, dist.extra_bits);
-    try writer.writeBits(h.a, @intFromBool(tail.symbol > copied.symbol), 1);
-    writer.alignToByte();
+    const wire = try replay.encode(B, plain[0..gap], .{ .window_bits = 24 }, &.{gap});
+    defer h.a.free(wire);
 
-    try std.testing.expectError(error.UnsupportedBrotliFeature, B.summarizeStream(wire.items));
+    try std.testing.expectError(error.UnsupportedBrotliFeature, B.summarizeStream(wire));
     const history = try h.a.alloc(u8, gap);
     defer h.a.free(history);
-    const oracle = try B.summarizeStreamWithHistory(wire.items, history);
+    const oracle = try B.summarizeStreamWithHistory(wire, history);
     try std.testing.expectEqual(@as(B.Counter, plain.len), oracle.decoded_bytes);
     try std.testing.expectEqual(gap, oracle.max_lz77_distance);
-    try preflightContracts(B, wire.items, plain, history);
-    try @import("chunk_preflight.zig").contracts(B, wire.items, plain, history);
-    try @import("direct_chunk_preflight.zig").contracts(B, wire.items, plain, history);
-    try @import("source_preflight.zig").contracts(B, wire.items, plain, history);
-    try @import("verified_source_preflight.zig").contracts(B, wire.items, plain, history);
-    const decoded = try B.decodeStreamAllocExactSize(h.a, wire.items, plain.len);
+    try preflightContracts(B, wire, plain, history);
+    try @import("chunk_preflight.zig").contracts(B, wire, plain, history);
+    try @import("direct_chunk_preflight.zig").contracts(B, wire, plain, history);
+    try @import("source_preflight.zig").contracts(B, wire, plain, history);
+    try @import("verified_source_preflight.zig").contracts(B, wire, plain, history);
+    const decoded = try B.decodeStreamAllocExactSize(h.a, wire, plain.len);
     defer h.a.free(decoded);
     try std.testing.expectEqualSlices(u8, plain, decoded);
+
+    // The allocating size preflight used by strict append shares the summary
+    // replay. Exercise both routes without supplying a decoded-size hint.
+    var fixed = std.heap.FixedBufferAllocator.init(history);
+    try std.testing.expectEqualDeep(oracle, try B.summarizeStreamAlloc(fixed.allocator(), wire));
+    const append_storage = try h.a.alloc(u8, 256 * 1024);
+    defer h.a.free(append_storage);
+    var append_buffer = std.heap.FixedBufferAllocator.init(append_storage);
+    const append_heap = append_buffer.allocator();
+    var appended = try std.ArrayList(u8).initCapacity(append_heap, plain.len);
+    defer appended.deinit(append_heap);
+    try std.testing.expectEqual(plain.len, try B.decodeStreamAppend(append_heap, &appended, wire));
+    try std.testing.expectEqualSlices(u8, plain, appended.items);
+    appended.clearRetainingCapacity();
+    try std.testing.expectEqual(plain.len, try B.decodeStreamAppendWithOptions(append_heap, &appended, wire, .{ .max_total_working_memory = append_storage.len }));
+    try std.testing.expectEqualSlices(u8, plain, appended.items);
 
     var tracker = h.CountingAllocator.init(h.a);
     const heap = tracker.allocator();
     var profile: B.DecodeMemoryProfile = .{};
-    var options: B.DecodeOptions = .{ .memory_profile = &profile };
-    const result = try B.summarizeStreamAllocLimitedWithOptions(heap, wire.items, plain.len, options);
+    var options: B.DecodeOptions = .{ .memory_profile = &profile, .max_total_working_memory = 256 * 1024 };
+    const result = try B.summarizeStreamAllocWithOptions(heap, wire, options);
     try std.testing.expectEqualDeep(oracle, result);
     const peak = tracker.peak;
-    try std.testing.expect(peak > plain.len);
+    try std.testing.expect(peak >= gap);
     try h.profileMatches(profile, &tracker);
     profile.reset();
     tracker.begin();
     options.max_total_working_memory = peak;
-    try std.testing.expectEqualDeep(oracle, try B.summarizeStreamAllocLimitedWithOptions(heap, wire.items, plain.len, options));
+    try std.testing.expectEqualDeep(oracle, try B.summarizeStreamAllocWithOptions(heap, wire, options));
     try h.profileMatches(profile, &tracker);
     profile.reset();
     tracker.begin();
     options.max_total_working_memory = peak - 1;
-    try std.testing.expectError(error.WorkingMemoryLimitExceeded, B.summarizeStreamAllocLimitedWithOptions(heap, wire.items, plain.len, options));
+    try std.testing.expectError(error.WorkingMemoryLimitExceeded, B.summarizeStreamAllocWithOptions(heap, wire, options));
     try h.profileMatches(profile, &tracker);
     try std.testing.expectEqual(@as(usize, 0), tracker.failures);
     profile.reset();
     tracker.begin();
     options.max_total_working_memory = peak;
     tracker.fail_at = 1; // Control succeeds; actual history allocation fails.
-    try std.testing.expectError(error.OutOfMemory, B.summarizeStreamAllocLimitedWithOptions(heap, wire.items, plain.len, options));
+    try std.testing.expectError(error.OutOfMemory, B.summarizeStreamAllocWithOptions(heap, wire, options));
     try std.testing.expect(tracker.failures != 0);
     try std.testing.expectEqual(@as(usize, 0), tracker.live);
+
+    // The cap admits a replay before the bad padding is discovered.
+    tracker.fail_at = null;
+    tracker.begin();
+    wire[wire.len - 1] |= 0x80;
+    var diagnostics: B.StreamSummaryDiagnostics = .{};
+    try std.testing.expectError(error.CorruptFrame, B.summarizeStreamAllocWithOptionsAndDiagnostics(heap, wire, options, &diagnostics));
+    try std.testing.expectEqual(B.StreamSummaryErrorPhase.padding, diagnostics.phase);
+    try h.profileMatches(profile, &tracker);
+    try std.testing.expectEqual(@as(usize, 0), tracker.live);
+
+    try replay.successiveDistances(B);
 }
 
 fn preflightContracts(comptime B: type, wire: []u8, plain: []const u8, history: []u8) !void {
@@ -169,10 +159,4 @@ fn preflightContracts(comptime B: type, wire: []u8, plain: []const u8, history: 
     try decoder.resetWithPreflight(wire, output, opts);
     try std.testing.expectEqual(@as(usize, 0), decoder.snapshot().output_written);
     try std.testing.expectEqualStrings("", decoder.snapshot().last_error_name);
-}
-
-fn single(writer: *Writer, symbol: u16, bits: u6) !void {
-    try writer.writeBits(h.a, 1, 2);
-    try writer.writeBits(h.a, 0, 2);
-    try writer.writeBits(h.a, symbol, bits);
 }

@@ -17226,10 +17226,10 @@ pub fn summarizeStreamLimitedWithHistoryAndOptionsAndDiagnostics(stream: []const
     };
 }
 
-/// Summarize a Brotli stream while allocating enough history for its declared
-/// RFC window when necessary. Streams covered by Vort's fixed 65,520-byte
-/// scratch do not allocate; larger history is allocated only after that fast
-/// path proves it cannot resolve a literal context.
+/// Validate one complete stream and report its structure and decoded length.
+/// A large, single final block can supply an eager history size hint. When
+/// the fixed ring runs out of context history, replay uses observed backward
+/// distances, bounded by the window and any known final decoded length.
 pub fn summarizeStreamAlloc(allocator: std.mem.Allocator, stream: []const u8) Error!StreamSummary {
     return try summarizeStreamAllocWithOptions(allocator, stream, .{});
 }
