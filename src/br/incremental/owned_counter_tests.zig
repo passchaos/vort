@@ -255,6 +255,27 @@ test "Brotli owned counters compare full offered input against wide caps and ple
     }
 }
 
+test "Brotli stream contracts bounded prefix input respects the cumulative counter limit" {
+    const maximum: Counter = std.math.maxInt(Counter);
+    const offered = wire ++ "outer";
+    for ([_]bool{ false, true }) |too_long| {
+        var decoder = Decoder.initWithOptions(std.testing.allocator, .{ .allow_trailing_data = true });
+        defer decoder.deinit();
+        decoder.total_compressed = maximum - counts.fromLocal(wire.len) + @intFromBool(too_long);
+        var output: [2]u8 = undefined;
+        if (too_long) {
+            try std.testing.expectError(error.IntegerOverflow, decoder.step(offered, &output));
+            try expectFailure(&decoder, wire.len - 1, output.len);
+        } else {
+            const step = try decoder.step(offered, &output);
+            try std.testing.expectEqual(.done, step.status);
+            try std.testing.expectEqual(wire.len, step.progress.input_read);
+        }
+        try std.testing.expectEqual(maximum, decoder.snapshot().total_compressed);
+        try std.testing.expectEqualStrings("ab", &output);
+    }
+}
+
 test "Brotli owned counters preserve next-frame operation caps transactionally" {
     var decoder = Decoder.initWithOptions(std.testing.allocator, .{ .max_total_output_len = 3 });
     defer decoder.deinit();

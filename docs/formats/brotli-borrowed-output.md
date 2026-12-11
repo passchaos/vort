@@ -23,6 +23,9 @@ meta-block. Once `.done` is reached, the ordinary `finish` and trailing-input
 rules apply. `stepBorrowed` and `step` can be mixed in the same frame and share
 the same cumulative counters. An error returns no slice. Diagnostics still
 count bytes decoded before that failure, as with other incremental failures.
+For an owned prefix decoder with compressed input bounds, continue offering
+the unread input while draining pending plaintext. The decoder applies the
+remaining bound on each call. [Bounded prefix handoff](brotli-prefix-decode.md#bound-the-owned-incremental-prefix)
 
 History retains the same format and caller limits as the normal step.
 The borrowed path generates directly into the ring, with no intermediate

@@ -42,6 +42,9 @@ pub fn main(init: std.process.Init) !void {
     defer init.gpa.free(scratch);
     const chunked = try codec.brDecodeStreamPrefixChunksInto(chunks.items, scratch, output);
     try require(chunked.input_read == direct.input_read and chunked.output_written == direct.output_written);
+    const exact = try ownedHandoff(init.gpa, input, plain, direct.input_read, true);
+    const limited = try ownedHandoff(init.gpa, input, plain, direct.input_read, false);
+    try require(std.meta.eql(exact, limited));
 
     var stdout_buffer: [4096]u8 = undefined;
     var stdout = std.Io.File.stdout().writerStreaming(init.io, &stdout_buffer);
@@ -54,9 +57,55 @@ pub fn main(init: std.process.Init) !void {
         .input_read = direct.input_read,
         .output_written = direct.output_written,
         .chunk_count = chunks.items.len,
+        .handoff_metadata = exact,
     }, .{}, &stdout.interface);
     try stdout.interface.writeByte('\n');
     try stdout.interface.flush();
+}
+
+const MetadataReceipt = struct { blocks: usize, bytes: usize, crc32: u32 };
+const Observer = struct {
+    blocks: usize = 0,
+    bytes: usize = 0,
+    crc: std.hash.Crc32 = .init(),
+
+    fn observe(context: ?*anyopaque, event: codec.BrotliIncrementalStreamDecoder.MetadataEvent) void {
+        const self: *Observer = @ptrCast(@alignCast(context.?));
+        switch (event) {
+            .start => self.blocks += 1,
+            .chunk => |chunk| {
+                self.bytes += chunk.bytes.len;
+                self.crc.update(chunk.bytes);
+            },
+        }
+    }
+};
+
+fn ownedHandoff(allocator: std.mem.Allocator, input: []const u8, plain: []const u8, frame_len: usize, pledged: bool) !MetadataReceipt {
+    var observer: Observer = .{};
+    var decoder = codec.BrotliIncrementalStreamDecoder.initWithOptions(allocator, .{
+        .allow_trailing_data = true,
+        .expected_output_len = plain.len,
+        .expected_compressed_len = if (pledged) frame_len else null,
+        .max_compressed_len = if (pledged) std.math.maxInt(codec.StreamCount) else frame_len,
+        .metadata_observer = .{ .context = &observer, .on_event = Observer.observe },
+    });
+    defer decoder.deinit();
+    var read: usize = 0;
+    var written: usize = 0;
+    while (true) {
+        const piece = try decoder.stepBorrowed(input[read..], 127);
+        try require(piece.progress.output_written == piece.output.len and piece.output.len <= plain.len - written);
+        try require(std.mem.eql(u8, piece.output, plain[written..][0..piece.output.len]));
+        read += piece.progress.input_read;
+        written += piece.output.len;
+        try require(read <= frame_len);
+        if (piece.status == .done) break;
+        try require(piece.progress.input_read != 0 or piece.output.len != 0);
+    }
+    try decoder.finish();
+    try require(read == frame_len and written == plain.len and decoder.trailingInput().len == 0);
+    return .{ .blocks = observer.blocks, .bytes = observer.bytes, .crc32 = observer.crc.final() };
 }
 
 fn expectStrictTail(input: []const u8, output: []u8) !void {

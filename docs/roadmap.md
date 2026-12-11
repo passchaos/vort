@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Brotli owned prefix decoding applies compressed input caps and exact-size
+  pledges with output backpressure and tail handoff. A pledge that ends inside
+  the window header reports truncation. [Bounded prefix handoff](formats/brotli-prefix-decode.md#bound-the-owned-incremental-prefix)
 - Deflate incremental decoders can query and stop at a byte-aligned stored
   block's LEN/NLEN boundary, including wrapped and Deflate64 streams.
   [Sync-point behavior and zlib comparisons](formats/deflate-wide-decode.md#stop-at-a-sync-point)

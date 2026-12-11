@@ -2693,6 +2693,7 @@ test {
     _ = incremental_history_error_tests;
     _ = @import("br/incremental/history_growth_tests.zig");
     _ = @import("br/incremental/borrowed_output_tests.zig");
+    _ = @import("br/incremental/tail_handoff_tests.zig");
     _ = incremental_rle_tests;
     _ = incremental_stored_tests;
     _ = incremental_stored_encoder;
