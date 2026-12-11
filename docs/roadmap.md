@@ -20985,6 +20985,14 @@ reuse, so production keeps the simpler independently owned plans.
   The direct Deflate suite passes 479/479, the full repository graph passes
   2621/2621, and `zig build check` passes all 113 steps.
 
+- Incremental Deflate and Deflate64 now expose decoder-owned full-flush recovery
+  through `syncToFullFlush`. The scanner includes whole bytes accepted into
+  the Huffman reservoir, retains already accepted bytes after the marker, and
+  carries partial matches across calls. zlib, gzip, and autodetection forward
+  recovery within the active payload and apply the configured footer policy.
+  The shared split-marker fixture recovers the same suffix under Vort, zlib
+  and zlib-ng. [Full-flush recovery](formats/deflate-wide-decode.md#recover-at-a-full-flush-point)
+
 - Added the ZIP single-member incremental decode data plane for Stored and raw
   Deflate entries. `ZipIncrementalEntryDecoder` takes canonical central-
   directory metadata plus caller-owned history, while

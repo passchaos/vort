@@ -30,26 +30,31 @@ pub const Scanner = struct {
 
     pub fn scan(self: *Scanner, input: []const u8) ScanResult {
         if (self.done) return .{ .input_read = 0 };
-        const prefix = [_]u3{ 0, 1, 0, 0 };
-        for (input, 0..) |byte, index| {
-            while (self.matched != 0 and byte != marker[self.matched])
-                self.matched = prefix[self.matched - 1];
-            if (byte == marker[self.matched]) self.matched += 1;
-            self.total_input += 1;
-            if (self.matched == marker.len) {
-                self.done = true;
-                return .{
-                    .input_read = index + 1,
-                    .point = .{
-                        .marker_offset = self.total_input - marker.len,
-                        .resume_offset = self.total_input,
-                    },
-                };
-            }
-        }
-        return .{ .input_read = input.len };
+        const consumed = scanPrefix(&self.matched, input);
+        self.total_input += consumed;
+        self.done = self.matched == marker.len;
+        return .{
+            .input_read = consumed,
+            .point = if (self.done) .{
+                .marker_offset = self.total_input - marker.len,
+                .resume_offset = self.total_input,
+            } else null,
+        };
     }
 };
+
+/// Advance just the marker prefix, independent of how bytes are accounted for.
+pub fn scanPrefix(matched: *u3, input: []const u8) usize {
+    if (matched.* == marker.len) return 0;
+    const prefix = [_]u3{ 0, 1, 0, 0 };
+    for (input, 0..) |byte, index| {
+        while (matched.* != 0 and byte != marker[matched.*])
+            matched.* = prefix[matched.* - 1];
+        if (byte == marker[matched.*]) matched.* += 1;
+        if (matched.* == marker.len) return index + 1;
+    }
+    return input.len;
+}
 
 test "deflate sync scanner handles overlaps and fragmented markers" {
     const input = "noise\x00\x00\x00\xff\x00\x00\xff\xffsuffix";

@@ -40,6 +40,7 @@ test {
     _ = step_borrow_tests;
     _ = semantic_borrow_tests;
     _ = sync_recovery_tests;
+    _ = @import("tests/full_flush_sync.zig");
     _ = size_preflight_tests;
     _ = wrapper_continuation_tests;
     _ = zlib_dictionary_tests;

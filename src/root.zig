@@ -3571,6 +3571,7 @@ pub const DeflateBlockBoundaryPosition = deflate.BlockBoundaryPosition;
 pub const DeflateBlockRestartPoint = deflate.BlockRestartPoint;
 pub const RawDeflateSyncPoint = deflate.RawDeflateSyncPoint;
 pub const RawDeflateSyncScanner = deflate.RawDeflateSyncScanner;
+pub const DeflateFullFlushSyncResult = deflate.DeflateFullFlushSyncResult;
 pub const RawDeflateSyncScanResult = deflate.RawDeflateSyncScanResult;
 pub const RawDeflateSyncDecodeResult = deflate.RawDeflateSyncDecodeResult;
 pub const RawDeflateOwnedSyncDecodeResult = deflate.RawDeflateOwnedSyncDecodeResult;

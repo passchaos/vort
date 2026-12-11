@@ -134,6 +134,7 @@ pub fn encodeZlibFrameInto(allocator: std.mem.Allocator, input: []const u8, outp
 pub const SyncError = Error || std.mem.Allocator.Error || error{DeflateSyncPointNotFound};
 pub const RawDeflateSyncPoint = sync.Point;
 pub const RawDeflateSyncScanner = sync.Scanner;
+pub const DeflateFullFlushSyncResult = @import("deflate/incremental/decoder/sync_recovery.zig").Result;
 pub const RawDeflateSyncScanResult = sync.ScanResult;
 
 pub const RawDeflateSyncDecodeResult = struct {

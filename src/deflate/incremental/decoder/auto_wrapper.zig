@@ -9,6 +9,7 @@ const block_restart = @import("../block_restart.zig");
 const step_borrows = @import("step_borrows.zig");
 const dictionary_borrows = @import("dictionary_borrows.zig");
 const history_export = @import("history_export.zig");
+const sync_recovery = @import("sync_recovery.zig");
 const PreparedDictionary = @import("../../zlib/prepared_dictionary.zig").PreparedDictionary;
 
 pub fn Decoder(comptime Codec: type) type {
@@ -270,6 +271,19 @@ pub fn Decoder(comptime Codec: type) type {
                 .zlib => |*decoder| block_restart.captureWrapper(decoder, self, history_output),
                 .gzip => |*decoder| block_restart.captureWrapper(decoder, self, history_output),
             };
+        }
+
+        /// Recover a full-flush point in the detected wrapper's active payload.
+        pub fn syncToFullFlush(self: *Self, input: []const u8) Error!sync_recovery.Result {
+            if (self.active == .detecting) return error.InvalidStreamState;
+            try step_borrows.validate(std.mem.asBytes(self), input, &.{}, self.history);
+            const sync = try switch (self.active) {
+                .detecting => unreachable,
+                .zlib => |*decoder| decoder.syncToFullFlush(input),
+                .gzip => |*decoder| decoder.syncToFullFlush(input),
+            };
+            self.last_step_progress = .{ .input_read = sync.input_read };
+            return sync;
         }
 
         /// Forward raw-DEFLATE full-flush recovery to the detected wrapper.

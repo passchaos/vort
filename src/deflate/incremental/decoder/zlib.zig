@@ -11,6 +11,7 @@ const block_restart = @import("../block_restart.zig");
 const step_borrows = @import("step_borrows.zig");
 const dictionary_borrows = @import("dictionary_borrows.zig");
 const history_export = @import("history_export.zig");
+const sync_recovery = @import("sync_recovery.zig");
 const PreparedDictionary = @import("../../zlib/prepared_dictionary.zig").PreparedDictionary;
 
 /// Incremental zlib wrapper around the raw stored/fixed/dynamic decoder. The
@@ -336,6 +337,18 @@ pub fn Decoder(comptime Codec: type) type {
             return block_restart.captureWrapper(self, self, history_output);
         }
 
+        /// Recover within the active DEFLATE payload. Any offered bytes must
+        /// begin at this wrapper's accepted input offset. Footer checks still
+        /// follow the caller's options, including ignore_adler.
+        pub fn syncToFullFlush(self: *Self, input: []const u8) Error!sync_recovery.Result {
+            if (self.input_finished or self.phase != .raw) return error.InvalidStreamState;
+            const sync = try sync_recovery.advance(&self.raw, std.mem.asBytes(self), self.total_input, input);
+            self.total_input += count.fromLocal(sync.input_read);
+            self.last_step_progress = .{ .input_read = sync.input_read };
+            if (sync.found) self.clearError();
+            return sync;
+        }
+
         /// Resume raw-DEFLATE decoding after an external scanner consumed the
         /// `00 00 ff ff` full-flush marker. The wrapper stays in the same
         /// member; its cumulative counters advance by the skipped payload
@@ -458,6 +471,7 @@ pub fn Decoder(comptime Codec: type) type {
                     if (input_read == input.len) return result(input_read, output_written, .need_input);
                 },
                 .footer => {
+                    sync_recovery.copyBufferedPrefix(&self.raw, &self.footer, &self.footer_received);
                     const n = @min(self.footer.len - self.footer_received, input.len - input_read);
                     if (n != 0) {
                         const next_input = try count.addLocal(self.total_input, n);

@@ -52,6 +52,7 @@ const Counts = struct {
     partial_libz_to_vort: usize = 0,
     sync_vort_to_libz: usize = 0,
     sync_libz_to_vort: usize = 0,
+    sync_buffered_cases: usize = 0,
     params_changes: usize = 0,
     same_family_changes: usize = 0,
     vort_observed_changes: usize = 0,
@@ -130,6 +131,30 @@ pub fn main(init: std.process.Init) !void {
     try expectEqual(.raw, "libz-full-to-vort-sync", sync_second, vort_recovered.bytes);
     counts.sync_libz_to_vort += 1;
 
+    // The reserved fixed code makes Vort's bulk refill own the first two
+    // marker bytes. Both reference libraries recover this same wire.
+    const buffered_wire = "\x1a\x03junk\x00\x00\xff\xff\x01\x02\x00\xfd\xffok";
+    const buffered_libz = try inflateLibzSync(init.gpa, buffered_wire, &counts);
+    defer init.gpa.free(buffered_libz);
+    try expectEqual(.raw, "buffered-full-flush-libz", "ok", buffered_libz);
+    var buffered_decoder = vort.RawDeflateIncrementalFixedLiteralDecoder.init();
+    var recovered: [2]u8 = undefined;
+    if (buffered_decoder.step(buffered_wire, &recovered)) |_|
+        return error.ExpectedCorruptPrefix
+    else |err| {
+        if (err != error.InvalidHuffmanCode) return err;
+    }
+    const accepted = try vort.core.stream_count.toLocal(buffered_decoder.total_input);
+    const retained = try buffered_decoder.syncToFullFlush("");
+    if (retained.found or retained.input_read != 0) return error.UnexpectedSyncProgress;
+    const found = try buffered_decoder.syncToFullFlush(buffered_wire[accepted..]);
+    if (!found.found or found.input_read != 2) return error.UnexpectedSyncProgress;
+    const remaining = buffered_wire[accepted + found.input_read ..];
+    const decoded = try buffered_decoder.step(remaining, &recovered);
+    if (decoded.status != .done or decoded.progress.input_read != remaining.len) return error.UnexpectedSyncProgress;
+    try expectEqual(.raw, "buffered-full-flush-vort", buffered_libz, recovered[0..decoded.progress.output_written]);
+    counts.sync_buffered_cases += 1;
+
     const partial_first = "Vort partial flush interoperability prefix 0123456789\n" ** 17;
     const partial_second = "Vort partial flush interoperability suffix abcdefghijklmnopqrstuvwxyz\n" ** 19;
     const partial_payload = partial_first ++ partial_second;
@@ -176,7 +201,7 @@ pub fn main(init: std.process.Init) !void {
             "deflate_params_interop_ok cases={d} wrappers={d} params_changes={d} " ++
             "same_family_changes={d} vort_to_libz={d} libz_to_vort={d} " ++
             "partial_flush_cases={d} partial_vort_to_libz={d} partial_libz_to_vort={d} " ++
-            "sync_recovery_cases={d} sync_vort_to_libz={d} sync_libz_to_vort={d} " ++
+            "sync_recovery_cases={d} sync_vort_to_libz={d} sync_libz_to_vort={d} sync_buffered_cases={d} " ++
             "vort_observed_changes={d} vort_boundary_requests={d} " ++
             "tiny_output_bytes={d} vort_tiny_steps={d} libz_tiny_calls={d} " ++
             "z_buf_errors={d} input_bytes_per_case={d} compressed_bytes={d}\n",
@@ -191,9 +216,10 @@ pub fn main(init: std.process.Init) !void {
             counts.partial_vort_to_libz + counts.partial_libz_to_vort,
             counts.partial_vort_to_libz,
             counts.partial_libz_to_vort,
-            counts.sync_vort_to_libz + counts.sync_libz_to_vort,
+            counts.sync_vort_to_libz + counts.sync_libz_to_vort + counts.sync_buffered_cases,
             counts.sync_vort_to_libz,
             counts.sync_libz_to_vort,
+            counts.sync_buffered_cases,
             counts.vort_observed_changes,
             counts.vort_boundary_requests,
             tiny_output_len,

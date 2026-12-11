@@ -13,6 +13,7 @@ const semantic_state = @import("semantic_state.zig");
 const step_borrows = @import("step_borrows.zig");
 const dictionary_borrows = @import("dictionary_borrows.zig");
 const history_export = @import("history_export.zig");
+const sync_recovery = @import("sync_recovery.zig");
 const rewindSemanticLookahead = @import("semantic_bits.zig").rewindLookahead;
 pub const SemanticMode = semantic_state.Mode;
 pub const SemanticWork = semantic_state.Work;
@@ -118,6 +119,7 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
         total_output: Count = 0,
         last_error_name: []const u8 = "",
         last_error_phase: Phase = .block_header,
+        sync_matched: u3 = 0,
 
         pub const Error = core.Error;
         pub const CloneError = clone_storage.Error;
@@ -137,8 +139,9 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
         pub const Options = struct {
             max_output_len: Count = std.math.maxInt(Count),
             expected_output_len: ?Count = null,
-            /// Stop at the first final block and leave any suffix unconsumed.
-            /// Format wrappers use this to retain ownership of their footer.
+            /// Stop at the first final block and leave fresh suffix input
+            /// unread. Bytes already accepted before recovery are available
+            /// through copyTrailingInput. Wrappers use this mode for footers.
             allow_trailing_data: bool = false,
             /// Return need_output at max_output_len, retaining a valid prefix
             /// even when its final stored chunk or match continues beyond it.
@@ -146,7 +149,7 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
             /// Optional surrounding-format distance cap within the history ring.
             max_distance: usize = format.window_len,
         };
-        pub const Phase = enum { block_header, stored_lengths, stored_payload, dynamic_counts, dynamic_code_lengths, dynamic_lengths, dynamic_repeat, fast_dynamic_block, symbols, length_extra, distance_symbol, distance_extra, match_copy, done };
+        pub const Phase = enum { block_header, stored_lengths, stored_payload, dynamic_counts, dynamic_code_lengths, dynamic_lengths, dynamic_repeat, fast_dynamic_block, symbols, length_extra, distance_symbol, distance_extra, match_copy, done, sync };
 
         pub fn init() Self {
             return initWithOptions(.{});
@@ -306,7 +309,16 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
             self.total_output = 0;
             self.last_error_name = "";
             self.last_error_phase = .block_header;
+            self.sync_matched = 0;
         }
+        /// Search for a byte-aligned full-flush marker, starting in the bit
+        /// reservoir and continuing into input that has not been accepted.
+        /// Call again with the unread suffix while found is false. Ordinary
+        /// decoding resumes after a match, with counters and limits retained.
+        pub fn syncToFullFlush(self: *Self, input: []const u8) Error!sync_recovery.Result {
+            return sync_recovery.advance(self, std.mem.asBytes(self), self.total_input, input);
+        }
+
         /// Reset raw-DEFLATE block/history state after an external sync-marker
         /// scanner consumed `skipped_input` bytes. Cumulative input/output counters
         /// and output limits remain attached to this logical recovery session.
@@ -340,7 +352,7 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
         /// Stop at a block boundary or use `drainSemanticToCompact` first.
         pub fn appendDictionary(self: *Self, dictionary: []const u8) Error!void {
             if (dictionary.len == 0) return;
-            if (self.input_finished or self.phase == .done or self.phase == .fast_dynamic_block or self.last_error_name.len != 0)
+            if (self.input_finished or self.phase == .done or self.phase == .sync or self.phase == .fast_dynamic_block or self.last_error_name.len != 0)
                 return error.InvalidStreamState;
             if (self.history.len == 0) return error.OutputTooSmall;
             const workspace: []const u8 = if (self.semantic_decoder) |active| std.mem.asBytes(active) else &.{};
@@ -399,6 +411,20 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
             return history_export.copyRaw(self, output);
         }
 
+        /// Copy the already accepted whole bytes after the final block.
+        /// With allow_trailing_data, prepend these bytes to the unread input
+        /// suffix when handing off to the next protocol or stream.
+        pub fn copyTrailingInput(self: *const Self, output: []u8) Error![]u8 {
+            if (self.phase != .done or !self.options.allow_trailing_data) return error.InvalidStreamState;
+            const len = self.bit_count / 8;
+            if (len > output.len) return error.OutputTooSmall;
+            const destination = output[0..len];
+            try step_borrows.validate(std.mem.asBytes(self), &.{}, destination, self.history);
+            var received: usize = 0;
+            sync_recovery.copyBufferedPrefix(self, destination, &received);
+            return destination;
+        }
+
         /// Save the usable history at the next block header, not at final EOB.
         pub fn captureBlockRestart(self: *const Self, history_output: []u8) Error!block_restart.Point {
             return block_restart.captureRaw(self, history_output);
@@ -452,6 +478,7 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
         }
 
         fn stepInternal(self: *Self, input: []const u8, provided_output: []u8, boundary: bool) Error!core.StepResult {
+            if (self.phase == .sync) return error.InvalidStreamState;
             const semantic_admitted = try self.admitStep(input, provided_output);
             if (boundary) self.pause_requested = true;
             defer if (boundary) {
@@ -678,7 +705,7 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
                                 return result(input_read, output_written, .need_output);
                             },
                             .done => {
-                                if (input_read != input.len and !self.options.allow_trailing_data)
+                                if (!self.options.allow_trailing_data and (input_read != input.len or self.bit_count >= 8))
                                     return self.fail(.done, error.TrailingData);
                                 return result(input_read, output_written, .done);
                             },
@@ -751,13 +778,14 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
                     .done => {
                         // A partial final byte belongs to the stream as padding; bytes
                         // staged by the same input call have already been accounted for.
-                        if (input_read != input.len and !self.options.allow_trailing_data)
+                        if (!self.options.allow_trailing_data and (input_read != input.len or self.bit_count >= 8))
                             return self.fail(.done, error.TrailingData);
                         if (self.options.expected_output_len) |expected| {
                             if (self.total_output != expected) return self.fail(.done, error.SizeMismatch);
                         }
                         return result(input_read, output_written, .done);
                     },
+                    .sync => unreachable,
                 }
             }
             return result(input_read, output_written, .need_output);

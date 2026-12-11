@@ -48,6 +48,39 @@ output completion as fixed and semantic blocks already did. Gzip ISIZE keeps
 its required modulo-2^32 representation; widening the logical output count
 does not change the wire field or checksum rules.
 
+## Recover at a full-flush point
+
+The raw full-block and Deflate64 decoders, zlib, gzip, and the auto-detecting
+zlib/gzip decoder expose `syncToFullFlush(input)`. For wrappers, call it after
+entering the active DEFLATE payload. After a failed step, start at the accepted
+input offset reported by `diagnostics().frame_input_read`. Continue calling
+the recovery method with the unread suffix until it returns `found = true`.
+The result's `input_read` counts only newly accepted bytes. A wholly buffered
+marker can be found with zero input consumed, and buffered bytes after the
+marker are kept for decoding the next block.
+
+Once found, call `step` with the unaccepted suffix. History is cleared and the
+cumulative input/output counts and configured output limits are preserved.
+Raw and Deflate64 callers using `allow_trailing_data` can use
+`copyTrailingInput` to recover any previously accepted bytes beyond the
+final block. Those bytes precede the unread suffix from the input slice.
+The wrapper still parses its footer and applies its configured Adler-32,
+CRC-32 and ISIZE checks. Callers recovering from unavailable plaintext can opt
+out of those checks for the affected operation. The marker is a byte pattern
+that can also occur in damaged data, so use this operation with independently
+encoded suffixes and deliberate full-flush points.
+
+The native and WASI tests exercise markers wholly inside the bit reservoir,
+markers split between the reservoir and multiple input calls, and ownership of
+bytes already accepted past the recovered final block. The
+`run-deflate-params-interop` gate compares the split-marker fixture with zlib's
+`inflateSync`, and can run against a zlib-ng compatibility build.
+The shared fixture passed with zlib 1.2.11 and zlib-ng 1.3.2 at
+`a04670521df1c4274a23b7fc78478509838f74a2`. With the marker immediately after
+the invalid fixed code, zlib-ng had accepted its first zero byte at the decode
+error and its subsequent scan returned `Z_DATA_ERROR`. Vort recovers that
+fixture from its reservoir.
+
 ## Validation
 
 ```sh
