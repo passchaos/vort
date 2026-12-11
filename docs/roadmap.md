@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Deflate incremental decoders can report exact compressed and decoded
+  coordinates for active codes and stored payloads.
+  [Payload positions](formats/deflate-wide-decode.md#inspect-the-active-payload-unit)
 - Zstd exposes header-only first-frame spans and cumulative decoded bounds
   for slices and random-access sources. [Frame scan](formats/zstd-frame-scan.md)
 - Brotli incremental encoders can lend completed compressed bytes directly

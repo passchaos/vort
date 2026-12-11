@@ -130,7 +130,7 @@ pub fn build(b: *std.Build) void {
     const deflate_wide_wasm_tests = b.addTest(.{
         .name = "vort-deflate-wide-decode-wasm-tests",
         .root_module = deflate_relaxed_wasm_mod,
-        .filters = &.{ "Deflate wide decode", "Deflate block boundary position", "stepToBlockBoundary", "block restart", "Gzip source index", "Deflate rsyncable", "Deflate dictionary append", "Deflate semantic handoff", "Gzip zero padding", "zlib incremental prepared dictionary set", "Deflate sliding history export", "enforce declared match distance", "Deflate incremental full-flush sync", "Deflate incremental sync point", "Deflate incremental block header end", "Deflate reset keep history" },
+        .filters = &.{ "Deflate wide decode", "Deflate block boundary position", "stepToBlockBoundary", "block restart", "Gzip source index", "Deflate rsyncable", "Deflate dictionary append", "Deflate semantic handoff", "Gzip zero padding", "zlib incremental prepared dictionary set", "Deflate sliding history export", "enforce declared match distance", "Deflate incremental full-flush sync", "Deflate incremental sync point", "Deflate incremental block header end", "Deflate reset keep history", "Deflate decode mark" },
     });
     deflate_wide_wasm_tests.stack_size = 8 * 1024 * 1024;
     const deflate_wide_wasm_run = b.addSystemCommand(&.{ "node", "tools/deflate/wide_decode/wasm_gate.js" });
@@ -1296,7 +1296,7 @@ pub fn build(b: *std.Build) void {
     const deflate_wide_tests = b.addTest(.{
         .name = "vort-deflate-wide-decode-tests",
         .root_module = zlib_stream_tests.root_module,
-        .filters = &.{ "Deflate wide decode", "Deflate block boundary position", "stepToBlockBoundary", "block restart", "Gzip source index", "Deflate rsyncable", "Deflate dictionary append", "Deflate semantic handoff", "Gzip zero padding", "Deflate sliding history export", "Deflate incremental full-flush sync", "Deflate incremental sync point", "Deflate incremental block header end", "Deflate reset keep history" },
+        .filters = &.{ "Deflate wide decode", "Deflate block boundary position", "stepToBlockBoundary", "block restart", "Gzip source index", "Deflate rsyncable", "Deflate dictionary append", "Deflate semantic handoff", "Gzip zero padding", "Deflate sliding history export", "Deflate incremental full-flush sync", "Deflate incremental sync point", "Deflate incremental block header end", "Deflate reset keep history", "Deflate decode mark" },
     });
     b.step("test-deflate-wide-decode", "Run wide raw/zlib/gzip/Deflate64 counters, overflow and bit-checkpoint contracts")
         .dependOn(&b.addRunArtifact(deflate_wide_tests).step);
@@ -2370,6 +2370,25 @@ pub fn build(b: *std.Build) void {
     }
     const deflate_reset_keep_interop_step = b.step("run-deflate-reset-keep-interop", "Compare raw Deflate history retention across reset with libz");
     deflate_reset_keep_interop_step.dependOn(&b.addRunArtifact(deflate_reset_keep_interop_exe).step);
+    const deflate_decode_mark_interop_exe = b.addExecutable(.{
+        .name = "vort-deflate-decode-mark-interop",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/deflate/decode_mark_interop.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{
+                .{ .name = "codec", .module = deflate_checkpoint_codec },
+                .{ .name = "zlib", .module = zlib_compat_mod },
+            },
+        }),
+    });
+    if (zlib_ng_root) |root| {
+        deflate_decode_mark_interop_exe.root_module.addObjectFile(.{ .cwd_relative = b.pathJoin(&.{ root, "build/libz.a" }) });
+    } else {
+        deflate_decode_mark_interop_exe.root_module.linkSystemLibrary("z", .{});
+    }
+    const deflate_decode_mark_interop_step = b.step("run-deflate-decode-mark-interop", "Compare Deflate payload positions with inflateMark");
+    deflate_decode_mark_interop_step.dependOn(&b.addRunArtifact(deflate_decode_mark_interop_exe).step);
     const gzip_rsyncable_probe = b.addExecutable(.{
         .name = "vort-gzip-rsyncable-probe",
         .root_module = b.createModule(.{
@@ -8361,6 +8380,7 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(&deflate_relaxed_interop_exe.step);
     check_step.dependOn(&deflate_checkpoint_interop_exe.step);
     check_step.dependOn(&deflate_reset_keep_interop_exe.step);
+    check_step.dependOn(&deflate_decode_mark_interop_exe.step);
     check_step.dependOn(&deflate_relaxed_wasm.step);
     check_step.dependOn(&deflate_wide_probe.step);
     check_step.dependOn(&deflate_wide_probe_x86.step);
@@ -8534,6 +8554,7 @@ pub fn build(b: *std.Build) void {
     ci_smoke_step.dependOn(deflate_params_interop_step);
     ci_smoke_step.dependOn(deflate_checkpoint_interop_step);
     ci_smoke_step.dependOn(deflate_reset_keep_interop_step);
+    ci_smoke_step.dependOn(deflate_decode_mark_interop_step);
     ci_smoke_step.dependOn(zlib_relaxed_report_gate_step);
     ci_smoke_step.dependOn(gzip_cli_diff_step);
     ci_smoke_step.dependOn(bgzf_diff_step);

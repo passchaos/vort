@@ -2,6 +2,7 @@ const std = @import("std");
 const core = @import("../../../core.zig");
 const clone_storage = @import("../clone_storage.zig");
 const block_position = @import("../block_boundary_position.zig");
+const DecodeMark = @import("../decode_mark.zig").DecodeMark;
 const block_restart = @import("../block_restart.zig");
 const Count = core.StreamCount;
 const stream_count = core.stream_count;
@@ -118,6 +119,7 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
         last_error_name: []const u8 = "",
         last_error_phase: Phase = .block_header,
         sync_matched: u3 = 0,
+        symbol_start: ?block_position.Position = null,
 
         pub const Error = core.Error;
         pub const CloneError = clone_storage.Error;
@@ -146,6 +148,8 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
             stop_at_output_limit: bool = false,
             /// Optional surrounding-format distance cap within the history ring.
             max_distance: usize = format.window_len,
+            /// Use a compact symbol cursor to report exact decode positions.
+            track_symbol_positions: bool = false,
         };
         pub const Phase = enum {
             block_header,
@@ -349,6 +353,7 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
             self.last_error_name = "";
             self.last_error_phase = .block_header;
             self.sync_matched = 0;
+            self.symbol_start = null;
         }
         /// Search for a byte-aligned full-flush marker, starting in the bit
         /// reservoir and continuing into input that has not been accepted.
@@ -455,6 +460,32 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
         pub fn blockHeaderEndPosition(self: *const Self) ?block_position.Position {
             if (!self.atBlockHeaderEnd()) return null;
             return block_position.fromReservoir(self.total_input, self.bit_count, self.total_output);
+        }
+
+        /// Inspect the pending payload unit after an incremental step.
+        pub fn decodeMark(self: *const Self) ?DecodeMark {
+            if (!self.options.track_symbol_positions or self.input_finished or self.last_error_name.len != 0) return null;
+            switch (self.phase) {
+                .stored_header_end, .stored_payload => {
+                    if (self.stored_remaining == 0) return null;
+                    return .{ .stored = .{
+                        .next = block_position.fromReservoir(self.total_input, self.bit_count, self.total_output),
+                        .remaining = self.stored_remaining,
+                    } };
+                },
+                .symbols, .length_extra, .distance_symbol, .distance_extra, .match_copy => {
+                    const start = self.symbol_start orelse return null;
+                    const current = block_position.fromReservoir(self.total_input, self.bit_count, self.total_output);
+                    const bytes = current.compressed_byte_offset - start.compressed_byte_offset;
+                    const read_bits = bytes * 8 + @as(Count, current.compressed_bit_offset) - start.compressed_bit_offset;
+                    return .{ .symbol = .{
+                        .start = start,
+                        .bits_read = @intCast(read_bits),
+                        .emitted = @intCast(self.total_output - start.decoded_offset),
+                    } };
+                },
+                else => return null,
+            }
         }
 
         /// Byte-aligned after a stored block header, waiting for the first
@@ -811,7 +842,11 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
                         }
                     },
                     .symbols => {
-                        switch (try self.decodeSymbolRun(input, output, &input_read, &output_written)) {
+                        const run = if (self.options.track_symbol_positions)
+                            try self.decodeSymbolRun(true, input, output, &input_read, &output_written)
+                        else
+                            try self.decodeSymbolRun(false, input, output, &input_read, &output_written);
+                        switch (run) {
                             .need_input => return result(input_read, output_written, .need_input),
                             .need_output => return result(input_read, output_written, .need_output),
                             .block_end => {
@@ -850,6 +885,7 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
                         // still consume an already-buffered EOB.
                         if (self.match_remaining == 0) {
                             self.match_len = 0;
+                            self.symbol_start = null;
                             self.phase = .symbols;
                             continue;
                         }
@@ -871,6 +907,7 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
                         self.match_remaining -= n;
                         if (self.match_remaining == 0) {
                             self.match_len = 0;
+                            self.symbol_start = null;
                             self.phase = .symbols;
                         }
                     },
@@ -915,6 +952,7 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
             if (comptime supports_semantic_window) {
                 if (semantic_admitted and self.semantic_decoder != null and
                     !self.options.stop_at_output_limit and
+                    !self.options.track_symbol_positions and
                     self.options.max_distance == format.window_len and
                     contiguous_input_len >= semantic_min_contiguous_input and
                     stream_count.bounded(std.math.maxInt(Count) - self.total_input, contiguous_input_len) == contiguous_input_len and
@@ -1119,6 +1157,7 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
         /// can make progress, and writes all shared state back on return.
         fn decodeSymbolRun(
             self: *Self,
+            comptime track_positions: bool,
             input: []const u8,
             output: []u8,
             input_read: *usize,
@@ -1159,9 +1198,16 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
             }
 
             while (true) {
-                if (output_written.* == output.len and output.len != 0) {
+                if (!track_positions and output_written.* == output.len and output.len != 0) {
                     rewindStagedLookahead(&bit_buffer, &bit_count, input_read);
                     return .need_output;
+                }
+                if (track_positions and code_bits == 0) {
+                    self.symbol_start = block_position.fromReservoir(
+                        input_before_step + stream_count.fromLocal(input_read.*),
+                        bit_count,
+                        total_output,
+                    );
                 }
                 refillBitsBulk(counted_input, input_read, &bit_buffer, &bit_count);
                 const symbol = (try self.readLiteralSymbolRun(
@@ -1189,6 +1235,7 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
                     output[output_written.*] = @intCast(symbol);
                     output_written.* += 1;
                     total_output = next_output;
+                    if (track_positions) self.symbol_start = null;
                     // Try one adjacent literal without re-entering the loop.
                     // This pays off on literal runs and costs only a table
                     // load plus a predictable miss on match-heavy streams.
@@ -1219,6 +1266,7 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
                     continue;
                 }
                 if (symbol == 256) {
+                    if (track_positions) self.symbol_start = null;
                     self.phase = if (self.final_block) .done else .block_header;
                     rewindStagedLookahead(&bit_buffer, &bit_count, input_read);
                     if (self.phase == .done) {
@@ -1297,6 +1345,7 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
                     return .need_output;
                 }
                 self.match_len = 0;
+                if (track_positions) self.symbol_start = null;
                 self.phase = .symbols;
             }
         }

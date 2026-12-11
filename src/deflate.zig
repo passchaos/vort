@@ -517,6 +517,7 @@ pub const GzipIncrementalBestEncoder = incremental_fixed_encoder.GzipEncoder(Inc
 pub const RawDeflateIncrementalStoredDecoder = incremental_stored_decoder.Decoder;
 pub const RawDeflateIncrementalFixedLiteralDecoder = incremental_fixed_literal_decoder.Decoder;
 pub const BlockBoundaryPosition = @import("deflate/incremental/block_boundary_position.zig").Position;
+pub const DecodeMark = @import("deflate/incremental/decode_mark.zig").DecodeMark;
 pub const BlockRestartPoint = @import("deflate/incremental/block_restart.zig").Point;
 
 const IncrementalZlibDecoderCodec = struct {

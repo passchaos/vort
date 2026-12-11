@@ -6,6 +6,7 @@ const Count = core.StreamCount;
 const clone_storage = @import("../clone_storage.zig");
 const block_position = @import("../block_boundary_position.zig");
 const block_restart = @import("../block_restart.zig");
+const DecodeMark = @import("../decode_mark.zig").DecodeMark;
 const step_borrows = @import("step_borrows.zig");
 const dictionary_borrows = @import("dictionary_borrows.zig");
 const history_export = @import("history_export.zig");
@@ -41,6 +42,7 @@ pub fn Decoder(comptime Codec: type) type {
             /// Maximum members of the detected wrapper, including empty ones.
             max_members: Count = std.math.maxInt(Count),
             expected_output_len: ?Count = null,
+            track_symbol_positions: bool = false,
             allow_concatenated: bool = false,
             allow_trailing_data: bool = false,
             ignore_zlib_adler: bool = false,
@@ -257,6 +259,15 @@ pub fn Decoder(comptime Codec: type) type {
                 .detecting => null,
                 .zlib => |*decoder| decoder.blockHeaderEndPosition(),
                 .gzip => |*decoder| decoder.blockHeaderEndPosition(),
+            };
+        }
+
+        /// Current payload mark in the detected stream's absolute coordinates.
+        pub fn decodeMark(self: *const Self) ?DecodeMark {
+            return switch (self.active) {
+                .detecting => null,
+                .zlib => |*decoder| decoder.decodeMark(),
+                .gzip => |*decoder| decoder.decodeMark(),
             };
         }
 
@@ -610,6 +621,7 @@ pub fn Decoder(comptime Codec: type) type {
                 .max_output_len = options.max_output_len,
                 .max_members = options.max_members,
                 .expected_output_len = options.expected_output_len,
+                .track_symbol_positions = options.track_symbol_positions,
                 .allow_concatenated = options.allow_concatenated,
                 .ignore_adler = options.ignore_zlib_adler,
                 .max_window_bits = options.max_zlib_window_bits,
@@ -623,6 +635,7 @@ pub fn Decoder(comptime Codec: type) type {
                 .max_output_len = options.max_output_len,
                 .max_members = options.max_members,
                 .expected_output_len = options.expected_output_len,
+                .track_symbol_positions = options.track_symbol_positions,
                 .max_header_metadata_len = options.max_gzip_header_metadata_len,
                 .ignore_crc32 = options.ignore_gzip_crc32,
                 .ignore_isize = options.ignore_gzip_isize,

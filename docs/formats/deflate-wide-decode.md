@@ -71,6 +71,28 @@ with zlib's `Z_TREES` returns marked by bit 8 of `data_type`, including
 split input, small output spans and empty output calls.
 [zlib-ng block header handling](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L729-L777)
 
+## Inspect the active payload unit
+
+Set `Options.track_symbol_positions` when initializing an incremental raw
+Deflate, Deflate64, stored-only, zlib, gzip or auto-detecting decoder. Then
+call `decodeMark()` after a step. A `.stored` mark reports the position of
+the next payload byte and the number of bytes remaining in the stored block.
+A `.symbol` mark reports the compressed byte and bit position and the decoded
+offset at the start of the active literal or length/distance pair, followed
+by the number of bits consumed for that code and the number of plaintext
+bytes delivered so far. Input lookahead stays in the bit reservoir.
+
+Tracking uses the compact decoder's per-code cursor, including when a symbol
+spans calls. A pending match preserves its start position as the decoded count
+advances. Coordinates in zlib, gzip and auto-detected streams are cumulative
+across member boundaries. A null result indicates that there is no active
+payload mark. The same wide position representation is used for block
+checkpoints.
+
+`run-deflate-decode-mark-interop` compares the locations and emitted lengths
+with zlib's `inflateMark` under output backpressure.
+[zlib-ng mark encoding](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L1454)
+
 ## Stop at a sync point
 
 `atSyncPoint()` follows zlib's `inflateSyncPoint` state query. The decoder

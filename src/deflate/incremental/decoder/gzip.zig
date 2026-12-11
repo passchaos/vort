@@ -7,6 +7,7 @@ const wrapper_count = @import("wrapper_count.zig");
 const clone_storage = @import("../clone_storage.zig");
 const block_position = @import("../block_boundary_position.zig");
 const block_restart = @import("../block_restart.zig");
+const DecodeMark = @import("../decode_mark.zig").DecodeMark;
 const history_export = @import("history_export.zig");
 const sync_recovery = @import("sync_recovery.zig");
 const step_borrows = @import("step_borrows.zig");
@@ -64,6 +65,7 @@ pub fn Decoder(comptime Codec: type) type {
             /// Maximum gzip members per logical stream, including empty ones.
             max_members: Count = std.math.maxInt(Count),
             expected_output_len: ?Count = null,
+            track_symbol_positions: bool = false,
             max_header_metadata_len: usize = 1 << 20,
             ignore_crc32: bool = false,
             ignore_isize: bool = false,
@@ -113,6 +115,7 @@ pub fn Decoder(comptime Codec: type) type {
                 .raw = try Codec.RawDecoder.initWithHistory(.{
                     .max_output_len = initialRawLimit(options),
                     .expected_output_len = if (options.allow_concatenated) null else options.expected_output_len,
+                    .track_symbol_positions = options.track_symbol_positions,
                     .allow_trailing_data = true,
                 }, history),
             };
@@ -273,6 +276,13 @@ pub fn Decoder(comptime Codec: type) type {
             if (self.input_finished or self.last_error_name.len != 0 or self.phase != .raw) return null;
             const position = self.raw.blockHeaderEndPosition() orelse return null;
             return block_position.inWrapper(position, self.raw.total_input, self.total_input, self.total_output);
+        }
+
+        /// Current payload mark in absolute wrapper coordinates.
+        pub fn decodeMark(self: *const Self) ?DecodeMark {
+            if (self.input_finished or self.last_error_name.len != 0 or self.phase != .raw) return null;
+            const mark = self.raw.decodeMark() orelse return null;
+            return mark.inWrapper(self.raw.total_input, self.raw.total_output, self.total_input, self.total_output);
         }
 
         pub fn atSyncPoint(self: *const Self) bool {
@@ -643,6 +653,7 @@ pub fn Decoder(comptime Codec: type) type {
             // the stream's exact size. The wrapper checks that cumulative size
             // only once EOF is declared through finish().
             self.raw.options.expected_output_len = if (self.options.allow_concatenated) null else self.options.expected_output_len;
+            self.raw.options.track_symbol_positions = self.options.track_symbol_positions;
         }
         fn remainingRawLimit(self: *const Self) Count {
             return rawLimit(self.options, self.total_output);

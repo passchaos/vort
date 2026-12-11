@@ -2,6 +2,7 @@ const std = @import("std");
 const core = @import("../../../core.zig");
 const clone_storage = @import("../clone_storage.zig");
 const block_position = @import("../block_boundary_position.zig");
+const DecodeMark = @import("../decode_mark.zig").DecodeMark;
 const step_borrows = @import("step_borrows.zig");
 const count = core.stream_count;
 const Count = core.StreamCount;
@@ -28,6 +29,7 @@ pub const Decoder = struct {
     pub const Options = struct {
         max_output_len: Count = std.math.maxInt(Count),
         expected_output_len: ?Count = null,
+        track_symbol_positions: bool = false,
     };
     pub const Phase = enum { header, payload, done, header_end };
     pub const Snapshot = struct {
@@ -196,6 +198,16 @@ pub const Decoder = struct {
     pub fn blockHeaderEndPosition(self: *const Decoder) ?block_position.Position {
         if (!self.atBlockHeaderEnd()) return null;
         return block_position.atByte(self.total_input, self.total_output);
+    }
+
+    /// Position of the next stored byte and the remaining payload length.
+    pub fn decodeMark(self: *const Decoder) ?DecodeMark {
+        if (!self.options.track_symbol_positions or self.input_finished or self.last_error_name.len != 0) return null;
+        if (self.payload_remaining == 0 or (self.phase != .payload and self.phase != .header_end)) return null;
+        return .{ .stored = .{
+            .next = block_position.atByte(self.total_input, self.total_output),
+            .remaining = self.payload_remaining,
+        } };
     }
 
     /// The stored block's header byte has been read and LEN/NLEN is next.
