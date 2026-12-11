@@ -282,17 +282,40 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
             }
         }
         pub fn reset(self: *Self) void {
+            self.history_pos = 0;
+            self.history_len = 0;
+            self.resetStreamState();
+        }
+
+        /// Start a new raw stream using the retained dictionary and the most
+        /// recent plaintext delivered to the caller. Staged output, buffered
+        /// input and diagnostics belong to the old stream.
+        pub fn resetKeepHistory(self: *Self) void {
+            if (supports_semantic_window and self.phase == .fast_dynamic_block) {
+                semantic_state.retainThrough(mode, observed, self, self.semantic_delivered);
+                semantic_state.normalize(mode, observed, self);
+            }
+            self.resetStreamState();
+        }
+
+        /// Start a fresh stream with new size and matching options, keeping
+        /// the same caller-owned history and its delivered contents.
+        pub fn resetKeepHistoryWithOptions(self: *Self, options: Options) void {
+            self.resetKeepHistory();
+            self.options = options;
+        }
+
+        fn resetStreamState(self: *Self) void {
             // Lookup tables are rebuilt before their next dynamic block is decoded.
             // Preserve their backing storage instead of clearing the largest part
-            // of the reusable decoder on every independent stream.
+            // of the reusable decoder on every new stream.
             self.phase = .block_header;
+            self.requested_stop = .none;
             self.bit_buffer = 0;
             self.bit_count = 0;
             self.code = 0;
             self.code_bits = 0;
             self.final_block = false;
-            self.history_pos = 0;
-            self.history_len = 0;
             self.semantic_prefix_start = 0;
             self.semantic_prefix_len = 0;
             if (observed) self.semantic_work = .{};

@@ -133,6 +133,36 @@ Native and WASI regressions also cover both raw window sizes and physical
 wrapping during an active semantic generation.
 [zlib](https://github.com/madler/zlib/blob/51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf/inflate.c#L1280) · [zlib-ng](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L1221) · [zlib-rs](https://github.com/trifectatechfoundation/zlib-rs/blob/7daf3c0d95f2ea56a464d0b71097e7079bf43430/zlib-rs/src/inflate.rs#L2859)
 
+## Keeping history across raw streams
+
+The full incremental raw Deflate and Deflate64 decoders and encoders support
+`resetKeepHistory()`. Each call starts a new raw stream with fresh byte counts,
+bit state, and diagnostics. The new stream uses the surviving sliding-window
+bytes as its dictionary. Both sides of the raw stream protocol must agree to
+carry this history across the boundary.
+
+The decoder keeps preset or appended bytes and the newest plaintext delivered
+to the caller. A reset during a dynamic block compacts the delivered tail of
+the semantic window and discards any staged plaintext. Decode history and
+workspace storage stay attached.
+
+The encoder keeps the newest bytes of blocks it already encoded. Reset discards
+unprocessed input and any pending wire. Finish encoding and drain the wire,
+then finish decoding it, before resetting both peers for the next stream.
+Committed full-flush boundaries still clear the earlier match history.
+The next stream can reuse the owned capacities while the matcher rebuilds its
+index against the surviving bytes.
+
+The decoder's `resetKeepHistoryWithOptions(options)` can replace its output
+pledge and limits. The encoder's
+`resetKeepHistoryWithOptions(options, expected_input_len)` can replace its
+options and set or clear the input pledge. Ordinary `reset()` empties decoder
+history and restarts encoder history from its configured preset, if present.
+
+`run-deflate-reset-keep-interop` tests dictionary-dependent streams in both
+directions using the reference library's `inflateResetKeep` and
+`deflateResetKeep`. [zlib-ng inflate](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L63) · [zlib-ng deflate](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/deflate.c#L516)
+
 ## Wrapper dictionary provision
 
 Zlib `provideDictionary` first checks a complete unresolved FDICT request

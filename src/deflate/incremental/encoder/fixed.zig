@@ -225,12 +225,22 @@ pub fn Encoder(comptime Codec: type) type {
             _ = try self.resources.begin(self.allocator, policy, existing);
         }
         pub fn reset(self: *Self) void {
-            const expected = self.expected_input_len;
+            self.history.clearRetainingCapacity();
+            self.dictionary_available = true;
+            self.resetKeepHistory();
+        }
+
+        /// Start a new raw stream with the current options and input pledge.
+        /// Retain history through the last encoded block, even if its wire is
+        /// pending, and preserve deferred dictionary availability. Discard
+        /// pending wire and unencoded input. Drain the finished stream before
+        /// resetting both sides of a paired continuation.
+        pub fn resetKeepHistory(self: *Self) void {
             Codec.resetState(&self.state);
+            self.trimHistoryToWindowLimit();
             self.match_finder.reset();
             self.plan_tokens.clearRetainingCapacity();
             self.plain.clearRetainingCapacity();
-            self.history.clearRetainingCapacity();
             self.pending.clearRetainingCapacity();
             self.pending_offset = 0;
             self.flush_mode = .none;
@@ -244,9 +254,6 @@ pub fn Encoder(comptime Codec: type) type {
             self.rsync_boundary_pending = false;
             self.total_input = 0;
             self.total_output = 0;
-            self.expected_input_len = expected;
-            self.dictionary_available = true;
-            self.retained_window_limit = self.effectiveWindowLimit();
             self.requested_params = null;
             self.params_boundary_pending = false;
             self.params_change_count = 0;
@@ -256,10 +263,23 @@ pub fn Encoder(comptime Codec: type) type {
         /// compression options do not necessarily correspond to a public
         /// zlib-compatible level and strategy pair.
         pub fn resetWithOptions(self: *Self, options: Options) void {
+            self.replaceOptions(options);
+            self.reset();
+        }
+
+        /// Preserve history as in `resetKeepHistory` with new options and a
+        /// new input pledge. Pass `null` for an unpledged stream. Explicit
+        /// options clear the previously active runtime parameter selection.
+        pub fn resetKeepHistoryWithOptions(self: *Self, options: Options, expected_input_len: ?core.StreamCount) void {
+            self.replaceOptions(options);
+            self.expected_input_len = expected_input_len;
+            self.resetKeepHistory();
+        }
+
+        fn replaceOptions(self: *Self, options: Options) void {
             self.options = options;
             self.active_params = null;
             self.stored_only = false;
-            self.reset();
         }
         /// Reset the stream while changing its pledged input size. Wrapper
         /// encoders use this between independent gzip members.

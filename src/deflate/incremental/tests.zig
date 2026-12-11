@@ -26,6 +26,7 @@ test {
     _ = @import("tests/block_header_end.zig");
     _ = @import("tests/block_restart.zig");
     _ = @import("tests/history_export.zig");
+    _ = @import("tests/reset_keep_history.zig");
     _ = @import("tests/rsyncable.zig");
     _ = @import("tests/dictionary_append.zig");
     _ = @import("tests/semantic_handoff.zig");

@@ -9,6 +9,8 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Raw Deflate and Deflate64 can reset incremental state while carrying their
+  sliding history into the next stream. [Shared history reset](formats/deflate-dictionary-borrows.md#keeping-history-across-raw-streams)
 - Zstd can measure and decode a suffix-loaded stream in a single buffer,
   including concatenated and skippable frames. [In-place decoding](formats/zstd-in-place-decode.md)
 - Brotli incremental encoders accept byte-aligned continuation offsets so

@@ -59,8 +59,15 @@ pub inline fn window(self: anytype, output_limit: usize) rolling.Window {
 
 /// Release delivered generation while retaining the newest RFC history.
 pub fn retain(comptime mode: Mode, comptime observed: bool, self: anytype) void {
-    const keep = @min(rolling.window, self.semantic_generated_end);
-    const start = self.semantic_generated_end - keep;
+    retainThrough(mode, observed, self, self.semantic_generated_end);
+}
+
+/// Drop a generation at a specified endpoint. A stream reset can retain
+/// delivered bytes while discarding output still pending in the generation.
+pub fn retainThrough(comptime mode: Mode, comptime observed: bool, self: anytype, end: usize) void {
+    std.debug.assert(end <= self.semantic_generated_end);
+    const keep = @min(rolling.window, end);
+    const start = end - keep;
     if (mode == .linear) {
         if (keep != 0) {
             std.mem.copyForwards(u8, self.semantic_scratch[0..keep], self.semantic_scratch[start..][0..keep]);

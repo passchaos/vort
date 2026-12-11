@@ -107,23 +107,41 @@ pub const Encoder = struct {
     }
     /// Reset semantic state while retaining owned capacities and input pledge.
     pub fn reset(self: *Self) void {
-        const allocator = self.allocator;
-        const options = self.options;
-        const expected = self.expected_input_len;
-        var plain = self.plain;
-        var history = self.history;
-        var pending = self.pending;
-        var matcher = self.matcher;
-        plain.clearRetainingCapacity();
-        history.clearRetainingCapacity();
-        pending.clearRetainingCapacity();
-        matcher.reset();
-        self.* = .{ .allocator = allocator, .options = options, .expected_input_len = expected, .plain = plain, .history = history, .pending = pending, .matcher = matcher };
+        self.history.clearRetainingCapacity();
+        self.resetKeepHistory();
+    }
+
+    /// Start a new raw stream with the current options and input pledge.
+    /// Retain history through the last encoded block, even if its wire is
+    /// pending. Discard pending wire and unencoded input. Drain the finished
+    /// stream before resetting both sides of a paired continuation.
+    pub fn resetKeepHistory(self: *Self) void {
+        self.plain.clearRetainingCapacity();
+        self.pending.clearRetainingCapacity();
+        self.matcher.reset();
+        self.* = .{
+            .allocator = self.allocator,
+            .options = self.options,
+            .expected_input_len = self.expected_input_len,
+            .plain = self.plain,
+            .history = self.history,
+            .pending = self.pending,
+            .matcher = self.matcher,
+        };
     }
     pub fn resetWithOptions(self: *Self, options: Options) void {
         self.options = options;
         self.reset();
     }
+
+    /// Preserve history as in `resetKeepHistory` with new options and a new
+    /// input pledge. Pass `null` for an unpledged stream.
+    pub fn resetKeepHistoryWithOptions(self: *Self, options: Options, expected_input_len: ?Count) void {
+        self.options = options;
+        self.expected_input_len = expected_input_len;
+        self.resetKeepHistory();
+    }
+
     pub fn resetExactSize(self: *Self, expected_input_len: Count) void {
         self.expected_input_len = expected_input_len;
         self.reset();
