@@ -6,6 +6,7 @@
 const std = @import("std");
 const core = @import("../../core.zig");
 const frame_block = @import("../frame/block.zig");
+const block_limit = @import("../frame/block_limit.zig");
 const frame_count_limit = @import("../frame/count_limit.zig");
 const frame_format = @import("../frame/format.zig");
 const legacy_decoder = @import("../legacy/decoder.zig");
@@ -263,6 +264,14 @@ pub fn parseLegacyBlock(
     frame: LegacyFrameLayout,
     header_offset: u64,
 ) Error!LegacyBlockLayout {
+    return parseLegacyBlockWithLimit(frame, header_offset, block_limit.maximum);
+}
+
+pub fn parseLegacyBlockWithLimit(
+    frame: LegacyFrameLayout,
+    header_offset: u64,
+    max_block_size: usize,
+) Error!LegacyBlockLayout {
     if (header_offset < frame.first_block_offset) return error.CorruptFrame;
     const available_end = try frame.available.end();
     if (header_offset > available_end) return error.TruncatedFrame;
@@ -271,6 +280,8 @@ pub fn parseLegacyBlock(
     var bytes: [3]u8 = undefined;
     try frame.available.readExact(relative_offset, &bytes);
     const header = try legacy_decoder.parseBlockHeader(frame.version, &bytes);
+    // An end mark's size field can carry a checksum.
+    if (header.kind != .end) try block_limit.admit(header.size, max_block_size);
     const wire_len: u64 = switch (header.kind) {
         .compressed, .raw => header.size,
         .repeated => 1,
@@ -288,11 +299,15 @@ pub fn parseLegacyBlock(
 
 /// Walk the block headers of a frame of an earlier format to its end mark.
 pub fn findLegacyFrameEnd(frame: LegacyFrameLayout) Error!LegacyFrameEnd {
+    return findLegacyFrameEndWithLimit(frame, block_limit.maximum);
+}
+
+pub fn findLegacyFrameEndWithLimit(frame: LegacyFrameLayout, max_block_size: usize) Error!LegacyFrameEnd {
     var offset = frame.first_block_offset;
     var uncompressed: Count = 0;
     var compressed = false;
     while (true) {
-        const block = try parseLegacyBlock(frame, offset);
+        const block = try parseLegacyBlockWithLimit(frame, offset, max_block_size);
         if (block.header.kind == .end) break;
         if (block.header.kind == .compressed) {
             compressed = true;
@@ -315,6 +330,14 @@ pub fn parseBlock(
     frame: DataFrameLayout,
     header_offset: u64,
 ) Error!BlockLayout {
+    return parseBlockWithLimit(frame, header_offset, block_limit.maximum);
+}
+
+pub fn parseBlockWithLimit(
+    frame: DataFrameLayout,
+    header_offset: u64,
+    max_block_size: usize,
+) Error!BlockLayout {
     if (header_offset < frame.first_block_offset) return error.CorruptFrame;
     const available_end = try frame.available.end();
     if (header_offset > available_end) return error.TruncatedFrame;
@@ -322,8 +345,7 @@ pub fn parseBlock(
 
     var bytes: [3]u8 = undefined;
     try frame.available.readExact(relative_offset, &bytes);
-    const header = try frame_block.parse(&bytes);
-    try frame_block.validateSize(header, frame.header.block_size_max);
+    const header = try block_limit.parseHeader(&bytes, frame.header.block_size_max, max_block_size);
 
     const payload_offset = std.math.add(u64, relative_offset, bytes.len) catch
         return error.IntegerOverflow;

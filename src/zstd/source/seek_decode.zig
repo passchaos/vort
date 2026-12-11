@@ -1,6 +1,7 @@
 //! Verified plaintext range reads over the terminal Zstd seek table.
 const std = @import("std");
 const history_workspace = @import("../decode/history_workspace.zig");
+const block_limit = @import("../frame/block_limit.zig");
 const seekable = @import("../seekable.zig");
 const frame = @import("frame.zig");
 const Range = @import("input.zig").Range;
@@ -129,6 +130,8 @@ pub fn Facade(comptime Decode: type) type {
             frame_decoded_max: u64 = std.math.maxInt(u64),
             /// Reject each selected frame whose advertised window exceeds this limit.
             max_window_size: u64 = std.math.maxInt(u64),
+            /// Maximum serialized or regenerated block bytes (1 through 128 KiB).
+            max_block_size: usize = block_limit.maximum,
         };
 
         pub const WriteError = Error || std.Io.Writer.Error;
@@ -140,17 +143,19 @@ pub fn Facade(comptime Decode: type) type {
 
         /// Size workspace for a range that does not need to fit one local slice.
         pub fn requirementsWide(index: seek_table.Index, offset: u64, length: u64, options: Options) Error!Requirements {
+            try block_limit.validate(options.max_block_size);
             var selections = try Selections.init(index, offset, length);
             const scratch_len = try selections.scratchLen(options.frame_decoded_max);
             if (length == 0) return .{};
+            const frame_options = frameOptions(options);
             var needed: Requirements = .{
                 .literal_page = minimum_page_len,
                 .sequence_page = minimum_page_len,
                 .range_scratch = scratch_len,
             };
             while (try selections.next()) |part| {
-                const parsed = try admit(part, try part.frameLayout(index.table), frameOptions(part, options));
-                needed.staging = @max(needed.staging, parsed.frame.header.block_size_max);
+                const parsed = try admit(part, try part.frameLayout(index.table), frame_options);
+                needed.staging = @max(needed.staging, @min(parsed.frame.header.block_size_max, options.max_block_size));
                 needed.history = @max(needed.history, try history_workspace.requiredLen(
                     parsed.frame.header.window_size,
                     parsed.dictionary_content.len,
@@ -170,6 +175,7 @@ pub fn Facade(comptime Decode: type) type {
             range_scratch: []u8,
             options: Options,
         ) WriteError!u64 {
+            try block_limit.validate(options.max_block_size);
             var selections = try Selections.init(index, offset, length);
             if (length == 0) return 0;
             const scratch_len = try selections.scratchLen(options.frame_decoded_max);
@@ -180,9 +186,10 @@ pub fn Facade(comptime Decode: type) type {
             try output_alias.validateWorkspace(writer_state, workspace);
             try output_alias.validateOptions(writer_state, options);
 
+            const frame_options = frameOptions(options);
             while (try selections.next()) |part| {
                 const scratch = range_scratch[0..try part.len()];
-                try decodeSelection(index.table, part, workspace, scratch, frameOptions(part, options), null);
+                try decodeSelection(index.table, part, workspace, scratch, frame_options, null);
                 try writer.writeAll(scratch);
             }
             return length;
@@ -226,17 +233,19 @@ pub fn Facade(comptime Decode: type) type {
             options: Options,
             observation: ?*RangeObservation,
         ) Error!usize {
+            try block_limit.validate(options.max_block_size);
             var selections = try Selections.init(index, offset, output.len);
             if (output.len == 0) return 0;
             const scratch_len = try selections.scratchLen(options.frame_decoded_max);
             if (range_scratch.len < scratch_len) return error.OutputTooSmall;
             try validateBuffers(index, output, workspace, range_scratch, options);
 
+            const frame_options = frameOptions(options);
             var written: usize = 0;
             while (try selections.next()) |part| {
                 const scratch = range_scratch[0..try part.len()];
                 var dictionary_id: ?u32 = null;
-                decodeSelection(index.table, part, workspace, scratch, frameOptions(part, options), if (observation != null) &dictionary_id else null) catch |err| {
+                decodeSelection(index.table, part, workspace, scratch, frame_options, if (observation != null) &dictionary_id else null) catch |err| {
                     if (observation) |observed| observed.failed_frame = .{
                         .frame_index = part.entry.frame_index,
                         .compressed_offset = part.entry.compressed_offset,
@@ -271,12 +280,12 @@ pub fn Facade(comptime Decode: type) type {
             try output_alias.validateOptions(scratch, options);
         }
 
-        fn frameOptions(part: Selection, options: Options) Decode.Options {
+        fn frameOptions(options: Options) Decode.Options {
             return .{
                 .dictionary = options.dictionary,
                 .dictionary_set = options.dictionary_set,
-                .frame_decoded_max = part.entry.decompressed_size,
                 .max_window_size = options.max_window_size,
+                .max_block_size = options.max_block_size,
             };
         }
 
@@ -301,7 +310,7 @@ pub fn Facade(comptime Decode: type) type {
             const parsed = try admit(part, layout, options);
             var history: history_workspace.Binding = undefined;
             var state: Decode.FrameState = undefined;
-            var executor = try Decode.openFrame(parsed, workspace, options, &history, &state);
+            var executor = try Decode.openFrame(parsed, workspace, options, part.entry.decompressed_size, &history, &state);
             var copied: usize = 0;
             while (true) {
                 const snapshot = executor.snapshot();
@@ -320,12 +329,7 @@ pub fn Facade(comptime Decode: type) type {
                         }
                         try executor.discardCommittedBlock();
                     },
-                    else => executor.execute() catch |err| switch (err) {
-                        // The caller policy was checked against the table. A frame
-                        // that decodes beyond its own entry is a wire size mismatch.
-                        error.OutputLimitExceeded => return error.SizeMismatch,
-                        else => return err,
-                    },
+                    else => try executor.execute(),
                 }
             }
             if (state.frame_decoded != part.entry.decompressed_size or copied != scratch.len or

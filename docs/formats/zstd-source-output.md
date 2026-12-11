@@ -48,6 +48,42 @@ the callback. Existing partial-output behavior for source, format, output-size
 and checksum errors remains block based. Use the verified stream mode below
 when the destination must not expose an incomplete frame.
 
+## Bound each block
+
+`ZstdSourceFrameDecodeOptions`, `ZstdSourceStreamDecodeOptions` and
+`ZstdSourceSeekableDecodeOptions` accept `max_block_size` from 1 byte through
+128 KiB. The default is 128 KiB. The limit covers the declared Raw or RLE
+output length, the declared compressed payload length, and the actual
+regenerated size of a compressed block. A block header that exceeds the
+format maximum returns `CorruptFrame`. A block that exceeds the caller's
+limit returns `OutputLimitExceeded` before publishing that block. A declared
+oversize is rejected after its header, before any payload read. A regenerated
+oversize requires entropy decoding. The frame window and frame or stream
+output limits apply independently.
+
+For current frames, size `SourceFrameWorkspace.staging` to at least
+`min(frame_block_max, max_block_size)`. The random-access seekable workspace
+query uses this same bound. Legacy v0.1–v0.7 frames need
+`max_block_size + 3` staging bytes for the block and its header. They keep a
+separate legacy workspace for the versioned decoder and its internal
+buffers. Window and dictionary history requirements still apply.
+
+Format inspection, including `SourceStreamCursor.inspectPending`, enforces
+the declared sizes while walking block headers. The regenerated size of a
+compressed block is checked during decode. Cursor `skipData` keeps its
+structural traversal behavior, since it needs no block workspace. Seekable
+range reads apply the cap to all blocks of each intersecting frame, with the
+same per-frame verified publication as usual. A mismatch with the seek
+table's decoded size returns `SizeMismatch`.
+
+libzstd 1.6.0 was checked with `ZSTD_d_maxBlockSize` in its streaming API.
+One 19-byte compressed block generated from a 2 KiB repeated
+`abracadabra!` sample, and a 2 KiB RLE block, each decoded at a 2 KiB cap
+and were rejected at a 1 KiB cap with no output. The Vort regression
+reuses the compressed wire and additionally checks payload reads, verified
+publication, retry, reduced staging, and legacy checksum end marks.
+[libzstd parameter](https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/zstd.h#L2578) · [libzstd streaming sizing](https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress.c#L2232)
+
 ## Resume an interrupted source stream
 
 `decodeSourceStreamIntoWithProgress` takes the same source, destination,

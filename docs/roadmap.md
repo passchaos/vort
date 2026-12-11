@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zstd source-backed frame, stream, and seekable decoders bound the
+  serialized and regenerated size of each block. The cap also reduces
+  caller-owned block staging. [Source block limits](formats/zstd-source-output.md#bound-each-block)
 - Brotli incremental decoders can return a read-only slice of their history
   ring through `stepBorrowed`. This supports stream consumers that can process
   a contiguous slice immediately. The regression exercises repeated ring

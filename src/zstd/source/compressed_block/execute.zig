@@ -1,6 +1,7 @@
 //! Internal phase machine for a prepared compressed-block executor.
 const std = @import("std");
 const core = @import("../../../core.zig");
+const block_limit = @import("../../frame/block_limit.zig");
 const source_input = @import("../input.zig");
 
 const count = core.stream_count;
@@ -119,14 +120,15 @@ fn copyPendingMatch(self: anytype) Error!void {
 fn validateGrowth(self: anytype, additional: usize) Error!void {
     const next_block = std.math.add(usize, self.written, additional) catch
         return error.IntegerOverflow;
-    if (next_block > self.limits.block_decoded_max)
-        return error.CorruptFrame;
+    try block_limit.validateDecoded(next_block, self.limits.block_decoded_max, self.limits.max_block_size);
     const next_frame = try count.addLocal(
         self.initial_frame_decoded,
         next_block,
     );
     if (next_frame > self.limits.frame_decoded_max)
         return error.OutputLimitExceeded;
+    if (self.limits.container_decoded_size) |size|
+        if (next_frame > size) return error.SizeMismatch;
     if (self.limits.expected_frame_size) |expected|
         if (next_frame > expected) return error.SizeMismatch;
 }

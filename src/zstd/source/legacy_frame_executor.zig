@@ -18,6 +18,7 @@ const StreamingXxHash64 = @import("../../checksum/xxh64_stream.zig").XxHash64;
 const history_workspace = @import("../decode/history_workspace.zig");
 const legacy_decoder = @import("../legacy/decoder.zig");
 const legacy_stream = @import("../legacy/stream.zig");
+const block_limit = @import("../frame/block_limit.zig");
 const source_frame = @import("frame.zig");
 
 const Count = core.StreamCount;
@@ -26,6 +27,7 @@ const count = core.stream_count;
 pub const Error = core.Error || source_frame.Error || legacy_stream.Error;
 
 pub const Limits = struct {
+    max_block_size: usize = block_limit.maximum,
     /// Whole-frame decoded-byte cap, independent of the declared content size.
     frame_decoded_max: Count = std.math.maxInt(Count),
     /// Read the checksum of a frame of 0.7 without comparing it.
@@ -103,11 +105,13 @@ pub const LegacyExecutor = struct {
         dictionary: []const u8,
         limits: Limits,
     ) Error!Self {
+        try block_limit.validate(limits.max_block_size);
         if (legacy.len < workspaceLen()) return error.OutputTooSmall;
         if (@intFromPtr(legacy.ptr) % workspace_alignment.toByteUnits() != 0) return error.OutputTooSmall;
-        if (staging.len < legacy_stream.block_size_max + 3) return error.OutputTooSmall;
+        if (staging.len < limits.max_block_size + 3) return error.OutputTooSmall;
         const driver: *legacy_stream.Stream = @ptrCast(@alignCast(legacy[0..@sizeOf(legacy_stream.Stream)]));
         driver.* = legacy_stream.Stream.init(frame.version);
+        driver.maxBlockSize(limits.max_block_size);
         if (dictionary.len != 0) try driver.loadDictionary(dictionary);
         try driver.startAfterHeader(frame.header);
         const rest = legacy[@sizeOf(legacy_stream.Stream)..];
@@ -137,7 +141,7 @@ pub const LegacyExecutor = struct {
 
     fn executeBlock(self: *LegacyExecutor) Error!void {
         if (self.phase != .next_block) return error.InvalidStreamState;
-        const block = try source_frame.parseLegacyBlock(self.frame, self.next_header_offset);
+        const block = try source_frame.parseLegacyBlockWithLimit(self.frame, self.next_header_offset, self.limits.max_block_size);
         const wire_len = 3 + @as(usize, @intCast(block.payload.len));
         try block.header_range.readExact(0, self.staging[0..3]);
         if (block.payload.len != 0) try block.payload.readExact(0, self.staging[3..wire_len]);

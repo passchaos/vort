@@ -14,6 +14,7 @@
 const core = @import("../../core.zig");
 const history_workspace = @import("../decode/history_workspace.zig");
 const stable_output = @import("../decode/stable_output.zig");
+const block_limit = @import("../frame/block_limit.zig");
 const execution = @import("compressed_block/execute.zig");
 const preparation = @import("compressed_block/prepare.zig");
 const workspace = @import("compressed_block/workspace.zig");
@@ -28,9 +29,13 @@ const Count = core.StreamCount;
 pub const Error = core.Error || source_input.Error;
 
 pub const Limits = struct {
+    /// Maximum decoded block size imposed by the frame format.
     block_decoded_max: usize,
+    /// Independent caller policy.
+    max_block_size: usize = block_limit.maximum,
     frame_decoded_max: Count,
     expected_frame_size: ?Count = null,
+    container_decoded_size: ?Count = null,
 };
 
 pub const Phase = enum {
@@ -135,12 +140,15 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             sequence_page: []u8,
             limits: Limits,
         ) Error!Self {
-            if (staging.len < limits.block_decoded_max)
+            try block_limit.validate(limits.max_block_size);
+            const staging_required = @min(limits.block_decoded_max, limits.max_block_size);
+            if (staging.len < staging_required)
                 return error.OutputTooSmall;
             if (literal_page.len < literal_stream.minimum_page_len or
                 sequence_page.len < literal_stream.minimum_page_len)
                 return error.OutputTooSmall;
             try workspace.validatePrepared(prepared, limits.block_decoded_max);
+            try block_limit.admit(prepared.literals.regenerated_size, limits.max_block_size);
             try workspace.validateHistory(
                 history.*,
                 committed.frame_decoded,

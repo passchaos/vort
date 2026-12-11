@@ -56,7 +56,7 @@ const byte_sink = @import("io/sink.zig");
 const Count = core.StreamCount;
 const stream_count = core.stream_count;
 const incremental_counts = @import("zstd/incremental/counts.zig");
-const incremental_block_limit = @import("zstd/incremental/block_limit.zig");
+const incremental_block_limit = @import("zstd/frame/block_limit.zig");
 /// Deterministic bounded fuzz driver for the incremental decoder; shared by
 /// the in-graph tests and the standalone smoke executable.
 pub const incremental_fuzz = @import("zstd/incremental/fuzz_driver.zig");
@@ -166,6 +166,9 @@ test "Zstd source frame decode API contracts" {
 }
 test "Zstd source window and decoded size admission contracts" {
     try @import("zstd/source/decode_admission_tests.zig").contracts(SourceDecodeApiTestSupport);
+}
+test "Zstd source block size limit contracts" {
+    try @import("zstd/source/block_limit_tests.zig").contracts(@This(), SourceDecodeApiTestSupport);
 }
 test "Zstd source output alias contracts" {
     try @import("zstd/source/decode_alias_tests.zig").contracts(@This());
