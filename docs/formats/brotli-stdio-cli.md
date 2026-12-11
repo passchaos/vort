@@ -9,6 +9,7 @@ file literally named `-`.
 vort decode-br-file-to - - < data.br > data.bin
 vort decode-br-file-to data.br - 1048576
 vort decode-br-file-to - data.bin --large-window < wide.br
+vort decode-br-file-to - - --max-window-bits=20 < data.br > data.bin
 vort size-br-file data.br --max-total-memory=1100000
 ```
 
@@ -36,6 +37,11 @@ accounting storage. A stream that fits in fixed summary history accepts a
 zero-byte cap. CLI input buffers, dictionary file storage and I/O buffers
 are outside these scopes. The positional `max_output` independently limits
 the decoded byte count.
+
+`--max-window-bits=N` applies to the same three commands. It accepts
+10 through 30 and returns `OutputLimitExceeded` for a larger declared
+window. The extension still requires `--large-window`.
+[Library window admission](codec-format-controls.md#brotli-declared-window-admission)
 
 `zig build test-br-stdio-cli` runs native and WASI checks using upstream
 Brotli fixtures, including a flushed prefix, output limits, and Large Window

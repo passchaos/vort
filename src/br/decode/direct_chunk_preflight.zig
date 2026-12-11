@@ -213,7 +213,10 @@ pub fn Workspace(comptime Codec: type) type {
             const start = reader.offset;
             var written: core.StreamCount = 0;
             while (true) {
-                const input = try reader.current();
+                const input = if (@TypeOf(reader.*) == SourceCursor and policy.max_window_bits != null and self.decoder.phase == .window)
+                    try reader.currentLimited(1)
+                else
+                    try reader.current();
                 const output: []u8 = if (destination) |into| blk: {
                     const tail = into.bytes[try count.toLocal(written)..];
                     break :blk tail[0..@min(tail.len, self.discard.len)];

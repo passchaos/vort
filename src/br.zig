@@ -5,6 +5,7 @@ const retained_joint_model = @import("br/encoder/joint_context/model.zig");
 const allocator_dispatch = @import("br/allocator_dispatch.zig");
 const decode_budget = @import("br/decode/budget.zig");
 const decode_operation = @import("br/decode/one_shot.zig");
+const decode_window = @import("br/decode/window.zig");
 const SummaryHistoryReplay = @import("br/summary/history_replay.zig").Replay;
 const decode_output_size = @import("br/decode/output_size.zig");
 pub const DecodeMemoryProfile = decode_budget.DecodeMemoryProfile;
@@ -1323,6 +1324,8 @@ pub const DecodeOptions = struct {
     /// summary and empty owned paths report zero without a control allocation.
     memory_profile: ?*DecodeMemoryProfile = null,
     allow_large_window: bool = false,
+    /// Optional WBITS ceiling (10 through 30), independent of history storage.
+    max_window_bits: ?u5 = null,
     /// Borrowed RAW prefixes and optional parsed serialized contextual static
     /// dictionary attached out of band. Explicit empty RAW chunks are byte-wise
     /// no-ops but still consume one of the fifteen attachment slots.
@@ -1390,6 +1393,10 @@ test "Brotli incremental decode policy contracts" {
     try @import("br/incremental/decode_policy_tests.zig").contracts(@This());
 }
 
+test "Brotli decode declared window limits" {
+    try @import("br/decode/tests/window_limit.zig").contracts(@This());
+}
+
 test "Brotli prefix decode contracts" {
     try @import("br/prefix_decode_tests.zig").contracts(@This());
 }
@@ -1411,7 +1418,7 @@ fn decodeSharedDictionary(options: DecodeOptions) Error!?DecodeSharedDictionary 
 
 fn decodeOptionsNeedColdPath(options: DecodeOptions) Error!bool {
     const dictionary = try decodeSharedDictionary(options);
-    return decode_budget.requested(options) or options.allow_large_window or dictionary != null;
+    return decode_budget.requested(options) or options.allow_large_window or options.max_window_bits != null or dictionary != null;
 }
 
 fn validateIncrementalDecodeOptions(options: DecodeOptions) Error!void {
@@ -4595,10 +4602,7 @@ fn maxBackwardDistanceForWindow(window_bits: u5, output_len: Counter) usize {
     return stream_count.bounded(output_len, (@as(usize, 1) << window_bits) - 16);
 }
 
-const WindowInfo = struct {
-    bits: u5,
-    large: bool = false,
-};
+const WindowInfo = decode_window.Info;
 
 pub fn compressedSupportLimits() CompressedSupportLimits {
     return .{
@@ -16494,6 +16498,7 @@ pub fn decodeStreamAllocExactSizeWithOptions(allocator: std.mem.Allocator, strea
 
 fn decodeStreamAllocExactSizeWithOptionsInternal(allocator: std.mem.Allocator, stream: []const u8, expected_output_len: usize, options: DecodeOptions) Error![]u8 {
     if (!try decodeOptionsNeedColdPath(options)) return decodeStreamAllocExactSize(allocator, stream, expected_output_len);
+    try precheckWindowLimit(stream, options);
     const out = try allocator.alloc(u8, expected_output_len);
     errdefer allocator.free(out);
     const written = try decodeStreamIntoExactSizeWithOptions(stream, out, expected_output_len, options);
@@ -16513,6 +16518,7 @@ pub fn decodeStreamPrefixAllocExactSizeWithOptions(allocator: std.mem.Allocator,
 }
 
 fn decodeStreamPrefixAllocExactSizeWithOptionsInternal(allocator: std.mem.Allocator, stream: []const u8, expected_output_len: usize, options: DecodeOptions) Error!DecodedPrefix {
+    try precheckWindowLimit(stream, options);
     const out = try allocator.alloc(u8, expected_output_len);
     errdefer allocator.free(out);
     const result = try decodeStreamPrefixIntoExactSizeWithOptions(stream, out, expected_output_len, options);
@@ -16601,6 +16607,7 @@ pub fn decodeStreamAppendExactSizeWithOptions(allocator: std.mem.Allocator, out:
 
 fn decodeStreamAppendExactSizeWithOptionsInternal(allocator: std.mem.Allocator, out: *std.ArrayList(u8), stream: []const u8, expected_output_len: usize, options: DecodeOptions) Error!usize {
     if (!try decodeOptionsNeedColdPath(options)) return decodeStreamAppendExactSize(allocator, out, stream, expected_output_len);
+    try precheckWindowLimit(stream, options);
     const required = try decode_output_size.exactAppendEnd(DecodeBudgetCodec, out.items.len, expected_output_len, stream, options);
     try out.ensureTotalCapacity(allocator, required);
     const start = out.items.len;
@@ -16657,6 +16664,7 @@ pub fn decodeStreamPrefixAppendExactSizeWithOptions(allocator: std.mem.Allocator
 }
 
 fn decodeStreamPrefixAppendExactSizeWithOptionsInternal(allocator: std.mem.Allocator, out: *std.ArrayList(u8), stream: []const u8, expected_output_len: usize, options: DecodeOptions) Error!DecodePrefixResult {
+    try precheckWindowLimit(stream, options);
     _ = try decode_output_size.exactAppendEnd(DecodeBudgetCodec, out.items.len, expected_output_len, stream, options);
     const decoded = try decodeStreamPrefixAllocExactSizeWithOptions(allocator, stream, expected_output_len, options);
     defer decoded.deinit(allocator);
@@ -16755,7 +16763,7 @@ pub noinline fn decodeStreamIntoWithOptions(stream: []const u8, output: []u8, op
     // The direct stored encoder's common WBITS=16 wire is payload+4 bytes.
     // Gate the colder shape validation on that exact-size relation so ordinary
     // compressed frames enter their established hot path without another call.
-    if (stream.len >= 4 and stream.len - 4 == output.len) {
+    if (options.max_window_bits == null and stream.len >= 4 and stream.len - 4 == output.len) {
         if (singleUncompressedStreamPayload(stream)) |payload| {
             std.debug.assert(payload.len == output.len);
             @memcpy(output, payload);
@@ -17020,7 +17028,10 @@ pub fn decodeStreamIntoExactSizeWithOptions(stream: []const u8, output: []u8, ex
     try validateDecodeProfile(stream, options, &.{output});
     decode_budget.noHeap(options);
     if (!try decodeOptionsNeedColdPath(options)) return decodeStreamIntoExactSize(stream, output, expected_output_len);
-    if (output.len < expected_output_len) return error.OutputTooSmall;
+    if (output.len < expected_output_len) {
+        try precheckWindowLimit(stream, options);
+        return error.OutputTooSmall;
+    }
     const written = decodeStreamIntoWithOptions(stream, output[0..expected_output_len], options) catch |err| switch (err) {
         error.OutputTooSmall => return error.SizeMismatch,
         else => return err,
@@ -17036,7 +17047,10 @@ pub fn decodeStreamPrefixIntoExactSize(stream: []const u8, output: []u8, expecte
 pub fn decodeStreamPrefixIntoExactSizeWithOptions(stream: []const u8, output: []u8, expected_output_len: usize, options: DecodeOptions) Error!DecodePrefixResult {
     try validateDecodeProfile(stream, options, &.{output});
     decode_budget.noHeap(options);
-    if (output.len < expected_output_len) return error.OutputTooSmall;
+    if (output.len < expected_output_len) {
+        try precheckWindowLimit(stream, options);
+        return error.OutputTooSmall;
+    }
     const result = decodeStreamPrefixIntoWithOptions(stream, output[0..expected_output_len], options) catch |err| switch (err) {
         error.OutputTooSmall => return error.SizeMismatch,
         else => return err,
@@ -17800,10 +17814,7 @@ pub fn summarizeStreamChunksWithDiagnostics(chunks: []const []const u8, compress
 pub fn summarizeStreamChunksWithOptionsAndDiagnostics(chunks: []const []const u8, compressed_scratch: []u8, options: DecodeOptions, diagnostics: *StreamSummaryDiagnostics) Error!StreamSummary {
     try validateChunkProfile(chunks, compressed_scratch, options, &.{std.mem.asBytes(diagnostics)});
     decode_budget.noHeap(options);
-    const joined = joinDecodeChunks(chunks, compressed_scratch, options, &.{std.mem.asBytes(diagnostics)}) catch |err| {
-        diagnostics.* = .{};
-        return err;
-    };
+    const joined = try joinSummaryChunks(chunks, compressed_scratch, options, &.{std.mem.asBytes(diagnostics)}, diagnostics);
     return try summarizeStreamLimitedWithOptionsAndDiagnostics(joined, std.math.maxInt(Counter), options, diagnostics);
 }
 
@@ -17814,10 +17825,7 @@ pub fn summarizeStreamChunksLimitedWithDiagnostics(chunks: []const []const u8, c
 pub fn summarizeStreamChunksLimitedWithOptionsAndDiagnostics(chunks: []const []const u8, compressed_scratch: []u8, max_output_len: Counter, options: DecodeOptions, diagnostics: *StreamSummaryDiagnostics) Error!StreamSummary {
     try validateChunkProfile(chunks, compressed_scratch, options, &.{std.mem.asBytes(diagnostics)});
     decode_budget.noHeap(options);
-    const joined = joinDecodeChunks(chunks, compressed_scratch, options, &.{std.mem.asBytes(diagnostics)}) catch |err| {
-        diagnostics.* = .{};
-        return err;
-    };
+    const joined = try joinSummaryChunks(chunks, compressed_scratch, options, &.{std.mem.asBytes(diagnostics)}, diagnostics);
     return try summarizeStreamLimitedWithOptionsAndDiagnostics(joined, max_output_len, options, diagnostics);
 }
 
@@ -17853,10 +17861,7 @@ pub fn summarizeStreamChunksLimitedWithHistoryAndDiagnostics(chunks: []const []c
 pub fn summarizeStreamChunksLimitedWithHistoryAndOptionsAndDiagnostics(chunks: []const []const u8, compressed_scratch: []u8, history: []u8, max_output_len: Counter, options: DecodeOptions, diagnostics: *StreamSummaryDiagnostics) Error!StreamSummary {
     try validateChunkProfile(chunks, compressed_scratch, options, &.{ history, std.mem.asBytes(diagnostics) });
     decode_budget.noHeap(options);
-    const joined = joinDecodeChunks(chunks, compressed_scratch, options, &.{ history, std.mem.asBytes(diagnostics) }) catch |err| {
-        diagnostics.* = .{};
-        return err;
-    };
+    const joined = try joinSummaryChunks(chunks, compressed_scratch, options, &.{ history, std.mem.asBytes(diagnostics) }, diagnostics);
     return try summarizeStreamLimitedWithHistoryAndOptionsAndDiagnostics(joined, history, max_output_len, options, diagnostics);
 }
 
@@ -18515,7 +18520,25 @@ fn joinPreflightChunks(chunks: []const []const u8, compressed_scratch: []u8, out
 }
 
 fn joinDecodeChunks(chunks: []const []const u8, compressed_scratch: []u8, options: DecodeOptions, protected: []const []const u8) Error![]const u8 {
+    return joinDecodeChunksObserved(chunks, compressed_scratch, options, protected, null);
+}
+
+fn joinDecodeChunksObserved(chunks: []const []const u8, compressed_scratch: []u8, options: DecodeOptions, protected: []const []const u8, error_offset: ?*?usize) Error![]const u8 {
+    if (options.max_window_bits) |maximum|
+        return decode_chunk_join.joinWithWindowLimit(chunks, compressed_scratch, protected, options.shared_dictionary, .{
+            .maximum = maximum,
+            .allow_large = options.allow_large_window,
+            .error_offset = error_offset,
+        });
     return decode_chunk_join.join(chunks, compressed_scratch, protected, options.shared_dictionary);
+}
+
+fn joinSummaryChunks(chunks: []const []const u8, compressed_scratch: []u8, options: DecodeOptions, protected: []const []const u8, diagnostics: *StreamSummaryDiagnostics) Error![]const u8 {
+    var window_error: ?usize = null;
+    return joinDecodeChunksObserved(chunks, compressed_scratch, options, protected, &window_error) catch |err| {
+        diagnostics.* = if (window_error) |offset| .{ .phase = .window_bits, .offset = offset } else .{};
+        return err;
+    };
 }
 
 fn readWindowBits(reader: *bitstream.BitReader) Error!void {
@@ -27258,37 +27281,19 @@ fn alphabetBitsRuntime(alphabet_size: usize) u6 {
 }
 
 fn readWindowBitsValue(reader: *bitstream.BitReader) Error!u5 {
-    const first = try reader.readBits(u1, 1);
-    if (first == 0) return 16;
-    const low3 = try reader.readBits(u3, 3);
-    if (low3 != 0) return @as(u5, low3) + 17;
-
-    const tail = try reader.readBits(u3, 3);
-    return switch (tail) {
-        0 => 17,
-        1 => error.CorruptFrame,
-        else => @as(u5, tail) + 8,
-    };
+    return (try decode_window.read(reader, false)).bits;
 }
 
 fn readWindowInfo(reader: *bitstream.BitReader, options: DecodeOptions) Error!WindowInfo {
-    const first = try reader.readBits(u1, 1);
-    if (first == 0) return .{ .bits = 16 };
-    const low3 = try reader.readBits(u3, 3);
-    if (low3 != 0) return .{ .bits = @as(u5, low3) + 17 };
+    const info = try decode_window.read(reader, options.allow_large_window);
+    try decode_window.admit(info, options.max_window_bits);
+    return info;
+}
 
-    const tail = try reader.readBits(u3, 3);
-    return switch (tail) {
-        0 => .{ .bits = 17 },
-        1 => blk: {
-            if (!options.allow_large_window) return error.CorruptFrame;
-            if (try reader.readBits(u1, 1) != 0) return error.CorruptFrame;
-            const bits = try reader.readBits(u6, 6);
-            if (bits < 10 or bits > 30) return error.CorruptFrame;
-            break :blk .{ .bits = @intCast(bits), .large = true };
-        },
-        else => .{ .bits = @as(u5, tail) + 8 },
-    };
+fn precheckWindowLimit(stream: []const u8, options: DecodeOptions) Error!void {
+    if (options.max_window_bits == null) return;
+    var reader = bitstream.BitReader.init(stream);
+    _ = try readWindowInfo(&reader, options);
 }
 
 fn largeWindowDistanceAlphabetLimit(npostfix: u2, ndirect: u16) usize {

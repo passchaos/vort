@@ -178,6 +178,11 @@ pub fn parseDecodeArguments(args: *std.process.Args.Iterator) !DecodeArguments {
         if (try controls.optionValue("--max-total-memory", arg, args)) |value| {
             if (parsed.options.max_total_working_memory != null) return error.DuplicateBrotliOption;
             parsed.options.max_total_working_memory = try std.fmt.parseInt(usize, value, 10);
+        } else if (try controls.optionValue("--max-window-bits", arg, args)) |value| {
+            if (parsed.options.max_window_bits != null) return error.DuplicateBrotliOption;
+            const bits = try std.fmt.parseInt(u8, value, 10);
+            if (bits < 10 or bits > 30) return error.InvalidBlockPlan;
+            parsed.options.max_window_bits = @intCast(bits);
         } else if (std.mem.eql(u8, arg, "--large-window")) {
             if (parsed.options.allow_large_window) return error.DuplicateBrotliOption;
             parsed.options.allow_large_window = true;

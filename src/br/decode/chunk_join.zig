@@ -1,7 +1,10 @@
 //! Checked, allocation-free joining of borrowed compressed chunks. Preflight
 //! finishes before the first write; descriptors and decode borrows stay live.
 const std = @import("std");
+const core = @import("../../core.zig");
+const BitReader = @import("../../bitstream.zig").BitReader;
 const alias = @import("alias.zig");
+const window = @import("window.zig");
 const shared = @import("../shared_dictionary.zig");
 
 pub const Error = error{ IntegerOverflow, OutputTooSmall, InvalidBlockPlan, CorruptFrame };
@@ -26,6 +29,20 @@ pub fn validatePreflight(chunks: []const []const u8, scratch: []u8, dictionary: 
 }
 
 pub fn join(chunks: []const []const u8, scratch: []u8, protected: []const []const u8, dictionary: shared.Dictionary) Error![]const u8 {
+    return joinChecked(chunks, scratch, protected, dictionary, null);
+}
+
+pub const WindowLimit = struct {
+    maximum: u5,
+    allow_large: bool,
+    error_offset: ?*?usize = null,
+};
+
+pub fn joinWithWindowLimit(chunks: []const []const u8, scratch: []u8, protected: []const []const u8, dictionary: shared.Dictionary, limit: WindowLimit) core.Error![]const u8 {
+    return joinChecked(chunks, scratch, protected, dictionary, limit);
+}
+
+fn joinChecked(chunks: []const []const u8, scratch: []u8, protected: []const []const u8, dictionary: shared.Dictionary, limit: anytype) (if (@TypeOf(limit) == @TypeOf(null)) Error else core.Error)![]const u8 {
     // Check both table extents before reading their first descriptor. In
     // particular, sliceAsBytes must not perform an unchecked multiplication.
     const chunk_table = try descriptorBytes(chunks);
@@ -67,6 +84,24 @@ pub fn join(chunks: []const []const u8, scratch: []u8, protected: []const []cons
             last_write = offset + chunk.len;
         }
         offset += chunk.len;
+    }
+
+    if (comptime @TypeOf(limit) != @TypeOf(null)) {
+        // Both window encodings fit in two bytes. Validate from the source
+        // slices before an admitted join can overwrite any scratch capacity.
+        var prefix: [2]u8 = undefined;
+        var len: usize = 0;
+        for (chunks) |chunk| {
+            const take = @min(prefix.len - len, chunk.len);
+            @memcpy(prefix[len..][0..take], chunk[0..take]);
+            len += take;
+            if (len == prefix.len) break;
+        }
+        var reader = BitReader.init(prefix[0..len]);
+        errdefer if (limit.error_offset) |offset_ptr| {
+            offset_ptr.* = reader.byteOffset();
+        };
+        try window.admit(try window.read(&reader, limit.allow_large), limit.maximum);
     }
 
     offset = 0;

@@ -28,6 +28,8 @@ WIRE = HEAD + TAIL
 PLAIN = FIRST + LAST
 EMPTY_WIRE = b"\x06"  # brotliCompressSync(b"", same quality and lgwin)
 TRAILING = b"\x00"
+# libbrotli 1.2.0 streaming encoder with quality 6, LGWIN=24.
+WINDOW_24 = bytes.fromhex("0f068077696e646f7720706f6c69637903")
 
 
 def require(condition, detail):
@@ -119,6 +121,33 @@ def check_modes(prefix, cwd):
             LARGE_PLAIN)
     success("Large Window opt-in to file", decode("-", out.name, "--large-window", large_cap, wire=LARGE_WIRE))
     require(out.read_bytes() == LARGE_PLAIN, "Large Window opt-in to file: wrong payload")
+
+    high_path = cwd / "declared-window-24.br"
+    high_path.write_bytes(WINDOW_24)
+    success("exact declared window", decode("-", "-", "--max-window-bits=24", wire=WINDOW_24),
+            b"window policy")
+    reject("wide declaration with a small output", WINDOW_24, "OutputLimitExceeded", b"",
+           "--max-window-bits", "23", zero_heap)
+    reject("Large Window declaration above cap", LARGE_WIRE, "OutputLimitExceeded", b"",
+           "--large-window", "--max-window-bits=24")
+    success("exact extended window", decode("-", "-", "--large-window", "--max-window-bits=25", wire=LARGE_WIRE),
+            LARGE_PLAIN)
+    reject("cap alone does not enable Large Window", LARGE_WIRE, "CorruptFrame", b"",
+           "--max-window-bits=30")
+    reject("duplicate window cap", WINDOW_24, "DuplicateBrotliOption", b"",
+           "--max-window-bits=23", "--max-window-bits=24")
+    reject("invalid window cap", WINDOW_24, "InvalidBlockPlan", b"", "--max-window-bits=31")
+    out.write_bytes(SENTINEL)
+    failure("file to file with a low window cap",
+            decode(high_path.name, out.name, "--max-window-bits=23"), "OutputLimitExceeded")
+    require(out.read_bytes() == SENTINEL, "one-shot window refusal changed the destination")
+    for command, operand in (("size-br-file", high_path.name), ("decode-br-hex", WINDOW_24.hex())):
+        denied = subprocess.run([*prefix, command, operand, "--max-window-bits=23", zero_heap],
+                                cwd=cwd, capture_output=True, timeout=TIMEOUT)
+        failure(f"{command} with a low window cap", denied, "OutputLimitExceeded")
+    size = subprocess.run([*prefix, "size-br-file", high_path.name, "--max-window-bits=24", zero_heap],
+                          cwd=cwd, capture_output=True, timeout=TIMEOUT)
+    success("size with the exact window cap", size, b"br_compressed_bytes=17 decoded_bytes=13\n")
 
 
 def pipe_select_supported():

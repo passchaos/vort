@@ -19,14 +19,21 @@ pub const Cursor = struct {
     }
 
     pub fn current(self: *Cursor) Error![]const u8 {
+        return self.currentLimited(self.page.len);
+    }
+
+    /// Limit a read-ahead request while the caller is validating a header.
+    pub fn currentLimited(self: *Cursor, maximum: usize) Error![]const u8 {
+        if (maximum == 0) return &.{};
         if (self.used == self.read_len) {
             if (self.offset == self.end) return &.{};
-            const len: usize = @intCast(@min(self.page.len, self.end - self.offset));
+            const len: usize = @intCast(@min(self.page.len, maximum, self.end - self.offset));
             try self.source.readExact(self.offset, self.page[0..len]);
             self.read_len = len;
             self.used = 0;
         }
-        return self.page[self.used..self.read_len];
+        const unread = self.page[self.used..self.read_len];
+        return unread[0..@min(unread.len, maximum)];
     }
 
     pub fn advance(self: *Cursor, amount: usize) Error!void {

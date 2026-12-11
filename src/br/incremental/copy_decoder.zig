@@ -2,6 +2,7 @@ const std = @import("std");
 const core = @import("../../core.zig");
 const stream_count = core.stream_count;
 const progressive_bits = @import("bit_reader.zig");
+const decode_window = @import("../decode/window.zig");
 const shared_dictionary = @import("../shared_dictionary.zig");
 const dictionary_attachments = @import("dictionary_attachments.zig");
 const SerializedDictionary = @import("../serialized_dictionary.zig").Dictionary;
@@ -32,7 +33,7 @@ pub fn Decoder(comptime Codec: type) type {
         options: Options,
         history: []u8,
         phase: Phase = .window,
-        window_state: WindowState = .first,
+        window_state: decode_window.State = .first,
         window_bits: u5 = 16,
         large_window: bool = false,
         header_bytes: [Codec.max_stream_header_bytes]u8 = undefined,
@@ -136,7 +137,6 @@ pub fn Decoder(comptime Codec: type) type {
             allow_trailing_data: bool = false,
         };
         pub const Phase = enum { window, compressed_header, command, literals, distance, copy, dictionary, trailer, stored, metadata, padding, done };
-        const WindowState = enum { first, low3, tail, large_marker, large_bits };
         const NextHeaderState = enum { is_last, last_empty, nibbles, metadata_reserved, metadata_count, metadata_len, block_len, uncompressed, alignment };
         const DictionarySource = enum { static, compound };
         pub const Snapshot = struct {
@@ -299,7 +299,7 @@ pub fn Decoder(comptime Codec: type) type {
                 .payload_remaining = snap.payload_remaining,
                 .last_error_name = snap.last_error_name,
                 .last_error_phase_name = if (snap.last_error_name.len == 0) "" else @tagName(snap.last_error_phase),
-                .recoverability_hint_name = if (self.header_storage_exhausted) "grow_compressed_header" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.TruncatedFrame))) "truncated_input" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.UnsupportedBrotliFeature))) "unsupported_feature" else if (snap.last_error_name.len == 0) "none" else "payload_corrupt",
+                .recoverability_hint_name = if (self.header_storage_exhausted) "grow_compressed_header" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.TruncatedFrame))) "truncated_input" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.UnsupportedBrotliFeature))) "unsupported_feature" else if (snap.last_error_phase == .window and std.mem.eql(u8, snap.last_error_name, @errorName(error.OutputLimitExceeded))) "raise_window_limit" else if (snap.last_error_name.len == 0) "none" else "payload_corrupt",
             };
         }
         pub fn finish(self: *Self) Error!void {
@@ -417,63 +417,15 @@ pub fn Decoder(comptime Codec: type) type {
             while (true) switch (self.phase) {
                 .window => {
                     var reader = progressive_bits.Reader.init(input, &input_read, &self.staged_bits, &self.staged_bit_count, &self.stream_bits);
-                    while (self.phase == .window) switch (self.window_state) {
-                        .first => {
-                            const first = reader.readBits(u1, 1) catch |err| switch (err) {
-                                error.TruncatedFrame => return result(input_read, output_written, .need_input),
-                                else => return self.fail(.window, err),
-                            };
-                            if (first == 0) {
-                                self.window_bits = 16;
-                                self.phase = .trailer;
-                            } else {
-                                self.window_state = .low3;
-                            }
-                        },
-                        .low3 => {
-                            const low3 = reader.readBits(u3, 3) catch |err| switch (err) {
-                                error.TruncatedFrame => return result(input_read, output_written, .need_input),
-                                else => return self.fail(.window, err),
-                            };
-                            if (low3 == 0) {
-                                self.window_state = .tail;
-                            } else {
-                                self.window_bits = @as(u5, low3) + 17;
-                                self.phase = .trailer;
-                            }
-                        },
-                        .tail => {
-                            const tail = reader.readBits(u3, 3) catch |err| switch (err) {
-                                error.TruncatedFrame => return result(input_read, output_written, .need_input),
-                                else => return self.fail(.window, err),
-                            };
-                            if (tail == 1) {
-                                if (!self.options.decode.allow_large_window) return self.fail(.window, error.CorruptFrame);
-                                self.window_state = .large_marker;
-                            } else {
-                                self.window_bits = if (tail == 0) 17 else @as(u5, tail) + 8;
-                                self.phase = .trailer;
-                            }
-                        },
-                        .large_marker => {
-                            const marker = reader.readBits(u1, 1) catch |err| switch (err) {
-                                error.TruncatedFrame => return result(input_read, output_written, .need_input),
-                                else => return self.fail(.window, err),
-                            };
-                            if (marker != 0) return self.fail(.window, error.CorruptFrame);
-                            self.window_state = .large_bits;
-                        },
-                        .large_bits => {
-                            const bits = reader.readBits(u6, 6) catch |err| switch (err) {
-                                error.TruncatedFrame => return result(input_read, output_written, .need_input),
-                                else => return self.fail(.window, err),
-                            };
-                            if (bits < 10 or bits > 30) return self.fail(.window, error.CorruptFrame);
-                            self.window_bits = @intCast(bits);
-                            self.large_window = true;
-                            self.phase = .trailer;
-                        },
+                    const window = self.window_state.read(&reader, self.options.decode.allow_large_window) catch |err| switch (err) {
+                        error.TruncatedFrame => return result(input_read, output_written, .need_input),
+                        else => return self.fail(.window, err),
                     };
+                    self.window_bits = window.bits;
+                    self.large_window = window.large;
+                    if (@hasField(Codec.DecodeOptions, "max_window_bits"))
+                        decode_window.admit(window, self.options.decode.max_window_bits) catch |err| return self.fail(.window, err);
+                    self.phase = .trailer;
                 },
                 .compressed_header => {
                     while (true) {

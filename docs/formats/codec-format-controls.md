@@ -104,6 +104,38 @@ rejecting the distance. The Vort regression also tests the exact boundary
 and the first excessive distance under native and 32-bit WASI.
 [zlib distance check](https://github.com/madler/zlib/blob/51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf/inflate.c#L1122) · [zlib-ng distance check](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L1052)
 
+## Brotli declared window admission
+
+`BrotliDecodeOptions.max_window_bits` is an optional ceiling on the
+stream's WBITS declaration. Set it to a value from 10 through 30.
+The default uses the normal format limits. Standard Brotli admits
+window widths from 10 through 24. `allow_large_window` separately enables
+the extended header and its widths from 10 through 30.
+
+A valid header above the ceiling returns `OutputLimitExceeded`. An
+out-of-range ceiling returns `InvalidBlockPlan` after the window header
+is parsed. A truncated or malformed window header retains its format
+error. The policy is separate from the caller's decoded-output, history,
+header scratch and working-memory limits.
+
+The cap applies to whole-buffer and prefix decode, exact-size allocation
+and append, summaries, preflight, and both copy and borrow incremental
+steps. Capped chunk joins admit the window before copying compressed
+scratch, after checking the existing buffer and dictionary borrows.
+Random-access preflight and verified decode read one byte for a standard
+header and two bytes for a complete extended header before reading payload
+pages. A refused window leaves plaintext, history and output staging
+untouched. Incremental counters report the accepted header prefix and
+diagnostics report `raise_window_limit`.
+
+The test uses a 17-byte stream produced by libbrotli 1.2.0's streaming
+encoder with quality 6 and LGWIN=24 from `window policy`. It decodes
+to 13 bytes. A cap of 24 admits it and a cap of 23 rejects it before
+allocating or writing plaintext, even with a 13-byte history limit.
+The harness also exercises the extended header, metadata-only streams,
+split input and allocation failure precedence.
+[libbrotli window parsing](https://github.com/google/brotli/blob/558fc647cdaf391228d614ca85f711e02e4e583b/c/dec/decode.c#L146) · [Extended header and allocation order](https://github.com/google/brotli/blob/558fc647cdaf391228d614ca85f711e02e4e583b/c/dec/decode.c#L2566)
+
 ## Zstd content checksum policy
 
 `ZstdFrameDecodeOptions.ignore_content_checksum` and

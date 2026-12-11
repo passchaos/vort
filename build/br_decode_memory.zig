@@ -5,6 +5,7 @@ const stream_contracts = "Brotli stream contracts";
 const filters: []const []const u8 = &.{
     "Brotli decode total memory",
     "Brotli incremental decode policy",
+    "Brotli decode declared window",
     "Brotli owned history growth",
     stream_contracts,
 };

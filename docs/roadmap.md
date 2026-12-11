@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Brotli decoders and CLI commands accept an independent WBITS ceiling.
+  Random-access decode checks it before reading payload pages.
+  [Window admission contract](formats/codec-format-controls.md#brotli-declared-window-admission)
 - The zlib decoder can enforce each member's declared match-distance limit
   through the same options used by one-shot, progressive, and PNG decoding.
   [Strict window distance](formats/codec-format-controls.md#enforce-the-declared-match-distance)

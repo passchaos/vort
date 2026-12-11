@@ -2533,14 +2533,14 @@ fn printHelp(stdout: *std.Io.Writer) !void {
         \\                              Stream totals and file pledges use wide counters; one-shot inputs remain limited to 128 MiB
         \\  encode-br-stored-hex [text] [window_bits] [metadata] [--large-window] [--window-bits=N] [--metadata=TEXT] [stored_memory_options]
         \\                              Encode text as dependency-free Brotli stored-stream hex
-        \\  decode-br-hex <hex> [max_output] [--large-window] [--max-total-memory=BYTES] [br_dictionary_options]
+        \\  decode-br-hex <hex> [max_output] [--large-window] [--max-window-bits=N] [--max-total-memory=BYTES] [br_dictionary_options]
         \\                              Decode a Brotli stream from hex
         \\  encode-br-stored-file <in> <out> [window_bits] [metadata] [--large-window] [--window-bits=N] [--metadata=TEXT] [stored_memory_options]
         \\                              Encode file bytes as dependency-free Brotli stored stream
         \\    stored_memory_options: --max-total-memory=BYTES --memory-profile
         \\                              Total budget covers encoder-owned requested heap; 0 rejects allocated wire
         \\                              Memory profile reports released encoder heap after output handoff
-        \\  decode-br-file-to <in|-> <out|-> [max_output] [--large-window] [--max-total-memory=BYTES] [br_dictionary_options]
+        \\  decode-br-file-to <in|-> <out|-> [max_output] [--large-window] [--max-window-bits=N] [--max-total-memory=BYTES] [br_dictionary_options]
         \\                              Decode Brotli; '-' selects streaming stdin or binary stdout
         \\  encode-bzip2-file <in> <out> [block_size_100k]
         \\                              Encode a deterministic Bzip2 stream
@@ -2713,7 +2713,7 @@ fn printHelp(stdout: *std.Io.Writer) !void {
         \\                              Incrementally extract one Stored/Deflate ZIP entry
         \\  extract-zip-stream-file <zip> <entry> <out> [max_output] [password|-]
         \\                              Sequentially parse and extract a supported ZIP entry
-        \\  size-br-file <path> [max_output] [--large-window] [--max-total-memory=BYTES] [br_dictionary_options]
+        \\  size-br-file <path> [max_output] [--large-window] [--max-window-bits=N] [--max-total-memory=BYTES] [br_dictionary_options]
         \\                              Validate one Brotli stream and report its decoded size
         \\  encode-zstd-native-hex [text] [auto|raw_or_rle|literal_only|fast_compressed] [checksum] [content_size] [zstd_options]
         \\                              Encode text as dependency-free native-subset Zstandard hex

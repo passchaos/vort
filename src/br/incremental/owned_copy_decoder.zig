@@ -26,6 +26,7 @@ pub fn Decoder(comptime Codec: type) type {
         decode_options_validated: bool = false,
         attachments: dictionary_attachments.State = .{},
         history_capped: bool = false,
+        window_limit_exceeded: bool = false,
         history_limit: usize = 0,
         phase: Phase = .input,
         last_status: core.StepResult.Status = .need_input,
@@ -289,7 +290,7 @@ pub fn Decoder(comptime Codec: type) type {
                 .payload_remaining = snap.payload_remaining,
                 .last_error_name = snap.last_error_name,
                 .last_error_phase_name = if (snap.last_error_name.len == 0) "" else @tagName(snap.last_error_phase),
-                .recoverability_hint_name = if (std.mem.eql(u8, snap.last_error_name, @errorName(error.TruncatedFrame))) "truncated_input" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.UnsupportedBrotliFeature))) "unsupported_feature" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.WorkingMemoryLimitExceeded))) "raise_working_memory_limit" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.OutputLimitExceeded))) "raise_output_limit" else if (snap.last_error_name.len == 0) "none" else "payload_corrupt",
+                .recoverability_hint_name = if (self.window_limit_exceeded) "raise_window_limit" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.TruncatedFrame))) "truncated_input" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.UnsupportedBrotliFeature))) "unsupported_feature" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.WorkingMemoryLimitExceeded))) "raise_working_memory_limit" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.OutputLimitExceeded))) "raise_output_limit" else if (snap.last_error_name.len == 0) "none" else "payload_corrupt",
             };
         }
 
@@ -511,12 +512,15 @@ pub fn Decoder(comptime Codec: type) type {
                 configured.shared_dictionary = self.attachments.view(configured.shared_dictionary);
                 break :blk configured;
             } else self.options.decode;
-            const plan = (try Codec.historyPlanFromPrefix(
+            const plan = (Codec.historyPlanFromPrefix(
                 self.window_prefix[0..self.window_prefix_len],
                 output_bound,
                 self.options.max_history_len,
                 decode,
-            )) orelse return false;
+            ) catch |err| {
+                self.window_limit_exceeded = err == error.OutputLimitExceeded;
+                return err;
+            }) orelse return false;
             if (!self.growsHistoryOnDemand()) {
                 if (plan.capped and plan.allocation_len == 0) return error.OutputLimitExceeded;
                 try self.history.ensureTotalCapacityPrecise(self.budget.allocator(), plan.allocation_len);
