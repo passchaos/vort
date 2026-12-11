@@ -78,10 +78,25 @@ pub const Binding = struct {
         }
         const first = @min(bytes.len, self.limit - self.head);
         @memcpy(self.storage[self.head..][0..first], bytes[0..first]);
-        if (first != bytes.len)
-            @memcpy(self.storage[0 .. bytes.len - first], bytes[first..]);
-        self.head = (self.head + bytes.len) % self.limit;
-        self.len = @min(self.limit, self.len + bytes.len);
+        if (first != bytes.len) {
+            const wrapped = bytes.len - first;
+            @memcpy(self.storage[0..wrapped], bytes[first..]);
+            self.head = wrapped;
+        } else {
+            self.head += first;
+            if (self.head == self.limit) self.head = 0;
+        }
+        self.len = @min(self.limit, self.len +| bytes.len);
+    }
+
+    /// Copy a span entirely in the retained ring, starting distance bytes
+    /// before its end. The caller supplies disjoint destination storage.
+    pub fn copyBack(self: Binding, distance: usize, destination: []u8) core.Error!void {
+        if (distance == 0 or distance > self.len or destination.len > distance) return error.InvalidMatch;
+        const start = if (distance <= self.head) self.head - distance else self.limit - (distance - self.head);
+        const first = @min(destination.len, self.limit - start);
+        @memcpy(destination[0..first], self.storage[start..][0..first]);
+        @memcpy(destination[first..], self.storage[0 .. destination.len - first]);
     }
 
     pub fn copyMatch(

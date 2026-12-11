@@ -1163,6 +1163,7 @@ zig build -Doptimize=ReleaseFast run-zstd-native-encode-stage-bench-gate  # matc
 zig build -Doptimize=ReleaseFast run-zstd-level-schedule-bench-gate  # parallel-vs-serial multi-block scheduling
 zig build run-zstd-large-sequence-probe  # >512-sequence single/cross-block encode plus Vort/libzstd decode
 zig build run-zstd-external-sequence-diff -- --libzstd /path/to/libzstd.so.1.6.0  # external sequence interoperability
+zig build run-zstd-sequence-literals-diff -- --libzstd /path/to/libzstd.so.1.6.0  # sequence and literal input interoperability
 zig build run-zstd-sequence-producer-diff -- --libzstd /path/to/libzstd.so.1.6.0  # streaming producer interoperability
 zig build test-zstd  # focused Zstandard codec suite
 zig build test-zstd-far-window  # explicit >8 MiB match boundary
@@ -2953,6 +2954,36 @@ const external_frame = try vort.zstdEncodeFrameFromSequencesAlloc(
     allocator, "abcabcabcabc", external_sequences, .{ .block_delimiters = .explicit },
 );
 defer allocator.free(external_frame);
+```
+
+When the parser supplies only sequences and extracted literal bytes, use
+`zstdEncodeFrameFromSequencesAndLiteralsAlloc` or
+`zstdEncodeFrameFromSequencesAndLiteralsAppend`. Pack the literals named by each
+record in order, including trailing literals on the record that ends each
+block. Every block uses an explicit delimiter. Empty inputs encode an empty
+frame. The optional `expected_decoded_len` checks the total declared by the
+sequences and returns `SizeMismatch` on a mismatch.
+
+The encoder validates block sizes, literal consumption and distances before
+reconstructing a block. It retains one reconstruction block and only the
+history required by the supplied references. Reconstructed bytes drive raw and
+RLE fallback and the frame checksum. The requested-heap cap covers these buffers,
+entropy work and staged output. The append call preserves the destination on
+failure, including when the input borrows the destination allocation.
+Inconsistent literal counts or block boundaries return `InvalidBlockPlan`.
+Unavailable distances and matches shorter than three bytes return `InvalidMatch`.
+
+```zig
+const literal_frame = try vort.zstdEncodeFrameFromSequencesAndLiteralsAlloc(
+    allocator,
+    "abc!",
+    &.{
+        .{ .literal_len = 3, .match_len = 9, .offset = 3 },
+        .{ .literal_len = 1 },
+    },
+    .{ .expected_decoded_len = 13 },
+);
+defer allocator.free(literal_frame);
 ```
 
 For live input, register a `ZstdSequenceProducer` on

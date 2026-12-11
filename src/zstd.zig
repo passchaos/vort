@@ -1276,6 +1276,7 @@ const repeated_pattern = @import("zstd/encode/repeated_pattern.zig");
 const controlled_source = @import("zstd/match/controlled_source.zig");
 const controlled_encoder = @import("zstd/encode/controlled_frame.zig");
 const external_sequence = @import("zstd/encode/external_sequence.zig");
+const sequence_literals = @import("zstd/encode/sequence_literals.zig");
 const hq_parser = @import("zstd/match/hq_parser.zig");
 const hq_codec = @import("zstd/encode/hq_codec.zig");
 const hq_safeguard = @import("zstd/encode/hq_safeguard.zig");
@@ -2111,10 +2112,13 @@ pub const AdvancedFrameOptions = NativeFrameOptions;
 pub const EncodeMemoryProfile = @import("zstd/encode/total_budget.zig").EncodeMemoryProfile;
 pub const ExternalSequence = external_sequence.Sequence;
 pub const ExternalSequenceOptions = external_sequence.Options(FrameFormat, NativeDictionary);
+pub const SequenceLiteralsOptions = sequence_literals.Options(FrameFormat, NativeDictionary);
 pub const SequenceProducer = incremental_sequence_producer.Producer;
 pub const SequenceProducerInput = incremental_sequence_producer.Input;
 pub const encodeFrameFromSequencesAlloc = ExternalSequenceEncoder.alloc;
 pub const encodeFrameFromSequencesAppend = ExternalSequenceEncoder.append;
+pub const encodeFrameFromSequencesAndLiteralsAlloc = SequenceLiteralsEncoder.alloc;
+pub const encodeFrameFromSequencesAndLiteralsAppend = SequenceLiteralsEncoder.append;
 pub const ParallelOptions = @import("zstd/parallel/types.zig").Options;
 pub const ParallelProfile = @import("zstd/parallel/types.zig").Profile;
 pub const ParallelError = Error || std.Thread.SpawnError;
@@ -2481,8 +2485,22 @@ const ExternalSequenceEncoder = external_sequence.Encoder(struct {
     pub const writeRecordBlock = ControlledFrameEncoder.writePreparedRecordBlock;
 });
 
+const SequenceLiteralsEncoder = sequence_literals.Encoder(struct {
+    pub const Options = SequenceLiteralsOptions;
+    pub const Block = ControlledEncoderCodec;
+    pub const writeHeader = emitFrameHeader;
+    pub const inspectHeader = inspectNativeFrameHeaderWithFormat;
+    pub const deinitSequenceScratch = LargeSequenceScratch.deinit;
+    pub const writeRecordBlock = ControlledFrameEncoder.writePreparedRecordBlock;
+    pub const writeChecksum = IncrementalEncoderCodec.writeChecksum;
+});
+
 test "Zstd external sequence encoding contracts" {
     try @import("zstd/encode/external_sequence_tests.zig").contracts(@This());
+}
+
+test "Zstd sequence literals encoding contracts" {
+    try @import("zstd/encode/sequence_literals_tests.zig").contracts(@This());
 }
 
 test "Zstd sequence producer contracts" {

@@ -82,6 +82,35 @@ pub fn Options(comptime Format: type, comptime Dictionary: type) type {
     };
 }
 
+pub fn frameOptions(comptime NativeOptions: type, options: anytype) NativeOptions {
+    return .{
+        .format = options.format,
+        .content_checksum = options.content_checksum,
+        .include_content_size = options.include_content_size,
+        .include_dictionary_id = options.include_dictionary_id,
+        .dictionary_id = if (options.dictionary) |dict| dict.id else 0,
+        .window_log = options.window_log,
+    };
+}
+
+pub fn BlockWriter(comptime Codec: type) type {
+    const Block = Codec.Block;
+    return struct {
+        sequences: Block.SequenceScratch = .{},
+        entropy: Block.BlockScratch = .{},
+
+        pub fn deinit(self: *@This(), allocator: std.mem.Allocator) void {
+            Codec.deinitSequenceScratch(&self.sequences, allocator);
+            self.entropy.deinit(allocator);
+        }
+
+        pub fn write(self: *@This(), allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, state: *Block.State, records: []const Record) Block.Error!void {
+            if (block.len == 0 or Block.rle(block)) return Block.writeRaw(allocator, out, block, last);
+            _ = try Codec.writeRecordBlock(allocator, out, block, last, state, records, &self.sequences, &self.entropy);
+        }
+    };
+}
+
 pub fn Encoder(comptime Codec: type) type {
     const Block = Codec.Block;
     return struct {
@@ -90,13 +119,9 @@ pub fn Encoder(comptime Codec: type) type {
             defer records.deinit(allocator);
             try collectBlockRecords(allocator, &records, input, sequences);
             try Block.ensureState(state, dictionary);
-            if (Block.rle(input.block)) return Block.writeRaw(allocator, out, input.block, input.last);
-
-            var scratch: Block.SequenceScratch = .{};
-            defer Codec.deinitSequenceScratch(&scratch, allocator);
-            var block_scratch: Block.BlockScratch = .{};
-            defer block_scratch.deinit(allocator);
-            _ = try Codec.writeRecordBlock(allocator, out, input.block, input.last, state, records.items, &scratch, &block_scratch);
+            var writer: BlockWriter(Codec) = .{};
+            defer writer.deinit(allocator);
+            try writer.write(allocator, out, input.block, input.last, state, records.items);
         }
 
         /// Allocate a frame, checking each sequence's geometry and match bytes.
@@ -131,14 +156,7 @@ pub fn Encoder(comptime Codec: type) type {
             if (options.block_size_max == 0 or options.block_size_max > std.compress.zstd.block_size_max)
                 return error.InvalidBlockPlan;
             const dictionary = options.dictionary;
-            const frame_options: Block.Options = .{
-                .format = options.format,
-                .content_checksum = options.content_checksum,
-                .include_content_size = options.include_content_size,
-                .include_dictionary_id = options.include_dictionary_id,
-                .dictionary_id = if (dictionary) |dict| dict.id else 0,
-                .window_log = options.window_log,
-            };
+            const frame_options = frameOptions(Block.Options, options);
             var state: Block.State = .{};
             try Block.ensureState(&state, dictionary);
             try Block.writeHeader(allocator, out, input.len, frame_options);
@@ -152,10 +170,8 @@ pub fn Encoder(comptime Codec: type) type {
             };
             var records: std.ArrayList(Record) = .empty;
             defer records.deinit(allocator);
-            var scratch: Block.SequenceScratch = .{};
-            defer Codec.deinitSequenceScratch(&scratch, allocator);
-            var block_scratch: Block.BlockScratch = .{};
-            defer block_scratch.deinit(allocator);
+            var writer: BlockWriter(Codec) = .{};
+            defer writer.deinit(allocator);
             while (true) {
                 const start = cursor.position;
                 records.clearRetainingCapacity();
@@ -164,11 +180,7 @@ pub fn Encoder(comptime Codec: type) type {
                     .implicit => try cursor.implicitBlock(allocator, &records, block_limit),
                 };
                 const block = input[start..cursor.position];
-                if (block.len == 0 or Block.rle(block)) {
-                    try Block.writeRaw(allocator, out, block, last);
-                } else {
-                    _ = try Codec.writeRecordBlock(allocator, out, block, last, &state, records.items, &scratch, &block_scratch);
-                }
+                try writer.write(allocator, out, block, last, &state, records.items);
                 if (last) break;
             }
             try Block.writeChecksum(allocator, out, input, frame_options);
