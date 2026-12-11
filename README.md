@@ -2944,6 +2944,8 @@ and the frame window. Either mode may select literal-only, raw, or RLE encoding
 when the supplied matches would produce a larger block. The append call stages
 the frame under the optional `max_total_working_memory` cap and preserves its
 output buffer on failure, including when the input borrows that buffer.
+Both sequence input forms reject a memory profile that overlaps input,
+sequence records, dictionary data or the append destination.
 
 ```zig
 const external_sequences: []const vort.ZstdExternalSequence = &.{

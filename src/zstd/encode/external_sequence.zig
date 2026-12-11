@@ -5,6 +5,7 @@ const core = @import("../../core.zig");
 const Count = core.StreamCount;
 const count = core.stream_count;
 const visibleHistory = @import("../frame/count.zig").visibleHistory;
+const overlaps = @import("../decode/stable_output.zig").overlaps;
 const total = @import("total_budget.zig");
 const publication = @import("frame_publication.zig");
 
@@ -93,6 +94,32 @@ pub fn frameOptions(comptime NativeOptions: type, options: anytype) NativeOption
     };
 }
 
+/// The memory profile is writable throughout encoding, including when it
+/// belongs to the allocator's parent ledger. Source borrows of the append
+/// destination are allowed because the writer stages the complete frame.
+pub fn validateObservers(allocator: std.mem.Allocator, input: []const u8, sequences: []const Sequence, options: anytype, out: ?*const std.ArrayList(u8)) total.Error!void {
+    if (options.memory_profile) |profile| try validateObserver(profile, input, sequences, options.dictionary, out);
+    if (try total.Lease.fromAllocator(allocator)) |inherited| {
+        var lease = inherited;
+        defer lease.deinit();
+        if (lease.state.?.profile) |profile|
+            if (profile != options.memory_profile) try validateObserver(profile, input, sequences, options.dictionary, out);
+    }
+}
+
+fn validateObserver(profile: *const total.EncodeMemoryProfile, input: []const u8, sequences: []const Sequence, dictionary: anytype, out: ?*const std.ArrayList(u8)) error{InvalidBlockPlan}!void {
+    const observer = std.mem.asBytes(profile);
+    if (overlaps(observer, input) or overlaps(observer, std.mem.sliceAsBytes(sequences))) return error.InvalidBlockPlan;
+    if (out) |list| {
+        if (overlaps(observer, std.mem.asBytes(list)) or overlaps(observer, list.allocatedSlice())) return error.InvalidBlockPlan;
+    }
+    if (dictionary) |dict| {
+        if (overlaps(observer, dict.content)) return error.InvalidBlockPlan;
+        if (dict.standard_bytes) |bytes| if (overlaps(observer, bytes)) return error.InvalidBlockPlan;
+        if (dict.prepared) |prepared| if (overlaps(observer, std.mem.asBytes(prepared))) return error.InvalidBlockPlan;
+    }
+}
+
 pub fn BlockWriter(comptime Codec: type) type {
     const Block = Codec.Block;
     return struct {
@@ -128,6 +155,7 @@ pub fn Encoder(comptime Codec: type) type {
         /// Distances must fit the advertised history and the 32-bit wire
         /// offset code. Result ownership passes to the caller on success.
         pub fn alloc(allocator: std.mem.Allocator, input: []const u8, sequences: []const Sequence, options: Codec.Options) Block.Error![]u8 {
+            try validateObservers(allocator, input, sequences, options, null);
             var entry = try total.Entry.init(allocator, options);
             defer entry.deinit();
             const tracked = entry.allocator();
@@ -143,6 +171,7 @@ pub fn Encoder(comptime Codec: type) type {
         /// Append a complete frame. The input may borrow from `out`. Failure
         /// preserves `out`'s bytes and allocation.
         pub fn append(allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: []const u8, sequences: []const Sequence, options: Codec.Options) Block.Error!void {
+            try validateObservers(allocator, input, sequences, options, out);
             var entry = try total.Entry.init(allocator, options);
             defer entry.deinit();
             const tracked = entry.allocator();

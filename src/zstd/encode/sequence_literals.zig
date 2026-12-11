@@ -5,7 +5,6 @@ const count = core.stream_count;
 const Count = core.StreamCount;
 const XxHash64 = @import("../../checksum/xxh64_stream.zig").XxHash64;
 const history = @import("../decode/history_workspace.zig");
-const overlaps = @import("../decode/stable_output.zig").overlaps;
 const Record = @import("../match/controlled_source.zig").Record;
 const match_copy = @import("../sequence/match_copy.zig");
 const external = @import("external_sequence.zig");
@@ -36,7 +35,7 @@ pub fn Encoder(comptime Codec: type) type {
         /// Encode from ordered literal bytes and an explicitly delimited parse.
         /// A zero-length match and offset end each block, including the last.
         pub fn alloc(allocator: std.mem.Allocator, literals: []const u8, sequences: []const Sequence, options: WriteOptions) Block.Error![]u8 {
-            try validateObservers(allocator, literals, sequences, options, null);
+            try external.validateObservers(allocator, literals, sequences, options, null);
             var entry = try total.Entry.init(allocator, options);
             defer entry.deinit();
             const tracked = entry.allocator();
@@ -52,7 +51,7 @@ pub fn Encoder(comptime Codec: type) type {
         /// Append a complete frame atomically. Literals and sequence records
         /// can borrow from the output allocation for this call.
         pub fn append(allocator: std.mem.Allocator, out: *std.ArrayList(u8), literals: []const u8, sequences: []const Sequence, options: WriteOptions) Block.Error!void {
-            try validateObservers(allocator, literals, sequences, options, out);
+            try external.validateObservers(allocator, literals, sequences, options, out);
             var entry = try total.Entry.init(allocator, options);
             defer entry.deinit();
             const tracked = entry.allocator();
@@ -121,29 +120,6 @@ pub fn Encoder(comptime Codec: type) type {
                 }
             }
             try Codec.writeChecksum(allocator, out, frame_options, &hash);
-        }
-
-        fn validateObservers(allocator: std.mem.Allocator, literals: []const u8, sequences: []const Sequence, options: WriteOptions, out: ?*const std.ArrayList(u8)) Block.Error!void {
-            if (options.memory_profile) |profile| try validateObserver(profile, literals, sequences, options.dictionary, out);
-            if (try total.Lease.fromAllocator(allocator)) |inherited| {
-                var lease = inherited;
-                defer lease.deinit();
-                if (lease.state.?.profile) |profile|
-                    if (profile != options.memory_profile) try validateObserver(profile, literals, sequences, options.dictionary, out);
-            }
-        }
-
-        fn validateObserver(profile: *const total.EncodeMemoryProfile, literals: []const u8, sequences: []const Sequence, dictionary: ?Block.Dictionary, out: ?*const std.ArrayList(u8)) error{InvalidBlockPlan}!void {
-            const writes = std.mem.asBytes(profile);
-            if (overlaps(writes, literals) or overlaps(writes, std.mem.sliceAsBytes(sequences))) return error.InvalidBlockPlan;
-            if (out) |list| {
-                if (overlaps(writes, std.mem.asBytes(list)) or overlaps(writes, list.allocatedSlice())) return error.InvalidBlockPlan;
-            }
-            if (dictionary) |dict| {
-                if (overlaps(writes, dict.content)) return error.InvalidBlockPlan;
-                if (dict.standard_bytes) |bytes| if (overlaps(writes, bytes)) return error.InvalidBlockPlan;
-                if (dict.prepared) |prepared| if (overlaps(writes, std.mem.asBytes(prepared))) return error.InvalidBlockPlan;
-            }
         }
     };
 }

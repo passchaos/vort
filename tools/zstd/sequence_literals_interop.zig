@@ -128,6 +128,7 @@ pub fn main(init: std.process.Init) !void {
     try out.flush();
     try verifyFallback(allocator, out, &runtime);
     try out.flush();
+    try @import("sequence_literals_matrix.zig").verify(allocator, out, runtime);
 }
 
 fn verifyMixed(allocator: std.mem.Allocator, out: *std.Io.Writer, reference: Reference) !void {

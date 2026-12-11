@@ -1,5 +1,6 @@
 const std = @import("std");
 const fixtures = @import("hq_test_helpers.zig");
+const total_budget = @import("total_budget.zig");
 const t = std.testing;
 const allocator = t.allocator;
 
@@ -13,6 +14,7 @@ pub fn contracts(comptime Zstd: type) !void {
     try magiclessChecksum(Zstd);
     try memoryBudget(Zstd);
     try appendTransaction(Zstd);
+    try rejectedProfileAliases(Zstd);
 }
 
 fn expectDecoded(comptime Zstd: type, input: []const u8, frame: []const u8, options: Zstd.FrameDecodeOptions) !void {
@@ -286,4 +288,40 @@ fn appendTransaction(comptime Zstd: type) !void {
     try t.expectEqual(original.items.ptr, out.items.ptr);
     try t.expectEqual(original.capacity, out.capacity);
     try t.expectEqualSlices(u8, repeat_input, out.items);
+}
+
+fn rejectedProfileAliases(comptime Zstd: type) !void {
+    var profile: Zstd.EncodeMemoryProfile = .{};
+    const input = std.mem.asBytes(&profile.available);
+    const encoded = Zstd.encodeFrameFromSequencesAlloc(allocator, input, &.{}, .{ .memory_profile = &profile });
+    if (encoded) |wire| {
+        allocator.free(wire);
+        return error.ExpectedProfileAliasRejection;
+    } else |err| try t.expectEqual(error.InvalidBlockPlan, err);
+    try t.expectEqualDeep(Zstd.EncodeMemoryProfile{}, profile);
+
+    // The effective profile can be inherited even when the options omit it.
+    var parent = try total_budget.Entry.init(allocator, Zstd.ExternalSequenceOptions{ .memory_profile = &profile });
+    defer parent.deinit();
+    const before = profile;
+    const borrowed = std.mem.asBytes(&profile.live_requested_bytes);
+    var out: std.ArrayList(u8) = .empty;
+    defer out.deinit(parent.allocator());
+    try t.expectError(error.InvalidBlockPlan, Zstd.encodeFrameFromSequencesAppend(parent.allocator(), &out, borrowed, &.{}, .{}));
+    try t.expectEqualDeep(before, profile);
+    try t.expectEqual(@as(usize, 0), out.capacity);
+
+    // Spare destination bytes can also contain a profile. Appending would
+    // overwrite it when the frame is published.
+    var backing: [1024]u8 align(@alignOf(Zstd.EncodeMemoryProfile)) = undefined;
+    var storage = std.heap.FixedBufferAllocator.init(&backing);
+    var destination: std.ArrayList(u8) = .empty;
+    defer destination.deinit(storage.allocator());
+    try destination.ensureTotalCapacityPrecise(storage.allocator(), 256);
+    const spare_profile: *Zstd.EncodeMemoryProfile = @ptrCast(@alignCast(destination.allocatedSlice().ptr));
+    spare_profile.* = .{};
+    try t.expectError(error.InvalidBlockPlan, Zstd.encodeFrameFromSequencesAppend(storage.allocator(), &destination, "", &.{}, .{ .memory_profile = spare_profile }));
+    try t.expectEqualDeep(Zstd.EncodeMemoryProfile{}, spare_profile.*);
+    try t.expectEqual(@as(usize, 0), destination.items.len);
+    try t.expectEqual(@as(usize, 256), destination.capacity);
 }
