@@ -22,9 +22,7 @@ pub fn Decoder(comptime Codec: type) type {
         options: Options,
         raw: Codec.RawDecoder,
         phase: Phase = .header,
-        /// One-shot request set by `stepToBlockBoundary`; only the raw deflate
-        /// payload honors it, and it is cleared when the step returns.
-        pause_requested: bool = false,
+        requested_stop: block_position.StepStop = .none,
         header: [2]u8 = undefined,
         header_received: usize = 0,
         footer: [4]u8 = undefined,
@@ -278,14 +276,14 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         pub fn step(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
-            return self.stepAdmitted(input, output, false);
+            return self.stepAdmitted(input, output, .none);
         }
 
-        fn stepAdmitted(self: *Self, input: []const u8, output: []u8, boundary: bool) Error!core.StepResult {
+        fn stepAdmitted(self: *Self, input: []const u8, output: []u8, stop: block_position.StepStop) Error!core.StepResult {
             const semantic_admitted = try self.admitStep(input, output);
-            if (boundary) self.pause_requested = true;
-            defer if (boundary) {
-                self.pause_requested = false;
+            if (stop != .none) self.requested_stop = stop;
+            defer if (stop != .none) {
+                self.requested_stop = .none;
             };
             // Retain the attachment, while keeping an unsafe optional workspace
             // inactive for every raw drain and member transition in this call.
@@ -306,7 +304,7 @@ pub fn Decoder(comptime Codec: type) type {
         /// compressed-block boundary, an input/output wait, or completion.
         /// `block_boundary` reports a stop between blocks with remaining input.
         pub fn stepToBlockBoundary(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
-            return self.stepAdmitted(input, output, true);
+            return self.stepAdmitted(input, output, .block);
         }
         pub fn atBlockBoundary(self: *const Self) bool {
             return self.phase == .done or (self.phase == .raw and self.raw.atBlockBoundary());
@@ -320,6 +318,21 @@ pub fn Decoder(comptime Codec: type) type {
                 .done => block_position.atByte(self.member_end_offset orelse return null, self.total_output),
                 else => null,
             };
+        }
+
+        pub fn atSyncPoint(self: *const Self) bool {
+            return !self.input_finished and self.last_error_name.len == 0 and
+                self.phase == .raw and self.raw.atSyncPoint();
+        }
+
+        pub fn syncPointPosition(self: *const Self) ?block_position.Position {
+            if (!self.atSyncPoint()) return null;
+            return block_position.atByte(self.total_input, self.total_output);
+        }
+
+        /// Stop before a stored block's LEN/NLEN in the active payload.
+        pub fn stepToSyncPoint(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
+            return self.stepAdmitted(input, output, .sync_point);
         }
 
         /// Length of the current member's retained history.
@@ -450,9 +463,9 @@ pub fn Decoder(comptime Codec: type) type {
                         if (self.remainingRawLimit() == 0) return self.fail(.raw, self.cumulativeLimitError());
                         return result(input_read, output_written, .need_output);
                     }
-                    if (drained.block_boundary) {
+                    if (drained.block_boundary or self.requested_stop.reachedSyncPoint(&self.raw)) {
                         var paused = result(input_read, output_written, .need_input);
-                        paused.block_boundary = true;
+                        paused.block_boundary = drained.block_boundary;
                         return paused;
                     }
                     if (input_read == input.len) return result(input_read, output_written, .need_input);
@@ -462,9 +475,9 @@ pub fn Decoder(comptime Codec: type) type {
                         self.phase = .footer;
                         continue;
                     }
-                    if (supplied.block_boundary) {
+                    if (supplied.block_boundary or self.requested_stop.reachedSyncPoint(&self.raw)) {
                         var paused = result(input_read, output_written, .need_input);
-                        paused.block_boundary = true;
+                        paused.block_boundary = supplied.block_boundary;
                         return paused;
                     }
                     if (supplied.status == .need_output) continue;
@@ -569,16 +582,18 @@ pub fn Decoder(comptime Codec: type) type {
             const available_output = output[output_written.*..];
             const destination = wrapper_count.outputWindow(self.total_output, self.stream_output, available_output);
             const before = wrapper_count.Before.init(self.raw.total_input, self.raw.total_output);
-            const stepped = (if (self.pause_requested)
-                self.raw.stepToBlockBoundary(supplied, destination)
-            else
-                self.raw.step(supplied, destination)) catch |err| {
+            const stepped = (switch (self.requested_stop) {
+                .none => self.raw.step(supplied, destination),
+                .block => self.raw.stepToBlockBoundary(supplied, destination),
+                .sync_point => self.raw.stepToSyncPoint(supplied, destination),
+            }) catch |err| {
                 const partial: core.StepResult = .{ .progress = try before.progress(self.raw.total_input, self.raw.total_output) };
                 try self.recordRawProgress(partial, output, input_read, output_written);
                 return self.failRaw(err);
             };
             try self.recordRawProgress(stepped, output, input_read, output_written);
-            if (stepped.status == .need_input and supplied.len < input.len and stepped.progress.input_read == supplied.len)
+            if (stepped.status == .need_input and supplied.len < input.len and stepped.progress.input_read == supplied.len and
+                !self.requested_stop.reachedSyncPoint(&self.raw))
                 return error.IntegerOverflow;
             // Re-enter once after a nonempty copy so a buffered EOB can still
             // complete a stream whose last byte filled the counter exactly.

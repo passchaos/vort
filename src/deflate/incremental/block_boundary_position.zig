@@ -1,6 +1,16 @@
 //! Wide coordinates for incremental Deflate checkpoints.
 const Count = @import("../../core.zig").StreamCount;
 
+pub const StepStop = enum {
+    none,
+    block,
+    sync_point,
+
+    pub fn reachedSyncPoint(self: StepStop, decoder: anytype) bool {
+        return self == .sync_point and decoder.atSyncPoint();
+    }
+};
+
 pub const Position = struct {
     /// Absolute compressed byte offset since the decoder was reset.
     compressed_byte_offset: Count,

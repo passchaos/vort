@@ -1,6 +1,7 @@
 const std = @import("std");
 const vort = @import("vort");
 const zlib = @import("zlib");
+const sync_point = @import("deflate_sync_point_interop.zig");
 
 const tiny_output_len = 3;
 const segment_len = 2_049;
@@ -154,6 +155,7 @@ pub fn main(init: std.process.Init) !void {
     if (decoded.status != .done or decoded.progress.input_read != remaining.len) return error.UnexpectedSyncProgress;
     try expectEqual(.raw, "buffered-full-flush-vort", buffered_libz, recovered[0..decoded.progress.output_written]);
     counts.sync_buffered_cases += 1;
+    const sync_points = try sync_point.verify();
 
     const partial_first = "Vort partial flush interoperability prefix 0123456789\n" ** 17;
     const partial_second = "Vort partial flush interoperability suffix abcdefghijklmnopqrstuvwxyz\n" ** 19;
@@ -204,7 +206,8 @@ pub fn main(init: std.process.Init) !void {
             "sync_recovery_cases={d} sync_vort_to_libz={d} sync_libz_to_vort={d} sync_buffered_cases={d} " ++
             "vort_observed_changes={d} vort_boundary_requests={d} " ++
             "tiny_output_bytes={d} vort_tiny_steps={d} libz_tiny_calls={d} " ++
-            "z_buf_errors={d} input_bytes_per_case={d} compressed_bytes={d}\n",
+            "z_buf_errors={d} input_bytes_per_case={d} compressed_bytes={d} " ++
+            "sync_point_fixtures={d} sync_point_splits={d}\n",
         .{
             runtime_version,
             counts.vort_to_libz + counts.libz_to_vort,
@@ -228,6 +231,8 @@ pub fn main(init: std.process.Init) !void {
             counts.z_buf_errors,
             payload.len,
             counts.compressed_bytes,
+            sync_points.fixtures,
+            sync_points.splits,
         },
     );
     try stdout.flush();

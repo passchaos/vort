@@ -12,9 +12,7 @@ const Count = core.StreamCount;
 pub const Decoder = struct {
     options: Options,
     phase: Phase = .header,
-    /// One-shot request set by `stepToBlockBoundary`; cleared when the step
-    /// returns so ordinary `step` callers are unaffected.
-    pause_requested: bool = false,
+    requested_stop: block_position.StepStop = .none,
     header: [5]u8 = undefined,
     header_received: usize = 0,
     payload_remaining: usize = 0,
@@ -91,14 +89,14 @@ pub const Decoder = struct {
     }
 
     pub fn step(self: *Decoder, input: []const u8, output: []u8) Error!core.StepResult {
-        return self.stepInternal(input, output, false);
+        return self.stepInternal(input, output, .none);
     }
 
-    fn stepInternal(self: *Decoder, input: []const u8, output: []u8, boundary: bool) Error!core.StepResult {
+    fn stepInternal(self: *Decoder, input: []const u8, output: []u8, stop: block_position.StepStop) Error!core.StepResult {
         try self.admitStep(input, output);
-        if (boundary) self.pause_requested = true;
-        defer if (boundary) {
-            self.pause_requested = false;
+        if (stop != .none) self.requested_stop = stop;
+        defer if (stop != .none) {
+            self.requested_stop = .none;
         };
         if (self.input_finished) {
             if (input.len != 0) return self.fail(self.phase, error.TrailingData);
@@ -107,7 +105,7 @@ pub const Decoder = struct {
         var input_read: usize = 0;
         var output_written: usize = 0;
         while (true) {
-            if (self.pause_requested and self.phase == .header and
+            if (self.requested_stop == .block and self.phase == .header and
                 (input_read != 0 or output_written != 0))
             {
                 var paused = result(input_read, output_written, .need_input);
@@ -116,15 +114,11 @@ pub const Decoder = struct {
             }
             switch (self.phase) {
                 .header => {
-                    const needed = self.header.len - self.header_received;
-                    const n = @min(needed, input.len - input_read);
-                    if (n != 0) {
-                        const next_input = count.addLocal(self.total_input, n) catch |err| return self.fail(.header, err);
-                        @memcpy(self.header[self.header_received..][0..n], input[input_read..][0..n]);
-                        self.header_received += n;
-                        input_read += n;
-                        self.total_input = next_input;
+                    if (stop == .sync_point) {
+                        try self.receiveHeader(input, &input_read, 1);
+                        if (self.atSyncPoint()) return result(input_read, output_written, .need_input);
                     }
+                    try self.receiveHeader(input, &input_read, self.header.len);
                     if (self.header_received != self.header.len) return result(input_read, output_written, .need_input);
                     try self.parseHeader();
                     if (self.payload_remaining == 0) {
@@ -161,7 +155,7 @@ pub const Decoder = struct {
     /// Advance until the next stored-block boundary, an input/output wait, or
     /// completion. `block_boundary` reports a stop between blocks.
     pub fn stepToBlockBoundary(self: *Decoder, input: []const u8, output: []u8) Error!core.StepResult {
-        return self.stepInternal(input, output, true);
+        return self.stepInternal(input, output, .block);
     }
     pub fn atBlockBoundary(self: *const Decoder) bool {
         return self.phase == .header or self.phase == .done;
@@ -175,6 +169,32 @@ pub const Decoder = struct {
             .done => block_position.atByte(self.total_input, self.total_output),
             .payload => null,
         };
+    }
+
+    /// The stored block's header byte has been read and LEN/NLEN is next.
+    pub fn atSyncPoint(self: *const Decoder) bool {
+        return !self.input_finished and self.last_error_name.len == 0 and self.phase == .header and
+            self.header_received == 1 and (self.header[0] & 0x06) == 0;
+    }
+
+    pub fn syncPointPosition(self: *const Decoder) ?block_position.Position {
+        if (!self.atSyncPoint()) return null;
+        return block_position.atByte(self.total_input, self.total_output);
+    }
+
+    /// Stop before the next LEN/NLEN, or at an ordinary wait or completion.
+    pub fn stepToSyncPoint(self: *Decoder, input: []const u8, output: []u8) Error!core.StepResult {
+        return self.stepInternal(input, output, .sync_point);
+    }
+
+    fn receiveHeader(self: *Decoder, input: []const u8, input_read: *usize, target_len: usize) Error!void {
+        const n = @min(target_len -| self.header_received, input.len - input_read.*);
+        if (n == 0) return;
+        const next_input = count.addLocal(self.total_input, n) catch |err| return self.fail(.header, err);
+        @memcpy(self.header[self.header_received..][0..n], input[input_read.*..][0..n]);
+        self.header_received += n;
+        input_read.* += n;
+        self.total_input = next_input;
     }
 
     fn admitStep(self: *const Decoder, input: []const u8, output: []u8) Error!void {

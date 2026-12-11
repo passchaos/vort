@@ -48,6 +48,36 @@ output completion as fixed and semantic blocks already did. Gzip ISIZE keeps
 its required modulo-2^32 representation; widening the logical output count
 does not change the wire field or checksum rules.
 
+## Stop at a sync point
+
+`atSyncPoint()` follows zlib's `inflateSyncPoint` state query. The decoder
+has accepted a stored-block header and its byte alignment, and the first
+LEN/NLEN byte is still unread. A raw decoder also requires an empty bit
+reservoir. This state can occur on any stored block, including a final or
+nonempty block.
+
+`stepToSyncPoint(input, output)` stops at that state, an ordinary input or
+output wait, or stream completion. At the sync point it returns
+`need_input` and leaves supplied LEN/NLEN bytes in the caller's input.
+Check `atSyncPoint()` to identify the intentional stop. A call made at an
+existing point returns zero progress. `syncPointPosition()` exposes the
+absolute compressed byte offset of the first length byte and the
+cumulative delivered plaintext count. Call ordinary `step` to resume.
+For a protocol that omits its empty sync-flush block's four LEN/NLEN bytes,
+the caller can supply `00 00 ff ff` through that same entry point.
+
+The methods are available on raw Deflate, the stored-only decoder,
+Deflate64, zlib, gzip and automatic zlib/gzip detection. Gzip and automatic
+detection also have `stepToSyncPointWithHeaderEvents`. These calls keep
+ordinary history, output limits, checksums and member accounting.
+
+`run-deflate-params-interop` checks all byte splits up to and through LEN/NLEN
+on zlib-generated raw, zlib and gzip wires, using both `Z_SYNC_FLUSH` and
+`Z_FULL_FLUSH`. It also checks the active stop with the full input supplied.
+The contract is exercised against zlib 1.2.11 and zlib-ng 1.3.2 built from
+`a04670521df1c4274a23b7fc78478509838f74a2`.
+[zlib-ng state check](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L1369-L1387)
+
 ## Recover at a full-flush point
 
 The raw full-block and Deflate64 decoders, zlib, gzip, and the auto-detecting

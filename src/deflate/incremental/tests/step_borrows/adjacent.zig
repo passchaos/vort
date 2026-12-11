@@ -14,9 +14,9 @@ fn futureInput(comptime D: type, comptime Format: type, boundary: bool) !void {
     try std.testing.expectEqualSlices(u8, "abcdef", &output);
     decoder.reset();
     if (D == h.Stored) {
-        decoder.pause_requested = true;
+        decoder.requested_stop = .block;
         try h.reject(&decoder, backing[0..wire.len], backing[wire.prefix + 13 ..][0..6], true);
-        try std.testing.expect(decoder.pause_requested);
+        try std.testing.expectEqual(.block, decoder.requested_stop);
     }
 }
 

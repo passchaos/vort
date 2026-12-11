@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Deflate incremental decoders can query and stop at a byte-aligned stored
+  block's LEN/NLEN boundary, including wrapped and Deflate64 streams.
+  [Sync-point behavior and zlib comparisons](formats/deflate-wide-decode.md#stop-at-a-sync-point)
 - Zstd buffered, chunked, and random-access stream decode enforce cumulative
   skippable payload quotas. Source checkpoints carry the completed count
   through retries, including offsets beyond 4 GiB. The standard decode

@@ -41,6 +41,7 @@ test {
     _ = semantic_borrow_tests;
     _ = sync_recovery_tests;
     _ = @import("tests/full_flush_sync.zig");
+    _ = @import("tests/sync_point.zig");
     _ = size_preflight_tests;
     _ = wrapper_continuation_tests;
     _ = zlib_dictionary_tests;

@@ -24,10 +24,10 @@ fn futureInput(comptime D: type, boundary: bool) !void {
     try std.testing.expectEqualSlices(u8, "abcdef", &output);
 
     decoder.reset();
-    // A refusal preserves an already-set pause flag as well as the default.
-    decoder.pause_requested = true;
+    // A refusal preserves an already-set stop request as well as the default.
+    decoder.requested_stop = .block;
     try h.reject(&decoder, backing[0..wire.len], backing[wire.prefix + 13 ..][0..6], true);
-    try std.testing.expect(decoder.pause_requested);
+    try std.testing.expectEqual(.block, decoder.requested_stop);
 }
 
 fn activeHistoryInput(comptime D: type, boundary: bool) !void {
