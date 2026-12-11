@@ -38,7 +38,9 @@ callback; copy any bytes needed after return.
 
 `stop_after_first_frame` still stops at the first **data** frame. Following
 skippable frames are not observed until traversal resumes, even if their
-bytes were accepted as lookahead. `nextStream` preserves the logical stream's
+bytes were accepted as lookahead. In this mode a step ending on a skippable
+boundary reports `need_input`. Use `finish` to declare EOF when only metadata
+remains. `nextStream` preserves the logical stream's
 indices and offsets. `reset` starts them over with the same observer;
 `resetWithOptions` can replace it. The separate source cursor continues to
 expose skippable ranges without reading their payloads.

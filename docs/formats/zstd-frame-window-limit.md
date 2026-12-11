@@ -49,17 +49,30 @@ exact 2,048-byte cap. Vort's option is in bytes, not log2 units.
 ## Incremental admission retry
 
 Set `NativeIncrementalFrameDecoder.Options.retry_frame_admission_limits` to
-retain a complete data header when admission returns `OutputLimitExceeded`
-for the window, frame count or declared content size. The default keeps the
-existing sticky-error behavior. A paused decoder reports
-`snapshot().frame_admission_paused` and preserves prior output, progress,
-buffered bytes and the pending or selected dictionary. `step` and `finish`
-return `OutputLimitExceeded` while paused; a further `step` makes no progress.
+retain a complete header when admission returns `OutputLimitExceeded` for
+the window, combined frame count, declared content size or skippable payload
+quota. This includes known-size v0.7 data frames and skippable headers. A
+paused decoder reports `snapshot().frame_admission_paused` and preserves
+prior output, progress, buffered bytes and dictionary selection.
+`snapshot().frame_admission_offset` gives the refused element's absolute
+start. The existing `error_input_offset` is the accepted-byte count, which
+can extend past that header when the decoder already holds lookahead.
+`step` and `finish` return `OutputLimitExceeded` while paused and consume
+zero additional input. The default admission behavior is terminal on error.
+
+`Options.max_skippable_bytes` bounds the sum of declared payload lengths of
+skippable frames in an incremental logical stream. The decoder checks this
+limit before delivering a start event or copying that frame's payload.
+The quota is independent of output and capture sizes. An empty frame uses no
+byte credit and still counts toward `max_frames`. Both quotas survive
+`nextStream`. A reset starts new counters.
 
 Call `retryFrameAdmission(.{ .max_window_size = new_limit })` to rearm the
-header. Optional overrides also cover `max_frames`, `max_output_len` and
-`max_decoded_buffer_len`; omitted limits stay unchanged. Incompatible bound
-workspaces or invalid options leave the pause and previous limits intact.
+header. Optional overrides also cover `max_frames`, `max_output_len`,
+`max_decoded_buffer_len` and `max_skippable_bytes`. Omitted limits stay
+unchanged. Incompatible workspaces, invalid options, or a byte cap below
+the already completed plaintext or skippable byte count leave the pause
+and previous limits intact.
 The next `step` rechecks the header using only input not already reported as
 accepted, which can be empty if prevalidated lookahead retained the suffix.
 There is no need to replay a header or any other accepted bytes. A dictionary
@@ -70,9 +83,17 @@ to move accepted bytes and change the limits together. When both caller
 workspaces need to grow, `retryFrameAdmissionWithWorkspaces` replaces them
 and the limits atomically.
 
-Skippable admission, unknown-size payload limits, heap failures and malformed
-frames are not made resumable by this option. A frame that still exceeds a
-limit can pause again. Reset discards the pause with the rest of the frame.
+A frame that still exceeds a header admission limit can pause again.
+Unknown-size payload limits, heap failures and malformed frames remain
+terminal errors. Reset discards the pause with the rest of the frame.
+
+The full-dictionary differential checks the same stream of four dictionary
+frames and two skippable frames through libzstd 1.6.0's multi-DDict streaming
+API, using one- and 23-byte compressed fragments. Vort's two incremental
+policies pause before the second marker under the frame and byte quotas,
+then resume, recover the next dictionary request and reproduce the reference
+plaintext. The additional skippable-byte quota and header retry are Vort
+policies.
 
 ## CLI
 

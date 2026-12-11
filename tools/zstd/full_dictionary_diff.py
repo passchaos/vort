@@ -54,8 +54,12 @@ def main() -> int:
         if (int(fields.get("rotation_frames", 0)) != 4
                 or int(fields.get("rotation_blocks", 0)) < 8
                 or int(fields.get("rotation_requests", 0)) != 8
+                or int(fields.get("rotation_admission_retries", 0)) != 4
                 or int(fields.get("rotation_plaintext", 0)) <= 4 * 128 * 1024):
             raise SystemExit(f"upstream dictionary rotation coverage was not exercised: {output!r}")
+        stream_boundaries = int(fields.get("rotation_reference_boundaries", -1))
+        if stream_boundaries not in (0, 12) or (fields["version"].startswith("1.6.") and stream_boundaries != 12):
+            raise SystemExit(f"reference stream boundaries were not exercised: {output!r}")
 
         def sizes(name: str) -> tuple[int, int]:
             trained, baseline = fields.get(name, "0/0").split("/", 1)

@@ -221,7 +221,7 @@ fn stopAndResume(comptime Zstd: type, policy: core.CompressedInputPolicy) !void 
     } else {
         try testing.expectEqual(after_offset, read);
     }
-    try metadataStep(&decoder, wire[read..], .done);
+    try metadataStep(&decoder, wire[read..], .need_input);
     try decoder.finish();
     try log.seen(3, 0);
     const snap = decoder.snapshot();

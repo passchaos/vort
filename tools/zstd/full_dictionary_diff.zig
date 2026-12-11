@@ -391,8 +391,8 @@ pub fn main(init: std.process.Init) !void {
         const second = try std.Io.Dir.cwd().readFileAlloc(init.io, second_path, init.gpa, .limited(1 << 20));
         defer init.gpa.free(second);
         const receipt = try rotation.verify(init.gpa, runtime, .{ bytes, second });
-        try stdout.interface.print("rotation_frames={d} rotation_blocks={d} rotation_requests={d} rotation_plaintext={d}\n", .{
-            receipt.frames, receipt.blocks, receipt.requests, receipt.plaintext,
+        try stdout.interface.print("rotation_frames={d} rotation_blocks={d} rotation_requests={d} rotation_plaintext={d} rotation_admission_retries={d} rotation_reference_boundaries={d}\n", .{
+            receipt.frames, receipt.blocks, receipt.requests, receipt.plaintext, receipt.admission_retries, receipt.reference_boundaries,
         });
     }
     try stdout.interface.flush();

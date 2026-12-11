@@ -1,6 +1,9 @@
 const std = @import("std");
 const core = @import("../../core.zig");
 const zstd = @import("../../zstd.zig");
+const legacy = @import("../legacy/test_support.zig");
+const legacy_frames = @import("../legacy/legacy.zig");
+const legacy_v07 = @import("../legacy/v07_tests.zig");
 
 const Decoder = zstd.NativeIncrementalFrameDecoder;
 const Count = core.StreamCount;
@@ -41,6 +44,7 @@ fn expectBlocked(decoder: *Decoder, suffix: []const u8, paused: bool) !void {
         try testing.expectEqual(before.output_written, after.output_written);
         try testing.expectEqual(before.error_input_offset, after.error_input_offset);
         try testing.expectEqual(before.error_output_offset, after.error_output_offset);
+        try testing.expectEqual(before.frame_admission_offset, after.frame_admission_offset);
         try testing.expectEqual(core.Progress{}, after.last_step_progress);
         try testing.expect(std.mem.allEqual(u8, &guarded, canary));
     }
@@ -398,14 +402,191 @@ test "Zstd frame admission retry preserves a supplied dictionary across size ref
     }
 }
 
-test "Zstd frame admission retry does not unstick default payload or skippable rejections" {
+const SkipLog = struct {
+    starts: usize = 0,
+    bytes: usize = 0,
+    offset: Count = 0,
+
+    fn observe(context: ?*anyopaque, event: Decoder.SkippableObservation) void {
+        const log: *SkipLog = @ptrCast(@alignCast(context.?));
+        switch (event) {
+            .start => |start| {
+                log.starts += 1;
+                log.offset = start.frame_offset;
+            },
+            .chunk => |chunk| log.bytes += chunk.bytes.len,
+        }
+    }
+};
+
+fn stepToRefusal(decoder: *Decoder, input: []const u8, output: []u8) !core.Progress {
+    var progress: core.Progress = .{};
+    while (true) {
+        const result = decoder.step(input[progress.input_read..], output[progress.output_written..]) catch |err| {
+            try testing.expectEqual(error.OutputLimitExceeded, err);
+            const partial = decoder.snapshot().last_step_progress;
+            progress.input_read += partial.input_read;
+            progress.output_written += partial.output_written;
+            return progress;
+        };
+        try testing.expect(result.progress.input_read != 0 or result.progress.output_written != 0);
+        progress.input_read += result.progress.input_read;
+        progress.output_written += result.progress.output_written;
+    }
+}
+
+test "Zstd frame admission retry counts skippable bytes before capture or observation" {
+    const prefix = first_frame ++ metadata_frame;
+    const second_payload = "more";
+    const second = "\x54\x2a\x4d\x18\x04\x00\x00\x00" ++ second_payload;
+    const empty = "\x55\x2a\x4d\x18\x00\x00\x00\x00";
+    const wire = prefix ++ second ++ empty ++ last_frame;
+    const plain = first_payload ++ last_payload;
+    const skippable_bytes = metadata_payload ++ second_payload;
+    for (policies) |policy| {
+        var log: SkipLog = .{};
+        var capture: [skippable_bytes.len + 1]u8 = @splat(canary);
+        var events: [3]Decoder.SkippableEvent = @splat(.{ .id = 0, .payload_len = 99 });
+        var decoder = Decoder.initWithOptions(testing.allocator, .{
+            .input_policy = policy,
+            .max_frames = 2,
+            .max_skippable_bytes = skippable_bytes.len - 1,
+            .retry_frame_admission_limits = true,
+            .skippable_output = &capture,
+            .skippable_events = &events,
+            .skippable_observer = .{ .context = &log, .on_event = SkipLog.observe },
+        });
+        defer decoder.deinit();
+        var output: [plain.len + 1]u8 = @splat(canary);
+        const partial = try stepToRefusal(&decoder, wire, &output);
+        const accepted = if (policy == .prevalidated_frame) wire.len else prefix.len + 8;
+        try testing.expectEqual(accepted, partial.input_read);
+        try testing.expectEqual(first_payload.len, partial.output_written);
+        const failed = decoder.snapshot();
+        try testing.expect(failed.frame_admission_paused);
+        try testing.expectEqual(@as(?Count, prefix.len), failed.frame_admission_offset);
+        try testing.expectEqual(@as(?Count, accepted), failed.error_input_offset);
+        try testing.expectEqual(@as(Count, 1), failed.skippable_event_count);
+        try testing.expectEqual(@as(Count, metadata_payload.len), failed.skippable_total);
+        try testing.expectEqual(@as(usize, 1), log.starts);
+        try testing.expectEqual(metadata_payload.len, log.bytes);
+        try testing.expectEqualSlices(u8, metadata_payload, capture[0..metadata_payload.len]);
+        try testing.expect(std.mem.allEqual(u8, capture[metadata_payload.len..], canary));
+        try testing.expect(std.mem.allEqual(u8, output[first_payload.len..], canary));
+        try testing.expectEqual(@as(usize, 99), events[1].payload_len);
+        try testing.expectEqualStrings("retry_frame_admission", decoder.diagnostics().recoverability_hint_name);
+        try expectBlocked(&decoder, wire[accepted..], true);
+
+        const blocked = decoder.snapshot();
+        try testing.expectError(error.OutputLimitExceeded, decoder.retryFrameAdmission(.{ .max_skippable_bytes = metadata_payload.len - 1 }));
+        try testing.expectEqualDeep(blocked, decoder.snapshot());
+        try decoder.retryFrameAdmission(.{ .max_frames = 5 });
+        try testing.expectError(error.OutputLimitExceeded, decoder.step(wire[accepted..], output[first_payload.len..]));
+        try expectPaused(&decoder, accepted, first_payload.len, .{});
+        try testing.expectEqual(@as(?Count, prefix.len), decoder.snapshot().frame_admission_offset);
+        try testing.expectEqual(@as(usize, 1), log.starts);
+        try testing.expectEqual(metadata_payload.len, log.bytes);
+
+        try decoder.retryFrameAdmission(.{ .max_skippable_bytes = skippable_bytes.len });
+        try decodeSuffix(&decoder, wire[accepted..], output[first_payload.len..plain.len]);
+        const done = decoder.snapshot();
+        try testing.expectEqual(@as(?Count, null), done.frame_admission_offset);
+        try testing.expectEqual(@as(Count, wire.len), done.input_received);
+        try testing.expectEqual(@as(Count, 3), done.skippable_event_count);
+        try testing.expectEqual(@as(Count, skippable_bytes.len), done.skippable_total);
+        try testing.expectEqual(@as(usize, 3), log.starts);
+        try testing.expectEqual(skippable_bytes.len, log.bytes);
+        try testing.expectEqual(@as(Count, prefix.len + second.len), log.offset);
+        try testing.expectEqual(@as(usize, 0), events[2].payload_len);
+        try testing.expectEqualSlices(u8, skippable_bytes, capture[0..skippable_bytes.len]);
+        try testing.expectEqual(canary, capture[skippable_bytes.len]);
+        try testing.expectEqualSlices(u8, plain, output[0..plain.len]);
+        try testing.expectEqual(canary, output[plain.len]);
+    }
+}
+
+test "Zstd frame admission retry resumes a known-size v0.7 member after cumulative refusal" {
+    const fixture = legacy_v07.fixtures[0];
+    const old_frame = try legacy.decodeHex(fixture.name ++ ".frame.hex");
+    defer testing.allocator.free(old_frame);
+    const wire = try std.mem.concat(testing.allocator, u8, &.{ first_frame, old_frame });
+    defer testing.allocator.free(wire);
+    const old_header_len = try legacy_frames.frameHeaderSize(.v07, old_frame);
+    const output_len = first_payload.len + fixture.output_len;
+    for (policies) |policy| {
+        var decoder = Decoder.initWithOptions(testing.allocator, .{
+            .input_policy = policy,
+            .max_output_len = output_len - 1,
+            .retry_frame_admission_limits = true,
+        });
+        defer decoder.deinit();
+        var output: [output_len + 1]u8 = @splat(canary);
+        const partial = try stepToRefusal(&decoder, wire, &output);
+        const accepted = if (policy == .prevalidated_frame) wire.len else first_frame.len + old_header_len;
+        try testing.expectEqual(accepted, partial.input_read);
+        try testing.expectEqual(first_payload.len, partial.output_written);
+        try testing.expect(decoder.snapshot().frame_admission_paused);
+        try testing.expectEqual(@as(?Count, first_frame.len), decoder.snapshot().frame_admission_offset);
+        try testing.expectEqualSlices(u8, first_payload, output[0..first_payload.len]);
+        try testing.expect(std.mem.allEqual(u8, output[first_payload.len..], canary));
+        try decoder.retryFrameAdmission(.{ .max_output_len = output_len });
+        try decodeSuffix(&decoder, wire[accepted..], output[first_payload.len..output_len]);
+        try legacy.expectHash(fixture.output_hash, output[first_payload.len..output_len]);
+        try testing.expectEqual(canary, output[output_len]);
+    }
+}
+
+test "Zstd frame admission retry skippable byte quota survives nextStream until reset" {
+    const prefix = metadata_frame ++ first_frame;
+    const suffix = metadata_frame ++ last_frame;
+    for (policies) |policy| {
+        const options: Decoder.Options = .{
+            .input_policy = policy,
+            .max_skippable_bytes = metadata_payload.len,
+            .retry_frame_admission_limits = true,
+            .stop_after_first_frame = true,
+        };
+        var decoder = Decoder.initWithOptions(testing.allocator, options);
+        defer decoder.deinit();
+        var first: [first_payload.len]u8 = undefined;
+        try decodeSuffix(&decoder, prefix, &first);
+        try testing.expectEqualSlices(u8, first_payload, &first);
+        try decoder.nextStream();
+
+        var second: [last_payload.len]u8 = @splat(canary);
+        try testing.expectError(error.OutputLimitExceeded, decoder.step(suffix, &second));
+        try expectPaused(&decoder, prefix.len + 8, first_payload.len, .{ .input_read = 8 });
+        try testing.expectEqual(@as(?Count, prefix.len), decoder.snapshot().frame_admission_offset);
+        try testing.expectEqual(@as(Count, metadata_payload.len), decoder.snapshot().skippable_total);
+        try testing.expect(std.mem.allEqual(u8, &second, canary));
+        try decoder.retryFrameAdmission(.{ .max_skippable_bytes = 2 * metadata_payload.len });
+        try decodeSuffix(&decoder, suffix[8..], &second);
+        try testing.expectEqualSlices(u8, last_payload, &second);
+
+        try decoder.resetWithOptions(options);
+        try testing.expectEqual(@as(Count, 0), decoder.snapshot().skippable_total);
+        try decodeSuffix(&decoder, suffix, &second);
+        try testing.expectEqualSlices(u8, last_payload, &second);
+
+        try decoder.resetWithOptions(options);
+        const metadata_only = try decoder.step(metadata_frame, &.{});
+        try testing.expectEqual(.need_input, metadata_only.status);
+        try testing.expectEqual(core.Progress{ .input_read = metadata_frame.len }, metadata_only.progress);
+        try decoder.finish();
+        try testing.expectEqual(@as(Count, 0), decoder.snapshot().data_frame_count);
+        try testing.expectEqual(@as(Count, 1), decoder.snapshot().skippable_event_count);
+    }
+}
+
+test "Zstd frame admission retry keeps default and unknown-size payload rejections sticky" {
     const unknown_size_header = magic ++ "\x00\x00";
     const unknown_size_frame = unknown_size_header ++ last_block;
     for (policies) |policy| {
         const cases = [_]struct { frame: []const u8, options: Decoder.Options }{
             .{ .frame = last_frame, .options = .{ .input_policy = policy, .max_output_len = last_payload.len - 1 } },
             .{ .frame = unknown_size_frame, .options = .{ .input_policy = policy, .max_output_len = last_payload.len - 1, .retry_frame_admission_limits = true } },
-            .{ .frame = metadata_frame, .options = .{ .input_policy = policy, .max_frames = 0, .retry_frame_admission_limits = true } },
+            .{ .frame = metadata_frame, .options = .{ .input_policy = policy, .max_frames = 0 } },
+            .{ .frame = metadata_frame, .options = .{ .input_policy = policy, .max_skippable_bytes = metadata_payload.len - 1 } },
         };
         for (cases, 0..) |case, index| {
             var decoder = Decoder.initWithOptions(testing.allocator, case.options);

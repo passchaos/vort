@@ -6975,8 +6975,11 @@ pub const NativeIncrementalFrameDecoder = struct {
         /// Combined data and skippable frame limit for the logical stream.
         /// Empty frames count, and `nextStream` does not reset the quota.
         max_frames: Count = frame_count_limit.unlimited,
-        /// Retain a data header refused by window, frame-count or known
-        /// content-size limits so it can be retried without replay.
+        /// Cumulative payload bytes of skippable frames, independent of
+        /// capture buffers. Checked before admitting each complete header.
+        max_skippable_bytes: Count = std.math.maxInt(Count),
+        /// Retain a header refused by window, frame-count, known content-size
+        /// or skippable-byte limits so it can be retried without replay.
         retry_frame_admission_limits: bool = false,
         /// Maximum compressed bytes retained while waiting for validation.
         /// Data frames may exceed this value because consumed input prefixes are
@@ -7017,6 +7020,7 @@ pub const NativeIncrementalFrameDecoder = struct {
     pub const FrameAdmissionLimits = struct {
         max_window_size: ?Count = null,
         max_frames: ?Count = null,
+        max_skippable_bytes: ?Count = null,
         max_output_len: ?Count = null,
         max_decoded_buffer_len: ?Count = null,
     };
@@ -7043,6 +7047,8 @@ pub const NativeIncrementalFrameDecoder = struct {
         last_step_progress: core.Progress,
         required_dictionary_id: ?u32,
         frame_admission_paused: bool = false,
+        /// Start of the paused element, even if prevalidation read beyond it.
+        frame_admission_offset: ?Count = null,
     };
 
     pub fn init(allocator: std.mem.Allocator) NativeIncrementalFrameDecoder {
@@ -7462,7 +7468,7 @@ pub const NativeIncrementalFrameDecoder = struct {
         self.error_output_offset = null;
     }
 
-    /// Rearm a paused data header with revised limits. This does not decode
+    /// Rearm a paused header with revised limits. This does not decode
     /// or consume anything; step with the original unaccepted input suffix.
     /// An incompatible change leaves the paused decoder untouched.
     pub fn retryFrameAdmission(self: *NativeIncrementalFrameDecoder, limits: FrameAdmissionLimits) Error!void {
@@ -7551,10 +7557,12 @@ pub const NativeIncrementalFrameDecoder = struct {
         var next = self.options;
         next.max_window_size = limits.max_window_size orelse next.max_window_size;
         next.max_frames = limits.max_frames orelse next.max_frames;
+        next.max_skippable_bytes = limits.max_skippable_bytes orelse next.max_skippable_bytes;
         next.max_output_len = limits.max_output_len orelse next.max_output_len;
         next.max_decoded_buffer_len = limits.max_decoded_buffer_len orelse next.max_decoded_buffer_len;
         try next.validate();
-        if (self.output_written > next.max_output_len) return error.OutputLimitExceeded;
+        if (self.output_written > next.max_output_len or self.skippable_total > next.max_skippable_bytes)
+            return error.OutputLimitExceeded;
         return next;
     }
 
@@ -7672,6 +7680,10 @@ pub const NativeIncrementalFrameDecoder = struct {
             .last_step_progress = self.last_step_progress,
             .required_dictionary_id = self.required_dictionary_id,
             .frame_admission_paused = self.frame_admission_paused,
+            .frame_admission_offset = if (self.frame_admission_paused)
+                self.input_received - stream_count.fromLocal(self.frame_scratch.items.len)
+            else
+                null,
         };
     }
 
@@ -8660,7 +8672,9 @@ pub const NativeIncrementalFrameDecoder = struct {
                     try self.finishSkippableStream();
                     self.phase = .frame;
                     if (self.frame_scratch.items.len != 0 or input_read < input.len) continue;
-                    if (try self.needMoreInputForExpectedOutput()) {
+                    // This is only a metadata boundary. In stopped mode the
+                    // caller can still supply the next data frame or finish.
+                    if (try self.needMoreInputForExpectedOutput() or self.options.stop_after_first_frame) {
                         return .{
                             .progress = .{ .input_read = input_read, .output_written = output_written_step },
                             .status = .need_input,
@@ -8780,9 +8794,10 @@ pub const NativeIncrementalFrameDecoder = struct {
             error.InvalidMagic => return false,
             else => return err,
         };
-        try frame_count_limit.requireNext(self.options.max_frames, self.data_frame_count, self.skippable_event_count);
+        try self.admitFrameCount();
         const payload_len: usize = header.payload_len;
-        _ = try stream_count.add(self.skippable_total, header.payload_len);
+        const total = try stream_count.add(self.skippable_total, header.payload_len);
+        if (total > self.options.max_skippable_bytes) return self.refuseFrameAdmission(error.OutputLimitExceeded);
         _ = try stream_count.add(self.skippable_event_count, 1);
         _ = self.prefix_state.activate(.skippable);
         self.prefix_state.busy = true;
@@ -8847,7 +8862,7 @@ pub const NativeIncrementalFrameDecoder = struct {
         }
         const frame_expected_len: ?Count = if (header.content_size) |size| @intCast(size) else null;
         if (frame_expected_len) |expected| {
-            try self.validateIncrementalContentSize(header);
+            try self.validateIncrementalContentSize(header.content_size);
             if (self.stable_binding.buffer != null) _ = try self.stable_binding.destination(try stream_count.toLocal(expected));
         }
 
@@ -9245,7 +9260,7 @@ pub const NativeIncrementalFrameDecoder = struct {
             if (self.options.max_block_size != frame_block_limit.maximum) return err;
             return false;
         };
-        try self.validateIncrementalContentSize(header);
+        try self.validateIncrementalContentSize(header.content_size);
         const frame_expected_len: ?Count = if (header.content_size) |size| @intCast(size) else null;
         const pledged_limit = if (frame_expected_len) |len|
             len
@@ -9410,8 +9425,7 @@ pub const NativeIncrementalFrameDecoder = struct {
             error.TruncatedFrame => return,
             else => return err,
         };
-        frame_count_limit.requireNext(self.options.max_frames, self.data_frame_count, self.skippable_event_count) catch |err|
-            return self.refuseFrameAdmission(err);
+        try self.admitFrameCount();
         self.validateIncrementalWindow(header) catch |err| return self.refuseFrameAdmission(err);
         if (!self.prefix_header_selected) {
             if (self.stable_binding.buffer) |output| {
@@ -9426,7 +9440,12 @@ pub const NativeIncrementalFrameDecoder = struct {
         // A data magic alone cannot distinguish an empty member from surplus
         // output. Only a complete header with a declared content size can
         // reject it here; unknown sizes remain subject to block preflight.
-        self.validateIncrementalContentSize(header) catch |err| return self.refuseFrameAdmission(err);
+        self.validateIncrementalContentSize(header.content_size) catch |err| return self.refuseFrameAdmission(err);
+    }
+
+    fn admitFrameCount(self: *NativeIncrementalFrameDecoder) Error!void {
+        frame_count_limit.requireNext(self.options.max_frames, self.data_frame_count, self.skippable_event_count) catch |err|
+            return self.refuseFrameAdmission(err);
     }
 
     fn refuseFrameAdmission(self: *NativeIncrementalFrameDecoder, err: Error) Error {
@@ -9435,8 +9454,8 @@ pub const NativeIncrementalFrameDecoder = struct {
         return err;
     }
 
-    fn validateIncrementalContentSize(self: *const NativeIncrementalFrameDecoder, header: NativeFrameHeader) Error!void {
-        const size = header.content_size orelse return;
+    fn validateIncrementalContentSize(self: *const NativeIncrementalFrameDecoder, content_size: ?u64) Error!void {
+        const size = content_size orelse return;
         const expected: Count = @intCast(size);
         if (expected > self.options.max_decoded_buffer_len) return error.OutputLimitExceeded;
         try self.ensureCumulativeOutputFits(expected);
@@ -9500,22 +9519,14 @@ pub const NativeIncrementalFrameDecoder = struct {
         };
         if (self.frame_scratch.items.len < header_size) return false;
         const header = try legacy_frames.frameHeaderOf(version, self.frame_scratch.items[0..header_size]);
-        frame_count_limit.requireNext(self.options.max_frames, self.data_frame_count, self.skippable_event_count) catch |err|
-            return self.refuseFrameAdmission(err);
+        try self.admitFrameCount();
         // The formats before 0.4 state no window: a match may reach back to
         // the start of the frame, so their history grows with the frame.
         const window: Count = header.window_size orelse std.math.maxInt(Count) / 2;
         if (header.window_size != null)
             frame_window_limit.validate(window, self.options.max_window_size) catch |err| return self.refuseFrameAdmission(err);
         const expected_len: ?Count = if (version == .v07) header.content_size else null;
-        if (expected_len) |expected| {
-            if (expected > self.options.max_decoded_buffer_len) return self.refuseFrameAdmission(error.OutputLimitExceeded);
-            try self.ensureCumulativeOutputFits(expected);
-            if (self.options.expected_output_len) |stream_expected| {
-                if (self.output_written > stream_expected or expected > stream_expected - self.output_written)
-                    return self.refuseFrameAdmission(error.SizeMismatch);
-            }
-        }
+        self.validateIncrementalContentSize(expected_len) catch |err| return self.refuseFrameAdmission(err);
         // A frame that names its dictionary needs it.
         const dictionary = self.resolveLegacyDictionary(header.dictionary_id);
         if (header.dictionary_id != 0 and dictionary == null) {

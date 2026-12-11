@@ -9,6 +9,10 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zstd incremental decoding bounds cumulative skippable payload bytes.
+  Skippable headers and known-size v0.7 frames can pause on admission and
+  resume without replay, with a separate absolute refused-element offset.
+  [Admission retry and skippable quota](formats/zstd-frame-window-limit.md#incremental-admission-retry)
 - Brotli progressive decoders support ordered RAW and serialized prefix
   attachments, with one custom word and transform table. Explicitly ordered
   dictionary descriptors also work for one-shot encode/decode.

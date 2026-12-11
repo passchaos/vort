@@ -3,6 +3,7 @@
 const std = @import("std");
 const vort = @import("vort");
 const Runtime = @import("libzstd_runtime.zig").Runtime;
+const reference_stream = @import("dictionary_rotation_reference.zig");
 const Z = vort.zstd;
 const Decoder = Z.NativeIncrementalFrameDecoder;
 const Dictionary = Z.NativeDictionary;
@@ -13,10 +14,10 @@ const markers = [_][]const u8{ "leading marker", "between dictionaries" };
 const window = 128 * 1024;
 const canary: u8 = 0xa5;
 
-pub const Receipt = struct { frames: usize, blocks: usize, requests: usize, plaintext: usize };
+pub const Receipt = struct { frames: usize, blocks: usize, requests: usize, plaintext: usize, admission_retries: usize, reference_boundaries: usize };
 const Member = struct { start: usize, header_end: usize, end: usize, output_end: usize };
 const Progress = struct { read: usize = 0, written: usize = 0 };
-const Mode = enum { catalog, stopped_recovery, rolling_recovery };
+const Mode = enum { catalog, stopped_recovery, rolling_recovery, admission_recovery };
 
 fn require(ok: bool) !void {
     if (!ok) return error.DictionaryRotationMismatch;
@@ -37,9 +38,15 @@ pub fn verify(a: std.mem.Allocator, ref: Runtime, serialized: [2][]const u8) !Re
     var plain: std.ArrayList(u8) = .empty;
     defer plain.deinit(a);
     var members: [rotation.len]Member = undefined;
+    var boundaries: [rotation.len + markers.len]reference_stream.Boundary = undefined;
+    var boundary_count: usize = 0;
     var blocks: usize = 0;
     for (rotation, 0..) |which, i| {
-        if (i < markers.len) try Z.encodeSkippableFrameAppend(a, &wire, @intCast(3 + i), markers[i]);
+        if (i < markers.len) {
+            try Z.encodeSkippableFrameAppend(a, &wire, @intCast(3 + i), markers[i]);
+            boundaries[boundary_count] = .{ .input_end = wire.items.len, .output_end = plain.items.len };
+            boundary_count += 1;
+        }
         const dict = dictionaries[which];
         const seed = dict.content[dict.content.len - @min(dict.content.len, 2048) ..];
         try require(seed.len != 0);
@@ -85,16 +92,29 @@ pub fn verify(a: std.mem.Allocator, ref: Runtime, serialized: [2][]const u8) !Re
             .output_end = plain.items.len,
         };
         try wire.appendSlice(a, frame);
+        boundaries[boundary_count] = .{ .input_end = wire.items.len, .output_end = plain.items.len };
+        boundary_count += 1;
     }
 
+    try require(boundary_count == boundaries.len);
+    const reference_boundaries = try reference_stream.verify(ref, serialized, wire.items, plain.items, &boundaries);
     var requests: usize = 0;
-    for ([_]vort.CompressedInputPolicy{ .block_stream, .prevalidated_frame }) |policy| {
+    const policies = [_]vort.CompressedInputPolicy{ .block_stream, .prevalidated_frame };
+    for (policies) |policy| {
         requests += try incremental(a, wire.items, plain.items, &members, dictionaries, set, policy, .catalog);
         requests += try incremental(a, wire.items, plain.items, &members, dictionaries, partial, policy, .stopped_recovery);
         requests += try incremental(a, wire.items, plain.items, &members, dictionaries, partial, policy, .rolling_recovery);
+        try require(try incremental(a, wire.items, plain.items, &members, dictionaries, partial, policy, .admission_recovery) == 2);
     }
     try source(a, wire.items, plain.items, &members, dictionaries, set, partial);
-    return .{ .frames = members.len, .blocks = blocks, .requests = requests, .plaintext = plain.items.len };
+    return .{
+        .frames = members.len,
+        .blocks = blocks,
+        .requests = requests,
+        .plaintext = plain.items.len,
+        .admission_retries = 2 * policies.len,
+        .reference_boundaries = reference_boundaries,
+    };
 }
 
 fn compareStep(progress: *Progress, step: vort.Progress, input: []const u8, offered: usize, scratch: []const u8, plain: []const u8) !void {
@@ -108,7 +128,8 @@ fn compareStep(progress: *Progress, step: vort.Progress, input: []const u8, offe
 
 fn incremental(a: std.mem.Allocator, wire: []const u8, plain: []const u8, members: []const Member, dictionaries: [2]Dictionary, set: Set, policy: vort.CompressedInputPolicy, mode: Mode) !usize {
     const stopped = mode == .stopped_recovery;
-    const read_ahead = mode == .rolling_recovery and policy == .prevalidated_frame;
+    const admission = mode == .admission_recovery;
+    const read_ahead = (mode == .rolling_recovery or admission) and policy == .prevalidated_frame;
     const fragment: usize = if (read_ahead) wire.len else if (policy == .block_stream) 1 else 23;
     var events: [markers.len]Decoder.SkippableEvent = undefined;
     var capture: [(markers[0].len + markers[1].len)]u8 = @splat(canary);
@@ -116,13 +137,16 @@ fn incremental(a: std.mem.Allocator, wire: []const u8, plain: []const u8, member
         .input_policy = policy,
         .stop_after_first_frame = stopped,
         .expected_output_len = plain.len,
-        .max_frames = rotation.len + markers.len,
+        .max_frames = if (admission) 2 else rotation.len + markers.len,
+        .max_skippable_bytes = if (admission) capture.len - 1 else std.math.maxInt(vort.StreamCount),
+        .retry_frame_admission_limits = admission,
         .skippable_events = &events,
         .skippable_output = &capture,
     });
     defer decoder.deinit();
     var progress: Progress = .{};
     var requests: usize = 0;
+    var admission_retries: usize = 0;
     var member: usize = 0;
     while (true) {
         const boundary = if (stopped) members[member].end else wire.len;
@@ -130,6 +154,22 @@ fn incremental(a: std.mem.Allocator, wire: []const u8, plain: []const u8, member
         const offered: usize = 113;
         var scratch: [offered + 16]u8 = @splat(canary);
         const step = decoder.step(input, scratch[0..offered]) catch |err| {
+            if (err == error.OutputLimitExceeded and admission) {
+                const snap = decoder.snapshot();
+                try compareStep(&progress, snap.last_step_progress, input, offered, &scratch, plain);
+                const marker_offset = members[1].start - markers[1].len - 8;
+                try require(snap.frame_admission_paused and snap.frame_admission_offset == marker_offset and
+                    snap.skippable_event_count == 1 and snap.skippable_total == markers[0].len and
+                    progress.written == members[0].output_end and
+                    std.mem.allEqual(u8, capture[markers[0].len..], canary));
+                switch (admission_retries) {
+                    0 => try decoder.retryFrameAdmission(.{ .max_frames = rotation.len + markers.len }),
+                    1 => try decoder.retryFrameAdmission(.{ .max_skippable_bytes = capture.len }),
+                    else => return error.DictionaryRotationMismatch,
+                }
+                admission_retries += 1;
+                continue;
+            }
             if (err != error.NeedDictionary or mode == .catalog) return err;
             const snap = decoder.snapshot();
             const pending: usize = @intCast(snap.data_frame_count);
@@ -163,7 +203,8 @@ fn incremental(a: std.mem.Allocator, wire: []const u8, plain: []const u8, member
     const snap = decoder.snapshot();
     try require(progress.read == wire.len and progress.written == plain.len and snap.input_received == wire.len and
         snap.output_written == plain.len and snap.data_frame_count == members.len and snap.skippable_event_count == markers.len and
-        snap.skippable_total == capture.len and requests == @as(usize, if (mode == .catalog) 0 else 2));
+        snap.skippable_total == capture.len and requests == @as(usize, if (mode == .catalog) 0 else 2) and
+        admission_retries == @as(usize, if (admission) 2 else 0));
     try require(std.mem.eql(u8, &capture, markers[0] ++ markers[1]));
     for (events, markers, 0..) |event, marker, i| try require(event.id == 3 + i and event.payload_len == marker.len);
     return requests;
