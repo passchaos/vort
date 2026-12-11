@@ -10,6 +10,7 @@ const block_position = @import("../block_boundary_position.zig");
 const block_restart = @import("../block_restart.zig");
 const step_borrows = @import("step_borrows.zig");
 const dictionary_borrows = @import("dictionary_borrows.zig");
+const history_export = @import("history_export.zig");
 const PreparedDictionary = @import("../../zlib/prepared_dictionary.zig").PreparedDictionary;
 
 /// Incremental zlib wrapper around the raw stored/fixed/dynamic decoder. The
@@ -316,6 +317,16 @@ pub fn Decoder(comptime Codec: type) type {
                 .done => block_position.atByte(self.member_end_offset orelse return null, self.total_output),
                 else => null,
             };
+        }
+
+        /// Length of the current member's retained history.
+        pub fn retainedHistoryLen(self: *const Self) usize {
+            return self.raw.retainedHistoryLen();
+        }
+
+        /// Copy the current member's retained history oldest first.
+        pub fn copyHistory(self: *const Self, output: []u8) Error![]u8 {
+            return history_export.copyWrapper(self, self, output);
         }
 
         /// Capture the next payload block for raw restart, not wrapper replay.

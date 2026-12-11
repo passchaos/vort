@@ -96,6 +96,43 @@ block; the next distance-one match reproduces that byte. On the same fixture,
 system zlib 1.2.11 and zlib-ng 1.3.2 using `inflateSetDictionary` at that offset
 produced the same 32,835 bytes as the Vort handoff.
 
+## Exporting retained history
+
+`retainedHistoryLen()` returns the number of bytes available in the
+sliding history. `copyHistory(output)` writes exactly that many bytes, oldest
+first, into the prefix of caller storage and returns that prefix. Both
+methods work with the full raw Deflate and Deflate64 incremental decoders,
+zlib, gzip, and the zlib/gzip autodetector. The history capacity is 32 KiB for
+Deflate and 64 KiB for Deflate64.
+
+The snapshot includes surviving preset or appended bytes and plaintext
+already delivered to the caller. In the dynamic fast path, any bytes staged
+for a future output call are excluded. The query works during a pending
+match, at a member footer or end, and after a failure. In the latter case it
+reflects bytes delivered before the error and carries no validity guarantee
+for the rest of the stream. A wrapper retains the last member's history
+until it starts the next member. Reset clears it. The autodetector reports
+zero before selecting a wrapper, and a raw decoder initialized without
+history also reports zero.
+
+Copying leaves decoder progress, its tables, and its history unchanged.
+`OutputTooSmall` means the supplied buffer cannot hold the full snapshot.
+The written prefix must be disjoint from the decoder, history/scratch,
+attached tables, and any retained dictionary descriptors and bytes.
+`InvalidBlockPlan` leaves both decoder and destination untouched.
+`captureBlockRestart` also records compressed position and applicable
+distance limits when a restartable block boundary is available.
+
+A reference experiment used a 40,073-byte preset with byte `i` equal to
+`(31 * i + i / 257) & 255` and compressed the final 700 bytes with zlib
+level 6. After 137 bytes of output, zlib 1.3.1, zlib-ng 1.3.2 and zlib-rs
+0.6.9 each exported the same 32,768 bytes through `inflateGetDictionary`.
+Vort's snapshot matched all three byte for byte. The shared SHA-256 was
+`7ac941ddfb31bb59d39eefaca0898658148219a48d806f4cc64f36a8fedb4b24`.
+Native and WASI regressions also cover both raw window sizes and physical
+wrapping during an active semantic generation.
+[zlib](https://github.com/madler/zlib/blob/51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf/inflate.c#L1280) · [zlib-ng](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L1221) · [zlib-rs](https://github.com/trifectatechfoundation/zlib-rs/blob/7daf3c0d95f2ea56a464d0b71097e7079bf43430/zlib-rs/src/inflate.rs#L2859)
+
 ## Wrapper dictionary provision
 
 Zlib `provideDictionary` first checks a complete unresolved FDICT request

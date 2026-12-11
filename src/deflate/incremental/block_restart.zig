@@ -5,6 +5,7 @@ const count = core.stream_count;
 const position = @import("block_boundary_position.zig");
 const borrows = @import("decoder/step_borrows.zig");
 const overlaps = @import("../decoder/output_alias.zig").overlaps;
+const history_export = @import("decoder/history_export.zig");
 
 pub const Point = struct {
     position: position.Position,
@@ -27,17 +28,7 @@ pub fn captureWrapper(wrapper: anytype, owner: anytype, output: []u8) core.Error
     const raw = &wrapper.raw;
     const receiver = std.mem.asBytes(owner);
     const saved = try prepareCapture(raw, receiver, output);
-    // The autodetector retains its zlib configuration for a future reset,
-    // including when the current stream selected gzip.
-    if (comptime @hasField(@TypeOf(owner.*), "configured_dictionary"))
-        try owner.configured_dictionary.validate(receiver, raw.history, saved);
-    // The zlib decoder retains dictionary bindings across member transitions.
-    if (comptime @hasField(@TypeOf(wrapper.*), "dictionary_available")) {
-        if (wrapper.dictionary_available)
-            try borrows.validateDictionary(receiver, raw.history, saved, wrapper.dictionary);
-        if (wrapper.dictionaries) |set|
-            try borrows.validateSet(receiver, raw.history, saved, set);
-    }
+    try history_export.validateWrapperDictionaries(wrapper, owner, saved);
     return capturePrepared(raw, at, saved);
 }
 
@@ -47,24 +38,11 @@ fn distanceLimit(raw: anytype) usize {
 
 fn prepareCapture(raw: anytype, receiver: []const u8, output: []u8) core.Error![]u8 {
     if (raw.phase != .block_header) return error.InvalidStreamState;
-    const len = @min(raw.history_len, distanceLimit(raw));
-    if (output.len < len) return error.OutputTooSmall;
-    const saved = output[0..len];
-    if (!try borrows.rawAdmission(receiver, raw, &.{}, saved) or overlaps(saved, raw.semantic_scratch))
-        return error.InvalidBlockPlan;
-    return saved;
+    return history_export.prepare(raw, receiver, output, @min(raw.history_len, distanceLimit(raw)));
 }
 
 fn capturePrepared(raw: anytype, at: position.Position, saved: []u8) Point {
-    if (saved.len != 0) {
-        const start = if (raw.history_pos >= saved.len)
-            raw.history_pos - saved.len
-        else
-            raw.history.len - (saved.len - raw.history_pos);
-        const first = @min(saved.len, raw.history.len - start);
-        @memcpy(saved[0..first], raw.history[start..][0..first]);
-        @memcpy(saved[first..], raw.history[0 .. saved.len - first]);
-    }
+    history_export.copyTail(raw, saved);
     return .{
         .position = at,
         .window_size = @TypeOf(raw.*).required_history_len,

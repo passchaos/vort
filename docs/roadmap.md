@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Deflate and Deflate64 incremental decoding can export its sliding history
+  during a block. The snapshot includes retained preset bytes and plaintext
+  already delivered through raw, zlib, and gzip paths. [History export contract](formats/deflate-dictionary-borrows.md#exporting-retained-history)
 - Zstd source-backed frame, stream, and seekable decoders bound the
   serialized and regenerated size of each block. The cap also reduces
   caller-owned block staging. [Source block limits](formats/zstd-source-output.md#bound-each-block)

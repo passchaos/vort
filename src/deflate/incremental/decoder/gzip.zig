@@ -7,6 +7,7 @@ const wrapper_count = @import("wrapper_count.zig");
 const clone_storage = @import("../clone_storage.zig");
 const block_position = @import("../block_boundary_position.zig");
 const block_restart = @import("../block_restart.zig");
+const history_export = @import("history_export.zig");
 const step_borrows = @import("step_borrows.zig");
 const header_events = @import("gzip_header_events.zig");
 
@@ -252,7 +253,17 @@ pub fn Decoder(comptime Codec: type) type {
             };
         }
 
-        /// Capture the next payload block for raw restart, not wrapper replay.
+        /// Length of the current member's retained history.
+        pub fn retainedHistoryLen(self: *const Self) usize {
+            return self.raw.retainedHistoryLen();
+        }
+
+        /// Copy the current member's retained history oldest first.
+        pub fn copyHistory(self: *const Self, output: []u8) Error![]u8 {
+            return history_export.copyWrapper(self, self, output);
+        }
+
+        /// Capture a raw restart point at the next payload block.
         pub fn captureBlockRestart(self: *const Self, history_output: []u8) Error!block_restart.Point {
             return block_restart.captureWrapper(self, self, history_output);
         }

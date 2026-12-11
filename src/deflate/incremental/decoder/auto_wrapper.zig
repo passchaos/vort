@@ -8,6 +8,7 @@ const block_position = @import("../block_boundary_position.zig");
 const block_restart = @import("../block_restart.zig");
 const step_borrows = @import("step_borrows.zig");
 const dictionary_borrows = @import("dictionary_borrows.zig");
+const history_export = @import("history_export.zig");
 const PreparedDictionary = @import("../../zlib/prepared_dictionary.zig").PreparedDictionary;
 
 pub fn Decoder(comptime Codec: type) type {
@@ -240,6 +241,24 @@ pub fn Decoder(comptime Codec: type) type {
                 .detecting => null,
                 .zlib => |*decoder| decoder.blockBoundaryPosition(),
                 .gzip => |*decoder| decoder.blockBoundaryPosition(),
+            };
+        }
+
+        /// Length of the selected member's retained history, or zero during detection.
+        pub fn retainedHistoryLen(self: *const Self) usize {
+            return switch (self.active) {
+                .detecting => 0,
+                .zlib => |*decoder| decoder.retainedHistoryLen(),
+                .gzip => |*decoder| decoder.retainedHistoryLen(),
+            };
+        }
+
+        /// Copy the selected member's retained history oldest first.
+        pub fn copyHistory(self: *const Self, output: []u8) Error![]u8 {
+            return switch (self.active) {
+                .detecting => output[0..0],
+                .zlib => |*decoder| history_export.copyWrapper(decoder, self, output),
+                .gzip => |*decoder| history_export.copyWrapper(decoder, self, output),
             };
         }
 

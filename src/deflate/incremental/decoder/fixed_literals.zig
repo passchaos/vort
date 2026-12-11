@@ -12,6 +12,7 @@ const rolling_decoder = @import("../../semantic/rolling_decoder.zig");
 const semantic_state = @import("semantic_state.zig");
 const step_borrows = @import("step_borrows.zig");
 const dictionary_borrows = @import("dictionary_borrows.zig");
+const history_export = @import("history_export.zig");
 const rewindSemanticLookahead = @import("semantic_bits.zig").rewindLookahead;
 pub const SemanticMode = semantic_state.Mode;
 pub const SemanticWork = semantic_state.Work;
@@ -384,6 +385,18 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
         pub fn blockBoundaryPosition(self: *const Self) ?block_position.Position {
             if (!self.atBlockBoundary() or self.last_error_name.len != 0) return null;
             return block_position.fromReservoir(self.total_input, self.bit_count, self.total_output);
+        }
+
+        /// Length of the retained sliding history through the last delivered byte.
+        pub fn retainedHistoryLen(self: *const Self) usize {
+            return history_export.len(self);
+        }
+
+        /// Copy the retained history oldest first without advancing decoding.
+        /// Includes seeded history, if still retained. No storage is required
+        /// when the decoder has no history.
+        pub fn copyHistory(self: *const Self, output: []u8) Error![]u8 {
+            return history_export.copyRaw(self, output);
         }
 
         /// Save the usable history at the next block header, not at final EOB.
