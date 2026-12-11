@@ -936,6 +936,7 @@ pub const BrotliHqParseMode = br.HqParseMode;
 pub const BrotliHqCopyLengthPolicy = br.HqCopyLengthPolicy;
 pub const BrotliEncodeMemoryProfile = br.EncodeMemoryProfile;
 pub const BrotliSharedDictionary = br.SharedDictionary;
+pub const BrotliDictionaryAttachmentOrder = br.DictionaryAttachmentOrder;
 pub const BrotliSerializedSharedDictionary = br.SerializedSharedDictionary;
 pub const BrotliSerializedSharedDictionaryError = br.SerializedSharedDictionaryError;
 pub const BrotliSerializedSharedDictionaryMatcher = br.SerializedSharedDictionaryMatcher;

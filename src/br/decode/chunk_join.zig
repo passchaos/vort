@@ -56,7 +56,7 @@ fn joinChecked(chunks: []const []const u8, scratch: []u8, protected: []const []c
 
     // Preserve the scalar dictionary validator's public decode error mapping,
     // but reject an invalid RAW count before touching its descriptor array.
-    const raw_count = std.math.add(usize, dictionary.raw_prefixes.len, @intFromBool(if (dictionary.serialized) |view| view.raw_prefix.len != 0 else false)) catch return error.IntegerOverflow;
+    const raw_count = std.math.add(usize, dictionary.raw_prefixes.len, @intFromBool(dictionary.hasSerializedPrefix())) catch return error.IntegerOverflow;
     if (raw_count > shared.max_raw_prefixes) return error.CorruptFrame;
     dictionary.validate() catch |err| switch (err) {
         error.IntegerOverflow => return error.IntegerOverflow,

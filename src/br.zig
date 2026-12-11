@@ -179,6 +179,7 @@ pub const LiteralContextProfile = literal_context_split.Profile;
 pub const PlannedCompressionLevel = enum { fast, balanced, ratio };
 pub const PlannedMode = quality_schedule.Mode;
 pub const SharedDictionary = shared_dictionary.Dictionary;
+pub const DictionaryAttachmentOrder = @import("br/incremental/dictionary_attachments.zig").Order;
 pub const shared_dictionary_max_raw_size = shared_dictionary.max_raw_size;
 pub const SerializedSharedDictionary = serialized_dictionary.Dictionary;
 pub const SerializedSharedDictionaryError = serialized_dictionary.Error;
@@ -2688,6 +2689,7 @@ test {
     _ = incremental_contracts_tests;
     _ = @import("br/incremental/raw_attachment_tests.zig");
     _ = @import("br/incremental/serialized_attachment_tests.zig");
+    _ = @import("br/incremental/ordered_attachment_tests.zig");
     _ = incremental_history_error_tests;
     _ = @import("br/incremental/history_growth_tests.zig");
     _ = @import("br/incremental/borrowed_output_tests.zig");

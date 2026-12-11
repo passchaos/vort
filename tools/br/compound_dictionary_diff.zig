@@ -1,6 +1,7 @@
 const std = @import("std");
 const vort = @import("vort");
 const libbrotli = @import("libbrotli_runtime.zig");
+const ordered_dictionary = @import("ordered_dictionary_diff.zig");
 
 const max_raw_attachments = 15;
 const qualities = [_]u4{ 0, 5, 9, 11 };
@@ -153,6 +154,7 @@ pub fn main(init: std.process.Init) !void {
         init.gpa,
         runtime,
     );
+    const ordered_cases = try ordered_dictionary.validate(runtime);
     try writeSuccess(
         &stdout.interface,
         runtime.version(),
@@ -160,6 +162,7 @@ pub fn main(init: std.process.Init) !void {
         vort_counts,
         runtime_regression_cases,
         serialized_cases,
+        ordered_cases,
     );
 }
 
@@ -170,6 +173,7 @@ fn writeSuccess(
     vort_counts: VortEncodeCounts,
     runtime_regression_cases: usize,
     serialized_cases: ?usize,
+    ordered_cases: ?usize,
 ) !void {
     try writer.print(
         "br_compound_dictionary_diff=ok fixture_cases=4 descriptor_errors=3 " ++
@@ -181,6 +185,10 @@ fn writeSuccess(
         try writer.print(" serialized_cases={d}", .{count})
     else
         try writer.writeAll(" serialized_cases=skipped reason=experimental_disabled");
+    if (ordered_cases) |count|
+        try writer.print(" ordered_attachment_cases={d}", .{count})
+    else
+        try writer.writeAll(" ordered_attachment_cases=skipped");
 
     if (vort_counts.one_shot == 0) {
         try writer.writeAll(

@@ -195,8 +195,7 @@ fn dictionaryDescriptorBytes(dictionary: anytype) Error![]const u8 {
     // their outer table before computing bytes or visiting any descriptor.
     // Match the encoder facade's mapping of TooManyRawPrefixes to InvalidBlockPlan.
     if (dictionary.raw_prefixes.len > max_raw_prefixes) return error.InvalidBlockPlan;
-    const serialized_slot: usize = if (dictionary.serialized) |view| @intFromBool(view.raw_prefix.len != 0) else 0;
-    if (dictionary.raw_prefixes.len + serialized_slot > max_raw_prefixes) return error.InvalidBlockPlan;
+    if (dictionary.compoundChunkCount() > max_raw_prefixes) return error.InvalidBlockPlan;
     const descriptor_len = std.math.mul(usize, dictionary.raw_prefixes.len, @sizeOf([]const u8)) catch
         return error.IntegerOverflow;
     return @as([*]const u8, @ptrCast(dictionary.raw_prefixes.ptr))[0..descriptor_len];

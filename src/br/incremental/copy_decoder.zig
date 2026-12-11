@@ -119,6 +119,7 @@ pub fn Decoder(comptime Codec: type) type {
             max_total_output_len: Counter = std.math.maxInt(Counter),
             expected_output_len: ?Counter = null,
             decode: Codec.DecodeOptions = .{},
+            dictionary_attachment_order: dictionary_attachments.Order = .serialized_last,
             /// Optional caller-owned storage for compressed meta-block headers.
             /// The decoder uses it only when it is larger than the built-in
             /// bounded buffer. It must remain valid and must not alias input,
@@ -192,16 +193,16 @@ pub fn Decoder(comptime Codec: type) type {
             try self.checkAttachmentBoundary();
             if (prefix.len == 0) return;
             if (@hasDecl(Codec, "validateDecodeOptions")) try Codec.validateDecodeOptions(self.options.decode);
-            self.shared_dictionary_size = try self.attachments.append(self.options.decode.shared_dictionary, prefix, &(self.otherWriters() ++ .{self.history}));
+            self.shared_dictionary_size = try self.attachments.append(self.options.decode.shared_dictionary, self.options.dictionary_attachment_order, prefix, &(self.otherWriters() ++ .{self.history}));
             self.shared_dictionary_validated = true;
         }
 
-        /// Borrow one parsed serialized dictionary for the current frame.
-        /// The view and all backing bytes stay immutable until the frame ends.
+        /// Borrow a parsed serialized dictionary for the current frame.
+        /// Call-order mode also accepts multiple prefix-only dictionaries.
         pub fn attachSerializedDictionary(self: *Self, dictionary: *const SerializedDictionary) Error!void {
             try self.checkAttachmentBoundary();
             if (@hasDecl(Codec, "validateDecodeOptions")) try Codec.validateDecodeOptions(self.options.decode);
-            self.shared_dictionary_size = try self.attachments.attachSerialized(self.options.decode.shared_dictionary, dictionary, &(self.otherWriters() ++ .{self.history}));
+            self.shared_dictionary_size = try self.attachments.attachSerialized(self.options.decode.shared_dictionary, self.options.dictionary_attachment_order, dictionary, &(self.otherWriters() ++ .{self.history}));
             self.shared_dictionary_validated = true;
         }
 

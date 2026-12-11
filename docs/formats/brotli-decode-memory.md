@@ -158,8 +158,9 @@ history-capacity failure cause.
 `IncrementalCopyStreamDecoder` and the owned `IncrementalStreamDecoder`
 provide `attachRawDictionary(prefix)`. Call it before the current frame
 accepts compressed input, including after a zero-input poll or a successful
-`nextFrame`. Repeated calls append borrowed prefix bytes after configured RAW
-prefixes and before any RAW tail in the serialized dictionary.
+`nextFrame`. In the default order, repeated calls append borrowed prefix
+bytes after configured RAW prefixes and before the serialized RAW tail.
+The `.call_order` option appends after every preceding attachment.
 Only the descriptors are copied; attaching allocates no heap and leaves
 retained workspace, quotas and stream counters unchanged. An eligible empty
 attachment is a no-op, unlike an explicit empty slot in the configured slice.

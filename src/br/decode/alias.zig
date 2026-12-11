@@ -13,6 +13,7 @@ pub const Protected = struct {
     raw: [shared.max_raw_prefixes][]const u8 = undefined,
     raw_len: usize = 0,
     raw_storage: ?[]u8 = null,
+    append_serialized_prefix: bool,
     serialized_view: ?serialized.Dictionary = null,
     serialized_storage: ?[]u8 = null,
 
@@ -20,6 +21,7 @@ pub const Protected = struct {
         return .{
             .raw_prefixes = self.raw[0..self.raw_len],
             .serialized = if (self.serialized_view) |*view| view else null,
+            .append_serialized_prefix = self.append_serialized_prefix,
         };
     }
 
@@ -46,7 +48,12 @@ pub fn needed(allocation: []const u8, source: []const u8, dictionary: shared.Dic
 }
 
 pub fn protect(allocator: std.mem.Allocator, allocation: []const u8, source: []const u8, dictionary: shared.Dictionary) Error!Protected {
-    var result: Protected = .{ .allocator = allocator, .source = source, .raw_len = dictionary.raw_prefixes.len };
+    var result: Protected = .{
+        .allocator = allocator,
+        .source = source,
+        .raw_len = dictionary.raw_prefixes.len,
+        .append_serialized_prefix = dictionary.append_serialized_prefix,
+    };
     errdefer result.deinit();
     std.debug.assert(result.raw_len <= result.raw.len);
     @memcpy(result.raw[0..result.raw_len], dictionary.raw_prefixes);

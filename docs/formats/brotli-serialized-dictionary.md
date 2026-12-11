@@ -76,18 +76,35 @@ Both progressive decoders accept `attachSerializedDictionary(&dictionary)`
 with a parsed view before the current frame consumes input, including after an
 empty poll or `nextFrame`. The view and all backing slices are borrowed for the
 frame. Attaching does not reparse, allocate or discard retained workspace.
-One serialized view may be bound per frame; a constructor-supplied view
-already occupies that binding. A second or late attachment returns
-`InvalidStreamState` without changing the first binding.
 
-The compound history is configured RAW prefixes, prefixes staged with
-`attachRawDictionary`, then the optional serialized RAW tail, independent of
-staging call order. A nonempty tail counts toward the same 15-slot and byte
-limits; custom static words and transforms also become available. A failed
-attachment does not use up either the serialized binding or a RAW slot.
-`nextFrame` and resets discard staged attachments but keep their existing
-rules for configured dictionaries. Parsing and attaching remain separate;
-this API does not accept unparsed serialized bytes.
+The default `dictionary_attachment_order = .serialized_last` binds one
+serialized view per frame, including a constructor-supplied view. Its compound
+history consists of configured RAW prefixes, staged RAW prefixes, and the
+serialized RAW tail, in that order. A second or late serialized attachment
+returns `InvalidStreamState`.
+
+Set `dictionary_attachment_order = .call_order` in either progressive decoder's
+options to follow the sequence of RAW and serialized attachment calls.
+Configured chunks come first in their descriptor order. Each call appends
+its nonempty RAW prefix, including a prefix from a serialized view. Multiple
+prefix-only serialized views can participate, and one configured or staged
+view can supply custom words and transforms. Later prefix-only attachments
+preserve that custom table. A second custom table is refused before its
+prefix is appended.
+
+All nonempty staged prefixes share the normal byte and 15-slot limits. Failed
+attachments preserve existing bindings. Reset and `nextFrame` discard staged
+attachments and retain the options-based dictionary rules. Attachments take
+parsed views produced by `brParseSerializedSharedDictionary`.
+
+### Passing a complete order in one descriptor
+
+Set `BrotliSharedDictionary.append_serialized_prefix = false` when
+`raw_prefixes` already lists all desired compound chunks in order. Include
+`dictionary.raw_prefix` explicitly at its desired position if the operation
+uses those bytes. The `serialized` field still selects the custom words and
+transforms. This also works for one-shot and reusable encode and decode
+operations that take a shared dictionary descriptor.
 
 ## Validation
 
@@ -114,6 +131,17 @@ Builder tests cover deterministic parse/serialize round trips, built-in/custom
 mixed choices, all output ownership forms, varint boundaries, invalid size
 buckets/transforms/context IDs, atomic caller output, and allocation failure.
 The parser allocates no memory.
+
+The ordered-attachment differential uses libbrotli 1.2.0 with the experimental
+dictionary support enabled at revision
+`558fc647cdaf391228d614ca85f711e02e4e583b`. It compares one-byte input and output
+steps for a serialized prefix followed by RAW or another serialized prefix,
+using both standard WBITS and Large Window 25 (`ordered_attachment_cases=4`).
+Vort also checks that a 24-bit cap rejects the 25-bit frame before output or
+owned history allocation. In the reference build, attaching a prefix-only
+serialized view after a custom table yielded the built-in word `first` for a
+fixture that uses `hello` under the custom table. Vort keeps the custom table
+in both attachment orders.
 
 `brTrainSerializedSharedDictionaryAlloc` trains identity-transform word lists
 from caller-supplied training samples. Each word length compares one bounded

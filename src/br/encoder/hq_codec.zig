@@ -29,6 +29,7 @@ pub const State = struct {
     raw_prefixes: [shared_dictionary.max_raw_prefixes][]const u8 = @splat(&.{}),
     raw_prefix_count: usize = 0,
     serialized_dictionary: ?*const @import("../serialized_dictionary.zig").Dictionary = null,
+    has_serialized_prefix: bool = false,
     configured_literal_mode: u2 = 0,
 
     pub fn deinit(self: *State) void {
@@ -62,7 +63,8 @@ pub const State = struct {
         if (self.model) |model| {
             if (!std.meta.eql(model.distance_parameters, resolved.distance_parameters) or model.format != resolved.format or
                 self.configured_literal_mode != literal_mode or self.raw_prefix_count != shared.raw_prefixes.len or
-                self.serialized_dictionary != shared.serialized) return error.InvalidBlockPlan;
+                self.serialized_dictionary != shared.serialized or self.has_serialized_prefix != shared.hasSerializedPrefix())
+                return error.InvalidBlockPlan;
             for (self.raw_prefixes[0..self.raw_prefix_count], shared.raw_prefixes) |prior, current|
                 if (prior.ptr != current.ptr or prior.len != current.len) return error.InvalidBlockPlan;
             try self.ensureBudget(allocator, resolved.max_working_memory);
@@ -90,6 +92,7 @@ pub const State = struct {
         self.raw_prefix_count = shared.raw_prefixes.len;
         @memcpy(self.raw_prefixes[0..shared.raw_prefixes.len], shared.raw_prefixes);
         self.serialized_dictionary = shared.serialized;
+        self.has_serialized_prefix = shared.hasSerializedPrefix();
         self.configured_literal_mode = literal_mode;
     }
 

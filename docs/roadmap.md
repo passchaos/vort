@@ -9,6 +9,10 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Brotli progressive decoders support ordered RAW and serialized prefix
+  attachments, with one custom word and transform table. Explicitly ordered
+  dictionary descriptors also work for one-shot encode/decode.
+  [Shared dictionary attachment order](formats/brotli-serialized-dictionary.md#attaching-before-stream-input)
 - Zstd options-based memory decode and seekable range APIs apply the same
   block cap as their incremental and source-backed counterparts.
   [Block size limits](formats/codec-format-controls.md#zstd-block-size-limits)

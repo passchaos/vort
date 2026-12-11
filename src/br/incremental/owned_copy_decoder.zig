@@ -69,6 +69,7 @@ pub fn Decoder(comptime Codec: type) type {
             /// raise the bound for unusually large but legal entropy headers.
             max_compressed_header_len: usize = 1024 * 1024,
             decode: Codec.DecodeOptions = .{},
+            dictionary_attachment_order: dictionary_attachments.Order = .serialized_last,
             compressed_header_scratch: []u8 = &.{},
             metadata_output: []u8 = &.{},
             metadata_block_lengths: []usize = &.{},
@@ -139,15 +140,15 @@ pub fn Decoder(comptime Codec: type) type {
             try self.checkAttachmentBoundary();
             if (prefix.len == 0) return;
             try Codec.validateDecodeOptions(self.options.decode);
-            _ = try self.attachments.append(self.options.decode.shared_dictionary, prefix, &(self.otherWriters() ++ .{self.history.allocatedSlice()}));
+            _ = try self.attachments.append(self.options.decode.shared_dictionary, self.options.dictionary_attachment_order, prefix, &(self.otherWriters() ++ .{self.history.allocatedSlice()}));
         }
 
-        /// Borrow one parsed serialized dictionary without resetting the
+        /// Borrow a parsed serialized dictionary without resetting the
         /// operation or replacing retained decoder allocations.
         pub fn attachSerializedDictionary(self: *Self, dictionary: *const SerializedDictionary) Error!void {
             try self.checkAttachmentBoundary();
             try Codec.validateDecodeOptions(self.options.decode);
-            _ = try self.attachments.attachSerialized(self.options.decode.shared_dictionary, dictionary, &(self.otherWriters() ++ .{self.history.allocatedSlice()}));
+            _ = try self.attachments.attachSerialized(self.options.decode.shared_dictionary, self.options.dictionary_attachment_order, dictionary, &(self.otherWriters() ++ .{self.history.allocatedSlice()}));
         }
 
         fn checkAttachmentBoundary(self: *const Self) Error!void {

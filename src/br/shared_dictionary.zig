@@ -34,11 +34,14 @@ pub const DistanceError = error{
 ///
 /// Prefix bytes, the outer slice, the serialized view, and its encoded backing
 /// bytes must remain alive and unchanged while the dictionary or any cursor
-/// made from it is in use. Explicit RAW prefixes are logically followed by the
-/// serialized dictionary's optional RAW prefix; no bytes are copied or owned.
+/// made from it is in use. By default the serialized dictionary's RAW prefix
+/// follows the explicit RAW prefixes. No bytes are copied or owned.
 pub const Dictionary = struct {
     raw_prefixes: []const []const u8 = &.{},
     serialized: ?*const serialized_dictionary.Dictionary = null,
+    /// Set false to supply the complete compound order in raw_prefixes.
+    /// The serialized dictionary still provides its words and transforms.
+    append_serialized_prefix: bool = true,
 
     pub fn validate(self: Dictionary) ValidationError!void {
         _ = try self.totalSize();
@@ -70,7 +73,11 @@ pub const Dictionary = struct {
     }
 
     pub fn compoundChunkCount(self: Dictionary) usize {
-        return self.raw_prefixes.len + @intFromBool(self.serializedPrefix().len != 0);
+        return self.raw_prefixes.len + @intFromBool(self.hasSerializedPrefix());
+    }
+
+    pub fn hasSerializedPrefix(self: Dictionary) bool {
+        return self.serializedPrefix().len != 0;
     }
 
     pub fn compoundChunk(self: Dictionary, index: usize) ?[]const u8 {
@@ -104,6 +111,7 @@ pub const Dictionary = struct {
     }
 
     fn serializedPrefix(self: Dictionary) []const u8 {
+        if (!self.append_serialized_prefix) return "";
         return if (self.serialized) |dictionary| dictionary.raw_prefix else "";
     }
 

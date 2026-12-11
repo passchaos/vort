@@ -131,11 +131,12 @@ test "Brotli stream contracts serialized attachment counts nonempty tails agains
     inline for (.{ false, true }) |owned| try exhaustedSlots(owned);
 }
 
-noinline fn rawSizeLimit(comptime owned: bool, comptime serialized_first: bool) !void {
+noinline fn rawSizeLimit(comptime owned: bool, comptime serialized_first: bool, order: br.DictionaryAttachmentOrder) !void {
     const tail = try br.parseSerializedSharedDictionary(&raw_tail_wire);
     const no_tail = try br.parseSerializedSharedDictionary(&.{ 0x91, 0, 0, 0, 0 });
     var decoder = init(owned, testing.allocator, &.{}, .{
         .expected_output_len = 0,
+        .dictionary_attachment_order = order,
         .decode = .{ .shared_dictionary = .{ .raw_prefixes = &.{"x"} } },
     });
     defer if (owned) decoder.deinit();
@@ -159,7 +160,10 @@ noinline fn rawSizeLimit(comptime owned: bool, comptime serialized_first: bool) 
 
 test "Brotli stream contracts serialized attachment shares the total RAW byte cap in either order" {
     inline for (.{ false, true }) |owned| {
-        inline for (.{ false, true }) |serialized_first| try rawSizeLimit(owned, serialized_first);
+        inline for (.{ false, true }) |serialized_first| {
+            try rawSizeLimit(owned, serialized_first, .serialized_last);
+            try rawSizeLimit(owned, serialized_first, .call_order);
+        }
     }
 }
 
