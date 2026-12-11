@@ -48,6 +48,29 @@ output completion as fixed and semantic blocks already did. Gzip ISIZE keeps
 its required modulo-2^32 representation; widening the logical output count
 does not change the wire field or checksum rules.
 
+## Stop after a block header
+
+`stepToBlockHeaderEnd(input, output)` advances through the next complete
+DEFLATE block header. It stops before decoding that block's payload. For a
+stored block it checks LEN/NLEN, for a fixed block it reads BFINAL and BTYPE,
+and for a dynamic block it validates the code trees. An empty block has its
+own header stop. Ordinary input and output waits can occur along the way.
+
+At the header stop the step reports `need_input`. Check `atBlockHeaderEnd()`
+or `blockHeaderEndPosition()` to identify it. The position gives the absolute
+compressed byte and bit offset and the cumulative plaintext delivered so far.
+Resume from the step's reported input progress because the decoder may have
+retained bits from an accepted byte. Call the same method to reach the next
+header or use ordinary `step` to continue decoding.
+
+Raw Deflate, Deflate64, the stored-only decoder, zlib, gzip and automatic
+zlib/gzip detection expose these methods. Gzip and automatic detection also
+offer `stepToBlockHeaderEndWithHeaderEvents` for member-header observation.
+`run-deflate-checkpoint-interop` compares the bit and output coordinates
+with zlib's `Z_TREES` returns marked by bit 8 of `data_type`, including
+split input, small output spans and empty output calls.
+[zlib-ng block header handling](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L729-L777)
+
 ## Stop at a sync point
 
 `atSyncPoint()` follows zlib's `inflateSyncPoint` state query. The decoder

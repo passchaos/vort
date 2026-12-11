@@ -147,7 +147,25 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
             /// Optional surrounding-format distance cap within the history ring.
             max_distance: usize = format.window_len,
         };
-        pub const Phase = enum { block_header, stored_lengths, stored_payload, dynamic_counts, dynamic_code_lengths, dynamic_lengths, dynamic_repeat, fast_dynamic_block, symbols, length_extra, distance_symbol, distance_extra, match_copy, done, sync };
+        pub const Phase = enum {
+            block_header,
+            stored_lengths,
+            stored_payload,
+            dynamic_counts,
+            dynamic_code_lengths,
+            dynamic_lengths,
+            dynamic_repeat,
+            fast_dynamic_block,
+            symbols,
+            length_extra,
+            distance_symbol,
+            distance_extra,
+            match_copy,
+            done,
+            sync,
+            stored_header_end,
+            codes_header_end,
+        };
 
         pub fn init() Self {
             return initWithOptions(.{});
@@ -397,6 +415,25 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
             return block_position.fromReservoir(self.total_input, self.bit_count, self.total_output);
         }
 
+        /// Parse through the next full block header before decoding its payload.
+        /// On the intentional stop, the result is `.need_input` and
+        /// `blockHeaderEndPosition` reports the position. Call again to advance
+        /// to the following header, or use `step` to resume ordinary decoding.
+        pub fn stepToBlockHeaderEnd(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
+            return self.stepInternal(input, output, .block_header);
+        }
+
+        pub fn atBlockHeaderEnd(self: *const Self) bool {
+            return !self.input_finished and self.last_error_name.len == 0 and
+                (self.phase == .stored_header_end or self.phase == .codes_header_end);
+        }
+
+        /// Exact bit position before the payload at an intentional header stop.
+        pub fn blockHeaderEndPosition(self: *const Self) ?block_position.Position {
+            if (!self.atBlockHeaderEnd()) return null;
+            return block_position.fromReservoir(self.total_input, self.bit_count, self.total_output);
+        }
+
         /// Byte-aligned after a stored block header, waiting for the first
         /// LEN/NLEN byte with no further input retained in the bit reservoir.
         pub fn atSyncPoint(self: *const Self) bool {
@@ -534,6 +571,10 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
                             },
                             1 => {
                                 self.dynamic_block = false;
+                                if (stop == .block_header) {
+                                    self.phase = .codes_header_end;
+                                    return result(input_read, output_written, .need_input);
+                                }
                                 self.phase = .symbols;
                             },
                             2 => {
@@ -564,6 +605,17 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
                         }
                         self.stored_remaining = len;
                         self.stored_length_received = 0;
+                        if (stop == .block_header) {
+                            self.phase = .stored_header_end;
+                            return result(input_read, output_written, .need_input);
+                        }
+                        self.phase = .stored_payload;
+                        if (self.stored_remaining == 0) {
+                            self.completeBlock();
+                            if (self.requested_stop == .block and !self.final_block) return boundaryResult(input_read, output_written);
+                        }
+                    },
+                    .stored_header_end => {
                         self.phase = .stored_payload;
                         if (self.stored_remaining == 0) {
                             self.completeBlock();
@@ -643,17 +695,12 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
                     .dynamic_lengths => {
                         const total = self.dynamic_hlit + self.dynamic_hdist;
                         if (self.dynamic_length_pos == total) {
-                            if (try self.prepareDynamicTables(input.len - input_read, semantic_admitted)) {
-                                // Commit earlier output before linearizing its history.
-                                if (history_record_start != output_written) {
-                                    self.recordStepOutput(output[history_record_start..output_written]);
-                                    history_record_start = output_written;
-                                }
-                                try self.beginSemanticBlock();
-                                self.phase = .fast_dynamic_block;
-                                continue;
+                            try self.prepareDynamicTables();
+                            if (stop == .block_header) {
+                                self.phase = .codes_header_end;
+                                return result(input_read, output_written, .need_input);
                             }
-                            self.phase = .symbols;
+                            try self.beginDynamicPayload(input.len - input_read, semantic_admitted, output[0..output_written], &history_record_start);
                             continue;
                         }
                         const symbol = (try self.readCodeLengthSymbol(input, &input_read)) orelse return result(input_read, output_written, .need_input);
@@ -694,6 +741,13 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
                         }
                         self.dynamic_previous_length = value;
                         self.phase = .dynamic_lengths;
+                    },
+                    .codes_header_end => {
+                        if (self.dynamic_block) {
+                            try self.beginDynamicPayload(input.len - input_read, semantic_admitted, output[0..output_written], &history_record_start);
+                        } else {
+                            self.phase = .symbols;
+                        }
                     },
                     .fast_dynamic_block => {
                         if (comptime !supports_semantic_window) unreachable;
@@ -823,16 +877,18 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
             return step_borrows.rawAdmission(std.mem.asBytes(self), self, input, writers);
         }
 
-        /// Dynamic header work is paid once per block. Keep canonical tree
-        /// preparation outside the symbol-heavy step so table building and
-        /// semantic admission do not enlarge its hot instruction footprint.
-        noinline fn prepareDynamicTables(self: *Self, contiguous_input_len: usize, semantic_admitted: bool) Error!bool {
+        /// Validate and prepare the canonical trees once per dynamic header.
+        noinline fn prepareDynamicTables(self: *Self) Error!void {
             if (self.dynamic_literal_lengths[256] == 0) return self.fail(.dynamic_lengths, error.InvalidDynamicBlockHeader);
             if (!validDynamicAlphabet(self.dynamic_literal_lengths[0..self.dynamic_hlit]) or
                 !validDynamicAlphabet(self.dynamic_distance_lengths[0..self.dynamic_hdist]))
                 return self.fail(.dynamic_lengths, error.InvalidDynamicBlockHeader);
             self.dynamic_literal_table = huffman.HuffmanTable(286).init(self.dynamic_literal_lengths[0..self.dynamic_hlit]) catch |err| return self.fail(.dynamic_lengths, err);
             self.dynamic_distance_table = huffman.HuffmanTable(format.distance_symbol_count).init(self.dynamic_distance_lengths[0..self.dynamic_hdist]) catch |err| return self.fail(.dynamic_lengths, err);
+        }
+
+        /// Select the payload engine using the input available when decoding resumes.
+        noinline fn beginDynamicPayload(self: *Self, contiguous_input_len: usize, semantic_admitted: bool, written: []const u8, history_record_start: *usize) Error!void {
             if (comptime supports_semantic_window) {
                 if (semantic_admitted and self.semantic_decoder != null and
                     !self.options.stop_at_output_limit and
@@ -846,11 +902,18 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
                         &self.dynamic_distance_table,
                     ))
                 {
-                    return true;
+                    // Commit earlier output before linearizing its history.
+                    if (history_record_start.* != written.len) {
+                        self.recordStepOutput(written[history_record_start.*..]);
+                        history_record_start.* = written.len;
+                    }
+                    try self.beginSemanticBlock();
+                    self.phase = .fast_dynamic_block;
+                    return;
                 }
             }
             self.buildDynamicLookups();
-            return false;
+            self.phase = .symbols;
         }
 
         /// The compact run loop needs its own primary lookups, but a block

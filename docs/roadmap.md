@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Deflate incremental decoders can stop after a validated stored, fixed or
+  dynamic block header and report its exact bit location before decoding the
+  payload. [Block header stops](formats/deflate-wide-decode.md#stop-after-a-block-header)
 - Zstd reusable decode convenience calls keep the configured output cap
   when a caller supplies a larger per-call limit. Chunked and concatenated
   entry points share the same implementation.

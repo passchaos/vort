@@ -5,9 +5,18 @@ pub const StepStop = enum {
     none,
     block,
     sync_point,
+    block_header,
 
     pub fn reachedSyncPoint(self: StepStop, decoder: anytype) bool {
         return self == .sync_point and decoder.atSyncPoint();
+    }
+
+    pub fn reachedPayloadPause(self: StepStop, decoder: anytype) bool {
+        return switch (self) {
+            .sync_point => decoder.atSyncPoint(),
+            .block_header => decoder.atBlockHeaderEnd(),
+            else => false,
+        };
     }
 };
 

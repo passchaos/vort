@@ -252,6 +252,29 @@ pub fn Decoder(comptime Codec: type) type {
             };
         }
 
+        /// Pause after the next complete DEFLATE block header. A pause returns
+        /// `.need_input` even with unconsumed input. The next step resumes decoding.
+        pub fn stepToBlockHeaderEnd(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
+            return self.stepAdmitted(input, output, .block_header, null);
+        }
+
+        /// Combine block-header stepping with synchronous member-header events.
+        /// The same borrowing rules as `stepWithHeaderEvents` apply.
+        pub fn stepToBlockHeaderEndWithHeaderEvents(self: *Self, input: []const u8, output: []u8, observer: HeaderObserver) Error!core.StepResult {
+            return self.stepAdmitted(input, output, .block_header, observer);
+        }
+
+        pub fn atBlockHeaderEnd(self: *const Self) bool {
+            return self.blockHeaderEndPosition() != null;
+        }
+
+        /// Absolute position of the intentional pause in the wrapped stream.
+        pub fn blockHeaderEndPosition(self: *const Self) ?block_position.Position {
+            if (self.input_finished or self.last_error_name.len != 0 or self.phase != .raw) return null;
+            const position = self.raw.blockHeaderEndPosition() orelse return null;
+            return block_position.inWrapper(position, self.raw.total_input, self.total_input, self.total_output);
+        }
+
         pub fn atSyncPoint(self: *const Self) bool {
             return !self.input_finished and self.last_error_name.len == 0 and
                 self.phase == .raw and self.raw.atSyncPoint();
@@ -468,34 +491,35 @@ pub fn Decoder(comptime Codec: type) type {
                     self.completeHeader(observer);
                 },
                 .raw => {
-                    // Drain symbols already present in the raw bit reservoir
-                    // before supplying more bytes. The raw decoder stops at
-                    // EOB and reports the exact prefix consumed, leaving this
-                    // wrapper to own the footer that follows it.
-                    const drained = try self.stepRaw("", output, &input_read, &output_written);
-                    if (drained.block_boundary or self.requested_stop.reachedSyncPoint(&self.raw)) {
-                        var paused = result(input_read, output_written, .need_input);
-                        paused.block_boundary = drained.block_boundary;
-                        return paused;
-                    }
-                    if (drained.status == .done) {
-                        self.phase = .footer;
-                        continue;
-                    }
-                    if (drained.status == .need_output) {
-                        if (drained.progress.output_written != 0) continue;
-                        // The raw decoder can retain one decoded literal when
-                        // passed an empty output slice. If the cumulative cap is
-                        // already exhausted, surface the limit now rather than
-                        // asking the caller for output that may not be written.
-                        if (self.options.allow_concatenated and self.remainingRawLimit() == 0)
-                            return self.fail(.raw, self.cumulativeLimitError());
-                        return result(input_read, output_written, .need_output);
+                    // A paused dynamic header can use the contiguous input
+                    // below to choose its payload decoder. Otherwise drain
+                    // buffered bits first, including EOB after an exact fill.
+                    if (input_read == input.len or !self.raw.atBlockHeaderEnd()) {
+                        const drained = try self.stepRaw("", output, &input_read, &output_written);
+                        if (drained.block_boundary or self.requested_stop.reachedPayloadPause(&self.raw)) {
+                            var paused = result(input_read, output_written, .need_input);
+                            paused.block_boundary = drained.block_boundary;
+                            return paused;
+                        }
+                        if (drained.status == .done) {
+                            self.phase = .footer;
+                            continue;
+                        }
+                        if (drained.status == .need_output) {
+                            if (drained.progress.output_written != 0) continue;
+                            // The raw decoder can retain one decoded literal when
+                            // passed an empty output slice. If the cumulative cap is
+                            // already exhausted, surface the limit now rather than
+                            // asking the caller for output that may not be written.
+                            if (self.options.allow_concatenated and self.remainingRawLimit() == 0)
+                                return self.fail(.raw, self.cumulativeLimitError());
+                            return result(input_read, output_written, .need_output);
+                        }
                     }
                     if (input_read == input.len) return result(input_read, output_written, .need_input);
 
                     const supplied = try self.stepRaw(input[input_read..], output, &input_read, &output_written);
-                    if (supplied.block_boundary or self.requested_stop.reachedSyncPoint(&self.raw)) {
+                    if (supplied.block_boundary or self.requested_stop.reachedPayloadPause(&self.raw)) {
                         var paused = result(input_read, output_written, .need_input);
                         paused.block_boundary = supplied.block_boundary;
                         return paused;
@@ -644,6 +668,7 @@ pub fn Decoder(comptime Codec: type) type {
             const stepped = (switch (self.requested_stop) {
                 .none => self.raw.step(supplied, destination),
                 .block => self.raw.stepToBlockBoundary(supplied, destination),
+                .block_header => self.raw.stepToBlockHeaderEnd(supplied, destination),
                 .sync_point => self.raw.stepToSyncPoint(supplied, destination),
             }) catch |err| {
                 const partial: core.StepResult = .{ .progress = try before.progress(self.raw.total_input, self.raw.total_output) };
@@ -652,7 +677,7 @@ pub fn Decoder(comptime Codec: type) type {
             };
             try self.recordRawProgress(stepped, output, input_read, output_written);
             if (stepped.status == .need_input and supplied.len < input.len and stepped.progress.input_read == supplied.len and
-                !self.requested_stop.reachedSyncPoint(&self.raw))
+                !self.requested_stop.reachedPayloadPause(&self.raw))
                 return error.IntegerOverflow;
             // Re-enter once after a nonempty copy so a buffered EOB can still
             // complete a stream whose last byte filled the counter exactly.

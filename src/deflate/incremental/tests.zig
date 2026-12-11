@@ -23,6 +23,7 @@ test {
     _ = block_flush_tests;
     _ = block_boundary_tests;
     _ = @import("tests/block_boundary_positions.zig");
+    _ = @import("tests/block_header_end.zig");
     _ = @import("tests/block_restart.zig");
     _ = @import("tests/history_export.zig");
     _ = @import("tests/rsyncable.zig");

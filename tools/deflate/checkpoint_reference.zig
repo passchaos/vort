@@ -1,4 +1,4 @@
-//! Independent libz production and Z_BLOCK checkpoint observation.
+//! Libz encoding and independent checkpoint traces via Z_BLOCK and Z_TREES.
 const std = @import("std");
 const ref = @import("incremental_relaxed/reference.zig");
 pub const C = ref.C;
@@ -22,6 +22,8 @@ pub const Flush = enum {
 };
 
 pub const Boundary = struct { bits: usize, output: usize };
+pub const BlockKind = enum { stored, fixed, dynamic };
+pub const HeaderEnd = struct { position: Boundary, kind: BlockKind };
 
 pub fn encode(a: std.mem.Allocator, wrapper: Wrapper, plain: []const u8, chunk_len: usize, flush: Flush, strategy: c_int) ![]u8 {
     var stream: C.z_stream = std.mem.zeroes(C.z_stream);
@@ -105,19 +107,79 @@ pub fn boundaries(a: std.mem.Allocator, wrapper: Wrapper, wire: []const u8, plai
                 // last accepted byte. Keep the final raw end before padding.
                 const retained: usize = @intCast(stream.data_type & 63);
                 if (retained >= 8) return error.LibzBoundaryAlignment;
-                const bits = @as(usize, @intCast(stream.total_in)) * 8 - retained;
-                if (final_eob_bits != null or (result.items.len != 0 and bits <= result.items[result.items.len - 1].bits))
+                const position = boundaryPosition(&stream);
+                if (final_eob_bits != null or (result.items.len != 0 and position.bits <= result.items[result.items.len - 1].bits))
                     return error.LibzRepeatedBoundary;
                 if (stream.data_type & 64 != 0) {
-                    final_eob_bits = bits;
+                    final_eob_bits = position.bits;
                 } else {
-                    try result.append(a, .{ .bits = bits, .output = @intCast(stream.total_out) });
+                    try result.append(a, position);
                 }
             }
         }
         if (!at_boundary and stream.total_in == previous_in and stream.total_out == previous_out)
             return error.LibzNoProgress;
     }
+}
+
+pub fn blockHeaderEnds(a: std.mem.Allocator, wrapper: Wrapper, wire: []const u8, plain: []const u8) ![]HeaderEnd {
+    var stream: C.z_stream = std.mem.zeroes(C.z_stream);
+    if (C.inflateInit2_(&stream, ref.bits(wrapper), C.ZLIB_VERSION, @sizeOf(C.z_stream)) != C.Z_OK)
+        return error.LibzInit;
+    defer _ = C.inflateEnd(&stream);
+    const output = try a.alloc(u8, plain.len + 1);
+    defer a.free(output);
+    stream.next_in = @constCast(wire.ptr);
+    stream.avail_in = @intCast(wire.len);
+    stream.next_out = output.ptr;
+    stream.avail_out = @intCast(output.len);
+    var result: std.ArrayList(HeaderEnd) = .empty;
+    errdefer result.deinit(a);
+    var next_block_start: ?usize = if (wrapper == .raw) 0 else null;
+    while (true) {
+        const previous_in = stream.total_in;
+        const previous_out = stream.total_out;
+        const status = C.inflate(&stream, C.Z_TREES);
+        if (status == C.Z_STREAM_END) {
+            if (stream.total_in != wire.len or stream.total_out != plain.len or !std.mem.eql(u8, output[0..plain.len], plain))
+                return error.LibzPlaintext;
+            return result.toOwnedSlice(a);
+        }
+        if (status != C.Z_OK and status != C.Z_BUF_ERROR) return error.LibzInflate;
+        if (stream.data_type & 256 != 0) {
+            const block_start = next_block_start orelse return error.LibzUnexpectedBlockHeaderEnd;
+            const position = boundaryPosition(&stream);
+            if (position.bits < block_start + 3) return error.LibzBlockHeaderPosition;
+            const kind = try blockKind(wire, block_start);
+            try result.append(a, .{ .position = position, .kind = kind });
+            next_block_start = null;
+        } else if (stream.data_type & 128 != 0) {
+            // Use the wrapper-header or EOB position to read BTYPE if another
+            // block follows. Only bit 256 marks the end of a block header.
+            if (next_block_start != null) return error.LibzMissingBlockHeaderEnd;
+            next_block_start = boundaryPosition(&stream).bits;
+        } else if (stream.total_in == previous_in and stream.total_out == previous_out) {
+            return error.LibzNoProgress;
+        }
+    }
+}
+
+fn boundaryPosition(stream: *const C.z_stream) Boundary {
+    const retained: usize = @intCast(stream.data_type & 63);
+    return .{ .bits = @as(usize, @intCast(stream.total_in)) * 8 - retained, .output = @intCast(stream.total_out) };
+}
+
+fn blockKind(wire: []const u8, block_start: usize) !BlockKind {
+    const low_bit = block_start + 1;
+    const high_bit = block_start + 2;
+    const low: u1 = @truncate(wire[low_bit / 8] >> @as(u3, @truncate(low_bit)));
+    const high: u1 = @truncate(wire[high_bit / 8] >> @as(u3, @truncate(high_bit)));
+    return switch (@as(u2, high) << 1 | low) {
+        0 => .stored,
+        1 => .fixed,
+        2 => .dynamic,
+        3 => error.LibzReservedBlockKind,
+    };
 }
 
 pub fn verifyDictionaryAppend(wire: []const u8, dictionary: []const u8, prefix_len: usize, expected: []const u8) !void {

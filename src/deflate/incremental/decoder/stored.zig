@@ -29,7 +29,7 @@ pub const Decoder = struct {
         max_output_len: Count = std.math.maxInt(Count),
         expected_output_len: ?Count = null,
     };
-    pub const Phase = enum { header, payload, done };
+    pub const Phase = enum { header, payload, done, header_end };
     pub const Snapshot = struct {
         phase: Phase,
         input_read: Count,
@@ -121,11 +121,24 @@ pub const Decoder = struct {
                     try self.receiveHeader(input, &input_read, self.header.len);
                     if (self.header_received != self.header.len) return result(input_read, output_written, .need_input);
                     try self.parseHeader();
+                    if (stop == .block_header) {
+                        self.phase = .header_end;
+                        return result(input_read, output_written, .need_input);
+                    }
                     if (self.payload_remaining == 0) {
                         self.completeBlock();
                         continue;
                     }
                     self.phase = .payload;
+                },
+                .header_end => {
+                    if (self.payload_remaining == 0) {
+                        self.completeBlock();
+                        if (self.requested_stop == .block and !self.final_block)
+                            return .{ .status = .need_input, .block_boundary = true };
+                    } else {
+                        self.phase = .payload;
+                    }
                 },
                 .payload => {
                     if (output_written == output.len) return result(input_read, output_written, .need_output);
@@ -167,8 +180,22 @@ pub const Decoder = struct {
         return switch (self.phase) {
             .header => block_position.atByte(self.total_input - count.fromLocal(self.header_received), self.total_output),
             .done => block_position.atByte(self.total_input, self.total_output),
-            .payload => null,
+            .payload, .header_end => null,
         };
+    }
+
+    /// Stop after validating the next five-byte header, before copying payload.
+    pub fn stepToBlockHeaderEnd(self: *Decoder, input: []const u8, output: []u8) Error!core.StepResult {
+        return self.stepInternal(input, output, .block_header);
+    }
+
+    pub fn atBlockHeaderEnd(self: *const Decoder) bool {
+        return !self.input_finished and self.last_error_name.len == 0 and self.phase == .header_end;
+    }
+
+    pub fn blockHeaderEndPosition(self: *const Decoder) ?block_position.Position {
+        if (!self.atBlockHeaderEnd()) return null;
+        return block_position.atByte(self.total_input, self.total_output);
     }
 
     /// The stored block's header byte has been read and LEN/NLEN is next.

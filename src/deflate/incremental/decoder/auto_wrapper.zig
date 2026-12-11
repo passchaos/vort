@@ -247,6 +247,19 @@ pub fn Decoder(comptime Codec: type) type {
             };
         }
 
+        pub fn atBlockHeaderEnd(self: *const Self) bool {
+            return self.blockHeaderEndPosition() != null;
+        }
+
+        /// Absolute position of the intentional pause in the detected stream.
+        pub fn blockHeaderEndPosition(self: *const Self) ?block_position.Position {
+            return switch (self.active) {
+                .detecting => null,
+                .zlib => |*decoder| decoder.blockHeaderEndPosition(),
+                .gzip => |*decoder| decoder.blockHeaderEndPosition(),
+            };
+        }
+
         pub fn atSyncPoint(self: *const Self) bool {
             return self.syncPointPosition() != null;
         }
@@ -341,6 +354,17 @@ pub fn Decoder(comptime Codec: type) type {
             return self.stepInternal(input, output, .block, observer);
         }
 
+        /// Pause after the next complete DEFLATE block header. A pause returns
+        /// `.need_input` even with unconsumed input. The next step resumes decoding.
+        pub fn stepToBlockHeaderEnd(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
+            return self.stepInternal(input, output, .block_header, null);
+        }
+
+        /// Combine block-header stepping with gzip member-header observation.
+        pub fn stepToBlockHeaderEndWithHeaderEvents(self: *Self, input: []const u8, output: []u8, observer: HeaderObserver) Error!core.StepResult {
+            return self.stepInternal(input, output, .block_header, observer);
+        }
+
         /// Stop before a stored block's LEN/NLEN in the detected payload.
         pub fn stepToSyncPoint(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
             return self.stepInternal(input, output, .sync_point, null);
@@ -401,11 +425,13 @@ pub fn Decoder(comptime Codec: type) type {
                 .zlib => |*decoder| switch (stop) {
                     .none => decoder.step(remaining, output),
                     .block => decoder.stepToBlockBoundary(remaining, output),
+                    .block_header => decoder.stepToBlockHeaderEnd(remaining, output),
                     .sync_point => decoder.stepToSyncPoint(remaining, output),
                 },
                 .gzip => |*decoder| switch (stop) {
                     .none => if (observer) |sink| decoder.stepWithHeaderEvents(remaining, output, sink) else decoder.step(remaining, output),
                     .block => if (observer) |sink| decoder.stepToBlockBoundaryWithHeaderEvents(remaining, output, sink) else decoder.stepToBlockBoundary(remaining, output),
+                    .block_header => if (observer) |sink| decoder.stepToBlockHeaderEndWithHeaderEvents(remaining, output, sink) else decoder.stepToBlockHeaderEnd(remaining, output),
                     .sync_point => if (observer) |sink| decoder.stepToSyncPointWithHeaderEvents(remaining, output, sink) else decoder.stepToSyncPoint(remaining, output),
                 },
             };
