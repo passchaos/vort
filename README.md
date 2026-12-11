@@ -741,11 +741,12 @@ its zero-heap path; retained scratch, output growth and alias snapshots are
 charged before publication. See the [stored memory contract](docs/formats/brotli-stored-memory.md)
 for ownership, nested quotas and incremental retry behavior.
 
-Brotli one-shot decode options now expose a whole-operation requested-heap cap
-and profile. Owned output capacity, append growth and alias snapshots, and
-allocating summary history share the same budget; caller-buffer and fixed
-summary paths retain zero requested heap. Incremental decoders explicitly
-reject these one-shot policy fields and keep their independent resource options.
+Brotli decode options expose a whole-operation requested-heap cap and profile.
+One-shot owned output, append growth and alias snapshots, and allocating summary
+history share the same budget. The owned incremental decoder applies the cap to
+its history and header buffers across frames, together with its existing
+`max_working_memory` option. Caller-buffer decode, fixed summaries and borrowed
+incremental decoding use zero requested heap.
 See the [decode memory contract](docs/formats/brotli-decode-memory.md).
 [Caller-history preflight](docs/formats/brotli-long-distance-preflight.md)
 validates strict or prefix input, exact decoded sizes and logical caps for

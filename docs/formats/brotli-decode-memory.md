@@ -1,4 +1,4 @@
-# Brotli one-shot decode requested-heap contract
+# Brotli decode requested-heap contract
 
 `br.DecodeOptions` (also `vort.BrotliDecodeOptions`) accepts
 `max_total_working_memory: ?usize` and `memory_profile: ?*DecodeMemoryProfile`.
@@ -120,15 +120,34 @@ retain the validated first stream's `input_read`, including zero padding.
 ## Incremental option reuse
 
 `IncrementalCopyStreamDecoder.Options.decode` and
-`IncrementalStreamDecoder.Options.decode` accept the same format-options type,
-but reject either new non-null field with `UnsupportedBrotliFeature`. The owned
-incremental decoder retains its separate `Options.max_working_memory` contract.
-Rejection occurs at operation/frame validation, before accepting input,
-publishing output or allocating decoder heap; step, finish, reset/reconfiguration
-and next-frame paths cannot silently discard a requested policy. Constructors
-and the copy decoder's void reset keep their established signatures, so those
-paths surface invalid options on the first step or finish. Dictionary errors
-retain precedence over the policy rejection.
+`IncrementalStreamDecoder.Options.decode` accept the same two memory fields.
+The copy decoder borrows history and scratch, so a zero cap is valid and its
+profile reports zero requested heap. The owned decoder applies the lower of
+`decode.max_total_working_memory` and `Options.max_working_memory` to its
+retained history and any allocated compressed-header scratch. Its inline
+accounting allocates no heap. Standalone profiles report the same live and peak
+bytes as `workingMemoryBytes()` and `peakWorkingMemoryBytes()` for a fresh
+operation. Profile peaks preserve earlier observations until the caller resets
+the profile. `finish()` and both `step` and `stepBorrowed` observe the policy.
+
+`nextFrame` retains the operation's memory caps and accepts tighter caps if
+they cover retained capacity. It keeps the existing profile when a replacement
+is omitted. A replacement receives the retained live bytes and operation peak,
+and the previous standalone profile's live bytes return to zero. `reset`
+starts a new operation with retained capacity and resets the decoder's internal
+peak to that capacity. `resetWithOptions` releases the capacity before binding
+the new policy. Decoder destruction clears the standalone profile's live bytes.
+
+Keep each bound profile alive and separate from decoder storage, compressed
+input, plaintext output, history, header scratch, metadata capture and preset
+dictionaries. Overlap is rejected before input consumption or output writes.
+Header scratch replacement and dictionary attachment also check the profile
+before accepting the new borrow.
+If the caller supplies an outer shared ledger allocator, explicit decode limits
+and profiles must match that ledger. The outer ledger retains its profile and
+accounts for the buffers; the decoder's own counters describe its own storage.
+Quota refusal returns `WorkingMemoryLimitExceeded`. Physical allocation failure
+returns `OutOfMemory`.
 
 Without `expected_output_len`, the owned incremental decoder validates the
 window without allocating history. It reserves history when it admits a data
@@ -196,7 +215,16 @@ zig build -j2 test-br-decode-memory -Doptimize=ReleaseFast
 zig build -j2 test-br-decode-memory -Dtarget=x86-linux-musl -Doptimize=ReleaseFast
 zig build -j2 test-br-decode-memory-wasm -Doptimize=ReleaseFast
 zig build -j2 run-br-decode-memory-reference -Doptimize=ReleaseFast
+zig build -j2 test-br-incremental-decode-memory test-br-incremental-decode-memory-wasm
+zig build -j2 run-br-incremental-decode-memory-diff -- \
+  --libbrotli-dir "$HOME/Work/brotli/build-vort"
 ```
+
+The incremental differential runs the same plaintext through Vort and libbrotli
+1.2.0 using small input and output slices. Each decoder is tested at its own
+observed allocator peak and at one byte below it. The libbrotli callbacks
+include its heap-allocated decoder state. Vort's progressive state is inline
+and its caller-history route uses zero requested heap.
 
 The independent backing allocator forces moving growth and compares its real
 requested-byte peak with the profile. Exact measured peak `D` succeeds and

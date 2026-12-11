@@ -6,6 +6,7 @@ const metadata_events = @import("metadata_events.zig");
 const history_growth = @import("history_growth.zig");
 const borrowed_output = @import("borrowed_output.zig");
 const dictionary_attachments = @import("dictionary_attachments.zig");
+const decode_memory = @import("decode_memory.zig");
 const SerializedDictionary = @import("../serialized_dictionary.zig").Dictionary;
 
 /// Allocator-owning facade for the true symbol-progressive Brotli decoder.
@@ -17,6 +18,7 @@ pub fn Decoder(comptime Codec: type) type {
         allocator: std.mem.Allocator,
         options: Options,
         budget: working.WorkingAllocator,
+        active_memory_profile: ?*decode_memory.Profile = null,
         history: std.ArrayList(u8) = .empty,
         compressed_header: std.ArrayList(u8) = .empty,
         progressive: ?Codec.ProgressiveDecoder = null,
@@ -57,8 +59,8 @@ pub fn Decoder(comptime Codec: type) type {
             /// or resetWithOptions begins a new operation.
             max_total_output_len: Counter = std.math.maxInt(Counter),
             /// Live requested heap bytes, including retained capacities and
-            /// old/new buffers simultaneously alive during replacement. Inline
-            /// state and caller-owned dictionaries and scratch are excluded.
+            /// old/new buffers simultaneously alive during replacement. The
+            /// lower of this and decode.max_total_working_memory applies.
             max_working_memory: usize = std.math.maxInt(usize),
             expected_output_len: ?Counter = null,
             /// Maximum owned history. The default covers every RFC 7932
@@ -113,7 +115,11 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         pub fn initWithOptions(allocator: std.mem.Allocator, options: Options) Self {
-            return .{ .allocator = allocator, .options = options, .budget = working.WorkingAllocator.init(allocator, options.max_working_memory) };
+            return .{
+                .allocator = allocator,
+                .options = options,
+                .budget = working.WorkingAllocator.init(allocator, decode_memory.ownedLimit(options) orelse std.math.maxInt(usize)),
+            };
         }
 
         pub fn initExactCompressedSize(allocator: std.mem.Allocator, options: Options, expected_compressed_len: Counter) Self {
@@ -132,6 +138,7 @@ pub fn Decoder(comptime Codec: type) type {
             self.history.deinit(self.budget.allocator());
             self.compressed_header.deinit(self.budget.allocator());
             std.debug.assert(self.budget.live == 0);
+            self.releaseMemoryProfile();
         }
 
         /// Append a borrowed RAW prefix for this frame before accepting input.
@@ -140,7 +147,7 @@ pub fn Decoder(comptime Codec: type) type {
             try self.checkAttachmentBoundary();
             if (prefix.len == 0) return;
             try Codec.validateDecodeOptions(self.options.decode);
-            _ = try self.attachments.append(self.options.decode.shared_dictionary, self.options.dictionary_attachment_order, prefix, &(self.otherWriters() ++ .{self.history.allocatedSlice()}));
+            _ = try self.attachments.append(self.options.decode.shared_dictionary, self.options.dictionary_attachment_order, prefix, &self.dictionaryWriters());
         }
 
         /// Borrow a parsed serialized dictionary without resetting the
@@ -148,7 +155,7 @@ pub fn Decoder(comptime Codec: type) type {
         pub fn attachSerializedDictionary(self: *Self, dictionary: *const SerializedDictionary) Error!void {
             try self.checkAttachmentBoundary();
             try Codec.validateDecodeOptions(self.options.decode);
-            _ = try self.attachments.attachSerialized(self.options.decode.shared_dictionary, self.options.dictionary_attachment_order, dictionary, &(self.otherWriters() ++ .{self.history.allocatedSlice()}));
+            _ = try self.attachments.attachSerialized(self.options.decode.shared_dictionary, self.options.dictionary_attachment_order, dictionary, &self.dictionaryWriters());
         }
 
         fn checkAttachmentBoundary(self: *const Self) Error!void {
@@ -163,6 +170,14 @@ pub fn Decoder(comptime Codec: type) type {
                 self.options.compressed_header_scratch,
                 self.options.metadata_output,
                 std.mem.sliceAsBytes(self.options.metadata_block_lengths),
+            };
+        }
+
+        fn dictionaryWriters(self: *const Self) [8][]const u8 {
+            return self.otherWriters() ++ .{
+                self.history.allocatedSlice(),
+                decode_memory.profileBytes(decode_memory.profile(self.options.decode)),
+                decode_memory.profileBytes(self.active_memory_profile),
             };
         }
 
@@ -182,15 +197,18 @@ pub fn Decoder(comptime Codec: type) type {
             self.budget.hit_limit = false;
             self.budget.last_failure_was_limit = false;
             self.resetFrame(self.options);
+            self.reportMemory();
         }
 
         /// Explicit reconfiguration releases retained memory, allowing a lower
         /// working cap, and starts a new operation. Validation is transactional.
         pub fn resetWithOptions(self: *Self, options: Options) Error!void {
-            try Codec.validateDecodeOptions(options.decode);
+            try self.validateFrameOptions(options);
             const allocator = self.allocator;
             self.deinitBuffers();
             self.* = initWithOptions(allocator, options);
+            self.bindMemoryProfile();
+            self.reportMemory();
         }
 
         pub fn workingMemoryBytes(self: *const Self) usize {
@@ -210,11 +228,12 @@ pub fn Decoder(comptime Codec: type) type {
             const total_output = self.total_output;
             const frame_count = self.frame_count;
             var budget = self.budget;
-            budget.limit = options.max_working_memory;
+            budget.limit = decode_memory.ownedLimit(options) orelse std.math.maxInt(usize);
             self.* = .{
                 .allocator = allocator,
                 .options = options,
                 .budget = budget,
+                .active_memory_profile = self.active_memory_profile,
                 .history = history,
                 .compressed_header = compressed_header,
                 .total_compressed = total_compressed,
@@ -228,13 +247,65 @@ pub fn Decoder(comptime Codec: type) type {
         pub fn nextFrame(self: *Self, options: Options) Error!void {
             if (self.fatal_error) |err| return err;
             if (self.phase != .done) return error.InvalidBlockPlan;
-            try Codec.validateDecodeOptions(options.decode);
             var next = options;
             next.max_working_memory = @min(self.options.max_working_memory, next.max_working_memory);
             next.max_total_output_len = @min(self.options.max_total_output_len, next.max_total_output_len);
-            if (self.budget.live > next.max_working_memory) return error.WorkingMemoryLimitExceeded;
+            next.decode = decode_memory.nextDecodeOptions(self.options.decode, next.decode);
+            try self.validateFrameOptions(next);
+            if (self.budget.live > (decode_memory.ownedLimit(next) orelse std.math.maxInt(usize))) return error.WorkingMemoryLimitExceeded;
             if (self.total_output > next.max_total_output_len) return error.OutputLimitExceeded;
+            if (self.active_memory_profile != decode_memory.localProfile(self.allocator, next.decode)) self.releaseMemoryProfile();
             self.resetFrame(next);
+            self.bindMemoryProfile();
+            self.reportMemory();
+        }
+
+        fn validateFrameOptions(self: *const Self, options: Options) Error!void {
+            try Codec.validateDecodeOptions(options.decode);
+            const observer = decode_memory.profile(options.decode);
+            try self.validateMemoryProfile(observer, options, null, &.{}, &.{});
+            if (self.active_memory_profile != observer)
+                try self.validateMemoryProfile(self.active_memory_profile, options, null, &.{}, &.{});
+            try decode_memory.validateProfileChange(self.active_memory_profile, observer);
+            try decode_memory.validateInherited(self.allocator, options.decode);
+        }
+
+        fn validateMemoryProfile(self: *const Self, observer: ?*decode_memory.Profile, options: Options, attachments: ?*const dictionary_attachments.State, input: []const u8, output: []const u8) Error!void {
+            if (observer == null) return;
+            try decode_memory.validateProfile(observer, options.decode, attachments, &.{
+                std.mem.asBytes(self),
+                self.history.allocatedSlice(),
+                self.compressed_header.allocatedSlice(),
+                input,
+                output,
+                options.compressed_header_scratch,
+                options.metadata_output,
+                std.mem.sliceAsBytes(options.metadata_block_lengths),
+            });
+        }
+
+        fn validateStepMemoryProfile(self: *const Self, input: []const u8, output: []const u8) Error!void {
+            const observer = decode_memory.profile(self.options.decode);
+            try self.validateMemoryProfile(observer, self.options, &self.attachments, input, output);
+            if (self.active_memory_profile != observer)
+                try self.validateMemoryProfile(self.active_memory_profile, self.options, &self.attachments, input, output);
+            try decode_memory.validateProfileChange(self.active_memory_profile, observer);
+        }
+
+        fn bindMemoryProfile(self: *Self) void {
+            const observer = decode_memory.localProfile(self.allocator, self.options.decode);
+            if (self.active_memory_profile != observer) self.releaseMemoryProfile();
+            self.active_memory_profile = observer;
+        }
+
+        fn releaseMemoryProfile(self: *Self) void {
+            if (self.active_memory_profile) |observer| observer.record(0, decode_memory.ownedLimit(self.options));
+            self.active_memory_profile = null;
+        }
+
+        fn reportMemory(self: *const Self) void {
+            const observer = self.active_memory_profile orelse return;
+            decode_memory.observeOwned(observer, &self.budget, decode_memory.ownedLimit(self.options));
         }
 
         pub fn nextFrameExactCompressedSize(self: *Self, options: Options, expected_compressed_len: Counter) Error!void {
@@ -314,15 +385,14 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         fn stepInternal(self: *Self, comptime borrow_output: bool, input: []const u8, output: []u8, limit: usize) Error!core.StepResult {
+            if (self.fatal_error == null) try self.validateStepMemoryProfile(input, output);
             self.last_step_progress = .{};
             if (self.fatal_error) |err| return err;
+            defer self.reportMemory();
             const before_input = self.frame_input_read;
             const before_output = self.frame_output_written;
             const stepped = self.stepImpl(borrow_output, input, output, limit) catch |original| {
-                const err = if (original == error.OutOfMemory and self.budget.last_failure_was_limit)
-                    error.WorkingMemoryLimitExceeded
-                else
-                    original;
+                const err = decode_memory.mapOwnedError(&self.budget, original);
                 self.last_step_progress = .{
                     .input_read = localDelta(self.frame_input_read, before_input, input.len),
                     .output_written = localDelta(self.frame_output_written, before_output, limit),
@@ -338,6 +408,10 @@ pub fn Decoder(comptime Codec: type) type {
             if (self.decode_options_validated) return;
             Codec.validateDecodeOptions(self.options.decode) catch |err|
                 return self.fail(.input, err);
+            decode_memory.validateInherited(self.allocator, self.options.decode) catch |err|
+                return self.fail(.input, err);
+            self.bindMemoryProfile();
+            if (self.budget.live > self.budget.limit) return self.fail(.input, error.WorkingMemoryLimitExceeded);
         }
 
         fn inputWindow(self: *Self, offered: []const u8) Error![]const u8 {
@@ -458,13 +532,12 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         pub fn finish(self: *Self) Error!void {
+            if (self.fatal_error == null) try self.validateStepMemoryProfile(&.{}, &.{});
             self.last_step_progress = .{};
             if (self.fatal_error) |err| return err;
+            defer self.reportMemory();
             self.finishImpl() catch |original| {
-                const err = if (original == error.OutOfMemory and self.budget.last_failure_was_limit)
-                    error.WorkingMemoryLimitExceeded
-                else
-                    original;
+                const err = decode_memory.mapOwnedError(&self.budget, original);
                 self.publishFailure(err);
                 return err;
             };
@@ -565,7 +638,7 @@ pub fn Decoder(comptime Codec: type) type {
                 .max_output_len = self.options.max_output_len,
                 .max_total_output_len = self.options.max_total_output_len -| self.total_output,
                 .expected_output_len = self.options.expected_output_len,
-                .decode = self.options.decode,
+                .decode = decode_memory.withoutPolicy(self.options.decode),
                 .compressed_header_scratch = header_scratch,
                 .metadata_output = self.options.metadata_output,
                 .metadata_block_lengths = self.options.metadata_block_lengths,

@@ -1358,11 +1358,12 @@ pub const DecodeOptions = struct {
     /// capacity, moving growth overlap and budget control storage. Null keeps
     /// the original caller allocator. Stack entropy tables and borrowed input,
     /// dictionaries, into buffers and caller-owned summary history are excluded.
-    /// Allocating summary history is charged. Incremental
-    /// decoders reject this policy; use their own max_working_memory option.
+    /// Allocating summary history is charged. For incremental copy/owned
+    /// decoding, the cap covers decoder-owned heap across nextFrame calls.
     max_total_working_memory: ?usize = null,
     /// Observation of the same requested-heap scope. Zero-heap into, fixed
-    /// summary and empty owned paths report zero without a control allocation.
+    /// summary, borrowed incremental and empty owned paths report zero without
+    /// a control allocation.
     memory_profile: ?*DecodeMemoryProfile = null,
     allow_large_window: bool = false,
     /// Optional WBITS ceiling (10 through 30), independent of history storage.
@@ -1464,7 +1465,6 @@ fn decodeOptionsNeedColdPath(options: DecodeOptions) Error!bool {
 
 fn validateIncrementalDecodeOptions(options: DecodeOptions) Error!void {
     _ = try decodeSharedDictionary(options);
-    if (decode_budget.requested(options)) return error.UnsupportedBrotliFeature;
 }
 
 const br = @This();

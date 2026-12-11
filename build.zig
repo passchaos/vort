@@ -908,6 +908,9 @@ pub fn build(b: *std.Build) void {
     wasm_check_step.dependOn(@import("build/encoder_lifecycle.zig").register(b, target, optimize));
     wasm_check_step.dependOn(@import("build/deflate_dynamic_admission.zig").register(b, target, optimize));
     wasm_check_step.dependOn(@import("build/deflate_stream_resources.zig").register(b, target, optimize));
+    const br_incremental_decode_memory_wasm = b.step("check-br-incremental-decode-memory-wasm", "Compile incremental Brotli decode memory contracts for WASI");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, br_incremental_decode_memory_wasm, "br", "br-incremental-decode-memory", "Brotli incremental decode policy", "Validate borrowed and owned Brotli incremental heap policy");
+    wasm_check_step.dependOn(br_incremental_decode_memory_wasm);
     const deflate_prime_bits_wasm = b.step("check-deflate-prime-bits-wasm", "Compile Deflate output bit priming contracts for WASI");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_prime_bits_wasm, "deflate", "deflate-prime-bits", "Deflate output bit priming", "Validate spliced raw Deflate frames and encoder lifecycle");
     wasm_check_step.dependOn(deflate_prime_bits_wasm);
@@ -6776,6 +6779,20 @@ pub fn build(b: *std.Build) void {
     if (b.args) |args| run_br_encoder_take_output_diff.addArgs(args);
     b.step("run-br-encoder-take-output-diff", "Compare copied and borrowed Brotli encoder output with libbrotli")
         .dependOn(&run_br_encoder_take_output_diff.step);
+    const br_incremental_decode_memory_diff_exe = b.addExecutable(.{
+        .name = "vort-br-incremental-decode-memory-interop",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/br/incremental_decode_memory_interop.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+            .imports = &.{.{ .name = "vort", .module = vort_mod }},
+        }),
+    });
+    const run_br_incremental_decode_memory_diff = b.addRunArtifact(br_incremental_decode_memory_diff_exe);
+    if (b.args) |args| run_br_incremental_decode_memory_diff.addArgs(args);
+    b.step("run-br-incremental-decode-memory-diff", "Compare Brotli incremental decoding under observed heap caps")
+        .dependOn(&run_br_incremental_decode_memory_diff.step);
     const run_br_literal_context_modes_diff = b.addRunArtifact(br_upstream_multiblock_diff_exe);
     run_br_literal_context_modes_diff.addArg("--only-literal-context-modes");
     const br_literal_context_modes_diff_step = b.step(
@@ -8555,6 +8572,7 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(&br_static_dictionary_report_exe.step);
     check_step.dependOn(&br_upstream_multiblock_diff_exe.step);
     check_step.dependOn(&br_encoder_take_output_diff_exe.step);
+    check_step.dependOn(&br_incremental_decode_memory_diff_exe.step);
     check_step.dependOn(br_stream_offset_gates.compile_probe);
     check_step.dependOn(br_prepared_dictionary_gates.compile_probe);
     check_step.dependOn(&br_compound_dictionary_diff_exe.step);

@@ -2,6 +2,7 @@
 const std = @import("std");
 const core = @import("../../core.zig");
 const WorkingAllocator = @import("../../io/working_allocator.zig").WorkingAllocator;
+const decode_memory = @import("decode_memory.zig");
 
 pub const Error = std.mem.Allocator.Error || error{OutputLimitExceeded};
 
@@ -25,7 +26,7 @@ pub const Reservation = struct {
         // preservation does not require relinearizing or moving a suffix.
         std.debug.assert(produced <= current);
         const grown = @min(self.limit, current +| current / 2);
-        const headroom = self.budget.limit -| self.budget.live;
+        const headroom = decode_memory.growthHeadroom(self.budget);
         // Geometric spare capacity is optional. Admit the exact minimum when
         // spare space would not fit alongside the currently live allocation.
         const target = @max(required, @min(grown, headroom));

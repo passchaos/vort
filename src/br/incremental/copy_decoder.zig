@@ -11,6 +11,7 @@ const metadata_events = @import("metadata_events.zig");
 const metadata_limits = @import("metadata_limits.zig");
 const history_growth = @import("history_growth.zig");
 const borrowed_output = @import("borrowed_output.zig");
+const decode_memory = @import("decode_memory.zig");
 
 /// Internal bridge used by the allocator-owning facade. Do not retain the
 /// reservation, which borrows the owner for this call only.
@@ -193,7 +194,7 @@ pub fn Decoder(comptime Codec: type) type {
             try self.checkAttachmentBoundary();
             if (prefix.len == 0) return;
             if (@hasDecl(Codec, "validateDecodeOptions")) try Codec.validateDecodeOptions(self.options.decode);
-            self.shared_dictionary_size = try self.attachments.append(self.options.decode.shared_dictionary, self.options.dictionary_attachment_order, prefix, &(self.otherWriters() ++ .{self.history}));
+            self.shared_dictionary_size = try self.attachments.append(self.options.decode.shared_dictionary, self.options.dictionary_attachment_order, prefix, &self.dictionaryWriters());
             self.shared_dictionary_validated = true;
         }
 
@@ -202,7 +203,7 @@ pub fn Decoder(comptime Codec: type) type {
         pub fn attachSerializedDictionary(self: *Self, dictionary: *const SerializedDictionary) Error!void {
             try self.checkAttachmentBoundary();
             if (@hasDecl(Codec, "validateDecodeOptions")) try Codec.validateDecodeOptions(self.options.decode);
-            self.shared_dictionary_size = try self.attachments.attachSerialized(self.options.decode.shared_dictionary, self.options.dictionary_attachment_order, dictionary, &(self.otherWriters() ++ .{self.history}));
+            self.shared_dictionary_size = try self.attachments.attachSerialized(self.options.decode.shared_dictionary, self.options.dictionary_attachment_order, dictionary, &self.dictionaryWriters());
             self.shared_dictionary_validated = true;
         }
 
@@ -218,6 +219,10 @@ pub fn Decoder(comptime Codec: type) type {
                 self.metadata_output,
                 std.mem.sliceAsBytes(self.metadata_block_lengths),
             };
+        }
+
+        fn dictionaryWriters(self: *const Self) [6][]const u8 {
+            return self.otherWriters() ++ .{ self.history, decode_memory.profileBytes(decode_memory.profile(self.options.decode)) };
         }
 
         /// Change the observer between calls to step. Only future events are
@@ -240,6 +245,8 @@ pub fn Decoder(comptime Codec: type) type {
             if (@hasDecl(Codec, "validateDecodeOptions"))
                 try Codec.validateDecodeOptions(options.decode);
             var next = options;
+            next.decode = decode_memory.nextDecodeOptions(self.options.decode, next.decode);
+            try self.validateMemoryProfile(next, null, &.{}, &.{});
             next.max_total_output_len = @min(self.options.max_total_output_len, next.max_total_output_len);
             const read = try stream_count.add(self.operation_input, self.total_input);
             const written = try stream_count.add(self.operation_output, self.total_output);
@@ -249,6 +256,7 @@ pub fn Decoder(comptime Codec: type) type {
             self.operation_input = read;
             self.operation_output = written;
             self.frame_count = count;
+            decode_memory.observeNoHeap(next.decode);
         }
         pub fn snapshot(self: *const Self) Snapshot {
             return .{
@@ -304,6 +312,7 @@ pub fn Decoder(comptime Codec: type) type {
             };
         }
         pub fn finish(self: *Self) Error!void {
+            if (self.fatal_error == null) try self.validateMemoryProfile(self.options, &self.attachments, &.{}, &.{});
             self.last_step_progress = .{};
             if (self.fatal_error) |err| return err;
             self.validateOptions() catch |err| {
@@ -333,6 +342,7 @@ pub fn Decoder(comptime Codec: type) type {
             const current = self.headerStorageConst();
             if (scratch.len <= current.len or scratch.len < self.header_len)
                 return error.OutputTooSmall;
+            try decode_memory.validateProfile(decode_memory.profile(self.options.decode), self.options.decode, &self.attachments, &.{scratch});
             @memcpy(scratch[0..self.header_len], current[0..self.header_len]);
             self.options.compressed_header_scratch = scratch;
             if (self.header_storage_exhausted) {
@@ -361,6 +371,7 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         fn stepInternal(self: *Self, comptime borrow_output: bool, input: []const u8, output: []u8, limit: usize, reservation: Reservation) Error!core.StepResult {
+            if (self.fatal_error == null) try self.validateMemoryProfile(self.options, &self.attachments, input, output);
             self.last_step_progress = .{};
             if (self.fatal_error) |err| return err;
             self.header_storage_exhausted = false;
@@ -383,18 +394,31 @@ pub fn Decoder(comptime Codec: type) type {
             return stepped;
         }
 
+        fn validateMemoryProfile(self: *const Self, options: Options, attachments: ?*const dictionary_attachments.State, input: []const u8, output: []const u8) Error!void {
+            const observer = decode_memory.profile(options.decode) orelse return;
+            try decode_memory.validateProfile(observer, options.decode, attachments, &.{
+                std.mem.asBytes(self),
+                self.history,
+                input,
+                output,
+                options.compressed_header_scratch,
+                options.metadata_output,
+                std.mem.sliceAsBytes(options.metadata_block_lengths),
+            });
+        }
+
         fn validateOptions(self: *Self) Error!void {
-            if (self.shared_dictionary_validated) return;
-            // Some reference test codecs have only the original dictionary
-            // options. Production codecs also reject unsupported decode policy.
-            if (@hasDecl(Codec, "validateDecodeOptions"))
-                Codec.validateDecodeOptions(self.options.decode) catch |err|
-                    return self.fail(self.phase, err);
-            self.shared_dictionary_size = self.effectiveDictionary().totalSize() catch |err| switch (err) {
-                error.IntegerOverflow => return self.fail(self.phase, error.IntegerOverflow),
-                error.TooManyRawPrefixes, error.RawDictionaryTooLarge => return self.fail(self.phase, error.CorruptFrame),
-            };
-            self.shared_dictionary_validated = true;
+            if (!self.shared_dictionary_validated) {
+                if (@hasDecl(Codec, "validateDecodeOptions"))
+                    Codec.validateDecodeOptions(self.options.decode) catch |err|
+                        return self.fail(self.phase, err);
+                self.shared_dictionary_size = self.effectiveDictionary().totalSize() catch |err| switch (err) {
+                    error.IntegerOverflow => return self.fail(self.phase, error.IntegerOverflow),
+                    error.TooManyRawPrefixes, error.RawDictionaryTooLarge => return self.fail(self.phase, error.CorruptFrame),
+                };
+                self.shared_dictionary_validated = true;
+            }
+            decode_memory.observeNoHeap(self.options.decode);
         }
 
         fn stepImpl(self: *Self, comptime borrow_output: bool, input: []const u8, destination: []u8, limit: usize, accepted_input: *usize, reservation: Reservation) Error!core.StepResult {
