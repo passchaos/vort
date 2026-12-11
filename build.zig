@@ -130,7 +130,7 @@ pub fn build(b: *std.Build) void {
     const deflate_wide_wasm_tests = b.addTest(.{
         .name = "vort-deflate-wide-decode-wasm-tests",
         .root_module = deflate_relaxed_wasm_mod,
-        .filters = &.{ "Deflate wide decode", "Deflate block boundary position", "stepToBlockBoundary", "block restart", "Gzip source index", "Deflate rsyncable", "Deflate dictionary append", "Deflate semantic handoff", "Gzip zero padding", "zlib incremental prepared dictionary set", "Deflate sliding history export" },
+        .filters = &.{ "Deflate wide decode", "Deflate block boundary position", "stepToBlockBoundary", "block restart", "Gzip source index", "Deflate rsyncable", "Deflate dictionary append", "Deflate semantic handoff", "Gzip zero padding", "zlib incremental prepared dictionary set", "Deflate sliding history export", "enforce declared match distance" },
     });
     deflate_wide_wasm_tests.stack_size = 8 * 1024 * 1024;
     const deflate_wide_wasm_run = b.addSystemCommand(&.{ "node", "tools/deflate/wide_decode/wasm_gate.js" });

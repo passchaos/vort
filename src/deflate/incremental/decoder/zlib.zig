@@ -60,6 +60,8 @@ pub fn Decoder(comptime Codec: type) type {
             max_output_len: Count = std.math.maxInt(Count),
             /// Maximum CMF/CINFO-declared window (8 through 15 bits).
             max_window_bits: u4 = 15,
+            /// Reject matches outside the member's CMF/CINFO-declared window.
+            enforce_window_distance: bool = false,
             /// Maximum zlib members per logical stream, including empty ones.
             max_members: Count = std.math.maxInt(Count),
             expected_output_len: ?Count = null,
@@ -505,6 +507,7 @@ pub fn Decoder(comptime Codec: type) type {
         fn validateHeader(self: *Self) Error!void {
             const window_bits = zlib_header.windowBits(self.header[0], self.header[1]) catch |err| return self.fail(.header, err);
             zlib_header.admitWindow(window_bits, self.options.max_window_bits) catch |err| return self.fail(.header, err);
+            self.raw.options.max_distance = zlib_header.maxDistance(window_bits, self.options.enforce_window_distance);
         }
         fn beginStream(self: *Self) void {
             self.raw.reset();
@@ -520,6 +523,7 @@ pub fn Decoder(comptime Codec: type) type {
             self.stream_offset = self.total_input;
         }
         fn configureRawForStream(self: *Self) void {
+            self.raw.options.max_distance = Codec.RawDecoder.required_history_len;
             self.raw.options.max_output_len = self.remainingRawLimit();
             self.raw.options.expected_output_len = if (self.options.allow_concatenated) null else self.options.expected_output_len;
         }

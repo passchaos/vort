@@ -208,6 +208,36 @@ pub fn shortDynamic(allocator: Allocator) !Fixture {
     return builder.finish();
 }
 
+/// A stored or literal prelude followed by a match at an exact distance.
+/// The optional preset supplies the entire prelude. PNG fixtures use one
+/// filter-zero row and a match whose source begins at the first pixel.
+pub fn windowDistance(allocator: Allocator, distance: usize, dynamic: bool, stored_len: usize, dictionary: []const u8, png: bool) !Fixture {
+    var builder: Builder = .{ .allocator = allocator, .dictionary = dictionary };
+    defer builder.deinit();
+    var remaining = stored_len;
+    while (remaining != 0) {
+        const take = @min(remaining, 65535);
+        try builder.stored(take);
+        remaining -= take;
+    }
+    if (dynamic) try builder.dynamic(true) else try builder.fixed(true);
+    if (dictionary.len == 0) {
+        const prelude = @max(builder.payload.items.len, distance + @intFromBool(png));
+        for (builder.payload.items.len..prelude) |i| {
+            const value = if (png and i == 0) 0 else pattern(i);
+            if (dynamic) {
+                try builder.literal(value);
+            } else {
+                try builder.fixedSymbol(value);
+                try builder.payload.append(allocator, value);
+            }
+        }
+    }
+    try builder.match258(distance, !dynamic);
+    if (dynamic) try builder.dynamicEnd() else try builder.fixedSymbol(256);
+    return builder.finish();
+}
+
 pub fn dictionaryDynamic(allocator: Allocator, dictionary: []const u8) !Fixture {
     var builder: Builder = .{ .allocator = allocator, .dictionary = dictionary };
     defer builder.deinit();

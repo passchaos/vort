@@ -673,6 +673,10 @@ test "zlib or gzip auto wrapper contracts for zlib window admission" {
     try @import("deflate/tests/zlib_window_limit.zig").contracts(@This());
 }
 
+test "zlib incremental and one-shot enforce declared match distance" {
+    try @import("deflate/tests/zlib_window_distance.zig").contracts(@This());
+}
+
 pub fn zlibIncrementalBestOptionsForLevel(level: u4) Error!ZlibIncrementalBestEncoder.Options {
     return .{ .raw = .{ .compression = try optionsForZlibLevel(level) } };
 }
@@ -1151,6 +1155,8 @@ pub const ZlibDecodeOptions = struct {
     allow_trailing_data: bool = false,
     /// Maximum CMF/CINFO-declared window (8 through 15 bits).
     max_window_bits: u4 = 15,
+    /// Reject a match distance larger than the member's declared window.
+    enforce_window_distance: bool = false,
     /// Maximum zlib members in this call, including empty ones.
     max_members: core.StreamCount = std.math.maxInt(core.StreamCount),
 };
@@ -6645,6 +6651,17 @@ fn decodeRawAutoAppendPartialWithDictionary(
     out: *std.ArrayList(u8),
     max_output_len: ?usize,
 ) !DecodeResult {
+    return decodeRawAppendWithDistanceLimit(allocator, input, dictionary, out, max_output_len, lz77.default_window_len);
+}
+
+fn decodeRawAppendWithDistanceLimit(
+    allocator: std.mem.Allocator,
+    input: []const u8,
+    dictionary: []const u8,
+    out: *std.ArrayList(u8),
+    max_output_len: ?usize,
+    max_distance: usize,
+) !DecodeResult {
     if (input.len == 0) return error.TruncatedFrame;
     if (try planRawStoredOnly(input)) |plan| {
         try appendRawStoredOnlyPlanned(allocator, input[0..plan.input_read], out, plan, max_output_len);
@@ -6654,23 +6671,38 @@ fn decodeRawAutoAppendPartialWithDictionary(
     try reserveInflateAppendOutputHint(allocator, out, input.len, max_output_len);
 
     var reader = bitstream.BufferedBitReader.init(input);
-    return decodeRawAutoAppendPartialWithDictionaryFromReader(allocator, &reader, 0, dictionary, out, max_output_len);
+    return decodeRawAppendFromReaderWithDistanceLimit(allocator, &reader, 0, dictionary, out, max_output_len, max_distance);
 }
 
-fn decodeRawAutoAppendPartialWithDictionaryFromReader(
+fn decodeRawAppendFromReaderWithDistanceLimit(
     allocator: std.mem.Allocator,
     reader: anytype,
     raw_base_offset: usize,
     dictionary: []const u8,
     out: *std.ArrayList(u8),
     max_output_len: ?usize,
+    max_distance: usize,
+) !DecodeResult {
+    if (max_distance == lz77.default_window_len)
+        return decodeRawAppendFromReader(allocator, reader, raw_base_offset, dictionary, out, max_output_len, null);
+    return decodeRawAppendFromReader(allocator, reader, raw_base_offset, dictionary, out, max_output_len, max_distance);
+}
+
+fn decodeRawAppendFromReader(
+    allocator: std.mem.Allocator,
+    reader: anytype,
+    raw_base_offset: usize,
+    dictionary: []const u8,
+    out: *std.ArrayList(u8),
+    max_output_len: ?usize,
+    max_distance: anytype,
 ) !DecodeResult {
     const start_len = out.items.len;
     while (true) {
         const header = try readBlockHeader(reader);
         switch (header.block_type) {
             0 => try decodeStoredBlockFromReader(allocator, reader, out, max_output_len),
-            1 => try decodeFixedBlockFromReaderFromBase(allocator, reader, out, dictionary, start_len, max_output_len),
+            1 => try decodeFixedBlockFromReaderFromBase(allocator, reader, out, dictionary, start_len, max_output_len, max_distance),
             2 => {
                 const parsed = try huffman.parseDynamicLengthsAfterHeader(header.final, reader);
                 const lit_table = try huffman.HuffmanTable(286).init(parsed.literal_lengths[0..parsed.header.hlit]);
@@ -6678,10 +6710,10 @@ fn decodeRawAutoAppendPartialWithDictionaryFromReader(
                 const lit_lookup_bits = dynamicLiteralLookupBits(parsed);
                 if (lit_lookup_bits == 9) {
                     const lit_decoder = huffman.FastDecoder(286, 9).init(lit_table);
-                    try decodeCompressedBlockFromReaderFromBase(allocator, reader, out, dictionary, start_len, max_output_len, &lit_decoder, &dist_decoder);
+                    try decodeCompressedBlockFromReaderFromBase(allocator, reader, out, dictionary, start_len, max_output_len, &lit_decoder, &dist_decoder, max_distance);
                 } else {
                     const lit_decoder = huffman.FastDecoder(286, 11).init(lit_table);
-                    try decodeCompressedBlockFromReaderFromBase(allocator, reader, out, dictionary, start_len, max_output_len, &lit_decoder, &dist_decoder);
+                    try decodeCompressedBlockFromReaderFromBase(allocator, reader, out, dictionary, start_len, max_output_len, &lit_decoder, &dist_decoder, max_distance);
                 }
             },
             else => return error.InvalidDeflateBlockType,
@@ -6952,12 +6984,16 @@ pub fn decodeRawAuto(input: []const u8, output: []u8) Error!DecodeResult {
 }
 
 pub fn decodeRawAutoWithDictionary(input: []const u8, dictionary: []const u8, output: []u8) Error!DecodeResult {
+    return decodeRawAutoWithDistanceLimit(input, dictionary, output, lz77.default_window_len);
+}
+
+fn decodeRawAutoWithDistanceLimit(input: []const u8, dictionary: []const u8, output: []u8, max_distance: usize) Error!DecodeResult {
     if (input.len == 0) return error.TruncatedFrame;
     try decode_output_alias.validate(input, dictionary, output);
     if (try decodeRawStoredOnlyIntoMaybe(input, output)) |stored| return stored;
 
     var reader = bitstream.BufferedBitReader.init(input);
-    return decodeRawAutoWithDictionaryFromReader(&reader, 0, dictionary, output);
+    return decodeRawFromReaderWithDistanceLimit(&reader, 0, dictionary, output, max_distance);
 }
 
 test "Deflate raw decode buffer alias contracts" {
@@ -7005,21 +7041,33 @@ pub fn decodeRawChunksWithDictionary(chunks: []const []const u8, compressed_scra
 }
 
 fn decodeRawAutoWithDictionaryFromReader(reader: anytype, raw_base_offset: usize, dictionary: []const u8, output: []u8) Error!DecodeResult {
+    return decodeRawFromReader(reader, raw_base_offset, dictionary, output, null);
+}
+
+fn decodeRawFromReaderWithDistanceLimit(reader: anytype, raw_base_offset: usize, dictionary: []const u8, output: []u8, max_distance: usize) Error!DecodeResult {
+    if (max_distance == lz77.default_window_len)
+        return decodeRawAutoWithDictionaryFromReader(reader, raw_base_offset, dictionary, output);
+    return decodeRawFromReader(reader, raw_base_offset, dictionary, output, max_distance);
+}
+
+fn decodeRawFromReader(reader: anytype, raw_base_offset: usize, dictionary: []const u8, output: []u8, max_distance: anytype) Error!DecodeResult {
     const Reader = switch (@typeInfo(@TypeOf(reader))) {
         .pointer => |pointer| pointer.child,
         else => @TypeOf(reader),
     };
+    const limit_distance = @TypeOf(max_distance) != @TypeOf(null);
+    const allow_semantic = Reader == bitstream.BufferedBitReader and !limit_distance;
     var out_offset: usize = 0;
     while (true) {
         const header = try readBlockHeader(reader);
         switch (header.block_type) {
             0 => try decodeStoredBlockIntoReader(reader, output, &out_offset),
-            1 => try decodeFixedBlockIntoReader(reader, output, &out_offset, dictionary),
+            1 => try decodeFixedBlockIntoReader(reader, output, &out_offset, dictionary, max_distance),
             2 => {
                 const parsed = try huffman.parseDynamicLengthsAfterHeader(header.final, reader);
                 const lit_table = try huffman.HuffmanTable(286).init(parsed.literal_lengths[0..parsed.header.hlit]);
                 const lit_lookup_bits = dynamicLiteralLookupBits(parsed);
-                if (comptime Reader == bitstream.BufferedBitReader) {
+                if (comptime allow_semantic) {
                     if (header.final and lit_lookup_bits == 9 and
                         dictionary.len == 0 and
                         !slicesOverlapForSemanticDecode(reader.input, output))
@@ -7039,7 +7087,7 @@ fn decodeRawAutoWithDictionaryFromReader(reader: anytype, raw_base_offset: usize
                     }
                 }
                 const dist_decoder = try makeDynamicDistanceDecoderFromLengths(parsed.distance_lengths[0..parsed.header.hdist]);
-                if (lit_lookup_bits == 9 and (comptime Reader != bitstream.BufferedBitReader)) {
+                if (lit_lookup_bits == 9 and (comptime !allow_semantic)) {
                     const lit_decoder = huffman.FastDecoder(286, 9).init(lit_table);
                     try decodeCompressedBlockIntoReader(
                         reader,
@@ -7048,8 +7096,9 @@ fn decodeRawAutoWithDictionaryFromReader(reader: anytype, raw_base_offset: usize
                         dictionary,
                         &lit_decoder,
                         &dist_decoder,
+                        max_distance,
                     );
-                } else if (comptime Reader == bitstream.BufferedBitReader) {
+                } else if (comptime allow_semantic) {
                     if (dictionary.len == 0 and !slicesOverlapForSemanticDecode(reader.input, output)) {
                         const semantic_dist_table = try huffman.HuffmanTable(30).init(parsed.distance_lengths[0..parsed.header.hdist]);
                         // Deep distance alphabets in the PNG corpus are dominated by
@@ -7079,14 +7128,14 @@ fn decodeRawAutoWithDictionaryFromReader(reader: anytype, raw_base_offset: usize
                         }
                     } else if (lit_lookup_bits == 9) {
                         const lit_decoder = huffman.FastDecoder(286, 9).init(lit_table);
-                        try decodeCompressedBlockIntoReader(reader, output, &out_offset, dictionary, &lit_decoder, &dist_decoder);
+                        try decodeCompressedBlockIntoReader(reader, output, &out_offset, dictionary, &lit_decoder, &dist_decoder, max_distance);
                     } else {
                         const lit_decoder = huffman.FastDecoder(286, 11).init(lit_table);
-                        try decodeCompressedBlockIntoReader(reader, output, &out_offset, dictionary, &lit_decoder, &dist_decoder);
+                        try decodeCompressedBlockIntoReader(reader, output, &out_offset, dictionary, &lit_decoder, &dist_decoder, max_distance);
                     }
                 } else {
                     const lit_decoder = huffman.FastDecoder(286, 11).init(lit_table);
-                    try decodeCompressedBlockIntoReader(reader, output, &out_offset, dictionary, &lit_decoder, &dist_decoder);
+                    try decodeCompressedBlockIntoReader(reader, output, &out_offset, dictionary, &lit_decoder, &dist_decoder, max_distance);
                 }
             },
             else => return error.InvalidDeflateBlockType,
@@ -7657,10 +7706,10 @@ fn inflateOutputCapacityHint(input_len: usize) usize {
 }
 
 fn decodeFixedBlockFromReader(allocator: std.mem.Allocator, reader: anytype, out: *std.ArrayList(u8), dictionary: []const u8, max_output_len: ?usize) !void {
-    try decodeFixedBlockFromReaderFromBase(allocator, reader, out, dictionary, 0, max_output_len);
+    try decodeFixedBlockFromReaderFromBase(allocator, reader, out, dictionary, 0, max_output_len, null);
 }
 
-fn decodeFixedBlockFromReaderFromBase(allocator: std.mem.Allocator, reader: anytype, out: *std.ArrayList(u8), dictionary: []const u8, history_start: usize, max_output_len: ?usize) !void {
+fn decodeFixedBlockFromReaderFromBase(allocator: std.mem.Allocator, reader: anytype, out: *std.ArrayList(u8), dictionary: []const u8, history_start: usize, max_output_len: ?usize, max_distance: anytype) !void {
     while (true) {
         const symbol = try huffman.decodeFixedLiteralValueFast(reader);
         if (symbol < 256) {
@@ -7672,6 +7721,7 @@ fn decodeFixedBlockFromReaderFromBase(allocator: std.mem.Allocator, reader: anyt
             const length = try decodeLength(symbol, reader);
             const distance_symbol = try huffman.decodeFixedDistanceValueFast(reader);
             const distance = try decodeDistance(distance_symbol, reader);
+            try admitMatchDistance(distance, max_distance);
             try appendMatchWithDictionaryFromBase(allocator, out, dictionary, history_start, length, distance, max_output_len);
         } else {
             return error.InvalidHuffmanCode;
@@ -7679,11 +7729,12 @@ fn decodeFixedBlockFromReaderFromBase(allocator: std.mem.Allocator, reader: anyt
     }
 }
 
-fn decodeFixedBlockIntoReader(reader: anytype, output: []u8, out_offset: *usize, dictionary: []const u8) Error!void {
+fn decodeFixedBlockIntoReader(reader: anytype, output: []u8, out_offset: *usize, dictionary: []const u8, max_distance: anytype) Error!void {
     // Most caller-buffer decodes are ordinary raw/zlib/gzip streams without a
     // preset dictionary. Keep that hot path monomorphic so every match can go
     // straight through `copyMatch` instead of rechecking dictionary boundaries.
-    if (dictionary.len == 0) return decodeFixedBlockIntoReaderNoDict(reader, output, out_offset);
+    if (@TypeOf(max_distance) == @TypeOf(null) and dictionary.len == 0)
+        return decodeFixedBlockIntoReaderNoDict(reader, output, out_offset);
     while (true) {
         const symbol = try huffman.decodeFixedLiteralValueFast(reader);
         if (symbol < 256) {
@@ -7696,6 +7747,7 @@ fn decodeFixedBlockIntoReader(reader: anytype, output: []u8, out_offset: *usize,
             const length = try decodeLength(symbol, reader);
             const distance_symbol = try huffman.decodeFixedDistanceValueFast(reader);
             const distance = try decodeDistance(distance_symbol, reader);
+            try admitMatchDistance(distance, max_distance);
             try copyMatchWithDictionary(output[0..out_offset.*], dictionary, output[out_offset.*..], length, distance);
             out_offset.* += length;
         } else {
@@ -7734,7 +7786,7 @@ fn decodeCompressedBlockFromReader(
     lit_table: anytype,
     dist_table: anytype,
 ) !void {
-    try decodeCompressedBlockFromReaderFromBase(allocator, reader, out, dictionary, 0, max_output_len, lit_table, dist_table);
+    try decodeCompressedBlockFromReaderFromBase(allocator, reader, out, dictionary, 0, max_output_len, lit_table, dist_table, null);
 }
 
 fn decodeCompressedBlockFromReaderFromBase(
@@ -7746,6 +7798,7 @@ fn decodeCompressedBlockFromReaderFromBase(
     max_output_len: ?usize,
     lit_table: anytype,
     dist_table: anytype,
+    max_distance: anytype,
 ) !void {
     while (true) {
         const symbol = try lit_table.decodeValue(reader);
@@ -7758,6 +7811,7 @@ fn decodeCompressedBlockFromReaderFromBase(
             const length = try decodeLength(symbol, reader);
             const distance_symbol = try dist_table.decodeValue(reader);
             const distance = try decodeDistance(distance_symbol, reader);
+            try admitMatchDistance(distance, max_distance);
             try appendMatchWithDictionaryFromBase(allocator, out, dictionary, history_start, length, distance, max_output_len);
         } else {
             return error.InvalidHuffmanCode;
@@ -7772,12 +7826,14 @@ fn decodeCompressedBlockIntoReader(
     dictionary: []const u8,
     lit_table: anytype,
     dist_table: anytype,
+    max_distance: anytype,
 ) Error!void {
     // Dynamic blocks dominate real-world PNG/source/text payloads. Splitting
     // the no-dictionary case avoids a per-match dictionary branch in the tight
     // caller-buffer inflate loop while leaving preset-dictionary semantics in
     // the generic path below.
-    if (dictionary.len == 0) return decodeCompressedBlockIntoReaderNoDict(reader, output, out_offset, lit_table, dist_table);
+    if (@TypeOf(max_distance) == @TypeOf(null) and dictionary.len == 0)
+        return decodeCompressedBlockIntoReaderNoDict(reader, output, out_offset, lit_table, dist_table);
     while (true) {
         const symbol = try lit_table.decodeValue(reader);
         if (symbol < 256) {
@@ -7790,6 +7846,7 @@ fn decodeCompressedBlockIntoReader(
             const length = try decodeLength(symbol, reader);
             const distance_symbol = try dist_table.decodeValue(reader);
             const distance = try decodeDistance(distance_symbol, reader);
+            try admitMatchDistance(distance, max_distance);
             try copyMatchWithDictionary(output[0..out_offset.*], dictionary, output[out_offset.*..], length, distance);
             out_offset.* += length;
         } else {
@@ -7875,6 +7932,7 @@ const PngFilter0SemanticSink = struct {
     virtual_pos: usize = 0,
     output_pos: usize = 0,
     row_remaining: usize = 0,
+    max_distance: usize = lz77.default_window_len,
 
     fn init(output: []u8, info: PngImageInfo) Error!PngFilter0SemanticSink {
         const output_len = try pngImageOutputLen(info);
@@ -7957,7 +8015,7 @@ const PngFilter0SemanticSink = struct {
     }
 
     fn copyMatch(self: *PngFilter0SemanticSink, length: usize, distance: usize) Error!void {
-        if (length == 0 or distance == 0 or distance > self.virtual_pos) return error.InvalidMatch;
+        if (length == 0 or distance == 0 or distance > @min(self.virtual_pos, self.max_distance)) return error.InvalidMatch;
         if (length > self.expected_virtual_len - self.virtual_pos) return error.OutputTooSmall;
         if (distance == 1) return self.copyRleMatch(length);
         if (distance <= 4) return self.copySmallDistanceMatchVirtual(length, distance);
@@ -8311,6 +8369,7 @@ fn decodeCompactBlockIntoWindow(
     initial_out_pos: usize,
     literal_table_: anytype,
     distance_table_: anytype,
+    max_distance: usize,
 ) Error!SemanticLinearStep {
     var out_pos = initial_out_pos;
     while (true) {
@@ -8340,6 +8399,7 @@ fn decodeCompactBlockIntoWindow(
             const distance_symbol =
                 try distance_table_.decodeValue(reader);
             const distance = try decodeDistance(distance_symbol, reader);
+            try admitMatchDistance(distance, max_distance);
             if (length > output.len - out_pos) {
                 reader.* = saved_reader;
                 return .{
@@ -8904,6 +8964,10 @@ inline fn decodeDistance(symbol: u16, reader: anytype) Error!usize {
     if (symbol < 4) return symbol + 1;
     const entry = distance_table[symbol];
     return entry.base + try readDeflateExtraBits(reader, entry.extra_bits);
+}
+
+inline fn admitMatchDistance(distance: usize, maximum: anytype) error{InvalidMatch}!void {
+    if (@TypeOf(maximum) != @TypeOf(null) and distance > maximum) return error.InvalidMatch;
 }
 
 inline fn readDeflateExtraBits(reader: anytype, count: u6) Error!usize {
@@ -10292,12 +10356,13 @@ fn parseZlibHeaderFromChunks(chunks: []const []const u8, dictionary: ?[]const u8
     try zlib_header_wire.admitWindow(window_bits, options.max_window_bits);
     try wrapper_count.admitMember(0, options.max_members);
     const uses_dictionary = (flg & 0x20) != 0;
-    if (!uses_dictionary) return .{ .data_offset = 2, .uses_dictionary = false };
+    const max_distance = zlib_header_wire.maxDistance(window_bits, options.enforce_window_distance);
+    if (!uses_dictionary) return .{ .data_offset = 2, .uses_dictionary = false, .max_distance = max_distance };
 
     const dictionary_id = try readChunkedBigU32(chunks, 2);
     const actual_dictionary = dictionary orelse return error.NeedDictionary;
     if (checksum.adler32(actual_dictionary) != dictionary_id) return error.ChecksumMismatch;
-    return .{ .data_offset = 6, .uses_dictionary = true };
+    return .{ .data_offset = 6, .uses_dictionary = true, .max_distance = max_distance };
 }
 
 fn validateZlibFooterChunksWithOptions(chunks: []const []const u8, footer_offset: usize, actual: u32, options: ZlibDecodeOptions) Error!void {
@@ -10329,7 +10394,7 @@ fn decodeZlibChunksWithOptionalDictionaryAndOptionsDirectKnownTotal(chunks: []co
 
     const raw_dictionary = if (header.uses_dictionary) dictionary.? else "";
     var reader = try bitstream.ChunkedSpanBitReader.initAtKnownTotal(chunks, header.data_offset, total_len);
-    const raw = try decodeRawAutoWithDictionaryFromReader(&reader, header.data_offset, raw_dictionary, output);
+    const raw = try decodeRawFromReaderWithDistanceLimit(&reader, header.data_offset, raw_dictionary, output, header.max_distance);
     const footer_offset = header.data_offset + raw.input_read;
     const actual_adler = if (options.ignore_adler) 0 else checksum.adler32(output[0..raw.output_written]);
     try validateZlibFooterChunksWithKnownTotal(chunks, total_len, footer_offset, actual_adler, options);
@@ -11558,7 +11623,7 @@ fn zlibProbeFailureMemberIndex(input: []const u8, dictionary: ?[]const u8, scrat
         const raw_offset = offset + header.data_offset;
         const raw_input = input[raw_offset..];
         if (raw_input.len == 0) return .{ .index = member_index, .offset = offset };
-        const raw = decodeRawAutoWithDictionary(raw_input, raw_dictionary, scratch) catch return .{ .index = member_index, .offset = offset };
+        const raw = decodeRawAutoWithDistanceLimit(raw_input, raw_dictionary, scratch, header.max_distance) catch return .{ .index = member_index, .offset = offset };
         const footer_offset = raw_offset + raw.input_read;
         const actual_adler = if (options.ignore_adler) 0 else checksum.adler32(scratch[0..raw.output_written]);
         validateZlibFooterPartialWithOptions(input, footer_offset, actual_adler, options) catch return .{ .index = member_index, .offset = offset };
@@ -11581,7 +11646,7 @@ fn zlibProbeMemberCount(input: []const u8, dictionary: ?[]const u8, scratch: []u
         const raw_offset = offset + header.data_offset;
         const raw_input = input[raw_offset..];
         if (raw_input.len == 0) return null;
-        const raw = decodeRawAutoWithDictionary(raw_input, raw_dictionary, scratch) catch return null;
+        const raw = decodeRawAutoWithDistanceLimit(raw_input, raw_dictionary, scratch, header.max_distance) catch return null;
         const footer_offset = raw_offset + raw.input_read;
         const actual_adler = if (options.ignore_adler) 0 else checksum.adler32(scratch[0..raw.output_written]);
         validateZlibFooterPartialWithOptions(input, footer_offset, actual_adler, options) catch return null;
@@ -12720,6 +12785,7 @@ pub const PngStreamingZlibScanlineDecoder = struct {
     options: ZlibDecodeOptions = .{},
     reader: bitstream.BufferedBitReader = bitstream.BufferedBitReader.init(""),
     raw_base_offset: usize = 0,
+    max_distance: usize = lz77.default_window_len,
     block_kind: BlockKind = .need_header,
     final_block: bool = false,
     stored_remaining: usize = 0,
@@ -12824,6 +12890,7 @@ pub const PngStreamingZlibScanlineDecoder = struct {
             .reader = bitstream.BufferedBitReader.init(input[header.data_offset..]),
             .raw_base_offset = header.data_offset,
             .history = history_scratch[0..history_scratch_len],
+            .max_distance = header.max_distance,
             .filtered_row_scratch = filtered_row_scratch[0..info.row_len],
             .previous_row_scratch = previous_row_scratch[0..info.row_len],
             .row_len = info.row_len,
@@ -12846,6 +12913,7 @@ pub const PngStreamingZlibScanlineDecoder = struct {
             .reader = bitstream.BufferedBitReader.init(input[header.data_offset..]),
             .raw_base_offset = header.data_offset,
             .history = history_scratch[0..history_scratch_len],
+            .max_distance = header.max_distance,
         };
     }
 
@@ -13053,7 +13121,7 @@ pub const PngStreamingZlibScanlineDecoder = struct {
 
     fn startPendingMatch(self: *PngStreamingZlibScanlineDecoder, length: usize, distance: usize) Error!void {
         if (length == 0) return error.InvalidMatch;
-        if (distance == 0 or distance > self.history_len) return error.InvalidMatch;
+        if (distance == 0 or distance > @min(self.history_len, self.max_distance)) return error.InvalidMatch;
         self.pending_match_remaining = length;
         self.pending_match_distance = distance;
     }
@@ -13134,6 +13202,7 @@ pub const PngStreamingZlibChunkedScanlineDecoder = struct {
     options: ZlibDecodeOptions = .{},
     reader: bitstream.ChunkedSpanBitReader = undefined,
     raw_base_offset: usize = 0,
+    max_distance: usize = lz77.default_window_len,
     block_kind: BlockKind = .need_header,
     final_block: bool = false,
     stored_remaining: usize = 0,
@@ -13240,6 +13309,7 @@ pub const PngStreamingZlibChunkedScanlineDecoder = struct {
             .reader = try bitstream.ChunkedSpanBitReader.initAtKnownTotal(chunks, header.data_offset, total_len),
             .raw_base_offset = 0,
             .history = history_scratch[0..history_scratch_len],
+            .max_distance = header.max_distance,
             .filtered_row_scratch = filtered_row_scratch[0..info.row_len],
             .previous_row_scratch = previous_row_scratch[0..info.row_len],
             .row_len = info.row_len,
@@ -13264,6 +13334,7 @@ pub const PngStreamingZlibChunkedScanlineDecoder = struct {
             .reader = try bitstream.ChunkedSpanBitReader.initAtKnownTotal(chunks, header.data_offset, total_len),
             .raw_base_offset = 0,
             .history = history_scratch[0..history_scratch_len],
+            .max_distance = header.max_distance,
         };
     }
 
@@ -13470,7 +13541,7 @@ pub const PngStreamingZlibChunkedScanlineDecoder = struct {
 
     fn startPendingMatch(self: *PngStreamingZlibChunkedScanlineDecoder, length: usize, distance: usize) Error!void {
         if (length == 0) return error.InvalidMatch;
-        if (distance == 0 or distance > self.history_len) return error.InvalidMatch;
+        if (distance == 0 or distance > @min(self.history_len, self.max_distance)) return error.InvalidMatch;
         self.pending_match_remaining = length;
         self.pending_match_distance = distance;
     }
@@ -14123,6 +14194,7 @@ pub fn decodePngWindowedZlibImageWithOptions(
                     null,
                     false,
                     false,
+                    zlib_header.max_distance,
                 );
             },
             2 => {
@@ -14143,10 +14215,8 @@ pub fn decodePngWindowedZlibImageWithOptions(
                         &literal_table_,
                         &distance_table_,
                     );
-                const semantic = single_distance or semantic_decoder.init(
-                    &literal_table_,
-                    &distance_table_,
-                );
+                const semantic = zlib_header.max_distance == lz77.default_window_len and
+                    (single_distance or semantic_decoder.init(&literal_table_, &distance_table_));
                 stream_done = try decodePngWindowedBlock(
                     &reader,
                     &image,
@@ -14159,6 +14229,7 @@ pub fn decodePngWindowedZlibImageWithOptions(
                         parsed.literal_max_bits,
                         parsed.distance_max_bits,
                     ),
+                    zlib_header.max_distance,
                 );
             },
             else => return error.InvalidDeflateBlockType,
@@ -14192,6 +14263,7 @@ fn decodePngWindowedBlock(
     semantic_decoder: ?*const SemanticDynamicDecoder,
     single_distance: bool,
     prefer_non_overlap: bool,
+    max_distance: usize,
 ) Error!bool {
     while (true) {
         const step = if (semantic_decoder) |decoder|
@@ -14223,6 +14295,7 @@ fn decodePngWindowedBlock(
                 image.window.write_pos,
                 literal_table_,
                 distance_table_,
+                max_distance,
             );
         const block_done = step.status == .end_of_block;
         const stream_done = block_done and final_block;
@@ -14412,12 +14485,10 @@ pub fn decodePngWindowedRle258ZlibImageWithOptions(
 
     while (true) {
         const old_write_pos = image.window.write_pos;
-        const step = try decodeSemanticDynamicBlockIntoRle258Window(
-            &reader,
-            image.decodeOutput(),
-            old_write_pos,
-            &decoder,
-        );
+        const step = if (zlib_header.max_distance == lz77.default_window_len)
+            try decodeSemanticDynamicBlockIntoRle258Window(&reader, image.decodeOutput(), old_write_pos, &decoder)
+        else
+            try decodeCompactBlockIntoWindow(&reader, image.decodeOutput(), old_write_pos, &literal_table_, &distance_table_, zlib_header.max_distance);
         const final = step.status == .end_of_block;
         const released = try image.consumeStep(
             old_write_pos,
@@ -14799,6 +14870,7 @@ pub fn decodePngFilter0DynamicZlibImageWithOptions(
     const zlib_header = try parseZlibDecodeHeader(input, null, options, 0);
     var reader = bitstream.BufferedBitReader.init(input[zlib_header.data_offset..]);
     var sink = try PngFilter0SemanticSink.init(image_output, info);
+    sink.max_distance = zlib_header.max_distance;
     var linear_block_scratch: [png_filter0_linear_block_scratch_len]u8 = undefined;
     // When every dynamic block stays on the bounded linear path, the scratch
     // still contains the virtual PNG filter bytes. Fold Adler-32 from that
@@ -16308,7 +16380,7 @@ fn decodeZlibPrefixWithOptionalDictionaryAndOptions(input: []const u8, output: [
     }
 
     var reader = bitstream.BufferedBitReader.init(input[header.data_offset..]);
-    const raw = try decodeRawAutoWithDictionaryFromReader(&reader, 0, raw_dictionary, output);
+    const raw = try decodeRawFromReaderWithDistanceLimit(&reader, 0, raw_dictionary, output, header.max_distance);
     const footer_offset = header.data_offset + raw.input_read;
     const actual_adler = if (options.ignore_adler) 0 else checksum.adler32(output[0..raw.output_written]);
     try validateZlibFooterPartialWithOptions(input, footer_offset, actual_adler, options);
@@ -16481,7 +16553,7 @@ fn decodeZlibAppendWithOptionalDictionaryAndOptionsLimited(
     try rejectReservedFirstBlockBeforeAlloc(raw_input);
 
     const before_member = out.items.len;
-    const raw = try decodeRawAutoAppendPartialWithDictionary(allocator, raw_input, raw_dictionary, out, absolute_limit);
+    const raw = try decodeRawAppendWithDistanceLimit(allocator, raw_input, raw_dictionary, out, absolute_limit, header.max_distance);
     const footer_offset = header.data_offset + raw.input_read;
     const actual_adler = if (options.ignore_adler) 0 else checksum.adler32(out.items[before_member..]);
     try validateZlibFooterWithOptions(input, footer_offset, actual_adler, options);
@@ -16651,7 +16723,7 @@ fn decodeZlibConcatenatedWithOptionalDictionaryAndOptions(input: []const u8, out
         }
 
         const before_member = out_offset;
-        const raw = try decodeRawAutoWithDictionary(raw_input, raw_dictionary, output[out_offset..]);
+        const raw = try decodeRawAutoWithDistanceLimit(raw_input, raw_dictionary, output[out_offset..], header.max_distance);
         out_offset += raw.output_written;
         const footer_offset = raw_offset + raw.input_read;
         const actual_adler = if (options.ignore_adler) 0 else checksum.adler32(output[before_member..out_offset]);
@@ -16679,7 +16751,8 @@ pub fn decodeZlibConcatenatedWithDictionarySetAndOptions(input: []const u8, outp
         const dictionary = if (info.dictionary_id) |id| dictionaries.find(id) orelse return error.NeedDictionary else "";
         const raw_offset = offset + info.data_offset;
         const before_stream = out_offset;
-        const raw = try decodeRawAutoWithDictionary(input[raw_offset..], dictionary, output[out_offset..]);
+        const max_distance = if (options.enforce_window_distance) info.window_size else lz77.default_window_len;
+        const raw = try decodeRawAutoWithDistanceLimit(input[raw_offset..], dictionary, output[out_offset..], max_distance);
         out_offset += raw.output_written;
         const footer_offset = raw_offset + raw.input_read;
         const actual_adler = if (options.ignore_adler) 0 else checksum.adler32(output[before_stream..out_offset]);
@@ -16926,7 +16999,7 @@ fn decodeZlibChunksAllocWithOptionalDictionaryAndOptionsLimited(allocator: std.m
     try reserveInflateAppendOutputHint(allocator, &out, compressed_len, max_output_len);
 
     var reader = try bitstream.ChunkedSpanBitReader.initAtKnownTotal(chunks, header.data_offset, compressed_len);
-    const raw = try decodeRawAutoAppendPartialWithDictionaryFromReader(allocator, &reader, header.data_offset, raw_dictionary, &out, max_output_len);
+    const raw = try decodeRawAppendFromReaderWithDistanceLimit(allocator, &reader, header.data_offset, raw_dictionary, &out, max_output_len, header.max_distance);
     const footer_offset = header.data_offset + raw.input_read;
     const actual_adler = if (options.ignore_adler) 0 else checksum.adler32(out.items);
     try validateZlibFooterChunksWithKnownTotal(chunks, compressed_len, footer_offset, actual_adler, options);
@@ -16975,7 +17048,7 @@ fn decodeZlibChunksAppendWithOptionalDictionaryAndOptionsLimited(
     try reserveInflateAppendOutputHint(allocator, out, compressed_len, absolute_limit);
     var reader = try bitstream.ChunkedSpanBitReader.initAtKnownTotal(chunks, header.data_offset, compressed_len);
     const before_member = out.items.len;
-    const raw = try decodeRawAutoAppendPartialWithDictionaryFromReader(allocator, &reader, header.data_offset, raw_dictionary, out, absolute_limit);
+    const raw = try decodeRawAppendFromReaderWithDistanceLimit(allocator, &reader, header.data_offset, raw_dictionary, out, absolute_limit, header.max_distance);
     const footer_offset = header.data_offset + raw.input_read;
     const actual_adler = if (options.ignore_adler) 0 else checksum.adler32(out.items[before_member..]);
     try validateZlibFooterChunksWithKnownTotal(chunks, compressed_len, footer_offset, actual_adler, options);
@@ -17064,7 +17137,7 @@ fn decodeZlibConcatenatedAllocLimitedInternal(allocator: std.mem.Allocator, inpu
         }
 
         const before_member = out.items.len;
-        const raw = try decodeRawAutoAppendPartialWithDictionary(allocator, raw_input, raw_dictionary, &out, max_output_len);
+        const raw = try decodeRawAppendWithDistanceLimit(allocator, raw_input, raw_dictionary, &out, max_output_len, header.max_distance);
         const footer_offset = raw_offset + raw.input_read;
         const actual_adler = if (options.ignore_adler) 0 else checksum.adler32(out.items[before_member..]);
         try validateZlibFooterPartialWithOptions(input, footer_offset, actual_adler, options);
@@ -17108,7 +17181,7 @@ fn decodeZlibConcatenatedAppendLimitedInternal(allocator: std.mem.Allocator, out
         }
 
         const before_member = out.items.len;
-        const raw = try decodeRawAutoAppendPartialWithDictionary(allocator, raw_input, raw_dictionary, out, absolute_limit);
+        const raw = try decodeRawAppendWithDistanceLimit(allocator, raw_input, raw_dictionary, out, absolute_limit, header.max_distance);
         const footer_offset = raw_offset + raw.input_read;
         const actual_adler = if (options.ignore_adler) 0 else checksum.adler32(out.items[before_member..]);
         try validateZlibFooterPartialWithOptions(input, footer_offset, actual_adler, options);
@@ -17146,6 +17219,15 @@ fn decodeZlibAllocWithOptionalDictionaryAndOptionsLimited(allocator: std.mem.All
     }
 
     if (try decodeZlibAllocSmallIntoMaybe(allocator, input, header, raw_dictionary, options, max_output_len)) |decoded| return decoded;
+
+    if (header.max_distance < lz77.default_window_len) {
+        var out: std.ArrayList(u8) = .empty;
+        defer out.deinit(allocator);
+        const raw = try decodeRawAppendWithDistanceLimit(allocator, raw_input, raw_dictionary, &out, max_output_len, header.max_distance);
+        const actual_adler = if (options.ignore_adler) 0 else checksum.adler32(out.items);
+        try validateZlibFooterWithOptions(input, header.data_offset + raw.input_read, actual_adler, options);
+        return out.toOwnedSlice(allocator);
+    }
 
     const raw = try decodeRawAutoAllocPartialWithDictionary(allocator, raw_input, raw_dictionary, max_output_len);
     errdefer raw.deinit(allocator);
@@ -17186,7 +17268,7 @@ fn decodeZlibAllocSmallIntoMaybe(
     var scratch: [stack_inflate_alloc_scratch_len]u8 = undefined;
     const decode_buffer = if (max_output_len) |limit| scratch[0..@min(limit, scratch.len)] else scratch[0..];
     var reader = bitstream.BufferedBitReader.init(input[header.data_offset..]);
-    const raw = decodeRawAutoWithDictionaryFromReader(&reader, 0, raw_dictionary, decode_buffer) catch |err| switch (err) {
+    const raw = decodeRawFromReaderWithDistanceLimit(&reader, 0, raw_dictionary, decode_buffer, header.max_distance) catch |err| switch (err) {
         error.OutputTooSmall => return null,
         else => return err,
     };
@@ -19122,6 +19204,7 @@ fn decodeGzipAllocFooterSize(allocator: std.mem.Allocator, input: []const u8, da
 const ZlibHeader = struct {
     data_offset: usize,
     uses_dictionary: bool,
+    max_distance: usize,
 };
 
 pub fn parseZlibHeaderInfo(input: []const u8) Error!ZlibHeaderInfo {
@@ -19167,11 +19250,12 @@ fn parseZlibHeader(input: []const u8, dictionary: ?[]const u8) Error!ZlibHeader 
 
 fn parseZlibDecodeHeader(input: []const u8, dictionary: ?[]const u8, options: ZlibDecodeOptions, completed: usize) Error!ZlibHeader {
     const info = try parseZlibDecodeHeaderInfo(input, options, completed);
-    if (!info.uses_dictionary) return .{ .data_offset = info.data_offset, .uses_dictionary = false };
+    const max_distance = if (options.enforce_window_distance) info.window_size else lz77.default_window_len;
+    if (!info.uses_dictionary) return .{ .data_offset = info.data_offset, .uses_dictionary = false, .max_distance = max_distance };
 
     const actual_dictionary = dictionary orelse return error.NeedDictionary;
     if (checksum.adler32(actual_dictionary) != info.dictionary_id.?) return error.ChecksumMismatch;
-    return .{ .data_offset = info.data_offset, .uses_dictionary = true };
+    return .{ .data_offset = info.data_offset, .uses_dictionary = true, .max_distance = max_distance };
 }
 
 const gzip_header = [_]u8{ 0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x03 };

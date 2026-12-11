@@ -45,6 +45,8 @@ pub fn Decoder(comptime Codec: type) type {
             ignore_zlib_adler: bool = false,
             /// Limit the declared window only when zlib is selected.
             max_zlib_window_bits: u4 = 15,
+            /// Reject zlib matches outside their member's declared window.
+            enforce_zlib_window_distance: bool = false,
             ignore_gzip_crc32: bool = false,
             ignore_gzip_isize: bool = false,
             max_gzip_header_metadata_len: usize = 1 << 20,
@@ -550,6 +552,7 @@ pub fn Decoder(comptime Codec: type) type {
                 .allow_concatenated = options.allow_concatenated,
                 .ignore_adler = options.ignore_zlib_adler,
                 .max_window_bits = options.max_zlib_window_bits,
+                .enforce_window_distance = options.enforce_zlib_window_distance,
                 .allow_trailing_data = options.allow_trailing_data,
             };
         }

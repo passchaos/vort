@@ -17,3 +17,7 @@ pub fn admitWindow(declared: u4, maximum: u4) error{ InvalidBlockPlan, OutputLim
     if (maximum < 8) return error.InvalidBlockPlan;
     if (declared > maximum) return error.OutputLimitExceeded;
 }
+
+pub fn maxDistance(bits: u4, enforce: bool) usize {
+    return @as(usize, 1) << if (enforce) bits else 15;
+}

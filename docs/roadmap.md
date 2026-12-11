@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- The zlib decoder can enforce each member's declared match-distance limit
+  through the same options used by one-shot, progressive, and PNG decoding.
+  [Strict window distance](formats/codec-format-controls.md#enforce-the-declared-match-distance)
 - Deflate and Deflate64 incremental decoding can export its sliding history
   during a block. The snapshot includes retained preset bytes and plaintext
   already delivered through raw, zlib, and gzip paths. [History export contract](formats/deflate-dictionary-borrows.md#exporting-retained-history)

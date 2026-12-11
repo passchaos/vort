@@ -61,14 +61,48 @@ Each zlib member first validates its complete CMF/FLG bytes. A declared window
 above the configured limit returns `OutputLimitExceeded` before reading DICTID
 or decoding that member. A limit below 8 returns `InvalidBlockPlan` after fixed
 header validation. A recognized next member cannot be ignored as trailing data
-when its window exceeds the limit. This is a limit on the declaration, not a
-change to match-distance compatibility or the size of caller-owned history.
+when its window exceeds the limit. The admission limit applies to the
+declaration and leaves the caller-owned history requirement unchanged.
 
 `test-zlib-or-gzip-auto`, `test-zlib-or-gzip-auto-x86`, and
 `test-zlib-or-gzip-auto-wasm` exercise this policy on the three execution targets.
 For the same small stored payload, system libz 1.2.11 and local zlib-ng 1.3.2
 both accepted exactly the declarations at or below the selected 8-, 9-, or
 15-bit cap, in `inflateInit2` direct and auto modes (`wbits` and `32 + wbits`).
+
+### Enforce the declared match distance
+
+Set `ZlibDecodeOptions.enforce_window_distance` or
+`ZlibIncrementalDecoder.Options.enforce_window_distance` to true to reject
+matches farther back than the CMF/CINFO window in each member. The
+autodetector uses `ZlibOrGzipDecodeOptions.zlib.enforce_window_distance` for
+whole-buffer calls and `enforce_zlib_window_distance` for incremental calls.
+Both default to false. The option applies to zlib members only.
+
+A match exactly at the declared distance is legal when the history contains
+its source. A farther match returns `InvalidMatch` before copying it.
+Preset DICTID validation still hashes the full dictionary, and an accepted
+preset cannot authorize a distance beyond the window. The check is
+independent of Adler validation and the header admission limit above.
+Decode into caller buffers and incrementally published output can retain the
+prefix before the error. The append APIs keep their existing rollback contract.
+
+The limit also applies to direct chunks, concatenated decode and PNG
+consumers of these options. A declared 32 KiB window uses the existing
+match kernels. Smaller strict windows use a distance-limited loop where
+required. The option leaves the caller-owned history requirement unchanged.
+
+For the upstream comparison, compress `prefix + prefix[:300]` as raw
+Deflate at level 9, where `prefix = random.Random(320).randbytes(1024)`.
+Wrap it with CMF `0x18`, computed FCHECK and the plaintext Adler-32.
+The 1,094-byte fixture has SHA-256
+`fc96d988ae3ef39db7d9e3abc547acd5e76661b962bfe57549796d929f4cf91d`.
+Default zlib 1.3.1, zlib-ng 1.3.2 and Vort produce 1,324 bytes.
+zlib built with `INFLATE_STRICT`, zlib-ng with `WITH_INFLATE_STRICT=ON`,
+and Vort with the option enabled produce a valid 1,025-byte prefix before
+rejecting the distance. The Vort regression also tests the exact boundary
+and the first excessive distance under native and 32-bit WASI.
+[zlib distance check](https://github.com/madler/zlib/blob/51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf/inflate.c#L1122) · [zlib-ng distance check](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L1052)
 
 ## Zstd content checksum policy
 
