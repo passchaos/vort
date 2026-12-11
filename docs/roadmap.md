@@ -9,6 +9,8 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Brotli planned encoders can share caller-owned RAW and serialized matching
+  indices across independent instances. [Prepared dictionaries](formats/brotli-prepared-dictionary.md)
 - Deflate incremental decoders can report exact compressed and decoded
   coordinates for active codes and stored payloads.
   [Payload positions](formats/deflate-wide-decode.md#inspect-the-active-payload-unit)

@@ -42,6 +42,8 @@ pub const Dictionary = struct {
     /// Set false to supply the complete compound order in raw_prefixes.
     /// The serialized dictionary still provides its words and transforms.
     append_serialized_prefix: bool = true,
+    /// Optional immutable matching indices for these exact attachments.
+    prepared: ?*const @import("encoder/prepared_dictionary.zig").PreparedEncodeDictionary = null,
 
     pub fn validate(self: Dictionary) ValidationError!void {
         _ = try self.totalSize();

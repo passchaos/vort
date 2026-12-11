@@ -3,6 +3,7 @@
 //! and a later block may overwrite them. Immutable readers may share storage.
 const std = @import("std");
 const overlaps = @import("../../encoder/hq_codec/alias.zig").overlaps;
+const PreparedEncodeDictionary = @import("../../encoder/prepared_dictionary.zig").PreparedEncodeDictionary;
 const max_raw_prefixes = @import("../../shared_dictionary.zig").max_raw_prefixes;
 const TotalState = @import("../../encoder/total_budget/state.zig").State;
 pub const Error = error{ InvalidBlockPlan, IntegerOverflow };
@@ -27,9 +28,14 @@ pub fn validateNextStream(self: anytype, options: anytype) Error!void {
     if (@hasField(@TypeOf(options.stream), "shared_dictionary")) {
         const dictionary = options.stream.shared_dictionary;
         try protectNextStream(self, options, try dictionaryDescriptorBytes(dictionary));
+        if (dictionary.prepared) |prepared| {
+            try protectNextStream(self, options, prepared);
+            if (prepared.matches(dictionary)) return;
+        }
         for (dictionary.raw_prefixes) |prefix| try protectNextStream(self, options, prefix);
         if (dictionary.serialized) |view| {
-            try protectNextStream(self, options, std.mem.asBytes(view));
+            const view_bytes: []const u8 = std.mem.asBytes(view);
+            try protectNextStream(self, options, view_bytes);
             try protectNextStream(self, options, view.encoded);
         }
     }
@@ -41,26 +47,26 @@ fn validateAllocatorProfile(self: anytype) Error!void {
     }
 }
 
-fn protectNextStream(self: anytype, options: anytype, reader: []const u8) Error!void {
-    if (overlaps(std.mem.asBytes(self), reader) or ownedOverlap(self, reader, false, false) or
+fn protectNextStream(self: anytype, options: anytype, reader: anytype) Error!void {
+    if (borrowOverlaps(reader, std.mem.asBytes(self)) or ownedOverlap(self, reader, false, false) or
         ownedOverlap(&options, reader, true, false)) return error.InvalidBlockPlan;
     if (self.memory_binding.lease) |lease| {
         if (lease.state) |state| {
             if (state.profile) |profile|
-                if (overlaps(std.mem.asBytes(profile), reader)) return error.InvalidBlockPlan;
+                if (borrowOverlaps(reader, std.mem.asBytes(profile))) return error.InvalidBlockPlan;
         }
     }
     if (TotalState.fromAllocator(self.allocator)) |state| {
-        if (overlaps(std.mem.asBytes(state), reader)) return error.InvalidBlockPlan;
+        if (borrowOverlaps(reader, std.mem.asBytes(state))) return error.InvalidBlockPlan;
         if (state.profile) |profile|
-            if (overlaps(std.mem.asBytes(profile), reader)) return error.InvalidBlockPlan;
+            if (borrowOverlaps(reader, std.mem.asBytes(profile))) return error.InvalidBlockPlan;
     }
 }
 
 pub fn validate(self: anytype, input: []const u8, output: []u8) Error!void {
     const receiver = std.mem.asBytes(self);
     if (overlaps(input, output) or overlaps(receiver, input) or overlaps(receiver, output) or
-        ownedOverlap(self, input, true, false) or ownedOverlap(self, output, true, false))
+        ownedOverlap(self, input, true, false) or ownedOverlap(self, @as([]const u8, output), true, false))
         return error.InvalidBlockPlan;
     if (TotalState.fromAllocator(self.allocator)) |state| {
         if (overlaps(std.mem.asBytes(state), input) or overlaps(std.mem.asBytes(state), output))
@@ -82,30 +88,44 @@ pub fn validate(self: anytype, input: []const u8, output: []u8) Error!void {
     if (self.prefix_written) try stateBorrows(self, output, &self.codec_state);
 }
 
+/// Before reusing an encoder, reject every allocation or observer that may
+/// be written or released while the prepared dictionary is borrowed.
+pub fn validatePreparedWriter(self: anytype, prepared: *const PreparedEncodeDictionary) Error!void {
+    try protect(self, "", prepared, false);
+}
+
 fn listBytes(list: anytype) []const u8 {
     return std.mem.sliceAsBytes(list.items.ptr[0..list.capacity]);
 }
 
+fn borrowOverlaps(reader: anytype, writer: []const u8) bool {
+    if (@TypeOf(reader) == *const PreparedEncodeDictionary)
+        return writer.len != 0 and reader.overlaps(writer);
+    return overlaps(reader, writer);
+}
+
 /// The explicit field groups mirror the stored/static/planned owners. No
 /// allocator context or borrowed dictionary pointer is followed as ownership.
-fn ownedOverlap(object: anytype, bytes: []const u8, profiles: bool, skip_snapshot: bool) bool {
-    if (bytes.len == 0) return false;
+fn ownedOverlap(object: anytype, reader: anytype, profiles: bool, skip_snapshot: bool) bool {
+    const prepared = @TypeOf(reader) == *const PreparedEncodeDictionary;
+    if (!prepared and reader.len == 0) return false;
     const T = @TypeOf(object.*);
-    inline for (.{ "plain", "pending", "tokens", "commands", "history", "candidate_wire", "best_wire", "adaptive_single_wire", "adaptive_split_wire", "adaptive_grid_wire", "adaptive_grid_candidate_wire", "history_snapshot", "adaptive_split_history", "adaptive_grid_history", "prev", "head", "table" }) |field| {
+    const prepared_lists = if (prepared) .{ "output", "optimal_commands", "costs", "steps", "compact_head", "compact_prev", "ordinals", "four_prev" } else .{};
+    inline for (.{ "plain", "pending", "tokens", "commands", "history", "candidate_wire", "best_wire", "adaptive_single_wire", "adaptive_split_wire", "adaptive_grid_wire", "adaptive_grid_candidate_wire", "history_snapshot", "adaptive_split_history", "adaptive_grid_history", "prev", "head", "table" } ++ prepared_lists) |field| {
         if (@hasField(T, field)) {
             const F = @TypeOf(@field(object.*, field));
             if (@typeInfo(F) == .@"struct" and @hasField(F, "items") and @hasField(F, "capacity"))
-                if (overlaps(listBytes(@field(object.*, field)), bytes)) return true;
+                if (borrowOverlaps(reader, listBytes(@field(object.*, field)))) return true;
         }
     }
     inline for (.{ "buckets", "heads", "entries", "heads2", "heads3", "heads4", "nodes", "candidates", "words" }) |field| {
         if (@hasField(T, field))
-            if (overlaps(std.mem.sliceAsBytes(@field(object.*, field)), bytes)) return true;
+            if (borrowOverlaps(reader, std.mem.sliceAsBytes(@field(object.*, field)))) return true;
     }
     inline for (.{ "input_storage", "descriptors", "data", "serialized_storage" }) |field| {
         if (@hasField(T, field)) {
             if (@field(object.*, field)) |storage|
-                if (overlaps(std.mem.sliceAsBytes(storage), bytes)) return true;
+                if (borrowOverlaps(reader, std.mem.sliceAsBytes(storage))) return true;
         }
     }
     inline for (.{ "budget", "model", "serialized_view", "state" }) |field| {
@@ -113,47 +133,66 @@ fn ownedOverlap(object: anytype, bytes: []const u8, profiles: bool, skip_snapsho
             const F = @TypeOf(@field(object.*, field));
             if (@typeInfo(F) == .optional) {
                 if (@field(object.*, field)) |owned|
-                    if (overlaps(std.mem.asBytes(owned), bytes)) return true;
-            } else if (overlaps(std.mem.asBytes(@field(object.*, field)), bytes)) return true;
+                    if (borrowOverlaps(reader, std.mem.asBytes(owned))) return true;
+            } else if (borrowOverlaps(reader, std.mem.asBytes(@field(object.*, field)))) return true;
         }
     }
     if (profiles) {
         inline for (.{ "profile", "memory_profile" }) |field| {
             if (@hasField(T, field)) {
                 if (@field(object.*, field)) |profile|
-                    if (overlaps(std.mem.asBytes(profile), bytes)) return true;
+                    if (borrowOverlaps(reader, std.mem.asBytes(profile))) return true;
             }
         }
     }
-    inline for (.{ "codec_state", "memory_binding", "options", "stream", "greedy_scratch", "dictionary_greedy_scratch", "fragment_scratch", "hq_state", "compound", "serialized", "chunk_storage", "raw_storage" }) |field| {
+    const prepared_owners = if (prepared) .{ "stream_state", "optimal_scratch", "index", "ordinal" } else .{};
+    inline for (.{ "codec_state", "memory_binding", "options", "stream", "greedy_scratch", "dictionary_greedy_scratch", "fragment_scratch", "hq_state", "compound", "serialized", "chunk_storage", "raw_storage" } ++ prepared_owners) |field| {
         if (@hasField(T, field)) {
             const F = @TypeOf(@field(object.*, field));
             if (@typeInfo(F) == .@"struct")
-                if (ownedOverlap(&@field(object.*, field), bytes, profiles, skip_snapshot)) return true;
+                if (ownedOverlap(&@field(object.*, field), reader, profiles, skip_snapshot)) return true;
         }
     }
-    inline for (.{ "compound_matcher", "serialized_matcher", "matcher", "provider", "builtin", "lease", "hq" }) |field| {
+    const prepared_controls = if (prepared) .{"total_memory_lease"} else .{};
+    inline for (.{ "compound_matcher", "serialized_matcher", "matcher", "provider", "builtin", "lease", "hq" } ++ prepared_controls) |field| {
         if (@hasField(T, field)) {
-            if (@field(object.*, field)) |*nested|
-                if (ownedOverlap(nested, bytes, profiles, skip_snapshot)) return true;
+            const nested = &@field(object.*, field);
+            if (@typeInfo(@TypeOf(nested.*)) == .optional) {
+                if (nested.*) |*value|
+                    if (ownedOverlap(value, reader, profiles, skip_snapshot)) return true;
+            } else if (prepared and ownedOverlap(nested, reader, profiles, skip_snapshot)) return true;
         }
+    }
+    if (@hasField(T, "matchers") and object.matchers == .owned) {
+        if (ownedOverlap(&object.matchers.owned, reader, profiles, skip_snapshot)) return true;
+    }
+    if (prepared and @hasField(T, "literal_context_workspace")) {
+        const buffers = &object.literal_context_workspace.buffers;
+        for (buffers.analysis) |maybe_analysis| {
+            if (maybe_analysis) |analysis|
+                if (borrowOverlaps(reader, std.mem.asBytes(analysis))) return true;
+        }
+        if (buffers.tree_score_cache) |cache|
+            if (borrowOverlaps(reader, std.mem.asBytes(cache))) return true;
+        if (buffers.entropy_weights.dense) |dense|
+            if (borrowOverlaps(reader, std.mem.sliceAsBytes(dense))) return true;
     }
     if (!skip_snapshot and @hasField(T, "alias_snapshot")) {
         if (object.alias_snapshot) |*snapshot|
-            if (ownedOverlap(snapshot, bytes, profiles, false)) return true;
+            if (ownedOverlap(snapshot, reader, profiles, false)) return true;
     }
     // The lease control also retains its profile after options are replaced.
     if (profiles and @hasField(T, "state")) {
         if (object.state) |state| {
             if (state.profile) |profile|
-                if (overlaps(std.mem.asBytes(profile), bytes)) return true;
+                if (borrowOverlaps(reader, std.mem.asBytes(profile))) return true;
         }
     }
     return false;
 }
 
 fn validateProfile(self: anytype, profile: anytype) Error!void {
-    const bytes = std.mem.asBytes(profile);
+    const bytes: []const u8 = std.mem.asBytes(profile);
     if (overlaps(std.mem.asBytes(self), bytes) or ownedOverlap(self, bytes, false, false))
         return error.InvalidBlockPlan;
 }
@@ -180,13 +219,13 @@ fn validateProfiles(self: anytype, object: anytype) Error!void {
     }
 }
 
-fn protect(self: anytype, output: []const u8, reader: []const u8, snapshot_reader: bool) Error!void {
-    if (overlaps(std.mem.asBytes(self), reader) or overlaps(output, reader) or
+fn protect(self: anytype, output: []const u8, reader: anytype, snapshot_reader: bool) Error!void {
+    if (borrowOverlaps(reader, std.mem.asBytes(self)) or borrowOverlaps(reader, output) or
         ownedOverlap(self, reader, true, snapshot_reader)) return error.InvalidBlockPlan;
     if (TotalState.fromAllocator(self.allocator)) |state| {
-        if (overlaps(std.mem.asBytes(state), reader)) return error.InvalidBlockPlan;
+        if (borrowOverlaps(reader, std.mem.asBytes(state))) return error.InvalidBlockPlan;
         if (state.profile) |profile|
-            if (overlaps(std.mem.asBytes(profile), reader)) return error.InvalidBlockPlan;
+            if (borrowOverlaps(reader, std.mem.asBytes(profile))) return error.InvalidBlockPlan;
     }
 }
 
@@ -203,12 +242,19 @@ fn dictionaryDescriptorBytes(dictionary: anytype) Error![]const u8 {
 
 fn protectDictionary(self: anytype, output: []const u8, dictionary: anytype, snapshot_reader: bool) Error!void {
     try protect(self, output, try dictionaryDescriptorBytes(dictionary), snapshot_reader);
+    if (dictionary.prepared) |prepared| {
+        // A codec-owned snapshot may be released on reset or growth. It never
+        // serves as storage for a caller-owned prepared dictionary.
+        try protect(self, output, prepared, false);
+        if (prepared.matches(dictionary)) return;
+    }
     for (dictionary.raw_prefixes) |prefix| try protect(self, output, prefix, snapshot_reader);
     if (dictionary.serialized) |view| try protectSerialized(self, output, view, snapshot_reader);
 }
 
 fn protectSerialized(self: anytype, output: []const u8, view: anytype, snapshot_reader: bool) Error!void {
-    try protect(self, output, std.mem.asBytes(view), snapshot_reader);
+    const view_bytes: []const u8 = std.mem.asBytes(view);
+    try protect(self, output, view_bytes, snapshot_reader);
     try protect(self, output, view.encoded, snapshot_reader);
 }
 
@@ -255,6 +301,8 @@ fn stateBorrows(self: anytype, output: []const u8, state: anytype) Error!void {
             if (@field(state.*, field)) |*nested| try stateBorrows(self, output, nested);
         }
     }
+    if (@hasField(T, "matchers") and state.matchers == .owned)
+        try stateBorrows(self, output, &state.matchers.owned);
     if (@hasField(T, "model")) {
         if (state.model) |model| try stateBorrows(self, output, model);
     }

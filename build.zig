@@ -823,6 +823,8 @@ pub fn build(b: *std.Build) void {
     br_stream_counter_step.dependOn(&b.addRunArtifact(br_stream_counter_tests).step);
     const br_stream_offset_gates = @import("build/br_stream_offset.zig").register(b, target, optimize, br_tests_mod, vort_mod);
     wasm_check_step.dependOn(br_stream_offset_gates.compile_wasm);
+    const br_prepared_dictionary_gates = @import("build/br_prepared_dictionary.zig").register(b, target, optimize, br_tests_mod, vort_mod);
+    wasm_check_step.dependOn(br_prepared_dictionary_gates.compile_wasm);
     const br_large_tree_tests = b.addTest(.{
         .name = "vort-br-large-tree-tests",
         .root_module = b.createModule(.{
@@ -8512,6 +8514,7 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(&br_upstream_multiblock_diff_exe.step);
     check_step.dependOn(&br_encoder_take_output_diff_exe.step);
     check_step.dependOn(br_stream_offset_gates.compile_probe);
+    check_step.dependOn(br_prepared_dictionary_gates.compile_probe);
     check_step.dependOn(&br_compound_dictionary_diff_exe.step);
     check_step.dependOn(&br_serialized_dictionary_bench_exe.step);
     check_step.dependOn(&br_serialized_trainer_report_exe.step);

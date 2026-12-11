@@ -27,16 +27,24 @@ pub const Candidate = struct {
     }
 };
 
-/// An explicit owner of managed dictionary indices, borrowing dictionary
-/// bytes and a caller-owned budget. The budget must outlive this owner and
-/// any candidate lists allocated from it. No process-wide shared index is used.
+/// Owns fallback indices and borrows matching prepared indices, dictionary
+/// bytes, and a caller-owned budget. The budget must outlive the provider
+/// and any candidate lists allocated from it.
 pub const Provider = struct {
     budget: *Budget,
     dictionary: shared_dictionary.Dictionary,
     profile: ?*options.HqProfile,
     builtin: ?static_matcher.CandidateIndex = null,
-    compound: compound_matcher.Matcher,
-    serialized: serialized_matcher.Matcher,
+    matchers: union(enum) {
+        borrowed: struct {
+            compound: *const compound_matcher.Matcher,
+            serialized: *const serialized_matcher.Matcher,
+        },
+        owned: struct {
+            compound: compound_matcher.Matcher,
+            serialized: serialized_matcher.Matcher,
+        },
+    },
 
     pub fn init(budget: *Budget, dictionary: shared_dictionary.Dictionary, profile: ?*options.HqProfile) Error!Provider {
         return initInternal(budget, dictionary, profile) catch |err| {
@@ -45,32 +53,61 @@ pub const Provider = struct {
         };
     }
     fn initInternal(budget: *Budget, dictionary: shared_dictionary.Dictionary, profile: ?*options.HqProfile) Error!Provider {
+        if (dictionary.prepared) |prepared| {
+            if (!prepared.matches(dictionary)) return error.InvalidBlockPlan;
+        }
         try dictionary.validate();
-        if (!dictionary.hasSerializedStatic() and static_matcher.CandidateIndex.requiredWorkingMemory() > budget.limit - @min(budget.live, budget.limit))
+        const has_serialized_static = dictionary.hasSerializedStatic();
+        if (!has_serialized_static and static_matcher.CandidateIndex.requiredWorkingMemory() > budget.limit - @min(budget.live, budget.limit))
             return error.WorkingMemoryLimitExceeded;
         const a = budget.allocator();
-        var result: Provider = .{ .budget = budget, .dictionary = dictionary, .profile = profile, .compound = compound_matcher.Matcher.init(a), .serialized = serialized_matcher.Matcher.init(a) };
+        var result: Provider = .{
+            .budget = budget,
+            .dictionary = dictionary,
+            .profile = profile,
+            .matchers = if (dictionary.prepared) |value|
+                .{ .borrowed = .{ .compound = &value.compound, .serialized = &value.serialized } }
+            else
+                .{ .owned = .{ .compound = compound_matcher.Matcher.init(a), .serialized = serialized_matcher.Matcher.init(a) } },
+        };
         errdefer result.deinit();
         defer if (profile) |p| p.recordPeak(budget.peak);
-        try result.compound.prepare(dictionary);
-        if (dictionary.hasSerializedStatic()) {
-            try result.serialized.prepare(dictionary.serialized.?);
-        } else {
+        if (result.matchers == .owned) {
+            try result.matchers.owned.compound.prepare(dictionary);
+            if (has_serialized_static) try result.matchers.owned.serialized.prepare(dictionary.serialized.?);
+        }
+        if (!has_serialized_static) {
             result.builtin = try static_matcher.CandidateIndex.init(a, budget.limit - @min(budget.live, budget.limit));
         }
         return result;
     }
     pub fn deinit(self: *Provider) void {
         if (self.builtin) |*index| index.deinit();
-        self.compound.deinit();
-        self.serialized.deinit();
+        if (self.matchers == .owned) {
+            self.matchers.owned.compound.deinit();
+            self.matchers.owned.serialized.deinit();
+        }
         self.* = undefined;
     }
     pub fn dictionarySize(self: *const Provider) usize {
-        return self.compound.dictionarySize();
+        return self.compoundMatcher().dictionarySize();
     }
     pub fn wireDistance(self: *const Provider, candidate: Candidate, source: types.Source, input_position: usize) Error!usize {
         return compound_wire.wireDistance(candidate.source, candidate.address, try source.maxBackward(input_position), self.dictionarySize());
+    }
+
+    fn compoundMatcher(self: *const Provider) *const compound_matcher.Matcher {
+        return switch (self.matchers) {
+            .borrowed => |indices| indices.compound,
+            .owned => |*indices| &indices.compound,
+        };
+    }
+
+    fn serializedMatcher(self: *const Provider) *const serialized_matcher.Matcher {
+        return switch (self.matchers) {
+            .borrowed => |indices| indices.serialized,
+            .owned => |*indices| &indices.serialized,
+        };
     }
 
     /// Append a deterministic full frontier without clearing existing entries.
@@ -99,12 +136,13 @@ pub const Provider = struct {
         } else {
             var scratch: [serialized_dictionary.max_transformed_word_len]u8 = undefined;
             var visitor = SerializedVisitor{ .allocator = a, .output = output, .profile = self.profile };
-            try self.serialized.visitMatches(context, tail, &scratch, &visitor);
+            try self.serializedMatcher().visitMatches(context, tail, &scratch, &visitor);
         }
-        if (self.dictionarySize() != 0 and available >= 2) {
+        const compound = self.compoundMatcher();
+        if (compound.dictionarySize() != 0 and available >= 2) {
             if (self.profile) |p| p.add("compound_probes", 1);
             var visitor = CompoundVisitor{ .allocator = a, .output = output, .profile = self.profile };
-            try self.compound.visitMatches(input, position, available, &visitor);
+            try compound.visitMatches(input, position, available, &visitor);
         }
     }
 };

@@ -179,6 +179,7 @@ pub const LiteralContextProfile = literal_context_split.Profile;
 pub const PlannedCompressionLevel = enum { fast, balanced, ratio };
 pub const PlannedMode = quality_schedule.Mode;
 pub const SharedDictionary = shared_dictionary.Dictionary;
+pub const PreparedEncodeDictionary = @import("br/encoder/prepared_dictionary.zig").PreparedEncodeDictionary;
 pub const DictionaryAttachmentOrder = @import("br/incremental/dictionary_attachments.zig").Order;
 pub const shared_dictionary_max_raw_size = shared_dictionary.max_raw_size;
 pub const SerializedSharedDictionary = serialized_dictionary.Dictionary;
@@ -421,6 +422,9 @@ pub const PlannedEncodeOptions = struct {
 test "Brotli literal context control" {
     try @import("tests/br_literal_context_control/root.zig").contracts(@This());
 }
+test "Brotli prepared encode dictionary contracts" {
+    try @import("br/encoder/prepared_dictionary_tests.zig").contracts(@This());
+}
 /// Search budget for the ratio-oriented planner. These knobs affect token
 /// selection only; the resulting stream still uses the same Brotli command
 /// and prefix-code writer as the stable `.balanced` level.
@@ -432,10 +436,43 @@ pub const PlannedParserOptions = struct {
 };
 
 fn plannedSharedDictionarySize(dictionary: SharedDictionary) Error!usize {
+    if (dictionary.prepared) |prepared| {
+        if (!prepared.matches(dictionary)) return error.InvalidBlockPlan;
+        return prepared.compound.dictionarySize();
+    }
     return dictionary.totalSize() catch |err| switch (err) {
         error.IntegerOverflow => error.IntegerOverflow,
         else => error.InvalidBlockPlan,
     };
+}
+
+fn validatePreparedObservers(options: anytype) Error!void {
+    if (options.shared_dictionary.prepared == null) return;
+    if (options.memory_profile) |profile|
+        try validatePreparedWrite(options.shared_dictionary, std.mem.asBytes(profile));
+    if (options.hq) |hq| if (hq.profile) |profile|
+        try validatePreparedWrite(options.shared_dictionary, std.mem.asBytes(profile));
+}
+
+fn validatePreparedWrite(dictionary: SharedDictionary, range: []const u8) Error!void {
+    const prepared = dictionary.prepared orelse return;
+    if (!prepared.matches(dictionary) or prepared.overlaps(range) or
+        hq_codec.alias.overlaps(std.mem.sliceAsBytes(dictionary.raw_prefixes), range))
+        return error.InvalidBlockPlan;
+}
+
+fn validatePreparedDestination(options: anytype, ranges: []const []const u8) Error!void {
+    if (options.shared_dictionary.prepared == null) return;
+    try validatePreparedObservers(options);
+    for (ranges) |range| try validatePreparedWrite(options.shared_dictionary, range);
+}
+
+fn validatePreparedAllocator(allocator: std.mem.Allocator, dictionary: SharedDictionary) Error!void {
+    if (dictionary.prepared == null) return;
+    const state = @import("br/encoder/total_budget/state.zig").State.fromAllocator(allocator) orelse return;
+    try validatePreparedWrite(dictionary, std.mem.asBytes(state));
+    if (state.profile) |profile|
+        try validatePreparedWrite(dictionary, std.mem.asBytes(profile));
 }
 
 fn mixSerializedDictionaryAlloc(
@@ -1299,14 +1336,17 @@ fn serializedTrainingFrameBytes(
 fn preparePlannedSharedDictionary(
     matcher: *compound_dictionary_matcher.Matcher,
     dictionary: SharedDictionary,
-) Error!usize {
-    const total_size = try plannedSharedDictionarySize(dictionary);
+) Error!*const compound_dictionary_matcher.Matcher {
+    if (dictionary.prepared) |prepared| {
+        if (!prepared.matches(dictionary)) return error.InvalidBlockPlan;
+        return &prepared.compound;
+    }
     matcher.prepare(dictionary) catch |err| switch (err) {
         error.OutOfMemory => return error.OutOfMemory,
         error.IntegerOverflow => return error.IntegerOverflow,
         else => return error.InvalidBlockPlan,
     };
-    return total_size;
+    return matcher;
 }
 
 /// Decode policy for standard RFC 7932 streams and the opt-in Large Window
@@ -2122,7 +2162,7 @@ const IncrementalPlannedEncoderCodec = struct {
             state.compound_dictionary_size = original_dictionary_size;
             state.shared_dictionary = original_shared;
         }
-        if (options.hq != null) {
+        if (options.hq != null or active_shared.prepared != null) {
             state.compound_dictionary_size = try plannedSharedDictionarySize(active_shared);
         } else {
             if (state.compound_matcher == null)
@@ -2140,14 +2180,18 @@ const IncrementalPlannedEncoderCodec = struct {
             } else if (state.serialized_matcher) |*matcher| {
                 matcher.reset();
             }
-            state.compound_dictionary_size = try preparePlannedSharedDictionary(
+            state.compound_dictionary_size = (try preparePlannedSharedDictionary(
                 &state.compound_matcher.?,
                 options.shared_dictionary,
-            );
+            )).dictionarySize();
         }
         state.shared_dictionary = active_shared;
         var writer = BitWriter{ .out = out, .bit_index = state.bit_index };
         try writeIncrementalStreamPrefix(allocator, &writer, options.window_bits, options.large_window, active_metadata, stream_offset);
+        if (active_shared.prepared != null) {
+            if (state.compound_matcher) |*matcher| matcher.reset();
+            if (state.serialized_matcher) |*matcher| matcher.reset();
+        }
         state.bit_index = writer.bit_index;
         state.window_bits = options.window_bits;
         state.large_window = options.large_window;
@@ -4201,6 +4245,7 @@ pub const PlannedStreamChunksOptions = struct {
 };
 
 fn validatePlannedStreamChunksOptions(options: PlannedStreamChunksOptions) Error!void {
+    try validatePreparedObservers(options);
     _ = try metadata_header.plan(options.metadata.len);
     if (options.hq) |hq| try hq.validate(options.quality orelse return error.InvalidBlockPlan);
     _ = try plannedSharedDictionarySize(options.shared_dictionary);
@@ -5118,6 +5163,7 @@ fn usesDedicatedQualityBlockCore(quality: ?u4) bool {
 
 pub fn encodePlannedStreamWithOptionsAlloc(allocator: std.mem.Allocator, input: []const u8, requested_options: PlannedEncodeOptions) Error![]u8 {
     const options = literal_context_policy.planned(requested_options);
+    try validatePreparedAllocator(allocator, options.shared_dictionary);
     try validatePlannedEncodeOptions(input.len, options);
     if (@import("br/encoder/total_entry.zig").enabled(options))
         return @import("br/encoder/total_entry.zig").owned(allocator, input, options, encodePlannedStreamWithOptionsAlloc);
@@ -5147,12 +5193,12 @@ pub fn encodePlannedStreamWithOptionsAlloc(allocator: std.mem.Allocator, input: 
     if (compound_size != 0 or options.shared_dictionary.hasSerializedStatic()) {
         var matcher = compound_dictionary_matcher.Matcher.init(allocator);
         defer matcher.deinit();
-        _ = try preparePlannedSharedDictionary(&matcher, options.shared_dictionary);
+        const selected = try preparePlannedSharedDictionary(&matcher, options.shared_dictionary);
         return encodePlannedStreamWithPreparedSharedDictionaryAlloc(
             allocator,
             input,
             options,
-            &matcher,
+            selected,
             null,
             compound_size,
         );
@@ -5170,7 +5216,7 @@ fn encodePlannedStreamWithPreparedSharedDictionaryAlloc(
     input: []const u8,
     options: PlannedEncodeOptions,
     matcher: *const compound_dictionary_matcher.Matcher,
-    prepared_serialized_matcher: ?*serialized_dictionary_matcher.Matcher,
+    reusable_serialized_matcher: ?*serialized_dictionary_matcher.Matcher,
     compound_size: usize,
 ) Error![]u8 {
     const window_bits = try resolvedPlannedWindowBits(options);
@@ -5187,7 +5233,8 @@ fn encodePlannedStreamWithPreparedSharedDictionaryAlloc(
     defer local_serialized_matcher.deinit();
     const active_serialized_matcher: ?*const serialized_dictionary_matcher.Matcher =
         if (options.shared_dictionary.hasSerializedStatic()) blk: {
-            const active = prepared_serialized_matcher orelse
+            if (options.shared_dictionary.prepared) |prepared| break :blk &prepared.serialized;
+            const active = reusable_serialized_matcher orelse
                 &local_serialized_matcher;
             active.prepare(
                 options.shared_dictionary.serialized.?,
@@ -6982,6 +7029,7 @@ pub fn encodePlannedStreamChunksAlloc(allocator: std.mem.Allocator, chunks: []co
 
 pub fn encodePlannedStreamChunksWithOptionsAlloc(allocator: std.mem.Allocator, chunks: []const []const u8, requested_options: PlannedStreamChunksOptions) Error![]u8 {
     const options = literal_context_policy.planned(requested_options);
+    try validatePreparedAllocator(allocator, options.shared_dictionary);
     try validatePlannedStreamChunksOptions(options);
     if (@import("br/encoder/total_entry.zig").enabled(options))
         return @import("br/encoder/total_entry.zig").owned(allocator, chunks, options, encodePlannedStreamChunksWithOptionsAlloc);
@@ -6995,6 +7043,7 @@ pub fn encodePlannedStreamChunksInto(chunks: []const []const u8, output: []u8) E
 }
 
 pub fn encodePlannedStreamChunksWithOptionsInto(chunks: []const []const u8, output: []u8, options: PlannedStreamChunksOptions) Error!usize {
+    try validatePreparedDestination(options, &.{output});
     const needed = try encodedPlannedStreamChunksBoundWithOptions(chunks, options);
     if (output.len < needed) return error.OutOfMemory;
     if (@import("br/encoder/total_entry.zig").enabled(options))
@@ -7009,6 +7058,8 @@ pub fn encodePlannedStreamChunksAppend(allocator: std.mem.Allocator, out: *std.A
 }
 
 pub fn encodePlannedStreamChunksWithOptionsAppend(allocator: std.mem.Allocator, out: *std.ArrayList(u8), chunks: []const []const u8, options: PlannedStreamChunksOptions) Error!void {
+    try validatePreparedDestination(options, &.{ std.mem.asBytes(out), out.allocatedSlice() });
+    try validatePreparedAllocator(allocator, options.shared_dictionary);
     try validatePlannedStreamChunksOptions(options);
     if (@import("br/encoder/total_entry.zig").enabled(options))
         return @import("br/encoder/total_entry.zig").append(allocator, out, chunks, options, encodePlannedStreamChunksWithOptionsAlloc);
@@ -7022,6 +7073,7 @@ pub fn encodePlannedStreamInto(input: []const u8, output: []u8) Error!usize {
 }
 
 pub fn encodePlannedStreamWithOptionsInto(input: []const u8, output: []u8, options: PlannedEncodeOptions) Error!usize {
+    try validatePreparedDestination(options, &.{output});
     const needed = try encodedPlannedStreamBoundWithOptions(input.len, options);
     if (output.len < needed) return error.OutOfMemory;
     if (@import("br/encoder/total_entry.zig").enabled(options))
@@ -8095,6 +8147,7 @@ const ratio_extended_static_dictionary_max_input_len: usize = 4096;
 const ratio_static_dictionary_candidate_capacity: usize = encodedStoredStreamBoundWithOptions(ratio_static_dictionary_max_input_len, .{ .window_bits = 10, .large_window = true }) catch unreachable;
 
 fn validatePlannedEncodeOptions(input_len: usize, options: PlannedEncodeOptions) Error!void {
+    try validatePreparedObservers(options);
     _ = try metadata_header.plan(options.metadata.len);
     if (options.large_window) {
         _ = try resolvedPlannedWindowBits(options);
@@ -9979,7 +10032,7 @@ fn considerPlannedMetaBlockPolicy(
                 allocator,
                 input,
                 state.commands.items,
-                &state.compound_matcher.?,
+                if (state.shared_dictionary.prepared) |prepared| &prepared.compound else &state.compound_matcher.?,
                 compound_dictionary_matcher.bucket_ways,
             )
         else
@@ -10021,7 +10074,7 @@ fn considerPlannedMetaBlockPolicy(
                     input,
                     commands,
                     serialized,
-                    if (state.serialized_matcher) |*matcher| matcher else null,
+                    if (state.shared_dictionary.prepared) |prepared| &prepared.serialized else if (state.serialized_matcher) |*matcher| matcher else null,
                     @intCast(mode),
                     state.context_previous,
                 );
@@ -11656,6 +11709,12 @@ pub const PlannedStreamEncoder = struct {
         return false;
     }
 
+    fn validatePreparedOwner(self: *const PlannedStreamEncoder, options: anytype, ranges: []const []const u8) Error!void {
+        const prepared = options.shared_dictionary.prepared orelse return;
+        try validatePreparedDestination(options, ranges);
+        try @import("br/incremental/stored/step_borrows.zig").validatePreparedWriter(self, prepared);
+    }
+
     pub fn encodeAlloc(self: *PlannedStreamEncoder, allocator: std.mem.Allocator, input: []const u8) Error![]u8 {
         return self.encodeWithOptionsAlloc(allocator, input, .{});
     }
@@ -11665,6 +11724,8 @@ pub const PlannedStreamEncoder = struct {
     }
 
     pub fn encodeChunksWithOptionsAlloc(self: *PlannedStreamEncoder, allocator: std.mem.Allocator, chunks: []const []const u8, options: PlannedStreamChunksOptions) Error![]u8 {
+        try self.validatePreparedOwner(options, &.{});
+        try validatePreparedAllocator(allocator, options.shared_dictionary);
         try validatePlannedStreamChunksOptions(options);
         if (@import("br/encoder/total_reusable.zig").needed(self, options))
             return @import("br/encoder/total_reusable.zig").owned(self, allocator, chunks, options, @This().encodeChunksWithOptionsAlloc);
@@ -11677,6 +11738,7 @@ pub const PlannedStreamEncoder = struct {
     }
 
     pub fn encodeChunksWithOptionsInto(self: *PlannedStreamEncoder, chunks: []const []const u8, output: []u8, options: PlannedStreamChunksOptions) Error!usize {
+        try self.validatePreparedOwner(options, &.{output});
         const needed = try encodedPlannedStreamChunksBoundWithOptions(chunks, options);
         if (output.len < needed) return error.OutOfMemory;
         if (@import("br/encoder/total_reusable.zig").needed(self, options))
@@ -11698,6 +11760,7 @@ pub const PlannedStreamEncoder = struct {
     }
 
     pub fn encodeChunksWithOptionsAppend(self: *PlannedStreamEncoder, out: *std.ArrayList(u8), chunks: []const []const u8, options: PlannedStreamChunksOptions) Error!void {
+        try self.validatePreparedOwner(options, &.{ std.mem.asBytes(out), out.allocatedSlice() });
         try validatePlannedStreamChunksOptions(options);
         if (@import("br/encoder/total_reusable.zig").needed(self, options))
             return @import("br/encoder/total_reusable.zig").append(self, out, chunks, options, @This().encodeChunksWithOptionsAlloc);
@@ -11723,6 +11786,8 @@ pub const PlannedStreamEncoder = struct {
     /// capacity for the fast and balanced small-block planners. Ratio and large
     /// inputs retain their one-shot paths because they need wider search state.
     pub fn encodeWithOptionsAlloc(self: *PlannedStreamEncoder, allocator: std.mem.Allocator, input: []const u8, options: PlannedEncodeOptions) Error![]u8 {
+        try self.validatePreparedOwner(options, &.{});
+        try validatePreparedAllocator(allocator, options.shared_dictionary);
         try validatePlannedEncodeOptions(input.len, options);
         if (@import("br/encoder/total_reusable.zig").needed(self, options))
             return @import("br/encoder/total_reusable.zig").owned(self, allocator, input, options, @This().encodeWithOptionsAlloc);
@@ -11738,13 +11803,14 @@ pub const PlannedStreamEncoder = struct {
                 try plannedStreamChunksOptionsFromEncodeOptions(options),
             );
         }
-        const compound_size = try preparePlannedSharedDictionary(&self.compound_matcher, options.shared_dictionary);
+        const compound = try preparePlannedSharedDictionary(&self.compound_matcher, options.shared_dictionary);
+        const compound_size = compound.dictionarySize();
         if (compound_size != 0 or options.shared_dictionary.hasSerializedStatic()) {
             return encodePlannedStreamWithPreparedSharedDictionaryAlloc(
                 allocator,
                 input,
                 options,
-                &self.compound_matcher,
+                compound,
                 &self.serialized_matcher,
                 compound_size,
             );
@@ -11811,6 +11877,7 @@ pub const PlannedStreamEncoder = struct {
     }
 
     pub fn encodeChunksScratchWithOptions(self: *PlannedStreamEncoder, chunks: []const []const u8, options: PlannedStreamChunksOptions) Error![]const u8 {
+        try self.validatePreparedOwner(options, &.{});
         try validatePlannedStreamChunksOptions(options);
         if (@import("br/encoder/total_reusable.zig").needed(self, options))
             return @import("br/encoder/total_reusable.zig").scratch(self, chunks, options, @This().encodeChunksScratchWithOptions);
@@ -11862,6 +11929,7 @@ pub const PlannedStreamEncoder = struct {
     /// stable one-shot candidate selection and copies only its final winner.
     /// The returned slice is invalidated by the next call or by `deinit`.
     pub fn encodeScratchWithOptions(self: *PlannedStreamEncoder, input: []const u8, options: PlannedEncodeOptions) Error![]const u8 {
+        try self.validatePreparedOwner(options, &.{});
         try validatePlannedEncodeOptions(input.len, options);
         if (@import("br/encoder/total_reusable.zig").needed(self, options))
             return @import("br/encoder/total_reusable.zig").scratch(self, input, options, @This().encodeScratchWithOptions);
@@ -11880,13 +11948,14 @@ pub const PlannedStreamEncoder = struct {
                 try plannedStreamChunksOptionsFromEncodeOptions(options),
             );
         }
-        const compound_size = try preparePlannedSharedDictionary(&self.compound_matcher, options.shared_dictionary);
+        const compound = try preparePlannedSharedDictionary(&self.compound_matcher, options.shared_dictionary);
+        const compound_size = compound.dictionarySize();
         if (compound_size != 0 or options.shared_dictionary.hasSerializedStatic()) {
             const encoded = try encodePlannedStreamWithPreparedSharedDictionaryAlloc(
                 self.allocator,
                 input,
                 options,
-                &self.compound_matcher,
+                compound,
                 &self.serialized_matcher,
                 compound_size,
             );
@@ -11959,6 +12028,7 @@ pub const PlannedStreamEncoder = struct {
     }
 
     pub fn encodeIntoWithOptions(self: *PlannedStreamEncoder, input: []const u8, output: []u8, options: PlannedEncodeOptions) Error!usize {
+        try self.validatePreparedOwner(options, &.{output});
         const needed = try encodedPlannedStreamBoundWithOptions(input.len, options);
         if (output.len < needed) return error.OutOfMemory;
         if (@import("br/encoder/total_reusable.zig").needed(self, options))
@@ -11972,7 +12042,7 @@ pub const PlannedStreamEncoder = struct {
             return encoded.len;
         }
         if (options.large_window or options.quality != null or options.window_bits != null or options.metadata.len != 0 or options.level != .fast or
-            (try plannedSharedDictionarySize(options.shared_dictionary)) != 0)
+            (try plannedSharedDictionarySize(options.shared_dictionary)) != 0 or options.shared_dictionary.hasSerializedStatic())
         {
             // Route balanced through this encoder's retained token/command
             // buffers; ratio still delegates inside encodeWithOptionsAlloc.

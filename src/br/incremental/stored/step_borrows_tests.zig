@@ -397,19 +397,22 @@ test "Brotli encoder step borrows protect nested matcher and HQ allocations" {
         .budget = resources.budget.?,
         .dictionary = .{},
         .profile = null,
-        .compound = compound.Matcher.init(a),
-        .serialized = serialized.Matcher.init(a),
+        .matchers = .{ .owned = .{
+            .compound = compound.Matcher.init(a),
+            .serialized = serialized.Matcher.init(a),
+        } },
     };
     const provider = &resources.provider.?;
     provider.builtin = .{ .allocator = a, .heads = try a.alloc(u32, 4), .words = try a.alloc(u32, 4) };
     try retainedSlice(&encoder, provider.builtin.?.heads);
     try retainedSlice(&encoder, provider.builtin.?.words);
-    provider.compound.buckets = try a.alloc(@typeInfo(@TypeOf(provider.compound.buckets)).pointer.child, 4);
-    try retainedSlice(&encoder, provider.compound.buckets);
-    provider.serialized.heads = try a.alloc(u32, 4);
-    provider.serialized.entries = try a.alloc(@typeInfo(@TypeOf(provider.serialized.entries)).pointer.child, 4);
-    try retainedSlice(&encoder, provider.serialized.heads);
-    try retainedSlice(&encoder, provider.serialized.entries);
+    const matchers = &provider.matchers.owned;
+    matchers.compound.buckets = try a.alloc(@typeInfo(@TypeOf(matchers.compound.buckets)).pointer.child, 4);
+    try retainedSlice(&encoder, matchers.compound.buckets);
+    matchers.serialized.heads = try a.alloc(u32, 4);
+    matchers.serialized.entries = try a.alloc(@typeInfo(@TypeOf(matchers.serialized.entries)).pointer.child, 4);
+    try retainedSlice(&encoder, matchers.serialized.heads);
+    try retainedSlice(&encoder, matchers.serialized.entries);
     // Release the deliberately uninitialized test indices before valid retry.
     resources.deinit();
     encoder.reset();

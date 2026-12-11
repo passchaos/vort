@@ -61,6 +61,11 @@ pub const State = struct {
 
     pub fn ensure(self: *State, allocator: std.mem.Allocator, resolved: options.Resolved, shared: shared_dictionary.Dictionary, profile: ?*options.HqProfile, literal_mode: u2) Error!void {
         if (self.model) |model| {
+            const provider = if (self.provider) |*provider| provider else return error.InvalidBlockPlan;
+            // A live provider may still be borrowing the configured owner.
+            if (provider.dictionary.prepared != shared.prepared or
+                (shared.prepared != null and provider.dictionary.append_serialized_prefix != shared.append_serialized_prefix))
+                return error.InvalidBlockPlan;
             if (!std.meta.eql(model.distance_parameters, resolved.distance_parameters) or model.format != resolved.format or
                 self.configured_literal_mode != literal_mode or self.raw_prefix_count != shared.raw_prefixes.len or
                 self.serialized_dictionary != shared.serialized or self.has_serialized_prefix != shared.hasSerializedPrefix())
@@ -68,7 +73,7 @@ pub const State = struct {
             for (self.raw_prefixes[0..self.raw_prefix_count], shared.raw_prefixes) |prior, current|
                 if (prior.ptr != current.ptr or prior.len != current.len) return error.InvalidBlockPlan;
             try self.ensureBudget(allocator, resolved.max_working_memory);
-            if (self.provider) |*provider| provider.profile = profile;
+            provider.profile = profile;
             return;
         }
         const created_budget = self.budget == null;

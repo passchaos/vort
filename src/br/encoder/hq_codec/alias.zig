@@ -4,7 +4,7 @@ const std = @import("std");
 const shared_dictionary = @import("../../shared_dictionary.zig");
 const serialized_dictionary = @import("../../serialized_dictionary.zig");
 
-pub const Error = std.mem.Allocator.Error || shared_dictionary.ValidationError || serialized_dictionary.Error;
+pub const Error = std.mem.Allocator.Error || shared_dictionary.ValidationError || serialized_dictionary.Error || error{InvalidBlockPlan};
 
 /// Every owned slice and serialized view has a heap address independent of this
 /// value's address. Moving a Snapshot transfers ownership without rebinding its
@@ -157,13 +157,21 @@ const SliceStorage = struct {
 /// Predict exact heap storage without allocating or modifying borrowed data.
 /// Compare this with the remaining HQ working-memory budget before initInput.
 pub fn requiredInputBytes(target_allocation: []const u8, input: []const u8, dictionary: shared_dictionary.Dictionary) Error!usize {
-    try dictionary.validate();
+    try validateDictionary(target_allocation, dictionary);
     return std.math.add(usize, if (overlaps(target_allocation, input)) input.len else 0, try requiredDictionaryBytes(target_allocation, dictionary)) catch return error.IntegerOverflow;
 }
 
 pub fn requiredChunksBytes(target_allocation: []const u8, chunks: []const []const u8, dictionary: shared_dictionary.Dictionary) Error!usize {
-    try dictionary.validate();
+    try validateDictionary(target_allocation, dictionary);
     return std.math.add(usize, (try SliceStorage.required(target_allocation, chunks)).total, try requiredDictionaryBytes(target_allocation, dictionary)) catch return error.IntegerOverflow;
+}
+
+fn validateDictionary(target_allocation: []const u8, dictionary: shared_dictionary.Dictionary) Error!void {
+    // Prepared indices retain the original bytes for every caller sharing them.
+    if (dictionary.prepared) |prepared| {
+        if (prepared.overlaps(target_allocation) or !prepared.matches(dictionary)) return error.InvalidBlockPlan;
+    }
+    try dictionary.validate();
 }
 
 fn requiredDictionaryBytes(target_allocation: []const u8, dictionary: shared_dictionary.Dictionary) Error!usize {
