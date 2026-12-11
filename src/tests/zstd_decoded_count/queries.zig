@@ -56,6 +56,8 @@ pub fn contracts(comptime Z: type) !void {
     try concatenated.appendSlice(h.a, &.{ 0x50, 0x2a, 0x4d, 0x18, 1, 0, 0, 0, 's' });
     try concatenated.appendSlice(h.a, small);
     const total = expected + 3;
+    try std.testing.expectError(error.OutputLimitExceeded, decoder.decodedConcatenatedSizeLimited(concatenated.items, total));
+    decoder.options.max_output_len = total;
     decoder.options.expected_output_len = total;
     try std.testing.expectEqual(total, try Z.decodedConcatenatedFrameSize(concatenated.items));
     try std.testing.expectEqual(total, try Z.decodedNativeConcatenatedFrameSize(concatenated.items));
