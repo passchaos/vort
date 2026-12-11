@@ -9,11 +9,18 @@ const empty_reference = @import("../summary/empty_reference.zig");
 const metadata_events = @import("metadata_events.zig");
 const metadata_limits = @import("metadata_limits.zig");
 const history_growth = @import("history_growth.zig");
+const borrowed_output = @import("borrowed_output.zig");
 
 /// Internal bridge used by the allocator-owning facade. Do not retain the
 /// reservation, which borrows the owner for this call only.
 pub fn stepOwned(decoder: anytype, input: []const u8, output: []u8, reservation: history_growth.Reservation) @TypeOf(decoder.*).Error!core.StepResult {
-    return decoder.stepInternal(input, output, reservation);
+    return decoder.stepInternal(false, input, output, 0, reservation);
+}
+
+/// The owner admits external borrows before the inner decoder replays its
+/// private window prefix or writes into the history allocation.
+pub fn stepBorrowedOwned(decoder: anytype, input: []const u8, limit: usize, reservation: ?history_growth.Reservation) @TypeOf(decoder.*).Error!core.StepResult {
+    return decoder.stepInternal(true, input, &.{}, limit, reservation);
 }
 
 /// Progressive decoder for compressed Brotli streams with explicit distances.
@@ -101,6 +108,7 @@ pub fn Decoder(comptime Codec: type) type {
         const Reservation = if (owned_history) ?history_growth.Reservation else @TypeOf(null);
         pub const Error = Codec.Error;
         pub const Counter = core.StreamCount;
+        pub const BorrowedStepResult = borrowed_output.Result;
         pub const MetadataEvent = metadata_events.Event;
         pub const MetadataObserver = metadata_events.Observer;
         pub const embedded_compressed_header_capacity: usize = Codec.max_stream_header_bytes;
@@ -184,7 +192,7 @@ pub fn Decoder(comptime Codec: type) type {
             try self.checkAttachmentBoundary();
             if (prefix.len == 0) return;
             if (@hasDecl(Codec, "validateDecodeOptions")) try Codec.validateDecodeOptions(self.options.decode);
-            self.shared_dictionary_size = try self.attachments.append(self.options.decode.shared_dictionary, prefix, &self.attachmentWriters());
+            self.shared_dictionary_size = try self.attachments.append(self.options.decode.shared_dictionary, prefix, &(self.otherWriters() ++ .{self.history}));
             self.shared_dictionary_validated = true;
         }
 
@@ -193,7 +201,7 @@ pub fn Decoder(comptime Codec: type) type {
         pub fn attachSerializedDictionary(self: *Self, dictionary: *const SerializedDictionary) Error!void {
             try self.checkAttachmentBoundary();
             if (@hasDecl(Codec, "validateDecodeOptions")) try Codec.validateDecodeOptions(self.options.decode);
-            self.shared_dictionary_size = try self.attachments.attachSerialized(self.options.decode.shared_dictionary, dictionary, &self.attachmentWriters());
+            self.shared_dictionary_size = try self.attachments.attachSerialized(self.options.decode.shared_dictionary, dictionary, &(self.otherWriters() ++ .{self.history}));
             self.shared_dictionary_validated = true;
         }
 
@@ -202,10 +210,9 @@ pub fn Decoder(comptime Codec: type) type {
                 return error.InvalidStreamState;
         }
 
-        fn attachmentWriters(self: *const Self) [5][]const u8 {
+        fn otherWriters(self: *const Self) [4][]const u8 {
             return .{
                 std.mem.asBytes(self),
-                self.history,
                 self.options.compressed_header_scratch,
                 self.metadata_output,
                 std.mem.sliceAsBytes(self.metadata_block_lengths),
@@ -336,17 +343,30 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         pub fn step(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
-            return self.stepInternal(input, output, null);
+            return self.stepInternal(false, input, output, 0, null);
         }
 
-        fn stepInternal(self: *Self, input: []const u8, output: []u8, reservation: Reservation) Error!core.StepResult {
+        /// Decode up to limit bytes directly into history and return the
+        /// contiguous bytes produced by this call. A zero limit polls without
+        /// producing plaintext. Use the view before the next mutating call.
+        pub fn stepBorrowed(self: *Self, input: []const u8, limit: usize) Error!BorrowedStepResult {
+            if (self.fatal_error == null) {
+                const descriptors = if (self.attachments.len == 0) self.options.decode.shared_dictionary.raw_prefixes else &.{};
+                try borrowed_output.validate(input, self.history, &self.otherWriters(), self.effectiveDictionary(), descriptors);
+            }
+            const start = self.total_output;
+            const step_result = try self.stepInternal(true, input, &.{}, limit, null);
+            return borrowed_output.result(step_result, self.history, start);
+        }
+
+        fn stepInternal(self: *Self, comptime borrow_output: bool, input: []const u8, output: []u8, limit: usize, reservation: Reservation) Error!core.StepResult {
             self.last_step_progress = .{};
             if (self.fatal_error) |err| return err;
             self.header_storage_exhausted = false;
             const before_input = self.total_input;
             const before_output = self.total_output;
             var accepted_input: usize = 0;
-            const outcome = self.stepImpl(input, output, &accepted_input, reservation);
+            const outcome = self.stepImpl(borrow_output, input, output, limit, &accepted_input, reservation);
             // stepImpl preflights the full offered input before parsing. Its
             // accepted prefix therefore fits, including when parsing failed.
             self.total_input = stream_count.addLocal(self.total_input, accepted_input) catch unreachable;
@@ -376,7 +396,7 @@ pub fn Decoder(comptime Codec: type) type {
             self.shared_dictionary_validated = true;
         }
 
-        fn stepImpl(self: *Self, input: []const u8, output: []u8, accepted_input: *usize, reservation: Reservation) Error!core.StepResult {
+        fn stepImpl(self: *Self, comptime borrow_output: bool, input: []const u8, destination: []u8, limit: usize, accepted_input: *usize, reservation: Reservation) Error!core.StepResult {
             if (self.options.expected_output_len) |expected| {
                 if (expected > self.outputLimit()) return self.fail(self.phase, error.OutputLimitExceeded);
             }
@@ -391,6 +411,7 @@ pub fn Decoder(comptime Codec: type) type {
             }
             var input_read: usize = 0;
             var output_written: usize = 0;
+            var output = if (borrow_output) borrowed_output.writable(self.history, self.total_output, limit) else destination;
             defer accepted_input.* = input_read;
             try self.validateOptions();
             while (true) switch (self.phase) {
@@ -570,7 +591,7 @@ pub fn Decoder(comptime Codec: type) type {
                     if (cap == 0 and output_room != 0 and self.pending_literals != 0)
                         return self.fail(.literals, error.OutputLimitExceeded);
                     var emitted: usize = 0;
-                    var ring = stream_count.ringIndex(self.total_output, self.history.len);
+                    var ring: usize = if (borrow_output) 0 else stream_count.ringIndex(self.total_output, self.history.len);
                     while (self.pending_literals != 0 and emitted < cap) {
                         const saved = reader.checkpoint();
                         const saved_literal = Codec.literalState(&self.header);
@@ -589,9 +610,11 @@ pub fn Decoder(comptime Codec: type) type {
                             },
                         };
                         output[output_written + emitted] = literal;
-                        self.history[ring] = literal;
-                        ring += 1;
-                        if (ring == self.history.len) ring = 0;
+                        if (!borrow_output) {
+                            self.history[ring] = literal;
+                            ring += 1;
+                            if (ring == self.history.len) ring = 0;
+                        }
                         self.previous[0] = self.previous[1];
                         self.previous[1] = literal;
                         emitted += 1;
@@ -638,7 +661,7 @@ pub fn Decoder(comptime Codec: type) type {
                     if (copy_len == 0) return result(input_read, output_written, .need_output);
                     const next_output = try self.outputEnd(copy_len);
                     const target = output[output_written..][0..copy_len];
-                    self.copySpan(target);
+                    self.copySpan(borrow_output, target);
                     output_written += copy_len;
                     self.total_output = next_output;
                     self.pending_copy -= copy_len;
@@ -646,6 +669,10 @@ pub fn Decoder(comptime Codec: type) type {
                     self.phase = .command;
                 },
                 .trailer => {
+                    // The next data meta-block can grow the owned ring.
+                    // Deliver this contiguous span before admitting it.
+                    if (borrow_output and output_written != 0)
+                        return result(input_read, output_written, .need_output);
                     var reader = progressive_bits.Reader.init(input, &input_read, &self.staged_bits, &self.staged_bit_count, &self.stream_bits);
                     while (true) switch (self.next_header_state) {
                         .is_last => {
@@ -724,6 +751,7 @@ pub fn Decoder(comptime Codec: type) type {
                             if (reservation == null and self.history.len == 0) return self.fail(.trailer, error.OutputTooSmall);
                             if (self.final_meta_block) {
                                 try self.admitHistory(reservation);
+                                if (borrow_output) output = borrowed_output.writable(self.history, self.total_output, limit);
                                 try self.beginCompressedHeader();
                                 break;
                             }
@@ -736,6 +764,7 @@ pub fn Decoder(comptime Codec: type) type {
                             };
                             if (value == 0) {
                                 try self.admitHistory(reservation);
+                                if (borrow_output) output = borrowed_output.writable(self.history, self.total_output, limit);
                                 try self.beginCompressedHeader();
                                 break;
                             }
@@ -767,6 +796,7 @@ pub fn Decoder(comptime Codec: type) type {
                                 } else self.phase = .metadata;
                             } else {
                                 try self.admitHistory(reservation);
+                                if (borrow_output) output = borrowed_output.writable(self.history, self.total_output, limit);
                                 self.phase = .stored;
                             }
                             self.next_header_state = .is_last;
@@ -776,13 +806,13 @@ pub fn Decoder(comptime Codec: type) type {
                 },
                 .stored => {
                     while (self.staged_bit_count != 0 and self.stored_remaining != 0 and output_written < output.len) {
-                        try self.emit(output, &output_written, @truncate(self.staged_bits));
+                        try self.emit(borrow_output, output, &output_written, @truncate(self.staged_bits));
                         self.dropAlignedBytes(1);
                         self.stored_remaining -= 1;
                     }
                     const n = @min(self.stored_remaining, @min(input.len - input_read, output.len - output_written));
                     for (input[input_read..][0..n]) |value| {
-                        try self.emit(output, &output_written, value);
+                        try self.emit(borrow_output, output, &output_written, value);
                         input_read += 1;
                         self.stored_remaining -= 1;
                     }
@@ -819,7 +849,7 @@ pub fn Decoder(comptime Codec: type) type {
                         _ = try self.outputEnd(n_bound);
                         const n = self.copyCompound(output[output_written..][0..n_bound]);
                         if (n != 0) {
-                            try self.commitDictionarySpan(output[output_written..][0..n]);
+                            try self.commitDictionarySpan(borrow_output, output[output_written..][0..n]);
                             output_written += n;
                             self.pending_copy -= n;
                         }
@@ -832,7 +862,7 @@ pub fn Decoder(comptime Codec: type) type {
                     const remaining = self.dictionary_scratch[self.dictionary_offset..self.dictionary_len];
                     const n = @min(output.len - output_written, remaining.len);
                     for (remaining[0..n]) |value| {
-                        try self.emit(output, &output_written, value);
+                        try self.emit(borrow_output, output, &output_written, value);
                         self.dictionary_offset += 1;
                     }
                     if (self.dictionary_offset != self.dictionary_len) return result(input_read, output_written, .need_output);
@@ -883,22 +913,26 @@ pub fn Decoder(comptime Codec: type) type {
             }
         }
 
-        fn emit(self: *Self, output: []u8, output_written: *usize, value: u8) Error!void {
+        fn emit(self: *Self, comptime borrow_output: bool, output: []u8, output_written: *usize, value: u8) Error!void {
             const next_output = try self.outputEnd(1);
             output[output_written.*] = value;
             output_written.* += 1;
-            self.history[stream_count.ringIndex(self.total_output, self.history.len)] = value;
+            if (!borrow_output)
+                self.history[stream_count.ringIndex(self.total_output, self.history.len)] = value;
             self.previous[0] = self.previous[1];
             self.previous[1] = value;
             self.total_output = next_output;
         }
-        fn copySpan(self: *Self, output: []u8) void {
+        fn copySpan(self: *Self, comptime borrow_output: bool, output: []u8) void {
             std.debug.assert(output.len != 0 and self.copy_distance <= self.history.len);
+            // A ring-backed target can overwrite slots in the source period.
+            // A forward recurrence works even at distance == history.len.
+            if (borrow_output) return self.copySpanScalar(true, output);
             // Brotli copy lengths are mostly small; the vectorized seed/double
             // path wins from four bytes up, while one-to-three bytes stay on
             // the single-pass scalar loop (libbrotli's memmove16 shortcut needs
             // ring-buffer slack that a caller-owned output slice does not have).
-            if (output.len < 4) return self.copySpanScalar(output);
+            if (output.len < 4) return self.copySpanScalar(borrow_output, output);
             const seed_len = @min(output.len, self.copy_distance);
             const source = stream_count.ringIndex(self.total_output - self.copy_distance, self.history.len);
             const first_source_len = @min(seed_len, self.history.len - source);
@@ -936,17 +970,19 @@ pub fn Decoder(comptime Codec: type) type {
             if (first_destination_len != retained.len)
                 @memcpy(self.history[0 .. retained.len - first_destination_len], retained[first_destination_len..]);
         }
-        fn copySpanScalar(self: *Self, output: []u8) void {
+        fn copySpanScalar(self: *Self, comptime borrow_output: bool, output: []u8) void {
             var source = stream_count.ringIndex(self.total_output - self.copy_distance, self.history.len);
-            var destination = stream_count.ringIndex(self.total_output, self.history.len);
+            var destination: usize = if (borrow_output) 0 else stream_count.ringIndex(self.total_output, self.history.len);
             for (output) |*out| {
                 const value = self.history[source];
                 out.* = value;
-                self.history[destination] = value;
+                if (!borrow_output) {
+                    self.history[destination] = value;
+                    destination += 1;
+                    if (destination == self.history.len) destination = 0;
+                }
                 source += 1;
                 if (source == self.history.len) source = 0;
-                destination += 1;
-                if (destination == self.history.len) destination = 0;
             }
             self.updatePreviousFromSpan(output);
         }
@@ -957,10 +993,10 @@ pub fn Decoder(comptime Codec: type) type {
                 self.previous = .{ output[output.len - 2], output[output.len - 1] };
             }
         }
-        fn commitDictionarySpan(self: *Self, output: []const u8) Error!void {
+        fn commitDictionarySpan(self: *Self, comptime borrow_output: bool, output: []const u8) Error!void {
             std.debug.assert(output.len != 0);
             const next_output = try self.outputEnd(output.len);
-            self.commitSpanToHistory(output);
+            if (!borrow_output) self.commitSpanToHistory(output);
             self.updatePreviousFromSpan(output);
             self.total_output = next_output;
         }

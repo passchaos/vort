@@ -7,6 +7,13 @@ Correctness, compatibility, safety, deterministic behavior and explicit
 resource ownership remain hard constraints, but feature breadth is no longer a
 substitute for competitive throughput, ratio, latency or memory evidence.
 
+## Codec functionality, 2026-12-12
+
+- Brotli incremental decoders can return a read-only slice of their history
+  ring through `stepBorrowed`. This supports stream consumers that can process
+  a contiguous slice immediately. The regression exercises repeated ring
+  wraps with a libbrotli-produced stream. [Borrow lifetime and reference fixture](formats/brotli-borrowed-output.md)
+
 ## Codec functionality, 2026-12-10
 
 - The Brotli and Zstd decode and size commands expose the library's codec

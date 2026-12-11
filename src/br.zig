@@ -1484,6 +1484,7 @@ const IncrementalOwnedCodec = struct {
     pub const DecodeOptions = br.DecodeOptions;
     pub const ProgressiveDecoder = br.IncrementalCopyStreamDecoder;
     pub const stepWithHistory = incremental_copy.stepOwned;
+    pub const stepBorrowedWithHistory = incremental_copy.stepBorrowedOwned;
     pub const HistoryPlan = struct { allocation_len: usize, capped: bool };
 
     pub fn validateDecodeOptions(options: br.DecodeOptions) br.Error!void {
@@ -2682,6 +2683,7 @@ test {
     _ = @import("br/incremental/serialized_attachment_tests.zig");
     _ = incremental_history_error_tests;
     _ = @import("br/incremental/history_growth_tests.zig");
+    _ = @import("br/incremental/borrowed_output_tests.zig");
     _ = incremental_rle_tests;
     _ = incremental_stored_tests;
     _ = incremental_stored_encoder;

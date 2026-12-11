@@ -4,6 +4,7 @@ const counts = core.stream_count;
 const working = @import("../../io/working_allocator.zig");
 const metadata_events = @import("metadata_events.zig");
 const history_growth = @import("history_growth.zig");
+const borrowed_output = @import("borrowed_output.zig");
 const dictionary_attachments = @import("dictionary_attachments.zig");
 const SerializedDictionary = @import("../serialized_dictionary.zig").Dictionary;
 
@@ -44,6 +45,7 @@ pub fn Decoder(comptime Codec: type) type {
         const Self = @This();
         pub const Error = Codec.Error;
         pub const Counter = core.StreamCount;
+        pub const BorrowedStepResult = borrowed_output.Result;
         pub const MetadataEvent = metadata_events.Event;
         pub const MetadataObserver = metadata_events.Observer;
         pub const Options = struct {
@@ -136,7 +138,7 @@ pub fn Decoder(comptime Codec: type) type {
             try self.checkAttachmentBoundary();
             if (prefix.len == 0) return;
             try Codec.validateDecodeOptions(self.options.decode);
-            _ = try self.attachments.append(self.options.decode.shared_dictionary, prefix, &self.attachmentWriters());
+            _ = try self.attachments.append(self.options.decode.shared_dictionary, prefix, &(self.otherWriters() ++ .{self.history.allocatedSlice()}));
         }
 
         /// Borrow one parsed serialized dictionary without resetting the
@@ -144,7 +146,7 @@ pub fn Decoder(comptime Codec: type) type {
         pub fn attachSerializedDictionary(self: *Self, dictionary: *const SerializedDictionary) Error!void {
             try self.checkAttachmentBoundary();
             try Codec.validateDecodeOptions(self.options.decode);
-            _ = try self.attachments.attachSerialized(self.options.decode.shared_dictionary, dictionary, &self.attachmentWriters());
+            _ = try self.attachments.attachSerialized(self.options.decode.shared_dictionary, dictionary, &(self.otherWriters() ++ .{self.history.allocatedSlice()}));
         }
 
         fn checkAttachmentBoundary(self: *const Self) Error!void {
@@ -152,10 +154,9 @@ pub fn Decoder(comptime Codec: type) type {
                 self.input_finished or self.fatal_error != null) return error.InvalidStreamState;
         }
 
-        fn attachmentWriters(self: *const Self) [6][]const u8 {
+        fn otherWriters(self: *const Self) [5][]const u8 {
             return .{
                 std.mem.asBytes(self),
-                self.history.allocatedSlice(),
                 self.compressed_header.allocatedSlice(),
                 self.options.compressed_header_scratch,
                 self.options.metadata_output,
@@ -293,18 +294,36 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         pub fn step(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
+            return self.stepInternal(false, input, output, output.len);
+        }
+
+        /// Decode up to limit bytes directly into owned history. The returned
+        /// read-only slice is valid until the next mutating decoder call.
+        /// A zero limit permits parsing without producing plaintext.
+        pub fn stepBorrowed(self: *Self, input: []const u8, limit: usize) Error!BorrowedStepResult {
+            if (self.fatal_error == null) {
+                const configured = self.options.decode.shared_dictionary;
+                const descriptors = if (self.attachments.len == 0) configured.raw_prefixes else &.{};
+                try borrowed_output.validate(input, self.history.allocatedSlice(), &self.otherWriters(), self.attachments.view(configured), descriptors);
+            }
+            const start = self.frame_output_written;
+            const step_result = try self.stepInternal(true, input, &.{}, limit);
+            return borrowed_output.result(step_result, self.history.items, start);
+        }
+
+        fn stepInternal(self: *Self, comptime borrow_output: bool, input: []const u8, output: []u8, limit: usize) Error!core.StepResult {
             self.last_step_progress = .{};
             if (self.fatal_error) |err| return err;
             const before_input = self.frame_input_read;
             const before_output = self.frame_output_written;
-            const stepped = self.stepImpl(input, output) catch |original| {
+            const stepped = self.stepImpl(borrow_output, input, output, limit) catch |original| {
                 const err = if (original == error.OutOfMemory and self.budget.last_failure_was_limit)
                     error.WorkingMemoryLimitExceeded
                 else
                     original;
                 self.last_step_progress = .{
                     .input_read = localDelta(self.frame_input_read, before_input, input.len),
-                    .output_written = localDelta(self.frame_output_written, before_output, output.len),
+                    .output_written = localDelta(self.frame_output_written, before_output, limit),
                 };
                 self.publishFailure(err);
                 return err;
@@ -319,7 +338,7 @@ pub fn Decoder(comptime Codec: type) type {
                 return self.fail(.input, err);
         }
 
-        fn stepImpl(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
+        fn stepImpl(self: *Self, comptime borrow_output: bool, input: []const u8, output: []u8, limit: usize) Error!core.StepResult {
             try self.validateOptions();
             if (self.phase == .done) {
                 if (input.len != 0 and !self.options.allow_trailing_data)
@@ -364,8 +383,10 @@ pub fn Decoder(comptime Codec: type) type {
 
                 if (self.window_prefix_offset < self.window_prefix_len) {
                     const inner = self.stepProgressive(
+                        borrow_output,
                         self.window_prefix[self.window_prefix_offset..self.window_prefix_len],
                         output[output_written..],
+                        limit,
                         &input_read,
                         &output_written,
                         true,
@@ -376,6 +397,8 @@ pub fn Decoder(comptime Codec: type) type {
                         return self.failWithProgress(.done, error.TrailingData, input_read, output_written);
                     if (inner.status == .done or inner.status == .need_output)
                         return self.completeStep(input_read, output_written, inner.status);
+                    if (borrow_output and output_written != 0)
+                        return self.completeStep(input_read, output_written, .need_output);
                     if (self.window_prefix_offset < self.window_prefix_len) {
                         if (inner.progress.input_read == 0 and inner.progress.output_written == 0)
                             return self.failWithProgress(.input, error.CorruptFrame, input_read, output_written);
@@ -392,8 +415,10 @@ pub fn Decoder(comptime Codec: type) type {
                     self.progressiveInputChunkLen(),
                 );
                 const inner = self.stepProgressive(
+                    borrow_output,
                     input[input_read..input_end],
                     output[output_written..],
+                    limit,
                     &input_read,
                     &output_written,
                     false,
@@ -401,6 +426,8 @@ pub fn Decoder(comptime Codec: type) type {
                 input_read += inner.progress.input_read;
                 output_written += inner.progress.output_written;
                 if (inner.status == .need_input and input_read < input.len) {
+                    if (borrow_output and output_written != 0)
+                        return self.completeStep(input_read, output_written, .need_output);
                     if (inner.progress.input_read == 0 and inner.progress.output_written == 0)
                         return self.failWithProgress(.input, error.CorruptFrame, input_read, output_written);
                     continue;
@@ -440,8 +467,10 @@ pub fn Decoder(comptime Codec: type) type {
                 var input_read: usize = 0;
                 var output_written: usize = 0;
                 const inner = self.stepProgressive(
+                    false,
                     self.window_prefix[self.window_prefix_offset..self.window_prefix_len],
                     &.{},
+                    0,
                     &input_read,
                     &output_written,
                     true,
@@ -565,26 +594,32 @@ pub fn Decoder(comptime Codec: type) type {
             self.compressed_header = replacement;
         }
 
-        fn stepProgressive(self: *Self, input: []const u8, output: []u8, input_read: *usize, output_written: *usize, prefix: bool) Error!core.StepResult {
+        fn stepProgressive(self: *Self, comptime borrow_output: bool, input: []const u8, output: []u8, limit: usize, input_read: *usize, output_written: *usize, prefix: bool) Error!core.StepResult {
             const frame_output = try counts.addLocal(self.frame_output_written, output_written.*);
             const operation_output = try counts.add(self.total_output, frame_output);
             const remaining = @min(std.math.maxInt(Counter) - frame_output, std.math.maxInt(Counter) - operation_output);
-            const bounded_output = output[0..counts.bounded(remaining, output.len)];
+            const bounded_len = counts.bounded(remaining, if (borrow_output) limit else output.len);
             const decoder = &self.progressive.?;
             const before = decoder.snapshot();
-            const outcome = if (@hasDecl(Codec, "stepWithHistory") and self.growsHistoryOnDemand())
-                Codec.stepWithHistory(decoder, input, bounded_output, history_growth.Reservation{
+            const reservation: ?history_growth.Reservation = if (self.growsHistoryOnDemand())
+                .{
                     .storage = &self.history,
                     .budget = &self.budget,
                     .limit = self.history_limit,
-                })
+                }
             else
-                decoder.step(input, bounded_output);
+                null;
+            const outcome = if (borrow_output)
+                Codec.stepBorrowedWithHistory(decoder, input, bounded_len, reservation)
+            else if (@hasDecl(Codec, "stepWithHistory") and reservation != null)
+                Codec.stepWithHistory(decoder, input, output[0..bounded_len], reservation.?)
+            else
+                decoder.step(input, output[0..bounded_len]);
             const stepped = outcome catch |err| {
                 const after = self.progressive.?.snapshot();
                 self.recordInnerProgress(.{
                     .input_read = localDelta(after.input_read, before.input_read, input.len),
-                    .output_written = localDelta(after.output_written, before.output_written, bounded_output.len),
+                    .output_written = localDelta(after.output_written, before.output_written, bounded_len),
                 }, input_read, output_written, prefix);
                 return self.mapHistoryError(err);
             };
