@@ -1431,6 +1431,10 @@ test "Zstd frame skippable payload quota contracts" {
     try @import("zstd/frame/skippable_limit_tests.zig").contracts(@This());
 }
 
+test "Zstd frame reusable output limit contracts" {
+    try @import("zstd/frame/reusable_output_limit_tests.zig").contracts(@This());
+}
+
 pub const FrameDecodeOptions = struct {
     format: FrameFormat = .standard,
     dictionary: ?NativeDictionary = null,
@@ -9778,6 +9782,8 @@ pub const NativeFrameDecoder = struct {
         return .{ .allocator = allocator };
     }
 
+    /// Convenience methods use these options. A `...Limited` call can
+    /// further restrict the configured `max_output_len`.
     pub fn initWithOptions(allocator: std.mem.Allocator, options: FrameDecodeOptions) NativeFrameDecoder {
         var decoder: NativeFrameDecoder = .{ .allocator = allocator, .options = options };
         prefix_decode_reusable.initialize(&decoder);
@@ -9846,7 +9852,7 @@ pub const NativeFrameDecoder = struct {
             options.dictionary_set = set;
             options.dictionary = null;
         }
-        if (overrides.max_output_len) |limit| options.max_output_len = limit;
+        if (overrides.max_output_len) |limit| options.max_output_len = @min(options.max_output_len, limit);
         if (overrides.expected_output_len) |expected| options.expected_output_len = expected;
         return options;
     }
@@ -10496,313 +10502,51 @@ pub const NativeFrameDecoder = struct {
     pub const decodeConcatenatedIntoSliceWithDictionarySetLimited = decodeIntoSliceWithDictionarySetLimited;
     pub const decodeConcatenatedIntoSliceWithDictionarySetExactSize = decodeIntoSliceWithDictionarySetExactSize;
 
-    pub fn decodedConcatenatedSize(self: *NativeFrameDecoder, frames: []const u8) Error!Count {
-        if (self.hasDecodePolicy()) return self.decodedSizeWithOptions(frames, self.configuredOptions(.{}));
-        return try decodedRawOrRleFrameSize(frames);
-    }
-
-    pub fn decodedConcatenatedSizeLimited(self: *NativeFrameDecoder, frames: []const u8, max_output_len: Count) Error!Count {
-        if (self.hasDecodePolicy()) return self.decodedSizeWithOptions(frames, self.configuredOptions(.{ .max_output_len = max_output_len }));
-        return try rawOrRleDecodedSizeLimited(frames, max_output_len);
-    }
-
-    pub fn decodedConcatenatedSizeWithDictionary(self: *NativeFrameDecoder, frames: []const u8, dictionary: NativeDictionary) Error!Count {
-        if (self.hasDecodePolicy()) return self.decodedSizeWithOptions(frames, self.configuredOptions(.{ .dictionary = dictionary }));
-        return try decodedRawOrRleFrameSizeWithDictionary(frames, dictionary);
-    }
-
-    pub fn decodedConcatenatedSizeLimitedWithDictionary(self: *NativeFrameDecoder, frames: []const u8, max_output_len: Count, dictionary: NativeDictionary) Error!Count {
-        if (self.hasDecodePolicy()) return self.decodedSizeWithOptions(frames, self.configuredOptions(.{ .dictionary = dictionary, .max_output_len = max_output_len }));
-        return try decodedRawOrRleFrameSizeLimitedWithDictionary(frames, max_output_len, dictionary);
-    }
-
-    pub fn decodedConcatenatedSizeWithDictionarySet(self: *NativeFrameDecoder, frames: []const u8, dictionary_set: NativeDictionarySet) Error!Count {
-        if (self.hasDecodePolicy()) return self.decodedSizeWithOptions(frames, self.configuredOptions(.{ .dictionary_set = dictionary_set }));
-        return try decodedRawOrRleFrameSizeWithDictionarySet(frames, dictionary_set);
-    }
-
-    pub fn decodedConcatenatedSizeLimitedWithDictionarySet(self: *NativeFrameDecoder, frames: []const u8, max_output_len: Count, dictionary_set: NativeDictionarySet) Error!Count {
-        if (self.hasDecodePolicy()) return self.decodedSizeWithOptions(frames, self.configuredOptions(.{ .dictionary_set = dictionary_set, .max_output_len = max_output_len }));
-        return try decodedRawOrRleFrameSizeLimitedWithDictionarySet(frames, max_output_len, dictionary_set);
-    }
-
-    pub fn decodeConcatenatedChunksAlloc(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8) Error![]u8 {
-        if (self.hasDecodePolicy()) return self.decodeAllocWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{}));
-        return try decodeRawOrRleFrameChunksAlloc(self.allocator, chunks, compressed_scratch);
-    }
-
-    pub fn decodeConcatenatedChunksAllocExactSize(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, expected_output_len: usize) Error![]u8 {
-        if (self.hasDecodePolicy()) return self.decodeAllocWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .expected_output_len = expected_output_len }));
-        return try decodeRawOrRleFrameChunksAllocExactSize(self.allocator, chunks, compressed_scratch, expected_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksAllocLimited(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, max_output_len: usize) Error![]u8 {
-        if (self.hasDecodePolicy()) return self.decodeAllocWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .max_output_len = max_output_len }));
-        return try decodeRawOrRleFrameChunksAllocLimited(self.allocator, chunks, compressed_scratch, max_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksScratch(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8) Error![]const u8 {
-        if (self.hasDecodePolicy()) return self.decodeScratchWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{}));
-        self.scratch.clearRetainingCapacity();
-        _ = try self.decodeConcatenatedChunksAppend(&self.scratch, chunks, compressed_scratch);
-        return self.scratch.items;
-    }
-
-    pub fn decodeConcatenatedChunksScratchLimited(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, max_output_len: usize) Error![]const u8 {
-        if (self.hasDecodePolicy()) return self.decodeScratchWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .max_output_len = max_output_len }));
-        self.scratch.clearRetainingCapacity();
-        _ = try self.decodeConcatenatedChunksAppendLimited(&self.scratch, chunks, compressed_scratch, max_output_len);
-        return self.scratch.items;
-    }
-
-    pub fn decodeConcatenatedChunksAppend(self: *NativeFrameDecoder, out: *std.ArrayList(u8), chunks: []const []const u8, compressed_scratch: []u8) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeAppendWithOptions(out, try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{}));
-        const joined = try joinChunks(chunks, compressed_scratch);
-        return try self.decodeConcatenatedAppend(out, joined);
-    }
-
-    pub fn decodeConcatenatedChunksAppendExactSize(self: *NativeFrameDecoder, out: *std.ArrayList(u8), chunks: []const []const u8, compressed_scratch: []u8, expected_output_len: usize) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeAppendWithOptions(out, try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .expected_output_len = expected_output_len }));
-        const joined = try joinChunks(chunks, compressed_scratch);
-        return try self.decodeConcatenatedAppendExactSize(out, joined, expected_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksAppendLimited(self: *NativeFrameDecoder, out: *std.ArrayList(u8), chunks: []const []const u8, compressed_scratch: []u8, max_output_len: usize) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeAppendWithOptions(out, try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .max_output_len = max_output_len }));
-        const joined = try joinChunks(chunks, compressed_scratch);
-        return try self.decodeConcatenatedAppendLimited(out, joined, max_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksIntoSlice(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, output: []u8) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeIntoSliceWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), output, self.configuredOptions(.{}));
-        return try decodeRawOrRleFrameChunksInto(chunks, compressed_scratch, output);
-    }
-
-    pub fn decodeConcatenatedChunksIntoSliceLimited(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, output: []u8, max_output_len: usize) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeIntoSliceWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), output, self.configuredOptions(.{ .max_output_len = max_output_len }));
-        return try decodeRawOrRleFrameChunksIntoLimited(chunks, compressed_scratch, output, max_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksIntoSliceExactSize(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, output: []u8, expected_output_len: usize) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeIntoSliceWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), output, self.configuredOptions(.{ .expected_output_len = expected_output_len }));
-        return try decodeRawOrRleFrameChunksIntoExactSize(chunks, compressed_scratch, output, expected_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksAllocWithDictionary(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, dictionary: NativeDictionary) Error![]u8 {
-        if (self.hasDecodePolicy()) return self.decodeAllocWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary = dictionary }));
-        return try decodeRawOrRleFrameChunksAllocWithDictionary(self.allocator, chunks, compressed_scratch, dictionary);
-    }
-
-    pub fn decodeConcatenatedChunksAllocExactSizeWithDictionary(
-        self: *NativeFrameDecoder,
-        chunks: []const []const u8,
-        compressed_scratch: []u8,
-        dictionary: NativeDictionary,
-        expected_output_len: usize,
-    ) Error![]u8 {
-        if (self.hasDecodePolicy()) return self.decodeAllocWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary = dictionary, .expected_output_len = expected_output_len }));
-        return try decodeRawOrRleFrameChunksAllocWithDictionaryExactSize(self.allocator, chunks, compressed_scratch, dictionary, expected_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksAllocLimitedWithDictionary(
-        self: *NativeFrameDecoder,
-        chunks: []const []const u8,
-        compressed_scratch: []u8,
-        max_output_len: usize,
-        dictionary: NativeDictionary,
-    ) Error![]u8 {
-        if (self.hasDecodePolicy()) return self.decodeAllocWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary = dictionary, .max_output_len = max_output_len }));
-        return try decodeRawOrRleFrameChunksAllocWithDictionaryLimited(self.allocator, chunks, compressed_scratch, dictionary, max_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksScratchWithDictionary(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, dictionary: NativeDictionary) Error![]const u8 {
-        if (self.hasDecodePolicy()) return self.decodeScratchWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary = dictionary }));
-        self.scratch.clearRetainingCapacity();
-        _ = try self.decodeConcatenatedChunksAppendWithDictionary(&self.scratch, chunks, compressed_scratch, dictionary);
-        return self.scratch.items;
-    }
-
-    pub fn decodeConcatenatedChunksScratchLimitedWithDictionary(
-        self: *NativeFrameDecoder,
-        chunks: []const []const u8,
-        compressed_scratch: []u8,
-        max_output_len: usize,
-        dictionary: NativeDictionary,
-    ) Error![]const u8 {
-        if (self.hasDecodePolicy()) return self.decodeScratchWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary = dictionary, .max_output_len = max_output_len }));
-        self.scratch.clearRetainingCapacity();
-        _ = try self.decodeConcatenatedChunksAppendLimitedWithDictionary(&self.scratch, chunks, compressed_scratch, max_output_len, dictionary);
-        return self.scratch.items;
-    }
-
-    pub fn decodeConcatenatedChunksAppendWithDictionary(self: *NativeFrameDecoder, out: *std.ArrayList(u8), chunks: []const []const u8, compressed_scratch: []u8, dictionary: NativeDictionary) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeAppendWithOptions(out, try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary = dictionary }));
-        const joined = try joinChunks(chunks, compressed_scratch);
-        return try self.decodeConcatenatedAppendWithDictionary(out, joined, dictionary);
-    }
-
-    pub fn decodeConcatenatedChunksAppendExactSizeWithDictionary(self: *NativeFrameDecoder, out: *std.ArrayList(u8), chunks: []const []const u8, compressed_scratch: []u8, dictionary: NativeDictionary, expected_output_len: usize) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeAppendWithOptions(out, try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary = dictionary, .expected_output_len = expected_output_len }));
-        const joined = try joinChunks(chunks, compressed_scratch);
-        return try self.decodeConcatenatedAppendExactSizeWithDictionary(out, joined, dictionary, expected_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksAppendLimitedWithDictionary(
-        self: *NativeFrameDecoder,
-        out: *std.ArrayList(u8),
-        chunks: []const []const u8,
-        compressed_scratch: []u8,
-        max_output_len: usize,
-        dictionary: NativeDictionary,
-    ) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeAppendWithOptions(out, try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary = dictionary, .max_output_len = max_output_len }));
-        const joined = try joinChunks(chunks, compressed_scratch);
-        return try self.decodeConcatenatedAppendLimitedWithDictionary(out, joined, max_output_len, dictionary);
-    }
-
-    pub fn decodeConcatenatedChunksIntoSliceWithDictionary(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, output: []u8, dictionary: NativeDictionary) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeIntoSliceWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), output, self.configuredOptions(.{ .dictionary = dictionary }));
-        return try decodeRawOrRleFrameChunksIntoWithDictionary(chunks, compressed_scratch, output, dictionary);
-    }
-
-    pub fn decodeConcatenatedChunksIntoSliceWithDictionaryLimited(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, output: []u8, dictionary: NativeDictionary, max_output_len: usize) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeIntoSliceWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), output, self.configuredOptions(.{ .dictionary = dictionary, .max_output_len = max_output_len }));
-        return try decodeRawOrRleFrameChunksIntoWithDictionaryLimited(chunks, compressed_scratch, output, dictionary, max_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksIntoSliceWithDictionaryExactSize(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, output: []u8, dictionary: NativeDictionary, expected_output_len: usize) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeIntoSliceWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), output, self.configuredOptions(.{ .dictionary = dictionary, .expected_output_len = expected_output_len }));
-        return try decodeRawOrRleFrameChunksIntoExactSizeWithDictionary(chunks, compressed_scratch, output, dictionary, expected_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksAllocWithDictionarySet(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, dictionary_set: NativeDictionarySet) Error![]u8 {
-        if (self.hasDecodePolicy()) return self.decodeAllocWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary_set = dictionary_set }));
-        return try decodeRawOrRleFrameChunksAllocWithDictionarySet(self.allocator, chunks, compressed_scratch, dictionary_set);
-    }
-
-    pub fn decodeConcatenatedChunksAllocExactSizeWithDictionarySet(
-        self: *NativeFrameDecoder,
-        chunks: []const []const u8,
-        compressed_scratch: []u8,
-        dictionary_set: NativeDictionarySet,
-        expected_output_len: usize,
-    ) Error![]u8 {
-        if (self.hasDecodePolicy()) return self.decodeAllocWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary_set = dictionary_set, .expected_output_len = expected_output_len }));
-        return try decodeRawOrRleFrameChunksAllocWithDictionarySetExactSize(self.allocator, chunks, compressed_scratch, dictionary_set, expected_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksAllocLimitedWithDictionarySet(
-        self: *NativeFrameDecoder,
-        chunks: []const []const u8,
-        compressed_scratch: []u8,
-        max_output_len: usize,
-        dictionary_set: NativeDictionarySet,
-    ) Error![]u8 {
-        if (self.hasDecodePolicy()) return self.decodeAllocWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary_set = dictionary_set, .max_output_len = max_output_len }));
-        return try decodeRawOrRleFrameChunksAllocWithDictionarySetLimited(self.allocator, chunks, compressed_scratch, dictionary_set, max_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksScratchWithDictionarySet(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, dictionary_set: NativeDictionarySet) Error![]const u8 {
-        if (self.hasDecodePolicy()) return self.decodeScratchWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary_set = dictionary_set }));
-        self.scratch.clearRetainingCapacity();
-        _ = try self.decodeConcatenatedChunksAppendWithDictionarySet(&self.scratch, chunks, compressed_scratch, dictionary_set);
-        return self.scratch.items;
-    }
-
-    pub fn decodeConcatenatedChunksScratchLimitedWithDictionarySet(
-        self: *NativeFrameDecoder,
-        chunks: []const []const u8,
-        compressed_scratch: []u8,
-        max_output_len: usize,
-        dictionary_set: NativeDictionarySet,
-    ) Error![]const u8 {
-        if (self.hasDecodePolicy()) return self.decodeScratchWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary_set = dictionary_set, .max_output_len = max_output_len }));
-        self.scratch.clearRetainingCapacity();
-        _ = try self.decodeConcatenatedChunksAppendLimitedWithDictionarySet(&self.scratch, chunks, compressed_scratch, max_output_len, dictionary_set);
-        return self.scratch.items;
-    }
-
-    pub fn decodeConcatenatedChunksAppendWithDictionarySet(self: *NativeFrameDecoder, out: *std.ArrayList(u8), chunks: []const []const u8, compressed_scratch: []u8, dictionary_set: NativeDictionarySet) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeAppendWithOptions(out, try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary_set = dictionary_set }));
-        const joined = try joinChunks(chunks, compressed_scratch);
-        return try self.decodeConcatenatedAppendWithDictionarySet(out, joined, dictionary_set);
-    }
-
-    pub fn decodeConcatenatedChunksAppendExactSizeWithDictionarySet(self: *NativeFrameDecoder, out: *std.ArrayList(u8), chunks: []const []const u8, compressed_scratch: []u8, dictionary_set: NativeDictionarySet, expected_output_len: usize) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeAppendWithOptions(out, try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary_set = dictionary_set, .expected_output_len = expected_output_len }));
-        const joined = try joinChunks(chunks, compressed_scratch);
-        return try self.decodeConcatenatedAppendExactSizeWithDictionarySet(out, joined, dictionary_set, expected_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksAppendLimitedWithDictionarySet(
-        self: *NativeFrameDecoder,
-        out: *std.ArrayList(u8),
-        chunks: []const []const u8,
-        compressed_scratch: []u8,
-        max_output_len: usize,
-        dictionary_set: NativeDictionarySet,
-    ) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeAppendWithOptions(out, try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary_set = dictionary_set, .max_output_len = max_output_len }));
-        const joined = try joinChunks(chunks, compressed_scratch);
-        return try self.decodeConcatenatedAppendLimitedWithDictionarySet(out, joined, max_output_len, dictionary_set);
-    }
-
-    pub fn decodeConcatenatedChunksIntoSliceWithDictionarySet(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, output: []u8, dictionary_set: NativeDictionarySet) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeIntoSliceWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), output, self.configuredOptions(.{ .dictionary_set = dictionary_set }));
-        return try decodeRawOrRleFrameChunksIntoWithDictionarySet(chunks, compressed_scratch, output, dictionary_set);
-    }
-
-    pub fn decodeConcatenatedChunksIntoSliceWithDictionarySetLimited(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, output: []u8, dictionary_set: NativeDictionarySet, max_output_len: usize) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeIntoSliceWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), output, self.configuredOptions(.{ .dictionary_set = dictionary_set, .max_output_len = max_output_len }));
-        return try decodeRawOrRleFrameChunksIntoWithDictionarySetLimited(chunks, compressed_scratch, output, dictionary_set, max_output_len);
-    }
-
-    pub fn decodeConcatenatedChunksIntoSliceWithDictionarySetExactSize(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, output: []u8, dictionary_set: NativeDictionarySet, expected_output_len: usize) Error!usize {
-        if (self.hasDecodePolicy()) return self.decodeIntoSliceWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), output, self.configuredOptions(.{ .dictionary_set = dictionary_set, .expected_output_len = expected_output_len }));
-        return try decodeRawOrRleFrameChunksIntoExactSizeWithDictionarySet(chunks, compressed_scratch, output, dictionary_set, expected_output_len);
-    }
-
-    pub fn decodedConcatenatedChunksSize(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8) Error!Count {
-        if (self.hasDecodePolicy()) return self.decodedSizeWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{}));
-        return try decodedRawOrRleFrameChunksSize(chunks, compressed_scratch);
-    }
-
-    pub fn decodedConcatenatedChunksSizeLimited(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, max_output_len: Count) Error!Count {
-        if (self.hasDecodePolicy()) return self.decodedSizeWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .max_output_len = max_output_len }));
-        return try decodedRawOrRleFrameChunksSizeLimited(chunks, compressed_scratch, max_output_len);
-    }
-
-    pub fn decodedConcatenatedChunksSizeWithDictionary(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, dictionary: NativeDictionary) Error!Count {
-        if (self.hasDecodePolicy()) return self.decodedSizeWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary = dictionary }));
-        return try decodedRawOrRleFrameChunksSizeWithDictionary(chunks, compressed_scratch, dictionary);
-    }
-
-    pub fn decodedConcatenatedChunksSizeLimitedWithDictionary(
-        self: *NativeFrameDecoder,
-        chunks: []const []const u8,
-        compressed_scratch: []u8,
-        max_output_len: Count,
-        dictionary: NativeDictionary,
-    ) Error!Count {
-        if (self.hasDecodePolicy()) return self.decodedSizeWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary = dictionary, .max_output_len = max_output_len }));
-        return try decodedRawOrRleFrameChunksSizeLimitedWithDictionary(chunks, compressed_scratch, max_output_len, dictionary);
-    }
-
-    pub fn decodedConcatenatedChunksSizeWithDictionarySet(self: *NativeFrameDecoder, chunks: []const []const u8, compressed_scratch: []u8, dictionary_set: NativeDictionarySet) Error!Count {
-        if (self.hasDecodePolicy()) return self.decodedSizeWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary_set = dictionary_set }));
-        return try decodedRawOrRleFrameChunksSizeWithDictionarySet(chunks, compressed_scratch, dictionary_set);
-    }
-
-    pub fn decodedConcatenatedChunksSizeLimitedWithDictionarySet(
-        self: *NativeFrameDecoder,
-        chunks: []const []const u8,
-        compressed_scratch: []u8,
-        max_output_len: Count,
-        dictionary_set: NativeDictionarySet,
-    ) Error!Count {
-        if (self.hasDecodePolicy()) return self.decodedSizeWithOptions(try self.joinConfiguredChunks(chunks, compressed_scratch), self.configuredOptions(.{ .dictionary_set = dictionary_set, .max_output_len = max_output_len }));
-        return try decodedRawOrRleFrameChunksSizeLimitedWithDictionarySet(chunks, compressed_scratch, max_output_len, dictionary_set);
-    }
+    pub const decodedConcatenatedSize = decodedSize;
+    pub const decodedConcatenatedSizeLimited = decodedSizeLimited;
+    pub const decodedConcatenatedSizeWithDictionary = decodedSizeWithDictionary;
+    pub const decodedConcatenatedSizeLimitedWithDictionary = decodedSizeLimitedWithDictionary;
+    pub const decodedConcatenatedSizeWithDictionarySet = decodedSizeWithDictionarySet;
+    pub const decodedConcatenatedSizeLimitedWithDictionarySet = decodedSizeLimitedWithDictionarySet;
+    pub const decodeConcatenatedChunksAlloc = decodeChunksAlloc;
+    pub const decodeConcatenatedChunksAllocExactSize = decodeChunksAllocExactSize;
+    pub const decodeConcatenatedChunksAllocLimited = decodeChunksAllocLimited;
+    pub const decodeConcatenatedChunksScratch = decodeChunksScratch;
+    pub const decodeConcatenatedChunksScratchLimited = decodeChunksScratchLimited;
+    pub const decodeConcatenatedChunksAppend = decodeChunksAppend;
+    pub const decodeConcatenatedChunksAppendExactSize = decodeChunksAppendExactSize;
+    pub const decodeConcatenatedChunksAppendLimited = decodeChunksAppendLimited;
+    pub const decodeConcatenatedChunksIntoSlice = decodeChunksIntoSlice;
+    pub const decodeConcatenatedChunksIntoSliceLimited = decodeChunksIntoSliceLimited;
+    pub const decodeConcatenatedChunksIntoSliceExactSize = decodeChunksIntoSliceExactSize;
+    pub const decodeConcatenatedChunksAllocWithDictionary = decodeChunksAllocWithDictionary;
+    pub const decodeConcatenatedChunksAllocExactSizeWithDictionary = decodeChunksAllocExactSizeWithDictionary;
+    pub const decodeConcatenatedChunksAllocLimitedWithDictionary = decodeChunksAllocLimitedWithDictionary;
+    pub const decodeConcatenatedChunksScratchWithDictionary = decodeChunksScratchWithDictionary;
+    pub const decodeConcatenatedChunksScratchLimitedWithDictionary = decodeChunksScratchLimitedWithDictionary;
+    pub const decodeConcatenatedChunksAppendWithDictionary = decodeChunksAppendWithDictionary;
+    pub const decodeConcatenatedChunksAppendExactSizeWithDictionary = decodeChunksAppendExactSizeWithDictionary;
+    pub const decodeConcatenatedChunksAppendLimitedWithDictionary = decodeChunksAppendLimitedWithDictionary;
+    pub const decodeConcatenatedChunksIntoSliceWithDictionary = decodeChunksIntoSliceWithDictionary;
+    pub const decodeConcatenatedChunksIntoSliceWithDictionaryLimited = decodeChunksIntoSliceWithDictionaryLimited;
+    pub const decodeConcatenatedChunksIntoSliceWithDictionaryExactSize = decodeChunksIntoSliceWithDictionaryExactSize;
+    pub const decodeConcatenatedChunksAllocWithDictionarySet = decodeChunksAllocWithDictionarySet;
+    pub const decodeConcatenatedChunksAllocExactSizeWithDictionarySet = decodeChunksAllocExactSizeWithDictionarySet;
+    pub const decodeConcatenatedChunksAllocLimitedWithDictionarySet = decodeChunksAllocLimitedWithDictionarySet;
+    pub const decodeConcatenatedChunksScratchWithDictionarySet = decodeChunksScratchWithDictionarySet;
+    pub const decodeConcatenatedChunksScratchLimitedWithDictionarySet = decodeChunksScratchLimitedWithDictionarySet;
+    pub const decodeConcatenatedChunksAppendWithDictionarySet = decodeChunksAppendWithDictionarySet;
+    pub const decodeConcatenatedChunksAppendExactSizeWithDictionarySet = decodeChunksAppendExactSizeWithDictionarySet;
+    pub const decodeConcatenatedChunksAppendLimitedWithDictionarySet = decodeChunksAppendLimitedWithDictionarySet;
+    pub const decodeConcatenatedChunksIntoSliceWithDictionarySet = decodeChunksIntoSliceWithDictionarySet;
+    pub const decodeConcatenatedChunksIntoSliceWithDictionarySetLimited = decodeChunksIntoSliceWithDictionarySetLimited;
+    pub const decodeConcatenatedChunksIntoSliceWithDictionarySetExactSize = decodeChunksIntoSliceWithDictionarySetExactSize;
+    pub const decodedConcatenatedChunksSize = decodedChunksSize;
+    pub const decodedConcatenatedChunksSizeLimited = decodedChunksSizeLimited;
+    pub const decodedConcatenatedChunksSizeWithDictionary = decodedChunksSizeWithDictionary;
+    pub const decodedConcatenatedChunksSizeLimitedWithDictionary = decodedChunksSizeLimitedWithDictionary;
+    pub const decodedConcatenatedChunksSizeWithDictionarySet = decodedChunksSizeWithDictionarySet;
+    pub const decodedConcatenatedChunksSizeLimitedWithDictionarySet = decodedChunksSizeLimitedWithDictionarySet;
 };
 
 pub const FrameDecoder = NativeFrameDecoder;

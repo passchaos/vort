@@ -13,6 +13,12 @@ decoder's convenience, dictionary, exact-size, limited and chunked methods.
 The root module exports `ZstdFrameDecodeOptions`, `ZstdDecodeMemoryProfile`
 and `ZstdDecodeMemorySnapshot`.
 
+The reusable decoder's `...Limited` methods use the smaller of the configured
+`max_output_len` and the limit supplied for that call. The same rule applies
+to size queries, dictionary variants, chunked input and concatenated streams.
+Methods taking a complete `FrameDecodeOptions` select policy explicitly for
+that operation.
+
 ## Accounting and ownership
 
 The limit counts live requested heap bytes, including the stable ledger's

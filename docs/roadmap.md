@@ -9,6 +9,10 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zstd reusable decode convenience calls keep the configured output cap
+  when a caller supplies a larger per-call limit. Chunked and concatenated
+  entry points share the same implementation.
+  [Reusable output limit policy](formats/zstd-decode-memory.md#zstd-whole-operation-decode-memory)
 - Brotli owned prefix decoding applies compressed input caps and exact-size
   pledges with output backpressure and tail handoff. A pledge that ends inside
   the window header reports truncation. [Bounded prefix handoff](formats/brotli-prefix-decode.md#bound-the-owned-incremental-prefix)
