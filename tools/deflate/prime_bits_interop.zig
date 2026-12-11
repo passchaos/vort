@@ -65,6 +65,16 @@ const PrimePlan = struct {
 };
 
 pub fn main(init: std.process.Init) !void {
+    var args = try std.process.Args.Iterator.initAllocator(init.minimal.args, init.gpa);
+    defer args.deinit();
+    _ = args.next();
+    var buffer: [512]u8 = undefined;
+    var stdout = std.Io.File.stdout().writerStreaming(init.io, &buffer);
+    if (args.next()) |arg| {
+        if (!std.mem.eql(u8, arg, "--retry-schedules") or args.next() != null) return error.UnknownArgument;
+        try @import("encoder_retry_schedule.zig").verify(init.gpa, &stdout.interface);
+        return stdout.interface.flush();
+    }
     var history: [RawDecoder.required_history_len]u8 = undefined;
     var streams_each_way: usize = 0;
     var exact_fixed_wires: usize = 0;
@@ -94,8 +104,6 @@ pub fn main(init: std.process.Init) !void {
             }
         }
     }
-    var buffer: [512]u8 = undefined;
-    var stdout = std.Io.File.stdout().writerStreaming(init.io, &buffer);
     try stdout.interface.print(
         "deflate_prime_bits_interop_ok zlib={s} alignments=8 streams_each_way={d} exact_fixed_wires={d} input_chunk={d} output_chunk={d}\n",
         .{ std.mem.span(C.zlibVersion()), streams_each_way, exact_fixed_wires, input_chunk, output_chunk },

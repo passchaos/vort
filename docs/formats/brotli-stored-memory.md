@@ -53,10 +53,14 @@ metadata validation precede authority creation and input/output progress.
 `flush`, metadata, finalization and continued streams use the same policy.
 
 A failed bit-writer call restores the original pending length and mutable last
-byte, so retrying after increasing a limit or recovering allocation cannot
-duplicate a partial prefix. Previously returned bytes and accepted input retain
-their actual progress; pending input is resumed with the existing step API.
-Reset and `nextStream` do not discard accounting for retained capacities.
+byte. Stored, planned and static-dictionary incremental encoders expose
+`stepDetailed` for plaintext and `stepMetadataDetailed` for streamed metadata.
+Both return `StepOutcome`, which gives the error and this call's committed
+progress on failure. Retain the reported wire prefix and retry the unconsumed
+suffix after recovering the allocator or raising the cap. For metadata steps,
+`input_read` counts body bytes from that call. The encoder's cumulative input
+counter counts plaintext. Admission failures report zero progress. Reset and
+`nextStream` reuse the same accounting for retained capacities.
 
 Nested operations inherit the same allocator authority rather than installing
 a second limit or reseeding already charged bytes. Only the operation
@@ -81,3 +85,11 @@ borrows, retained capacity, profile lifetimes and incremental retry. Native,
 32-bit and WebAssembly/reference gates provide separate evidence. Functional
 allocation counts and durations do not establish industry-wide memory or
 throughput leadership.
+
+```sh
+zig build -j2 test-br-encoder-failure-progress test-br-encoder-failure-progress-wasm
+zig build -j2 run-br-encoder-retry-diff -- \
+  --libbrotli-encoder "$HOME/Work/brotli/build-vort/libbrotlienc.so.1.2.0" \
+  --libbrotli-decoder "$HOME/Work/brotli/build-vort/libbrotlidec.so.1.2.0" \
+  --libbrotli-common "$HOME/Work/brotli/build-vort/libbrotlicommon.so.1.2.0"
+```

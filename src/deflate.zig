@@ -218,17 +218,20 @@ const IncrementalStoredEncoderCodec = struct {
     }
     pub fn writeBlock(allocator: std.mem.Allocator, out: *std.ArrayList(u8), state: *State, block: []const u8, final: bool) IncrementalStoredEncoderCodec.Error!void {
         if (block.len > max_block_len) return error.InvalidBlockPlan;
+        const mark = incremental_block_checkpoint.Wire.init(state, out);
+        errdefer mark.rollback(state, out);
         try writeStoredBlock(allocator, state, block, final);
         try publishIncrementalWriterBytes(allocator, out, state);
     }
     pub fn writePartialFlush(allocator: std.mem.Allocator, out: *std.ArrayList(u8), state: *State) IncrementalStoredEncoderCodec.Error!void {
+        const mark = incremental_block_checkpoint.Wire.init(state, out);
+        errdefer mark.rollback(state, out);
         try writeFixedBlockHeader(allocator, state, false);
         try writeFixedBlockEnd(allocator, state);
         try publishIncrementalWriterBytes(allocator, out, state);
     }
     pub fn writeSyncFlush(allocator: std.mem.Allocator, out: *std.ArrayList(u8), state: *State) IncrementalStoredEncoderCodec.Error!void {
-        try writeStoredBlock(allocator, state, "", false);
-        try publishIncrementalWriterBytes(allocator, out, state);
+        try writeBlock(allocator, out, state, "", false);
     }
 };
 

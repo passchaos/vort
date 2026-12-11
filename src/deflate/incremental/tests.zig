@@ -29,6 +29,7 @@ test {
     _ = @import("tests/history_export.zig");
     _ = @import("tests/reset_keep_history.zig");
     _ = @import("tests/prime_bits.zig");
+    _ = @import("tests/stored_failure_progress.zig");
     _ = @import("tests/rsyncable.zig");
     _ = @import("tests/dictionary_append.zig");
     _ = @import("tests/semantic_handoff.zig");

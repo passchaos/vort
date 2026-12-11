@@ -100,7 +100,26 @@ WorkingMemoryLimitExceeded; physical backing failure is OutOfMemory. Stored
 encoder clone retains its allocator-only error set, and the existing public
 decoder clone-storage error aliases keep their separate contract.
 
-Focused Native and actual WASI execution gates are:
+## Stored encoder retry
+
+`RawDeflateIncrementalStoredEncoder` and `deflate64.IncrementalStoredEncoder`
+also expose `stepDetailed`. A failed allocation reports plaintext already
+accepted and wire bytes already delivered by that call. Retry with the
+unconsumed suffix and keep the delivered bytes. A failed raw stored block or
+flush restores its unpublished bytes and partial bit state, including bits
+supplied with `primeBits`. The encoder can reuse capacity acquired before the
+refusal. Recovered streams keep the same block boundaries when the caller
+repeats the same flush and finish schedule.
+
+```sh
+zig build -j2 test-deflate-stored-failure-progress test-deflate-stored-failure-progress-wasm
+zig build -j2 run-deflate-encoder-retry-diff
+zig build -j2 -Dzlib-ng-root="$HOME/Work/zlib-ng" run-deflate-encoder-retry-diff
+```
+
+## Validation
+
+Run the Fixed/Best stream resource contracts on native and WASI.
 
 ```sh
 zig build -j2 test-deflate-stream-resources -Doptimize=ReleaseSafe

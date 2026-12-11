@@ -29,6 +29,7 @@ pub fn Encoder(comptime Codec: type) type {
         const Self = @This();
         const FlushMode = enum { none, block, partial, sync, full };
         pub const Error = Codec.Error;
+        pub const StepOutcome = core.StepOutcome(Error);
         pub const CloneError = std.mem.Allocator.Error;
         pub const Options = struct {
             max_input_len: core.StreamCount = std.math.maxInt(core.StreamCount),
@@ -138,6 +139,21 @@ pub fn Encoder(comptime Codec: type) type {
         }
         pub fn finish(self: *Self) void {
             self.finishing = true;
+        }
+
+        /// On a recoverable failure, retain the reported output prefix and
+        /// retry with the input suffix after the reported accepted bytes.
+        pub fn stepDetailed(self: *Self, input: []const u8, output: []u8) StepOutcome {
+            const before_input = self.total_input;
+            const before_output = self.total_output;
+            const value = self.step(input, output) catch |err| return .{ .failure = .{
+                .err = err,
+                .progress = .{
+                    .input_read = @intCast(self.total_input - before_input),
+                    .output_written = @intCast(self.total_output - before_output),
+                },
+            } };
+            return .{ .result = value };
         }
 
         pub fn step(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {

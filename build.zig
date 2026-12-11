@@ -908,6 +908,7 @@ pub fn build(b: *std.Build) void {
     wasm_check_step.dependOn(@import("build/encoder_lifecycle.zig").register(b, target, optimize));
     wasm_check_step.dependOn(@import("build/deflate_dynamic_admission.zig").register(b, target, optimize));
     wasm_check_step.dependOn(@import("build/deflate_stream_resources.zig").register(b, target, optimize));
+    wasm_check_step.dependOn(@import("build/encoder_failure_progress.zig").register(b, target, optimize));
     const br_incremental_decode_memory_wasm = b.step("check-br-incremental-decode-memory-wasm", "Compile incremental Brotli decode memory contracts for WASI");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, br_incremental_decode_memory_wasm, "br", "br-incremental-decode-memory", "Brotli incremental decode policy", "Validate borrowed and owned Brotli incremental heap policy");
     wasm_check_step.dependOn(br_incremental_decode_memory_wasm);
@@ -2384,6 +2385,10 @@ pub fn build(b: *std.Build) void {
     }
     b.step("run-deflate-prime-bits-interop", "Cross-decode bit-spliced raw Deflate streams with libz")
         .dependOn(&b.addRunArtifact(deflate_prime_bits_interop_exe).step);
+    const deflate_encoder_retry_diff = b.addRunArtifact(deflate_prime_bits_interop_exe);
+    deflate_encoder_retry_diff.addArg("--retry-schedules");
+    b.step("run-deflate-encoder-retry-diff", "Cross-decode recovered stored Deflate streams with libz")
+        .dependOn(&deflate_encoder_retry_diff.step);
     const deflate_reset_keep_interop_exe = b.addExecutable(.{
         .name = "vort-deflate-reset-keep-interop",
         .root_module = b.createModule(.{
@@ -6782,6 +6787,11 @@ pub fn build(b: *std.Build) void {
     if (b.args) |args| run_br_encoder_take_output_diff.addArgs(args);
     b.step("run-br-encoder-take-output-diff", "Compare copied and borrowed Brotli encoder output with libbrotli")
         .dependOn(&run_br_encoder_take_output_diff.step);
+    const br_encoder_retry_diff = b.addRunArtifact(br_encoder_take_output_diff_exe);
+    br_encoder_retry_diff.addArg("--retry-schedules");
+    if (b.args) |args| br_encoder_retry_diff.addArgs(args);
+    b.step("run-br-encoder-retry-diff", "Cross-decode recovered Brotli streams with libbrotli")
+        .dependOn(&br_encoder_retry_diff.step);
     const br_incremental_decode_memory_diff_exe = b.addExecutable(.{
         .name = "vort-br-incremental-decode-memory-interop",
         .root_module = b.createModule(.{

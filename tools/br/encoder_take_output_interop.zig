@@ -27,13 +27,20 @@ pub fn main(init: std.process.Init) !void {
     defer args.deinit();
     _ = args.next();
 
-    var reference = try openReference(&args);
+    var retry_schedules = false;
+    var reference = try openReference(&args, &retry_schedules);
     defer reference.deinit();
     const encoder_version = reference.encoder_version();
     const decoder_version = reference.decoder_version();
     if (encoder_version != decoder_version) {
         std.debug.print("libbrotli version mismatch encoder={x} decoder={x}\n", .{ encoder_version, decoder_version });
         return error.ReferenceVersionMismatch;
+    }
+    var buffer: [512]u8 = undefined;
+    var stdout = std.Io.File.stdout().writerStreaming(init.io, &buffer);
+    if (retry_schedules) {
+        try @import("encoder_retry_schedule.zig").verify(allocator, &stdout.interface, reference);
+        return stdout.interface.flush();
     }
     const take_output = reference.encoder.lookup(TakeOutputFn, "BrotliEncoderTakeOutput") orelse
         return error.ReferenceUnavailable;
@@ -44,8 +51,6 @@ pub fn main(init: std.process.Init) !void {
 
     var copied = try encodeVort(allocator, &plaintext, null);
     defer copied.wire.deinit(allocator);
-    var buffer: [512]u8 = undefined;
-    var stdout = std.Io.File.stdout().writerStreaming(init.io, &buffer);
     for (grants) |grant| {
         checkGrant(allocator, &reference, take_output, &plaintext, copied, grant, &stdout.interface) catch |err| {
             std.debug.print("Brotli encoder take output grant={d} error={s}\n", .{ grant, @errorName(err) });
@@ -59,10 +64,15 @@ pub fn main(init: std.process.Init) !void {
     try stdout.interface.flush();
 }
 
-fn openReference(args: *std.process.Args.Iterator) !libbrotli.Runtime {
+fn openReference(args: *std.process.Args.Iterator, retry_schedules: *bool) !libbrotli.Runtime {
     var paths: libbrotli.Paths = .{ .encoder = "", .decoder = "", .common = "" };
     var explicit_paths = false;
     while (args.next()) |arg| {
+        if (std.mem.eql(u8, arg, "--retry-schedules")) {
+            if (retry_schedules.*) return error.UnknownArgument;
+            retry_schedules.* = true;
+            continue;
+        }
         const path = if (std.mem.eql(u8, arg, "--libbrotli-encoder"))
             &paths.encoder
         else if (std.mem.eql(u8, arg, "--libbrotli-decoder"))

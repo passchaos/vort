@@ -38,6 +38,7 @@ pub fn Encoder(comptime Codec: type) type {
         /// Keep the established public type on targets with 64-bit `usize`.
         pub const Counter = core.StreamCount;
         pub const Error = Codec.Error || memory.Error || error{ InvalidStreamState, SizeMismatch };
+        pub const StepOutcome = core.StepOutcome(Error);
         const MetadataStream = struct {
             remaining: usize,
             header_written: bool = false,
@@ -274,20 +275,38 @@ pub fn Encoder(comptime Codec: type) type {
         /// The request completes when `metadata_pending` clears, including a
         /// zero-length request. Plaintext steps and finish can then resume.
         pub fn stepMetadata(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
-            if (comptime !@hasDecl(Codec, "writeMetadataHeader")) return error.InvalidStreamState;
-            const active = self.metadata_stream orelse return error.InvalidStreamState;
-            if (input.len > active.remaining) return error.SizeMismatch;
-            return self.stepInner(input, output, true) catch |err|
-                return @errorCast(self.memory_binding.mapError(err));
+            return self.stepMetadataDetailed(input, output).unwrap();
+        }
+
+        /// Report delivered wire and consumed metadata body bytes on failure.
+        pub fn stepMetadataDetailed(self: *Self, input: []const u8, output: []u8) StepOutcome {
+            if (comptime !@hasDecl(Codec, "writeMetadataHeader"))
+                return .{ .failure = .{ .err = error.InvalidStreamState, .progress = .{} } };
+            const active = self.metadata_stream orelse
+                return .{ .failure = .{ .err = error.InvalidStreamState, .progress = .{} } };
+            if (input.len > active.remaining) return .{ .failure = .{ .err = error.SizeMismatch, .progress = .{} } };
+            return self.stepOutcome(input, output, true);
         }
 
         pub fn step(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
-            if (self.metadata_stream != null) return error.InvalidStreamState;
-            return self.stepInner(input, output, false) catch |err|
-                return @errorCast(self.memory_binding.mapError(err));
+            return self.stepDetailed(input, output).unwrap();
         }
 
-        fn stepInner(self: *Self, input: []const u8, output: []u8, comptime metadata_input: bool) Error!core.StepResult {
+        /// Report delivered wire and accepted plaintext on failure so callers
+        /// can retain those bytes and retry the unconsumed input suffix.
+        pub fn stepDetailed(self: *Self, input: []const u8, output: []u8) StepOutcome {
+            if (self.metadata_stream != null) return .{ .failure = .{ .err = error.InvalidStreamState, .progress = .{} } };
+            return self.stepOutcome(input, output, false);
+        }
+
+        fn stepOutcome(self: *Self, input: []const u8, output: []u8, comptime metadata_input: bool) StepOutcome {
+            var progress: core.Progress = .{};
+            const value = self.stepInner(input, output, metadata_input, &progress) catch |err|
+                return .{ .failure = .{ .err = @errorCast(self.memory_binding.mapError(err)), .progress = progress } };
+            return .{ .result = value };
+        }
+
+        fn stepInner(self: *Self, input: []const u8, output: []u8, comptime metadata_input: bool, progress: *core.Progress) Error!core.StepResult {
             const plaintext: []const u8 = if (metadata_input) &.{} else input;
             const block_len = try resolveBlockLen(self.options);
             if (self.prefix_written and self.options.stream_offset != self.active_stream_offset)
@@ -311,6 +330,7 @@ pub fn Encoder(comptime Codec: type) type {
             const allocator = try self.memory_binding.activate(Codec, self.allocator, &self.codec_state, self.options.stream, self.plain.capacity, self.pending.capacity);
             var input_read: usize = 0;
             var output_written: usize = 0;
+            defer progress.* = .{ .input_read = input_read, .output_written = output_written };
             while (true) {
                 const ready_end = self.readyOutputEnd();
                 if (comptime !metadata_input and byte_aligned_flush) {
@@ -507,6 +527,7 @@ test {
     _ = @import("metadata_stream_tests.zig");
     _ = @import("step_borrows_tests.zig");
     _ = @import("encoder_take_output_tests.zig");
+    _ = @import("encoder_failure_progress_tests.zig");
     _ = @import("encoder_tests.zig");
     _ = @import("encoder_counter_tests.zig");
     _ = @import("encoder_block_options_tests.zig");
