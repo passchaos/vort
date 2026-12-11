@@ -33,6 +33,7 @@ pub fn Encoder(comptime Codec: type) type {
         stream_count: Counter = 0,
 
         const Self = @This();
+        const byte_aligned_flush = @hasDecl(Codec, "byte_aligned_flush") and Codec.byte_aligned_flush;
         /// Byte counts span complete streams, independently of address space.
         /// Keep the established public type on targets with 64-bit `usize`.
         pub const Counter = core.StreamCount;
@@ -129,16 +130,13 @@ pub fn Encoder(comptime Codec: type) type {
             self.resetStream(options);
         }
         pub fn snapshot(self: *const Self) Snapshot {
-            const ready_end = Codec.readyOutputLen(&self.codec_state, self.pending.items.len, self.final_written);
             return .{
                 .input_read = self.stream_input,
                 .output_written = self.stream_output,
                 .stream_input = self.total_input,
                 .stream_output = self.total_output,
                 .buffered_input = self.plain.items.len,
-                // Exclude the mutable bit-reservoir tail: the encoder owns it
-                // until a later header or the final marker completes the byte.
-                .pending_output = ready_end - self.pending_offset,
+                .pending_output = self.pendingOutputLen(),
                 .stream_count = self.stream_count,
                 .stream_index = if (self.done and self.stream_count != 0) self.stream_count - 1 else self.stream_count,
                 .metadata_pending = self.metadata_requested or self.metadata_stream != null,
@@ -149,6 +147,63 @@ pub fn Encoder(comptime Codec: type) type {
                 .done = self.done,
             };
         }
+
+        /// Bytes that can be consumed without driving the encoder. A mutable
+        /// bit-reservoir tail and a streamed metadata body are excluded.
+        pub fn pendingOutputLen(self: *const Self) usize {
+            return self.readyOutputEnd() - self.pending_offset;
+        }
+
+        /// Consume a contiguous slice of already encoded bytes without copying
+        /// or allocating. A zero limit takes all ready bytes. Use the returned
+        /// slice before the next mutating encoder call. An empty result can
+        /// require another step to produce wire or advance an operation.
+        pub fn takeOutput(self: *Self, limit: usize) Error![]const u8 {
+            const available = self.pendingOutputLen();
+            const n = if (limit == 0) available else @min(limit, available);
+            if (n == 0) return &.{};
+
+            const last_wire = self.final_written and n == self.pending.items.len - self.pending_offset;
+            const completed = if (last_wire) try core.stream_count.addLocal(self.stream_count, 1) else self.stream_count;
+            const output = try self.consumePending(n);
+            if (last_wire) {
+                self.stream_count = completed;
+                self.done = true;
+            } else if (n == available and self.flush_requested and !self.finishing and
+                self.prefix_written and self.plain.items.len == 0 and
+                !self.metadata_requested and self.metadata_stream == null and
+                (!byte_aligned_flush or !self.seal_flush_tail or self.pending.items.len == 0))
+            {
+                self.acknowledgeFlush();
+            }
+            return output;
+        }
+
+        fn readyOutputEnd(self: *const Self) usize {
+            return Codec.readyOutputLen(&self.codec_state, self.pending.items.len, self.final_written);
+        }
+
+        fn consumePending(self: *Self, n: usize) Error![]const u8 {
+            const total = try core.stream_count.addLocal(self.total_output, n);
+            const cumulative = try core.stream_count.addLocal(self.stream_output, n);
+            const output = self.pending.items[self.pending_offset..][0..n];
+            self.pending_offset += n;
+            self.total_output = total;
+            self.stream_output = cumulative;
+            if (self.pending_offset == self.pending.items.len) {
+                // clearRetainingCapacity poisons discarded bytes in safety
+                // builds. Preserve the returned slice until the next mutation.
+                self.pending.items.len = 0;
+                self.pending_offset = 0;
+            }
+            return output;
+        }
+
+        fn acknowledgeFlush(self: *Self) void {
+            self.flush_requested = false;
+            self.seal_flush_tail = false;
+        }
+
         pub fn memorySnapshot(self: *const Self) @import("../../encoder/total_budget.zig").Snapshot {
             return self.memory_binding.snapshot();
         }
@@ -257,8 +312,8 @@ pub fn Encoder(comptime Codec: type) type {
             var input_read: usize = 0;
             var output_written: usize = 0;
             while (true) {
-                const ready_end = Codec.readyOutputLen(&self.codec_state, self.pending.items.len, self.final_written);
-                if (comptime !metadata_input and @hasDecl(Codec, "byte_aligned_flush") and Codec.byte_aligned_flush) {
+                const ready_end = self.readyOutputEnd();
+                if (comptime !metadata_input and byte_aligned_flush) {
                     if (self.seal_flush_tail and !self.metadata_requested and self.plain.items.len == 0 and ready_end != self.pending.items.len) {
                         // An empty metadata block seals the mutable tail without
                         // ending the stream or changing its plaintext history.
@@ -268,20 +323,12 @@ pub fn Encoder(comptime Codec: type) type {
                     }
                 }
                 if (self.pending_offset != ready_end) {
-                    const remaining = self.pending.items[self.pending_offset..ready_end];
-                    const n = @min(output.len - output_written, remaining.len);
-                    const total = std.math.add(Counter, self.total_output, @as(Counter, n)) catch return error.IntegerOverflow;
-                    const cumulative = std.math.add(Counter, self.stream_output, @as(Counter, n)) catch return error.IntegerOverflow;
-                    @memcpy(output[output_written..][0..n], remaining[0..n]);
-                    self.pending_offset += n;
+                    const available = ready_end - self.pending_offset;
+                    const n = @min(output.len - output_written, available);
+                    const wire = try self.consumePending(n);
+                    @memcpy(output[output_written..][0..n], wire);
                     output_written += n;
-                    self.total_output = total;
-                    self.stream_output = cumulative;
-                    if (self.pending_offset != ready_end) return result(input_read, output_written, .need_output);
-                    if (ready_end == self.pending.items.len) {
-                        self.pending.clearRetainingCapacity();
-                        self.pending_offset = 0;
-                    }
+                    if (n != available) return result(input_read, output_written, .need_output);
                     // Return all published progress before the streamed path
                     // can attempt another header/block allocation or body copy.
                     if (metadata_input and output_written != 0)
@@ -351,8 +398,7 @@ pub fn Encoder(comptime Codec: type) type {
                         self.metadata_requested = false;
                         continue;
                     }
-                    self.flush_requested = false;
-                    self.seal_flush_tail = false;
+                    self.acknowledgeFlush();
                     if (!self.finishing) return result(input_read, output_written, .need_input);
                 }
                 if (self.finishing and !self.final_written) {
@@ -460,6 +506,7 @@ test {
     _ = @import("finish_metadata_tests.zig");
     _ = @import("metadata_stream_tests.zig");
     _ = @import("step_borrows_tests.zig");
+    _ = @import("encoder_take_output_tests.zig");
     _ = @import("encoder_tests.zig");
     _ = @import("encoder_counter_tests.zig");
     _ = @import("encoder_block_options_tests.zig");

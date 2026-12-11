@@ -75,3 +75,36 @@ tails, continuation, and exact resource limits.
 ```sh
 zig build -j2 test-br-decode test-br-decode-memory-wasm
 ```
+
+## Encoder wire bytes
+
+The stored, planned and static-dictionary incremental encoders provide
+`pendingOutputLen()` and `takeOutput(limit)`. A call takes up to `limit`
+bytes from the ready part of the encoder's pending buffer. Pass zero to take
+all ready bytes. The slice is read-only and its lifetime ends at the next
+mutating encoder call. The take advances the same byte counts as `step`.
+Callers can alternate copying and taking bytes in the same stream.
+
+```zig
+const pushed = try encoder.step(input, &.{});
+input = input[pushed.progress.input_read..];
+const wire = try encoder.takeOutput(0);
+try writer.writeAll(wire);
+```
+
+Offer the unconsumed input again when the step returns `.need_output`, after
+consuming the ready bytes. A byte that still holds an incomplete sequence of
+bits stays in the encoder until a subsequent step completes it. Taking bytes
+does not allocate or run the codec.
+
+For a flush or finish, drive `step("", &.{})` and take the ready bytes.
+Consuming the last ready bytes can acknowledge a fully produced flush or finish.
+If a header, padding, or final marker still needs to be generated, drive
+`step` again. Inspect `snapshot().flush_requested` or `snapshot().done` to
+observe completion. A streamed metadata header can also be taken. Its body
+continues through `stepMetadata`, which copies the supplied metadata
+directly to caller output.
+
+`run-br-encoder-take-output-diff` checks flush prefixes and complete streams
+against libbrotli's `BrotliEncoderTakeOutput`, with small takes and an
+unrestricted take. [libbrotli encoder output cursor](https://github.com/google/brotli/blob/558fc647cdaf391228d614ca85f711e02e4e583b/c/enc/encode.c#L1745)

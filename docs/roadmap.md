@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Brotli incremental encoders can lend completed compressed bytes directly
+  to callers, with the same counters as copied output.
+  [Encoder output borrowing](formats/brotli-borrowed-output.md#encoder-wire-bytes)
 - Raw Deflate and Deflate64 can reset incremental state while carrying their
   sliding history into the next stream. [Shared history reset](formats/deflate-dictionary-borrows.md#keeping-history-across-raw-streams)
 - Zstd can measure and decode a suffix-loaded stream in a single buffer,
