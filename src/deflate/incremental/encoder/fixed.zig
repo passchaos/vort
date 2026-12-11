@@ -3,6 +3,7 @@ const core = @import("../../../core.zig");
 const rolling_hash = @import("match_finder/rolling_hash.zig");
 const step_borrows = @import("step_borrows.zig");
 const content_boundary = @import("content_boundary.zig");
+const prime_bits = @import("prime_bits.zig");
 const resource_budget = @import("resource_budget.zig");
 const allocator_identity = @import("../../../io/requested_heap_budget/identity.zig");
 const shared_budget = @import("../../../io/requested_heap_budget.zig");
@@ -38,6 +39,7 @@ pub fn Encoder(comptime Codec: type) type {
         pending_offset: usize = 0,
         flush_mode: FlushMode = .none,
         flush_boundary: FlushBoundary = .none,
+        priming_closed: bool = false,
         finishing: bool = false,
         final_block_written: bool = false,
         final_written: bool = false,
@@ -245,6 +247,7 @@ pub fn Encoder(comptime Codec: type) type {
             self.pending_offset = 0;
             self.flush_mode = .none;
             self.flush_boundary = .none;
+            self.priming_closed = false;
             self.finishing = false;
             self.final_block_written = false;
             self.final_written = false;
@@ -295,6 +298,16 @@ pub fn Encoder(comptime Codec: type) type {
             self.expected_input_len = expected_input_len;
             self.dictionary = dictionary;
             self.reset();
+        }
+        /// Queue the low `bit_count` bits before this raw stream's first block.
+        /// Repeat before accepting plaintext, delivering bytes or requesting a
+        /// flush or finish. Complete bytes drain through `step` as usual.
+        pub fn primeBits(self: *Self, bit_count: u5, value: u16) Error!void {
+            try prime_bits.validate(self, bit_count);
+            if (bit_count == 0) return;
+            try self.admitResources(&.{}, &.{});
+            prime_bits.append(self.allocationAllocator(), &self.pending, &self.state, bit_count, value) catch |err|
+                return self.resources.mapError(err);
         }
         pub fn matchFinderSnapshot(self: *const Self) MatchFinderSnapshot {
             return self.match_finder.snapshot();
@@ -374,8 +387,9 @@ pub fn Encoder(comptime Codec: type) type {
         /// marker or aligning the bit stream. Match history remains available
         /// to later blocks.
         pub fn blockFlush(self: *Self) void {
-            if (!self.finishing and !self.done and self.flush_mode == .none)
-                self.flush_mode = .block;
+            if (self.finishing or self.done or self.flush_mode != .none) return;
+            self.priming_closed = true;
+            self.flush_mode = .block;
         }
         /// Publish all accepted input and append zlib's ten-bit empty fixed
         /// block without byte-aligning the stream. Match history is retained.
@@ -383,14 +397,17 @@ pub fn Encoder(comptime Codec: type) type {
             if (self.finishing or self.done or self.flush_mode == .sync or
                 self.flush_mode == .full or self.flush_boundary == .sync)
                 return;
+            self.priming_closed = true;
             if (self.flush_boundary != .partial) self.flush_mode = .partial;
         }
         pub fn flush(self: *Self) void {
             if (self.finishing or self.done or self.flush_mode == .sync or self.flush_mode == .full) return;
+            self.priming_closed = true;
             if (self.flush_boundary != .sync) self.flush_mode = .sync;
         }
         pub fn fullFlush(self: *Self) void {
             if (self.finishing or self.done or self.flush_mode == .full) return;
+            self.priming_closed = true;
             if (self.flush_boundary == .sync) {
                 // A completed sync boundary can be upgraded in place: its wire
                 // marker is identical to full flush, so only match history

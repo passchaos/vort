@@ -1,6 +1,7 @@
 const std = @import("std");
 const core = @import("../core.zig");
 const stored_encoder = @import("../deflate/incremental/encoder/stored.zig");
+const blocks = @import("stream_blocks.zig");
 
 pub const Error = core.Error || std.mem.Allocator.Error;
 
@@ -8,11 +9,7 @@ const Codec = struct {
     pub const Error = incremental_encoder.Error;
     pub const max_block_len: usize = std.math.maxInt(u16);
 
-    pub const State = struct {
-        // Required by the shared flush state machine. Deflate64 stored blocks
-        // always finish byte-aligned, so this remains zero.
-        bit_index: u3 = 0,
-    };
+    pub const State = blocks.State;
 
     pub fn deinitState(_: *State, _: std.mem.Allocator) void {}
 
@@ -23,19 +20,18 @@ const Codec = struct {
     pub fn writeBlock(
         allocator: std.mem.Allocator,
         out: *std.ArrayList(u8),
-        _: *State,
+        state: *State,
         block: []const u8,
         final: bool,
     ) incremental_encoder.Error!void {
         if (block.len > max_block_len) return error.InvalidBlockPlan;
-        try out.ensureUnusedCapacity(allocator, block.len + 5);
-        out.appendAssumeCapacity(@intFromBool(final));
-        var lengths: [4]u8 = undefined;
-        const len: u16 = @intCast(block.len);
-        std.mem.writeInt(u16, lengths[0..2], len, .little);
-        std.mem.writeInt(u16, lengths[2..4], ~len, .little);
-        out.appendSliceAssumeCapacity(&lengths);
-        out.appendSliceAssumeCapacity(block);
+        const required = blocks.pendingBytes(state.*, blocks.storedBits(state.*, block.len), false);
+        try out.ensureUnusedCapacity(allocator, required);
+        var writer: blocks.Writer = .{ .state = state.*, .output = out.unusedCapacitySlice()[0..required] };
+        blocks.writeStored(&writer, block, final);
+        std.debug.assert(writer.len == required);
+        out.items.len += required;
+        state.* = writer.state;
     }
 
     pub fn writePartialFlush(

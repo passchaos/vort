@@ -908,6 +908,9 @@ pub fn build(b: *std.Build) void {
     wasm_check_step.dependOn(@import("build/encoder_lifecycle.zig").register(b, target, optimize));
     wasm_check_step.dependOn(@import("build/deflate_dynamic_admission.zig").register(b, target, optimize));
     wasm_check_step.dependOn(@import("build/deflate_stream_resources.zig").register(b, target, optimize));
+    const deflate_prime_bits_wasm = b.step("check-deflate-prime-bits-wasm", "Compile Deflate output bit priming contracts for WASI");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_prime_bits_wasm, "deflate", "deflate-prime-bits", "Deflate output bit priming", "Validate spliced raw Deflate frames and encoder lifecycle");
+    wasm_check_step.dependOn(deflate_prime_bits_wasm);
     wasm_check_step.dependOn(@import("build/zstd_huffman_fallback.zig").register(b, target, optimize));
     const zstd_external_sequence_wasm = b.step("check-zstd-external-sequence-wasm", "Compile Zstd external sequence encoding for WASI");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_external_sequence_wasm, "zstd", "zstd-external-sequence", "Zstd external sequence encoding", "Validate Zstd external match sequences and block boundaries");
@@ -2356,6 +2359,25 @@ pub fn build(b: *std.Build) void {
     }
     const deflate_checkpoint_interop_step = b.step("run-deflate-checkpoint-interop", "Compare block checkpoint positions with libz across flushes and output caps");
     deflate_checkpoint_interop_step.dependOn(&b.addRunArtifact(deflate_checkpoint_interop_exe).step);
+    const deflate_prime_bits_interop_exe = b.addExecutable(.{
+        .name = "vort-deflate-prime-bits-interop",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/deflate/prime_bits_interop.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{
+                .{ .name = "codec", .module = deflate_checkpoint_codec },
+                .{ .name = "zlib", .module = zlib_compat_mod },
+            },
+        }),
+    });
+    if (zlib_ng_root) |root| {
+        deflate_prime_bits_interop_exe.root_module.addObjectFile(.{ .cwd_relative = b.pathJoin(&.{ root, "build/libz.a" }) });
+    } else {
+        deflate_prime_bits_interop_exe.root_module.linkSystemLibrary("z", .{});
+    }
+    b.step("run-deflate-prime-bits-interop", "Cross-decode bit-spliced raw Deflate streams with libz")
+        .dependOn(&b.addRunArtifact(deflate_prime_bits_interop_exe).step);
     const deflate_reset_keep_interop_exe = b.addExecutable(.{
         .name = "vort-deflate-reset-keep-interop",
         .root_module = b.createModule(.{
@@ -8399,6 +8421,7 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(&deflate_split_history_interop_exe.step);
     check_step.dependOn(&deflate_relaxed_interop_exe.step);
     check_step.dependOn(&deflate_checkpoint_interop_exe.step);
+    check_step.dependOn(&deflate_prime_bits_interop_exe.step);
     check_step.dependOn(&deflate_reset_keep_interop_exe.step);
     check_step.dependOn(&deflate_decode_mark_interop_exe.step);
     check_step.dependOn(&deflate_relaxed_wasm.step);

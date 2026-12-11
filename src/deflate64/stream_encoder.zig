@@ -8,6 +8,7 @@ const core = @import("../core.zig");
 const matching = @import("stream_match.zig");
 const blocks = @import("stream_blocks.zig");
 const choice = @import("block_choice.zig");
+const prime_bits = @import("../deflate/incremental/encoder/prime_bits.zig");
 const count = core.stream_count;
 const Count = core.StreamCount;
 
@@ -28,6 +29,7 @@ pub const Encoder = struct {
     pending_offset: usize = 0,
     flush_mode: FlushMode = .none,
     flush_boundary: FlushBoundary = .none,
+    priming_closed: bool = false,
     finishing: bool = false,
     final_written: bool = false,
     done: bool = false,
@@ -142,6 +144,18 @@ pub const Encoder = struct {
         self.resetKeepHistory();
     }
 
+    /// Queue the low `bit_count` bits before any plaintext, output, flush or
+    /// finish. Complete bytes count toward the pending-output limit.
+    pub fn primeBits(self: *Self, bit_count: u5, value: u16) stream_encoder.Error!void {
+        if (self.fatal_error != null) return error.InvalidStreamState;
+        try prime_bits.validate(self, bit_count);
+        if (bit_count == 0) return;
+        const full_bytes = (@as(usize, self.state.bit_index) + bit_count) / 8;
+        const required = std.math.add(usize, self.pending.items.len, full_bytes) catch return error.IntegerOverflow;
+        try self.reservePending(required);
+        try prime_bits.append(self.allocator, &self.pending, &self.state, bit_count, value);
+    }
+
     pub fn resetExactSize(self: *Self, expected_input_len: Count) void {
         self.expected_input_len = expected_input_len;
         self.reset();
@@ -175,11 +189,13 @@ pub const Encoder = struct {
         };
     }
     pub fn blockFlush(self: *Self) void {
-        if (self.fatal_error == null and !self.finishing and !self.done and self.flush_mode == .none)
-            self.flush_mode = .block;
+        if (self.fatal_error != null or self.finishing or self.done or self.flush_mode != .none) return;
+        self.priming_closed = true;
+        self.flush_mode = .block;
     }
     pub fn partialFlush(self: *Self) void {
         if (self.fatal_error != null or self.finishing or self.done or self.flush_mode == .sync or self.flush_mode == .full) return;
+        self.priming_closed = true;
         if (self.flush_boundary == .none) self.flush_mode = .partial;
     }
     pub fn flush(self: *Self) void {
@@ -187,10 +203,12 @@ pub const Encoder = struct {
     }
     pub fn syncFlush(self: *Self) void {
         if (self.fatal_error != null or self.finishing or self.done or self.flush_mode == .sync or self.flush_mode == .full) return;
+        self.priming_closed = true;
         if (self.flush_boundary != .sync) self.flush_mode = .sync;
     }
     pub fn fullFlush(self: *Self) void {
         if (self.fatal_error != null or self.finishing or self.done or self.flush_mode == .full) return;
+        self.priming_closed = true;
         if (self.flush_boundary == .sync) {
             self.history.clearRetainingCapacity();
             self.matcher.reset();
@@ -320,6 +338,10 @@ pub const Encoder = struct {
 
     fn preparePending(self: *Self, required: usize) stream_encoder.Error!void {
         std.debug.assert(self.pending.items.len == 0 and self.pending_offset == 0);
+        try self.reservePending(required);
+    }
+
+    fn reservePending(self: *Self, required: usize) stream_encoder.Error!void {
         if (required > self.options.max_pending_output_len) return error.OutputLimitExceeded;
         try self.pending.ensureTotalCapacityPrecise(self.allocator, required);
     }

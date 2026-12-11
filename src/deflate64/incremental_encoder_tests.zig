@@ -69,8 +69,8 @@ const BorrowEncoder = deflate64.IncrementalStoredEncoder;
 const borrow_prefix = "accepted prefix publishes a real stored block before future input";
 const borrow_suffix = " disjoint retry preserves caller bytes";
 
-/// This codec keeps only bit_index inline; its shared stored core must not
-/// assume the State owns a bytes list when checking borrows or cloning.
+/// This codec stores its partial byte inline. The shared stored core checks
+/// and clones the actual owned lists for each codec.
 const BorrowSaved = struct {
     receiver: [@sizeOf(BorrowEncoder)]u8,
     plain: []u8,

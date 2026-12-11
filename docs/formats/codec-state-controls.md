@@ -41,6 +41,37 @@ Immutable preset dictionary bytes, gzip metadata and explicitly borrowed
 configuration remain borrowed. Keep those bytes alive while either branch
 needs them. Owned buffers and mutable decoder history/workspaces are independent.
 
+## Raw Deflate output bit priming
+
+Raw Deflate Stored, Fixed, Best, and both Deflate64 incremental encoders expose
+`primeBits(bit_count, value)`. Call it before accepting plaintext, delivering
+output, or requesting a flush or finish. Each call appends 0 through 16 low
+bits of `value`, least significant bit first. Repeated calls assemble one
+continuous prefix. Complete bytes drain through `step` and count as output
+when delivered. The last partial byte carries into the first generated block.
+Priming leaves the plaintext pledge and match history alone. Reset clears the
+queued bytes and bit tail and reopens priming.
+
+To append at an existing raw block boundary, preserve the complete prefix
+bytes and pass the used low bits of the boundary byte to the fresh encoder.
+The previous block must have `BFINAL` cleared, and the saved bits must end at
+the next block header. Append the new encoder's output starting with that
+boundary byte. This is the `deflatePrime` operation used by zlib's `gzappend`
+example. The caller owns any surrounding wrapper and its checksum.
+
+Calls outside the allowed phase return `InvalidStreamState`. Widths greater
+than 16 return `InvalidBlockPlan`. A failed call preserves the queued bytes
+and bit tail so it can be retried. Fixed and Best account for the queue under
+their requested-heap policy, and the general Deflate64 encoder applies `max_pending_output_len`
+to its complete queued bytes.
+
+```sh
+zig build -j2 test-deflate-prime-bits test-deflate-prime-bits-wasm
+zig build -j2 -Dtarget=x86-linux test-deflate-prime-bits
+zig build -j2 run-deflate-prime-bits-interop
+zig build -j2 -Dzlib-ng-root="$HOME/Work/zlib-ng" run-deflate-prime-bits-interop
+```
+
 ## Brotli literal context policy
 
 `BrotliPlannedEncodeOptions`, `BrotliPlannedStreamChunksOptions` and

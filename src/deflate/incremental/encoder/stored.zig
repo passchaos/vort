@@ -1,5 +1,6 @@
 const std = @import("std");
 const core = @import("../../../core.zig");
+const prime_bits = @import("prime_bits.zig");
 const step_borrows = @import("step_borrows.zig");
 
 /// Incremental raw-DEFLATE stored-block encoder. One RFC 1951 stored block is
@@ -17,6 +18,7 @@ pub fn Encoder(comptime Codec: type) type {
         pending_offset: usize = 0,
         flush_mode: FlushMode = .none,
         partial_boundary_written: bool = false,
+        priming_closed: bool = false,
         finishing: bool = false,
         final_written: bool = false,
         done: bool = false,
@@ -82,6 +84,7 @@ pub fn Encoder(comptime Codec: type) type {
             self.pending_offset = 0;
             self.flush_mode = .none;
             self.partial_boundary_written = false;
+            self.priming_closed = false;
             Codec.resetState(&self.state);
             self.finishing = false;
             self.final_written = false;
@@ -89,6 +92,12 @@ pub fn Encoder(comptime Codec: type) type {
             self.total_input = 0;
             self.total_output = 0;
             self.expected_input_len = expected_input_len;
+        }
+        /// Queue the low `bit_count` bits before any plaintext, output, flush
+        /// or finish. Complete bytes drain through `step` as usual.
+        pub fn primeBits(self: *Self, bit_count: u5, value: u16) Error!void {
+            try prime_bits.validate(self, bit_count);
+            try prime_bits.append(self.allocator, &self.pending, &self.state, bit_count, value);
         }
         pub fn snapshot(self: *const Self) Snapshot {
             return .{
@@ -106,21 +115,26 @@ pub fn Encoder(comptime Codec: type) type {
         /// Stored blocks are inherently byte-aligned, so this adds no separate
         /// empty sync-flush marker.
         pub fn blockFlush(self: *Self) void {
-            if (!self.finishing and !self.done and self.flush_mode == .none)
-                self.flush_mode = .block;
+            if (self.finishing or self.done or self.flush_mode != .none) return;
+            self.priming_closed = true;
+            self.flush_mode = .block;
         }
         pub fn partialFlush(self: *Self) void {
             if (self.finishing or self.done or self.flush_mode == .sync or
                 self.flush_mode == .full)
                 return;
+            self.priming_closed = true;
             if (!self.partial_boundary_written) self.flush_mode = .partial;
         }
         pub fn flush(self: *Self) void {
             if (self.finishing or self.done or self.flush_mode == .sync or self.flush_mode == .full) return;
+            self.priming_closed = true;
             self.flush_mode = .sync;
         }
         pub fn fullFlush(self: *Self) void {
-            if (!self.finishing and !self.done and self.flush_mode != .full) self.flush_mode = .full;
+            if (self.finishing or self.done or self.flush_mode == .full) return;
+            self.priming_closed = true;
+            self.flush_mode = .full;
         }
         pub fn finish(self: *Self) void {
             self.finishing = true;
