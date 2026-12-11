@@ -909,6 +909,9 @@ pub fn build(b: *std.Build) void {
     wasm_check_step.dependOn(@import("build/deflate_dynamic_admission.zig").register(b, target, optimize));
     wasm_check_step.dependOn(@import("build/deflate_stream_resources.zig").register(b, target, optimize));
     wasm_check_step.dependOn(@import("build/zstd_huffman_fallback.zig").register(b, target, optimize));
+    const zstd_external_sequence_wasm = b.step("check-zstd-external-sequence-wasm", "Compile Zstd external sequence encoding for WASI");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_external_sequence_wasm, "zstd", "zstd-external-sequence", "Zstd external sequence encoding", "Validate Zstd external match sequences and block boundaries");
+    wasm_check_step.dependOn(zstd_external_sequence_wasm);
     wasm_check_step.dependOn(@import("build/puffin_dynamic_bounds.zig").register(b, target, optimize));
     const zstd_test_filter = b.option(
         []const u8,
@@ -7388,6 +7391,21 @@ pub fn build(b: *std.Build) void {
     b.step("run-zstd-frame-scan-diff", "Compare structural frame extents and decode bounds with libzstd")
         .dependOn(&zstd_frame_scan_diff.step);
 
+    const zstd_external_sequence_diff_exe = b.addExecutable(.{
+        .name = "vort-zstd-external-sequence-interop",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/zstd/external_sequence_interop.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+            .imports = &.{.{ .name = "vort", .module = vort_mod }},
+        }),
+    });
+    const zstd_external_sequence_diff = b.addRunArtifact(zstd_external_sequence_diff_exe);
+    if (b.args) |args| zstd_external_sequence_diff.addArgs(args);
+    b.step("run-zstd-external-sequence-diff", "Cross-decode external-sequence frames with pinned libzstd")
+        .dependOn(&zstd_external_sequence_diff.step);
+
     const zstd_dictionary_trainer_compare_exe = b.addExecutable(.{
         .name = "vort-zstd-dictionary-trainer-compare",
         .root_module = b.createModule(.{
@@ -8494,6 +8512,7 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(&zstd_full_dictionary_diff_exe.step);
     check_step.dependOn(&zstd_in_place_diff_exe.step);
     check_step.dependOn(&zstd_frame_scan_diff_exe.step);
+    check_step.dependOn(&zstd_external_sequence_diff_exe.step);
     check_step.dependOn(&zstd_dictionary_trainer_compare_exe.step);
     check_step.dependOn(&zstd_cover_trainer_compare_exe.step);
     check_step.dependOn(&dictionary_train_bench_exe.step);

@@ -92,28 +92,17 @@ pub fn Encoder(comptime Codec: type) type {
                     hq_codec.Encoder(Codec).writeBlockSingle(is_baseline, allocator, out, source, last, options, state, dictionary, scratch, block_scratch),
                 .auto => return error.InvalidBlockPlan,
             }
-            Codec.clearBlockScratch(block_scratch);
-            const candidate = &block_scratch.candidate;
-            const fallback = &block_scratch.best;
             try validateRecords(source, records.items);
-            var prepared: Codec.SequencePrepareResult = .{ .ready = false };
-            if (records.items.len != 0 and try Codec.writeSequences(allocator, candidate, block, last, records.items, scratch, block_scratch, state))
-                prepared = try Codec.prepareSequencesFromRecords(allocator, candidate, block, last, state, scratch, records.items);
             const prepare_fallback = if (@hasDecl(Codec, "use_prepared_fallback")) Codec.use_prepared_fallback else false;
             if (comptime prepare_fallback) {
-                const plan = try Codec.prepareFallback(block, if (state.previous_huffman_plan) |*previous| previous else null);
-                if (prepared.ready and candidate.items.len <= plan.wireBytes()) {
-                    try Codec.commitSequencesPrepared(allocator, out, candidate.items, last, state, prepared.final_offsets);
-                    state.previous_huffman_plan = null;
+                if (try writePreparedRecordBlock(allocator, out, block, last, state, records.items, scratch, block_scratch))
                     countReferences(profile, source, records.items);
-                } else {
-                    try Codec.writeFallbackPrepared(allocator, fallback, block, last, &plan);
-                    try out.appendSlice(allocator, fallback.items);
-                    if (plan.nextHuffman()) |next| state.previous_huffman_plan = next;
-                }
             } else {
                 // Independent legacy reference: retain its materialized tree,
                 // streams, payload and complete fallback arbitration.
+                const prepared = try prepareRecordCandidate(allocator, block, last, state, records.items, scratch, block_scratch);
+                const candidate = &block_scratch.candidate;
+                const fallback = &block_scratch.best;
                 var next_huffman = state.previous_huffman_plan;
                 if (!try Codec.writeHuffman(allocator, fallback, block, last, &next_huffman))
                     try Codec.writeRaw(allocator, fallback, block, last);
@@ -128,6 +117,34 @@ pub fn Encoder(comptime Codec: type) type {
             }
             countBlock(profile, out.items[output_start..]);
         }
+
+        /// Encode previously validated records with the same entropy state and
+        /// fallback policy as internally generated matches. The caller handles RLE.
+        pub fn writePreparedRecordBlock(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, state: *Codec.State, records: []const source_mod.Record, scratch: *Codec.SequenceScratch, block_scratch: *Codec.BlockScratch) Codec.Error!bool {
+            const prepared = try prepareRecordCandidate(allocator, block, last, state, records, scratch, block_scratch);
+            const candidate = block_scratch.candidate.items;
+            const plan = try Codec.prepareFallback(block, if (state.previous_huffman_plan) |*previous| previous else null);
+            if (prepared.ready and candidate.len <= plan.wireBytes()) {
+                try Codec.commitSequencesPrepared(allocator, out, candidate, last, state, prepared.final_offsets);
+                state.previous_huffman_plan = null;
+                return true;
+            }
+
+            const fallback = &block_scratch.best;
+            try Codec.writeFallbackPrepared(allocator, fallback, block, last, &plan);
+            try out.appendSlice(allocator, fallback.items);
+            if (plan.nextHuffman()) |next| state.previous_huffman_plan = next;
+            return false;
+        }
+
+        fn prepareRecordCandidate(allocator: std.mem.Allocator, block: []const u8, last: bool, state: *Codec.State, records: []const source_mod.Record, scratch: *Codec.SequenceScratch, block_scratch: *Codec.BlockScratch) Codec.Error!Codec.SequencePrepareResult {
+            Codec.clearBlockScratch(block_scratch);
+            const candidate = &block_scratch.candidate;
+            if (records.len == 0 or !try Codec.writeSequences(allocator, candidate, block, last, records, scratch, block_scratch, state))
+                return .{ .ready = false };
+            return Codec.prepareSequencesFromRecords(allocator, candidate, block, last, state, scratch, records);
+        }
+
         fn validateRecords(source: source_mod.Source, records: []const source_mod.Record) Codec.Error!void {
             var end: usize = 0;
             for (records) |record| {

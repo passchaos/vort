@@ -1274,6 +1274,7 @@ const encode_controls = @import("zstd/encode/controls.zig");
 const repeated_pattern = @import("zstd/encode/repeated_pattern.zig");
 const controlled_source = @import("zstd/match/controlled_source.zig");
 const controlled_encoder = @import("zstd/encode/controlled_frame.zig");
+const external_sequence = @import("zstd/encode/external_sequence.zig");
 const hq_parser = @import("zstd/match/hq_parser.zig");
 const hq_codec = @import("zstd/encode/hq_codec.zig");
 const hq_safeguard = @import("zstd/encode/hq_safeguard.zig");
@@ -2107,6 +2108,10 @@ pub const NativeFrameOptions = struct {
 pub const FrameSelection = NativeFrameSelection;
 pub const AdvancedFrameOptions = NativeFrameOptions;
 pub const EncodeMemoryProfile = @import("zstd/encode/total_budget.zig").EncodeMemoryProfile;
+pub const ExternalSequence = external_sequence.Sequence;
+pub const ExternalSequenceOptions = external_sequence.Options(FrameFormat, NativeDictionary);
+pub const encodeFrameFromSequencesAlloc = ExternalSequenceEncoder.alloc;
+pub const encodeFrameFromSequencesAppend = ExternalSequenceEncoder.append;
 pub const ParallelOptions = @import("zstd/parallel/types.zig").Options;
 pub const ParallelProfile = @import("zstd/parallel/types.zig").Profile;
 pub const ParallelError = Error || std.Thread.SpawnError;
@@ -2448,6 +2453,18 @@ fn ControlledEncoderCodecFor(comptime prepared_fallback: bool) type {
     };
 }
 const ControlledFrameEncoder = controlled_encoder.Encoder(ControlledEncoderCodec);
+
+const ExternalSequenceEncoder = external_sequence.Encoder(struct {
+    pub const Options = ExternalSequenceOptions;
+    pub const Block = ControlledEncoderCodec;
+    pub const inspectHeader = inspectNativeFrameHeaderWithFormat;
+    pub const deinitSequenceScratch = LargeSequenceScratch.deinit;
+    pub const writeRecordBlock = ControlledFrameEncoder.writePreparedRecordBlock;
+});
+
+test "Zstd external sequence encoding contracts" {
+    try @import("zstd/encode/external_sequence_tests.zig").contracts(@This());
+}
 
 /// Internal bridges for the independent Job decoder/emitter. The public
 /// parallel API uses the same format and planner authority as serial encoding.

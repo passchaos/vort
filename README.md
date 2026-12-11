@@ -1161,6 +1161,7 @@ zig build -Doptimize=ReleaseFast run-zstd-encode-bench -- --libzstd /path/to/lib
 zig build -Doptimize=ReleaseFast run-zstd-native-encode-stage-bench-gate  # match-family timings plus single-beam search histograms
 zig build -Doptimize=ReleaseFast run-zstd-level-schedule-bench-gate  # parallel-vs-serial multi-block scheduling
 zig build run-zstd-large-sequence-probe  # >512-sequence single/cross-block encode plus Vort/libzstd decode
+zig build run-zstd-external-sequence-diff -- --libzstd /path/to/libzstd.so.1.6.0  # external sequence interoperability
 zig build test-zstd  # focused Zstandard codec suite
 zig build test-zstd-far-window  # explicit >8 MiB match boundary
 zig build -j2 test-zstd-prefix-lifecycle  # single-use prefix contracts; add -x86 or -wasm for cross-target gates
@@ -2922,6 +2923,35 @@ known content no larger than the window retains the compact single-segment
 form; larger known content emits a non-single-segment `Window_Descriptor` plus
 a two-, four-, or eight-byte content size, while unknown-size output emits the
 selected descriptor without a content size.
+
+Use `zstdEncodeFrameFromSequencesAlloc` or `zstdEncodeFrameFromSequencesAppend`
+to reuse matches from an application-owned parser. Pass the complete plaintext
+and records containing the preceding literal count, match length, and absolute
+backward byte distance. Vort validates all match bytes against the plaintext
+and optional raw or standard dictionary before returning a frame. Short matches,
+unavailable distances, and inconsistent bytes return `InvalidMatch`. Records
+that exceed the input or violate the block geometry return `InvalidBlockPlan`.
+
+The default `.implicit` block mode divides the input at the effective block
+limit and uses literals for any uncovered bytes or split fragments that cannot
+form a legal match. In `.explicit` mode, one record with zero offset and match
+length ends each block. Its literal count specifies that block's remaining
+plaintext. These blocks must cover the input and fit both `block_size_max`
+and the frame window. Either mode may select literal-only, raw, or RLE encoding
+when the supplied matches would produce a larger block. The append call stages
+the frame under the optional `max_total_working_memory` cap and preserves its
+output buffer on failure, including when the input borrows that buffer.
+
+```zig
+const external_sequences: []const vort.ZstdExternalSequence = &.{
+    .{ .literal_len = 3, .match_len = 9, .offset = 3 },
+    .{}, // End the only block with zero trailing literals.
+};
+const external_frame = try vort.zstdEncodeFrameFromSequencesAlloc(
+    allocator, "abcabcabcabc", external_sequences, .{ .block_delimiters = .explicit },
+);
+defer allocator.free(external_frame);
+```
 
 | Codec | Option / symbol | Default / range | Use when | Tradeoff |
 | --- | --- | --- | --- | --- |

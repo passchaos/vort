@@ -2486,6 +2486,8 @@ pub const lz4EncodedBlockBound = lz4.encodedBlockBound;
 pub const ZstdError = zstd.Error;
 pub const ZstdFrameFormat = zstd.FrameFormat;
 pub const ZstdFrameDecodeOptions = zstd.FrameDecodeOptions;
+pub const ZstdExternalSequence = zstd.ExternalSequence;
+pub const ZstdExternalSequenceOptions = zstd.ExternalSequenceOptions;
 pub const ZstdInPlaceFrameLayout = zstd.InPlaceFrameLayout;
 pub const ZstdFrameScanOptions = zstd.FrameScanOptions;
 pub const ZstdFrameScan = zstd.FrameScan;
@@ -2641,6 +2643,8 @@ test "root Zstd parallel frame consumer contracts" {
 pub const zstdMinCompressionLevel = zstd.min_compression_level;
 pub const zstdMaxCompressionLevel = zstd.max_compression_level;
 pub const zstdEncodeFrameAlloc = zstd.encodeFrameAlloc;
+pub const zstdEncodeFrameFromSequencesAlloc = zstd.encodeFrameFromSequencesAlloc;
+pub const zstdEncodeFrameFromSequencesAppend = zstd.encodeFrameFromSequencesAppend;
 pub const zstdEncodeFrameWithLevelAlloc = zstd.encodeFrameWithLevelAlloc;
 pub const zstdEncodeFrameWithOptionsAlloc = zstd.encodeFrameWithOptionsAlloc;
 pub const zstdEncodeFrameWithLevelAndOptionsAlloc = zstd.encodeFrameWithLevelAndOptionsAlloc;
