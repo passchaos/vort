@@ -110,14 +110,18 @@ pub fn decode(frame: []const u8, output: []u8, history: []const u8, ignore_check
 /// bytes reports `OutputTooSmall`. `history` is plain content that
 /// precedes the frame.
 pub fn decodedSize(frame: []const u8, history: []const u8, limit: usize) Error!Result {
+    return decodedSizeWithBlockLimit(frame, history, limit, frames.block_size_max);
+}
+
+pub fn decodedSizeWithBlockLimit(frame: []const u8, history: []const u8, limit: usize, max_block_size: usize) Error!Result {
     return switch (versionOf(frame)) {
-        .v01 => sizeOf(frames.Decoder01, frame, history, limit),
-        .v02 => sizeOf(frames.Decoder02, frame, history, limit),
-        .v03 => sizeOf(frames.Decoder03, frame, history, limit),
-        .v04 => sizeOf(frames.Decoder04, frame, history, limit),
-        .v05 => sizeOf(frames.Decoder05, frame, history, limit),
-        .v06 => sizeOf(frames.Decoder06, frame, history, limit),
-        .v07 => sizeOf(frames.Decoder, frame, history, limit),
+        .v01 => sizeOf(frames.Decoder01, frame, history, limit, max_block_size),
+        .v02 => sizeOf(frames.Decoder02, frame, history, limit, max_block_size),
+        .v03 => sizeOf(frames.Decoder03, frame, history, limit, max_block_size),
+        .v04 => sizeOf(frames.Decoder04, frame, history, limit, max_block_size),
+        .v05 => sizeOf(frames.Decoder05, frame, history, limit, max_block_size),
+        .v06 => sizeOf(frames.Decoder06, frame, history, limit, max_block_size),
+        .v07 => sizeOf(frames.Decoder, frame, history, limit, max_block_size),
     };
 }
 
@@ -130,8 +134,8 @@ noinline fn decodeOf(comptime Decoder: type, frame: []const u8, output: []u8, hi
     return decoder.decode(frame, output);
 }
 
-noinline fn sizeOf(comptime Decoder: type, frame: []const u8, history: []const u8, limit: usize) Error!Result {
+noinline fn sizeOf(comptime Decoder: type, frame: []const u8, history: []const u8, limit: usize, max_block_size: usize) Error!Result {
     var decoder: Decoder = .{};
     try decoder.loadDictionary(history);
-    return decoder.decodedSize(frame, limit);
+    return decoder.decodedSizeWithBlockLimit(frame, limit, max_block_size);
 }

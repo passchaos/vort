@@ -56,7 +56,7 @@ const byte_sink = @import("io/sink.zig");
 const Count = core.StreamCount;
 const stream_count = core.stream_count;
 const incremental_counts = @import("zstd/incremental/counts.zig");
-const incremental_block_limit = @import("zstd/frame/block_limit.zig");
+const frame_block_limit = @import("zstd/frame/block_limit.zig");
 /// Deterministic bounded fuzz driver for the incremental decoder; shared by
 /// the in-graph tests and the standalone smoke executable.
 pub const incremental_fuzz = @import("zstd/incremental/fuzz_driver.zig");
@@ -1419,6 +1419,10 @@ test "Zstd frame count limit contracts" {
     try @import("zstd/frame/count_limit_tests.zig").contracts(@This());
 }
 
+test "Zstd frame block size limit contracts" {
+    try @import("zstd/frame/buffer_block_limit_tests.zig").contracts(@This());
+}
+
 pub const FrameDecodeOptions = struct {
     format: FrameFormat = .standard,
     dictionary: ?NativeDictionary = null,
@@ -1430,6 +1434,8 @@ pub const FrameDecodeOptions = struct {
     /// Maximum advertised window for each data frame, before dictionary or
     /// block admission. Independent of output and requested-heap limits.
     max_window_size: Count = std.math.maxInt(Count),
+    /// Maximum serialized or regenerated block bytes (1 through 128 KiB).
+    max_block_size: usize = frame_block_limit.maximum,
     /// Maximum combined number of data and skippable frames, including empty
     /// frames. Checked after each complete header, before its body.
     max_frames: Count = frame_count_limit.unlimited,
@@ -1447,6 +1453,7 @@ pub const FrameDecodeOptions = struct {
     memory_profile: ?*DecodeMemoryProfile = null,
 
     pub fn validate(self: FrameDecodeOptions) Error!void {
+        try frame_block_limit.validate(self.max_block_size);
         if (self.dictionary != null and self.dictionary_set != null) return error.InvalidBlockPlan;
         if (self.dictionary_usage == .prefix and self.dictionary_set != null) return error.InvalidBlockPlan;
         if (self.expected_output_len) |expected|
@@ -1456,6 +1463,7 @@ pub const FrameDecodeOptions = struct {
     fn isDefault(self: FrameDecodeOptions) bool {
         return self.format == .standard and self.dictionary == null and self.dictionary_set == null and
             self.max_output_len == std.math.maxInt(Count) and self.max_window_size == std.math.maxInt(Count) and
+            self.max_block_size == frame_block_limit.maximum and
             self.max_frames == frame_count_limit.unlimited and self.expected_output_len == null and
             self.max_total_working_memory == null and self.memory_profile == null and
             !self.ignore_content_checksum and self.dictionary_usage == .persistent;
@@ -5359,7 +5367,8 @@ pub fn decodedFrameSizeLimited(frame: []const u8, max_output_len: Count) Error!C
 }
 
 /// Options-based chunk facades coalesce into caller-owned scratch, but
-/// preflight finite window or frame-count limits before copying bytes.
+/// preflight finite window, declared block size or frame-count limits before
+/// copying bytes.
 pub fn decodeFrameChunksAllocWithOptions(allocator: std.mem.Allocator, chunks: []const []const u8, compressed_scratch: []u8, options: FrameDecodeOptions) Error![]u8 {
     try options.validate();
     return decodeFrameAllocWithOptions(allocator, try joinChunksWithinAdmission(chunks, compressed_scratch, options), options);
@@ -6550,7 +6559,7 @@ fn joinChunks(chunks: []const []const u8, compressed_scratch: []u8) Error![]cons
 }
 
 fn joinChunksWithinAdmission(chunks: []const []const u8, compressed_scratch: []u8, options: FrameDecodeOptions) Error![]const u8 {
-    try chunk_admission.validate(chunks, options.format, options.max_window_size, options.max_frames);
+    try chunk_admission.validate(chunks, options.format, options.max_window_size, options.max_frames, options.max_block_size);
     return joinChunks(chunks, compressed_scratch);
 }
 
@@ -6607,6 +6616,8 @@ fn decodeRawOrRleFrameIntoWithOptionsInternal(
     output: []u8,
     options: FrameDecodeOptions,
 ) Error!usize {
+    // Options-based callers count the same stable input before replay. The
+    // counting pass checks block sizes, including decoded sequence lengths.
     var offset: usize = 0;
     var written: usize = 0;
     while (offset < frame.len) {
@@ -6960,7 +6971,7 @@ pub const NativeIncrementalFrameDecoder = struct {
         max_window_size: Count = std.math.maxInt(Count),
         /// Maximum serialized and regenerated size of each data block, in
         /// bytes (1 through 128 KiB). Does not change the history window.
-        max_block_size: usize = incremental_block_limit.maximum,
+        max_block_size: usize = frame_block_limit.maximum,
         /// Combined data and skippable frame limit for the logical stream.
         /// Empty frames count, and `nextStream` does not reset the quota.
         max_frames: Count = frame_count_limit.unlimited,
@@ -6992,7 +7003,7 @@ pub const NativeIncrementalFrameDecoder = struct {
         stop_after_first_frame: bool = false,
 
         pub fn validate(self: Options) Error!void {
-            try incremental_block_limit.validate(self.max_block_size);
+            try frame_block_limit.validate(self.max_block_size);
             if (self.expected_output_len) |expected| {
                 if (expected > self.max_output_len) return error.InvalidBlockPlan;
             }
@@ -7968,7 +7979,7 @@ pub const NativeIncrementalFrameDecoder = struct {
                     } else {
                         // Only the direct preflight proves every regenerated
                         // block respects the caller's additional limit.
-                        if (self.options.max_block_size != incremental_block_limit.maximum) return error.CorruptFrame;
+                        if (self.options.max_block_size != frame_block_limit.maximum) return error.CorruptFrame;
                         self.decodeCompleteFrame(self.frame_scratch.items[0..frame_end]) catch |err| {
                             self.recordError(.frame, err);
                             return err;
@@ -8176,7 +8187,7 @@ pub const NativeIncrementalFrameDecoder = struct {
                                     .status = .need_input,
                                 };
                             }
-                            const block = try incremental_block_limit.parseHeader(self.blockStreamInput(), self.block_stream_block_size_max, self.options.max_block_size);
+                            const block = try frame_block_limit.parseHeader(self.blockStreamInput(), self.block_stream_block_size_max, self.options.max_block_size);
                             self.block_stream_block_remaining = block.declared_len;
                             self.block_stream_block_last = block.last;
                             self.consumeBlockStreamInput(3);
@@ -8289,7 +8300,7 @@ pub const NativeIncrementalFrameDecoder = struct {
                                     self.recordError(.block_stream, err);
                                     return err;
                                 };
-                                try incremental_block_limit.admit(literal_section.regenerated_size, self.options.max_block_size);
+                                try frame_block_limit.admit(literal_section.regenerated_size, self.options.max_block_size);
                                 try self.ensureBlockStreamOutputFits(literal_section.regenerated_size);
                                 self.direct_sequence_state = literal_state;
                                 self.block_stream_literal_section = literal_section;
@@ -8313,7 +8324,7 @@ pub const NativeIncrementalFrameDecoder = struct {
                                 self.recordError(.block_stream, err);
                                 return err;
                             };
-                            try incremental_block_limit.admit(decoded_len, self.options.max_block_size);
+                            try frame_block_limit.admit(decoded_len, self.options.max_block_size);
                             try self.ensureBlockStreamOutputFits(decoded_len);
                             self.block_stream_decoded_block_remaining = decoded_len;
                             self.direct_sequence_state = literal_state;
@@ -8832,7 +8843,7 @@ pub const NativeIncrementalFrameDecoder = struct {
         const initial_sequence_state = try initialSequenceFrameState(dictionary);
         if (self.options.input_policy == .prevalidated_frame) {
             if (self.frame_scratch.items.len - header.payload_offset < 3) return false;
-            _ = try incremental_block_limit.parseHeader(self.frame_scratch.items[header.payload_offset..], header.block_size_max, self.options.max_block_size);
+            _ = try frame_block_limit.parseHeader(self.frame_scratch.items[header.payload_offset..], header.block_size_max, self.options.max_block_size);
         }
         const frame_expected_len: ?Count = if (header.content_size) |size| @intCast(size) else null;
         if (frame_expected_len) |expected| {
@@ -9176,6 +9187,7 @@ pub const NativeIncrementalFrameDecoder = struct {
                 .dictionary = if (self.frame_dictionary) |dictionary| dictionary else if (self.dictionary_set == null) self.dictionary else null,
                 .dictionary_set = if (self.frame_dictionary == null) self.dictionary_set else null,
                 .max_output_len = @min(self.options.max_decoded_buffer_len, self.options.max_output_len -| self.output_written),
+                .max_block_size = self.options.max_block_size,
                 .ignore_content_checksum = self.options.ignore_content_checksum,
             };
             const len = try stream_count.toLocal(try FormattedFrameDecoder.size(frame, selected));
@@ -9197,16 +9209,18 @@ pub const NativeIncrementalFrameDecoder = struct {
                 .dictionary = if (self.frame_dictionary) |dictionary| dictionary else if (self.dictionary_set == null) self.dictionary else null,
                 .dictionary_set = if (self.frame_dictionary == null) self.dictionary_set else null,
                 .max_output_len = frame_limit,
+                .max_block_size = self.options.max_block_size,
                 .ignore_content_checksum = self.options.ignore_content_checksum,
             });
             return;
         }
-        if (self.options.ignore_content_checksum) {
+        if (self.options.ignore_content_checksum or self.options.max_block_size != frame_block_limit.maximum) {
             _ = try decodeRawOrRleFrameAppendLimitedWithOptionsInternal(self.budget.allocator(), &self.decoded_scratch, frame, .{
                 .dictionary = if (self.frame_dictionary) |dictionary| dictionary else if (self.dictionary_set == null) self.dictionary else null,
                 .dictionary_set = if (self.frame_dictionary == null) self.dictionary_set else null,
                 .max_output_len = frame_limit,
-                .ignore_content_checksum = true,
+                .max_block_size = self.options.max_block_size,
+                .ignore_content_checksum = self.options.ignore_content_checksum,
             });
             return;
         }
@@ -9228,7 +9242,7 @@ pub const NativeIncrementalFrameDecoder = struct {
         const dictionary_history = try self.resolveDirectDictionaryHistory(header);
         const dictionary = self.resolveDirectDictionary(header);
         const initial_sequence_state = initialSequenceFrameState(dictionary) catch |err| {
-            if (self.options.max_block_size != incremental_block_limit.maximum) return err;
+            if (self.options.max_block_size != frame_block_limit.maximum) return err;
             return false;
         };
         try self.validateIncrementalContentSize(header);
@@ -9276,7 +9290,7 @@ pub const NativeIncrementalFrameDecoder = struct {
                 const initial_history_len = try incremental_counts.historyLength(total, dictionary_history.len, header.window_size);
                 break :blk try compressedLiteralOnlyBlockDecodedSize(payload, header.block_size_max, initial_history_len, &preflight_state);
             } else block_len;
-            try incremental_block_limit.admit(decoded_block_len, self.options.max_block_size);
+            try frame_block_limit.admit(decoded_block_len, self.options.max_block_size);
             total = incremental_counts.addWithinLimit(total, decoded_block_len, direct_limit) catch |err| switch (err) {
                 error.OutputLimitExceeded => {
                     if (direct_limit_from_expected) {
@@ -9440,7 +9454,7 @@ pub const NativeIncrementalFrameDecoder = struct {
     fn advanceDirectOutputBlock(self: *NativeIncrementalFrameDecoder) Error!void {
         const bytes = self.frame_scratch.items;
         const header_offset = self.direct_next_block_header_offset;
-        const block = try incremental_block_limit.parseHeader(bytes[header_offset..], self.direct_block_size_max, self.options.max_block_size);
+        const block = try frame_block_limit.parseHeader(bytes[header_offset..], self.direct_block_size_max, self.options.max_block_size);
         const offset = header_offset + 3;
         if (bytes.len - offset < block.wire_len) return error.TruncatedFrame;
         const decoded_len = if (block.kind == .compressed) blk: {
@@ -9452,7 +9466,7 @@ pub const NativeIncrementalFrameDecoder = struct {
                 &preflight_state,
             );
         } else block.declared_len;
-        try incremental_block_limit.admit(decoded_len, self.options.max_block_size);
+        try frame_block_limit.admit(decoded_len, self.options.max_block_size);
         self.direct_payload_offset = offset;
         self.direct_payload_len = block.declared_len;
         self.direct_payload_read = 0;
@@ -15253,7 +15267,7 @@ const SequenceDecodeWorkspace = struct {
 comptime {
     const option_fields = @sizeOf(FrameFormat) + @sizeOf(?NativeDictionary) +
         @sizeOf(?NativeDictionarySet) + 3 * @sizeOf(Count) + @sizeOf(?Count) +
-        @sizeOf(?usize) + @sizeOf(?*DecodeMemoryProfile) + @sizeOf(bool) + @sizeOf(DictionaryUsage);
+        @sizeOf(usize) + @sizeOf(?usize) + @sizeOf(?*DecodeMemoryProfile) + @sizeOf(bool) + @sizeOf(DictionaryUsage);
     std.debug.assert(@sizeOf(FrameDecodeOptions) <= std.mem.alignForward(usize, option_fields, @alignOf(FrameDecodeOptions)));
     // Keep the original 64-byte handle budget, plus only the actual inline
     // public options size on this target. Large coding tables remain external.
@@ -19551,7 +19565,6 @@ const CountFrameCodec = struct {
     pub const resolveLegacyDictionary = resolveLegacyFrameDecodeDictionary;
     pub const validateDictionary = validateNativeDictionary;
     pub const initialState = initialSequenceFrameState;
-    pub const validateBlockSize = zstd.validateBlockSize;
     pub const compressedBlockSize = compressedLiteralOnlyBlockDecodedSizeWithHistoryLimit;
 };
 
@@ -21414,13 +21427,13 @@ fn nativeSeekableFrameSize(compressed_len: usize, input: []const u8, with_checks
 }
 
 pub fn nativeSeekableRangeScratchLen(table: NativeSeekTable, offset: u64, length: usize) Error!usize {
-    return (try seekable_range.prepareTable(table, offset, length, std.math.maxInt(Count))).scratch_len;
+    return (try seekable_range.prepareTable(table, offset, length, std.math.maxInt(Count), frame_block_limit.maximum)).scratch_len;
 }
 
 /// Return the exact scratch requirement using a previously built seek index.
 /// Offset lookup is O(log n), and only intersecting entries are then scanned.
 pub fn nativeSeekableRangeScratchLenWithIndex(index: NativeSeekIndex, offset: u64, length: usize) Error!usize {
-    return (try seekable_range.prepareIndex(index, offset, length, std.math.maxInt(Count))).scratch_len;
+    return (try seekable_range.prepareIndex(index, offset, length, std.math.maxInt(Count), frame_block_limit.maximum)).scratch_len;
 }
 
 test "Zstd seekable window limit contracts" {
@@ -21431,10 +21444,13 @@ pub const NativeSeekableRangeDecodeOptions = struct {
     /// Maximum advertised window of each data frame in the selected entries.
     /// A finite limit checks their wire layout before allocating or decoding.
     max_window_size: Count = std.math.maxInt(Count),
+    /// Maximum serialized or regenerated block bytes in each selected frame.
+    max_block_size: usize = frame_block_limit.maximum,
     dictionary: ?NativeDictionary = null,
     dictionary_set: ?NativeDictionarySet = null,
 
     pub fn validate(self: NativeSeekableRangeDecodeOptions) Error!void {
+        try frame_block_limit.validate(self.max_block_size);
         if (self.dictionary_set) |set| {
             if (self.dictionary != null) return error.InvalidBlockPlan;
             try set.validate();
@@ -21486,7 +21502,7 @@ pub fn decodeNativeSeekableRangeIntoWithIndexAndOptions(index: NativeSeekIndex, 
 
 fn decodeNativeSeekableRangeIntoInternal(stream: []const u8, offset: u64, output: []u8, frame_scratch: []u8, options: NativeSeekableRangeDecodeOptions) Error!usize {
     const table = try inspectNativeSeekTable(stream);
-    const range = try seekable_range.prepareTable(table, offset, output.len, options.max_window_size);
+    const range = try seekable_range.prepareTable(table, offset, output.len, options.max_window_size, options.max_block_size);
     if (frame_scratch.len < range.scratch_len) return error.OutputTooSmall;
     return decodeNativeSeekablePreparedTableRangeInto(table, range, offset, output, frame_scratch, options);
 }
@@ -21511,7 +21527,7 @@ fn decodeNativeSeekablePreparedTableRangeInto(table: NativeSeekTable, range: see
 fn decodeNativeSeekableRangeIntoWithIndexInternal(index: NativeSeekIndex, offset: u64, output: []u8, frame_scratch: []u8, options: NativeSeekableRangeDecodeOptions) Error!usize {
     // Preflight range bounds, first-frame lookup, and scratch sizing together.
     // Repeated one-frame reads otherwise paid for the binary search twice.
-    const range = try seekable_range.prepareIndex(index, offset, output.len, options.max_window_size);
+    const range = try seekable_range.prepareIndex(index, offset, output.len, options.max_window_size, options.max_block_size);
     if (frame_scratch.len < range.scratch_len) return error.OutputTooSmall;
     return decodeNativeSeekablePreparedRangeInto(index, range, offset, output, frame_scratch, options);
 }
@@ -21535,12 +21551,24 @@ fn decodeNativeSeekableEntryRange(table: NativeSeekTable, entry_value: NativeSee
     const decompressed_size = std.math.cast(usize, entry_value.decompressed_size) orelse return error.IntegerOverflow;
     if (decompressed_size > frame_scratch.len) return error.OutputTooSmall;
     const decoded_frame = frame_scratch[0..decompressed_size];
-    _ = if (options.dictionary_set) |set|
-        try decodeNativeFrameIntoWithDictionarySetExactSize(frame, decoded_frame, set, decompressed_size)
-    else if (options.dictionary) |dictionary|
-        try decodeNativeFrameIntoWithDictionaryExactSize(frame, decoded_frame, dictionary, decompressed_size)
-    else
-        try decodeNativeFrameIntoExactSize(frame, decoded_frame, decompressed_size);
+    if (options.max_block_size != frame_block_limit.maximum) {
+        const frame_options: FrameDecodeOptions = .{
+            .dictionary = options.dictionary,
+            .dictionary_set = options.dictionary_set,
+            .max_block_size = options.max_block_size,
+            .expected_output_len = decompressed_size,
+        };
+        _ = try FormattedFrameDecoder.size(frame, frame_options);
+        const written = try FormattedFrameDecoder.decode(frame, decoded_frame, frame_options);
+        if (written != decompressed_size) return error.SizeMismatch;
+    } else {
+        _ = if (options.dictionary_set) |set|
+            try decodeNativeFrameIntoWithDictionarySetExactSize(frame, decoded_frame, set, decompressed_size)
+        else if (options.dictionary) |dictionary|
+            try decodeNativeFrameIntoWithDictionaryExactSize(frame, decoded_frame, dictionary, decompressed_size)
+        else
+            try decodeNativeFrameIntoExactSize(frame, decoded_frame, decompressed_size);
+    }
     if (entry_value.checksum) |expected| {
         const actual: u32 = @truncate(std.hash.XxHash64.hash(0, decoded_frame));
         if (actual != expected) return error.ChecksumMismatch;
@@ -21595,7 +21623,7 @@ pub fn decodeNativeSeekableRangeAllocWithIndexAndOptions(allocator: std.mem.Allo
 
 fn decodeNativeSeekableRangeAllocInternal(allocator: std.mem.Allocator, stream: []const u8, offset: u64, length: usize, options: NativeSeekableRangeDecodeOptions) Error![]u8 {
     const table = try inspectNativeSeekTable(stream);
-    const range = try seekable_range.prepareTable(table, offset, length, options.max_window_size);
+    const range = try seekable_range.prepareTable(table, offset, length, options.max_window_size, options.max_block_size);
     const output = try allocator.alloc(u8, length);
     errdefer allocator.free(output);
     const scratch = try allocator.alloc(u8, range.scratch_len);
@@ -21605,7 +21633,7 @@ fn decodeNativeSeekableRangeAllocInternal(allocator: std.mem.Allocator, stream: 
 }
 
 fn decodeNativeSeekableRangeAllocWithIndexInternal(allocator: std.mem.Allocator, index: NativeSeekIndex, offset: u64, length: usize, options: NativeSeekableRangeDecodeOptions) Error![]u8 {
-    const range = try seekable_range.prepareIndex(index, offset, length, options.max_window_size);
+    const range = try seekable_range.prepareIndex(index, offset, length, options.max_window_size, options.max_block_size);
     const output = try allocator.alloc(u8, length);
     errdefer allocator.free(output);
     const scratch = try allocator.alloc(u8, range.scratch_len);
@@ -21786,7 +21814,7 @@ fn findNativeFrameEnd(frames: []const u8, frame_start: usize) Error!usize {
 }
 
 fn findNativeFrameEndWithFormat(frames: []const u8, frame_start: usize, format: FrameFormat) Error!usize {
-    return findNativeFrameEndWithBlockLimit(frames, frame_start, format, incremental_block_limit.maximum);
+    return findNativeFrameEndWithBlockLimit(frames, frame_start, format, frame_block_limit.maximum);
 }
 
 fn findNativeFrameEndWithBlockLimit(frames: []const u8, frame_start: usize, format: FrameFormat, max_block_size: usize) Error!usize {
@@ -21796,7 +21824,7 @@ fn findNativeFrameEndWithBlockLimit(frames: []const u8, frame_start: usize, form
     if (prefix != .data) return error.InvalidMagic;
     const header = try parseRawOrRleFrameHeaderWithOptions(frames, &offset, true);
     while (true) {
-        const block = try incremental_block_limit.parseHeader(frames[offset..], header.block_size_max, max_block_size);
+        const block = try frame_block_limit.parseHeader(frames[offset..], header.block_size_max, max_block_size);
         offset += 3;
         if (frames.len - offset < block.wire_len) return error.TruncatedFrame;
         offset += block.wire_len;

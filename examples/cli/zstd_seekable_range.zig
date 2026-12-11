@@ -6,6 +6,7 @@ const dictionaries = @import("zstd_dictionary_catalog.zig");
 const Option = enum {
     @"--max-frames",
     @"--max-window-size",
+    @"--max-block-size",
     @"--max-frame-decoded-size",
     @"--dictionary",
     @"--max-dictionary-bytes",
@@ -35,6 +36,11 @@ const Controls = struct {
             switch (option) {
                 .@"--max-frames" => self.max_frames = try std.fmt.parseInt(usize, value, 10),
                 .@"--max-window-size" => self.options.max_window_size = try std.fmt.parseInt(u64, value, 10),
+                .@"--max-block-size" => {
+                    const size = try std.fmt.parseInt(usize, value, 10);
+                    if (size == 0 or size > std.compress.zstd.block_size_max) return error.InvalidBlockPlan;
+                    self.options.max_block_size = size;
+                },
                 .@"--max-frame-decoded-size" => self.options.frame_decoded_max = try std.fmt.parseInt(u64, value, 10),
                 .@"--max-dictionary-bytes" => self.dictionary_byte_limit = try std.fmt.parseInt(usize, value, 10),
                 .@"--dictionary" => {

@@ -8,6 +8,7 @@ address a file literally named `-`.
 ```sh
 vort decode-zstd-native-file-to - - < data.zst > data.bin
 vort decode-zstd-native-file-to data.zst - 1048576 --max-window-size=8388608
+vort decode-zstd-native-file-to - - --max-block-size=65536 < data.zst > data.bin
 vort decode-zstd-native-file-to - data.bin < data.zst
 ```
 
@@ -19,12 +20,17 @@ bounded by the admitted window; the default advertised-window limit is
 128 MiB. `--max-window-size` overrides that limit, and the optional
 `max_output` counts decoded bytes across the whole stream.
 
+`--max-block-size=BYTES` accepts 1 byte through 128 KiB for the same
+decode and size commands. It caps a Raw or RLE block's output and a
+compressed block's serialized and regenerated size.
+[Library block limits](codec-format-controls.md#zstd-block-size-limits)
+
 `--max-total-memory=BYTES` caps live codec-requested heap for the five Zstd
 decode and size commands. Pipe decoding applies it to incremental history
 and block workspace. One-shot decoding charges owned output, staging and
 accounting storage. Size inspection uses zero codec-requested heap and can
 run with a zero-byte cap. CLI input files and I/O buffers are outside the
-codec heap budget. Output and window refusals report `OutputLimitExceeded`.
+codec heap budget. Output, window and block refusals report `OutputLimitExceeded`.
 A codec heap refusal reports `WorkingMemoryLimitExceeded`.
 
 When stdout is selected it carries only decoded bytes, with no statistics or
@@ -131,7 +137,8 @@ ID-less frame, use the [library range APIs](zstd-source-seekable.md).
 
 `--max-frames` caps index entries before allocation (default 1,048,576).
 `--max-window-size` and `--max-frame-decoded-size` each default to 128 MiB and
-apply to the complete selected frame even for a one-byte request. Apart from
+apply to the complete selected frame even for a one-byte request.
+`--max-block-size` applies to each block in those frames. Apart from
 the index and frame decoding workspace, the command stages only the largest
 selected frame intersection, not the entire range.
 

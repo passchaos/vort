@@ -29,6 +29,7 @@
 
 const std = @import("std");
 const count = @import("../../io/stream_count.zig");
+const block_limit = @import("../frame/block_limit.zig");
 pub const Count = count.Counter;
 const entropy = @import("entropy.zig");
 pub const Version = entropy.Version;
@@ -51,6 +52,7 @@ const window_log_max = 27;
 pub const Error = error{
     IntegerOverflow,
     OutputTooSmall,
+    OutputLimitExceeded,
     TruncatedFrame,
     CorruptFrame,
     ChecksumMismatch,
@@ -412,17 +414,21 @@ pub fn DecoderOf(comptime version: Version) type {
         /// dictionary needs the dictionary of that ID loaded first.
         pub fn decode(self: *Self, frame: []const u8, output: []u8) Error!Result {
             self.capacity = output.len;
-            return self.decodeFrame(frame, output);
+            return self.decodeFrame(frame, output, block_size_max);
         }
 
         /// Validate the frame at the start of `frame` and measure its output
         /// without writing it. A frame whose output would exceed `limit` bytes
         /// reports `OutputTooSmall`.
         pub fn decodedSize(self: *Self, frame: []const u8, limit: usize) Error!Result {
+            return self.decodedSizeWithBlockLimit(frame, limit, block_size_max);
+        }
+
+        pub fn decodedSizeWithBlockLimit(self: *Self, frame: []const u8, limit: usize, max_block_size: usize) Error!Result {
             self.count_only = true;
             self.capacity = limit;
             defer self.count_only = false;
-            return self.decodeFrame(frame, &.{});
+            return self.decodeFrame(frame, &.{}, max_block_size);
         }
 
         /// Start the frame whose header is `header`: reset the state a frame
@@ -492,7 +498,7 @@ pub fn DecoderOf(comptime version: Version) type {
             }
         }
 
-        fn decodeFrame(self: *Self, frame: []const u8, output: []u8) Error!Result {
+        fn decodeFrame(self: *Self, frame: []const u8, output: []u8, max_block_size: usize) Error!Result {
             const header = try frameHeaderOf(version, frame);
             try self.beginFrame(header);
             const content_size = header.content_size orelse 0;
@@ -512,6 +518,7 @@ pub fn DecoderOf(comptime version: Version) type {
                     try self.endFrame(output_pos, checksum, @intCast(block.size));
                     return .{ .input_read = input_pos, .output_written = output_pos };
                 }
+                try block_limit.admit(block.size, max_block_size);
                 switch (block.kind) {
                     // Compressed block.
                     .compressed => {
@@ -520,7 +527,7 @@ pub fn DecoderOf(comptime version: Version) type {
                         output_pos += try self.decodeBlock(frame[input_pos..][0..block.size], output, output_pos);
                         // No block decodes to more than the block size limit,
                         // which keeps the block buffer of a stream bounded.
-                        if (output_pos - before > block_size_max) return error.CorruptFrame;
+                        try block_limit.validateDecoded(output_pos - before, block_size_max, max_block_size);
                         input_pos += block.size;
                     },
                     // Raw block.

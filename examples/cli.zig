@@ -2751,7 +2751,7 @@ fn printHelp(stdout: *std.Io.Writer) !void {
         \\    [--seek-checksum=true|false] [--frame-checksum=true|false] [--max-total-memory=BYTES]
         \\    Write a seekable Zstd archive; --max-frames is required for stdin
         \\  decode-zstd-seekable-range-file <in> <out|-> <offset> <length> [--max-frames=N]
-        \\    [--max-window-size=BYTES] [--max-frame-decoded-size=BYTES]
+        \\    [--max-window-size=BYTES] [--max-block-size=BYTES] [--max-frame-decoded-size=BYTES]
         \\    [--dictionary=PATH ...] [--max-dictionary-bytes=BYTES]
         \\    Verify and extract a plaintext byte range from a seekable Zstd file
         \\  train-zstd-fastcover-dictionary <out> <history_bytes> <dict_id> <sample_files...> [fastcover_options]
@@ -2773,7 +2773,7 @@ fn printHelp(stdout: *std.Io.Writer) !void {
         \\                              Preflight dependency-free native-subset Zstandard decoded size
         \\  size-zstd-native-file [path] [max_output]
         \\                              Preflight dependency-free native-subset Zstandard file decoded size
-        \\    All five Zstd decode/size commands accept --max-window-size=BYTES and
+        \\    All five Zstd decode/size commands accept --max-window-size=BYTES, --max-block-size=BYTES and
         \\    --max-total-memory=BYTES, independent of the optional output limit.
         \\  summary-zstd-native-file [path] [text|json]
         \\                              Summarize dependency-free native-subset Zstandard frame/stream blocks

@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zstd options-based memory decode and seekable range APIs apply the same
+  block cap as their incremental and source-backed counterparts.
+  [Block size limits](formats/codec-format-controls.md#zstd-block-size-limits)
 - Brotli decoders and CLI commands accept an independent WBITS ceiling.
   Random-access decode checks it before reading payload pages.
   [Window admission contract](formats/codec-format-controls.md#brotli-declared-window-admission)

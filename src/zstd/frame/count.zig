@@ -5,6 +5,7 @@ const Count = core.StreamCount;
 const count = core.stream_count;
 const format = @import("format.zig");
 const count_limit = @import("count_limit.zig");
+const block_limit = @import("block_limit.zig");
 const window_limit = @import("window_limit.zig");
 const legacy = @import("../legacy/legacy.zig");
 
@@ -42,7 +43,7 @@ pub fn decodedSize(comptime Codec: type, frame: []const u8, options: Codec.Optio
             const dictionary = try Codec.resolveLegacyDictionary(prefix_info.header.dictionary_id, options);
             const history = if (dictionary) |value| value.legacy_bytes orelse value.content else "";
             const limit = count.bounded(options.max_output_len - total, std.math.maxInt(usize));
-            const info = legacy.decodedSize(frame[frame_start..], history, limit) catch |err| switch (err) {
+            const info = legacy.decodedSizeWithBlockLimit(frame[frame_start..], history, limit, options.max_block_size) catch |err| switch (err) {
                 // The legacy decoder reports its limit as a small output.
                 error.OutputTooSmall => return error.OutputLimitExceeded,
                 else => return err,
@@ -61,35 +62,23 @@ pub fn decodedSize(comptime Codec: type, frame: []const u8, options: Codec.Optio
             const frame_start = total;
             var state = try Codec.initialState(dictionary);
             while (true) {
-                if (frame.len - offset < 3) return error.TruncatedFrame;
-                const block_header = std.mem.readInt(u24, frame[offset..][0..3], .little);
+                const block = try block_limit.parseHeader(frame[offset..], header.block_size_max, options.max_block_size);
                 offset += 3;
-                const last = (block_header & 1) != 0;
-                const block_type = (block_header >> 1) & 3;
-                const block_len: usize = @intCast(block_header >> 3);
-                try Codec.validateBlockSize(header, block_type, block_len);
-                const decoded_len = switch (block_type) {
-                    0 => decoded: {
-                        if (frame.len - offset < block_len) return error.TruncatedFrame;
-                        offset += block_len;
-                        break :decoded block_len;
-                    },
-                    1 => decoded: {
-                        if (frame.len - offset < 1) return error.TruncatedFrame;
-                        offset += 1;
-                        break :decoded block_len;
-                    },
-                    2 => decoded: {
-                        if (frame.len - offset < block_len) return error.TruncatedFrame;
-                        const initial_history = visibleHistory(total - frame_start, history.len, header.window_size);
-                        const decoded = try Codec.compressedBlockSize(frame[offset..][0..block_len], header.block_size_max, initial_history, &state, header.window_size, total - frame_start);
-                        offset += block_len;
+                if (frame.len - offset < block.wire_len) return error.TruncatedFrame;
+                const decoded_len = switch (block.kind) {
+                    .raw, .rle => block.declared_len,
+                    .compressed => decoded: {
+                        const frame_output = total - frame_start;
+                        const initial_history = visibleHistory(frame_output, history.len, header.window_size);
+                        const payload = frame[offset..][0..block.wire_len];
+                        const decoded = try Codec.compressedBlockSize(payload, header.block_size_max, initial_history, &state, header.window_size, frame_output);
+                        try block_limit.admit(decoded, options.max_block_size);
                         break :decoded decoded;
                     },
-                    else => return error.CorruptFrame,
                 };
+                offset += block.wire_len;
                 total = try addWithinLimit(total, count.fromLocal(decoded_len), options.max_output_len);
-                if (last) break;
+                if (block.last) break;
             }
             if (header.content_size) |expected| {
                 if (total - frame_start != expected) return error.SizeMismatch;

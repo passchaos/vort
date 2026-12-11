@@ -136,6 +136,42 @@ The harness also exercises the extended header, metadata-only streams,
 split input and allocation failure precedence.
 [libbrotli window parsing](https://github.com/google/brotli/blob/558fc647cdaf391228d614ca85f711e02e4e583b/c/dec/decode.c#L146) · [Extended header and allocation order](https://github.com/google/brotli/blob/558fc647cdaf391228d614ca85f711e02e4e583b/c/dec/decode.c#L2566)
 
+## Zstd block size limits
+
+`ZstdFrameDecodeOptions.max_block_size` accepts 1 byte through 128 KiB,
+with 128 KiB as the default. It caps the declared output of Raw and RLE
+blocks, the declared encoded size of compressed blocks, and the actual
+regenerated size of compressed blocks. The same policy applies to standard,
+magicless, concatenated and v0.1–v0.7 legacy frames. Invalid configuration
+returns `InvalidBlockPlan`. A block that violates the format's maximum
+returns `CorruptFrame`. Exceeding the caller's block cap returns
+`OutputLimitExceeded`.
+
+The options-based size pass checks the cap before allocating plaintext or
+publishing output. This covers owned, into, append and reusable scratch
+entry points, including a configured reusable decoder. Chunked entry points
+also check declared block lengths before writing compressed join scratch.
+Detecting the actual regenerated length can require entropy parsing after
+the join. Refusal leaves previously retained or caller-owned plaintext
+untouched.
+
+`ZstdNativeSeekableRangeDecodeOptions.max_block_size` applies to complete
+frames in the selected range entries. The initial scan checks their
+declared block sizes before allocating output or writing frame scratch.
+Regenerated lengths are checked before staging each selected entry. A later
+failure can leave the verified prefix from earlier entries. Unselected
+entries do not undergo block checks. Source-backed and incremental decoders
+expose the same cap through their own option types.
+[Source decode](zstd-source-output.md#bound-each-block) · [Incremental workspaces](zstd-compressed-workspace.md#optional-per-block-limit)
+
+On the tested 2 KiB RLE frame, libzstd 1.6.0 stream decoding rejects a
+1 KiB `ZSTD_d_maxBlockSize` while `ZSTD_decompressDCtx` accepts that frame.
+Vort rejects it under that cap on both paths. The regressions also use
+a libzstd frame whose 19-byte compressed block regenerates to 2 KiB.
+The cap accepts that block at 2 KiB and refuses it at 1 KiB before
+publishing any one-shot output.
+[libzstd block policy](https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/zstd.h#L2578)
+
 ## Zstd content checksum policy
 
 `ZstdFrameDecodeOptions.ignore_content_checksum` and

@@ -17,6 +17,7 @@ COMMANDS = (
     "size-zstd-native-file",
 )
 WINDOW = "--max-window-size"
+BLOCK = "--max-block-size"
 LIMIT_DIAGNOSTIC = b"zstd_decode_limit_exceeded"
 DEST = "decoded.out"
 SENTINEL = b"\x00keep existing destination\xff\n"
@@ -44,7 +45,7 @@ class Gate:
         self.cwd = cwd
         self.calls = 0
 
-    def check(self, command, fixture, *options, failure=False, window=None, error=None):
+    def check(self, command, fixture, *options, failure=False, window=None, block=None, error=None):
         by_hex = command.endswith("-hex")
         file_to = command.endswith("-file-to")
         args = [command, fixture.wire.hex() if by_hex else fixture.path]
@@ -93,12 +94,16 @@ class Gate:
                 if file_to:
                     require(dst.is_file() and dst.read_bytes() == fixture.plain, "the decoded destination bytes")
 
-            if window is None:
-                require(LIMIT_DIAGNOSTIC not in result.stderr, "no window-limit diagnostic")
+            if window is None and block is None:
+                require(LIMIT_DIAGNOSTIC not in result.stderr, "no decode-limit diagnostic")
             else:
-                fields = [LIMIT_DIAGNOSTIC, f"max_window_size={window}".encode()]
+                fields = [LIMIT_DIAGNOSTIC]
+                if window is not None:
+                    fields.append(f"max_window_size={window}".encode())
+                if block is not None:
+                    fields.append(f"max_block_size={block}".encode())
                 lines = [line.split() for line in result.stderr.splitlines() if line.startswith(LIMIT_DIAGNOSTIC)]
-                require(len(lines) == 1 and lines[0][:2] == fields, f"one diagnostic with prefix {b' '.join(fields)!r}")
+                require(len(lines) == 1 and lines[0][:len(fields)] == fields, f"one diagnostic with prefix {b' '.join(fields)!r}")
 
 
 def check_contract(gate):
@@ -120,7 +125,8 @@ def check_contract(gate):
     # The second member's stored checksum is one bit off; file-to must not
     # publish even the first complete member when verification fails.
     bad_checksum = Fixture("bad-checksum", narrow.wire + bytes.fromhex("28b52ffd240529000068656c6c6fa36d9f89"))
-    for fixture in (narrow, wide_header, wide, skip, concat, empty, huge, bad_checksum):
+    rle = Fixture("wide-rle", bytes.fromhex("28b52ffd000803400072"), b"r" * 2048)
+    for fixture in (narrow, wide_header, wide, skip, concat, empty, huge, bad_checksum, rle):
         (gate.cwd / fixture.path).write_bytes(fixture.wire)
 
     invalid_options = (
@@ -131,6 +137,12 @@ def check_contract(gate):
         ("--max-output=3",), ("3", "--unknown"), ("3", "4"),
     )
     for command in COMMANDS:
+        gate.check(command, rle, f"{BLOCK}=1024", "--max-total-memory=0",
+                   failure=True, block=1024, error="OutputLimitExceeded")
+        gate.check(command, rle, BLOCK, "2048")
+        gate.check(command, rle, f"{BLOCK}=0", failure=True, error="InvalidZstdDecodeOption")
+        gate.check(command, rle, f"{BLOCK}=1", f"{BLOCK}=2", failure=True,
+                   error="InvalidZstdDecodeOption")
         gate.check(command, concat, "--max-total-memory", "8388608", WINDOW, str(wide_window))
         if command.startswith("size-"):
             gate.check(command, concat, "--max-total-memory=0")

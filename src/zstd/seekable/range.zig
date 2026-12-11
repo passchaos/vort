@@ -4,6 +4,7 @@ const core = @import("../../core.zig");
 const seekable = @import("../seekable.zig");
 const chunk_admission = @import("../frame/chunk_admission.zig");
 const count_limit = @import("../frame/count_limit.zig");
+const block_limit = @import("../frame/block_limit.zig");
 
 pub const Plan = struct {
     end: u64,
@@ -16,7 +17,7 @@ pub const IndexedPlan = struct {
     scratch_len: usize,
 };
 
-pub fn prepareTable(table: seekable.Table, offset: u64, length: usize, max_window_size: core.StreamCount) core.Error!Plan {
+pub fn prepareTable(table: seekable.Table, offset: u64, length: usize, max_window_size: core.StreamCount, max_block_size: usize) core.Error!Plan {
     const end = try rangeEnd(table, offset, length);
     if (length == 0) return .{ .end = end, .scratch_len = 0 };
 
@@ -30,13 +31,13 @@ pub fn prepareTable(table: seekable.Table, offset: u64, length: usize, max_windo
         if (frame_end <= offset) continue;
         if (entry.decompressed_offset >= end) break;
         if (entry.decompressed_size == 0) continue;
-        try validateEntryWindow(table, entry, max_window_size);
+        try validateEntryHeaders(table, entry, max_window_size, max_block_size);
         largest = @max(largest, entry.decompressed_size);
     }
     return .{ .end = end, .scratch_len = std.math.cast(usize, largest) orelse return error.IntegerOverflow };
 }
 
-pub fn prepareIndex(index: seekable.Index, offset: u64, length: usize, max_window_size: core.StreamCount) core.Error!IndexedPlan {
+pub fn prepareIndex(index: seekable.Index, offset: u64, length: usize, max_window_size: core.StreamCount, max_block_size: usize) core.Error!IndexedPlan {
     const end = try rangeEnd(index.table, offset, length);
     if (length == 0) return .{ .end = end, .first_entry = 0, .scratch_len = 0 };
 
@@ -49,7 +50,7 @@ pub fn prepareIndex(index: seekable.Index, offset: u64, length: usize, max_windo
     for (index.entries[first_entry..]) |entry| {
         if (entry.decompressed_offset >= end) break;
         if (entry.decompressed_size == 0) continue;
-        try validateEntryWindow(index.table, entry, max_window_size);
+        try validateEntryHeaders(index.table, entry, max_window_size, max_block_size);
         largest = @max(largest, entry.decompressed_size);
     }
     return .{
@@ -74,7 +75,7 @@ fn rangeEnd(table: seekable.Table, offset: u64, length: usize) core.Error!u64 {
     return end;
 }
 
-fn validateEntryWindow(table: seekable.Table, entry: seekable.Entry, max_window_size: core.StreamCount) core.Error!void {
-    if (max_window_size == std.math.maxInt(core.StreamCount)) return;
-    try chunk_admission.validate(&.{try entryBytes(table, entry)}, .standard, max_window_size, count_limit.unlimited);
+fn validateEntryHeaders(table: seekable.Table, entry: seekable.Entry, max_window_size: core.StreamCount, max_block_size: usize) core.Error!void {
+    if (max_window_size == std.math.maxInt(core.StreamCount) and max_block_size == block_limit.maximum) return;
+    try chunk_admission.validate(&.{try entryBytes(table, entry)}, .standard, max_window_size, count_limit.unlimited, max_block_size);
 }

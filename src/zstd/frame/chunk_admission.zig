@@ -7,18 +7,20 @@ const source_input = @import("../source/input.zig");
 const stream_cursor = @import("../source/stream_cursor.zig");
 const frame_format = @import("format.zig");
 const count_limit = @import("count_limit.zig");
+const block_limit = @import("block_limit.zig");
 const window_limit = @import("window_limit.zig");
 
-/// Check frame counts and data windows before traversing blocks. Only wire
-/// headers are read; block, skippable and checksum bytes are range-checked.
+/// Check frame counts, data windows and declared block lengths. Only wire
+/// headers are read; payload, skippable and checksum bytes are range-checked.
 /// Unlimited callers bypass the preflight altogether.
 pub fn validate(
     chunks: []const []const u8,
     format: frame_format.FrameFormat,
     max_window_size: core.StreamCount,
     max_frames: core.StreamCount,
+    max_block_size: usize,
 ) core.Error!void {
-    if (max_window_size == std.math.maxInt(core.StreamCount) and max_frames == count_limit.unlimited) return;
+    if (max_window_size == std.math.maxInt(core.StreamCount) and max_frames == count_limit.unlimited and max_block_size == block_limit.maximum) return;
 
     var len: u64 = 0;
     for (chunks) |chunk| {
@@ -27,7 +29,7 @@ pub fn validate(
     }
     var view: ChunkView = .{ .remaining = chunks };
     const source: byte_source.Source = .{ .context = &view, .len = len, .read_at = ChunkView.readAt };
-    validateSource(source, format, max_window_size, max_frames) catch |err| switch (err) {
+    validateSource(source, format, max_window_size, max_frames, max_block_size) catch |err| switch (err) {
         // Only a violation of the private adapter's forward-read invariant
         // can fail a source read; caller chunks have no fallible I/O.
         error.SourceReadFailed => return error.InvalidStreamState,
@@ -40,6 +42,7 @@ fn validateSource(
     format: frame_format.FrameFormat,
     max_window_size: core.StreamCount,
     max_frames: core.StreamCount,
+    max_block_size: usize,
 ) stream_cursor.Error!void {
     const range = try source_input.Range.init(source, 0, source.len);
     var cursor = stream_cursor.Cursor.initWithFrameLimit(range, format, max_frames);
@@ -52,7 +55,7 @@ fn validateSource(
                 // block headers. Only 0.4 and later declare a window, and
                 // the end mark bounds the frame without reading a payload.
                 if (frame.header.window_size) |window| try window_limit.validate(window, max_window_size);
-                const end = try source_frame.findLegacyFrameEnd(frame);
+                const end = try source_frame.findLegacyFrameEndWithLimit(frame, max_block_size);
                 try cursor.finishData(end.end_offset);
                 continue;
             },
@@ -61,7 +64,7 @@ fn validateSource(
 
         var offset = frame.first_block_offset;
         while (true) {
-            const block = try source_frame.parseBlock(frame, offset);
+            const block = try source_frame.parseBlockWithLimit(frame, offset, max_block_size);
             offset = block.next_header_offset;
             if (block.header.last) break;
         }
@@ -110,10 +113,11 @@ test "Zstd chunk window walks split block, checksum and skippable ranges" {
     var chunks: [2 * wire.len + 1][]const u8 = @splat("");
     for (0..wire.len) |index| chunks[2 * index + 1] = wire[index..][0..1];
 
-    try validate(&chunks, .standard, 2048, 3);
-    try std.testing.expectError(error.OutputLimitExceeded, validate(&chunks, .standard, 2047, 3));
-    try std.testing.expectError(error.OutputLimitExceeded, validate(&chunks, .standard, 2048, 2));
-    try std.testing.expectError(error.CorruptFrame, validate(&chunks, .magicless, 2048, count_limit.unlimited));
+    try validate(&chunks, .standard, 2048, 3, 10);
+    try std.testing.expectError(error.OutputLimitExceeded, validate(&chunks, .standard, 2047, 3, 10));
+    try std.testing.expectError(error.OutputLimitExceeded, validate(&chunks, .standard, 2048, 2, 10));
+    try std.testing.expectError(error.OutputLimitExceeded, validate(&chunks, .standard, 2048, 3, 9));
+    try std.testing.expectError(error.CorruptFrame, validate(&chunks, .magicless, 2048, count_limit.unlimited, block_limit.maximum));
 }
 
 test "Zstd chunk window admits only complete headers before reading blocks" {
@@ -121,9 +125,9 @@ test "Zstd chunk window admits only complete headers before reading blocks" {
     const header = "\xe0\x00\x00\x00\x00\x01\x00\x00\x00";
     const chunks: []const []const u8 = &.{ header[0..2], "", header[2..] };
     const unlimited = count_limit.unlimited;
-    try std.testing.expectError(error.OutputLimitExceeded, validate(chunks, .magicless, window - 1, unlimited));
-    try std.testing.expectError(error.TruncatedFrame, validate(chunks, .magicless, window, unlimited));
-    try std.testing.expectError(error.TruncatedFrame, validate(&.{header[0 .. header.len - 1]}, .magicless, 0, unlimited));
-    try validate(&.{"junk"}, .standard, unlimited, unlimited);
-    try std.testing.expectError(error.InvalidMagic, validate(&.{"junk"}, .standard, 0, unlimited));
+    try std.testing.expectError(error.OutputLimitExceeded, validate(chunks, .magicless, window - 1, unlimited, block_limit.maximum));
+    try std.testing.expectError(error.TruncatedFrame, validate(chunks, .magicless, window, unlimited, block_limit.maximum));
+    try std.testing.expectError(error.TruncatedFrame, validate(&.{header[0 .. header.len - 1]}, .magicless, 0, unlimited, block_limit.maximum));
+    try validate(&.{"junk"}, .standard, unlimited, unlimited, block_limit.maximum);
+    try std.testing.expectError(error.InvalidMagic, validate(&.{"junk"}, .standard, 0, unlimited, block_limit.maximum));
 }

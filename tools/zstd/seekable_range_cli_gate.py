@@ -77,7 +77,7 @@ def check_ranges(decode, cwd, archive, plain, wire, windows):
     length = FRAME_SIZE + 8  # Partial first and third frames, with the whole second frame.
     expected = plain[offset:offset + length]
     caps = ("--max-frames=3", f"--max-window-size={max(windows)}",
-            f"--max-frame-decoded-size={FRAME_SIZE}")
+            f"--max-frame-decoded-size={FRAME_SIZE}", f"--max-block-size={FRAME_SIZE}")
     success("cross-frame binary stdout with exact caps",
             decode(archive.name, "-", offset, length, *caps), stdout=expected)
 
@@ -111,6 +111,7 @@ def check_ranges(decode, cwd, archive, plain, wire, windows):
         ("selected frame window", windows.index(max(windows)) * FRAME_SIZE,
          f"--max-window-size={max(windows) - 1}"),
         ("full selected frame decoded size", 0, f"--max-frame-decoded-size={FRAME_SIZE - 1}"),
+        ("selected frame block size", 0, "--max-block-size=1"),
     ):
         failure(label, decode(archive.name, "-", offset, 1, option), "OutputLimitExceeded")
 

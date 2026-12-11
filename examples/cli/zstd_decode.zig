@@ -18,6 +18,7 @@ const modes = std.StaticStringMap(Mode).initComptime(.{
 const Options = struct {
     max_output: ?vort.StreamCount = null,
     max_window_size: ?vort.StreamCount = null,
+    max_block_size: ?usize = null,
     max_total_memory: ?usize = null,
 
     fn parse(args: *std.process.Args.Iterator) !Options {
@@ -25,6 +26,10 @@ const Options = struct {
         while (args.next()) |arg| {
             if (controls.optionValue("--max-window-size", arg, args) catch return error.InvalidZstdDecodeOption) |text| {
                 try setLimit(vort.StreamCount, &options.max_window_size, text);
+            } else if (controls.optionValue("--max-block-size", arg, args) catch return error.InvalidZstdDecodeOption) |text| {
+                try setLimit(usize, &options.max_block_size, text);
+                const size = options.max_block_size.?;
+                if (size == 0 or size > std.compress.zstd.block_size_max) return error.InvalidZstdDecodeOption;
             } else if (controls.optionValue("--max-total-memory", arg, args) catch return error.InvalidZstdDecodeOption) |text| {
                 try setLimit(usize, &options.max_total_memory, text);
             } else {
@@ -43,9 +48,10 @@ const Options = struct {
     }
 
     fn frameOptions(self: Options) ?vort.ZstdFrameDecodeOptions {
-        if (self.max_window_size == null and self.max_total_memory == null) return null;
+        if (self.max_window_size == null and self.max_block_size == null and self.max_total_memory == null) return null;
         return .{
             .max_window_size = self.max_window_size orelse std.math.maxInt(vort.StreamCount),
+            .max_block_size = self.max_block_size orelse std.compress.zstd.block_size_max,
             .max_output_len = self.max_output orelse std.math.maxInt(vort.StreamCount),
             .max_total_working_memory = self.max_total_memory,
         };
@@ -69,12 +75,14 @@ const Options = struct {
 
     fn reportLimit(self: Options, io: std.Io, err: anyerror) void {
         if (err != error.OutputLimitExceeded) return;
-        const window = self.max_window_size orelse return;
+        if (self.max_window_size == null and self.max_block_size == null) return;
         // The library uses the same error for both limits. Report configured
         // limits rather than attributing the refusal to the wrong one.
         var buffer: [160]u8 = undefined;
         var writer = std.Io.File.stderr().writerStreaming(io, &buffer);
-        writer.interface.print("zstd_decode_limit_exceeded max_window_size={d}", .{window}) catch return;
+        writer.interface.writeAll("zstd_decode_limit_exceeded") catch return;
+        if (self.max_window_size) |window| writer.interface.print(" max_window_size={d}", .{window}) catch return;
+        if (self.max_block_size) |block| writer.interface.print(" max_block_size={d}", .{block}) catch return;
         if (self.max_output) |limit| writer.interface.print(" max_output={d}", .{limit}) catch return;
         writer.interface.writeAll("\n") catch return;
         writer.interface.flush() catch {};
@@ -94,11 +102,13 @@ pub fn dispatch(command: []const u8, init: std.process.Init, args: *std.process.
             var decoder = vort.ZstdNativeIncrementalFrameDecoder.initWithOptions(init.gpa, .{
                 .max_output_len = options.max_output orelse std.math.maxInt(vort.StreamCount),
                 .max_window_size = window,
+                .max_block_size = options.max_block_size orelse std.compress.zstd.block_size_max,
                 .max_working_memory = options.max_total_memory orelse std.math.maxInt(usize),
             });
             defer decoder.deinit();
             stdio.decode(init.io, input, path, &decoder) catch |err| {
-                const pipe_options: Options = .{ .max_window_size = window, .max_output = options.max_output };
+                var pipe_options = options;
+                pipe_options.max_window_size = window;
                 pipe_options.reportLimit(init.io, err);
                 return err;
             };
