@@ -2487,6 +2487,7 @@ test "Zstd external sequence encoding contracts" {
 
 test "Zstd sequence producer contracts" {
     try @import("zstd/incremental/encoder/sequence_producer_tests.zig").contracts(@This());
+    try @import("zstd/incremental/encoder/sequence_producer_window_tests.zig").contracts(@This());
 }
 
 /// Internal bridges for the independent Job decoder/emitter. The public

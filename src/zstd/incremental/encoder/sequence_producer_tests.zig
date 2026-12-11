@@ -384,16 +384,17 @@ fn allocationRetries(comptime Z: type) !void {
         .frame_offset = payload.len,
         .response = .{ .sequences = &.{.{ .literal_len = tail.len }} },
     };
-    const Retry = enum { finish, flush, full_block };
-    for ([_]Retry{ .finish, .flush, .full_block }) |mode| {
+    const Retry = enum { finish, flush, full_block, discard_unaccepted_tail };
+    for ([_]Retry{ .finish, .flush, .full_block, .discard_unaccepted_tail }) |mode| {
         var failing = testing.FailingAllocator.init(allocator, .{});
         var call = final_call;
         call.last = mode == .finish;
         const calls = [_]S.Call{ call, tail_call };
-        const offered: []const u8 = if (mode == .full_block) &with_tail else &payload;
+        const offered_tail = mode == .full_block or mode == .discard_unaccepted_tail;
+        const offered: []const u8 = if (offered_tail) &with_tail else &payload;
         var script: S = .{ .calls = if (mode == .full_block) &calls else calls[0..1], .fault = &failing };
         var frame_options = options(Z);
-        if (mode == .full_block) frame_options.block_size_max = payload.len;
+        if (offered_tail) frame_options.block_size_max = payload.len;
         var encoder = try Z.NativeIncrementalFrameEncoder.init(failing.allocator(), frame_options);
         defer encoder.deinit();
         try encoder.setSequenceProducer(script.producer(false));
@@ -424,9 +425,20 @@ fn allocationRetries(comptime Z: type) !void {
                 try feed(&encoder, offered[progress.input_read..], &frame);
                 try drain(&encoder, .end, .done, &frame);
             },
+            .discard_unaccepted_tail => {
+                // The failed call already asked the producer for a non-final
+                // block. Finishing only the accepted prefix must keep that
+                // block non-final and add an empty terminal block.
+                try drain(&encoder, .end, .done, &frame);
+                const first = try Z.inspectNativeFrameFirstBlock(frame.items);
+                try testing.expect(!first.last);
+                const final = try Z.inspectNativeFrameBlockAt(frame.items, first.next_header_offset);
+                try testing.expect(final.last);
+                try testing.expectEqual(@as(usize, 0), final.payload_len);
+            },
         }
         try script.expectCalls(if (mode == .full_block) 2 else 1);
-        try expectDecoded(Z, frame.items, offered, null);
+        try expectDecoded(Z, frame.items, if (mode == .discard_unaccepted_tail) &payload else offered, null);
     }
 }
 

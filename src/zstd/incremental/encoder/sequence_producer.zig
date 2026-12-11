@@ -13,18 +13,21 @@ pub const Producer = struct {
 };
 
 pub const Binding = struct {
-    const Plan = union(enum) { unprepared, builtin, invalid, sequences: usize };
+    const Plan = struct {
+        last: bool,
+        selection: union(enum) { builtin, invalid, sequences: usize },
+    };
 
     registration: ?Producer = null,
     sequences: std.ArrayList(Sequence) = .empty,
-    plan: Plan = .unprepared,
+    plan: ?Plan = null,
 
     pub fn deinit(self: *Binding, allocator: std.mem.Allocator) void {
         self.sequences.deinit(allocator);
     }
 
     pub fn resetBlock(self: *Binding) void {
-        self.plan = .unprepared;
+        self.plan = null;
     }
 
     pub fn retainedBytes(self: Binding) error{IntegerOverflow}!usize {
@@ -35,10 +38,14 @@ pub const Binding = struct {
         return if (self.registration) |producer| producer.fallback_on_failure else true;
     }
 
+    pub fn hasPreparedNonFinal(self: Binding) bool {
+        return if (self.plan) |plan| !plan.last else false;
+    }
+
     pub fn prepare(self: *Binding, allocator: std.mem.Allocator, input: Input) (std.mem.Allocator.Error || error{InvalidBlockPlan})!?[]const Sequence {
         const producer = self.registration orelse return null;
         if (input.block.len == 0) return null;
-        if (self.plan == .unprepared) {
+        if (self.plan == null) {
             // A match spans at least three bytes, with one extra slot for the
             // optional final literal record.
             const capacity = input.block.len / 3 + 1;
@@ -47,12 +54,16 @@ pub const Binding = struct {
             // Initialize the workspace so an underfilled result is validated
             // as an invalid sequence list rather than reading undefined data.
             @memset(buffer, .{ .literal_len = std.math.maxInt(usize) });
-            self.plan = if (producer.produce(producer.context, input, buffer)) |produced|
-                if (produced <= buffer.len) .{ .sequences = produced } else .invalid
-            else if (producer.fallback_on_failure) .builtin else .invalid;
+            self.plan = .{
+                .last = input.last,
+                .selection = if (producer.produce(producer.context, input, buffer)) |produced|
+                    (if (produced <= buffer.len) .{ .sequences = produced } else .invalid)
+                else if (producer.fallback_on_failure) .builtin else .invalid,
+            };
         }
-        return switch (self.plan) {
-            .unprepared => unreachable,
+        const plan = self.plan.?;
+        std.debug.assert(plan.last == input.last);
+        return switch (plan.selection) {
             .builtin => null,
             .invalid => error.InvalidBlockPlan,
             .sequences => |len| self.sequences.allocatedSlice()[0..len],

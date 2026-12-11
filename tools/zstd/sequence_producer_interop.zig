@@ -243,6 +243,7 @@ pub fn main(init: std.process.Init) !void {
     try verifyRejection(allocator, out, reference);
     try verifyRoundTrip(allocator, out, reference, true);
     try verifyDictionaryHistory(allocator, out, runtime);
+    try @import("sequence_producer_schedule.zig").verify(allocator, out, runtime);
 }
 
 fn verifyRoundTrip(allocator: std.mem.Allocator, out: *std.Io.Writer, reference: Reference, fallback: bool) !void {

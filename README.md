@@ -2983,7 +2983,9 @@ temporary encoding buffers to its requested-heap budget. The callback owns its
 own allocations. `stepDetailed` and `stepWithDirectiveDetailed` report
 committed input and output on failure. Keep the reported output and resume at
 the unconsumed input after a recoverable allocator or quota refusal. The encoder
-caches the producer's response across retries of the same block.
+caches the producer's response and final-block flag across retries of the same
+block. For an unpledged stream, ending after a failed non-final emission commits
+the retained block as non-final and ends the frame with an empty block.
 
 | Codec | Option / symbol | Default / range | Use when | Tradeoff |
 | --- | --- | --- | --- | --- |

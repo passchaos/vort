@@ -563,6 +563,15 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
                     self.header_written = true;
                     continue;
                 }
+                // The producer has already observed this boundary. Finish
+                // the retained non-final block before accepting more input
+                // or acting on an end request that abandons the offered suffix.
+                if (comptime supports_sequence_producer) {
+                    if (self.producer.hasPreparedNonFinal()) {
+                        try self.writeDataBlock(false);
+                        continue;
+                    }
+                }
                 const room = Codec.blockLen(self.options) - self.block.items.len;
                 const n = @min(room, input.len - input_read);
                 if (n != 0) {
