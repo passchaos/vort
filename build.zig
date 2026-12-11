@@ -821,6 +821,8 @@ pub fn build(b: *std.Build) void {
     });
     const br_stream_counter_step = b.step("test-br-stream-counters", "Run wide Brotli stream counts, offsets, limits and state transitions");
     br_stream_counter_step.dependOn(&b.addRunArtifact(br_stream_counter_tests).step);
+    const br_stream_offset_gates = @import("build/br_stream_offset.zig").register(b, target, optimize, br_tests_mod, vort_mod);
+    wasm_check_step.dependOn(br_stream_offset_gates.compile_wasm);
     const br_large_tree_tests = b.addTest(.{
         .name = "vort-br-large-tree-tests",
         .root_module = b.createModule(.{
@@ -8421,6 +8423,7 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(&br_stored_corpus_exe.step);
     check_step.dependOn(&br_static_dictionary_report_exe.step);
     check_step.dependOn(&br_upstream_multiblock_diff_exe.step);
+    check_step.dependOn(br_stream_offset_gates.compile_probe);
     check_step.dependOn(&br_compound_dictionary_diff_exe.step);
     check_step.dependOn(&br_serialized_dictionary_bench_exe.step);
     check_step.dependOn(&br_serialized_trainer_report_exe.step);

@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Brotli incremental encoders accept byte-aligned continuation offsets so
+  independently encoded parts can be joined into one stream.
+  [Brotli stream parts](formats/brotli-stream-offset.md)
 - Deflate incremental decoders can stop after a validated stored, fixed or
   dynamic block header and report its exact bit location before decoding the
   payload. [Block header stops](formats/deflate-wide-decode.md#stop-after-a-block-header)

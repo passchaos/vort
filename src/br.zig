@@ -1827,6 +1827,23 @@ fn readSingleSymbolPrefixForIncremental(comptime alphabet_size: usize, reader: *
     return symbol;
 }
 
+fn writeIncrementalStreamPrefix(
+    allocator: std.mem.Allocator,
+    writer: *BitWriter,
+    window_bits: u5,
+    large_window: bool,
+    metadata: []const u8,
+    stream_offset: Counter,
+) Error!void {
+    if (stream_offset == 0) try writePlannedWindowBits(allocator, writer, window_bits, large_window);
+    if (metadata.len != 0) try writeMetadataMetaBlock(allocator, writer, metadata);
+}
+
+// Unknown entries must not match any legal distance, including via the
+// short codes that add or subtract up to three. Explicit copies populate
+// the cache normally as the new part progresses.
+const unknown_fragment_distances: [4]usize = @splat(encoder_distance.safe_max_distance + 4);
+
 const IncrementalStoredEncoderCodec = struct {
     pub const byte_aligned_flush = true;
     pub const Error = br.Error;
@@ -1862,10 +1879,12 @@ const IncrementalStoredEncoderCodec = struct {
     }
 
     pub fn writePrefix(allocator: std.mem.Allocator, out: *std.ArrayList(u8), state: *State, options: StreamOptions) br.Error!void {
+        return writePrefixAtStreamOffset(allocator, out, state, options, 0, 0);
+    }
+    pub fn writePrefixAtStreamOffset(allocator: std.mem.Allocator, out: *std.ArrayList(u8), state: *State, options: StreamOptions, _: usize, stream_offset: Counter) br.Error!void {
         try validateStreamOptions(options);
         var writer = BitWriter{ .out = out, .bit_index = state.bit_index };
-        try writePlannedWindowBits(allocator, &writer, options.window_bits, options.large_window);
-        if (options.metadata.len != 0) try writeMetadataMetaBlock(allocator, &writer, options.metadata);
+        try writeIncrementalStreamPrefix(allocator, &writer, options.window_bits, options.large_window, options.metadata, stream_offset);
         state.bit_index = writer.bit_index;
     }
     pub fn writeBlock(allocator: std.mem.Allocator, out: *std.ArrayList(u8), state: *State, block: []const u8) br.Error!void {
@@ -2054,12 +2073,20 @@ const IncrementalPlannedEncoderCodec = struct {
     }
 
     pub fn writePrefixWithBlockLen(allocator: std.mem.Allocator, out: *std.ArrayList(u8), state: *State, options: StreamOptions, block_len: usize) br.Error!void {
+        return writePrefixAtStreamOffset(allocator, out, state, options, block_len, 0);
+    }
+
+    pub fn writePrefixAtStreamOffset(allocator: std.mem.Allocator, out: *std.ArrayList(u8), state: *State, options: StreamOptions, block_len: usize, stream_offset: Counter) br.Error!void {
         var effective = options;
         if (effective.hq) |*hq| hq.block_len = block_len;
-        return writePrefix(allocator, out, state, effective);
+        return writePrefixInternal(allocator, out, state, effective, stream_offset);
     }
 
     pub fn writePrefix(allocator: std.mem.Allocator, out: *std.ArrayList(u8), state: *State, requested_options: StreamOptions) br.Error!void {
+        return writePrefixInternal(allocator, out, state, requested_options, 0);
+    }
+
+    fn writePrefixInternal(allocator: std.mem.Allocator, out: *std.ArrayList(u8), state: *State, requested_options: StreamOptions, stream_offset: Counter) br.Error!void {
         const options = literal_context_policy.planned(requested_options);
         try validatePlannedStreamChunksOptions(options);
         const adaptive_blocks = try plannedStreamAdaptiveBlocks(options);
@@ -2120,8 +2147,7 @@ const IncrementalPlannedEncoderCodec = struct {
         }
         state.shared_dictionary = active_shared;
         var writer = BitWriter{ .out = out, .bit_index = state.bit_index };
-        try writePlannedWindowBits(allocator, &writer, options.window_bits, options.large_window);
-        if (active_metadata.len != 0) try writeMetadataMetaBlock(allocator, &writer, active_metadata);
+        try writeIncrementalStreamPrefix(allocator, &writer, options.window_bits, options.large_window, active_metadata, stream_offset);
         state.bit_index = writer.bit_index;
         state.window_bits = options.window_bits;
         state.large_window = options.large_window;
@@ -2137,6 +2163,27 @@ const IncrementalPlannedEncoderCodec = struct {
         state.adaptive_blocks = adaptive_blocks;
         state.command_state_max_input_kib = options.command_state_max_input_kib;
         state.binary_command_state = options.binary_command_state;
+        if (stream_offset != 0) {
+            state.wire_state = .{ .output_pos = stream_offset, .last_distances = unknown_fragment_distances };
+            state.hq_state.frame_offset = stream_offset;
+        }
+    }
+
+    pub fn writeContinuationLiterals(allocator: std.mem.Allocator, out: *std.ArrayList(u8), state: *State, block: []const u8) br.Error!void {
+        const next_output_pos = try stream_count.addLocal(state.wire_state.output_pos, block.len);
+        const retain_history = try plannedStateRetainsMatchHistory(state);
+        const window: usize = if (retain_history) try encoder_window_format.retainedHistory(state.window_bits, state.large_window) else 0;
+        if (retain_history)
+            try state.history.ensureTotalCapacity(allocator, hq_codec.history.capacity(state.history.items.len, block.len, window));
+        var writer = BitWriter{ .out = out, .bit_index = state.bit_index };
+        try writeUncompressedMetaBlock(allocator, &writer, block);
+        if (retain_history) hq_codec.history.appendPrepared(&state.history, block, window);
+        appendPreviousBytes(&state.context_previous, block);
+        state.bit_index = writer.bit_index;
+        state.wire_state.output_pos = next_output_pos;
+        state.hq_state.frame_offset = next_output_pos;
+        if (state.hq) |hq| if (hq.profile) |profile|
+            profile.mergeEmitted(.{ .emitted_metablocks = 1 });
     }
 
     pub fn writeBlock(allocator: std.mem.Allocator, out: *std.ArrayList(u8), state: *State, block: []const u8) br.Error!void {
@@ -2237,14 +2284,25 @@ const IncrementalStaticDictionaryEncoderCodec = struct {
         state: *State,
         options: StreamOptions,
     ) br.Error!void {
+        return writePrefixAtStreamOffset(allocator, out, state, options, 0, 0);
+    }
+
+    pub fn writePrefixAtStreamOffset(
+        allocator: std.mem.Allocator,
+        out: *std.ArrayList(u8),
+        state: *State,
+        options: StreamOptions,
+        _: usize,
+        stream_offset: Counter,
+    ) br.Error!void {
         try IncrementalStoredEncoderCodec.validateStreamOptions(options);
         var writer = BitWriter{ .out = out, .bit_index = state.bit_index };
-        try writePlannedWindowBits(allocator, &writer, options.window_bits, options.large_window);
-        if (options.metadata.len != 0)
-            try writeMetadataMetaBlock(allocator, &writer, options.metadata);
+        try writeIncrementalStreamPrefix(allocator, &writer, options.window_bits, options.large_window, options.metadata, stream_offset);
         state.bit_index = writer.bit_index;
         state.window_bits = options.window_bits;
         state.large_window = options.large_window;
+        if (stream_offset != 0)
+            state.wire_state = .{ .output_pos = stream_offset, .last_distances = unknown_fragment_distances };
     }
 
     pub fn writeBlock(
@@ -8296,6 +8354,10 @@ const PlannedWireState = struct {
 
 test "Brotli encode counters preserve wide fragment command and history contexts" {
     try @import("br/encoder/stream_counter_checks.zig").compareWideContexts(IncrementalPlannedEncoderCodec);
+}
+
+test {
+    _ = @import("br/incremental/stored/stream_offset_tests.zig");
 }
 
 test "Brotli encode counters reject plaintext overflow before stream publication" {

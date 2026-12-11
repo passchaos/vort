@@ -20,6 +20,7 @@ pub fn Encoder(comptime Codec: type) type {
         metadata_requested: bool = false,
         metadata_stream: ?MetadataStream = null,
         prefix_written: bool = false,
+        active_stream_offset: Counter = 0,
         flush_requested: bool = false,
         seal_flush_tail: bool = false,
         finishing: bool = false,
@@ -42,6 +43,10 @@ pub fn Encoder(comptime Codec: type) type {
         };
         pub const Options = struct {
             stream: Codec.StreamOptions = .{},
+            /// Plaintext bytes preceding this independently encoded part. A
+            /// nonzero offset starts at a byte-aligned boundary with no WBITS
+            /// header. Drain the preceding part's flush before joining the wires.
+            stream_offset: Counter = 0,
             max_input_len: Counter = std.math.maxInt(Counter),
             block_len: usize = if (@hasDecl(Codec, "default_block_len")) Codec.default_block_len else 64 * 1024,
         };
@@ -106,6 +111,7 @@ pub fn Encoder(comptime Codec: type) type {
             self.metadata_requested = false;
             self.metadata_stream = null;
             self.prefix_written = false;
+            self.active_stream_offset = 0;
             self.flush_requested = false;
             self.seal_flush_tail = false;
             self.finishing = false;
@@ -229,6 +235,8 @@ pub fn Encoder(comptime Codec: type) type {
         fn stepInner(self: *Self, input: []const u8, output: []u8, comptime metadata_input: bool) Error!core.StepResult {
             const plaintext: []const u8 = if (metadata_input) &.{} else input;
             const block_len = try resolveBlockLen(self.options);
+            if (self.prefix_written and self.options.stream_offset != self.active_stream_offset)
+                return error.InvalidStreamState;
             if (self.plain.items.len > block_len) return error.InvalidBlockPlan;
             if (self.done) {
                 if (input.len != 0) return error.TrailingData;
@@ -242,6 +250,8 @@ pub fn Encoder(comptime Codec: type) type {
                 const offered_total = std.math.add(Counter, self.total_input, @as(Counter, plaintext.len)) catch return error.IntegerOverflow;
                 if (offered_total > self.options.max_input_len) return error.OutputLimitExceeded;
                 _ = std.math.add(Counter, self.stream_input, @as(Counter, plaintext.len)) catch return error.IntegerOverflow;
+                if (self.options.stream_offset != 0)
+                    _ = try core.stream_count.add(self.options.stream_offset, offered_total);
             }
             const allocator = try self.memory_binding.activate(Codec, self.allocator, &self.codec_state, self.options.stream, self.plain.capacity, self.pending.capacity);
             var input_read: usize = 0;
@@ -285,9 +295,17 @@ pub fn Encoder(comptime Codec: type) type {
                 if (!self.prefix_written) {
                     try self.writePrefix(allocator, block_len);
                     self.prefix_written = true;
+                    self.active_stream_offset = self.options.stream_offset;
                     continue;
                 }
-                const room = block_len - self.plain.items.len;
+                // Two stored literals establish the Brotli context without
+                // knowing any plaintext from the preceding encoder instance.
+                const literal_prefix: Counter = if (@hasDecl(Codec, "writeContinuationLiterals") and self.active_stream_offset != 0)
+                    2 -| (self.total_input - self.plain.items.len)
+                else
+                    0;
+                const target = if (literal_prefix == 0) block_len else @min(block_len, @as(usize, @intCast(literal_prefix)));
+                const room = target - self.plain.items.len;
                 const n = @min(room, plaintext.len - input_read);
                 if (n != 0) {
                     const total = std.math.add(Counter, self.total_input, @as(Counter, n)) catch return error.IntegerOverflow;
@@ -305,13 +323,13 @@ pub fn Encoder(comptime Codec: type) type {
                     Codec.defer_full_block_until_more_input
                 else
                     false;
-                const full_block_ready = self.plain.items.len == block_len and
-                    (!defer_full_block or self.finishing or self.flush_requested or
+                const full_block_ready = self.plain.items.len == target and
+                    (literal_prefix != 0 or !defer_full_block or self.finishing or self.flush_requested or
                         input_read != plaintext.len);
                 if (full_block_ready or
                     ((self.finishing or self.flush_requested) and self.plain.items.len != 0))
                 {
-                    if (self.finishing and !self.metadata_requested) {
+                    if (self.finishing and !self.metadata_requested and literal_prefix == 0) {
                         if (comptime @hasDecl(Codec, "writeFinalBlock")) {
                             try self.writeFinalBlock(allocator);
                             self.plain.clearRetainingCapacity();
@@ -319,7 +337,7 @@ pub fn Encoder(comptime Codec: type) type {
                             continue;
                         }
                     }
-                    try self.writeBlock(allocator);
+                    try self.writeBlock(allocator, literal_prefix != 0);
                     continue;
                 }
                 if (metadata_input) {
@@ -355,6 +373,8 @@ pub fn Encoder(comptime Codec: type) type {
             return .{ .progress = .{ .input_read = input_read, .output_written = output_written }, .status = status };
         }
         fn resolveBlockLen(options: Options) Error!usize {
+            if (options.stream_offset != 0 and !@hasDecl(Codec, "writePrefixAtStreamOffset"))
+                return error.InvalidBlockPlan;
             if (@hasDecl(Codec, "validateStreamOptions")) try Codec.validateStreamOptions(options.stream);
             const block_len = if (@hasDecl(Codec, "resolveBlockLen"))
                 try Codec.resolveBlockLen(options.stream, options.block_len)
@@ -367,6 +387,10 @@ pub fn Encoder(comptime Codec: type) type {
         fn writePrefix(self: *Self, allocator: std.mem.Allocator, block_len: usize) Error!void {
             const checkpoint = PendingCheckpoint.init(&self.pending);
             errdefer checkpoint.restore(&self.pending);
+            if (comptime @hasDecl(Codec, "writePrefixAtStreamOffset")) {
+                if (self.options.stream_offset != 0)
+                    return Codec.writePrefixAtStreamOffset(allocator, &self.pending, &self.codec_state, self.options.stream, block_len, self.options.stream_offset);
+            }
             if (@hasDecl(Codec, "writePrefixWithBlockLen")) {
                 try Codec.writePrefixWithBlockLen(allocator, &self.pending, &self.codec_state, self.options.stream, block_len);
             } else {
@@ -417,11 +441,15 @@ pub fn Encoder(comptime Codec: type) type {
             try Codec.writeFinalBlock(allocator, &self.pending, &self.codec_state, self.plain.items);
         }
 
-        fn writeBlock(self: *Self, allocator: std.mem.Allocator) Error!void {
+        fn writeBlock(self: *Self, allocator: std.mem.Allocator, literal_prefix: bool) Error!void {
             const checkpoint = PendingCheckpoint.init(&self.pending);
             errdefer checkpoint.restore(&self.pending);
             std.debug.assert(self.plain.items.len != 0);
-            try Codec.writeBlock(allocator, &self.pending, &self.codec_state, self.plain.items);
+            if (@hasDecl(Codec, "writeContinuationLiterals") and literal_prefix) {
+                try Codec.writeContinuationLiterals(allocator, &self.pending, &self.codec_state, self.plain.items);
+            } else {
+                try Codec.writeBlock(allocator, &self.pending, &self.codec_state, self.plain.items);
+            }
             self.plain.clearRetainingCapacity();
         }
     };
