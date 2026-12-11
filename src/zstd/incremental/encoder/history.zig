@@ -84,8 +84,18 @@ pub const Rolling = struct {
         block: []const u8,
         window_len: usize,
     ) (std.mem.Allocator.Error || error{IntegerOverflow})!void {
+        return self.prepareCompletedBlockWithIndex(allocator, block, window_len, true);
+    }
+
+    pub fn prepareCompletedBlockWithIndex(
+        self: *Rolling,
+        allocator: std.mem.Allocator,
+        block: []const u8,
+        window_len: usize,
+        index_enabled: bool,
+    ) (std.mem.Allocator.Error || error{IntegerOverflow})!void {
         _ = try count.addLocal(self.absolute_end, block.len);
-        if (window_len != 0) try self.index.prepare(
+        if (window_len != 0 and index_enabled) try self.index.prepare(
             allocator,
             window_len > std.compress.zstd.default_window_len,
         );
@@ -95,7 +105,11 @@ pub const Rolling = struct {
     }
 
     pub fn appendCompletedBlock(self: *Rolling, block: []const u8, window_len: usize) void {
-        self.index.insertBlock(block, self.absolute_end);
+        self.appendCompletedBlockWithIndex(block, window_len, true);
+    }
+
+    pub fn appendCompletedBlockWithIndex(self: *Rolling, block: []const u8, window_len: usize, index_enabled: bool) void {
+        if (index_enabled) self.index.insertBlock(block, self.absolute_end);
         self.absolute_end = count.addLocal(self.absolute_end, block.len) catch unreachable;
         if (self.borrowed) |input| {
             std.debug.assert(block.len == 0 or block.ptr == input.ptr + self.borrowed_len);

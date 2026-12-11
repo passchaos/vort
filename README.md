@@ -1163,6 +1163,7 @@ zig build -Doptimize=ReleaseFast run-zstd-native-encode-stage-bench-gate  # matc
 zig build -Doptimize=ReleaseFast run-zstd-level-schedule-bench-gate  # parallel-vs-serial multi-block scheduling
 zig build run-zstd-large-sequence-probe  # >512-sequence single/cross-block encode plus Vort/libzstd decode
 zig build run-zstd-external-sequence-diff -- --libzstd /path/to/libzstd.so.1.6.0  # external sequence interoperability
+zig build run-zstd-sequence-producer-diff -- --libzstd /path/to/libzstd.so.1.6.0  # streaming producer interoperability
 zig build test-zstd  # focused Zstandard codec suite
 zig build test-zstd-far-window  # explicit >8 MiB match boundary
 zig build -j2 test-zstd-prefix-lifecycle  # single-use prefix contracts; add -x86 or -wasm for cross-target gates
@@ -2953,6 +2954,36 @@ const external_frame = try vort.zstdEncodeFrameFromSequencesAlloc(
 );
 defer allocator.free(external_frame);
 ```
+
+For live input, register a `ZstdSequenceProducer` on
+`ZstdNativeIncrementalFrameEncoder` with `setSequenceProducer`. Each call gets a
+nonempty block, the retained history suffix, the visible dictionary, the frame
+offset, wire window and final-block flag, plus a bounded sequence buffer. Return the number of
+filled entries. The entries must cover the entire block. An optional final
+entry with zero match length and offset describes the trailing literals.
+Matches must describe the exact plaintext, including overlapping copies. A
+dictionary distance may exceed the wire window before the window fills. Copies
+that extend out of the dictionary require the referenced frame bytes in the
+retained history or current block.
+
+A null return declines the block. With `fallback_on_failure` enabled, the
+encoder uses its configured matcher for that block and calls the producer again
+for the next one. With the default strict policy it returns `InvalidBlockPlan`.
+Invalid counts or block coverage also return `InvalidBlockPlan`. Short matches,
+unavailable distances and byte mismatches return `InvalidMatch`. Valid matches
+use the same entropy and raw/RLE selection as the one-shot sequence encoder.
+
+Use an entropy-capable frame selection and register or clear the producer at a
+fresh or fully drained frame boundary.
+`resetSession` and `nextFrame` keep the binding, and `resetParameters` and
+`resetAll` clear it. The callback context belongs to the caller. The callback
+borrows all slices for the duration of the call and must finish before another
+operation on the encoder. The encoder charges retained sequence capacity and
+temporary encoding buffers to its requested-heap budget. The callback owns its
+own allocations. `stepDetailed` and `stepWithDirectiveDetailed` report
+committed input and output on failure. Keep the reported output and resume at
+the unconsumed input after a recoverable allocator or quota refusal. The encoder
+caches the producer's response across retries of the same block.
 
 | Codec | Option / symbol | Default / range | Use when | Tradeoff |
 | --- | --- | --- | --- | --- |

@@ -1,7 +1,9 @@
 //! Frame encoding from caller-supplied LZ77 matches over immutable plaintext.
 const std = @import("std");
 const Record = @import("../match/controlled_source.zig").Record;
-const Count = @import("../../core.zig").StreamCount;
+const core = @import("../../core.zig");
+const Count = core.StreamCount;
+const count = core.stream_count;
 const visibleHistory = @import("../frame/count.zig").visibleHistory;
 const total = @import("total_budget.zig");
 const publication = @import("frame_publication.zig");
@@ -13,6 +15,46 @@ pub const Sequence = struct {
     literal_len: usize = 0,
     match_len: usize = 0,
     offset: usize = 0,
+};
+
+/// Read-only parse input. `history` is the retained suffix immediately before
+/// `block`, and `dictionary` ends at frame position zero.
+pub const BlockInput = struct {
+    block: []const u8,
+    history: []const u8 = &.{},
+    dictionary: []const u8 = &.{},
+    frame_offset: Count = 0,
+    window_size: u64,
+    last: bool,
+
+    fn validateMatch(self: BlockInput, start: usize, end: usize, offset: usize) (count.Error || error{InvalidMatch})!void {
+        const position = try count.addLocal(self.frame_offset, start);
+        if (offset > std.math.maxInt(u32) - 3 or offset > visibleHistory(position, self.dictionary.len, self.window_size))
+            return error.InvalidMatch;
+        var bytes = self.block[start..end];
+        if (offset <= start) {
+            // The immutable plaintext also verifies an overlapping copy.
+            if (!std.mem.eql(u8, bytes, self.block[start - offset ..][0..bytes.len])) return error.InvalidMatch;
+            return;
+        }
+
+        var back = offset - start;
+        if (count.fromLocal(offset) > position) {
+            const into_dictionary = offset - @as(usize, @intCast(position));
+            const head = @min(into_dictionary, bytes.len);
+            if (!std.mem.eql(u8, bytes[0..head], self.dictionary[self.dictionary.len - into_dictionary ..][0..head]))
+                return error.InvalidMatch;
+            bytes = bytes[head..];
+            if (bytes.len == 0) return;
+            // A dictionary copy that extends into the frame starts at byte 0.
+            if (self.history.len != self.frame_offset) return error.InvalidMatch;
+            back = self.history.len;
+        } else if (back > self.history.len) return error.InvalidMatch;
+
+        const head = @min(back, bytes.len);
+        if (!std.mem.eql(u8, bytes[0..head], self.history[self.history.len - back ..][0..head]) or
+            !std.mem.eql(u8, bytes[head..], self.block[0 .. bytes.len - head])) return error.InvalidMatch;
+    }
 };
 
 pub fn Options(comptime Format: type, comptime Dictionary: type) type {
@@ -43,6 +85,20 @@ pub fn Options(comptime Format: type, comptime Dictionary: type) type {
 pub fn Encoder(comptime Codec: type) type {
     const Block = Codec.Block;
     return struct {
+        pub fn emitProducedBlock(allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: BlockInput, sequences: []const Sequence, dictionary: ?Block.Dictionary, state: *Block.State) Block.Error!void {
+            var records: std.ArrayList(Record) = .empty;
+            defer records.deinit(allocator);
+            try collectBlockRecords(allocator, &records, input, sequences);
+            try Block.ensureState(state, dictionary);
+            if (Block.rle(input.block)) return Block.writeRaw(allocator, out, input.block, input.last);
+
+            var scratch: Block.SequenceScratch = .{};
+            defer Codec.deinitSequenceScratch(&scratch, allocator);
+            var block_scratch: Block.BlockScratch = .{};
+            defer block_scratch.deinit(allocator);
+            _ = try Codec.writeRecordBlock(allocator, out, input.block, input.last, state, records.items, &scratch, &block_scratch);
+        }
+
         /// Allocate a frame, checking each sequence's geometry and match bytes.
         /// Distances must fit the advertised history and the 32-bit wire
         /// offset code. Result ownership passes to the caller on success.
@@ -121,7 +177,7 @@ pub fn Encoder(comptime Codec: type) type {
 }
 
 const Cursor = struct {
-    const Error = std.mem.Allocator.Error || error{ InvalidBlockPlan, InvalidMatch };
+    const Error = std.mem.Allocator.Error || count.Error || error{ InvalidBlockPlan, InvalidMatch };
     const Match = struct { start: usize, end: usize, offset: usize };
 
     input: []const u8,
@@ -205,22 +261,8 @@ const Cursor = struct {
     }
 
     fn validateMatch(self: Cursor, match: Match) Error!void {
-        // The emitter supports absolute offset symbols 2 through 31.
-        if (match.offset > std.math.maxInt(u32) - 3 or match.offset > self.visibleAt(match.start))
-            return error.InvalidMatch;
-        const bytes = self.input[match.start..match.end];
-        if (match.offset <= match.start) {
-            // With immutable plaintext the same comparison proves both
-            // disjoint and overlapping matches, including small distances.
-            const start = match.start - match.offset;
-            if (!std.mem.eql(u8, bytes, self.input[start..][0..bytes.len])) return error.InvalidMatch;
-        } else {
-            const dictionary_distance = match.offset - match.start;
-            const dictionary_len = @min(dictionary_distance, bytes.len);
-            const start = self.dictionary.len - dictionary_distance;
-            if (!std.mem.eql(u8, bytes[0..dictionary_len], self.dictionary[start..][0..dictionary_len]) or
-                !std.mem.eql(u8, bytes[dictionary_len..], self.input[0 .. bytes.len - dictionary_len])) return error.InvalidMatch;
-        }
+        const input: BlockInput = .{ .block = self.input, .dictionary = self.dictionary, .window_size = self.window, .last = false };
+        try input.validateMatch(match.start, match.end, match.offset);
     }
 
     fn appendRecord(allocator: std.mem.Allocator, records: *std.ArrayList(Record), block_start: usize, match: Match) std.mem.Allocator.Error!void {
@@ -233,3 +275,21 @@ const Cursor = struct {
         });
     }
 };
+
+fn collectBlockRecords(allocator: std.mem.Allocator, records: *std.ArrayList(Record), input: BlockInput, sequences: []const Sequence) Cursor.Error!void {
+    var pos: usize = 0;
+    for (sequences, 0..) |sequence, index| {
+        if (sequence.literal_len > input.block.len - pos) return error.InvalidBlockPlan;
+        const start = pos + sequence.literal_len;
+        if (sequence.match_len == 0 and sequence.offset == 0) {
+            if (index + 1 != sequences.len or start != input.block.len) return error.InvalidBlockPlan;
+            return;
+        }
+        if (sequence.match_len > input.block.len - start) return error.InvalidBlockPlan;
+        if (sequence.match_len < 3 or sequence.offset == 0) return error.InvalidMatch;
+        pos = start + sequence.match_len;
+        try input.validateMatch(start, pos, sequence.offset);
+        try Cursor.appendRecord(allocator, records, 0, .{ .start = start, .end = pos, .offset = sequence.offset });
+    }
+    if (pos != input.block.len) return error.InvalidBlockPlan;
+}

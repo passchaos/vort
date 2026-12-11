@@ -4,7 +4,7 @@ const Count = core.StreamCount;
 const count = core.stream_count;
 const XxHash64 = @import("../../../checksum/xxh64_stream.zig").XxHash64;
 const history_mod = @import("history.zig");
-const final_transaction = @import("final_transaction.zig");
+const sequence_producer = @import("sequence_producer.zig");
 const allocator_adapter = @import("allocator_adapter.zig");
 const total_budget = @import("../../encode/total_budget.zig");
 const controls = @import("../../encode/controls.zig");
@@ -39,6 +39,7 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
         prefix_state: prefix.State = .{},
         prefix_failure: ?Codec.Error = null,
         codec_state: Codec.State = .{},
+        producer: if (supports_sequence_producer) sequence_producer.Binding else void = if (supports_sequence_producer) .{} else {},
         history: history_mod.Rolling = .{},
         stream_input: Count = 0,
         stream_output: Count = 0,
@@ -48,7 +49,9 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
 
         const Self = @This();
         const allow_zero_dictionary_id = if (@hasDecl(Codec, "allow_zero_dictionary_id")) Codec.allow_zero_dictionary_id else false;
+        const supports_sequence_producer = @hasDecl(Codec, "sequenceProducerInput");
         pub const Error = Codec.Error;
+        pub const StepOutcome = core.StepOutcome(Error);
         pub const PrefixSnapshot = prefix.Snapshot;
         pub const Directive = prefix.Directive;
         pub const Snapshot = struct {
@@ -169,6 +172,19 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
             try self.validateSetterBorrows(null);
             self.clearBinding();
         }
+        /// Install a borrowed callback at a fresh or drained frame boundary.
+        /// Session resets and nextFrame retain the binding.
+        pub fn setSequenceProducer(self: *Self, producer: ?sequence_producer.Producer) Error!void {
+            if (comptime !supports_sequence_producer) return error.InvalidBlockPlan;
+            if (!self.setterEligible()) return error.InvalidStreamState;
+            if (producer != null and self.options.selection == .raw_or_rle) return error.InvalidBlockPlan;
+            self.producer.registration = producer;
+        }
+
+        fn validateProducerSelection(self: *const Self, options: Codec.Options) Error!void {
+            if (comptime supports_sequence_producer)
+                if (self.producer.registration != null and options.selection == .raw_or_rle) return error.InvalidBlockPlan;
+        }
         fn clearCodingState(self: *Self) void {
             if (@hasDecl(Codec, "resetState")) Codec.resetState(&self.codec_state) else self.codec_state = .{};
         }
@@ -205,6 +221,7 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
         pub fn deinit(self: *Self) void {
             const a = self.allocation.current();
             if (@hasDecl(Codec, "deinitState")) Codec.deinitState(&self.codec_state, a);
+            if (comptime supports_sequence_producer) self.producer.deinit(a);
             self.history.deinit(a);
             self.block.deinit(a);
             self.pending.deinit(a);
@@ -222,6 +239,8 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
             bytes = std.math.add(usize, bytes, self.history.bytes.capacity) catch return error.IntegerOverflow;
             const entries = std.math.add(usize, self.history.index.recent_entries.capacity, self.history.index.long_entries.capacity) catch return error.IntegerOverflow;
             const indexed = std.math.mul(usize, entries, @sizeOf(Count)) catch return error.IntegerOverflow;
+            if (comptime supports_sequence_producer)
+                bytes = std.math.add(usize, bytes, try self.producer.retainedBytes()) catch return error.IntegerOverflow;
             return std.math.add(usize, bytes, indexed) catch error.IntegerOverflow;
         }
         fn bindAllocator(self: *Self, options: Codec.Options) Error!void {
@@ -248,10 +267,12 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
         pub fn resetParameters(self: *Self) Error!void {
             if (!self.setterEligible()) return error.InvalidStreamState;
             self.clearBinding();
+            if (comptime supports_sequence_producer) self.producer.registration = null;
         }
         pub fn resetAll(self: *Self) void {
             self.resetSession();
             self.clearBinding();
+            if (comptime supports_sequence_producer) self.producer.registration = null;
         }
         fn resetFrame(self: *Self, options: Codec.Options, expected_input_len: ?Count, dictionary_id: ?u32, dictionary: ?Codec.Dictionary) void {
             self.options = options;
@@ -269,6 +290,7 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
             self.expected_input_len = expected_input_len;
             if (@hasDecl(Codec, "resetState")) Codec.resetState(&self.codec_state) else self.codec_state = .{};
             self.history.clearRetainingCapacity();
+            if (comptime supports_sequence_producer) self.producer.resetBlock();
             self.dictionary_id = dictionary_id;
             self.dictionary = dictionary;
             self.skippable_only = false;
@@ -284,6 +306,7 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
             try self.advanceFrame(options, expected_input_len);
         }
         fn advanceFrame(self: *Self, options: Codec.Options, expected: ?Count) Error!void {
+            try self.validateProducerSelection(options);
             const retained = self.prefix_state.phase == .pending;
             const id = if (retained) self.dictionary_id else null;
             const dictionary = if (retained) self.dictionary else null;
@@ -302,6 +325,7 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
         }
         fn nextFramePreset(self: *Self, options: Codec.Options, expected_input_len: ?Count, dictionary: Codec.Dictionary) Error!void {
             if (!self.done or self.pending_offset != self.pending.items.len) return error.InvalidBlockPlan;
+            try self.validateProducerSelection(options);
             if (prefixUsage(options)) {
                 const selected = if (prefix.hasBytes(dictionary)) @as(?Codec.Dictionary, dictionary) else null;
                 const id: ?u32 = if (selected) |dict| dict.id else null;
@@ -403,19 +427,33 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
             return .{ .progress = progress, .status = status };
         }
         pub fn step(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
-            return self.stepCommon(input, output, null);
+            return self.stepDetailed(input, output).unwrap();
+        }
+        /// Report committed input and delivered output even on an emission error.
+        pub fn stepDetailed(self: *Self, input: []const u8, output: []u8) StepOutcome {
+            return self.stepOutcome(input, output, null);
         }
         /// A completed frame requires explicit nextFrame before another frame.
         /// Invalid directives and stages leave the selected prefix untouched.
         pub fn stepWithDirective(self: *Self, input: []const u8, output: []u8, directive: prefix.Directive) Error!core.StepResult {
+            return self.stepWithDirectiveDetailed(input, output, directive).unwrap();
+        }
+        pub fn stepWithDirectiveDetailed(self: *Self, input: []const u8, output: []u8, directive: prefix.Directive) StepOutcome {
             switch (directive) {
                 .@"continue", .flush, .end => {},
-                _ => return error.InvalidStreamState,
+                _ => return .{ .failure = .{ .err = error.InvalidStreamState, .progress = .{} } },
             }
-            if ((self.done and input.len != 0) or ((self.finishing or self.flush_requested or self.skippable_only) and input.len != 0) or (self.finishing and directive == .flush)) return error.InvalidStreamState;
-            return self.stepCommon(input, output, directive);
+            if ((self.done and input.len != 0) or ((self.finishing or self.flush_requested or self.skippable_only) and input.len != 0) or (self.finishing and directive == .flush))
+                return .{ .failure = .{ .err = error.InvalidStreamState, .progress = .{} } };
+            return self.stepOutcome(input, output, directive);
         }
-        fn stepCommon(self: *Self, input: []const u8, output: []u8, directive: ?prefix.Directive) Error!core.StepResult {
+        fn stepOutcome(self: *Self, input: []const u8, output: []u8, directive: ?prefix.Directive) StepOutcome {
+            var progress: core.Progress = .{};
+            const value = self.stepCommon(input, output, directive, &progress) catch |err|
+                return .{ .failure = .{ .err = err, .progress = progress } };
+            return .{ .result = value };
+        }
+        fn stepCommon(self: *Self, input: []const u8, output: []u8, directive: ?prefix.Directive, progress: *core.Progress) Error!core.StepResult {
             if (self.streamed_skippable != null) return error.InvalidStreamState;
             if (!self.done or input.len != 0) try self.validateStepBorrows(input, output);
             if (self.prefix_failure) |err| return err;
@@ -440,7 +478,7 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
                 if (self.total_input != expected) return self.failedPrefix(error.SizeMismatch);
             };
             self.bindAllocator(self.options) catch |err| return self.failedPrefix(err);
-            return self.stepImpl(input, output, directive) catch |err| return self.failedPrefix(@errorCast(self.allocation.mapError(err)));
+            return self.stepImpl(input, output, directive, progress) catch |err| return self.failedPrefix(@errorCast(self.allocation.mapError(err)));
         }
         fn validateStepBorrows(self: *const Self, input: []const u8, output: []u8) Error!void {
             var admission = try step_borrows.Admission.init(input, output, self.options);
@@ -486,14 +524,16 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
             try admission.list(self.history.bytes);
             try admission.list(self.history.index.recent_entries);
             try admission.list(self.history.index.long_entries);
+            if (comptime supports_sequence_producer) try admission.list(self.producer.sequences);
             if (self.allocation.lease) |lease| if (lease.state) |state| try admission.owned(std.mem.asBytes(state));
         }
-        fn stepImpl(self: *Self, input: []const u8, output: []u8, directive: ?prefix.Directive) Error!core.StepResult {
+        fn stepImpl(self: *Self, input: []const u8, output: []u8, directive: ?prefix.Directive, progress: *core.Progress) Error!core.StepResult {
             // Final completion must remain representable before any of this
             // call's pending output is delivered to the caller.
             if ((self.finishing or directive == .end) and !self.skippable_only) _ = try count.addLocal(self.frame_count, 1);
             var input_read: usize = 0;
             var output_written: usize = 0;
+            defer progress.* = .{ .input_read = input_read, .output_written = output_written };
             while (true) {
                 if (self.pending_offset != self.pending.items.len) {
                     const remaining = self.pending.items[self.pending_offset..];
@@ -539,7 +579,7 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
                 // A full block can be emitted only when another input byte proves
                 // it is not final; otherwise retain it until finish.
                 if (self.block.items.len == Codec.blockLen(self.options) and input_read < input.len) {
-                    try self.writeNonFinalBlock();
+                    try self.writeDataBlock(false);
                     continue;
                 }
                 if (input_read == input.len) if (directive) |requested| switch (requested) {
@@ -555,7 +595,7 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
                 };
                 if (self.flush_requested) {
                     if (self.block.items.len != 0) {
-                        try self.writeNonFinalBlock();
+                        try self.writeDataBlock(false);
                         continue;
                     }
                     self.flush_requested = false;
@@ -568,8 +608,7 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
                     if (self.expected_input_len) |expected| {
                         if (self.total_input != expected) return error.SizeMismatch;
                     }
-                    try final_transaction.append(Codec, BlockEmitter, self.allocator, &self.pending, self.block.items, self.options, &self.codec_state, self.dictionary, self.history.view(), self.total_input - count.fromLocal(self.block.items.len), &self.hasher);
-                    self.block.clearRetainingCapacity();
+                    try self.writeDataBlock(true);
                     self.final_written = true;
                     continue;
                 }
@@ -585,8 +624,8 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
         fn result(input_read: usize, output_written: usize, status: core.StepResult.Status) core.StepResult {
             return .{ .progress = .{ .input_read = input_read, .output_written = output_written }, .status = status };
         }
-        fn writeNonFinalBlock(self: *Self) Error!void {
-            std.debug.assert(self.block.items.len != 0);
+        fn writeDataBlock(self: *Self, last: bool) Error!void {
+            std.debug.assert(last or self.block.items.len != 0);
             const original_len = self.pending.items.len;
             var next_state = self.codec_state;
             const emission = controls.EmissionTransaction.init(if (@hasField(Codec.Options, "control_profile")) self.options.control_profile else null);
@@ -594,11 +633,34 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
                 self.pending.items.len = original_len;
                 emission.rollback();
             }
-            try self.history.prepareCompletedBlock(self.allocator, self.block.items, Codec.historyLen(self.options));
-            try BlockEmitter.write(self.allocator, &self.pending, self.block.items, false, self.options, &next_state, self.dictionary, self.history.view(), self.total_input - count.fromLocal(self.block.items.len));
+            const history_len = Codec.historyLen(self.options);
+            const use_index = if (comptime supports_sequence_producer) self.producer.needsBuiltinHistoryIndex() else true;
+            if (!last) try self.history.prepareCompletedBlockWithIndex(self.allocator, self.block.items, history_len, use_index);
+            try self.emitDataBlock(last, &next_state);
+            if (last) {
+                var next_hasher = self.hasher;
+                try Codec.writeChecksum(self.allocator, &self.pending, self.options, &next_hasher);
+                self.hasher = next_hasher;
+            } else {
+                self.history.appendCompletedBlockWithIndex(self.block.items, history_len, use_index);
+            }
             self.codec_state = next_state;
-            self.history.appendCompletedBlock(self.block.items, Codec.historyLen(self.options));
+            if (comptime supports_sequence_producer) self.producer.resetBlock();
             self.block.clearRetainingCapacity();
+        }
+
+        fn emitDataBlock(self: *Self, last: bool, next_state: *Codec.State) Error!void {
+            const block = self.block.items;
+            const history = self.history.view();
+            const offset = self.total_input - count.fromLocal(block.len);
+            if (comptime supports_sequence_producer) {
+                if (self.producer.registration != null and block.len != 0) {
+                    const input = try Codec.sequenceProducerInput(self.options, self.expected_input_len, block, history, offset, self.dictionary, last);
+                    if (try self.producer.prepare(self.allocator, input)) |sequences|
+                        return Codec.emitProducedBlock(self.allocator, &self.pending, input, sequences, self.dictionary, next_state);
+                }
+            }
+            try BlockEmitter.write(self.allocator, &self.pending, block, last, self.options, next_state, self.dictionary, history, offset);
         }
     };
 }

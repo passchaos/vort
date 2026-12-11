@@ -918,6 +918,9 @@ pub fn build(b: *std.Build) void {
     const zstd_external_sequence_wasm = b.step("check-zstd-external-sequence-wasm", "Compile Zstd external sequence encoding for WASI");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_external_sequence_wasm, "zstd", "zstd-external-sequence", "Zstd external sequence encoding", "Validate Zstd external match sequences and block boundaries");
     wasm_check_step.dependOn(zstd_external_sequence_wasm);
+    const zstd_sequence_producer_wasm = b.step("check-zstd-sequence-producer-wasm", "Compile incremental Zstd sequence producer contracts for WASI");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_sequence_producer_wasm, "zstd", "zstd-sequence-producer", "Zstd sequence producer", "Validate incremental Zstd external sequence production");
+    wasm_check_step.dependOn(zstd_sequence_producer_wasm);
     wasm_check_step.dependOn(@import("build/puffin_dynamic_bounds.zig").register(b, target, optimize));
     const zstd_test_filter = b.option(
         []const u8,
@@ -7444,6 +7447,20 @@ pub fn build(b: *std.Build) void {
     if (b.args) |args| zstd_external_sequence_diff.addArgs(args);
     b.step("run-zstd-external-sequence-diff", "Cross-decode external-sequence frames with pinned libzstd")
         .dependOn(&zstd_external_sequence_diff.step);
+    const zstd_sequence_producer_diff_exe = b.addExecutable(.{
+        .name = "vort-zstd-sequence-producer-interop",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/zstd/sequence_producer_interop.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+            .imports = &.{.{ .name = "vort", .module = vort_mod }},
+        }),
+    });
+    const zstd_sequence_producer_diff = b.addRunArtifact(zstd_sequence_producer_diff_exe);
+    if (b.args) |args| zstd_sequence_producer_diff.addArgs(args);
+    b.step("run-zstd-sequence-producer-diff", "Compare incremental external sequence callbacks with pinned libzstd")
+        .dependOn(&zstd_sequence_producer_diff.step);
 
     const zstd_dictionary_trainer_compare_exe = b.addExecutable(.{
         .name = "vort-zstd-dictionary-trainer-compare",
@@ -8553,6 +8570,7 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(&zstd_in_place_diff_exe.step);
     check_step.dependOn(&zstd_frame_scan_diff_exe.step);
     check_step.dependOn(&zstd_external_sequence_diff_exe.step);
+    check_step.dependOn(&zstd_sequence_producer_diff_exe.step);
     check_step.dependOn(&zstd_dictionary_trainer_compare_exe.step);
     check_step.dependOn(&zstd_cover_trainer_compare_exe.step);
     check_step.dependOn(&dictionary_train_bench_exe.step);

@@ -1265,6 +1265,7 @@ const seekable_range = @import("zstd/seekable/range.zig");
 const dictionary_format = @import("zstd/dictionary_format.zig");
 const fast_cover_standard = @import("zstd/dictionary/fast_cover.zig");
 const incremental_encoder = @import("zstd/incremental/encoder/frame.zig");
+const incremental_sequence_producer = @import("zstd/incremental/encoder/sequence_producer.zig");
 const incremental_block_emitter = @import("zstd/incremental/encoder/block_emitter.zig");
 const incremental_history_match = @import("zstd/incremental/encoder/history_match.zig");
 const incremental_history = @import("zstd/incremental/encoder/history.zig");
@@ -2110,6 +2111,8 @@ pub const AdvancedFrameOptions = NativeFrameOptions;
 pub const EncodeMemoryProfile = @import("zstd/encode/total_budget.zig").EncodeMemoryProfile;
 pub const ExternalSequence = external_sequence.Sequence;
 pub const ExternalSequenceOptions = external_sequence.Options(FrameFormat, NativeDictionary);
+pub const SequenceProducer = incremental_sequence_producer.Producer;
+pub const SequenceProducerInput = incremental_sequence_producer.Input;
 pub const encodeFrameFromSequencesAlloc = ExternalSequenceEncoder.alloc;
 pub const encodeFrameFromSequencesAppend = ExternalSequenceEncoder.append;
 pub const ParallelOptions = @import("zstd/parallel/types.zig").Options;
@@ -2140,6 +2143,7 @@ const IncrementalEncoderCodec = struct {
     }
     pub const State = LiteralOnlyEncoderState;
     pub const HistoryView = incremental_history.View;
+    pub const emitProducedBlock = ExternalSequenceEncoder.emitProducedBlock;
     pub const allow_zero_dictionary_id = true;
     pub const max_block_len = std.compress.zstd.block_size_max;
     pub fn validate(options: Options, expected_input_len: ?Count, dictionary_id: ?u32) zstd.Error!void {
@@ -2153,6 +2157,21 @@ const IncrementalEncoderCodec = struct {
     pub fn historyLen(options: Options) usize {
         if (options.selection == .raw_or_rle) return 0;
         return nativeEncoderWindowLen(options) catch unreachable;
+    }
+    pub fn sequenceProducerInput(options: Options, expected: ?Count, block: []const u8, history: HistoryView, offset: Count, dictionary: ?NativeDictionary, last: bool) zstd.Error!SequenceProducerInput {
+        const configured = (try nativeExplicitWindowSize(options)) orelse native_dictionary_window_len;
+        const window: u64 = if (expected) |size|
+            (if (try nativeFrameUsesSingleSegment(@intCast(size), options)) @intCast(size) else configured)
+        else
+            configured;
+        return .{
+            .block = block,
+            .history = history.bytes,
+            .dictionary = if (offset < window) (if (dictionary) |dict| dict.content else &.{}) else &.{},
+            .frame_offset = offset,
+            .window_size = window,
+            .last = last,
+        };
     }
     pub fn extractMemoryConfig(options: Options) @import("zstd/incremental/encoder/allocator_adapter.zig").Config {
         return .{ .limit = options.max_total_working_memory, .profile = options.memory_profile };
@@ -2464,6 +2483,10 @@ const ExternalSequenceEncoder = external_sequence.Encoder(struct {
 
 test "Zstd external sequence encoding contracts" {
     try @import("zstd/encode/external_sequence_tests.zig").contracts(@This());
+}
+
+test "Zstd sequence producer contracts" {
+    try @import("zstd/incremental/encoder/sequence_producer_tests.zig").contracts(@This());
 }
 
 /// Internal bridges for the independent Job decoder/emitter. The public
