@@ -9,6 +9,8 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zstd can measure and decode a suffix-loaded stream in a single buffer,
+  including concatenated and skippable frames. [In-place decoding](formats/zstd-in-place-decode.md)
 - Brotli incremental encoders accept byte-aligned continuation offsets so
   independently encoded parts can be joined into one stream.
   [Brotli stream parts](formats/brotli-stream-offset.md)

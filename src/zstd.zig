@@ -81,6 +81,8 @@ const sequence_decode_cache = @import("zstd/sequence/decode_cache.zig");
 const raw_frame = @import("zstd/frame/raw.zig");
 const known_size_frame = @import("zstd/frame/known_size.zig");
 const count_frame = @import("zstd/frame/count.zig");
+const frame_in_place = @import("zstd/frame/in_place.zig");
+const frame_block = @import("zstd/frame/block.zig");
 const frame_block_wire = @import("zstd/frame/block.zig");
 const frame_skippable_wire = @import("zstd/frame/skippable.zig");
 const frame_window_limit = @import("zstd/frame/window_limit.zig");
@@ -1433,6 +1435,10 @@ test "Zstd frame skippable payload quota contracts" {
 
 test "Zstd frame reusable output limit contracts" {
     try @import("zstd/frame/reusable_output_limit_tests.zig").contracts(@This());
+}
+
+test "Zstd in-place frame decode contracts" {
+    try @import("zstd/frame/in_place_tests.zig").contracts(@This());
 }
 
 pub const FrameDecodeOptions = struct {
@@ -5332,6 +5338,38 @@ pub fn decodeFrameIntoWithOptions(allocator: std.mem.Allocator, frame: []const u
     return formatted_decode.into(FormattedFrameDecoder, allocator, frame, output, options);
 }
 
+pub const InPlaceFrameLayout = frame_in_place.Layout;
+
+/// Measure a complete current-format stream for suffix-loaded in-place decode.
+/// This checks structure and decoded sizes without writing or verifying checksums.
+pub fn inspectFrameInPlace(frame: []const u8, options: FrameDecodeOptions) Error!InPlaceFrameLayout {
+    try options.validate();
+    return count_frame.inPlaceLayout(CountFrameCodec, frame, options);
+}
+
+/// Decode from the last `encoded_len` bytes of buffer into its prefix. Uses
+/// bounded stack workspace. Admission failures leave the buffer unchanged;
+/// a checksum or other execution failure can leave decoded bytes in the buffer.
+pub fn decodeFrameInPlace(buffer: []u8, encoded_len: usize, options: FrameDecodeOptions) Error!usize {
+    if (encoded_len > buffer.len) return error.TruncatedFrame;
+    const input_start = buffer.len - encoded_len;
+    const frame = buffer[input_start..];
+    const layout = try inspectFrameInPlace(frame, options);
+    if (buffer.len < layout.required_buffer_len) return error.OutputTooSmall;
+    const output = buffer[0..layout.decoded_len];
+    const borrows = @import("zstd/decode/dictionary_borrows.zig");
+    if (try borrows.overlapsOptions(output, options)) return error.InvalidBlockPlan;
+    if (options.memory_profile) |profile| {
+        const observer = std.mem.asBytes(profile);
+        if (stable_output.overlaps(buffer, observer) or try borrows.overlapsOptions(observer, options))
+            return error.InvalidBlockPlan;
+        profile.record(0, options.max_total_working_memory);
+    }
+    const written = try decodeBufferedFrames(true, frame, output, input_start, options);
+    if (written != layout.decoded_len) return error.SizeMismatch;
+    return written;
+}
+
 pub fn decodeFrameAppendWithOptions(allocator: std.mem.Allocator, out: *std.ArrayList(u8), frame: []const u8, options: FrameDecodeOptions) Error!usize {
     return formatted_decode.append(FormattedFrameDecoder, allocator, out, frame, options);
 }
@@ -6637,6 +6675,16 @@ fn decodeRawOrRleFrameIntoWithOptionsInternal(
     output: []u8,
     options: FrameDecodeOptions,
 ) Error!usize {
+    return decodeBufferedFrames(false, frame, output, 0, options);
+}
+
+fn decodeBufferedFrames(
+    comptime in_place: bool,
+    frame: []const u8,
+    output: []u8,
+    input_start: usize,
+    options: FrameDecodeOptions,
+) Error!usize {
     // Options-based callers count the same stable input before replay. The
     // counting pass checks block sizes, including decoded sequence lengths.
     var offset: usize = 0;
@@ -6644,6 +6692,7 @@ fn decodeRawOrRleFrameIntoWithOptionsInternal(
     while (offset < frame.len) {
         const prefix = try frame_format.consumePrefix(frame, &offset, options.format);
         if (prefix == .legacy) {
+            if (in_place) return error.UnsupportedZstdFeature;
             try decodeLegacyFrameIntoBuffer(frame, offset - frame_format.magicLen(options.format), &offset, output, &written, options);
             continue;
         }
@@ -6651,7 +6700,7 @@ fn decodeRawOrRleFrameIntoWithOptionsInternal(
             const header = try parseRawOrRleFrameHeaderWithOptions(frame, &offset, true);
             try frame_window_limit.validate(header.window_size, options.max_window_size);
             const dictionary = try resolveFrameDecodeDictionary(header, options);
-            try decodeRawOrRleZstandardFrameIntoBuffer(frame, &offset, output, &written, header, dictionary, options.ignore_content_checksum);
+            try decodeRawOrRleZstandardFrameIntoBuffer(in_place, frame, &offset, output, &written, header, dictionary, options.ignore_content_checksum, input_start);
         } else {
             if (frame.len - offset < 4) return error.TruncatedFrame;
             const skip_len: usize = @intCast(std.mem.readInt(u32, frame[offset..][0..4], .little));
@@ -13075,6 +13124,7 @@ fn decodeRawOrRleZstandardFrameInto(
 }
 
 fn decodeRawOrRleZstandardFrameIntoBuffer(
+    comptime in_place: bool,
     frame: []const u8,
     offset: *usize,
     output: []u8,
@@ -13082,6 +13132,7 @@ fn decodeRawOrRleZstandardFrameIntoBuffer(
     header: NativeFrameHeader,
     dictionary: ?NativeDictionary,
     ignore_content_checksum: bool,
+    input_start: usize,
 ) Error!void {
     const dictionary_history = try validateNativeDictionary(header, dictionary);
     const frame_out_start = written.*;
@@ -13096,55 +13147,54 @@ fn decodeRawOrRleZstandardFrameIntoBuffer(
     var frame_state = try initialSequenceFrameState(dictionary);
 
     while (true) {
-        if (frame.len - offset.* < 3) return error.TruncatedFrame;
-        const block_header = std.mem.readInt(u24, frame[offset.*..][0..3], .little);
+        const block = try frame_block.parse(frame[offset.*..]);
+        try frame_block.validateSize(block, header.block_size_max);
         offset.* += 3;
-        const last = (block_header & 0x1) != 0;
-        const block_type = (block_header >> 1) & 0x3;
-        const block_len: usize = @intCast(block_header >> 3);
-        try validateBlockSize(header, block_type, block_len);
+        if (frame.len - offset.* < block.wire_len) return error.TruncatedFrame;
+        const payload_end = offset.* + block.wire_len;
+        const payload = frame[offset.*..payload_end];
+        const block_output = if (in_place) blk: {
+            const boundary = input_start + frame_in_place.protectedOffset(block.kind, offset.*, payload_end);
+            if (written.* > boundary) return error.OutputTooSmall;
+            break :blk frame_output[0..@min(frame_output.len, boundary)];
+        } else if (block.kind == .compressed) frame_output else output;
 
-        switch (block_type) {
-            0 => {
-                if (frame.len - offset.* < block_len) return error.TruncatedFrame;
-                if (output.len - written.* < block_len) return error.OutputTooSmall;
-                @memcpy(output[written.*..][0..block_len], frame[offset.*..][0..block_len]);
-                written.* += block_len;
-                offset.* += block_len;
+        switch (block.kind) {
+            .raw => {
+                if (block_output.len - written.* < block.declared_len) return error.OutputTooSmall;
+                const destination = block_output[written.*..][0..block.declared_len];
+                if (in_place) @memmove(destination, payload) else @memcpy(destination, payload);
+                written.* += block.declared_len;
             },
-            1 => {
-                if (frame.len - offset.* < 1) return error.TruncatedFrame;
-                if (output.len - written.* < block_len) return error.OutputTooSmall;
-                const byte = frame[offset.*];
-                offset.* += 1;
-                @memset(output[written.*..][0..block_len], byte);
-                written.* += block_len;
+            .rle => {
+                if (block_output.len - written.* < block.declared_len) return error.OutputTooSmall;
+                const byte = payload[0];
+                @memset(block_output[written.*..][0..block.declared_len], byte);
+                written.* += block.declared_len;
             },
-            2 => {
-                if (frame.len - offset.* < block_len) return error.TruncatedFrame;
-                const retain_split_sequence_tables = !last and
-                    nextBlockMayUsePreviousSequenceTables(frame, offset.* + block_len);
+            .compressed => {
+                const retain_split_sequence_tables = !block.last and
+                    nextBlockMayUsePreviousSequenceTables(frame, payload_end);
                 frame_state.retain_sequence_tables = retain_split_sequence_tables;
                 decodeLiteralOnlyCompressedBlockIntoBufferSelected(
-                    frame[offset.*..][0..block_len],
-                    frame_output,
+                    payload,
+                    block_output,
                     written,
                     header.block_size_max,
                     frame_out_start,
                     dictionary_history,
                     &frame_state,
-                    sequence_continuation.forLastBlock(last),
-                    header.content_size != null,
+                    sequence_continuation.forLastBlock(block.last),
+                    !in_place and header.content_size != null,
                 ) catch |err| switch (err) {
                     error.OutputTooSmall => if (header.content_size != null) return error.SizeMismatch else return err,
                     else => return err,
                 };
-                offset.* += block_len;
             },
-            else => return error.CorruptFrame,
         }
 
-        if (last) break;
+        offset.* = payload_end;
+        if (block.last) break;
     }
 
     const decoded = output[frame_out_start..written.*];
@@ -39759,7 +39809,7 @@ test "zstd native decoder accepts system high-byte Huffman frame" {
     try std.testing.expectEqual(payload.len, try decodedRawOrRleFrameSize(&frame));
 }
 
-test "zstd native decoder reuses Huffman tree for treeless literals" {
+test "Zstd in-place and disjoint decoders reuse Huffman trees for treeless literals" {
     const unit = "{\"key\":\"value\",\"number\":123,\"array\":[1,2,3],\"text\":\"abcdefg\"}\n";
     const payload = unit ** 200;
     const frame_hex =
@@ -39785,6 +39835,17 @@ test "zstd native decoder reuses Huffman tree for treeless literals" {
 
     const decoded_len = try stream_count.toLocal(try decodedRawOrRleFrameSize(&frame));
     try std.testing.expectEqual(payload.len, decoded_len);
+
+    const layout = try inspectFrameInPlace(&frame, .{});
+    const in_place = try std.testing.allocator.alloc(u8, layout.required_buffer_len);
+    defer std.testing.allocator.free(in_place);
+    const input = in_place[in_place.len - frame.len ..];
+    // The output reaches the first compressed payload while replaying
+    // the second block, which obtains its literal tree from frame state.
+    try std.testing.expect(layout.margin() < frame.len - 9);
+    @memcpy(input, &frame);
+    try std.testing.expectEqual(payload.len, try decodeFrameInPlace(in_place, frame.len, .{}));
+    try std.testing.expectEqualSlices(u8, payload, in_place[0..payload.len]);
 }
 
 fn appendNumberedJsonPayload(allocator: std.mem.Allocator, out: *std.ArrayList(u8), count: usize) !void {

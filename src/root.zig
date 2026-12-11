@@ -2485,6 +2485,7 @@ pub const lz4EncodedBlockBound = lz4.encodedBlockBound;
 pub const ZstdError = zstd.Error;
 pub const ZstdFrameFormat = zstd.FrameFormat;
 pub const ZstdFrameDecodeOptions = zstd.FrameDecodeOptions;
+pub const ZstdInPlaceFrameLayout = zstd.InPlaceFrameLayout;
 pub const ZstdDictionaryUsage = zstd.DictionaryUsage;
 pub const ZstdPrefixPhase = zstd.PrefixPhase;
 pub const ZstdPrefixSnapshot = zstd.PrefixSnapshot;
@@ -2560,6 +2561,8 @@ test "root Zstd source seekable dictionary rotation" {
 }
 pub const zstdDecodeFrameAllocWithOptions = zstd.decodeFrameAllocWithOptions;
 pub const zstdDecodeFrameIntoWithOptions = zstd.decodeFrameIntoWithOptions;
+pub const zstdInspectFrameInPlace = zstd.inspectFrameInPlace;
+pub const zstdDecodeFrameInPlace = zstd.decodeFrameInPlace;
 pub const zstdDecodeFrameAppendWithOptions = zstd.decodeFrameAppendWithOptions;
 pub const zstdDecodedFrameSizeWithOptions = zstd.decodedFrameSizeWithOptions;
 pub const zstdDecodeFrameChunksAllocWithOptions = zstd.decodeFrameChunksAllocWithOptions;

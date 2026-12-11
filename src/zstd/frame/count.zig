@@ -8,6 +8,7 @@ const count_limit = @import("count_limit.zig");
 const block_limit = @import("block_limit.zig");
 const window_limit = @import("window_limit.zig");
 const skippable = @import("skippable.zig");
+const in_place = @import("in_place.zig");
 const legacy = @import("../legacy/legacy.zig");
 
 pub fn addWithinLimit(current: Count, additional: Count, limit: Count) error{ IntegerOverflow, OutputLimitExceeded }!Count {
@@ -31,13 +32,28 @@ pub fn visibleHistory(produced: Count, dictionary_len: usize, window: u64) usize
 }
 
 pub fn decodedSize(comptime Codec: type, frame: []const u8, options: Codec.Options) Codec.Error!Count {
+    return measure(Codec, false, frame, options);
+}
+
+pub fn inPlaceLayout(comptime Codec: type, frame: []const u8, options: Codec.Options) Codec.Error!in_place.Layout {
+    return measure(Codec, true, frame, options);
+}
+
+fn measure(
+    comptime Codec: type,
+    comptime track_layout: bool,
+    frame: []const u8,
+    options: Codec.Options,
+) Codec.Error!(if (track_layout) in_place.Layout else Count) {
     var offset: usize = 0;
     var total: Count = 0;
     var remaining_frames = options.max_frames;
     var remaining_skippable_bytes = options.max_skippable_bytes;
+    var geometry: in_place.Geometry = .{};
     while (offset < frame.len) {
         const prefix = try format.consumePrefix(frame, &offset, options.format);
         if (prefix == .legacy) {
+            if (track_layout) return error.UnsupportedZstdFeature;
             const frame_start = offset - format.magicLen(options.format);
             const prefix_info = try legacy.framePrefixInfo(frame[frame_start..]) orelse return error.InvalidMagic;
             try count_limit.requireSlot(remaining_frames);
@@ -67,6 +83,7 @@ pub fn decodedSize(comptime Codec: type, frame: []const u8, options: Codec.Optio
                 const block = try block_limit.parseHeader(frame[offset..], header.block_size_max, options.max_block_size);
                 offset += 3;
                 if (frame.len - offset < block.wire_len) return error.TruncatedFrame;
+                const payload_start = offset;
                 const decoded_len = switch (block.kind) {
                     .raw, .rle => block.declared_len,
                     .compressed => decoded: {
@@ -80,6 +97,7 @@ pub fn decodedSize(comptime Codec: type, frame: []const u8, options: Codec.Optio
                 };
                 offset += block.wire_len;
                 total = try addWithinLimit(total, count.fromLocal(decoded_len), options.max_output_len);
+                if (track_layout) geometry.record(total, in_place.protectedOffset(block.kind, payload_start, offset));
                 if (block.last) break;
             }
             if (header.content_size) |expected| {
@@ -100,6 +118,10 @@ pub fn decodedSize(comptime Codec: type, frame: []const u8, options: Codec.Optio
             remaining_skippable_bytes -= skip_len;
         }
         count_limit.consume(&remaining_frames);
+    }
+    if (track_layout) {
+        if (options.expected_output_len) |expected| if (total != expected) return error.SizeMismatch;
+        return geometry.layout(frame.len, total);
     }
     return total;
 }
