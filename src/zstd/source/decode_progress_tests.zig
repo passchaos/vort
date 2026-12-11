@@ -48,6 +48,7 @@ pub fn contracts(comptime Z: type) !void {
         .decoded_len = first.len,
         .data_frames = 1,
         .skippable_frames = 1,
+        .skippable_bytes = skippable.len,
         .format = .standard,
     };
     const end: Z.SourceStreamCheckpoint = .{
@@ -55,6 +56,7 @@ pub fn contracts(comptime Z: type) !void {
         .decoded_len = decoded.len,
         .data_frames = 2,
         .skippable_frames = 1,
+        .skippable_bytes = skippable.len,
         .format = .standard,
     };
     const expected_frame: Z.SourceStreamDataFrameInfo = .{

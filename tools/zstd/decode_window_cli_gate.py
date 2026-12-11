@@ -18,6 +18,7 @@ COMMANDS = (
 )
 WINDOW = "--max-window-size"
 BLOCK = "--max-block-size"
+SKIPPABLE = "--max-skippable-bytes"
 LIMIT_DIAGNOSTIC = b"zstd_decode_limit_exceeded"
 DEST = "decoded.out"
 SENTINEL = b"\x00keep existing destination\xff\n"
@@ -45,7 +46,7 @@ class Gate:
         self.cwd = cwd
         self.calls = 0
 
-    def check(self, command, fixture, *options, failure=False, window=None, block=None, error=None):
+    def check(self, command, fixture, *options, failure=False, window=None, block=None, skippable=None, error=None):
         by_hex = command.endswith("-hex")
         file_to = command.endswith("-file-to")
         args = [command, fixture.wire.hex() if by_hex else fixture.path]
@@ -94,7 +95,7 @@ class Gate:
                 if file_to:
                     require(dst.is_file() and dst.read_bytes() == fixture.plain, "the decoded destination bytes")
 
-            if window is None and block is None:
+            if window is None and block is None and skippable is None:
                 require(LIMIT_DIAGNOSTIC not in result.stderr, "no decode-limit diagnostic")
             else:
                 fields = [LIMIT_DIAGNOSTIC]
@@ -102,6 +103,8 @@ class Gate:
                     fields.append(f"max_window_size={window}".encode())
                 if block is not None:
                     fields.append(f"max_block_size={block}".encode())
+                if skippable is not None:
+                    fields.append(f"max_skippable_bytes={skippable}".encode())
                 lines = [line.split() for line in result.stderr.splitlines() if line.startswith(LIMIT_DIAGNOSTIC)]
                 require(len(lines) == 1 and lines[0][:len(fields)] == fields, f"one diagnostic with prefix {b' '.join(fields)!r}")
 
@@ -118,6 +121,7 @@ def check_contract(gate):
     skip_payload = wide_header.wire
     skip = Fixture("skippable", bytes.fromhex("5d2a4d18") + len(skip_payload).to_bytes(4, "little") + skip_payload)
     concat = Fixture("concatenated", narrow.wire + skip.wire + wide.wire, narrow_plain + wide_plain)
+    repeated_skip = Fixture("repeated-skip", narrow.wire + skip.wire * 2 + wide.wire, concat.plain)
     empty = Fixture("empty", magic + b"\x20\x00" + raw_last_block(b""))
     # A window above 32-bit usize, but only five actual decoded bytes.
     huge_window = (1 << 32) + (1 << 29)
@@ -126,7 +130,7 @@ def check_contract(gate):
     # publish even the first complete member when verification fails.
     bad_checksum = Fixture("bad-checksum", narrow.wire + bytes.fromhex("28b52ffd240529000068656c6c6fa36d9f89"))
     rle = Fixture("wide-rle", bytes.fromhex("28b52ffd000803400072"), b"r" * 2048)
-    for fixture in (narrow, wide_header, wide, skip, concat, empty, huge, bad_checksum, rle):
+    for fixture in (narrow, wide_header, wide, skip, concat, repeated_skip, empty, huge, bad_checksum, rle):
         (gate.cwd / fixture.path).write_bytes(fixture.wire)
 
     invalid_options = (
@@ -137,6 +141,14 @@ def check_contract(gate):
         ("--max-output=3",), ("3", "--unknown"), ("3", "4"),
     )
     for command in COMMANDS:
+        skip_bytes = 2 * len(skip_payload)
+        gate.check(command, repeated_skip, SKIPPABLE, str(skip_bytes))
+        gate.check(command, repeated_skip, f"{SKIPPABLE}={skip_bytes - 1}", "--max-total-memory=0",
+                   failure=True, skippable=skip_bytes - 1, error="OutputLimitExceeded")
+        gate.check(command, empty, f"{SKIPPABLE}=0")
+        gate.check(command, repeated_skip, f"{SKIPPABLE}={MAX_COUNT}")
+        gate.check(command, empty, f"{SKIPPABLE}=0", SKIPPABLE, "0", failure=True,
+                   error="InvalidZstdDecodeOption")
         gate.check(command, rle, f"{BLOCK}=1024", "--max-total-memory=0",
                    failure=True, block=1024, error="OutputLimitExceeded")
         gate.check(command, rle, BLOCK, "2048")

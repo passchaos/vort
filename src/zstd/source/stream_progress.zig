@@ -10,6 +10,8 @@ pub const Checkpoint = struct {
     decoded_len: Count = 0,
     data_frames: Count = 0,
     skippable_frames: Count = 0,
+    /// Cumulative payload bytes of complete skippable frames.
+    skippable_bytes: Count = 0,
     format: FrameFormat = .standard,
 };
 

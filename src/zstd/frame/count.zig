@@ -7,6 +7,7 @@ const format = @import("format.zig");
 const count_limit = @import("count_limit.zig");
 const block_limit = @import("block_limit.zig");
 const window_limit = @import("window_limit.zig");
+const skippable = @import("skippable.zig");
 const legacy = @import("../legacy/legacy.zig");
 
 pub fn addWithinLimit(current: Count, additional: Count, limit: Count) error{ IntegerOverflow, OutputLimitExceeded }!Count {
@@ -33,6 +34,7 @@ pub fn decodedSize(comptime Codec: type, frame: []const u8, options: Codec.Optio
     var offset: usize = 0;
     var total: Count = 0;
     var remaining_frames = options.max_frames;
+    var remaining_skippable_bytes = options.max_skippable_bytes;
     while (offset < frame.len) {
         const prefix = try format.consumePrefix(frame, &offset, options.format);
         if (prefix == .legacy) {
@@ -89,11 +91,13 @@ pub fn decodedSize(comptime Codec: type, frame: []const u8, options: Codec.Optio
             }
         } else {
             if (frame.len - offset < 4) return error.TruncatedFrame;
-            const skip_len: usize = @intCast(std.mem.readInt(u32, frame[offset..][0..4], .little));
+            const skip_len = std.mem.readInt(u32, frame[offset..][0..4], .little);
             offset += 4;
             try count_limit.requireSlot(remaining_frames);
+            try skippable.requirePayload(remaining_skippable_bytes, skip_len);
             if (frame.len - offset < skip_len) return error.TruncatedFrame;
             offset += skip_len;
+            remaining_skippable_bytes -= skip_len;
         }
         count_limit.consume(&remaining_frames);
     }

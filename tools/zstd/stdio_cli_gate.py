@@ -58,7 +58,9 @@ def check_modes(prefix, cwd):
     second = bytes(range(256)) * 3
     skipped = b"\x5d\x2a\x4d\x18" + len(MAGIC).to_bytes(4, "little") + MAGIC
     # No declared content size in the second frame, with a 1152-byte window.
-    wire = small_frame(first) + skipped + MAGIC + b"\x00\x01" + raw_block(second)
+    first_frame = small_frame(first)
+    second_frame = MAGIC + b"\x00\x01" + raw_block(second)
+    wire = first_frame + skipped + second_frame
     plain = first + second
     cap = str(len(plain))
     window = "--max-window-size=1152"
@@ -96,6 +98,10 @@ def check_modes(prefix, cwd):
     reject("truncated second frame", wire[:-1], "TruncatedFrame", plain)
     reject("output cap", wire, "OutputLimitExceeded", plain[:-1], str(len(plain) - 1), window)
     reject("window cap", wire, "OutputLimitExceeded", first, "--max-window-size=1151")
+    two_skips = first_frame + skipped * 2 + second_frame
+    skip_bytes = 2 * len(MAGIC)
+    success("exact cumulative skippable cap", decode("-", "-", f"--max-skippable-bytes={skip_bytes}", wire=two_skips), plain)
+    reject("cumulative skippable cap", two_skips, "OutputLimitExceeded", first, f"--max-skippable-bytes={skip_bytes - 1}")
     rle = bytes.fromhex("28b52ffd000803400072")
     success("exact RLE block cap", decode("-", "-", "--max-block-size=2048", wire=rle), b"r" * 2048)
     reject("oversize RLE block", rle, "OutputLimitExceeded", b"", "--max-block-size=1024")

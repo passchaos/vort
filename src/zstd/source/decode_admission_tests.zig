@@ -334,7 +334,7 @@ fn frameCountWirePrecedence(comptime Support: type) !void {
     for (cases) |case| {
         var source = common.TrackingSource{ .bytes = case.bytes };
         const range = try common.streamRange(&source);
-        var cursor = common.stream_cursor.Cursor.initWithFrameLimit(range, case.format, 0);
+        var cursor = common.stream_cursor.Cursor.initWithLimits(range, case.format, .{ .max_frames = 0 });
         try std.testing.expectError(case.err, cursor.next());
         try std.testing.expectEqual(@as(u64, 0), cursor.offset());
         try std.testing.expect(!cursor.pending());

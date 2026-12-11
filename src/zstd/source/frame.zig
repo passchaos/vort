@@ -171,7 +171,7 @@ pub fn parseSingleFrameHeader(available: source_input.Range, format: FrameFormat
 fn parseSkippableAfterPrefix(
     available: source_input.Range,
     magic: u32,
-    remaining_frames: Count,
+    limits: StreamLimits,
 ) Error!SkippableFrameLayout {
     var length_bytes: [4]u8 = undefined;
     try available.readExact(4, &length_bytes);
@@ -179,7 +179,8 @@ fn parseSkippableAfterPrefix(
     std.mem.writeInt(u32, bytes[0..4], magic, .little);
     @memcpy(bytes[4..], &length_bytes);
     const header = try frame_skippable.parse(&bytes);
-    try frame_count_limit.requireSlot(remaining_frames);
+    try frame_count_limit.requireSlot(limits.max_frames);
+    try frame_skippable.requirePayload(limits.max_skippable_bytes, header.payload_len);
 
     const payload_len: u64 = header.payload_len;
     const header_range = try available.subrange(0, frame_skippable.encoded_len);
@@ -203,21 +204,26 @@ pub fn parseStreamElementHeader(
     available: source_input.Range,
     format: FrameFormat,
 ) Error!StreamElement {
-    return parseStreamElementHeaderWithFrameLimit(available, format, frame_count_limit.unlimited);
+    return parseStreamElementHeaderWithLimits(available, format, .{});
 }
 
-/// Validate the next wire header before enforcing the frame limit. A refusal
-/// does not parse a data block or check the skippable payload's bounds.
-pub fn parseStreamElementHeaderWithFrameLimit(
+pub const StreamLimits = struct {
+    max_frames: Count = frame_count_limit.unlimited,
+    max_skippable_bytes: Count = std.math.maxInt(Count),
+};
+
+/// Validate the next wire header before enforcing the remaining stream
+/// limits. Admission precedes block parsing and skippable payload bounds.
+pub fn parseStreamElementHeaderWithLimits(
     available: source_input.Range,
     format: FrameFormat,
-    remaining_frames: Count,
+    limits: StreamLimits,
 ) Error!StreamElement {
     const prefix = try parsePrefix(available, format);
     return switch (prefix.kind) {
-        .data => .{ .data = try parseDataAfterPrefix(available, format, prefix.range, remaining_frames) },
-        .skippable => |magic| .{ .skippable = try parseSkippableAfterPrefix(available, magic, remaining_frames) },
-        .legacy => .{ .legacy = try parseLegacyAfterPrefix(available, prefix, remaining_frames) },
+        .data => .{ .data = try parseDataAfterPrefix(available, format, prefix.range, limits.max_frames) },
+        .skippable => |magic| .{ .skippable = try parseSkippableAfterPrefix(available, magic, limits) },
+        .legacy => .{ .legacy = try parseLegacyAfterPrefix(available, prefix, limits.max_frames) },
     };
 }
 

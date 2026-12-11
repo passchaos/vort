@@ -20,6 +20,7 @@ pub const Error = core.Error || source_input.Error;
 pub const FrameFormat = frame_format.FrameFormat;
 
 pub const Element = source_frame.StreamElement;
+pub const Limits = source_frame.StreamLimits;
 const Count = core.StreamCount;
 
 pub const Cursor = struct {
@@ -27,18 +28,19 @@ pub const Cursor = struct {
     format: FrameFormat,
     next_offset: u64,
     pending_data_start: ?u64 = null,
-    remaining_frames: Count = frame_count_limit.unlimited,
+    remaining_limits: Limits = .{},
+    skippable_bytes: Count = 0,
 
     pub fn init(stream: source_input.Range, format: FrameFormat) Cursor {
-        return initWithFrameLimit(stream, format, frame_count_limit.unlimited);
+        return initWithLimits(stream, format, .{});
     }
 
-    pub fn initWithFrameLimit(stream: source_input.Range, format: FrameFormat, max_frames: Count) Cursor {
+    pub fn initWithLimits(stream: source_input.Range, format: FrameFormat, limits: Limits) Cursor {
         return .{
             .stream = stream,
             .format = format,
             .next_offset = stream.offset,
-            .remaining_frames = max_frames,
+            .remaining_limits = limits,
         };
     }
 
@@ -56,10 +58,10 @@ pub const Cursor = struct {
         const relative = self.next_offset - self.stream.offset;
         const remaining = end - self.next_offset;
         const element_range = try self.stream.subrange(relative, remaining);
-        const element = try source_frame.parseStreamElementHeaderWithFrameLimit(
+        const element = try source_frame.parseStreamElementHeaderWithLimits(
             element_range,
             self.format,
-            self.remaining_frames,
+            self.remaining_limits,
         );
         switch (element) {
             .data => |frame| {
@@ -70,6 +72,9 @@ pub const Cursor = struct {
             .skippable => |skippable| {
                 if (skippable.next_element_offset <= self.next_offset)
                     return error.CorruptFrame;
+                const len: Count = @intCast(skippable.payload.len);
+                self.remaining_limits.max_skippable_bytes -= len;
+                self.skippable_bytes += len;
                 self.next_offset = skippable.next_element_offset;
             },
             .legacy => |frame| {
@@ -78,7 +83,7 @@ pub const Cursor = struct {
                 self.pending_data_start = self.next_offset;
             },
         }
-        frame_count_limit.consume(&self.remaining_frames);
+        frame_count_limit.consume(&self.remaining_limits.max_frames);
         return element;
     }
 

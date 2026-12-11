@@ -55,6 +55,7 @@ def main() -> int:
                 or int(fields.get("rotation_blocks", 0)) < 8
                 or int(fields.get("rotation_requests", 0)) != 8
                 or int(fields.get("rotation_admission_retries", 0)) != 4
+                or int(fields.get("rotation_source_budget_replays", 0)) != 2
                 or int(fields.get("rotation_plaintext", 0)) <= 4 * 128 * 1024):
             raise SystemExit(f"upstream dictionary rotation coverage was not exercised: {output!r}")
         stream_boundaries = int(fields.get("rotation_reference_boundaries", -1))

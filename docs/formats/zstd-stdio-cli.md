@@ -25,12 +25,17 @@ decode and size commands. It caps a Raw or RLE block's output and a
 compressed block's serialized and regenerated size.
 [Library block limits](codec-format-controls.md#zstd-block-size-limits)
 
+`--max-skippable-bytes=BYTES` accepts a cumulative skippable payload budget
+across the same commands, including pipes. Zero allows empty skippable frames.
+[Library skippable quota](codec-format-controls.md#zstd-skippable-payload-quota)
+
 `--max-total-memory=BYTES` caps live codec-requested heap for the five Zstd
 decode and size commands. Pipe decoding applies it to incremental history
 and block workspace. One-shot decoding charges owned output, staging and
 accounting storage. Size inspection uses zero codec-requested heap and can
 run with a zero-byte cap. CLI input files and I/O buffers are outside the
-codec heap budget. Output, window and block refusals report `OutputLimitExceeded`.
+codec heap budget. Output, window, block and skippable quota refusals report
+`OutputLimitExceeded`.
 A codec heap refusal reports `WorkingMemoryLimitExceeded`.
 
 When stdout is selected it carries only decoded bytes, with no statistics or

@@ -6,6 +6,10 @@ const format = @import("format.zig");
 pub const Error = core.Error;
 pub const encoded_len: usize = 8;
 
+pub fn requirePayload(remaining: core.StreamCount, payload_len: u32) error{OutputLimitExceeded}!void {
+    if (payload_len > remaining) return error.OutputLimitExceeded;
+}
+
 pub const Header = struct {
     magic: u32,
     id: u4,

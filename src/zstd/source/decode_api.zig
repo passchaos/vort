@@ -99,6 +99,9 @@ pub fn Facade(comptime Support: type) type {
             /// `OutputLimitExceeded` before its frame body is processed.
             /// For cursor traversal, set the limit at cursor initialization.
             max_frames: Count = frame_count_limit.unlimited,
+            /// Cumulative payload bytes of skippable frames. The source
+            /// reader refuses an over-budget header before advancing past it.
+            max_skippable_bytes: Count = std.math.maxInt(Count),
             ignore_checksum: bool = false,
             /// Maximum advertised window of each inspected or decoded data
             /// frame. Header-only cursor traversal and `skipData` ignore it.
@@ -133,6 +136,7 @@ pub fn Facade(comptime Support: type) type {
             stream_end_offset: u64,
             data_frames: usize,
             skippable_frames: usize,
+            skippable_bytes: Count = 0,
         };
 
         pub const StreamResult = struct {
@@ -140,6 +144,7 @@ pub fn Facade(comptime Support: type) type {
             stream_end_offset: u64,
             data_frames: usize,
             skippable_frames: usize,
+            skippable_bytes: Count = 0,
         };
 
         pub const StreamCheckpoint = stream_progress.Checkpoint;
@@ -753,11 +758,10 @@ pub fn Facade(comptime Support: type) type {
         ) Error!StreamInfo {
             try block_limit.validate(options.max_block_size);
             const range = try streamRange(source);
-            var cursor = stream_cursor.Cursor.initWithFrameLimit(
-                range,
-                options.format,
-                options.max_frames,
-            );
+            var cursor = stream_cursor.Cursor.initWithLimits(range, options.format, .{
+                .max_frames = options.max_frames,
+                .max_skippable_bytes = options.max_skippable_bytes,
+            });
             var total_min: Count = 0;
             var total_known = true;
             var data_frames: usize = 0;
@@ -783,6 +787,7 @@ pub fn Facade(comptime Support: type) type {
                 .stream_end_offset = cursor.offset(),
                 .data_frames = data_frames,
                 .skippable_frames = skippable_frames,
+                .skippable_bytes = cursor.skippable_bytes,
             };
         }
 
@@ -811,6 +816,7 @@ pub fn Facade(comptime Support: type) type {
                 .stream_end_offset = complete.compressed_offset,
                 .data_frames = try count.toLocal(complete.data_frames),
                 .skippable_frames = try count.toLocal(complete.skippable_frames),
+                .skippable_bytes = complete.skippable_bytes,
             };
         }
 
@@ -879,14 +885,19 @@ pub fn Facade(comptime Support: type) type {
             if (start.compressed_offset > source.len) return error.RangeOutOfBounds;
             _ = try remainingCap(start.decoded_len, options.total_decoded_max);
             const remaining_frames = try stream_progress.remainingFrames(start, options.max_frames);
+            const remaining_skippable_bytes = try remainingCap(start.skippable_bytes, options.max_skippable_bytes);
             const range = try source_input.Range.init(source, start.compressed_offset, source.len - start.compressed_offset);
-            var cursor = stream_cursor.Cursor.initWithFrameLimit(range, options.format, remaining_frames);
+            var cursor = stream_cursor.Cursor.initWithLimits(range, options.format, .{
+                .max_frames = remaining_frames,
+                .max_skippable_bytes = remaining_skippable_bytes,
+            });
             while (true) {
                 if (observation) |observed| observed.frame = null;
                 const element = (try cursor.next()) orelse break;
                 const admitted: union(enum) { current: Parsed, legacy: source_frame.LegacyFrameLayout } = switch (element) {
                     .skippable => {
                         try count.advance(&progress.checkpoint.skippable_frames, 1);
+                        progress.checkpoint.skippable_bytes = start.skippable_bytes + cursor.skippable_bytes;
                         progress.checkpoint.compressed_offset = cursor.offset();
                         continue;
                     },
@@ -955,11 +966,10 @@ pub fn Facade(comptime Support: type) type {
             try block_limit.validate(options.max_block_size);
             try validateAppend(out, workspace, options);
             const range = try streamRange(source);
-            var cursor = stream_cursor.Cursor.initWithFrameLimit(
-                range,
-                options.format,
-                options.max_frames,
-            );
+            var cursor = stream_cursor.Cursor.initWithLimits(range, options.format, .{
+                .max_frames = options.max_frames,
+                .max_skippable_bytes = options.max_skippable_bytes,
+            });
             var total: Count = 0;
             var data_frames: usize = 0;
             var skippable_frames: usize = 0;
@@ -1006,6 +1016,7 @@ pub fn Facade(comptime Support: type) type {
                 .stream_end_offset = cursor.offset(),
                 .data_frames = data_frames,
                 .skippable_frames = skippable_frames,
+                .skippable_bytes = cursor.skippable_bytes,
             };
         }
 
@@ -1033,6 +1044,7 @@ pub fn Facade(comptime Support: type) type {
         /// can decode a large concatenated stream frame by frame into a
         /// reusable destination. Skippable payloads are never read.
         pub const Cursor = struct {
+            pub const Limits = stream_cursor.Limits;
             inner: stream_cursor.Cursor,
             pending_frame: ?source_frame.DataFrameLayout = null,
             pending_legacy: ?source_frame.LegacyFrameLayout = null,
@@ -1050,7 +1062,7 @@ pub fn Facade(comptime Support: type) type {
                 source: byte_source.Source,
                 format: stream_cursor.FrameFormat,
             ) Error!Cursor {
-                return initWithFrameLimit(source, format, frame_count_limit.unlimited);
+                return initWithLimits(source, format, .{});
             }
 
             /// Limit the combined number of data and skippable frames returned
@@ -1061,11 +1073,17 @@ pub fn Facade(comptime Support: type) type {
                 format: stream_cursor.FrameFormat,
                 max_frames: Count,
             ) Error!Cursor {
-                return .{ .inner = stream_cursor.Cursor.initWithFrameLimit(
-                    try streamRange(source),
-                    format,
-                    max_frames,
-                ) };
+                return initWithLimits(source, format, .{ .max_frames = max_frames });
+            }
+
+            /// Set the traversal budgets for the combined frame count and
+            /// cumulative skippable payload bytes.
+            pub fn initWithLimits(source: byte_source.Source, format: stream_cursor.FrameFormat, limits: Limits) Error!Cursor {
+                return .{ .inner = stream_cursor.Cursor.initWithLimits(try streamRange(source), format, limits) };
+            }
+
+            pub fn skippableBytes(self: *const Cursor) Count {
+                return self.inner.skippable_bytes;
             }
 
             /// Parse the next element header. Data frames stay pending until a

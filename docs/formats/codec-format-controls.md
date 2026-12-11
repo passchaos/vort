@@ -172,6 +172,25 @@ The cap accepts that block at 2 KiB and refuses it at 1 KiB before
 publishing any one-shot output.
 [libzstd block policy](https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/zstd.h#L2578)
 
+## Zstd skippable payload quota
+
+`max_skippable_bytes` caps the sum of the declared payload lengths in a
+logical stream. The default is the maximum stream count. An empty skippable
+frame uses one frame slot and zero payload bytes. A complete over-budget
+header returns `OutputLimitExceeded` before testing its payload bounds.
+
+`ZstdFrameDecodeOptions` applies the cap on size queries, owned, into, append
+and reusable in-memory decode. Chunked entry points check it before writing
+the compressed join scratch. A refusal leaves existing output unchanged.
+
+`ZstdSourceStreamDecodeOptions` and `ZstdSourceStreamCursor.initWithLimits`
+apply the cap while traversing a random-access source. The cursor exposes
+`skippableBytes()`, and stream inspection, decode results and complete-element
+checkpoints expose `skippable_bytes`. A resumed operation charges the bytes
+already recorded in its checkpoint. Incremental decoders expose the same
+option and can retry the header after raising the budget.
+[Source checkpoint policy](zstd-source-output.md#resume-an-interrupted-source-stream) · [Incremental retry](zstd-frame-window-limit.md#incremental-admission-retry)
+
 ## Zstd content checksum policy
 
 `ZstdFrameDecodeOptions.ignore_content_checksum` and

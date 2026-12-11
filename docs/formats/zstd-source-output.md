@@ -99,21 +99,33 @@ Both report two local output lengths:
   even if all its plaintext has already been written.
 
 `progress.checkpoint` uses absolute compressed and decoded offsets, wide
-cumulative data/skippable counts, and the stream format. It advances only
+cumulative data/skippable counts, skippable payload bytes and the stream
+format. It advances only
 past complete data frames or range-checked skippable frames. A failure also
 reports the data-frame header, including its dictionary ID, when traversal
 had admitted that header. A header read or admission failure has no such
 metadata.
 
-To retry after a transient read error or a dictionary refusal, retain only
+To retry after a transient read error, a dictionary refusal, or an admission
+limit, retain only
 `output[0..progress.complete_output_written]`. Invoke the same API with the
 **original full source**, the checkpoint, and
 `output[progress.complete_output_written..]` (or a new destination appended
 after the retained prefix). It replays the interrupted frame from its start,
-replacing the partial bytes; it does not read completed elements again or
-retain intra-frame history. Frame count and total decoded limits apply to the
-whole logical stream, including earlier checkpoint counts. A checkpoint at
-EOF returns zero local output without a source callback.
+replacing the partial bytes. Frame count, total decoded and skippable payload
+limits apply to the whole logical stream, including earlier checkpoint
+counts. For `max_skippable_bytes`, a budget below the completed count returns
+`OutputLimitExceeded` before any source callback. At an over-budget header
+the checkpoint stays at the skippable frame's start. Raise the cap and resume
+at that checkpoint to process the following elements without rereading the
+completed prefix. A checkpoint at EOF with admissible limits returns zero
+local output without a source callback.
+
+The skippable quota tests resume a sparse stream whose declared payloads add
+up to more than 4 GiB. The source only supplies the eight-byte headers.
+The full-dictionary libzstd differential checks the same four dictionary
+frames and two skippable frames through both source publication modes after
+a quota refusal.
 
 Use a trusted checkpoint returned for the same stable source. The API checks
 the offset, format and cumulative policy bounds; it does not revalidate the

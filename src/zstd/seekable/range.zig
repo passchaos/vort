@@ -3,7 +3,6 @@ const std = @import("std");
 const core = @import("../../core.zig");
 const seekable = @import("../seekable.zig");
 const chunk_admission = @import("../frame/chunk_admission.zig");
-const count_limit = @import("../frame/count_limit.zig");
 const block_limit = @import("../frame/block_limit.zig");
 
 pub const Plan = struct {
@@ -77,5 +76,8 @@ fn rangeEnd(table: seekable.Table, offset: u64, length: usize) core.Error!u64 {
 
 fn validateEntryHeaders(table: seekable.Table, entry: seekable.Entry, max_window_size: core.StreamCount, max_block_size: usize) core.Error!void {
     if (max_window_size == std.math.maxInt(core.StreamCount) and max_block_size == block_limit.maximum) return;
-    try chunk_admission.validate(&.{try entryBytes(table, entry)}, .standard, max_window_size, count_limit.unlimited, max_block_size);
+    try chunk_admission.validate(&.{try entryBytes(table, entry)}, .{
+        .max_window_size = max_window_size,
+        .max_block_size = max_block_size,
+    });
 }

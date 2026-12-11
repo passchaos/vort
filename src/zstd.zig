@@ -207,6 +207,10 @@ test "Zstd source stream progress contracts" {
     try @import("zstd/source/decode_progress_tests.zig").contracts(@This());
 }
 
+test "Zstd source skippable payload quota contracts" {
+    try @import("zstd/source/skippable_limit_tests.zig").contracts(@This());
+}
+
 test "Zstd source verified stream publication contracts" {
     try @import("zstd/source/verified_stream_tests.zig").contracts(@This());
 }
@@ -1423,6 +1427,10 @@ test "Zstd frame block size limit contracts" {
     try @import("zstd/frame/buffer_block_limit_tests.zig").contracts(@This());
 }
 
+test "Zstd frame skippable payload quota contracts" {
+    try @import("zstd/frame/skippable_limit_tests.zig").contracts(@This());
+}
+
 pub const FrameDecodeOptions = struct {
     format: FrameFormat = .standard,
     dictionary: ?NativeDictionary = null,
@@ -1439,6 +1447,8 @@ pub const FrameDecodeOptions = struct {
     /// Maximum combined number of data and skippable frames, including empty
     /// frames. Checked after each complete header, before its body.
     max_frames: Count = frame_count_limit.unlimited,
+    /// Cumulative payload bytes of skippable frames.
+    max_skippable_bytes: Count = std.math.maxInt(Count),
     expected_output_len: ?Count = null,
     /// Accept a mismatched content checksum while still consuming its full
     /// four-byte footer. Frame structure, sizes and memory limits stay strict.
@@ -1464,7 +1474,8 @@ pub const FrameDecodeOptions = struct {
         return self.format == .standard and self.dictionary == null and self.dictionary_set == null and
             self.max_output_len == std.math.maxInt(Count) and self.max_window_size == std.math.maxInt(Count) and
             self.max_block_size == frame_block_limit.maximum and
-            self.max_frames == frame_count_limit.unlimited and self.expected_output_len == null and
+            self.max_frames == frame_count_limit.unlimited and self.max_skippable_bytes == std.math.maxInt(Count) and
+            self.expected_output_len == null and
             self.max_total_working_memory == null and self.memory_profile == null and
             !self.ignore_content_checksum and self.dictionary_usage == .persistent;
     }
@@ -5367,8 +5378,8 @@ pub fn decodedFrameSizeLimited(frame: []const u8, max_output_len: Count) Error!C
 }
 
 /// Options-based chunk facades coalesce into caller-owned scratch, but
-/// preflight finite window, declared block size or frame-count limits before
-/// copying bytes.
+/// preflight finite window, block, frame-count or skippable-payload limits
+/// before copying bytes.
 pub fn decodeFrameChunksAllocWithOptions(allocator: std.mem.Allocator, chunks: []const []const u8, compressed_scratch: []u8, options: FrameDecodeOptions) Error![]u8 {
     try options.validate();
     return decodeFrameAllocWithOptions(allocator, try joinChunksWithinAdmission(chunks, compressed_scratch, options), options);
@@ -6559,7 +6570,13 @@ fn joinChunks(chunks: []const []const u8, compressed_scratch: []u8) Error![]cons
 }
 
 fn joinChunksWithinAdmission(chunks: []const []const u8, compressed_scratch: []u8, options: FrameDecodeOptions) Error![]const u8 {
-    try chunk_admission.validate(chunks, options.format, options.max_window_size, options.max_frames, options.max_block_size);
+    try chunk_admission.validate(chunks, .{
+        .format = options.format,
+        .max_window_size = options.max_window_size,
+        .max_frames = options.max_frames,
+        .max_block_size = options.max_block_size,
+        .max_skippable_bytes = options.max_skippable_bytes,
+    });
     return joinChunks(chunks, compressed_scratch);
 }
 
@@ -15277,7 +15294,7 @@ const SequenceDecodeWorkspace = struct {
 
 comptime {
     const option_fields = @sizeOf(FrameFormat) + @sizeOf(?NativeDictionary) +
-        @sizeOf(?NativeDictionarySet) + 3 * @sizeOf(Count) + @sizeOf(?Count) +
+        @sizeOf(?NativeDictionarySet) + 4 * @sizeOf(Count) + @sizeOf(?Count) +
         @sizeOf(usize) + @sizeOf(?usize) + @sizeOf(?*DecodeMemoryProfile) + @sizeOf(bool) + @sizeOf(DictionaryUsage);
     std.debug.assert(@sizeOf(FrameDecodeOptions) <= std.mem.alignForward(usize, option_fields, @alignOf(FrameDecodeOptions)));
     // Keep the original 64-byte handle budget, plus only the actual inline

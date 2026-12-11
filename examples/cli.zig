@@ -2773,8 +2773,8 @@ fn printHelp(stdout: *std.Io.Writer) !void {
         \\                              Preflight dependency-free native-subset Zstandard decoded size
         \\  size-zstd-native-file [path] [max_output]
         \\                              Preflight dependency-free native-subset Zstandard file decoded size
-        \\    All five Zstd decode/size commands accept --max-window-size=BYTES, --max-block-size=BYTES and
-        \\    --max-total-memory=BYTES, independent of the optional output limit.
+        \\    All five Zstd decode/size commands accept --max-window-size=BYTES, --max-block-size=BYTES,
+        \\    --max-skippable-bytes=BYTES and --max-total-memory=BYTES, independent of the output limit.
         \\  summary-zstd-native-file [path] [text|json]
         \\                              Summarize dependency-free native-subset Zstandard frame/stream blocks
         \\  encode-lz4-native-file <in> <out> [lz4_options]

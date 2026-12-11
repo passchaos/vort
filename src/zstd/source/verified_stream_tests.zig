@@ -79,6 +79,7 @@ fn replay(comptime Z: type, workspace: Z.SourceFrameWorkspace, declared: bool) !
         .decoded_len = first.len,
         .data_frames = 1,
         .skippable_frames = 1,
+        .skippable_bytes = skipped.len,
     };
     const options: Z.SourceStreamDecodeOptions = .{ .max_frames = 3, .total_decoded_max = decoded.len };
     var source: common.TrackingSource = .{ .bytes = fixture.bytes() };
@@ -131,7 +132,7 @@ fn replay(comptime Z: type, workspace: Z.SourceFrameWorkspace, declared: bool) !
     try t.expect(resumed == .complete);
     try t.expect(!source.forbidden_read);
     try t.expectEqualDeep(Z.SourceStreamProgress{
-        .checkpoint = .{ .compressed_offset = @intCast(fixture.len), .decoded_len = decoded.len, .data_frames = 2, .skippable_frames = 1 },
+        .checkpoint = .{ .compressed_offset = @intCast(fixture.len), .decoded_len = decoded.len, .data_frames = 2, .skippable_frames = 1, .skippable_bytes = skipped.len },
         .output_written = second.len,
         .complete_output_written = second.len,
     }, resumed.complete);

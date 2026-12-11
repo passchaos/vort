@@ -14,7 +14,7 @@ const markers = [_][]const u8{ "leading marker", "between dictionaries" };
 const window = 128 * 1024;
 const canary: u8 = 0xa5;
 
-pub const Receipt = struct { frames: usize, blocks: usize, requests: usize, plaintext: usize, admission_retries: usize, reference_boundaries: usize };
+pub const Receipt = struct { frames: usize, blocks: usize, requests: usize, plaintext: usize, admission_retries: usize, reference_boundaries: usize, source_budget_replays: usize };
 const Member = struct { start: usize, header_end: usize, end: usize, output_end: usize };
 const Progress = struct { read: usize = 0, written: usize = 0 };
 const Mode = enum { catalog, stopped_recovery, rolling_recovery, admission_recovery };
@@ -106,7 +106,7 @@ pub fn verify(a: std.mem.Allocator, ref: Runtime, serialized: [2][]const u8) !Re
         requests += try incremental(a, wire.items, plain.items, &members, dictionaries, partial, policy, .rolling_recovery);
         try require(try incremental(a, wire.items, plain.items, &members, dictionaries, partial, policy, .admission_recovery) == 2);
     }
-    try source(a, wire.items, plain.items, &members, dictionaries, set, partial);
+    const source_budget_replays = try source(a, wire.items, plain.items, &members, dictionaries, set, partial);
     return .{
         .frames = members.len,
         .blocks = blocks,
@@ -114,6 +114,7 @@ pub fn verify(a: std.mem.Allocator, ref: Runtime, serialized: [2][]const u8) !Re
         .plaintext = plain.items.len,
         .admission_retries = 2 * policies.len,
         .reference_boundaries = reference_boundaries,
+        .source_budget_replays = source_budget_replays,
     };
 }
 
@@ -210,7 +211,7 @@ fn incremental(a: std.mem.Allocator, wire: []const u8, plain: []const u8, member
     return requests;
 }
 
-fn source(a: std.mem.Allocator, wire: []const u8, plain: []const u8, members: []const Member, dictionaries: [2]Dictionary, set: Set, partial: Set) !void {
+fn source(a: std.mem.Allocator, wire: []const u8, plain: []const u8, members: []const Member, dictionaries: [2]Dictionary, set: Set, partial: Set) !usize {
     const history = try a.alloc(u8, window + @max(dictionaries[0].content.len, dictionaries[1].content.len));
     defer a.free(history);
     const staging = try a.alloc(u8, window);
@@ -264,4 +265,55 @@ fn source(a: std.mem.Allocator, wire: []const u8, plain: []const u8, members: []
     };
     try require(member == members.len and skipped == markers.len and cursor.offset() == wire.len and
         written == plain.len and std.mem.eql(u8, output[0..written], plain) and output[written] == canary);
+    return verifySourceBudget(a, view, wire, plain, members, workspace, options, output);
+}
+
+fn verifySourceBudget(a: std.mem.Allocator, view: Z.ByteSource, wire: []const u8, plain: []const u8, members: []const Member, workspace: Z.SourceFrameWorkspace, options: Z.SourceStreamDecodeOptions, output: []u8) !usize {
+    const skip_bytes = markers[0].len + markers[1].len;
+    var tight = options;
+    tight.max_skippable_bytes = skip_bytes - 1;
+    var exact = options;
+    exact.max_skippable_bytes = skip_bytes;
+    const memory_options: Z.FrameDecodeOptions = .{ .dictionary_set = options.dictionary_set, .max_skippable_bytes = skip_bytes - 1 };
+    if (Z.decodedFrameSizeWithOptions(wire, memory_options)) |_| {
+        return error.DictionaryRotationMismatch;
+    } else |err| if (err != error.OutputLimitExceeded) return err;
+    try require(try Z.decodedFrameSizeWithOptions(wire, .{
+        .dictionary_set = options.dictionary_set,
+        .max_skippable_bytes = skip_bytes,
+    }) == plain.len);
+
+    const marker_offset = members[1].start - 8 - markers[1].len;
+    const before = members[0].output_end;
+    var maximum_frame_size: usize = 0;
+    var previous_end: usize = 0;
+    for (members) |member| {
+        maximum_frame_size = @max(maximum_frame_size, member.output_end - previous_end);
+        previous_end = member.output_end;
+    }
+    const frame_scratch = try a.alloc(u8, maximum_frame_size);
+    defer a.free(frame_scratch);
+    const modes = [_]bool{ false, true };
+    for (modes) |verified| {
+        @memset(output, canary);
+        const refused = if (verified)
+            Z.decodeVerifiedSourceStreamIntoWithProgress(view, output, workspace, frame_scratch, tight, null)
+        else
+            Z.decodeSourceStreamIntoWithProgress(view, output, workspace, tight, null);
+        try require(refused == .failed and refused.failed.err == error.OutputLimitExceeded and refused.failed.frame == null);
+        const progress = refused.failed.progress;
+        try require(progress.checkpoint.compressed_offset == marker_offset and progress.checkpoint.data_frames == 1 and
+            progress.checkpoint.skippable_bytes == markers[0].len and progress.complete_output_written == before and
+            progress.output_written == before and std.mem.eql(u8, output[0..before], plain[0..before]) and
+            std.mem.allEqual(u8, output[before..], canary));
+        const resumed = if (verified)
+            Z.decodeVerifiedSourceStreamIntoWithProgress(view, output[before..], workspace, frame_scratch, exact, progress.checkpoint)
+        else
+            Z.decodeSourceStreamIntoWithProgress(view, output[before..], workspace, exact, progress.checkpoint);
+        try require(resumed == .complete and resumed.complete.checkpoint.compressed_offset == wire.len and
+            resumed.complete.checkpoint.skippable_bytes == skip_bytes and resumed.complete.checkpoint.data_frames == members.len and
+            resumed.complete.complete_output_written == plain.len - before and
+            std.mem.eql(u8, output[0..plain.len], plain) and output[plain.len] == canary);
+    }
+    return modes.len;
 }

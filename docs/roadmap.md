@@ -9,6 +9,11 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zstd buffered, chunked, and random-access stream decode enforce cumulative
+  skippable payload quotas. Source checkpoints carry the completed count
+  through retries, including offsets beyond 4 GiB. The standard decode
+  and size commands expose the quota on files, hex input, and pipes.
+  [Skippable payload quota](formats/codec-format-controls.md#zstd-skippable-payload-quota)
 - Zstd incremental decoding bounds cumulative skippable payload bytes.
   Skippable headers and known-size v0.7 frames can pause on admission and
   resume without replay, with a separate absolute refused-element offset.
