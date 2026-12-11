@@ -1,4 +1,6 @@
-# Raw Deflate callback decoding
+# Deflate callback decoding
+
+## Raw streams
 
 `RawDeflateSourceDecoder` and `Deflate64SourceDecoder` decode one raw stream
 from a `ByteSource` to a `ByteSink`. The caller owns the 32 KiB Deflate or
@@ -56,9 +58,51 @@ switch between copied and borrowed output. If a semantic block is already
 active, use `drainSemanticToCompact` to return to the compact decoder before
 requesting a borrow.
 
+## Zlib and gzip streams
+
+`ZlibSourceDecoder` and `GzipSourceDecoder` use the same caller history,
+input scratch, source and sink. Their `decode` options select the existing
+incremental wrapper policies for headers, output limits, checksums and member
+counts. The borrowed wrapper steps update Adler-32 or CRC-32 and ISIZE from the
+history slices. A successful `pump` includes verification of the footer under
+those options. Bytes written before a later checksum failure remain in the
+sink, and `snapshot().output_written` reports those committed bytes.
+
+By default one member is decoded and the returned input offset points at its
+suffix. Enable `decode.allow_concatenated` for multiple members. The decoder
+validates the declared source range at EOF, preserves rejected header probe
+bytes at their original source offsets, and counts any gzip zero padding
+accepted under `allow_trailing_zero_padding`. Select strict suffix handling
+with `decode.allow_trailing_data = false`.
+
+```zig
+var decoder = try vort.GzipSourceDecoder.init(.{
+    .input_offset = gzip_offset,
+    .input_len = gzip_available,
+    .decode = .{ .allow_concatenated = true, .allow_trailing_data = true },
+}, &history, &input_scratch);
+const result = try decoder.pump(source, sink);
+```
+
+A zlib decoder can pause with `NeedDictionary`. Read `requiredDictionaryId()`,
+call `provideDictionary` with the matching preset, and call `pump` again. The
+decoder retains input fetched after DICTID. A dictionary mismatch leaves that
+request pending. To use a registered raw or prepared dictionary or a dictionary
+set, configure a fresh `ZlibIncrementalDecoder` and adopt it with
+`ZlibSourceDecoder.initFromDecoder`.
+
+`ZlibIncrementalDecoder.stepBorrowed` and `GzipIncrementalDecoder.stepBorrowed`
+return the first nonempty output span with `.need_output`. Use the slice before
+the next decoder call, which can advance through the footer and begin a new
+member. Gzip's `stepBorrowedWithHeaderEvents` also supplies the existing header
+events.
+
 ```sh
 zig build -j2 test-deflate-source-decode test-deflate-borrowed-output
 zig build -j2 test-deflate-source-decode-wasm test-deflate-borrowed-output-wasm
 zig build -j2 run-deflate-source-decode-diff
 zig build -j2 -Dzlib-ng-root="$HOME/Work/zlib-ng" run-deflate-source-decode-diff
+zig build -j2 test-deflate-wrapped-source-decode test-deflate-wrapped-source-decode-wasm
+zig build -j2 run-deflate-wrapped-source-decode-diff
+zig build -j2 -Dzlib-ng-root="$HOME/Work/zlib-ng" run-deflate-wrapped-source-decode-diff
 ```

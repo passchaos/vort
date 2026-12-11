@@ -918,6 +918,7 @@ pub fn build(b: *std.Build) void {
     const deflate_source_decode_wasm = b.step("check-deflate-source-decode-wasm", "Compile callback Deflate decoding contracts for WASI");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-source-decode", "Deflate source decode", "Validate resumable Deflate source and sink decoding");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-borrowed-output", "Deflate borrowed output", "Validate direct Deflate decoding into caller history");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-wrapped-source-decode", "Deflate wrapped source decode", "Validate zlib and gzip callback checksums and retry");
     wasm_check_step.dependOn(deflate_source_decode_wasm);
     wasm_check_step.dependOn(@import("build/zstd_huffman_fallback.zig").register(b, target, optimize));
     const zstd_external_sequence_wasm = b.step("check-zstd-external-sequence-wasm", "Compile Zstd external sequence encoding for WASI");
@@ -2400,6 +2401,10 @@ pub fn build(b: *std.Build) void {
     deflate_source_decode_diff.addArg("--source-decode");
     b.step("run-deflate-source-decode-diff", "Compare callback raw Deflate decoding with inflateBack")
         .dependOn(&deflate_source_decode_diff.step);
+    const deflate_wrapped_source_decode_diff = b.addRunArtifact(deflate_prime_bits_interop_exe);
+    deflate_wrapped_source_decode_diff.addArg("--wrapped-source-decode");
+    b.step("run-deflate-wrapped-source-decode-diff", "Compare zlib and gzip callback decoding with libz")
+        .dependOn(&deflate_wrapped_source_decode_diff.step);
     const deflate_reset_keep_interop_exe = b.addExecutable(.{
         .name = "vort-deflate-reset-keep-interop",
         .root_module = b.createModule(.{

@@ -13,6 +13,7 @@ const sentinel = 0xa5;
 
 pub fn contracts(comptime Decoder: type) !void {
     try fragmented(Decoder);
+    try borrowedOutput(Decoder);
     try concatenated(Decoder);
     try emptyFields(Decoder);
     try blockBoundary(Decoder);
@@ -146,6 +147,39 @@ fn fragmented(comptime Decoder: type) !void {
         try log.expectDone();
         try decoder.finish();
     }
+}
+
+fn borrowedOutput(comptime Decoder: type) !void {
+    const expected = richEvents(Decoder);
+    const split = rich_header.len - 1;
+    var history: [32 * 1024]u8 = undefined;
+    history[0] = sentinel;
+    var decoder = try Decoder.init(.{}, &history);
+    var log: ObserverLog(Decoder) = .{ .expected = &expected, .unwritten = history[0..1] };
+    const observer = log.observer();
+
+    const prefix = try decoder.stepBorrowedWithHeaderEvents(rich[0..split], 0, observer);
+    try t.expectEqualDeep(core.Progress{ .input_read = split }, prefix.progress);
+    try t.expectEqual(core.StepResult.Status.need_input, prefix.status);
+    try t.expectEqualStrings("", prefix.output);
+    try log.expectPosition(expected.len - 1, 0);
+
+    const payload = try decoder.stepBorrowedWithHeaderEvents(rich[split..], 1, observer);
+    try t.expectEqual(core.StepResult.Status.need_output, payload.status);
+    try t.expectEqual(@as(usize, 1), payload.progress.output_written);
+    try t.expect(payload.output.ptr == history[0..1].ptr);
+    try t.expectEqualStrings("A", payload.output);
+    try t.expectEqual(@as(?core.StreamCount, null), decoder.memberEndOffset());
+    try log.expectDone();
+
+    const rest = rich[split + payload.progress.input_read ..];
+    const footer = try decoder.stepBorrowedWithHeaderEvents(rest, 0, observer);
+    try t.expectEqualDeep(core.Progress{ .input_read = rest.len }, footer.progress);
+    try t.expectEqual(core.StepResult.Status.done, footer.status);
+    try t.expectEqualStrings("", footer.output);
+    try t.expectEqual(@as(?core.StreamCount, rich.len), decoder.memberEndOffset());
+    try log.expectDone();
+    try decoder.finish();
 }
 
 fn concatenated(comptime Decoder: type) !void {

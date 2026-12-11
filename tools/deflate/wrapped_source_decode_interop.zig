@@ -1,0 +1,437 @@
+//! Compare short-buffer wrapper decoding with libz in both wire directions.
+const std = @import("std");
+const codec = @import("codec");
+const reference = @import("incremental_relaxed/reference.zig");
+const C = reference.C;
+const Wrapper = reference.Wrapper;
+
+const window_len = 32 * 1024;
+const large_len = 2 * window_len + 257;
+const input_offset: u64 = (1 << 32) + 17;
+const output_offset: u64 = (1 << 33) + 19;
+const source_max = 97;
+const sink_max = 79;
+const suffix = "unconsumed zlib/gzip suffix beyond the validated footer";
+
+const Schedule = struct { read_chunk: usize, write_chunk: usize };
+const tiny: Schedule = .{ .read_chunk = 1, .write_chunk = 1 };
+const uneven: Schedule = .{ .read_chunk = 23, .write_chunk = 17 };
+
+const Counts = struct {
+    libz_members: usize = 0,
+    vort_streams: usize = 0,
+    large_streams: usize = 0,
+    libz_suffixes: usize = 0,
+    vort_suffixes: usize = 0,
+    short_reads: usize = 0,
+    short_writes: usize = 0,
+    concatenated: usize = 0,
+    dictionary_requests: usize = 0,
+    footer_failures: usize = 0,
+    source_retries: usize = 0,
+    sink_retries: usize = 0,
+};
+
+pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
+    const plain = try allocator.alloc(u8, large_len + 71);
+    defer allocator.free(plain);
+    const pattern = "source-backed DEFLATE over short wrapper reads\n";
+    for (plain, 0..) |*byte, i| byte.* = if (i % 4093 == 0) @truncate(i / 3) else pattern[i % pattern.len];
+
+    var counts: Counts = .{};
+    try checkWrapper(.zlib, allocator, plain, &counts);
+    try checkWrapper(.gzip, allocator, plain, &counts);
+    try checkDictionary(allocator, &counts);
+    if (counts.libz_suffixes == 0 or counts.vort_suffixes == 0 or
+        counts.short_reads == 0 or counts.short_writes == 0 or counts.large_streams == 0 or
+        counts.concatenated != 2 or counts.dictionary_requests != 1 or counts.footer_failures != 5 or
+        counts.source_retries != 2 or counts.sink_retries != 2)
+        return error.MissingWrappedSourceDecodeCoverage;
+
+    try out.print(
+        "deflate_wrapped_source_decode_interop_ok zlib={s} libz_members={d} vort_streams={d} " ++
+            "large_streams={d} libz_suffixes={d} vort_suffixes={d} short_reads={d} short_writes={d} " ++
+            "concatenated={d} dictionary_requests={d} footer_failures={d} source_retries={d} sink_retries={d}\n",
+        .{
+            std.mem.span(C.zlibVersion()), counts.libz_members,        counts.vort_streams,    counts.large_streams,
+            counts.libz_suffixes,          counts.vort_suffixes,       counts.short_reads,     counts.short_writes,
+            counts.concatenated,           counts.dictionary_requests, counts.footer_failures, counts.source_retries,
+            counts.sink_retries,
+        },
+    );
+}
+
+fn checkWrapper(comptime wrapper: Wrapper, allocator: std.mem.Allocator, plain: []const u8, counts: *Counts) !void {
+    errdefer std.log.err("wrapped source differential failed wrapper={s}", .{@tagName(wrapper)});
+    const primary = plain[0..large_len];
+    const reference_wire = try reference.deflate(allocator, wrapper, primary, null);
+    defer allocator.free(reference_wire);
+    const vort_wire = try switch (wrapper) {
+        .zlib => codec.encodeZlibFixedAlloc(allocator, primary),
+        .gzip => codec.encodeGzipFixedWithHeaderAlloc(allocator, primary, .{}, .{
+            .extra = &.{ 0x2c, 0x00, 0x18 },
+            .filename = "wrapped-source.txt",
+            .comment = "short wrapper reads",
+            .header_crc = true,
+        }),
+        .raw => unreachable,
+    };
+    defer allocator.free(vort_wire);
+
+    for ([_][]const u8{ reference_wire, vort_wire }, 0..) |wire, encoder| {
+        errdefer std.log.err("wrapped source differential encoder={s}", .{if (encoder == 0) "libz" else "vort"});
+        try checkFooter(wrapper, wire, primary);
+        const source_bytes = try std.mem.concat(allocator, u8, &.{ wire, suffix });
+        defer allocator.free(source_bytes);
+        for ([_]Schedule{ tiny, uneven }) |schedule| {
+            errdefer std.log.err("wrapped source schedule read={d} write={d}", .{ schedule.read_chunk, schedule.write_chunk });
+            try checkLibzMember(wrapper, source_bytes, wire.len, primary, null, schedule, counts);
+            try checkVort(wrapper, .{
+                .bytes = source_bytes,
+                .wire_len = wire.len,
+                .plain = primary,
+                .retry_io = encoder == 0 and schedule.read_chunk == uneven.read_chunk,
+            }, schedule, counts);
+        }
+    }
+
+    const second_plain = plain[large_len..];
+    const second_wire = try reference.deflate(allocator, wrapper, second_plain, null);
+    defer allocator.free(second_wire);
+    // A split possible header at EOF is still caller-owned trailing input.
+    const tail: [1]u8 = .{if (wrapper == .zlib) 0x78 else 0x1f};
+    const two_members = try std.mem.concat(allocator, u8, &.{ reference_wire, second_wire, &tail });
+    defer allocator.free(two_members);
+    try checkLibzMember(wrapper, two_members, reference_wire.len, primary, null, tiny, counts);
+    try checkLibzMember(wrapper, two_members[reference_wire.len..], second_wire.len, second_plain, null, tiny, counts);
+    try checkVort(wrapper, .{
+        .bytes = two_members,
+        .wire_len = reference_wire.len + second_wire.len,
+        .plain = plain,
+        .concatenated = true,
+    }, tiny, counts);
+    counts.concatenated += 1;
+
+    try checkFooterFailures(wrapper, allocator, reference_wire, primary, counts);
+}
+
+fn checkDictionary(allocator: std.mem.Allocator, counts: *Counts) !void {
+    errdefer std.log.err("wrapped source differential failed on dynamic zlib FDICT", .{});
+    var prng = std.Random.DefaultPrng.init(0x6fbe_21a7_8dce_3ce1);
+    var dictionary: [2048]u8 = undefined;
+    prng.random().bytes(&dictionary);
+    const plain = dictionary[769..];
+    const wire = try reference.deflate(allocator, .zlib, plain, &dictionary);
+    defer allocator.free(wire);
+    if (wire.len >= plain.len / 2 or wire[1] & 0x20 == 0 or
+        std.mem.readInt(u32, wire[2..6], .big) != reference.adler(&dictionary))
+        return error.MissingLibzDictionaryWitness;
+    try checkFooter(.zlib, wire, plain);
+    const source_bytes = try std.mem.concat(allocator, u8, &.{ wire, suffix });
+    defer allocator.free(source_bytes);
+    try checkLibzMember(.zlib, source_bytes, wire.len, plain, &dictionary, uneven, counts);
+    try checkVort(.zlib, .{
+        .bytes = source_bytes,
+        .wire_len = wire.len,
+        .plain = plain,
+        .dictionary = &dictionary,
+    }, uneven, counts);
+}
+
+fn checkFooter(wrapper: Wrapper, wire: []const u8, plain: []const u8) !void {
+    switch (wrapper) {
+        .zlib => {
+            if (wire.len < 6 or std.mem.readInt(u32, wire[wire.len - 4 ..][0..4], .big) != reference.adler(plain))
+                return error.ZlibAdlerFooterMismatch;
+        },
+        .gzip => {
+            if (wire.len < 18 or std.mem.readInt(u32, wire[wire.len - 8 ..][0..4], .little) != reference.crc(plain))
+                return error.GzipCrcFooterMismatch;
+            if (std.mem.readInt(u32, wire[wire.len - 4 ..][0..4], .little) != @as(u32, @truncate(plain.len)))
+                return error.GzipSizeFooterMismatch;
+        },
+        .raw => unreachable,
+    }
+}
+
+fn checkFooterFailures(comptime wrapper: Wrapper, allocator: std.mem.Allocator, wire: []const u8, plain: []const u8, counts: *Counts) !void {
+    const corrupted = try allocator.dupe(u8, wire);
+    defer allocator.free(corrupted);
+    const checksum_offset = wire.len - @as(usize, if (wrapper == .zlib) 4 else 8);
+    corrupted[checksum_offset] ^= 1;
+    try checkFooterFailure(wrapper, corrupted, plain, .corrupt, error.ChecksumMismatch, counts);
+    if (wrapper == .gzip) {
+        corrupted[checksum_offset] ^= 1;
+        corrupted[wire.len - 4] ^= 1;
+        try checkFooterFailure(wrapper, corrupted, plain, .corrupt, error.SizeMismatch, counts);
+    }
+    try checkFooterFailure(wrapper, wire[0 .. wire.len - 1], plain, .truncated, error.TruncatedFrame, counts);
+}
+
+fn checkFooterFailure(comptime wrapper: Wrapper, bytes: []const u8, plain: []const u8, verdict: Verdict, expected_error: anyerror, counts: *Counts) !void {
+    errdefer std.log.err("wrapped source differential footer error={s}", .{@errorName(expected_error)});
+    const expected_read = if (wrapper == .gzip and expected_error == error.ChecksumMismatch) bytes.len - 4 else bytes.len;
+    const reply = try inflateReference(wrapper, bytes, plain, null, uneven);
+    if (reply.verdict != verdict or reply.input_read != expected_read or reply.output_written != plain.len)
+        return error.LibzFooterFailureMismatch;
+    try checkVort(wrapper, .{
+        .bytes = bytes,
+        .wire_len = bytes.len,
+        .plain = plain,
+        .expected_error = expected_error,
+    }, uneven, counts);
+    counts.footer_failures += 1;
+}
+
+const Verdict = enum { complete, corrupt, truncated };
+const ReferenceResult = struct {
+    verdict: Verdict,
+    input_read: usize,
+    output_written: usize,
+    overread: bool,
+    requested_dictionary: bool,
+};
+
+fn checkLibzMember(wrapper: Wrapper, bytes: []const u8, wire_len: usize, plain: []const u8, dictionary: ?[]const u8, schedule: Schedule, counts: *Counts) !void {
+    const reply = try inflateReference(wrapper, bytes, plain, dictionary, schedule);
+    if (reply.verdict != .complete or reply.input_read != wire_len or reply.output_written != plain.len or
+        reply.requested_dictionary != (dictionary != null))
+        return error.LibzWrappedDecodeMismatch;
+    counts.libz_members += 1;
+    counts.libz_suffixes += @intFromBool(reply.overread);
+}
+
+fn inflateReference(wrapper: Wrapper, bytes: []const u8, plain: []const u8, dictionary: ?[]const u8, schedule: Schedule) !ReferenceResult {
+    var stream: C.z_stream = std.mem.zeroes(C.z_stream);
+    if (C.inflateInit2_(&stream, reference.bits(wrapper), C.ZLIB_VERSION, @sizeOf(C.z_stream)) != C.Z_OK)
+        return error.LibzInflateInit;
+    defer _ = C.inflateEnd(&stream);
+    var delivered: usize = 0;
+    var written: usize = 0;
+    var requested_dictionary = false;
+    var output: [sink_max]u8 = undefined;
+    const verdict: Verdict = while (true) {
+        if (stream.avail_in == 0 and delivered < bytes.len) {
+            const n = @min(bytes.len - delivered, schedule.read_chunk);
+            stream.next_in = @constCast(bytes[delivered..].ptr);
+            stream.avail_in = @intCast(n);
+            delivered += n;
+        }
+        const before = stream.avail_in;
+        stream.next_out = &output;
+        stream.avail_out = @intCast(schedule.write_chunk);
+        const status = C.inflate(&stream, C.Z_NO_FLUSH);
+        const n = schedule.write_chunk - stream.avail_out;
+        if (n > plain.len - written or !std.mem.eql(u8, output[0..n], plain[written..][0..n]))
+            return error.LibzWrappedDecodeOutput;
+        written += n;
+        switch (status) {
+            C.Z_STREAM_END => break .complete,
+            C.Z_DATA_ERROR => break .corrupt,
+            C.Z_NEED_DICT => {
+                const dict = dictionary orelse return error.UnexpectedLibzDictionary;
+                if (requested_dictionary or written != 0 or delivered - stream.avail_in != 6 or
+                    stream.adler != reference.adler(dict))
+                    return error.LibzDictionaryProgress;
+                const wrong = "wrong preset dictionary";
+                if (C.inflateSetDictionary(&stream, wrong.ptr, wrong.len) != C.Z_DATA_ERROR or
+                    C.inflateSetDictionary(&stream, dict.ptr, @intCast(dict.len)) != C.Z_OK)
+                    return error.LibzDictionary;
+                requested_dictionary = true;
+            },
+            C.Z_OK, C.Z_BUF_ERROR => if (before == stream.avail_in and n == 0) {
+                if (stream.avail_in == 0 and delivered == bytes.len) break .truncated;
+                return error.LibzInflateNoProgress;
+            },
+            else => return error.LibzInflate,
+        }
+    };
+    const input_read = delivered - stream.avail_in;
+    if (delivered != 0 and stream.next_in != bytes.ptr + input_read) return error.LibzWrappedDecodeUnusedInput;
+    return .{
+        .verdict = verdict,
+        .input_read = input_read,
+        .output_written = written,
+        .overread = delivered > input_read,
+        .requested_dictionary = requested_dictionary,
+    };
+}
+
+const Input = struct {
+    bytes: []const u8,
+    chunk_size: usize,
+    fail_at: ?usize,
+    delivered: usize = 0,
+    short_reads: usize = 0,
+    failures: usize = 0,
+
+    fn readAt(raw: *anyopaque, offset: u64, output: []u8) error{SourceReadFailed}!usize {
+        const self: *Input = @ptrCast(@alignCast(raw));
+        if (offset != input_offset + self.delivered or output.len == 0 or
+            output.len > @min(source_max, self.bytes.len - self.delivered))
+            return error.SourceReadFailed;
+        var n = @min(output.len, self.chunk_size);
+        if (self.fail_at) |limit| {
+            if (self.delivered == limit) {
+                self.failures += 1;
+                return error.SourceReadFailed;
+            }
+            n = @min(n, limit - self.delivered);
+        }
+        @memcpy(output[0..n], self.bytes[self.delivered..][0..n]);
+        self.delivered += n;
+        self.short_reads += @intFromBool(n < output.len);
+        return n;
+    }
+};
+
+const Output = struct {
+    expected: []const u8,
+    chunk_size: usize,
+    fail_at: ?usize,
+    written: usize = 0,
+    short_writes: usize = 0,
+    failures: usize = 0,
+
+    fn writeAt(raw: *anyopaque, offset: u64, bytes: []const u8) error{SinkWriteFailed}!usize {
+        const self: *Output = @ptrCast(@alignCast(raw));
+        if (offset != output_offset + self.written or bytes.len == 0 or bytes.len > sink_max or
+            bytes.len > self.expected.len - self.written)
+            return error.SinkWriteFailed;
+        var n = @min(bytes.len, self.chunk_size);
+        if (self.fail_at) |limit| {
+            if (self.written == limit) {
+                self.failures += 1;
+                return error.SinkWriteFailed;
+            }
+            n = @min(n, limit - self.written);
+        }
+        if (!std.mem.eql(u8, bytes[0..n], self.expected[self.written..][0..n])) return error.SinkWriteFailed;
+        self.written += n;
+        self.short_writes += @intFromBool(n < bytes.len);
+        return n;
+    }
+
+    fn setLen(_: *anyopaque, _: u64) error{SinkWriteFailed}!void {
+        return error.SinkWriteFailed;
+    }
+};
+
+const VortCase = struct {
+    bytes: []const u8,
+    wire_len: usize,
+    plain: []const u8,
+    concatenated: bool = false,
+    dictionary: ?[]const u8 = null,
+    retry_io: bool = false,
+    expected_error: ?anyerror = null,
+};
+
+fn checkVort(comptime wrapper: Wrapper, case: VortCase, schedule: Schedule, counts: *Counts) !void {
+    const Decoder = switch (wrapper) {
+        .zlib => codec.ZlibSourceDecoder,
+        .gzip => codec.GzipSourceDecoder,
+        .raw => unreachable,
+    };
+    var input: Input = .{
+        .bytes = case.bytes,
+        .chunk_size = schedule.read_chunk,
+        .fail_at = if (case.retry_io) case.wire_len - 2 else null,
+    };
+    var output: Output = .{
+        .expected = case.plain,
+        .chunk_size = schedule.write_chunk,
+        .fail_at = if (case.retry_io) window_len + 17 else null,
+    };
+    var history: [window_len]u8 = undefined;
+    var scratch: [127]u8 = undefined;
+    var decoder = try Decoder.init(.{
+        .input_offset = input_offset,
+        .input_len = case.bytes.len,
+        .output_offset = output_offset,
+        .decode = .{
+            .max_output_len = case.plain.len,
+            .expected_output_len = case.plain.len,
+            .allow_concatenated = case.concatenated,
+            .allow_trailing_data = true,
+        },
+    }, &history, &scratch);
+
+    var result = pump(&decoder, &input, &output);
+    if (comptime wrapper == .zlib) {
+        if (case.dictionary) |dictionary| {
+            try expectError(error.NeedDictionary, result);
+            const id = reference.adler(dictionary);
+            if (decoder.requiredDictionaryId() != id or decoder.snapshot().input_read != 6 or output.written != 0)
+                return error.VortDictionaryProgress;
+            try expectError(error.DictionaryMismatch, decoder.provideDictionary("wrong preset dictionary"));
+            if (decoder.requiredDictionaryId() != id) return error.VortDictionaryProgress;
+            try decoder.provideDictionary(dictionary);
+            if (decoder.requiredDictionaryId() != null) return error.VortDictionaryProgress;
+            counts.dictionary_requests += 1;
+            result = pump(&decoder, &input, &output);
+        }
+    }
+    if (case.retry_io) {
+        try expectError(error.SinkWriteFailed, result);
+        const blocked = decoder.snapshot();
+        if (output.failures != 1 or output.written != output.fail_at.? or blocked.output_written != output.written or
+            blocked.pending_output == 0 or blocked.decoded_output != blocked.output_written + blocked.pending_output or blocked.done)
+            return error.VortSinkFailureProgress;
+        output.fail_at = null;
+        counts.sink_retries += 1;
+
+        try expectError(error.SourceReadFailed, pump(&decoder, &input, &output));
+        const at_footer = decoder.snapshot();
+        if (input.failures != 1 or input.delivered != input.fail_at.? or at_footer.input_read != input.delivered or
+            at_footer.output_written != case.plain.len or at_footer.buffered_input != 0 or at_footer.done)
+            return error.VortSourceFailureProgress;
+        input.fail_at = null;
+        counts.source_retries += 1;
+        result = pump(&decoder, &input, &output);
+    }
+    if (case.expected_error) |expected| {
+        try expectError(expected, result);
+        if (decoder.snapshot().done) return error.VortFooterFailureProgress;
+        try expectError(expected, pump(&decoder, &input, &output));
+        return;
+    }
+
+    const done = try result;
+    const snapshot = decoder.snapshot();
+    const accepted = case.wire_len + @as(usize, @intFromBool(case.concatenated));
+    if (done.input_read != case.wire_len or done.next_input_offset != input_offset + case.wire_len or
+        done.output_written != case.plain.len or done.next_output_offset != output_offset + case.plain.len or
+        output.written != case.plain.len or !snapshot.done or snapshot.input_read != accepted or
+        input.delivered < accepted or snapshot.buffered_input != input.delivered - accepted or snapshot.output_written != case.plain.len or
+        snapshot.decoded_output != case.plain.len or snapshot.pending_output != 0)
+        return error.VortWrappedDecodeProgress;
+    counts.vort_streams += 1;
+    counts.large_streams += @intFromBool(case.plain.len > window_len);
+    counts.vort_suffixes += @intFromBool(input.delivered > case.wire_len);
+    counts.short_reads += input.short_reads;
+    counts.short_writes += output.short_writes;
+}
+
+fn expectError(expected: anyerror, result: anytype) !void {
+    if (result) |_| return error.MissingVortWrappedDecodeError else |err| {
+        if (err != expected) {
+            std.log.err("expected Vort error={s} observed={s}", .{ @errorName(expected), @errorName(err) });
+            return err;
+        }
+    }
+}
+
+fn pump(decoder: anytype, input: *Input, output: *Output) @TypeOf(decoder.*).Error!codec.RawDeflateSourceDecoder.Result {
+    return decoder.pump(.{
+        .context = input,
+        .len = input_offset + input.bytes.len + 11,
+        .read_at = Input.readAt,
+        .max_read_size = source_max,
+    }, .{
+        .context = output,
+        .write_at = Output.writeAt,
+        .set_len = Output.setLen,
+        .max_write_size = sink_max,
+    });
+}

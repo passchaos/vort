@@ -282,8 +282,31 @@ pub fn Decoder(comptime Codec: type) type {
             return self.stepAdmitted(input, output, .none);
         }
 
-        fn stepAdmitted(self: *Self, input: []const u8, output: []u8, stop: block_position.StepStop) Error!core.StepResult {
-            const semantic_admitted = try self.admitStep(input, output);
+        /// Decode at most `limit` bytes into a contiguous history slice.
+        /// A zero limit allows input progress. A positive result reports
+        /// `need_output`; consume or copy it before the next mutating call.
+        /// Drain any active raw semantic block before switching to this API.
+        pub fn stepBorrowed(self: *Self, input: []const u8, limit: usize) Error!Codec.RawDecoder.BorrowedStepResult {
+            var output: BorrowedOutput = .{ .limit = limit };
+            const stepped = try self.stepAdmitted(input, &output, .none);
+            return .{ .progress = stepped.progress, .status = stepped.status, .output = output.bytes };
+        }
+
+        const BorrowedOutput = struct {
+            limit: usize,
+            bytes: []const u8 = &.{},
+        };
+
+        fn stepAdmitted(self: *Self, input: []const u8, output: anytype, stop: block_position.StepStop) Error!core.StepResult {
+            const borrow_output = @TypeOf(output) == *BorrowedOutput;
+            const semantic_admitted = if (borrow_output) admitted: {
+                if (self.raw.phase == .fast_dynamic_block) return error.InvalidStreamState;
+                if (self.raw.history.len == 0) return error.OutputTooSmall;
+                const receiver = std.mem.asBytes(self);
+                try step_borrows.validate(receiver, input, &.{}, self.raw.history);
+                try self.validateSourceBorrows(receiver, &.{});
+                break :admitted true;
+            } else try self.admitStep(input, output);
             if (stop != .none) self.requested_stop = stop;
             defer if (stop != .none) {
                 self.requested_stop = .none;
@@ -292,7 +315,9 @@ pub fn Decoder(comptime Codec: type) type {
             // inactive for every raw drain and member transition in this call.
             const workspace = self.raw.semantic_decoder;
             if (!semantic_admitted) self.raw.semantic_decoder = null;
-            defer self.raw.semantic_decoder = workspace;
+            defer if (!borrow_output) {
+                self.raw.semantic_decoder = workspace;
+            };
             self.last_step_progress = .{};
             const before = wrapper_count.Before.init(self.total_input, self.total_output);
             const stepped = self.stepInternal(input, output) catch |err| {
@@ -421,7 +446,16 @@ pub fn Decoder(comptime Codec: type) type {
             return admitted;
         }
 
-        fn stepInternal(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
+        /// Check configured dictionaries against storage the source pump can overwrite.
+        pub fn validateSourceBorrows(self: *const Self, receiver: []const u8, input_scratch: []u8) Error!void {
+            if (self.dictionary_available)
+                try step_borrows.validateDictionary(receiver, self.raw.history, input_scratch, self.dictionary);
+            if (self.dictionaries) |dictionaries|
+                try step_borrows.validateSet(receiver, self.raw.history, input_scratch, dictionaries);
+        }
+
+        fn stepInternal(self: *Self, input: []const u8, output: anytype) Error!core.StepResult {
+            const borrow_output = @TypeOf(output) == *BorrowedOutput;
             if (self.input_finished) {
                 if (input.len != 0) return self.fail(self.phase, error.TrailingData);
                 if (self.phase != .done) return self.fail(self.phase, error.TruncatedFrame);
@@ -475,10 +509,9 @@ pub fn Decoder(comptime Codec: type) type {
                     // buffered bits first, including EOB after an exact fill.
                     if (input_read == input.len or !self.raw.atBlockHeaderEnd()) {
                         const drained = try self.stepRaw("", output, &input_read, &output_written);
-                        if (drained.status == .done) {
-                            self.phase = .footer;
-                            continue;
-                        }
+                        if (drained.status == .done) self.phase = .footer;
+                        if (borrow_output and output_written != 0) return result(input_read, output_written, .need_output);
+                        if (drained.status == .done) continue;
                         if (drained.status == .need_output) {
                             // A match copy can fill this output slice exactly and
                             // then return need_output after normalizing back to the
@@ -498,10 +531,9 @@ pub fn Decoder(comptime Codec: type) type {
                     if (input_read == input.len) return result(input_read, output_written, .need_input);
 
                     const supplied = try self.stepRaw(input[input_read..], output, &input_read, &output_written);
-                    if (supplied.status == .done) {
-                        self.phase = .footer;
-                        continue;
-                    }
+                    if (supplied.status == .done) self.phase = .footer;
+                    if (borrow_output and output_written != 0) return result(input_read, output_written, .need_output);
+                    if (supplied.status == .done) continue;
                     if (supplied.block_boundary or self.requested_stop.reachedPayloadPause(&self.raw)) {
                         var paused = result(input_read, output_written, .need_input);
                         paused.block_boundary = supplied.block_boundary;
@@ -603,25 +635,31 @@ pub fn Decoder(comptime Codec: type) type {
             self.last_error_input_offset = null;
             self.last_error_output_offset = null;
         }
-        fn stepRaw(self: *Self, input: []const u8, output: []u8, input_read: *usize, output_written: *usize) Error!core.StepResult {
+        fn stepRaw(self: *Self, input: []const u8, output: anytype, input_read: *usize, output_written: *usize) Error!core.StepResult {
+            const borrow_output = @TypeOf(output) == *BorrowedOutput;
             // Raw decoding may consume input or write output before returning
             // an error. Bound both windows before handing them to the raw state.
             const supplied = wrapper_count.inputWindow(self.total_input, input);
-            const available_output = output[output_written.*..];
+            const available_output = if (borrow_output) available: {
+                const tail = self.raw.history[self.raw.history_pos..];
+                break :available tail[0..@min(output.limit, tail.len)];
+            } else output[output_written.*..];
             const destination = wrapper_count.outputWindow(self.total_output, self.stream_output, available_output);
             const before = wrapper_count.Before.init(self.raw.total_input, self.raw.total_output);
-            const stepped = (switch (self.requested_stop) {
+            const stepped = (if (borrow_output) self.stepRawBorrowed(supplied, destination.len, output) else switch (self.requested_stop) {
                 .none => self.raw.step(supplied, destination),
                 .block => self.raw.stepToBlockBoundary(supplied, destination),
                 .block_header => self.raw.stepToBlockHeaderEnd(supplied, destination),
                 .sync_point => self.raw.stepToSyncPoint(supplied, destination),
             }) catch |err| {
-                const partial: core.StepResult = .{ .progress = try before.progress(self.raw.total_input, self.raw.total_output) };
-                try self.recordRawProgress(partial, output, input_read, output_written);
+                const partial = try before.progress(self.raw.total_input, self.raw.total_output);
+                try self.recordRawProgress(partial, destination[0..partial.output_written], input_read, output_written);
                 return self.failRaw(err);
             };
-            try self.recordRawProgress(stepped, output, input_read, output_written);
+            const produced = if (borrow_output) output.bytes else destination[0..stepped.progress.output_written];
+            try self.recordRawProgress(stepped.progress, produced, input_read, output_written);
             if (stepped.status == .need_input and supplied.len < input.len and stepped.progress.input_read == supplied.len and
+                (!borrow_output or produced.len == 0) and
                 !self.requested_stop.reachedPayloadPause(&self.raw))
                 return error.IntegerOverflow;
             // Re-enter once after a nonempty copy so a buffered EOB can still
@@ -631,14 +669,18 @@ pub fn Decoder(comptime Codec: type) type {
                 return error.IntegerOverflow;
             return stepped;
         }
-        fn recordRawProgress(self: *Self, raw_result: core.StepResult, output: []const u8, input_read: *usize, output_written: *usize) Error!void {
-            const next_input = try count.addLocal(self.total_input, raw_result.progress.input_read);
-            const next_output = try count.addLocal(self.total_output, raw_result.progress.output_written);
-            const next_member_output = try count.addLocal(self.stream_output, raw_result.progress.output_written);
-            input_read.* += raw_result.progress.input_read;
+        fn stepRawBorrowed(self: *Self, input: []const u8, limit: usize, output: *BorrowedOutput) Error!core.StepResult {
+            const stepped = try self.raw.stepBorrowed(input, limit);
+            output.bytes = stepped.output;
+            return .{ .progress = stepped.progress, .status = stepped.status };
+        }
+        fn recordRawProgress(self: *Self, progress: core.Progress, produced: []const u8, input_read: *usize, output_written: *usize) Error!void {
+            const next_input = try count.addLocal(self.total_input, progress.input_read);
+            const next_output = try count.addLocal(self.total_output, produced.len);
+            const next_member_output = try count.addLocal(self.stream_output, produced.len);
+            input_read.* += progress.input_read;
             self.total_input = next_input;
-            if (raw_result.progress.output_written == 0) return;
-            const produced = output[output_written.*..][0..raw_result.progress.output_written];
+            if (produced.len == 0) return;
             self.adler.update(produced);
             output_written.* += produced.len;
             self.total_output = next_output;

@@ -550,6 +550,13 @@ const IncrementalGzipDecoderCodec = struct {
 };
 
 pub const GzipIncrementalDecoder = incremental_gzip_decoder.Decoder(IncrementalGzipDecoderCodec);
+pub const ZlibSourceDecoder = @import("deflate/decode/source.zig").WrappedDecoder(ZlibIncrementalDecoder);
+pub const GzipSourceDecoder = @import("deflate/decode/source.zig").WrappedDecoder(GzipIncrementalDecoder);
+pub const SourceRangeOptions = @import("deflate/decode/source.zig").RangeOptions;
+
+test "Deflate wrapped source decode contracts" {
+    try @import("deflate/decode/wrapped_source_tests.zig").contracts(@This());
+}
 
 const gzip_index = @import("deflate/gzip_index.zig");
 pub const GzipSourceIndex = gzip_index.Index(struct {
