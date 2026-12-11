@@ -30,6 +30,16 @@ case. The producer reported its runtime version on every run.
 | zlib-ng | `1.3.2.zlib-ng` | `LD_LIBRARY_PATH` to the compatibility build of `a0467052` |
 | zlib-rs | `1.3.0-zlib-rs-0.6.9` | `LD_PRELOAD` of the release `libz_rs.so` from the `libz-rs-sys-cdylib` manifest at `7daf3c0d` |
 
+For dictionary rotation, libzstd selects a prepared `DDict` by each frame's
+ID when multiple-dictionary mode is enabled. Vort applies per-member lookup
+to zlib's full Adler-32 DICTID using the caller-owned `ZlibDictionarySet`.
+Prepared entries retain the history suffix and the complete DICTID. The
+native and 32-bit WASI regressions alternate two zlib-produced members with
+512-byte and 32 KiB declared windows. Each preset exceeds 64 KiB, and both
+payloads depend on the preset history. The live
+`run-zlib-dictionary-resume-diff` gate also covers rotation under bytewise,
+small-chunk, and whole-input schedules. [libzstd frame dictionary selection](https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress.c#L352) · [Vort dictionary set contract](../formats/deflate-dictionary-borrows.md#preparing-zlib-dictionaries)
+
 ## Zstandard frame boundaries and output placement
 
 When legacy support is compiled in, libzstd checks the magic and finds the

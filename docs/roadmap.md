@@ -8011,6 +8011,9 @@ reuse, so production keeps the simpler independently owned plans.
   waits for a split four-byte DICTID, selects/seeds the matching history before
   raw decoding, and retains its existing retry-oriented `NeedDictionary`
   diagnostic when no entry matches.
+  `ZlibDictionarySet.preparedEntry` lets the incremental and contiguous
+  decoders rotate presets while borrowing at most 32 KiB of history per
+  prepared dictionary. The set can also contain full-byte entries.
   It also supports opt-in concatenated streams with cumulative output limits
   and exact-size validation, independent raw history/Adler state, per-stream
   dictionary reselection, boundary/count/index snapshots, and later-stream error

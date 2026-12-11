@@ -157,6 +157,30 @@ the retained suffix. Output and restart snapshots can use the discarded
 prefix. A prepared dictionary configured on the autodetector stays borrowed
 while reading gzip so it can be reused on the next reset.
 
+Use `ZlibDictionarySet.preparedEntry(prepared)` when different members select
+different presets. The existing set accepts prepared and full-byte entries
+together. Lookups use the first entry with the requested DICTID. These entries
+work with both incremental wrappers and the contiguous concatenated zlib
+decoders.
+
+```zig
+const entries = [_]vort.ZlibDictionaryEntry{
+    vort.ZlibDictionarySet.preparedEntry(first_builder.finish()),
+    vort.ZlibDictionarySet.preparedEntry(second_builder.finish()),
+};
+var decoder = try vort.ZlibIncrementalDecoder.initWithDictionarySet(
+    .{ .allow_concatenated = true }, &history,
+    vort.ZlibDictionarySet.fromEntries(&entries),
+);
+```
+
+Each prepared entry borrows at most 32 KiB of dictionary history. Keep the
+descriptor array and retained histories immutable for the lifetime of the set
+and all decoders using it, including clones. The incremental decoder uses the
+cached DICTID for a prepared entry and still validates the complete bytes of a
+full-byte entry. A miss can be resolved for that member through either
+provision method.
+
 For a single unresolved request, call `providePreparedDictionary(prepared)`.
 An ID mismatch keeps the request pending. Success copies the suffix into the
 decoder's history, and the caller can then release the prepared dictionary.

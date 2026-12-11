@@ -74,7 +74,17 @@ pub fn main(init: std.process.Init) !void {
     }
     const entries = try init.gpa.alloc(vort.ZlibDictionaryEntry, dictionaries.len);
     defer init.gpa.free(entries);
-    for (entries, dictionaries) |*entry, dictionary| entry.* = vort.ZlibDictionarySet.entry(dictionary);
+    const prepared_set = std.mem.eql(u8, config.initializer, "set-prepared");
+    for (entries, dictionaries) |*entry, dictionary| {
+        if (prepared_set) {
+            const prepared = vort.ZlibPreparedDictionary.init(dictionary);
+            entry.* = vort.ZlibDictionarySet.preparedEntry(prepared);
+            // Make lookup depend on the saved full DICTID.
+            @memset(dictionary[0 .. dictionary.len - prepared.history.len], 0);
+        } else {
+            entry.* = vort.ZlibDictionarySet.entry(dictionary);
+        }
+    }
     switch (config.wrapper) {
         .zlib => try runDecoder(Decoder, init, config, encoded, expected, output_path, entries, dictionaries),
         .auto => try runDecoder(Auto, init, config, encoded, expected, output_path, entries, dictionaries),
@@ -92,7 +102,7 @@ fn runDecoder(comptime D: type, init: std.process.Init, config: Config, encoded:
     const miss_entries = [_]vort.ZlibDictionaryEntry{vort.ZlibDictionarySet.entry("unrelated dictionary set entry")};
     var decoder = if (std.mem.eql(u8, config.initializer, "set-miss"))
         try D.initWithDictionarySet(options, &history, vort.ZlibDictionarySet.fromEntries(&miss_entries))
-    else if (std.mem.eql(u8, config.initializer, "set-hit"))
+    else if (std.mem.eql(u8, config.initializer, "set-hit") or std.mem.eql(u8, config.initializer, "set-prepared"))
         try D.initWithDictionarySet(options, &history, vort.ZlibDictionarySet.fromEntries(entries))
     else if (std.mem.eql(u8, config.initializer, "set-partial"))
         try D.initWithDictionarySet(options, &history, vort.ZlibDictionarySet.fromEntries(entries[0..1]))

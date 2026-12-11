@@ -92,7 +92,8 @@ def check_long_rotation(check, dictionaries):
     stream, plain = b"".join(wires), b"".join(payloads)
     for wrapper in ("zlib", "auto"):
         for pattern in ("one", "micro", "full"):
-            for initializer, expected_requests in (("missing", requests), ("set-partial", requests[1:3]), ("set-hit", [])):
+            for initializer, expected_requests in (("missing", requests), ("set-partial", requests[1:3]),
+                                                   ("set-hit", []), ("set-prepared", [])):
                 result = check("upstream-long-dictionary-rotation", stream, plain, names, pattern, initializer,
                                wrapper=wrapper, allow_concatenated=True, allow_trailing_data=True,
                                max_output_len=len(plain), expected_output_len=len(plain))
@@ -254,6 +255,7 @@ def main():
                                     [ROOT / "src/root.zig", ROOT / "src/deflate.zig", ROOT / "src/core.zig", ROOT / "src/checksum.zig",
                                      *sorted((ROOT / "src/deflate/incremental/decoder").glob("*.zig")),
                                      ROOT / "src/deflate/zlib_header.zig", ROOT / "src/deflate/zlib/dictionary_set.zig",
+                                     ROOT / "src/deflate/zlib/prepared_dictionary.zig",
                                      ROOT / "tools/zlib/dictionary_resume_probe.zig", Path(__file__).resolve()]},
                   "long_rotation": {"members": rotation_members, "plaintext_bytes": rotation_plaintext},
                   "dictionaries": {name: {"bytes": len(data), "id": zlib.adler32(data), "sha256": digest(data),

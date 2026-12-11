@@ -147,15 +147,9 @@ pub fn Decoder(comptime Codec: type) type {
         /// The set and its dictionary bytes remain borrowed for member lookup.
         /// A missing entry may be supplied explicitly for the current member.
         pub fn initWithDictionarySet(options: Options, history: []u8, dictionaries: Codec.DictionarySet) Error!Self {
-            return .{
-                .options = options,
-                .raw = try Codec.RawDecoder.initWithHistory(.{
-                    .max_output_len = initialRawLimit(options),
-                    .expected_output_len = if (options.allow_concatenated) null else options.expected_output_len,
-                    .allow_trailing_data = true,
-                }, history),
-                .dictionaries = dictionaries,
-            };
+            var decoder = try init(options, history);
+            decoder.dictionaries = dictionaries;
+            return decoder;
         }
         pub fn reset(self: *Self) void {
             self.raw.reset();
@@ -397,9 +391,9 @@ pub fn Decoder(comptime Codec: type) type {
                     const id = std.mem.readInt(u32, &self.dictid, .big);
                     self.required_dictionary_id = id;
                     if (self.dictionaries) |dictionaries| {
-                        if (dictionaries.find(id)) |dictionary| {
-                            if (Codec.Adler32.hash(dictionary) == id) {
-                                try self.acceptDictionary(dictionary);
+                        if (dictionaries.findEntry(id)) |entry| {
+                            if (entry.prepared or Codec.Adler32.hash(entry.bytes) == id) {
+                                try self.acceptDictionary(entry.bytes);
                                 continue;
                             }
                         }

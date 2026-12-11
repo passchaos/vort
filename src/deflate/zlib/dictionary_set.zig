@@ -1,7 +1,14 @@
 const std = @import("std");
 const checksum = @import("../../checksum.zig");
+const PreparedDictionary = @import("prepared_dictionary.zig").PreparedDictionary;
 
-pub const Entry = struct { id: u32, bytes: []const u8 };
+pub const Entry = struct {
+    id: u32,
+    bytes: []const u8,
+    /// A prepared entry pairs the full DICTID with only the history suffix.
+    /// Use Set.preparedEntry to preserve that pairing.
+    prepared: bool = false,
+};
 
 /// Borrowed preset dictionaries keyed by RFC 1950 DICTID (Adler-32).
 pub const Set = struct {
@@ -15,9 +22,21 @@ pub const Set = struct {
         return .{ .id = checksum.adler32(bytes), .bytes = bytes };
     }
 
+    /// Borrow only the prepared dictionary's history. Its complete DICTID
+    /// was computed before the caller discarded the prefix.
+    pub fn preparedEntry(dictionary: PreparedDictionary) Entry {
+        return .{ .id = dictionary.id, .bytes = dictionary.history, .prepared = true };
+    }
+
+    /// Return the first entry's borrowed bytes for this ID.
     pub fn find(self: Set, id: u32) ?[]const u8 {
+        const candidate = self.findEntry(id) orelse return null;
+        return candidate.bytes;
+    }
+
+    pub fn findEntry(self: Set, id: u32) ?Entry {
         for (self.entries) |candidate|
-            if (candidate.id == id) return candidate.bytes;
+            if (candidate.id == id) return candidate;
         return null;
     }
 };
