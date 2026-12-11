@@ -62,15 +62,22 @@ pub const LegacyBlockLayout = struct {
     next_header_offset: u64,
 };
 
-/// Where a frame of an earlier format ends, and what its block headers
-/// state about its output without decoding any block.
-pub const LegacyFrameEnd = struct {
-    /// Offset of the byte after the end mark.
+/// What a frame's block headers establish without decoding their payloads.
+pub const BlockSummary = struct {
+    /// End of the blocks, including the end mark in earlier formats.
     end_offset: u64,
     /// Output of the raw blocks and of the blocks of one repeated byte.
     uncompressed_decoded: Count,
-    /// Whether a compressed block hides the rest of the output.
-    compressed: bool,
+    compressed_blocks: Count,
+
+    pub fn decodedSize(self: BlockSummary, declared: ?Count) Error!?Count {
+        const all_uncompressed = self.compressed_blocks == 0;
+        if (declared) |expected| {
+            if (self.uncompressed_decoded > expected or (all_uncompressed and self.uncompressed_decoded != expected))
+                return error.SizeMismatch;
+        }
+        return if (all_uncompressed) self.uncompressed_decoded else declared;
+    }
 };
 
 pub const StreamElement = union(enum) {
@@ -304,29 +311,53 @@ pub fn parseLegacyBlockWithLimit(
 }
 
 /// Walk the block headers of a frame of an earlier format to its end mark.
-pub fn findLegacyFrameEnd(frame: LegacyFrameLayout) Error!LegacyFrameEnd {
+pub fn findLegacyFrameEnd(frame: LegacyFrameLayout) Error!BlockSummary {
     return findLegacyFrameEndWithLimit(frame, block_limit.maximum);
 }
 
-pub fn findLegacyFrameEndWithLimit(frame: LegacyFrameLayout, max_block_size: usize) Error!LegacyFrameEnd {
+pub fn findLegacyFrameEndWithLimit(frame: LegacyFrameLayout, max_block_size: usize) Error!BlockSummary {
     var offset = frame.first_block_offset;
     var uncompressed: Count = 0;
-    var compressed = false;
+    var compressed_blocks: Count = 0;
     while (true) {
         const block = try parseLegacyBlockWithLimit(frame, offset, max_block_size);
+        offset = block.next_header_offset;
         if (block.header.kind == .end) break;
         if (block.header.kind == .compressed) {
-            compressed = true;
+            compressed_blocks += 1; // Each block consumed a three-byte header.
         } else {
             uncompressed = try count.addLocal(uncompressed, block.header.size);
         }
-        offset = block.next_header_offset;
     }
     return .{
-        .end_offset = std.math.add(u64, offset, 3) catch return error.IntegerOverflow,
+        .end_offset = offset,
         .uncompressed_decoded = uncompressed,
-        .compressed = compressed,
+        .compressed_blocks = compressed_blocks,
     };
+}
+
+pub fn scanDataBlocks(frame: DataFrameLayout, max_block_size: usize) Error!BlockSummary {
+    var offset = frame.first_block_offset;
+    var uncompressed: Count = 0;
+    var compressed_blocks: Count = 0;
+    while (true) {
+        const block = try parseBlockWithLimit(frame, offset, max_block_size);
+        if (block.header.kind == .compressed) {
+            compressed_blocks += 1; // Each block consumed a three-byte header.
+        } else {
+            uncompressed = try count.addLocal(uncompressed, block.header.declared_len);
+        }
+        offset = block.next_header_offset;
+        if (block.header.last) break;
+    }
+    return .{ .end_offset = offset, .uncompressed_decoded = uncompressed, .compressed_blocks = compressed_blocks };
+}
+
+pub fn endAfterChecksum(frame: DataFrameLayout, end_offset: u64) Error!u64 {
+    if (!frame.header.has_checksum) return end_offset;
+    const end = try frame.available.end();
+    if (end_offset > end or end - end_offset < 4) return error.TruncatedFrame;
+    return end_offset + 4;
 }
 
 /// Parse a block header at an absolute source offset and derive its wire

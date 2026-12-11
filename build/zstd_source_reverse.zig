@@ -52,7 +52,7 @@ pub fn register(
         const implementation_tests = b.addTest(.{
             .name = b.fmt("vort-zstd-source-reverse{s}-tests", .{suffix}),
             .root_module = codecModule(b, variant, optimize),
-            .filters = &.{ "Zstd source", "Zstd frame window limit", "Zstd frame count limit", "Zstd frame block size limit", "Zstd frame skippable payload quota", "Zstd frame reusable output limit", "Zstd in-place", "Zstd frame admission retry", "Zstd chunk window", "Zstd seekable window limit", "Zstd legacy runtime", "Zstd incremental decoder streams legacy frames" },
+            .filters = &.{ "Zstd source", "Zstd frame window limit", "Zstd frame count limit", "Zstd frame block size limit", "Zstd frame skippable payload quota", "Zstd frame reusable output limit", "Zstd in-place", "Zstd frame scan", "Zstd frame admission retry", "Zstd chunk window", "Zstd seekable window limit", "Zstd legacy runtime", "Zstd incremental decoder streams legacy frames" },
         });
         if (index == 2) {
             implementation_tests.stack_size = 8 * 1024 * 1024;

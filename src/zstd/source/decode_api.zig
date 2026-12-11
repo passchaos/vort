@@ -262,11 +262,7 @@ pub fn Facade(comptime Support: type) type {
         ) Error!InspectedFrame {
             const end = try source_frame.findLegacyFrameEndWithLimit(frame, max_block_size);
             const declared: ?Count = if (frame.version == .v07) frame.header.content_size else null;
-            if (declared) |expected| {
-                if (end.uncompressed_decoded > expected or (!end.compressed and end.uncompressed_decoded != expected))
-                    return error.SizeMismatch;
-            }
-            const decoded_size: ?Count = if (end.compressed) declared else end.uncompressed_decoded;
+            const decoded_size = try end.decodedSize(declared);
             const decoded_min = decoded_size orelse end.uncompressed_decoded;
             if (decoded_min > frame_decoded_max)
                 return error.OutputLimitExceeded;
@@ -445,41 +441,12 @@ pub fn Facade(comptime Support: type) type {
             frame_decoded_max: Count,
             max_block_size: usize,
         ) Error!InspectedFrame {
-            var total: Count = 0;
-            var all_uncompressed = true;
-            var offset = frame.first_block_offset;
-            while (true) {
-                const block = try source_frame.parseBlockWithLimit(frame, offset, max_block_size);
-                if (block.header.kind == .compressed) {
-                    all_uncompressed = false;
-                } else {
-                    total = try count.addLocal(
-                        total,
-                        block.header.declared_len,
-                    );
-                }
-                offset = block.next_header_offset;
-                if (block.header.last) break;
-            }
-            // Raw and RLE lengths are exact even when compressed blocks
-            // prevent inspection from determining the whole decoded size.
-            if (frame.header.content_size) |expected| {
-                if (total > expected or (all_uncompressed and total != expected))
-                    return error.SizeMismatch;
-            }
-            const decoded_size: ?Count = if (all_uncompressed)
-                total
-            else
-                frame.header.content_size;
-            const decoded_min = decoded_size orelse total;
+            const blocks = try source_frame.scanDataBlocks(frame, max_block_size);
+            const decoded_size = try blocks.decodedSize(frame.header.content_size);
+            const decoded_min = decoded_size orelse blocks.uncompressed_decoded;
             if (decoded_min > frame_decoded_max)
                 return error.OutputLimitExceeded;
-            if (frame.header.has_checksum) {
-                const end = try frame.available.end();
-                if (offset > end or end - offset < 4)
-                    return error.TruncatedFrame;
-                offset += 4;
-            }
+            const end = try source_frame.endAfterChecksum(frame, blocks.end_offset);
             return .{
                 .info = .{
                     .content_size = frame.header.content_size,
@@ -489,7 +456,7 @@ pub fn Facade(comptime Support: type) type {
                     .block_size_max = frame.header.block_size_max,
                     .dictionary_id = frame.header.dictionary_id,
                     .decoded_size = decoded_size,
-                    .frame_end_offset = offset,
+                    .frame_end_offset = end,
                 },
                 .decoded_min = decoded_min,
             };

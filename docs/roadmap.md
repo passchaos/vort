@@ -9,6 +9,8 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zstd exposes header-only first-frame spans and cumulative decoded bounds
+  for slices and random-access sources. [Frame scan](formats/zstd-frame-scan.md)
 - Brotli incremental encoders can lend completed compressed bytes directly
   to callers, with the same counters as copied output.
   [Encoder output borrowing](formats/brotli-borrowed-output.md#encoder-wire-bytes)

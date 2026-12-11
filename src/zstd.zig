@@ -1441,6 +1441,10 @@ test "Zstd in-place frame decode contracts" {
     try @import("zstd/frame/in_place_tests.zig").contracts(@This());
 }
 
+test "Zstd frame scan contracts" {
+    try @import("zstd/source/scan_tests.zig").contracts(@This());
+}
+
 pub const FrameDecodeOptions = struct {
     format: FrameFormat = .standard,
     dictionary: ?NativeDictionary = null,
@@ -5664,6 +5668,15 @@ pub fn decodedFrameSizeLimitedWithDictionarySet(frame: []const u8, dictionary_se
 
 pub const ByteSource = byte_source.Source;
 pub const ByteSourceError = byte_source.Error;
+
+const source_scan = @import("zstd/source/scan.zig");
+pub const FrameScanOptions = source_scan.Options;
+pub const FrameScan = source_scan.FrameScan;
+pub const StreamScan = source_scan.StreamScan;
+pub const scanFrame = source_scan.scanFrame;
+pub const scanStream = source_scan.scanStream;
+pub const scanSourceFrame = source_scan.scanSourceFrame;
+pub const scanSourceStream = source_scan.scanSourceStream;
 
 const SourceDecodeSupport = struct {
     pub const HuffmanCodec = SourceHuffmanCodec;

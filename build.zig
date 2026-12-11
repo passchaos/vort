@@ -7352,6 +7352,21 @@ pub fn build(b: *std.Build) void {
     b.step("run-zstd-in-place-diff", "Compare overlapping-buffer decode with pinned libzstd")
         .dependOn(&zstd_in_place_diff.step);
 
+    const zstd_frame_scan_diff_exe = b.addExecutable(.{
+        .name = "vort-zstd-frame-scan-interop",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/zstd/frame_scan_interop.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+            .imports = &.{.{ .name = "vort", .module = vort_mod }},
+        }),
+    });
+    const zstd_frame_scan_diff = b.addRunArtifact(zstd_frame_scan_diff_exe);
+    if (b.args) |args| zstd_frame_scan_diff.addArgs(args);
+    b.step("run-zstd-frame-scan-diff", "Compare structural frame extents and decode bounds with libzstd")
+        .dependOn(&zstd_frame_scan_diff.step);
+
     const zstd_dictionary_trainer_compare_exe = b.addExecutable(.{
         .name = "vort-zstd-dictionary-trainer-compare",
         .root_module = b.createModule(.{
@@ -8456,6 +8471,7 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(&zstd_dictionary_probe_exe.step);
     check_step.dependOn(&zstd_full_dictionary_diff_exe.step);
     check_step.dependOn(&zstd_in_place_diff_exe.step);
+    check_step.dependOn(&zstd_frame_scan_diff_exe.step);
     check_step.dependOn(&zstd_dictionary_trainer_compare_exe.step);
     check_step.dependOn(&zstd_cover_trainer_compare_exe.step);
     check_step.dependOn(&dictionary_train_bench_exe.step);
