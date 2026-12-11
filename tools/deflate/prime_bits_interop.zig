@@ -71,8 +71,12 @@ pub fn main(init: std.process.Init) !void {
     var buffer: [512]u8 = undefined;
     var stdout = std.Io.File.stdout().writerStreaming(init.io, &buffer);
     if (args.next()) |arg| {
-        if (!std.mem.eql(u8, arg, "--retry-schedules") or args.next() != null) return error.UnknownArgument;
-        try @import("encoder_retry_schedule.zig").verify(init.gpa, &stdout.interface);
+        if (args.next() != null) return error.UnknownArgument;
+        if (std.mem.eql(u8, arg, "--retry-schedules")) {
+            try @import("encoder_retry_schedule.zig").verify(init.gpa, &stdout.interface);
+        } else if (std.mem.eql(u8, arg, "--source-decode")) {
+            try @import("source_decode_interop.zig").verify(init.gpa, &stdout.interface);
+        } else return error.UnknownArgument;
         return stdout.interface.flush();
     }
     var history: [RawDecoder.required_history_len]u8 = undefined;

@@ -21,6 +21,7 @@ pub const IncrementalDecoder = incremental_decoder.DecoderWithFormat(.{
     .distance_symbol_count = 32,
     .extended_length_285 = true,
 });
+pub const SourceDecoder = @import("deflate/decode/source.zig").Decoder(IncrementalDecoder);
 pub const IncrementalStoredEncoder = incremental_encoder.Encoder;
 pub const IncrementalEncoder = stream_encoder.Encoder;
 pub const EncodeOptions = encoder.EncodeOptions;

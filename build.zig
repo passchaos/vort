@@ -915,6 +915,10 @@ pub fn build(b: *std.Build) void {
     const deflate_prime_bits_wasm = b.step("check-deflate-prime-bits-wasm", "Compile Deflate output bit priming contracts for WASI");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_prime_bits_wasm, "deflate", "deflate-prime-bits", "Deflate output bit priming", "Validate spliced raw Deflate frames and encoder lifecycle");
     wasm_check_step.dependOn(deflate_prime_bits_wasm);
+    const deflate_source_decode_wasm = b.step("check-deflate-source-decode-wasm", "Compile callback Deflate decoding contracts for WASI");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-source-decode", "Deflate source decode", "Validate resumable Deflate source and sink decoding");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-borrowed-output", "Deflate borrowed output", "Validate direct Deflate decoding into caller history");
+    wasm_check_step.dependOn(deflate_source_decode_wasm);
     wasm_check_step.dependOn(@import("build/zstd_huffman_fallback.zig").register(b, target, optimize));
     const zstd_external_sequence_wasm = b.step("check-zstd-external-sequence-wasm", "Compile Zstd external sequence encoding for WASI");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_external_sequence_wasm, "zstd", "zstd-external-sequence", "Zstd external sequence encoding", "Validate Zstd external match sequences and block boundaries");
@@ -2392,6 +2396,10 @@ pub fn build(b: *std.Build) void {
     deflate_encoder_retry_diff.addArg("--retry-schedules");
     b.step("run-deflate-encoder-retry-diff", "Cross-decode recovered stored Deflate streams with libz")
         .dependOn(&deflate_encoder_retry_diff.step);
+    const deflate_source_decode_diff = b.addRunArtifact(deflate_prime_bits_interop_exe);
+    deflate_source_decode_diff.addArg("--source-decode");
+    b.step("run-deflate-source-decode-diff", "Compare callback raw Deflate decoding with inflateBack")
+        .dependOn(&deflate_source_decode_diff.step);
     const deflate_reset_keep_interop_exe = b.addExecutable(.{
         .name = "vort-deflate-reset-keep-interop",
         .root_module = b.createModule(.{

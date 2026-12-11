@@ -380,6 +380,9 @@ The library is under active development. Its current capabilities include:
   changes through `DeflateParams` and `requestParams()`; raw recovery APIs scan
   full-flush `00 00 ff ff` markers and decode or incrementally resume the next
   independent segment after payload corruption;
+- [callback raw Deflate and Deflate64 decoding](docs/formats/deflate-source-decode.md)
+  through `ByteSource` and `ByteSink` with direct history-ring output,
+  resumable short transfers and exact next-input offsets;
 - incremental gzip supports [rsync-friendly boundaries](docs/formats/gzip-rsyncable.md),
   also available as `encode-gzip-best-file <in> <out> [level] --rsyncable`;
   `decode-gzip-file - -` and `encode-gzip-best-file - -` provide

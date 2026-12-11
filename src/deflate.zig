@@ -519,9 +519,14 @@ const IncrementalGzipBestEncoderCodec = struct {
 pub const GzipIncrementalBestEncoder = incremental_fixed_encoder.GzipEncoder(IncrementalGzipBestEncoderCodec);
 pub const RawDeflateIncrementalStoredDecoder = incremental_stored_decoder.Decoder;
 pub const RawDeflateIncrementalFixedLiteralDecoder = incremental_fixed_literal_decoder.Decoder;
+pub const RawDeflateSourceDecoder = @import("deflate/decode/source.zig").Decoder(RawDeflateIncrementalFixedLiteralDecoder);
 pub const BlockBoundaryPosition = @import("deflate/incremental/block_boundary_position.zig").Position;
 pub const DecodeMark = @import("deflate/incremental/decode_mark.zig").DecodeMark;
 pub const BlockRestartPoint = @import("deflate/incremental/block_restart.zig").Point;
+
+test "Deflate source decode contracts" {
+    try @import("deflate/decode/source_tests.zig").contracts(@This());
+}
 
 const IncrementalZlibDecoderCodec = struct {
     pub const Error = deflate.Error;
