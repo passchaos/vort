@@ -802,8 +802,9 @@ memory comparison.
 
 The [December 12 functionality review](codec-functionality-20261212.md)
 records current three-codec gates, the repaired Brotli dictionary validation
-and legacy Zstd seekable ranges. Its remaining recovery items have concrete
-fixtures and precede the next performance comparison.
+and legacy Zstd seekable ranges. The follow-up closes Deflate callback
+full-flush recovery, Zstd callback output-cap retry within an active frame
+and Brotli history-copy error classification with independent fixtures.
 
 1. Measure current public APIs against versioned competitors on shared
    text/JSON/source/log/binary/small/already-compressed corpora, beginning with

@@ -47,18 +47,31 @@ variants, `run-br-incremental-fuzz-smoke`, `run-br-prefix-decode-diff`,
   ranges per archive, including both boundaries and the full plaintext.
   [Source seekable contracts](../formats/zstd-source-seekable.md)
 
-## Remaining recovery work
+## Callback recovery and Brotli error classification
 
-- Deflate incremental recovery can scan to a full-flush marker in a damaged
-  payload. The callback Source facade has no entry for that recovery. In a
-  gzip fixture, zlib-ng 1.3.2 reports a data error at offset 11, synchronizes
-  at 49, and completes at 78 with `RECOVERABLE SUFFIX!`. This is a
-  Source recovery item. [Incremental full-flush recovery](../formats/deflate-wide-decode.md#recover-at-a-full-flush-point)
-- Zstd Source can retry header admission. A frame with no content-size field
-  can reach an output cap inside its body after publishing an early block.
-  A two-Raw-block fixture reproduces this at a 3-byte cap with a 9-byte
-  decoded frame. Resuming at the blocked block would avoid replaying
-  delivered output. [Source checkpoint and output semantics](../formats/zstd-source-output.md#resume-writes-within-a-frame)
+- The Deflate Source decoders now expose `syncToFullFlush`. Twelve cases
+  per reference compare the marker offset, recovered plaintext and consumed
+  extent with zlib 1.2.11 and zlib-ng 1.3.2. They cover raw, zlib, gzip and
+  auto-detection with both single-byte and buffered reads. The old zlib
+  release reports an ISIZE mismatch after emitting the expected recovered
+  gzip output and consuming the full footer. Vort applies the caller's
+  configured footer checks. Native, x86 and WASI coverage also includes
+  Deflate64 and callback failures midway through a marker or write.
+  [Callback recovery contract](../formats/deflate-wide-decode.md#recover-a-callback-source)
+- Zstd Source can retain a decoded block that reaches the output cap and
+  continue after a limit update. The 3-byte cap and 9-byte two-Raw-block
+  fixture resumes without reading the retained block or publishing its
+  predecessor again. Native, x86 and WASI tests also cover compressed blocks,
+  magicless and legacy frames, and verified publication. libzstd 1.6.0
+  independently decodes the unpledged compressed fixture to 3,047 bytes.
+  [Frame output cap contract](../formats/zstd-source-output.md#retry-an-output-cap-within-a-frame)
+- Brotli's nine-byte fixture `420000084458401211` requests a history copy
+  past the current meta-block. libbrotli v1.2.0 reports
+  `FORMAT_BLOCK_LENGTH_2`. A one-byte history cap now preserves Vort's
+  `CorruptFrame` error. The legal `aaaa` control still reports its history
+  capacity failure. The regressions cover the fast and general classifiers,
+  incremental input fragmentation, and Source decoding.
+  [History error fixtures](../../src/br/incremental/history_error_tests.zig)
 
 The [three-codec decode matrix](decode/current-baseline-20261212/README.md)
 and [callback baseline](decode/zstd-source-sink-20261212/README.md) describe

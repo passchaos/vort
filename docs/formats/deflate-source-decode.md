@@ -37,10 +37,14 @@ allow another call to `pump` with the same stable source and destination.
 Retry starts at the failed absolute offset and drains any retained output
 before advancing Inflate. A callback's successful return counts its committed
 bytes. A zero-byte read before stream completion yields `TruncatedFrame`.
-Format and output-limit failures are sticky for the decoder. Its snapshot
-reports compressed bytes accepted by Inflate, decoded bytes, committed sink
-bytes, and the sizes of the buffered input and pending output. After success,
-`pump` returns the same result without calling either callback.
+Format and output-limit failures are sticky across ordinary pumps. For a
+payload data error, explicitly call `syncToFullFlush(source, sink)` to
+search the remaining input and resume at a marker.
+[Callback full-flush recovery](deflate-wide-decode.md#recover-a-callback-source)
+
+The snapshot reports compressed bytes accepted by Inflate, decoded bytes,
+committed sink bytes, and the sizes of buffered input and pending output.
+After success, `pump` returns the same result without calling either callback.
 The decoded count includes bytes generated before a codec error in the final
 decoder step. The sink count reflects completed writes.
 
@@ -95,6 +99,9 @@ counts. The borrowed wrapper steps update Adler-32 or CRC-32 and ISIZE from the
 history slices. A successful `pump` includes verification of the footer under
 those options. Bytes written before a later checksum failure remain in the
 sink, and `snapshot().output_written` reports those committed bytes.
+The ordinary zlib, gzip and auto-detecting wrappers support explicit payload
+recovery and apply the configured checks once the footer is reached.
+[Callback full-flush recovery](deflate-wide-decode.md#recover-a-callback-source)
 
 By default one member is decoded and the returned input offset points at its
 suffix. Enable `decode.allow_concatenated` for multiple members. The decoder
