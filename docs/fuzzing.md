@@ -492,6 +492,65 @@ The runner is compiled by the `check` graph and exits non-zero on any violated
 invariant. All three primary codecs (Zstd, Brotli, Deflate) now share the same
 bounded incremental schedule/canary fuzz shape.
 
+## Upstream callback decoder corpora
+
+### Deflate
+
+Prepare 13 fixtures from the pinned zlib-ng commit with the extraction
+script. The differential covers raw Deflate and both fixed and automatic
+zlib and gzip wrapper selection. It checks 1/1 and 23/17-byte read/write
+schedules, the complete member offset, and cut positions in the header,
+payload, and footer. Bytes published before a refusal must match both the
+reference's prefix length and its contents.
+
+```sh
+deflate_corpus=$(mktemp -d)
+zlib_ng_repo="$HOME/Work/zlib-ng"
+python3 tools/deflate/prepare_source_decode_corpus.py "$zlib_ng_repo" "$deflate_corpus"
+VORT_DEFLATE_UPSTREAM_CORPUS="$deflate_corpus" \
+  zig build -j2 run-deflate-wrapped-source-decode-diff
+VORT_DEFLATE_UPSTREAM_CORPUS="$deflate_corpus" \
+  zig build -j2 -Dzlib-ng-root="$zlib_ng_repo" run-deflate-wrapped-source-decode-diff
+```
+
+### Zstd
+
+Replay the upstream `golden-decompression` and `golden-decompression-errors`
+fixtures through the ordinary and verified Source sinks. The replay covers
+every nonempty proper byte prefix of the valid frames, callback EOF inside
+a declared range, and truncated concatenation. It checks the last complete
+frame offsets and the verified output prefix under three short-read limits.
+The report includes a SHA-256 for each compressed fixture.
+
+```sh
+zstd_repo="$HOME/Work/zstd"
+zig build -Doptimize=ReleaseSafe run-zstd-source-sink-diff -- \
+  --libzstd "$zstd_repo/lib/libzstd.so.1.6.0" \
+  --upstream-golden "$zstd_repo/tests"
+```
+
+### Brotli
+
+Use Brotli's checked-in `tests/testdata` with the existing Source
+differential. The tool pairs `name.compressed` and `name.compressed.N`
+with the upstream plaintext `name`, following Brotli's compatibility tests.
+It checks complete streams and the distinct start, midpoint, and final-byte
+cuts. All four Vort combinations of caller or owned history and progressive
+or verified publication run with one-byte and uneven callbacks. The
+reference must consume the entire complete wire and request more input on
+each cut. The source callbacks enforce the declared input range. Progressive
+writes must match the plaintext prefix, and verified cuts require zero sink
+calls. The report hashes the sorted fixture names and both byte contents.
+
+```sh
+brotli_repo="$HOME/Work/brotli"
+zig build -Doptimize=ReleaseFast run-br-source-decode-diff -- \
+  --upstream-testdata "$brotli_repo/tests/testdata"
+LD_LIBRARY_PATH="$brotli_repo/build-vort" \
+  zig build -Doptimize=ReleaseFast run-br-source-decode-diff -- \
+  --upstream-testdata "$brotli_repo/tests/testdata"
+```
+
 ## 2026-11-15: coverage-guided entry for the incremental drivers
 
 `tools/incremental_fuzz_libfuzzer.zig` exports

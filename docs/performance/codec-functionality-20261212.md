@@ -201,3 +201,24 @@ Vort fixtures through both history modes, four strict trailing refusals
 with zero sink calls, and two transitions using prefetched bytes. The
 resumed output and stream boundaries match the reference.
 [Verified Source contract](../formats/brotli-source-decode.md#publish-after-stream-validation)
+
+## Upstream callback decoder corpus replay
+
+The decoder source is `523a56a`. Each corpus runs through the public source
+and sink APIs. Both the input and output offsets start above 4 GiB.
+
+| Format | Pinned corpus and reference | Coverage |
+| --- | --- | --- |
+| Deflate | zlib-ng `a04670521df1c4274a23b7fc78478509838f74a2`, system zlib 1.2.11 and the zlib-ng compatibility library reporting 1.3.2.zlib-ng | Each reference passes 34 complete decodes and 130 truncated runs over 13 official raw, zlib and gzip fixtures. The two schedules compare the compressed extent and plaintext prefix. |
+| Zstd | facebook/zstd `01b7154f1172432f8abe9b3bb9909e14a1176b7d`, libzstd 1.6.0 | Four valid and three invalid golden wires, 131,158 nonempty proper prefixes, early callback EOF and four concatenation cases. The three read sizes and both publication modes complete 787,038 Source runs. Interrupted verified frames preserve their last complete frame checkpoint and output prefix. |
+| Brotli | google/brotli `558fc647cdaf391228d614ca85f711e02e4e583b`, libbrotli 1.0.9 and 1.2.0 | Each reference passes 90 complete and 216 cut replays over 45 compatibility wires and 108 distinct cut positions. Vort passes 180 complete and 432 cut runs in each publication mode across both history providers and read schedules. Verified cuts make zero sink calls. |
+
+The Deflate corpus SHA-256 is
+`3c1dc2e787c1c8eb9138a38e03150ed498f71d99082cdb4bc9c5aa2cf1fb19e3`.
+The Brotli corpus SHA-256 is
+`6e84c89253be782853fa4568a0e9c643766c794081346c4ae9c961cd46bf967b`.
+Each digest covers the fixture names and the wire and plaintext hashes in
+the driver's iteration order. The Zstd driver prints each wire SHA-256.
+The libzstd shared library used here has SHA-256
+`c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e`.
+[Replay commands](../fuzzing.md#upstream-callback-decoder-corpora)
