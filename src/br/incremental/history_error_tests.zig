@@ -1,6 +1,8 @@
 const std = @import("std");
 const br = @import("../../br.zig");
 const core = @import("../../core.zig");
+const SliceSource = @import("../../io/source.zig").SliceSource;
+const BufferSink = @import("../../io/sink.zig").BufferSink;
 const BitWriter = @import("../encoder/bit_writer.zig").Writer;
 
 fn singleton(writer: *BitWriter, symbol: usize, symbol_bits: u6) !void {
@@ -193,6 +195,90 @@ test "Brotli history errors keep real history exhaustion bounded and reset retry
             caller = br.IncrementalCopyStreamDecoder.initWithOptions(&history, .{ .expected_output_len = 128, .decode = decode });
             try drain(&capped, wire, "abcd" ** 32);
             try drain(&caller, wire, "abcd" ** 32);
+        }
+    }
+}
+
+// Both wires insert `aa` and copy two more bytes at distance two. The
+// first byte declares a meta-block length of either three or four.
+const overlong_history_copy = "\x42\x00\x00\x08\x44\x58\x40\x12\x11";
+const valid_history_copy = "\x62\x00\x00\x08\x44\x58\x40\x12\x11";
+const history_copy_progress: Failure = .{ .input = overlong_history_copy.len, .output = 2 };
+
+// A RAW prefix forces the general classifier even for an in-window distance.
+const history_decode_options = [_]br.DecodeOptions{ .{}, .{ .shared_dictionary = .{ .raw_prefixes = &.{"x"} } } };
+
+test "Brotli incremental decode policy rejects overlong history copies before checking history capacity" {
+    for (history_decode_options) |decode| {
+        for ([_]bool{ false, true }) |fragmented| {
+            try checkOwnedHistoryCopies(decode, fragmented);
+            try checkCallerHistoryCopies(decode, fragmented);
+        }
+    }
+}
+
+// Keep the large decoder states in separate call frames for WASI.
+noinline fn checkOwnedHistoryCopies(decode: br.DecodeOptions, fragmented: bool) !void {
+    var decoder = br.IncrementalStreamDecoder.initWithOptions(std.testing.allocator, .{ .max_history_len = 1, .decode = decode });
+    defer decoder.deinit();
+    try std.testing.expectEqualDeep(history_copy_progress, try expectFailure(&decoder, overlong_history_copy, "aa", error.CorruptFrame, fragmented));
+    try std.testing.expectEqualStrings("payload_corrupt", decoder.diagnostics().recoverability_hint_name);
+
+    decoder.reset();
+    try std.testing.expectEqualDeep(history_copy_progress, try expectFailure(&decoder, valid_history_copy, "aa", error.OutputLimitExceeded, fragmented));
+    try std.testing.expectEqualStrings("raise_output_limit", decoder.diagnostics().recoverability_hint_name);
+
+    try decoder.resetWithOptions(.{ .max_history_len = 4, .decode = decode });
+    try drain(&decoder, valid_history_copy, "aaaa");
+}
+
+noinline fn checkCallerHistoryCopies(decode: br.DecodeOptions, fragmented: bool) !void {
+    var history: [4]u8 = undefined;
+    var decoder = br.IncrementalCopyStreamDecoder.initWithOptions(history[0..1], .{ .decode = decode });
+    try std.testing.expectEqualDeep(history_copy_progress, try expectFailure(&decoder, overlong_history_copy, "aa", error.CorruptFrame, fragmented));
+    try std.testing.expectEqualStrings("copy", decoder.diagnostics().last_error_phase_name);
+
+    decoder.reset();
+    try std.testing.expectEqualDeep(history_copy_progress, try expectFailure(&decoder, valid_history_copy, "aa", error.InvalidMatch, fragmented));
+
+    decoder = br.IncrementalCopyStreamDecoder.initWithOptions(&history, .{ .decode = decode });
+    try drain(&decoder, valid_history_copy, "aaaa");
+}
+
+test "Brotli incremental decode policy rejects overlong history copies through the source decoder" {
+    const cases = [_]struct { wire: []const u8, cap: usize, failure: ?br.Error }{
+        .{ .wire = overlong_history_copy, .cap = 1, .failure = error.CorruptFrame },
+        .{ .wire = overlong_history_copy, .cap = 4, .failure = error.CorruptFrame },
+        .{ .wire = valid_history_copy, .cap = 1, .failure = error.OutputLimitExceeded },
+        .{ .wire = valid_history_copy, .cap = 4, .failure = null },
+    };
+    const decoder = try std.testing.allocator.create(br.SourceDecoder);
+    defer std.testing.allocator.destroy(decoder);
+    for (history_decode_options) |decode| {
+        for (cases) |case| {
+            var input: SliceSource = .{ .bytes = case.wire };
+            var output = BufferSink.init(std.testing.allocator);
+            defer output.deinit();
+            var scratch: [overlong_history_copy.len]u8 = undefined;
+            try decoder.initInto(.{
+                .decode = .{ .max_history_len = case.cap, .decode = decode },
+            }, std.testing.allocator, &scratch);
+            defer decoder.deinit();
+
+            const result = decoder.pump(input.source(), output.sink());
+            if (case.failure) |err| {
+                try std.testing.expectError(err, result);
+                const snapshot = decoder.snapshot();
+                try std.testing.expectEqual(@as(br.Counter, case.wire.len), snapshot.input_read);
+                try std.testing.expectEqual(@as(br.Counter, 2), snapshot.decoded_output);
+                try std.testing.expectError(err, decoder.pump(input.source(), output.sink()));
+                try std.testing.expectEqualDeep(snapshot, decoder.snapshot());
+            } else {
+                const complete = try result;
+                try std.testing.expectEqual(@as(br.Counter, case.wire.len), complete.input_read);
+                try std.testing.expectEqual(@as(br.Counter, 4), complete.output_written);
+                try std.testing.expectEqualStrings("aaaa", output.bytes.items);
+            }
         }
     }
 }

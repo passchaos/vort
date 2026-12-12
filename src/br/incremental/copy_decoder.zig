@@ -1110,11 +1110,11 @@ pub fn Decoder(comptime Codec: type) type {
             const distance = self.copy_distance;
             if (distance == 0 or distance > self.maxBackwardDistance()) return false;
             const remaining = self.decoded_len - self.total_output;
+            if (self.pending_copy > remaining) return self.fail(.copy, error.CorruptFrame);
             if (distance > self.history.len) {
                 self.history_capacity_exceeded = true;
                 return self.fail(.copy, error.InvalidMatch);
             }
-            if (self.pending_copy > remaining) return self.fail(.copy, error.CorruptFrame);
             if (self.update_distance_ring) pushLastDistance(&self.last_distances, distance);
             self.update_distance_ring = false;
             self.phase = .copy;
@@ -1141,6 +1141,7 @@ pub fn Decoder(comptime Codec: type) type {
             ) catch return self.fail(.copy, error.InvalidMatch);
             switch (target) {
                 .history => |distance| {
+                    if (self.pending_copy > remaining) return self.fail(.copy, error.CorruptFrame);
                     // A caller may intentionally provide a history ring smaller
                     // than the protocol window. Such a reference is still a
                     // history match, not a compound-dictionary distance.
@@ -1148,7 +1149,6 @@ pub fn Decoder(comptime Codec: type) type {
                         self.history_capacity_exceeded = true;
                         return self.fail(.copy, error.InvalidMatch);
                     }
-                    if (self.pending_copy > remaining) return self.fail(.copy, error.CorruptFrame);
                     if (self.update_distance_ring) pushLastDistance(&self.last_distances, distance);
                     self.update_distance_ring = false;
                     self.phase = .copy;
