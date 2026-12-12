@@ -896,6 +896,7 @@ pub fn build(b: *std.Build) void {
     wasm_check_step.dependOn(zstd_source_reverse_gates.compile_wasm);
     const zstd_source_sink_wasm = b.step("check-zstd-source-sink-wasm", "Compile Zstd source-to-sink contracts for WASI");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_source_sink_wasm, "zstd", "zstd-source-sink", "Zstd source sink contracts", "Validate Zstd frame-local source and sink retry");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_source_sink_wasm, "zstd", "zstd-source-verified-sink", "Zstd source verified sink publication", "Validate verified frames and resumable sink publication");
     wasm_check_step.dependOn(zstd_source_sink_wasm);
     const zstd_source_seekable_encode_probe = b.addExecutable(.{
         .name = "vort-zstd-source-seekable-encode-probe",

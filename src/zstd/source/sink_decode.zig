@@ -1,4 +1,4 @@
-//! Source-to-sink stream decoding with a retained decoded block across writes.
+//! Source-to-sink decoding with retained output across short writes.
 const std = @import("std");
 const core = @import("../../core.zig");
 const byte_source = @import("../../io/source.zig");
@@ -56,6 +56,14 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             none,
             current: Api.FrameExecutor,
             legacy: legacy.LegacyExecutor,
+            /// Compressed end of a validated frame whose plaintext is pending.
+            verified: u64,
+        };
+
+        const Verification = struct {
+            scratch: []u8,
+            staged_len: usize = 0,
+            required_len: ?Count = null,
         };
 
         location: *const Self,
@@ -68,6 +76,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         pending_header: ?source_frame.DataHeader = null,
         dictionary_wait: ?u32 = null,
         active: Active = .none,
+        verification: ?Verification = null,
         pending_output: []const u8 = &.{},
         written: Count = 0,
         complete_written: Count = 0,
@@ -79,8 +88,22 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         /// Bind the source and workspaces. Keep this decoder at the same
         /// address through every pump because an active frame borrows its state.
         pub fn init(self: *Self, source: byte_source.Source, workspace: Api.Workspace, options: Options) Error!void {
+            return self.initMode(source, workspace, null, options);
+        }
+
+        /// Stage one frame in caller scratch and deliver it after all frame
+        /// checks have passed. Retain scratch and workspaces across retries.
+        pub fn initVerified(self: *Self, source: byte_source.Source, workspace: Api.Workspace, frame_scratch: []u8, options: Options) Error!void {
+            return self.initMode(source, workspace, frame_scratch, options);
+        }
+
+        fn initMode(self: *Self, source: byte_source.Source, workspace: Api.Workspace, frame_scratch: ?[]u8, options: Options) Error!void {
             try block_limit.validate(options.decode.max_block_size);
             try output_alias.validateOperation(std.mem.asBytes(self), workspace, options.decode);
+            if (frame_scratch) |scratch| {
+                if (options.decode.ignore_checksum) return error.InvalidBlockPlan;
+                try validateFrameScratch(self, scratch, workspace, options.decode);
+            }
             const buffers = [_][]const u8{ workspace.history, workspace.staging, workspace.literal_page, workspace.sequence_page, workspace.legacy };
             for (buffers, 0..) |buffer, i| try output_alias.validateRegions(buffer, buffers[i + 1 ..]);
             if (options.input_offset > source.len) return error.TruncatedFrame;
@@ -94,7 +117,35 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                 .output_offset = options.output_offset,
                 .workspace = workspace,
                 .options = options.decode,
+                .verification = if (frame_scratch) |scratch| .{ .scratch = scratch } else null,
             };
+        }
+
+        /// Exact capacity for a pledged frame or the lower bound required by
+        /// the next staged block of an unpledged frame.
+        pub fn requiredFrameScratchLen(self: *const Self) ?Count {
+            return if (self.verification) |verification| verification.required_len else null;
+        }
+
+        /// Preserve the staged prefix when growing or moving frame scratch.
+        /// A verified span stays bound to its scratch until the sink drains it.
+        pub fn replaceFrameScratch(self: *Self, scratch: []u8) Error!void {
+            if (self.location != self or self.done or self.active == .verified) return error.InvalidStreamState;
+            if (self.failure) |err| return err;
+            const verification = if (self.verification) |*value| value else return error.InvalidStreamState;
+            try validateFrameScratch(self, scratch, self.workspace, self.options);
+            if (scratch.len < verification.staged_len) return error.OutputTooSmall;
+            @memmove(scratch[0..verification.staged_len], verification.scratch[0..verification.staged_len]);
+            verification.scratch = scratch;
+            if (verification.required_len) |needed|
+                if (needed <= scratch.len) {
+                    verification.required_len = null;
+                };
+        }
+
+        fn validateFrameScratch(self: *const Self, scratch: []u8, workspace: Api.Workspace, options: Api.StreamOptions) Error!void {
+            try output_alias.validateRegions(scratch, &.{std.mem.asBytes(self)});
+            try output_alias.validateOperation(scratch, workspace, options);
         }
 
         pub fn snapshot(self: *const Self) Snapshot {
@@ -127,6 +178,8 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             var options = self.options;
             options.dictionary = dictionary;
             try output_alias.validateOperation(std.mem.asBytes(self), self.workspace, options);
+            if (self.verification) |verification|
+                try validateFrameScratch(self, verification.scratch, self.workspace, options);
             self.options = options;
             self.dictionary_wait = null;
         }
@@ -143,6 +196,10 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                 switch (self.active) {
                     .current => |*executor| try self.driveFrame(executor, sink),
                     .legacy => |*executor| try self.driveFrame(executor, sink),
+                    .verified => |end| {
+                        try self.flushPending(sink);
+                        try self.finishPublication(end);
+                    },
                     .none => {
                         if (self.pending_header == null) {
                             const element = self.cursor.next() catch |err| {
@@ -169,6 +226,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                                 };
                                 return err;
                             }
+                            if (err == error.OutputTooSmall and self.requiredFrameScratchLen() != null) return err;
                             return self.reject(err);
                         };
                         self.pending_header = null;
@@ -182,35 +240,79 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             const remaining = self.options.total_decoded_max - self.complete_written;
             const options = Api.frameOptions(self.options, @min(self.options.frame_decoded_max, remaining));
             return switch (header) {
-                .data => |frame| .{ .current = try Api.openFrame(
-                    try Api.admitFrame(frame, options),
-                    self.workspace,
-                    options,
-                    null,
-                    &self.history,
-                    &self.frame_state,
-                ) },
-                .legacy => |frame| .{ .legacy = try Api.openLegacyFrame(frame, self.workspace, options, &self.history) },
+                .data => |frame| blk: {
+                    const admitted = try Api.admitFrame(frame, options);
+                    try self.admitFrameScratch(frame.header.content_size, options.frame_decoded_max);
+                    break :blk .{ .current = try Api.openFrame(admitted, self.workspace, options, null, &self.history, &self.frame_state) };
+                },
+                .legacy => |frame| blk: {
+                    if (frame.version == .v07)
+                        try self.admitFrameScratch(frame.header.content_size, options.frame_decoded_max);
+                    break :blk .{ .legacy = try Api.openLegacyFrame(frame, self.workspace, options, &self.history) };
+                },
             };
+        }
+
+        fn admitFrameScratch(self: *Self, declared: ?Count, limit: Count) Error!void {
+            if (self.verification == null) return;
+            const size = declared orelse return;
+            if (size > limit) return error.OutputLimitExceeded;
+            try self.requireFrameScratch(size);
+        }
+
+        fn requireFrameScratch(self: *Self, size: Count) Error!void {
+            const verification = &self.verification.?;
+            const available_output = std.math.maxInt(u64) - (self.output_offset + self.written);
+            if (size > available_output) return error.IntegerOverflow;
+            if (size > verification.scratch.len) {
+                verification.required_len = size;
+                return error.OutputTooSmall;
+            }
+            verification.required_len = null;
+        }
+
+        fn stageBlock(self: *Self, block: []const u8) Error!void {
+            const staged = self.verification.?.staged_len;
+            const size = count.addLocal(count.fromLocal(staged), block.len) catch |err| return self.reject(err);
+            self.requireFrameScratch(size) catch |err|
+                return if (err == error.OutputTooSmall) err else self.reject(err);
+            const verification = &self.verification.?;
+            const end: usize = @intCast(size);
+            @memcpy(verification.scratch[staged..end], block);
+            verification.staged_len = end;
         }
 
         fn driveFrame(self: *Self, executor: anytype, sink: byte_sink.Sink) Error!void {
             while (executor.phase != .done) {
                 if (executor.phase == .drain) {
-                    try self.flushPending(sink);
+                    if (self.verification != null)
+                        try self.stageBlock(executor.committedBytes() catch |err| return self.reject(err))
+                    else
+                        try self.flushPending(sink);
                     executor.discardCommittedBlock() catch |err| return self.reject(err);
                 } else {
                     executor.execute() catch |err| {
                         return if (executor.failure == null and source_input.isRetryable(err)) err else self.reject(err);
                     };
-                    if (executor.phase == .drain)
+                    if (executor.phase == .drain and self.verification == null)
                         self.pending_output = executor.committedBytes() catch |err| return self.reject(err);
                 }
             }
             const end = executor.frameEndOffset() catch |err| return self.reject(err);
+            if (self.verification) |verification| {
+                self.pending_output = verification.scratch[0..verification.staged_len];
+                self.active = .{ .verified = end };
+                return;
+            }
+            try self.finishPublication(end);
+        }
+
+        fn finishPublication(self: *Self, end: u64) Error!void {
             self.cursor.finishData(end) catch |err| return self.reject(err);
             count.advance(&self.data_frames, 1) catch |err| return self.reject(err);
             self.complete_written = self.written;
+            if (self.verification) |*verification| verification.staged_len = 0;
+            self.pending_output = &.{};
             self.active = .none;
         }
 

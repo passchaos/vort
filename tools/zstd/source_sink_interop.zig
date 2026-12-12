@@ -366,4 +366,6 @@ pub fn main(init: std.process.Init) !void {
         });
         try out.flush();
     }
+    try @import("source_verified_sink_interop.zig").verify(allocator, out, &runtime);
+    try out.flush();
 }
