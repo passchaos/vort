@@ -1,0 +1,127 @@
+{
+  "captured_at_utc": "2026-12-12T04:21:11.298640+00:00",
+  "command_config": {
+    "argv_template": [
+      "taskset",
+      "-c",
+      "{cpu}",
+      "{probe}",
+      "--input",
+      "{input}",
+      "--input-len",
+      "{input_len}",
+      "--input-chunk",
+      "{input_chunk}",
+      "--selection",
+      "{selection}",
+      "--lifecycle",
+      "{lifecycle}",
+      "--iterations",
+      "{iterations}",
+      "--pairs",
+      "{pairs}",
+      "--warmup",
+      "{warmup}"
+    ],
+    "corpus_files": [
+      "dickens",
+      "mozilla",
+      "mr",
+      "nci",
+      "ooffice",
+      "osdb",
+      "reymont",
+      "samba",
+      "sao",
+      "webster",
+      "x-ray",
+      "xml"
+    ],
+    "input_chunks": [
+      4096,
+      65536
+    ],
+    "iterations_by_input_len": {
+      "1048576": 4,
+      "65536": 32
+    },
+    "lifecycles": [
+      "cold",
+      "reused"
+    ],
+    "output_chunk": 65536,
+    "pairs": 8,
+    "selections": [
+      "fast",
+      "raw"
+    ],
+    "threads": 1,
+    "warmup": 2
+  },
+  "corpus_dir": "/home/passchaos/Work/corpora/silesia-20261025/files",
+  "cpu": 15,
+  "git_commit": "8cfd972a04088779242be7fd4e56368aab19dc99",
+  "git_status_porcelain": [],
+  "host": {
+    "features": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid mpx rdseed adx smap clflushopt intel_pt xsaveopt xsavec xgetbv1 xsaves dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp vnmi pku ospke md_clear flush_l1d arch_capabilities",
+    "kernel": "6.8.0-79-generic",
+    "machine": "x86_64",
+    "model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz"
+  },
+  "input_sha256": {
+    "dickens": {
+      "1048576": "afd479dd0e0339643530bf4ee3d10423265c515a06e7994bbe26ccba39aea9ab",
+      "65536": "134ad989a7b8b40c900a3b9c0f4895317dfd827d9e6e933895b08d2f4a8a8293"
+    },
+    "mozilla": {
+      "1048576": "d307112d2151eef3c035e308b0478e831f6039bdd9770bb753207b02e1fd579d",
+      "65536": "b0050240663f54371d372303eeaba0a59ab0758bcd565f4f639d06561e6bc996"
+    },
+    "mr": {
+      "1048576": "470f6baf5a1e97e0003e84ab6bebfa9ca680145630504b09c22d8653de91a4ac",
+      "65536": "cab7b6408934009a4bbfedb57beb4943bf5478cf8b3688d01f004e0422ebc651"
+    },
+    "nci": {
+      "1048576": "3d234780bf0ef1a8f13459589904c5f6b0abe8da8c3e2119f20201c6bea6010d",
+      "65536": "b01b411ac3b5ce2fbf37242c0c59d2d236d2f7039937c1b1a0f18f4cc02549fe"
+    },
+    "ooffice": {
+      "1048576": "1ed1cfc6b104bb390188e22082608ac8a79b59e367cdbb82796d99b980a9e2bd",
+      "65536": "9d30521922187d0a26f56cf2df85001f9585d0d4ec6a0a8797466afcc367f825"
+    },
+    "osdb": {
+      "1048576": "79c5f0f50af5dbb61368cfb91f735545ccc4de12062f6b62cf7f2bcd4290ef14",
+      "65536": "f8fe629325a07588118ba0b65880a87ded43ef249ccbc91f0e977bbacae0c125"
+    },
+    "reymont": {
+      "1048576": "fc42c772bf7961598b23936784396392710995c5273074d0f0aba226ef924e2a",
+      "65536": "a5ecaaabb133f1adf8de6062be6381d143e87f9f8050eea9b5be6f92b88c3c22"
+    },
+    "samba": {
+      "1048576": "fa8147ca0ce5941901483e5cb608fed67c84e1832148ca2b94b6101908c838d0",
+      "65536": "3e0420984c0f260ea7350734600cea9d8500b745e2e4b7dbd4d1da1d1adac421"
+    },
+    "sao": {
+      "1048576": "ac3e75948e2d88287758dd1e22bbe3ba45d92595b393202e300374a45559bc26",
+      "65536": "17cbd7166a47786139f60ba33b4e771ce0154f6fa56986883d129bc23f78ebee"
+    },
+    "webster": {
+      "1048576": "2e22bff2997b86befa1165366bd320c9535882009e4d5cd7c838542edf13baf2",
+      "65536": "262258811321382f9e4f44d2184b6b7fed0336cf831446d8336c47d6ccc2b32e"
+    },
+    "x-ray": {
+      "1048576": "7d21ad3a7773607c966985ba5abc0919081a8237d76123af1b7a909bbadcc67f",
+      "65536": "b5a07146616bcd7c2d10071d41e07d204de0ac629c4ca37d8e867ff00574d0d8"
+    },
+    "xml": {
+      "1048576": "f0e6a94c2cda4d451675ced3fb34ddc6a9186a210df053eee123905f7119c1af",
+      "65536": "e32aff2bebf00105a17dd57f5490c1986d17543cee837b42eb56b3e0e6f8e7f1"
+    }
+  },
+  "probe": "/home/passchaos/project-z/vort/zig-out/bin/vort-zstd-stable-input-bench",
+  "probe_sha256": "ad2a0425f952a6f48a487c23faee0f827e114aad01928d8cd93130e76a31f11f",
+  "python_version": "3.10.12",
+  "row_count": 192,
+  "runner_sha256": "0e6009cc023c2c92bdb7ddb0ce36407d6f0eb7a524736456f6ccf7a470a8f33c",
+  "schema": "vort.zstd.stable_input_manifest.v1"
+}

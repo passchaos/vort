@@ -1,0 +1,87 @@
+{
+  "benchmark_cpu": 15,
+  "build": "zig build -j3 -Dtarget=x86_64-linux-gnu -Dcpu=skylake+pku+sgx -Doptimize=ReleaseFast build-zstd-stable-input-bench --summary all",
+  "command": [
+    "/usr/bin/python3",
+    "tools/zstd/stable_input_matrix.py",
+    "run",
+    "--corpus-dir",
+    "/home/passchaos/Work/corpora/silesia-20261025/files",
+    "--probe",
+    "zig-out/bin/vort-zstd-stable-input-bench",
+    "--cpu",
+    "15",
+    "--out-dir",
+    "/tmp/vort-zstd-stable-input.HYphqGHI"
+  ],
+  "finished_utc": "2026-12-12T04:23:01.245154+00:00",
+  "governor": "powersave",
+  "intel_no_turbo": "0",
+  "matrix_exit": 0,
+  "ongoing_test_pid": 1336742,
+  "ongoing_test_starttime": "283339598",
+  "physical_core_threads": [
+    7,
+    15
+  ],
+  "started_utc": "2026-12-12T04:21:11.213965+00:00",
+  "test_affinity_after": {
+    "1336742": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  "test_affinity_before": {
+    "1336742": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  "test_affinity_during": {
+    "1336742": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ]
+  },
+  "test_running_after": true
+}

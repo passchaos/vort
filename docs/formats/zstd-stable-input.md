@@ -47,6 +47,10 @@ The reference gate cross-decodes both streams and checks short output,
 prefix growth, checksum and independent input-lifetime admission.
 [libzstd stable input contract](https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/zstd.h#L2136)
 
+The paired Silesia benchmark records stable and copied input throughput and
+encoder heap use for cold and reused serial encoders.
+[Fixed-core benchmark](../performance/zstd/stable-input-20261212/README.md)
+
 ```sh
 zig build -j2 test-zstd-stable-input test-zstd-stable-input-wasm
 zig build -j2 -Dtarget=x86-linux test-zstd-stable-input
