@@ -87,3 +87,21 @@ pub fn validateAliases(
             if (stable_output.overlaps(first, second))
                 return error.InvalidBlockPlan;
 }
+
+/// Prove that staging is the next contiguous reservation after the retained
+/// prefix. The caller still checks the entire backing against every page and
+/// state region before either reverse cursor can read from the source.
+pub fn validateContiguousOutput(
+    history: history_workspace.Binding,
+    frame_decoded: Count,
+    dictionary_len: usize,
+    staging: []u8,
+) Error!void {
+    if (dictionary_len != 0 or frame_decoded > count.fromLocal(history.limit))
+        return error.InvalidBlockPlan;
+    const prefix: usize = @intCast(frame_decoded);
+    if (history.head != prefix or history.len != prefix) return error.InvalidBlockPlan;
+    const unused = history.storage[prefix..history.limit];
+    if (staging.ptr != unused.ptr or staging.len > unused.len)
+        return error.InvalidBlockPlan;
+}

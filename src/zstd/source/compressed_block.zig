@@ -11,6 +11,7 @@
 //! A successfully executed block leases `staging[0..committedBytes().len]`
 //! until `drain` has consumed it. The caller must not reuse or mutate that
 //! storage while the lease is active.
+const std = @import("std");
 const core = @import("../../core.zig");
 const history_workspace = @import("../decode/history_workspace.zig");
 const stable_output = @import("../decode/stable_output.zig");
@@ -28,6 +29,8 @@ const Count = core.StreamCount;
 
 pub const Error = core.Error || source_input.Error;
 
+pub const HistoryCommit = enum { retain, retire, contiguous };
+
 pub const Limits = struct {
     /// Maximum decoded block size imposed by the frame format.
     block_decoded_max: usize,
@@ -36,6 +39,7 @@ pub const Limits = struct {
     frame_decoded_max: Count,
     expected_frame_size: ?Count = null,
     container_decoded_size: ?Count = null,
+    history_commit: HistoryCommit = .retain,
 };
 
 pub const Phase = enum {
@@ -155,12 +159,16 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 dictionary_history.len,
                 limits.block_decoded_max,
             );
+            if (limits.history_commit == .contiguous)
+                try workspace.validateContiguousOutput(history.*, committed.frame_decoded, dictionary_history.len, staging);
             try workspace.validateAliases(
                 prepared,
                 committed,
                 history,
                 dictionary_history,
-                staging,
+                // The contiguous reservation was proved to be in the
+                // unused tail of the fully checked history storage.
+                if (limits.history_commit == .contiguous) &.{} else staging,
                 literal_page,
                 sequence_page,
             );
@@ -210,6 +218,14 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
         /// advances `written` by the exact committed prefix reported by the
         /// literal stream; sequence reads remain atomic in their own cursor.
         pub fn execute(self: *Self) Error!void {
+            return self.executeMode(false);
+        }
+
+        pub fn executeInHistory(self: *Self) Error!void {
+            return self.executeMode(true);
+        }
+
+        fn executeMode(self: *Self, comptime contiguous: bool) Error!void {
             if (self.phase == .committed or self.phase == .drained)
                 return error.InvalidStreamState;
             if (self.failure != null) return error.InvalidStreamState;
@@ -218,7 +234,8 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 self.history.len != self.initial_history_len)
                 return error.InvalidStreamState;
 
-            execution.drive(self) catch |err| {
+            std.debug.assert((self.limits.history_commit == .contiguous) == contiguous);
+            execution.drive(self, contiguous) catch |err| {
                 if (!isRetryableSourceError(err)) self.failure = err;
                 return err;
             };

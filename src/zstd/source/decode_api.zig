@@ -497,9 +497,13 @@ pub fn Facade(comptime Support: type) type {
             parsed: Parsed,
             workspace: Workspace,
             options: Options,
-            container: ?struct {
-                decoded_size: Count,
-                collect_content_checksum: bool,
+            target: union(enum) {
+                frame,
+                sink: bool,
+                container: struct {
+                    decoded_size: Count,
+                    collect_content_checksum: bool,
+                },
             },
             history: *history_workspace.Binding,
             state: *Support.State,
@@ -516,6 +520,7 @@ pub fn Facade(comptime Support: type) type {
                 parsed.dictionary_content.len,
             );
             state.* = try Support.initialState(parsed.dictionary);
+            const container = if (target == .container) target.container else null;
             return FrameExecutor.init(
                 parsed.frame,
                 state,
@@ -531,6 +536,8 @@ pub fn Facade(comptime Support: type) type {
                     .ignore_checksum = options.ignore_checksum,
                     .collect_content_checksum = if (container) |entry| entry.collect_content_checksum else false,
                     .max_block_size = options.max_block_size,
+                    .retain_last_history = target != .sink,
+                    .history_as_output = target == .sink and target.sink and parsed.dictionary == null,
                 },
             );
         }
@@ -561,7 +568,7 @@ pub fn Facade(comptime Support: type) type {
                 parsed,
                 workspace,
                 options,
-                null,
+                .frame,
                 &history,
                 &state,
             );
@@ -600,7 +607,7 @@ pub fn Facade(comptime Support: type) type {
                 parsed,
                 workspace,
                 options,
-                null,
+                .frame,
                 &history,
                 &state,
             );

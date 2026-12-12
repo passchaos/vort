@@ -90,6 +90,14 @@ pub const Binding = struct {
         self.len = @min(self.limit, self.len +| bytes.len);
     }
 
+    /// Publish bytes decoded directly into the unused suffix of a linear ring.
+    pub fn commitContiguous(self: *Binding, end: usize) void {
+        std.debug.assert(self.window == self.limit and self.head == self.len);
+        std.debug.assert(self.len <= end and end <= self.limit);
+        self.len = end;
+        self.head = if (end == self.limit) 0 else end;
+    }
+
     /// Copy a span entirely in the retained ring, starting distance bytes
     /// before its end. The caller supplies disjoint destination storage.
     pub fn copyBack(self: Binding, distance: usize, destination: []u8) core.Error!void {

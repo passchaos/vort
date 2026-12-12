@@ -18,6 +18,7 @@ const Options = struct {
     iterations: usize = 1,
     rounds: usize = 6,
     warmup: usize = 2,
+    history_as_output: bool = false,
 
     fn parse(args: *std.process.Args.Iterator) !Options {
         const Key = enum {
@@ -29,6 +30,7 @@ const Options = struct {
             @"--iterations",
             @"--rounds",
             @"--warmup",
+            @"--history-as-output",
         };
         var options: Options = .{};
         while (args.next()) |arg| {
@@ -43,6 +45,7 @@ const Options = struct {
                 .@"--iterations" => options.iterations = try std.fmt.parseInt(usize, value, 10),
                 .@"--rounds" => options.rounds = try std.fmt.parseInt(usize, value, 10),
                 .@"--warmup" => options.warmup = try std.fmt.parseInt(usize, value, 10),
+                .@"--history-as-output" => options.history_as_output = try std.fmt.parseInt(u1, value, 10) != 0,
             }
         }
         if (options.input_path == null or options.encoded_path == null or options.reference_path == null)
@@ -172,6 +175,7 @@ const State = struct {
         const result = if (side == .vort) blk: {
             try self.vort_decoder.init(source, self.workspace, .{
                 .decode = .{ .total_decoded_max = self.plaintext.len },
+                .history_as_output = self.options.history_as_output,
             });
             break :blk try self.vort_decoder.pump(sink);
         } else try self.reference.decode(source, sink, self.reference_input, self.reference_output);
@@ -292,6 +296,7 @@ pub fn main(init: std.process.Init) !void {
     const report = .{
         .schema = "vort.zstd.source-sink-compare.v1",
         .lifecycle = "retained-workspaces",
+        .history_as_output = options.history_as_output,
         .vort_api = "ZstdSourceSinkDecoder.init+pump",
         .reference_api = "ZSTD_DCtx_reset(session_only)+ZSTD_decompressStream",
         .iterations = options.iterations,

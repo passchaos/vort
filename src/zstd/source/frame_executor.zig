@@ -50,6 +50,10 @@ pub const Limits = struct {
     ignore_checksum: bool = false,
     /// Retain the frame's decoded checksum for a container index.
     collect_content_checksum: bool = false,
+    /// Sink frames retire their history after the terminal block.
+    retain_last_history: bool = true,
+    /// Let a sink borrow plaintext from an unused history reservation.
+    history_as_output: bool = false,
 };
 
 pub const Phase = enum {
@@ -101,6 +105,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
         staged_len: usize = 0,
         drain_offset: usize = 0,
         last_block: bool = false,
+        lease_in_history: bool = false,
         hash_content: bool,
         frame_end_offset: u64 = 0,
         failure: ?Error = null,
@@ -170,6 +175,10 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 sequence_page,
             );
 
+            var admitted_limits = limits;
+            admitted_limits.history_as_output = limits.history_as_output and
+                dictionary_history.len == 0 and
+                (if (frame.header.content_size) |size| size <= count.fromLocal(history.limit) else false);
             return .{
                 .frame = frame,
                 .state = state,
@@ -178,7 +187,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 .staging = staging,
                 .literal_page = literal_page,
                 .sequence_page = sequence_page,
-                .limits = limits,
+                .limits = admitted_limits,
                 .hasher = StreamingXxHash64.init(0),
                 .hash_content = limits.collect_content_checksum or
                     (frame.header.has_checksum and !limits.ignore_checksum),
@@ -229,7 +238,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             }
             @memcpy(
                 destination[0..amount],
-                self.staging[self.drain_offset..][0..amount],
+                self.blockLease()[self.drain_offset..][0..amount],
             );
             self.drain_offset += amount;
             if (self.drain_offset == self.staged_len) {
@@ -242,11 +251,19 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
         /// Borrow the successful block lease before it has been fully drained.
         pub fn committedBytes(self: *const Self) Error![]const u8 {
             if (self.phase != .drain) return error.InvalidStreamState;
+            return self.blockLease();
+        }
+
+        fn blockLease(self: *const Self) []const u8 {
+            if (self.lease_in_history) {
+                const end: usize = @intCast(self.state.frame_decoded);
+                return self.history.storage[end - self.staged_len .. end];
+            }
             return self.staging[0..self.staged_len];
         }
 
         /// Release the committed block after inspecting its lease in place.
-        /// Bytes not copied to a destination still count as decoded history.
+        /// Keep the history needed by any subsequent block.
         pub fn discardCommittedBlock(self: *Self) Error!void {
             if (self.phase != .drain) return error.InvalidStreamState;
             self.finishBlock();
@@ -289,43 +306,83 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 self.next_header_offset,
                 self.limits.max_block_size,
             );
-            switch (block.header.kind) {
-                .raw => try self.executeRaw(block),
-                .rle => try self.executeRle(block),
-                .compressed => try self.executeCompressed(block),
-            }
+            const reservation = self.historyReservation();
+            if (reservation) |arena|
+                try self.executeInHistory(block, arena)
+            else
+                try self.executeOutput(block, false, {});
             self.next_header_offset = block.next_header_offset;
             self.last_block = block.header.last;
+            self.lease_in_history = reservation != null;
             self.block_index += 1;
             self.phase = .drain;
             self.drain_offset = 0;
         }
 
+        fn historyReservation(self: *const Self) ?[]u8 {
+            if (self.limits.history_as_output) {
+                // The completed prefix is bounded by the admitted frame size.
+                const prefix: usize = @intCast(self.state.frame_decoded);
+                const block_max = @min(self.frame.header.block_size_max, self.limits.max_block_size);
+                if (block_max != 0 and self.history.head == prefix and
+                    self.history.len == prefix and block_max <= self.history.limit - prefix)
+                {
+                    return self.history.storage[prefix..][0..block_max];
+                }
+            }
+            return null;
+        }
+
+        noinline fn executeInHistory(self: *Self, block: source_frame.BlockLayout, arena: []u8) Error!void {
+            return self.executeOutput(block, true, arena);
+        }
+
+        fn executeOutput(
+            self: *Self,
+            block: source_frame.BlockLayout,
+            comptime in_history: bool,
+            arena: if (in_history) []u8 else void,
+        ) Error!void {
+            switch (block.header.kind) {
+                .raw => try self.executeRaw(block, in_history, arena),
+                .rle => try self.executeRle(block, in_history, arena),
+                .compressed => try self.executeCompressed(block, in_history, arena),
+            }
+        }
+
         fn executeRaw(
             self: *Self,
             block: source_frame.BlockLayout,
+            comptime in_history: bool,
+            arena: if (in_history) []u8 else void,
         ) Error!void {
             const len = block.header.declared_len;
             if (block.header.wire_len != len or block.payload.len != len)
                 return error.CorruptFrame;
-            try block.payload.readExact(0, self.staging[0..len]);
-            try self.commitStaged(len, block.header.last);
+            const bytes = (if (in_history) arena else self.staging)[0..len];
+            try block.payload.readExact(0, bytes);
+            try self.commitStaged(bytes, block.header.last, in_history);
         }
 
         fn executeRle(
             self: *Self,
             block: source_frame.BlockLayout,
+            comptime in_history: bool,
+            arena: if (in_history) []u8 else void,
         ) Error!void {
             if (block.payload.len != 1) return error.CorruptFrame;
             const value = try block.payload.byte(0);
             const len = block.header.declared_len;
-            @memset(self.staging[0..len], value);
-            try self.commitStaged(len, block.header.last);
+            const bytes = (if (in_history) arena else self.staging)[0..len];
+            @memset(bytes, value);
+            try self.commitStaged(bytes, block.header.last, in_history);
         }
 
-        fn executeCompressed(
+        noinline fn executeCompressed(
             self: *Self,
             block: source_frame.BlockLayout,
+            comptime in_history: bool,
+            arena: if (in_history) []u8 else void,
         ) Error!void {
             var scratch: [source_huffman.maximum_scratch_len]u8 = undefined;
             var prepared = try compressed_block.prepare(
@@ -340,7 +397,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 self.state,
                 self.history,
                 self.dictionary_history,
-                self.staging,
+                if (in_history) arena else self.staging,
                 self.literal_page,
                 self.sequence_page,
                 .{
@@ -349,23 +406,33 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                     .frame_decoded_max = self.limits.frame_decoded_max,
                     .expected_frame_size = self.frame.header.content_size,
                     .container_decoded_size = self.limits.container_decoded_size,
+                    .history_commit = if (in_history)
+                        .contiguous
+                    else if (!block.header.last or self.limits.retain_last_history)
+                        .retain
+                    else
+                        .retire,
                 },
             );
-            try executor.execute();
+            if (in_history) try executor.executeInHistory() else try executor.execute();
             const committed = try executor.committedBytes();
             if (self.hash_content) self.hasher.update(committed);
             self.staged_len = committed.len;
         }
 
-        fn commitStaged(self: *Self, len: usize, last: bool) Error!void {
-            try self.validateGrowth(len, last);
-            self.history.append(self.staging[0..len]);
-            self.state.frame_decoded = try count.addLocal(
+        fn commitStaged(self: *Self, bytes: []const u8, last: bool, comptime in_history: bool) Error!void {
+            try self.validateGrowth(bytes.len, last);
+            const next = try count.addLocal(
                 self.state.frame_decoded,
-                len,
+                bytes.len,
             );
-            if (self.hash_content) self.hasher.update(self.staging[0..len]);
-            self.staged_len = len;
+            if (in_history)
+                self.history.commitContiguous(@intCast(next))
+            else if (!last or self.limits.retain_last_history)
+                self.history.append(bytes);
+            self.state.frame_decoded = next;
+            if (self.hash_content) self.hasher.update(bytes);
+            self.staged_len = bytes.len;
         }
 
         fn validateGrowth(self: *Self, additional: usize, last: bool) Error!void {

@@ -36,7 +36,7 @@ pub fn Cursor(comptime Codec: type) type {
         /// Return the next complete sequence, or null after exact bitstream end.
         /// Every error rolls back this sequence's logical bit consumption and
         /// leaves all semantic cursor state unchanged.
-        pub fn next(self: *Self) Error!?Codec.Sequence {
+        pub inline fn next(self: *Self) Error!?Codec.Sequence {
             if (self.remaining_count == 0) return null;
             const last = self.remaining_count == 1;
             const resident = if (self.resident_tables) |*tables|

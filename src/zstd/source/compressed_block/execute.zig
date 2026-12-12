@@ -9,18 +9,18 @@ const count = core.stream_count;
 
 pub const Error = core.Error || source_input.Error;
 
-pub fn drive(self: anytype) Error!void {
+pub fn drive(self: anytype, comptime contiguous: bool) Error!void {
     // Dispatch once to resume the interrupted operation. Each sequence then
     // records the same phases as it reads fields, copies literals, and matches.
     switch (self.phase) {
         .sequence => {},
         .sequence_literals => {
             try copyLiteralRun(self, .sequence_match);
-            try copyPendingMatch(self);
+            try copyPendingMatch(self, contiguous);
         },
-        .sequence_match => try copyPendingMatch(self),
-        .tail_literals => return copyTailAndCommit(self),
-        .finalize => return finishAndCommit(self),
+        .sequence_match => try copyPendingMatch(self, contiguous),
+        .tail_literals => return copyTailAndCommit(self, contiguous),
+        .finalize => return finishAndCommit(self, contiguous),
         .committed, .drained => return error.InvalidStreamState,
     }
 
@@ -29,14 +29,14 @@ pub fn drive(self: anytype) Error!void {
             try beginSequence(self, sequence);
             if (sequence.literal_len != 0)
                 try copyLiteralRun(self, .sequence_match);
-            try copyPendingMatch(self);
+            try copyPendingMatch(self, contiguous);
         }
     }
     self.phase = .tail_literals;
-    return copyTailAndCommit(self);
+    return copyTailAndCommit(self, contiguous);
 }
 
-fn beginSequence(self: anytype, sequence: anytype) Error!void {
+inline fn beginSequence(self: anytype, sequence: anytype) Error!void {
     if (sequence.literal_len > self.literals.remaining())
         return error.CorruptFrame;
     const sequence_len = std.math.add(
@@ -94,11 +94,22 @@ fn copyLiteralRun(self: anytype, next_phase: anytype) Error!void {
     self.phase = next_phase;
 }
 
-fn copyPendingMatch(self: anytype) Error!void {
+fn copyPendingMatch(self: anytype, comptime contiguous: bool) Error!void {
     if (self.written > self.staging.len or
         self.match_len > self.staging.len - self.written)
         return error.OutputTooSmall;
     const distance = self.match_offset;
+    if (contiguous) {
+        // Block initialization proved the prefix and staging are successive
+        // parts of the same arena, all within one frame window.
+        const prefix: usize = @intCast(self.initial_frame_decoded);
+        var written = prefix + self.written;
+        if (distance == 0 or distance > written) return error.InvalidMatch;
+        match_copy.append(self.history.storage[0..self.history.limit], &written, written - distance, self.match_len);
+        self.written = written - prefix;
+        self.phase = .sequence;
+        return;
+    }
     if (self.dictionary_history.len == 0 and distance != 0) {
         if (distance <= self.written) {
             // Sequence admission bounds written by the block limit, which
@@ -147,14 +158,14 @@ test "Zstd source ring matches preserve staging and history" {
     try @import("ring_match_tests.zig").contracts(copyPendingMatch);
 }
 
-fn copyTailAndCommit(self: anytype) Error!void {
+fn copyTailAndCommit(self: anytype, comptime contiguous: bool) Error!void {
     if (self.literal_run_remaining == 0) {
         const tail = self.literals.remaining();
         try validateGrowth(self, tail);
         self.literal_run_remaining = tail;
     }
     try copyLiteralRun(self, .finalize);
-    return finishAndCommit(self);
+    return finishAndCommit(self, contiguous);
 }
 
 fn validateGrowth(self: anytype, additional: usize) Error!void {
@@ -173,7 +184,7 @@ fn validateGrowth(self: anytype, additional: usize) Error!void {
         if (next_frame > expected) return error.SizeMismatch;
 }
 
-fn finishAndCommit(self: anytype) Error!void {
+fn finishAndCommit(self: anytype, comptime contiguous: bool) Error!void {
     var final_repeated_offsets = self.committed.repeated_offsets;
     if (self.sequences) |*cursor| {
         if (!cursor.isFinished()) return error.CorruptFrame;
@@ -196,7 +207,10 @@ fn finishAndCommit(self: anytype) Error!void {
 
     // Every operation below is infallible. History and frame state therefore
     // become visible as one successful block publication.
-    self.history.append(self.staging[0..self.written]);
+    if (contiguous)
+        self.history.commitContiguous(@intCast(next_frame_decoded))
+    else if (self.limits.history_commit == .retain)
+        self.history.append(self.staging[0..self.written]);
     if (self.prepared.pending_huffman) |pending| {
         if (pending.replace_on_block_success) {
             self.committed.huffman = pending.table;

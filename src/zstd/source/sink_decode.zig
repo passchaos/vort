@@ -161,6 +161,9 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
             retry_frame_admission_limits: bool = false,
             /// Retain a decoded block refused by the frame or stream output cap.
             retry_frame_output_limits: bool = false,
+            /// Borrow plaintext from history for known frames that fit. Sink
+            /// backing must be disjoint from every mutable workspace.
+            history_as_output: bool = false,
             /// Deliver admitted skippable payloads synchronously in bounded chunks.
             skippable_observer: ?SkippableObserver = null,
         };
@@ -197,6 +200,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
         admission_error: ?FrameAdmissionError = null,
         retry_frame_admission_limits: bool,
         retry_frame_output_limits: bool,
+        history_as_output: bool,
         output_failure: ?FrameOutputFailure = null,
         skippable_observer: ?SkippableObserver,
         dictionary_wait: ?u32 = null,
@@ -265,6 +269,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
                 .prefix_state = prefix_state,
                 .retry_frame_admission_limits = options.retry_frame_admission_limits,
                 .retry_frame_output_limits = options.retry_frame_output_limits,
+                .history_as_output = options.history_as_output,
                 .skippable_observer = options.skippable_observer,
                 .verification = if (frame_scratch) |scratch| .{ .scratch = scratch } else null,
                 .written = start.decoded_len,
@@ -786,7 +791,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
                     try self.admitKnownFrameSize(frame.header.content_size, options.frame_decoded_max);
                     if (self.retry_frame_output_limits and frame.header.content_size == null)
                         options.frame_decoded_max = std.math.maxInt(Count);
-                    break :blk .{ .current = try Api.openFrame(admitted, self.workspace, options, null, &self.history, &self.frame_state) };
+                    break :blk .{ .current = try Api.openFrame(admitted, self.workspace, options, .{ .sink = self.history_as_output }, &self.history, &self.frame_state) };
                 },
                 .legacy => |frame| blk: {
                     if (frame.version == .v07)

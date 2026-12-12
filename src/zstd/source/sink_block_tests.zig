@@ -18,6 +18,8 @@ const TrackingSink = struct {
     finish_calls: usize = 0,
     stop_after: ?usize = null,
     refusal: Refusal = .fail,
+    expected_lease: ?[]const u8 = null,
+    lease_output_start: usize = 0,
 
     fn sink(self: *TrackingSink) byte_sink.Sink {
         return .{ .context = self, .write_at = writeAt, .set_len = setLen, .max_write_size = 3 };
@@ -28,6 +30,12 @@ const TrackingSink = struct {
         self.calls += 1;
         if (offset != self.base + self.written or input.len == 0 or input.len > 3)
             return error.SinkWriteFailed;
+        if (self.expected_lease) |lease| {
+            if (self.written < self.lease_output_start) return error.SinkWriteFailed;
+            const position = self.written - self.lease_output_start;
+            if (position >= lease.len or input.len > lease.len - position or input.ptr != lease[position..].ptr)
+                return error.SinkWriteFailed;
+        }
         const stop = self.stop_after orelse self.bytes.len;
         if (self.written == stop) return switch (self.refusal) {
             .fail => error.SinkWriteFailed,
@@ -269,6 +277,160 @@ fn blocksAndElements(comptime Z: type) !void {
     try t.expectEqual(@as(usize, 0), target.finish_calls);
 }
 
+fn historyLeases(comptime Z: type) !void {
+    const first = "123wxyz";
+    const last = "wxyzwxy";
+    const plain = first ++ last;
+    // One sequence, no literals, RLE tables LL=0, OF=2, ML=4. Copy seven
+    // bytes at distance four, starting in the first block and overlapping.
+    const compressed = "\x00\x01\x54\x00\x02\x04\x07";
+    const lanes = [_]struct { pledged: bool, block_max: usize, second_in_history: bool }{
+        .{ .pledged = true, .block_max = compressed.len, .second_in_history = true },
+        .{ .pledged = true, .block_max = compressed.len + 1, .second_in_history = false },
+        .{ .pledged = false, .block_max = compressed.len, .second_in_history = false },
+    };
+    for (lanes) |lane| {
+        const pledged = lane.pledged;
+        const options: Z.SourceSinkDecoder.Options = .{
+            .decode = .{ .max_block_size = lane.block_max },
+            .history_as_output = true,
+        };
+        var fixture: common.Fixture = .{};
+        if (pledged)
+            common.appendDataHeader(&fixture, 0x24, null, plain.len)
+        else
+            common.appendDataHeader(&fixture, 0x04, 0, null);
+        common.appendRawBlock(&fixture, first, false);
+        const second = fixture.len;
+        common.appendBlockHeader(&fixture, 2, compressed.len, true);
+        fixture.appendSlice(compressed);
+        const footer = fixture.len;
+        common.appendChecksum(&fixture, plain);
+
+        var storage: Storage(1024) = .{ .history = @splat(canary) };
+        var workspace = storage.workspace(Z);
+        if (pledged) workspace.history = workspace.history[0..plain.len];
+        workspace.staging = workspace.staging[0..lane.block_max];
+        var output: [plain.len + 1]u8 = @splat(canary);
+        var target: TrackingSink = .{
+            .bytes = &output,
+            .expected_lease = if (pledged) workspace.history[0..first.len] else workspace.staging,
+        };
+        const sink = target.sink();
+        var input: common.TrackingSource = .{ .bytes = fixture.bytes(), .forbidden = &.{span(second, fixture.len)} };
+        var source = input.source();
+        source.max_read_size = 1;
+        var decoder: Z.SourceSinkDecoder = undefined;
+        try decoder.init(source, workspace, options);
+        const start: Z.SourceStreamCheckpoint = .{ .compressed_offset = 0 };
+
+        try expectEvent(Z, &decoder, sink, .{ .block = .{
+            .frame_input_offset = 0,
+            .next_input_offset = second,
+            .frame_output_written = first.len,
+            .next_output_offset = first.len,
+            .block_output_written = first.len,
+            .block_count = 1,
+            .last_block = false,
+        } });
+        try t.expect(!input.forbidden_read);
+        try t.expectEqualDeep(start, decoder.checkpoint());
+        try t.expectEqualStrings(first, output[0..first.len]);
+        try t.expectEqualStrings(first, storage.history[0..first.len]);
+        try t.expect(std.mem.allEqual(u8, output[first.len..], canary));
+
+        // Reject the final sequence byte, after the second block header and
+        // some of its payload have been read. No new bytes reach the sink.
+        const first_writes = target.calls;
+        const first_reads = input.bytes_returned;
+        var expected: Z.SourceSinkDecoder.Snapshot = .{
+            .next_input_offset = 0,
+            .next_output_offset = first.len,
+            .output_written = first.len,
+            .complete_output_written = 0,
+            .pending_output = 0,
+            .data_frames = 0,
+            .skippable_frames = 0,
+            .skippable_bytes = 0,
+            .done = false,
+        };
+        input.forbidden = &.{ span(0, second), span(footer - 1, fixture.len) };
+        try t.expectError(error.SourceReadFailed, decoder.pumpNextBlock(sink));
+        try t.expect(input.forbidden_read);
+        try t.expect(input.bytes_returned > first_reads + 3);
+        try t.expectEqual(first_writes, target.calls);
+        try t.expectEqualDeep(expected, decoder.snapshot());
+        try t.expectEqualDeep(start, decoder.checkpoint());
+        try t.expectEqualStrings(first, storage.history[0..first.len]);
+        try t.expect(std.mem.allEqual(u8, output[first.len..], canary));
+
+        input.forbidden_read = false;
+        input.forbidden = &.{ span(0, second), span(footer, fixture.len) };
+        target.expected_lease = if (lane.second_in_history) workspace.history[first.len..plain.len] else workspace.staging;
+        target.lease_output_start = first.len;
+        const paused = first.len + 3;
+        target.stop_after = paused;
+        try t.expectError(error.SinkWriteFailed, decoder.pumpNextBlock(sink));
+        expected.next_output_offset = paused;
+        expected.output_written = paused;
+        expected.pending_output = plain.len - paused;
+        try t.expect(!input.forbidden_read);
+        try t.expectEqualDeep(expected, decoder.snapshot());
+        try t.expectEqualDeep(start, decoder.checkpoint());
+        try t.expectEqualStrings(plain[0..paused], output[0..paused]);
+        try t.expect(std.mem.allEqual(u8, output[paused..], canary));
+
+        // A short arena tail returns to staging and retains the committed
+        // prefix. Staging leases on the terminal block leave history alone.
+        const retained = if (lane.second_in_history) plain.len else first.len;
+        try t.expectEqualStrings(plain[0..retained], storage.history[0..retained]);
+        try t.expect(std.mem.allEqual(u8, storage.history[retained..], canary));
+        const paused_reads = input.calls;
+        input.forbidden = &.{span(0, fixture.len)};
+        target.stop_after = null;
+        try expectEvent(Z, &decoder, sink, .{ .block = .{
+            .frame_input_offset = 0,
+            .next_input_offset = footer,
+            .frame_output_written = plain.len,
+            .next_output_offset = plain.len,
+            .block_output_written = last.len,
+            .block_count = 2,
+            .last_block = true,
+        } });
+        try t.expectEqual(paused_reads, input.calls);
+        try t.expect(!input.forbidden_read);
+        try t.expectEqualDeep(start, decoder.checkpoint());
+        try t.expectEqualStrings(plain, output[0..plain.len]);
+
+        const frame_writes = target.calls;
+        const footer_reads = input.bytes_returned;
+        input.forbidden = &.{ span(0, footer), span(fixture.len - 1, fixture.len) };
+        try t.expectError(error.SourceReadFailed, decoder.pumpNextBlock(sink));
+        try t.expectEqual(footer_reads + 3, input.bytes_returned);
+        expected.next_output_offset = plain.len;
+        expected.output_written = plain.len;
+        expected.pending_output = 0;
+        try t.expect(input.forbidden_read);
+        try t.expectEqualDeep(expected, decoder.snapshot());
+        try t.expectEqualDeep(start, decoder.checkpoint());
+        try t.expectEqual(frame_writes, target.calls);
+
+        input.forbidden_read = false;
+        input.forbidden = &.{span(0, footer)};
+        const completed: Z.SourceStreamCheckpoint = .{ .compressed_offset = fixture.len, .decoded_len = plain.len, .data_frames = 1 };
+        try expectEvent(Z, &decoder, sink, .{ .element = resultAt(Z, options, completed) });
+        try t.expectEqualDeep(completed, decoder.checkpoint());
+        try t.expectEqual(@as(?Z.SourceSinkDecoder.BlockResult, null), try decoder.pumpNextBlock(sink));
+        try t.expect(decoder.snapshot().done);
+        try t.expectEqual(frame_writes, target.calls);
+        try t.expectEqual(@as(usize, 0), target.finish_calls);
+        try t.expect(!input.forbidden_read);
+        try t.expectEqual(canary, output[plain.len]);
+        try t.expectEqualStrings(plain[0..retained], storage.history[0..retained]);
+        try t.expect(std.mem.allEqual(u8, storage.history[retained..], canary));
+    }
+}
+
 fn checksumFailure(comptime Z: type) !void {
     const plain = "sum";
     var fixture: common.Fixture = .{};
@@ -479,6 +641,7 @@ fn legacyBlock(comptime Z: type) !void {
 
 pub fn contracts(comptime Z: type) !void {
     try blocksAndElements(Z);
+    try historyLeases(Z);
     try checksumFailure(Z);
     try ignoredChecksumRetry(Z);
     try verifiedModeRejection(Z);
