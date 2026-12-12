@@ -10,6 +10,7 @@ pub const Context = struct {
     format: distance.Format = .standard,
     literal_mode: u2,
     disable_literal_context_modeling: bool = false,
+    base64: ?@import("../base64_literals.zig").Options = null,
     previous: [2]u8 = .{ 0, 0 },
     distance_parameters: distance.Parameters,
     compound_dictionary_size: usize = 0,

@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Brotli planned encoders can try a separate literal model for marked
+  Base64 payloads and select it by encoded cost.
+  [Base64 literal modeling](formats/brotli-base64-literals.md)
 - Zstd serial incremental encoding can commit complete wire blocks directly
   to caller slices, with a resumable capacity error.
   [Direct output](formats/zstd-direct-output.md)

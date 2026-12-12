@@ -52,6 +52,7 @@ const fast_fragment_one_pass = @import("br/encoder/fast_fragment_one_pass.zig");
 const fast_fragment_two_pass = @import("br/encoder/fast_fragment_two_pass.zig");
 const literal_context = @import("br/encoder/literal_context.zig");
 const literal_context_policy = @import("br/encoder/literal_context_policy.zig");
+const base64_literals = @import("br/encoder/base64_literals.zig");
 const literal_context_split = @import("br/encoder/literal_context_split.zig");
 const literal_entropy_plan = @import("br/encoder/literal_entropy_plan.zig");
 const literal_joint_context_split = @import("br/encoder/literal_joint_context_split.zig");
@@ -334,6 +335,8 @@ pub const HqDistanceFormat = encoder_distance.Format;
 pub const HqParseMode = hq_options.ParseMode;
 pub const HqCopyLengthPolicy = hq_options.CopyLengthPolicy;
 pub const EncodeMemoryProfile = total_budget.EncodeMemoryProfile;
+pub const Base64LiteralOptions = base64_literals.Options;
+
 pub const PlannedEncodeOptions = struct {
     /// Optional cap for all live encoder-owned requested heap during this
     /// operation, including retained storage and complete candidate wires.
@@ -351,6 +354,8 @@ pub const PlannedEncodeOptions = struct {
     /// Use one literal probability tree per literal block type. Dictionary
     /// context selection and distance contexts remain enabled independently.
     disable_literal_context_modeling: bool = false,
+    /// Consider a separate literal tree for marked Base64 payloads.
+    base64: ?Base64LiteralOptions = null,
     /// Explicit standard-window HQ command parsing for quality 10 or 11.
     /// Null preserves the established quality policy and complete wire.
     hq: ?HqOptions = null,
@@ -421,6 +426,10 @@ pub const PlannedEncodeOptions = struct {
 
 test "Brotli literal context control" {
     try @import("tests/br_literal_context_control/root.zig").contracts(@This());
+}
+
+test "Brotli Base64 literal options" {
+    try @import("br/encoder/base64_options_tests.zig").contracts(br);
 }
 test "Brotli prepared encode dictionary contracts" {
     try @import("br/encoder/prepared_dictionary_tests.zig").contracts(@This());
@@ -1977,6 +1986,7 @@ const IncrementalPlannedEncoderCodec = struct {
         level: PlannedCompressionLevel = .fast,
         quality: ?u4 = null,
         disable_literal_context_modeling: bool = false,
+        base64: ?Base64LiteralOptions = null,
         hq: ?HqOptions = null,
         hq_state: @import("br/encoder/hq_codec.zig").State = .{},
         mode: PlannedMode = .generic,
@@ -2046,6 +2056,7 @@ const IncrementalPlannedEncoderCodec = struct {
         state.level = .fast;
         state.quality = null;
         state.disable_literal_context_modeling = false;
+        state.base64 = null;
         state.hq = null;
         state.mode = .generic;
         state.adaptive_blocks = false;
@@ -2206,6 +2217,7 @@ const IncrementalPlannedEncoderCodec = struct {
         state.level = options.level;
         state.quality = options.quality;
         state.disable_literal_context_modeling = literal_context_policy.disabled(options);
+        state.base64 = options.base64;
         state.hq = options.hq;
         if (new_alias_resources) {
             state.hq_state = next_hq_resources;
@@ -4240,6 +4252,8 @@ pub const PlannedStreamChunksOptions = struct {
     quality: ?u4 = null,
     /// Same literal-only probability control as PlannedEncodeOptions.
     disable_literal_context_modeling: bool = false,
+    /// Consider a separate literal tree for marked Base64 payloads.
+    base64: ?Base64LiteralOptions = null,
     /// Same opt-in HQ controls as `PlannedEncodeOptions`.
     hq: ?HqOptions = null,
     /// Same explicit Large Window format selection as one-shot options.
@@ -4267,6 +4281,7 @@ pub const PlannedStreamChunksOptions = struct {
 
 fn validatePlannedStreamChunksOptions(options: PlannedStreamChunksOptions) Error!void {
     try validatePreparedObservers(options);
+    if (options.base64) |base64| try base64.validate();
     _ = try metadata_header.plan(options.metadata.len);
     if (options.hq) |hq| try hq.validate(options.quality orelse return error.InvalidBlockPlan);
     _ = try plannedSharedDictionarySize(options.shared_dictionary);
@@ -4291,6 +4306,11 @@ fn validatePlannedStreamChunksOptions(options: PlannedStreamChunksOptions) Error
     const max_block_len = if (options.hq != null) hq_options.max_block_len else planned_chunk_max_input_len;
     if (options.block_len > max_block_len)
         return error.InvalidBlockPlan;
+}
+
+fn hasBase64Region(input: []const u8, options: ?Base64LiteralOptions) bool {
+    const active = options orelse return false;
+    return base64_literals.hasRegion(input, active);
 }
 
 fn plannedStreamBlockLen(options: PlannedStreamChunksOptions) Error!usize {
@@ -5340,7 +5360,9 @@ fn encodePlannedStreamWithPreparedSharedDictionaryAlloc(
         }
     }
 
-    if (!commandPlanHasCopy(base_commands) and !try literal_entropy_policy.shouldTry(allocator, input)) {
+    if (!commandPlanHasCopy(base_commands) and !hasBase64Region(input, options.base64) and
+        !try literal_entropy_policy.shouldTry(allocator, input))
+    {
         var has_serialized_match = false;
         for (serialized_plans) |plan| has_serialized_match = has_serialized_match or plan != null;
         if (!has_serialized_match and
@@ -5357,6 +5379,7 @@ fn encodePlannedStreamWithPreparedSharedDictionaryAlloc(
     else
         .{
             .disable_literal_context_modeling = literal_context_policy.disabled(options),
+            .base64 = options.base64,
             .try_recent_distances = options.level != .fast,
             .try_literal_contexts = options.level == .ratio,
             .try_literal_split = options.level == .ratio,
@@ -5374,6 +5397,7 @@ fn encodePlannedStreamWithPreparedSharedDictionaryAlloc(
     var best = (if (options.level == .fast and options.quality == null)
         encodeCommandPlanWithOptionsAlloc(allocator, input, base_commands, null, &stats, .{
             .disable_literal_context_modeling = literal_context_policy.disabled(options),
+            .base64 = options.base64,
             .large_window = options.large_window,
             .window_bits = window_bits,
             .metadata = options.metadata,
@@ -5399,6 +5423,7 @@ fn encodePlannedStreamWithPreparedSharedDictionaryAlloc(
                 .large_window = options.large_window,
                 .window_bits = window_bits,
                 .metadata = options.metadata,
+                .base64 = options.base64,
                 .compound_dictionary_size = compound_size,
                 .literal_context_mode = @intCast(mode),
             },
@@ -5679,6 +5704,7 @@ fn plannedStreamChunksOptionsFromEncodeOptions(options: PlannedEncodeOptions) Er
         .level = options.level,
         .quality = options.quality,
         .disable_literal_context_modeling = literal_context_policy.disabled(options),
+        .base64 = options.base64,
         .hq = options.hq,
         .large_window = options.large_window,
         .mode = options.mode,
@@ -5700,6 +5726,7 @@ fn qualityWireOptions(schedule: quality_schedule.Schedule, options: PlannedEncod
     const q11 = schedule.quality == .q11;
     return .{
         .disable_literal_context_modeling = literal_context_policy.disabled(options),
+        .base64 = options.base64,
         .try_recent_distances = schedule.use_recent_distances,
         .try_literal_contexts = literal_context_policy.allowed(options, schedule.context.literal_contexts),
         .try_clustered_literal_contexts = literal_context_policy.allowed(options, schedule.context.cluster_contexts),
@@ -6024,7 +6051,7 @@ fn encodePlannedStreamQualityWithOptionsAllocRecorded(comptime trace_enabled: bo
         if (comptime builtin.is_test) test_split_plan_groups += 1;
     }
     var stats: encoder_stats.PlannedEncodeStats = .{};
-    var best = if (lz_plan.stats.matches == 0 and !try literal_entropy_policy.shouldTry(allocator, input))
+    var best = if (lz_plan.stats.matches == 0 and !hasBase64Region(input, options.base64) and !try literal_entropy_policy.shouldTry(allocator, input))
         try encodeStoredStreamRecorded(trace_enabled, trace, allocator, input, stream_options)
     else
         try encodeLazyCommandPlanAllocRecorded(trace_enabled, trace.withOrigin(.lazy), allocator, input, command_stream.commands, &stats, wire_options);
@@ -7109,10 +7136,10 @@ fn encodePlannedStreamOrStoredAlloc(allocator: std.mem.Allocator, input: []const
     const advertised_window_len = try plannedWindowLen(options.level, window_bits, options.large_window);
     const window_len = if (options.window_bits == null) lz77.default_window_len else if (options.large_window) @min(advertised_window_len, lz77.max_window_len) else advertised_window_len;
     const compressed = switch (options.level) {
-        .fast => encodePlannedStreamAllocForWindow(allocator, input, window_bits, options.large_window, window_len, options.metadata),
+        .fast => encodePlannedStreamAllocForWindow(allocator, input, window_bits, options.large_window, window_len, options.metadata, options.base64),
         .balanced => encodePlannedStreamLazyWithWireOptionsAlloc(allocator, input, .{
             .window_len = window_len,
-        }, .{ .disable_literal_context_modeling = literal_context_policy.disabled(options), .large_window = options.large_window, .window_bits = window_bits, .metadata = options.metadata }),
+        }, .{ .disable_literal_context_modeling = literal_context_policy.disabled(options), .base64 = options.base64, .large_window = options.large_window, .window_bits = window_bits, .metadata = options.metadata }),
         .ratio => unreachable,
     };
     var encoded = compressed catch |err| switch (err) {
@@ -7147,9 +7174,9 @@ fn encodePlannedStreamOrStoredAlloc(allocator: std.mem.Allocator, input: []const
     return chooseStoredIfSmallerWithOptions(allocator, input, encoded, .{ .large_window = options.large_window, .window_bits = window_bits, .metadata = options.metadata });
 }
 
-fn encodePlannedStreamAllocForWindow(allocator: std.mem.Allocator, input: []const u8, window_bits: u5, large_window: bool, window_len: usize, metadata: []const u8) Error![]u8 {
+fn encodePlannedStreamAllocForWindow(allocator: std.mem.Allocator, input: []const u8, window_bits: u5, large_window: bool, window_len: usize, metadata: []const u8, base64: ?Base64LiteralOptions) Error![]u8 {
     var stats: encoder_stats.PlannedEncodeStats = .{};
-    return encodePlannedStreamAllocWithStatsTimedForWindow(allocator, input, null, &stats, window_bits, large_window, window_len, metadata);
+    return encodePlannedStreamAllocWithStatsTimedForWindow(allocator, input, null, &stats, window_bits, large_window, window_len, metadata, base64);
 }
 
 /// Ratio-oriented planner variant using the shared lazy LZ77 parser. The wire
@@ -7412,7 +7439,7 @@ fn encodePlannedStreamRatioWithOptionsAlloc(allocator: std.mem.Allocator, input:
         .max_match = lz77.max_match_len,
     });
     defer lz_plan.deinit(allocator);
-    if (lz_plan.stats.matches == 0 and !try literal_entropy_policy.shouldTry(allocator, input)) {
+    if (lz_plan.stats.matches == 0 and !hasBase64Region(input, options.base64) and !try literal_entropy_policy.shouldTry(allocator, input)) {
         if (input.len <= ratio_static_dictionary_max_input_len) {
             return encodeRatioStaticDictionaryOrStoredAlloc(allocator, input, window_bits, options.large_window, options.metadata);
         }
@@ -7455,6 +7482,7 @@ fn encodePlannedStreamRatioWithOptionsAlloc(allocator: std.mem.Allocator, input:
     var stats: encoder_stats.PlannedEncodeStats = .{};
     const wire_options: LazyWireOptions = .{
         .disable_literal_context_modeling = literal_context_policy.disabled(options),
+        .base64 = options.base64,
         .try_recent_distances = true,
         .try_literal_split = true,
         .try_adaptive_literal_split = options.adaptive_literal_split,
@@ -8169,6 +8197,7 @@ const ratio_static_dictionary_candidate_capacity: usize = encodedStoredStreamBou
 
 fn validatePlannedEncodeOptions(input_len: usize, options: PlannedEncodeOptions) Error!void {
     try validatePreparedObservers(options);
+    if (options.base64) |base64| try base64.validate();
     _ = try metadata_header.plan(options.metadata.len);
     if (options.large_window) {
         _ = try resolvedPlannedWindowBits(options);
@@ -8367,6 +8396,7 @@ pub fn encodePlannedStreamLazyWithOptionsAlloc(allocator: std.mem.Allocator, inp
 
 const CommandPlanEncodeOptions = struct {
     disable_literal_context_modeling: bool = false,
+    base64: ?Base64LiteralOptions = null,
     prepared_common: ?*prepared_command_distance.Prepared = null,
     prepared_literal: ?*prepared_literal.State = null,
     /// Literal-only models borrowed within one immutable command group.
@@ -8378,6 +8408,7 @@ const CommandPlanEncodeOptions = struct {
     literal_context_candidate: ?literal_context_split.Candidate = null,
     literal_split: ?literal_block_split.Result = null,
     adaptive_literal_split: ?*const block_split_plan.Plan = null,
+    adaptive_literal_context_mode: u2 = literal_context.mode_lsb6,
     literal_entropy_plan: ?*const literal_entropy_plan.Plan = null,
     command_split: ?command_block_split.Result = null,
     adaptive_command_split: ?*const block_split_plan.Plan = null,
@@ -9435,6 +9466,39 @@ fn considerPlannedMetaBlockCommands(
     candidate_wire: *std.ArrayList(u8),
     best_wire: *std.ArrayList(u8),
 ) Error!void {
+    try considerRegularMetaBlockCommands(allocator, state, input, commands, policy, window_bits, compound_dictionary_size, start_byte, start_bit_index, wire_state, best, candidate_wire, best_wire);
+    const requested = state.base64 orelse return;
+    const split = (try base64_literals.chooseAlloc(allocator, input, commands, requested)) orelse return;
+    defer split.deinit(allocator);
+    const candidate = encodePlannedMetaBlockCandidate(allocator, candidate_wire, start_byte, start_bit_index, input, commands, wire_state, .{
+        .adaptive_literal_split = &split,
+        .large_window = state.large_window,
+        .use_recent_distances = policy.use_recent_distances,
+        .window_bits = window_bits,
+        .compound_dictionary_size = compound_dictionary_size,
+        .initial_previous = state.context_previous,
+    }) catch |err| switch (err) {
+        error.InvalidBlockPlan => return,
+        else => return err,
+    };
+    try retainSmallerMetaBlockCandidate(allocator, best, candidate_wire, best_wire, candidate);
+}
+
+fn considerRegularMetaBlockCommands(
+    allocator: std.mem.Allocator,
+    state: *IncrementalPlannedEncoderCodec.State,
+    input: []const u8,
+    commands: []const command_plan.Command,
+    policy: PlannedMetaBlockPolicy,
+    window_bits: u5,
+    compound_dictionary_size: usize,
+    start_byte: u8,
+    start_bit_index: u3,
+    wire_state: PlannedWireState,
+    best: *?PlannedMetaBlockCandidate,
+    candidate_wire: *std.ArrayList(u8),
+    best_wire: *std.ArrayList(u8),
+) Error!void {
     if (policy.fragment_variant == .q0 and !state.adaptive_blocks) {
         if (encodeQ0OnePassMetaBlockCandidate(
             allocator,
@@ -9843,6 +9907,7 @@ fn considerSerializedMetaBlockCommands(
     candidate_wire: *std.ArrayList(u8),
     best_wire: *std.ArrayList(u8),
     disable_literal_context_modeling: bool,
+    base64: ?Base64LiteralOptions,
 ) Error!void {
     const candidate = encodePlannedMetaBlockCandidate(
         allocator,
@@ -9854,6 +9919,7 @@ fn considerSerializedMetaBlockCommands(
         wire_state,
         .{
             .disable_literal_context_modeling = disable_literal_context_modeling,
+            .base64 = base64,
             .large_window = large_window,
             .window_bits = window_bits,
             .compound_dictionary_size = compound_dictionary_size,
@@ -10036,7 +10102,10 @@ fn considerPlannedMetaBlockPolicy(
             );
     }
     const q0_one_pass = policy.fragment_variant == .q0 and !state.adaptive_blocks;
-    const literal_entropy = if (match_count == 0 and policy.fragment_variant == null) try literal_entropy_policy.shouldTry(allocator, input) else false;
+    const literal_entropy = if (match_count == 0 and policy.fragment_variant == null)
+        hasBase64Region(input, state.base64) or try literal_entropy_policy.shouldTry(allocator, input)
+    else
+        false;
     const has_serialized_static = state.shared_dictionary.hasSerializedStatic();
     // Far-only matches remain eligible when the near parser has no copy and
     // the literal-only proposal cannot improve the stored block.
@@ -10117,6 +10186,7 @@ fn considerPlannedMetaBlockPolicy(
                         &state.candidate_wire,
                         &state.best_wire,
                         state.disable_literal_context_modeling,
+                        state.base64,
                     );
             }
         }
@@ -10802,6 +10872,7 @@ fn writeHqPlannedStreamMetaBlock(allocator: std.mem.Allocator, out: *std.ArrayLi
     const a = state.hq_state.budget.?.allocator();
     const context: hq_codec.wire.Context = .{
         .disable_literal_context_modeling = state.disable_literal_context_modeling,
+        .base64 = state.base64,
         .start_byte = if (out.items.len == 0) 0 else out.items[out.items.len - 1],
         .start_bit_index = state.bit_index,
         .window_bits = state.window_bits,
@@ -11051,6 +11122,7 @@ const planned_command_symbol_cache_capacity: usize = 128;
 const command_state_full_wire_slack_bytes: usize = 128;
 const LazyWireOptions = struct {
     disable_literal_context_modeling: bool = false,
+    base64: ?Base64LiteralOptions = null,
     /// Borrowed within one complete quality operation; owns charged counts.
     shared_context_proposals: ?*literal_context_split.ProposalWorkspace = null,
     /// Borrowed only within command_candidate_group for immutable commands.
@@ -11162,7 +11234,8 @@ fn encodePlannedStreamLazyWithWireOptionsAlloc(allocator: std.mem.Allocator, inp
         .max_match = lz77.max_match_len,
     });
     defer lz_plan.deinit(allocator);
-    if (lz_plan.stats.matches == 0 and !try literal_entropy_policy.shouldTry(allocator, input)) return error.InvalidBlockPlan;
+    if (lz_plan.stats.matches == 0 and !hasBase64Region(input, wire_options.base64) and
+        !try literal_entropy_policy.shouldTry(allocator, input)) return error.InvalidBlockPlan;
     const plan = try command_plan.buildAlloc(allocator, input, lz_plan.tokens);
     defer plan.deinit(allocator);
     var stats: encoder_stats.PlannedEncodeStats = .{};
@@ -11174,6 +11247,28 @@ fn encodeLazyCommandPlanAlloc(allocator: std.mem.Allocator, input: []const u8, c
 }
 
 fn encodeLazyCommandPlanAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, wire_options: LazyWireOptions) Error![]u8 {
+    const ordinary = try encodeRegularLazyCommandPlanAllocRecorded(trace_enabled, trace, allocator, input, commands, stats, wire_options);
+    const options = wire_options.base64 orelse return ordinary;
+    errdefer freeQualityRecorded(trace_enabled, trace, allocator, ordinary);
+    const split = (try base64_literals.chooseAlloc(allocator, input, commands, options)) orelse return ordinary;
+    defer split.deinit(allocator);
+    const shape: PreferredShape = .{ .use_recent_distances = wire_options.try_recent_distances };
+    var candidate_stats = stats.*;
+    const alternate = encodeCountedAdaptiveLiteralCandidateRecorded(trace_enabled, trace, allocator, input, commands, &candidate_stats, wire_options, shape, &split, ordinary) catch |err| switch (err) {
+        error.InvalidBlockPlan => return ordinary,
+        else => return err,
+    };
+    const candidate = alternate orelse return ordinary;
+    if (candidate.len >= ordinary.len) {
+        freeQualityRecorded(trace_enabled, trace, allocator, candidate);
+        return ordinary;
+    }
+    freeQualityRecorded(trace_enabled, trace, allocator, ordinary);
+    stats.* = candidate_stats;
+    return candidate;
+}
+
+fn encodeRegularLazyCommandPlanAllocRecorded(comptime trace_enabled: bool, trace: quality_profile.Recorder(trace_enabled), allocator: std.mem.Allocator, input: []const u8, commands: []const command_plan.Command, stats: *encoder_stats.PlannedEncodeStats, wire_options: LazyWireOptions) Error![]u8 {
     var profile_scope = trace.begin(.other, input.len, commands.len);
     defer profile_scope.finish();
     errdefer |err| profile_scope.failure(err);
@@ -11604,10 +11699,10 @@ pub fn encodePlannedStreamAllocWithStats(allocator: std.mem.Allocator, input: []
 }
 
 pub fn encodePlannedStreamAllocWithStatsTimed(allocator: std.mem.Allocator, input: []const u8, io: ?std.Io, stats: *encoder_stats.PlannedEncodeStats) Error![]u8 {
-    return encodePlannedStreamAllocWithStatsTimedForWindow(allocator, input, io, stats, default_window_bits, false, lz77.default_window_len, "");
+    return encodePlannedStreamAllocWithStatsTimedForWindow(allocator, input, io, stats, default_window_bits, false, lz77.default_window_len, "", null);
 }
 
-fn encodePlannedStreamAllocWithStatsTimedForWindow(allocator: std.mem.Allocator, input: []const u8, io: ?std.Io, stats: *encoder_stats.PlannedEncodeStats, window_bits: u5, large_window: bool, window_len: usize, metadata: []const u8) Error![]u8 {
+fn encodePlannedStreamAllocWithStatsTimedForWindow(allocator: std.mem.Allocator, input: []const u8, io: ?std.Io, stats: *encoder_stats.PlannedEncodeStats, window_bits: u5, large_window: bool, window_len: usize, metadata: []const u8, base64: ?Base64LiteralOptions) Error![]u8 {
     if (input.len < 5 or input.len > max_uncompressed_meta_block_len) return error.InvalidBlockPlan;
     const lz_start = if (io) |active| std.Io.Clock.awake.now(active) else null;
     const lz_plan = try lz77.hashGreedyPlanAutoTinyAlloc(allocator, input, .{
@@ -11621,12 +11716,13 @@ fn encodePlannedStreamAllocWithStatsTimedForWindow(allocator: std.mem.Allocator,
     defer lz_plan.deinit(allocator);
     if (io) |active| stats.lz77_ns = elapsedNs(lz_start.?, active);
     const command_start = if (io) |active| std.Io.Clock.awake.now(active) else null;
-    if (lz_plan.stats.matches == 0 and !try literal_entropy_policy.shouldTry(allocator, input)) return error.InvalidBlockPlan;
+    if (lz_plan.stats.matches == 0 and !hasBase64Region(input, base64) and
+        !try literal_entropy_policy.shouldTry(allocator, input)) return error.InvalidBlockPlan;
     const plan = try command_plan.buildAlloc(allocator, input, lz_plan.tokens);
     defer plan.deinit(allocator);
     if (io) |active| stats.command_plan_ns = elapsedNs(command_start.?, active);
     const wire_start = if (io) |active| std.Io.Clock.awake.now(active) else null;
-    const encoded = try encodeCommandPlanWithOptionsAlloc(allocator, input, plan.commands, io, stats, .{ .large_window = large_window, .window_bits = window_bits, .metadata = metadata });
+    const encoded = try encodeCommandPlanWithOptionsAlloc(allocator, input, plan.commands, io, stats, .{ .base64 = base64, .large_window = large_window, .window_bits = window_bits, .metadata = metadata });
     if (io) |active| stats.wire_ns = elapsedNs(wire_start.?, active);
     stats.input_bytes = input.len;
     stats.token_count = lz_plan.tokens.len;
@@ -11866,11 +11962,11 @@ pub const PlannedStreamEncoder = struct {
             }),
             .ratio => unreachable,
         };
-        if (stats.matches == 0 and !try literal_entropy_policy.shouldTry(allocator, input)) return encodeStoredStreamAlloc(allocator, input);
+        if (stats.matches == 0 and !hasBase64Region(input, options.base64) and !try literal_entropy_policy.shouldTry(allocator, input)) return encodeStoredStreamAlloc(allocator, input);
         _ = try command_plan.buildTrustedReuse(&self.commands, self.allocator, input, self.tokens.items);
         var stats_out: encoder_stats.PlannedEncodeStats = .{};
         const compressed = if (options.level == .balanced)
-            try encodeLazyCommandPlanAlloc(allocator, input, self.commands.items, &stats_out, .{ .disable_literal_context_modeling = literal_context_policy.disabled(options) })
+            try encodeLazyCommandPlanAlloc(allocator, input, self.commands.items, &stats_out, .{ .disable_literal_context_modeling = literal_context_policy.disabled(options), .base64 = options.base64 })
         else
             try encodeCommandPlanAlloc(allocator, input, self.commands.items, null, &stats_out);
         return chooseStoredIfSmaller(allocator, input, compressed);
@@ -12017,7 +12113,7 @@ pub const PlannedStreamEncoder = struct {
             }),
             .ratio => unreachable,
         };
-        if (stats.matches == 0 and !try literal_entropy_policy.shouldTry(self.allocator, input)) {
+        if (stats.matches == 0 and !hasBase64Region(input, options.base64) and !try literal_entropy_policy.shouldTry(self.allocator, input)) {
             try encodeStoredStreamAppend(self.allocator, &self.output, input);
             return self.output.items;
         }
@@ -12027,11 +12123,11 @@ pub const PlannedStreamEncoder = struct {
             ((self.commands.items.len == 2 and self.commands.items[0].has_copy and self.commands.items[0].isLz77() and self.commands.items[0].copy_len == 3) or
                 short_match_candidates.collect(self.commands.items).len != 0);
         if (balanced_alternatives) {
-            const encoded = try encodeLazyCommandPlanAlloc(self.allocator, input, self.commands.items, &stats_out, .{ .disable_literal_context_modeling = literal_context_policy.disabled(options) });
+            const encoded = try encodeLazyCommandPlanAlloc(self.allocator, input, self.commands.items, &stats_out, .{ .disable_literal_context_modeling = literal_context_policy.disabled(options), .base64 = options.base64 });
             defer self.allocator.free(encoded);
             try self.output.appendSlice(self.allocator, encoded);
         } else {
-            try encodeCommandPlanWithOptionsAppend(self.allocator, &self.output, input, self.commands.items, null, &stats_out, .{ .disable_literal_context_modeling = literal_context_policy.disabled(options) });
+            try encodeCommandPlanWithOptionsAppend(self.allocator, &self.output, input, self.commands.items, null, &stats_out, .{ .disable_literal_context_modeling = literal_context_policy.disabled(options), .base64 = options.base64 });
         }
         const stored_len = try encodedStoredStreamBound(input.len);
         if (self.output.items.len > stored_len) {
@@ -12063,6 +12159,7 @@ pub const PlannedStreamEncoder = struct {
             return encoded.len;
         }
         if (options.large_window or options.quality != null or options.window_bits != null or options.metadata.len != 0 or options.level != .fast or
+            hasBase64Region(input, options.base64) or
             (try plannedSharedDictionarySize(options.shared_dictionary)) != 0 or options.shared_dictionary.hasSerializedStatic())
         {
             // Route balanced through this encoder's retained token/command
@@ -14488,6 +14585,71 @@ fn initPlannedLiteralEncoder(lengths: *const [256]u4, alphabet: *const command_p
 }
 
 fn encodeCommandPlanWithOptionsWrite(allocator: std.mem.Allocator, writer: *BitWriter, input: []const u8, commands: []const command_plan.Command, io: ?std.Io, stats: *encoder_stats.PlannedEncodeStats, options: CommandPlanEncodeOptions) Error!void {
+    if (options.base64) |base64| {
+        if (try base64_literals.chooseAlloc(allocator, input, commands, base64)) |split| {
+            defer split.deinit(allocator);
+            return writeCommandPlanWithBase64(allocator, writer, input, commands, io, stats, options, &split);
+        }
+    }
+    return writeCommandPlan(allocator, writer, input, commands, io, stats, options);
+}
+
+fn writeCommandPlanWithBase64(
+    allocator: std.mem.Allocator,
+    writer: *BitWriter,
+    input: []const u8,
+    commands: []const command_plan.Command,
+    io: ?std.Io,
+    stats: *encoder_stats.PlannedEncodeStats,
+    options: CommandPlanEncodeOptions,
+    split: *const block_split_plan.Plan,
+) Error!void {
+    const first_bit = writer.bit_index;
+    const start_byte = writer.out.items.len - @intFromBool(first_bit != 0);
+    const previous_byte = if (first_bit != 0) writer.out.items[start_byte] else 0;
+    errdefer {
+        writer.out.items.len = start_byte + @intFromBool(first_bit != 0);
+        if (first_bit != 0) writer.out.items[start_byte] = previous_byte;
+        writer.bit_index = first_bit;
+    }
+    try writeCommandPlan(allocator, writer, input, commands, io, stats, options);
+    const primary_bits = writer.bitPosition() - bit_count_math.fromBytesAssumeBounded(start_byte);
+
+    var candidate: std.ArrayList(u8) = .empty;
+    defer candidate.deinit(allocator);
+    if (first_bit != 0) try candidate.append(allocator, previous_byte);
+    var candidate_writer = BitWriter{ .out = &candidate, .bit_index = first_bit };
+    var candidate_stats = stats.*;
+    var candidate_state: PlannedWireState = undefined;
+    const candidate_model = if (options.hq_model_output != null) try allocator.create(hq_codec.Model) else null;
+    defer if (candidate_model) |model| allocator.destroy(model);
+    var alternate = options;
+    alternate.literal_context_candidate = null;
+    alternate.use_utf8_text_contexts = false;
+    alternate.literal_split = null;
+    alternate.literal_entropy_plan = null;
+    alternate.adaptive_literal_split = split;
+    alternate.adaptive_literal_context_mode = options.literal_context_mode;
+    alternate.distance_context_trees = false;
+    alternate.hq_model_output = candidate_model;
+    alternate.final_wire_state = if (options.final_wire_state != null) &candidate_state else null;
+    writeCommandPlan(allocator, &candidate_writer, input, commands, io, &candidate_stats, alternate) catch |err| switch (err) {
+        error.InvalidBlockPlan => return,
+        else => return err,
+    };
+    if (candidate_writer.bitPosition() >= primary_bits) return;
+
+    // The shorter candidate also fits the capacity reserved by the first
+    // writer, including a previously shared partial byte.
+    writer.out.items.len = start_byte;
+    writer.out.appendSliceAssumeCapacity(candidate.items);
+    writer.bit_index = candidate_writer.bit_index;
+    stats.* = candidate_stats;
+    if (options.final_wire_state) |state| state.* = candidate_state;
+    if (options.hq_model_output) |model| model.* = candidate_model.?.*;
+}
+
+fn writeCommandPlan(allocator: std.mem.Allocator, writer: *BitWriter, input: []const u8, commands: []const command_plan.Command, io: ?std.Io, stats: *encoder_stats.PlannedEncodeStats, options: CommandPlanEncodeOptions) Error!void {
     _ = try metadata_header.plan(options.metadata.len);
     _ = try stream_count.addLocal(options.initial_output_pos, input.len);
     if (options.large_window)
@@ -15676,6 +15838,7 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
                 adaptive_literal_block_lengths.?,
                 &adaptive_literal_split_code.?,
                 &adaptive_literal_context_map.?,
+                options.adaptive_literal_context_mode,
                 options.distance_parameters,
                 &command_alphabet,
                 command_split_header,
@@ -16129,6 +16292,7 @@ fn encodeHqCommandsCandidate(allocator: std.mem.Allocator, source: hq_types.Sour
     var stats: PlannedEncodeStats = .{};
     try encodeCommandPlanWithOptionsWrite(allocator, &writer, source.input, commands, null, &stats, .{
         .disable_literal_context_modeling = context.disable_literal_context_modeling,
+        .base64 = context.base64,
         .large_window = context.format == .large_window,
         .hq_model_output = actual_model,
         .use_recent_distances = true,
@@ -35034,6 +35198,7 @@ fn writePlannedCompressedHeaderAdaptiveLiteralBlocks(
     literal_lengths: []const [256]u4,
     split_code: *const adaptive_block_code.Code,
     context_map: *const identity_context_map.Plan,
+    literal_mode: u2,
     distance_parameters: encoder_distance.Parameters,
     command_alphabet: *const command_plan.PrefixAlphabet,
     command_split: ?CommandBlockSplitHeader,
@@ -35067,7 +35232,7 @@ fn writePlannedCompressedHeaderAdaptiveLiteralBlocks(
     try writeDistanceBlockSwitchHeader(distance_capacity, allocator, writer, distance_split);
     try writer.writeBits(allocator, distance_parameters.npostfix, 2);
     try writer.writeBits(allocator, distance_parameters.ndirect_high, 4);
-    for (0..split.type_count) |_| try writer.writeBits(allocator, 0, 2);
+    for (0..split.type_count) |_| try writer.writeBits(allocator, literal_mode, 2);
     try writeBlockTypeCount(allocator, writer, @intCast(split.type_count));
     try context_map.write(allocator, writer);
     try writeDistanceTreeContextMap(distance_capacity, allocator, writer, distance_split);

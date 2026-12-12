@@ -882,6 +882,7 @@ pub fn build(b: *std.Build) void {
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, br_source_decode_wasm, "br", "br-source-decode", "Brotli source decode contracts", "Validate resumable Brotli callbacks and exact stream boundaries");
     wasm_check_step.dependOn(br_source_decode_wasm);
     const br_source_encode_wasm = b.step("check-br-source-encode-wasm", "Compile Brotli callback encoding contracts for WASI");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, br_source_encode_wasm, "br", "br-base64", "Brotli Base64 literal", "Validate Base64 literal grouping, framing, and encoder budgets");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, br_source_encode_wasm, "br", "br-source-encode", "Brotli source encode contracts", "Validate resumable Brotli source-to-sink encoding");
     wasm_check_step.dependOn(br_source_encode_wasm);
     const zlib_or_gzip_auto_gates = @import("build/zlib_or_gzip_auto.zig").register(b, target, optimize, vort_mod_releasefast);
@@ -6849,6 +6850,20 @@ pub fn build(b: *std.Build) void {
     if (b.args) |args| run_br_encoder_take_output_diff.addArgs(args);
     b.step("run-br-encoder-take-output-diff", "Compare copied and borrowed Brotli encoder output with libbrotli")
         .dependOn(&run_br_encoder_take_output_diff.step);
+    const br_base64_diff_exe = b.addExecutable(.{
+        .name = "vort-br-base64-interop",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/br/base64_interop.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+            .imports = &.{.{ .name = "vort", .module = vort_mod }},
+        }),
+    });
+    const run_br_base64_diff = b.addRunArtifact(br_base64_diff_exe);
+    if (b.args) |args| run_br_base64_diff.addArgs(args);
+    b.step("run-br-base64-diff", "Cross-decode Base64-aware Brotli streams with libbrotli")
+        .dependOn(&run_br_base64_diff.step);
     const br_encoder_retry_diff = b.addRunArtifact(br_encoder_take_output_diff_exe);
     br_encoder_retry_diff.addArg("--retry-schedules");
     if (b.args) |args| br_encoder_retry_diff.addArgs(args);
@@ -8708,6 +8723,7 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(&br_upstream_multiblock_diff_exe.step);
     check_step.dependOn(&br_source_decode_diff_exe.step);
     check_step.dependOn(&br_encoder_take_output_diff_exe.step);
+    check_step.dependOn(&br_base64_diff_exe.step);
     check_step.dependOn(&br_incremental_decode_memory_diff_exe.step);
     check_step.dependOn(br_stream_offset_gates.compile_probe);
     check_step.dependOn(br_prepared_dictionary_gates.compile_probe);
