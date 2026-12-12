@@ -1,4 +1,4 @@
-//! Compare wrapped Source block pauses and raw suffix restarts with libz.
+//! Compare Source block pauses and raw suffix restarts with libz.
 const std = @import("std");
 const codec = @import("codec");
 const reference = @import("checkpoint_reference.zig");
@@ -25,6 +25,86 @@ const Counts = struct {
     prefetched: usize = 0,
     rejected_checksums: usize = 0,
 };
+
+pub const HeaderCounts = struct {
+    runs: usize = 0,
+    kinds: [std.enums.values(reference.BlockKind).len]usize = @splat(0),
+    prefetched: usize = 0,
+    at_output_limit: usize = 0,
+
+    pub fn report(self: HeaderCounts, out: *std.Io.Writer) !void {
+        for (self.kinds) |count| if (count == 0) return error.MissingSourceBlockHeaderKind;
+        if (self.prefetched == 0 or self.at_output_limit == 0) return error.MissingSourceBlockHeaderCoverage;
+        try out.print(
+            "deflate_source_block_header_interop_ok runs={d} stored={d} fixed={d} dynamic={d} prefetched={d} at_output_limit={d}\n",
+            .{ self.runs, self.kinds[@intFromEnum(reference.BlockKind.stored)], self.kinds[@intFromEnum(reference.BlockKind.fixed)], self.kinds[@intFromEnum(reference.BlockKind.dynamic)], self.prefetched, self.at_output_limit },
+        );
+    }
+};
+
+pub fn verifyHeaders(comptime wrapper: reference.Wrapper, allocator: std.mem.Allocator, wire: []const u8, plain: []const u8, headers: []const reference.HeaderEnd, counts: *HeaderCounts) !void {
+    const bytes = try std.mem.concat(allocator, u8, &.{ wire, "trailing bytes beyond the member" });
+    defer allocator.free(bytes);
+    const Direct = switch (wrapper) {
+        .raw => codec.RawDeflateSourceDecoder,
+        .zlib => codec.ZlibSourceDecoder,
+        .gzip => codec.GzipSourceDecoder,
+    };
+    for (schedules) |schedule| {
+        try checkHeaders(Direct, bytes, wire.len, plain, headers, schedule, counts);
+        if (wrapper != .raw) try checkHeaders(Auto, bytes, wire.len, plain, headers, schedule, counts);
+    }
+}
+
+fn checkHeaders(comptime Decoder: type, bytes: []const u8, wire_len: usize, plain: []const u8, headers: []const reference.HeaderEnd, schedule: Schedule, counts: *HeaderCounts) !void {
+    errdefer std.log.err("source block headers decoder={s} plain={d} read_chunk={d} write_chunk={d}", .{ @typeName(Decoder), plain.len, schedule.read_chunk, schedule.write_chunk });
+    var callbacks: Callbacks = .{ .bytes = bytes, .plain = plain, .schedule = schedule };
+    const source: Source = .{ .context = &callbacks, .len = input_offset + bytes.len, .read_at = Callbacks.readAt };
+    const sink: Sink = .{ .context = &callbacks, .write_at = Callbacks.writeAt, .set_len = Callbacks.setLen };
+    var history: [Raw.required_history_len]u8 = undefined;
+    var scratch: [input_scratch_len]u8 = undefined;
+    const is_raw = Decoder == codec.RawDeflateSourceDecoder;
+    var decoder = if (is_raw) try Decoder.init(.{
+        .input_offset = input_offset,
+        .output_offset = output_offset,
+        .expected_output_len = plain.len,
+        .max_output_len = plain.len,
+    }, &history, &scratch) else try Decoder.init(.{
+        .input_offset = input_offset,
+        .output_offset = output_offset,
+        .decode = .{ .expected_output_len = plain.len, .max_output_len = plain.len, .allow_trailing_data = true },
+    }, &history, &scratch);
+
+    for (headers) |header| {
+        const expected = header.position;
+        errdefer std.log.err("source block header {s} expected bits={d} output={d}", .{ @tagName(header.kind), expected.bits, expected.output });
+        const paused = if (is_raw) try decoder.pumpToBlockHeaderEnd(source, sink) else try decoder.pumpToBlockHeaderEnd(source, sink, null);
+        const at = switch (paused) {
+            .block_header => |at| at,
+            .done => return error.MissingSourceBlockHeader,
+        };
+        if (at.compressed_byte_offset != expected.bits / 8 or at.compressed_bit_offset != expected.bits % 8 or at.decoded_offset != expected.output)
+            return error.SourceBlockHeaderPositionMismatch;
+        const snapshot = decoder.snapshot();
+        if (callbacks.written != expected.output or snapshot.pending_output != 0 or snapshot.done or
+            snapshot.output_written != expected.output or snapshot.decoded_output != expected.output or
+            snapshot.input_read < (expected.bits + 7) / 8 or snapshot.input_read + snapshot.buffered_input != callbacks.read)
+            return error.SourceBlockHeaderProgressMismatch;
+        counts.kinds[@intFromEnum(header.kind)] += 1;
+        counts.prefetched += @intFromBool(snapshot.buffered_input != 0);
+        counts.at_output_limit += @intFromBool(expected.output == plain.len);
+    }
+
+    const completion = if (is_raw) try decoder.pumpToBlockHeaderEnd(source, sink) else try decoder.pumpToBlockHeaderEnd(source, sink, null);
+    const done = switch (completion) {
+        .block_header => return error.UnexpectedSourceBlockHeader,
+        .done => |done| done,
+    };
+    if (done.input_read != wire_len or done.next_input_offset != input_offset + wire_len or
+        done.output_written != plain.len or done.next_output_offset != output_offset + plain.len or callbacks.written != plain.len)
+        return error.SourceBlockHeaderCompletionMismatch;
+    counts.runs += 1;
+}
 
 pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
     const repeated = pattern ** 2;
@@ -103,7 +183,7 @@ fn checkFixture(comptime wrapper: reference.Wrapper, a: std.mem.Allocator, wire:
 }
 
 fn checkDecoder(comptime wrapper: reference.Wrapper, comptime Decoder: type, a: std.mem.Allocator, fixture: Fixture, schedule: Schedule, corrupt: bool, counts: *Counts) !void {
-    var callbacks: Callbacks = .{ .fixture = fixture, .schedule = schedule };
+    var callbacks: Callbacks = .{ .bytes = fixture.bytes, .plain = fixture.plain, .schedule = schedule };
     const source: Source = .{ .context = &callbacks, .len = input_offset + fixture.bytes.len + 11, .read_at = Callbacks.readAt };
     const sink: Sink = .{ .context = &callbacks, .write_at = Callbacks.writeAt, .set_len = Callbacks.setLen };
     var history: [Raw.required_history_len]u8 = undefined;
@@ -169,14 +249,15 @@ fn checkDecoder(comptime wrapper: reference.Wrapper, comptime Decoder: type, a: 
 }
 
 const Callbacks = struct {
-    fixture: Fixture,
+    bytes: []const u8,
+    plain: []const u8,
     schedule: Schedule,
     read: usize = 0,
     written: usize = 0,
 
     fn readAt(raw: *anyopaque, offset: u64, output: []u8) error{SourceReadFailed}!usize {
         const self: *Callbacks = @ptrCast(@alignCast(raw));
-        const remaining = self.fixture.bytes[self.read..];
+        const remaining = self.bytes[self.read..];
         if (offset != input_offset + self.read or output.len > remaining.len) return error.SourceReadFailed;
         const n = @min(output.len, self.schedule.read_chunk);
         @memcpy(output[0..n], remaining[0..n]);
@@ -186,7 +267,7 @@ const Callbacks = struct {
 
     fn writeAt(raw: *anyopaque, offset: u64, bytes: []const u8) error{SinkWriteFailed}!usize {
         const self: *Callbacks = @ptrCast(@alignCast(raw));
-        const remaining = self.fixture.plain[self.written..];
+        const remaining = self.plain[self.written..];
         if (offset != output_offset + self.written or bytes.len > remaining.len) return error.SinkWriteFailed;
         const n = @min(bytes.len, self.schedule.write_chunk);
         if (!std.mem.eql(u8, bytes[0..n], remaining[0..n])) return error.SinkWriteFailed;

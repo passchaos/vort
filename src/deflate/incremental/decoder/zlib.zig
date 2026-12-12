@@ -345,6 +345,12 @@ pub fn Decoder(comptime Codec: type) type {
             return self.stepBorrowedInternal(input, limit, .block);
         }
 
+        /// Borrow output through the next block header. Check
+        /// `blockHeaderEndPosition` for the pause before payload decoding.
+        pub fn stepBorrowedToBlockHeaderEnd(self: *Self, input: []const u8, limit: usize) Error!Codec.RawDecoder.BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, .block_header);
+        }
+
         /// In concatenated mode, stop after the next complete Adler footer.
         /// The pause returns `need_input` before accepting the next CMF/FLG.
         pub fn stepBorrowedToMemberBoundary(self: *Self, input: []const u8, limit: usize) Error!Codec.RawDecoder.BorrowedStepResult {
@@ -353,7 +359,7 @@ pub fn Decoder(comptime Codec: type) type {
 
         fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, stop: BorrowedOutput.Stop) Error!Codec.RawDecoder.BorrowedStepResult {
             var output: BorrowedOutput = .{ .limit = limit, .stop = stop };
-            const stepped = try self.stepAdmitted(input, &output, .none);
+            const stepped = try self.stepAdmitted(input, &output, if (stop == .block_header) .block_header else .none);
             return .{
                 .progress = stepped.progress,
                 .status = stepped.status,
@@ -363,7 +369,7 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         const BorrowedOutput = struct {
-            const Stop = enum { none, block, member };
+            const Stop = enum { none, block, block_header, member };
 
             limit: usize,
             stop: Stop,
@@ -745,10 +751,11 @@ pub fn Decoder(comptime Codec: type) type {
             return stepped;
         }
         fn stepRawBorrowed(self: *Self, input: []const u8, limit: usize, output: *BorrowedOutput) Error!core.StepResult {
-            const stepped = try if (output.stop == .block)
-                self.raw.stepBorrowedToBlockBoundary(input, limit)
-            else
-                self.raw.stepBorrowed(input, limit);
+            const stepped = try switch (output.stop) {
+                .block => self.raw.stepBorrowedToBlockBoundary(input, limit),
+                .block_header => self.raw.stepBorrowedToBlockHeaderEnd(input, limit),
+                .none, .member => self.raw.stepBorrowed(input, limit),
+            };
             output.bytes = stepped.output;
             return .{ .progress = stepped.progress, .status = stepped.status, .block_boundary = stepped.block_boundary };
         }

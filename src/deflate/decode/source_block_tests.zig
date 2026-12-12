@@ -393,3 +393,197 @@ fn wrappedDictionary(comptime window: usize, comptime Decoder: type) !void {
     try t.expectEqualSlices(u8, plain, &output);
     try t.expectEqual(@as(usize, 1), io.reads);
 }
+
+// zlib-ng infcover.c, a04670521df1c4274a23b7fc78478509838f74a2.
+const empty_dynamic = "\x05\xc0\x21\x0d\x00\x00\x00\x80\xb0\xfe\x6d\x2f\x91\x6c";
+const empty_fixed_blocks = "\x02\x08\x20\x80\x00\x03\x00";
+
+pub fn headerContracts(comptime D: type) !void {
+    const Deflate64 = @import("../../deflate64.zig");
+    inline for (.{
+        .{ D.RawDeflateSourceDecoder, D.RawDeflateIncrementalFixedLiteralDecoder.required_history_len },
+        .{ Deflate64.SourceDecoder, Deflate64.IncrementalDecoder.required_history_len },
+    }) |codec| {
+        try rawHeaderRetry(codec[0], codec[1]);
+        try rawEmptyHeaders(codec[0], codec[1]);
+    }
+}
+
+fn expectHeader(result: anytype, bits: u64, decoded: u64) !void {
+    try t.expectEqual(@TypeOf(result){ .block_header = .{
+        .compressed_byte_offset = bits / 8,
+        .compressed_bit_offset = @truncate(bits),
+        .decoded_offset = decoded,
+    } }, result);
+}
+
+fn rawHeaderRetry(comptime Decoder: type, comptime window: usize) !void {
+    const wire = stored ++ "\x03\x00";
+    var history: [window]u8 = undefined;
+    var scratch: [wire.len]u8 = undefined;
+    var output: [3]u8 = undefined;
+    var io = Io{ .input = wire, .output = &output, .fail_read_at = 0, .fail_write_at = 1 };
+    const source = io.source(scratch.len);
+    const sink = io.sink();
+    var decoder = try Decoder.init(options(Decoder, output.len), &history, &scratch);
+
+    try t.expectError(error.SourceReadFailed, decoder.pumpToBlockHeaderEnd(source, sink));
+    try expectHeader(try decoder.pumpToBlockHeaderEnd(source, sink), 40, 0);
+    try t.expectEqual(@as(usize, 0), io.writes);
+    try t.expectError(error.InvalidStreamState, decoder.appendDictionary("outside"));
+
+    try t.expectError(error.SinkWriteFailed, decoder.pumpToBlockHeaderEnd(source, sink));
+    const paused = decoder.snapshot();
+    try t.expectEqual(@as(u64, 3), paused.decoded_output);
+    try t.expectEqual(@as(u64, 1), paused.output_written);
+    try t.expectEqual(@as(usize, 2), paused.pending_output);
+    try t.expectError(error.InvalidStreamState, decoder.pump(source, sink));
+    try t.expectError(error.InvalidStreamState, decoder.pumpToBlockBoundary(source, sink));
+    try t.expectEqual(paused, decoder.snapshot());
+    try expectHeader(try decoder.pumpToBlockHeaderEnd(source, sink), 67, 3);
+    try expectDone(try decoder.pump(source, sink), wire.len, output.len);
+    try t.expectEqualSlices(u8, "ABC", &output);
+    try t.expectEqual(@as(usize, 2), io.reads);
+}
+
+fn rawEmptyHeaders(comptime Decoder: type, comptime window: usize) !void {
+    var history: [window]u8 = undefined;
+    var scratch: [1]u8 = undefined;
+    var io = Io{ .input = empty_fixed_blocks, .output = &.{} };
+    var decoder = try Decoder.init(options(Decoder, 0), &history, &scratch);
+    const source = io.source(1);
+    const sink = io.sink();
+    try expectHeader(try decoder.pumpToBlockHeaderEnd(source, sink), 3, 0);
+    const block_end: Position = .{ .compressed_byte_offset = 1, .compressed_bit_offset = 2, .decoded_offset = 0 };
+    try t.expectEqual(Decoder.BlockResult{ .block_boundary = block_end }, try decoder.pumpToBlockBoundary(source, sink));
+    const reads = io.reads;
+    const accepted = decoder.snapshot().input_read;
+    try expectHeader(try decoder.pumpToBlockHeaderEnd(source, sink), 13, 0);
+    try t.expectEqual(reads, io.reads);
+    try t.expectEqual(accepted, decoder.snapshot().input_read);
+    for ([_]u64{ 23, 33, 43 }) |bits| {
+        try expectHeader(try decoder.pumpToBlockHeaderEnd(source, sink), bits, 0);
+    }
+    try expectDone((try decoder.pumpToBlockHeaderEnd(source, sink)).done, empty_fixed_blocks.len, 0);
+
+    io = .{ .input = empty_dynamic, .output = &.{} };
+    decoder = try Decoder.init(options(Decoder, 0), &history, &scratch);
+    try expectHeader(try decoder.pumpToBlockHeaderEnd(io.source(1), sink), 109, 0);
+    try t.expectEqual(@as(usize, empty_dynamic.len), io.read_pos);
+    try expectDone((try decoder.pumpToBlockHeaderEnd(io.source(1), sink)).done, empty_dynamic.len, 0);
+    try t.expectEqual(@as(usize, empty_dynamic.len), io.reads);
+    try t.expectEqual(@as(usize, 0), io.writes);
+
+    io = .{ .input = empty_dynamic[0 .. empty_dynamic.len - 1], .output = &.{} };
+    decoder = try Decoder.init(options(Decoder, 0), &history, &scratch);
+    try t.expectError(error.TruncatedFrame, decoder.pumpToBlockHeaderEnd(io.source(1), sink));
+}
+
+pub fn wrappedHeaderContracts(comptime D: type) !void {
+    const window = D.RawDeflateIncrementalFixedLiteralDecoder.required_history_len;
+    inline for (.{
+        .{ D.ZlibSourceDecoder, zlib_wire, 2, false },
+        .{ D.GzipSourceDecoder, gzip_wire, 10, true },
+        .{ D.ZlibOrGzipSourceDecoder, zlib_wire, 2, false },
+        .{ D.ZlibOrGzipSourceDecoder, gzip_wire, 10, true },
+    }) |variant| {
+        try wrappedHeaderRetry(window, variant[0], variant[1], variant[2], variant[3]);
+        try wrappedEmptyDynamicHeader(window, variant[0], variant[1][0..variant[2]], variant[3]);
+    }
+    try wrappedHeaderDictionary(window, D.ZlibSourceDecoder);
+    try wrappedHeaderDictionary(window, D.ZlibOrGzipSourceDecoder);
+}
+
+fn wrappedHeaderRetry(comptime window: usize, comptime Decoder: type, comptime wire: []const u8, comptime header_len: usize, comptime gzip: bool) !void {
+    const footer_len = if (gzip) 8 else 4;
+    const plain = wrapped_plain ** 4;
+    const both = wire ** 2;
+    var history: [window]u8 = undefined;
+    var scratch: [both.len]u8 = undefined;
+    var output: [plain.len]u8 = @splat(0xa5);
+    var io = Io{ .input = both, .output = &output, .fail_write_at = 5 };
+    var headers = HeaderLog{};
+    const observer: Header.Observer = .{ .on_event = HeaderLog.observe, .context = &headers };
+    const source = io.source(scratch.len);
+    const sink = io.sink();
+    const opts: Decoder.Options = .{
+        .input_offset = input_offset,
+        .output_offset = output_offset,
+        .decode = .{ .allow_concatenated = true, .expected_output_len = plain.len, .max_output_len = plain.len },
+    };
+    var decoder = try Decoder.init(opts, &history, &scratch);
+    try expectHeader(try decoder.pumpToBlockHeaderEnd(source, sink, observer), header_len * 8 + 3, 0);
+    try t.expectEqual(@as(usize, 0), io.writes);
+    try t.expectError(error.SinkWriteFailed, decoder.pumpToBlockHeaderEnd(source, sink, observer));
+    const paused = decoder.snapshot();
+    try t.expectEqual(@as(u64, wrapped_plain.len), paused.decoded_output);
+    try t.expectEqual(@as(u64, 5), paused.output_written);
+    try t.expectError(error.InvalidStreamState, decoder.pump(source, sink));
+    try t.expectError(error.InvalidStreamState, decoder.pumpToBlockBoundary(source, sink, observer));
+    try t.expectError(error.InvalidStreamState, decoder.pumpToDetectedMemberBoundary(source, sink, observer));
+    try t.expectError(error.InvalidStreamState, decoder.pumpToMemberBoundary(source, sink, observer));
+    try t.expectEqual(paused, decoder.snapshot());
+    try expectHeader(try decoder.pumpToBlockHeaderEnd(source, sink, observer), header_len * 8 + 349, wrapped_plain.len);
+    try t.expectEqualSlices(u8, wrapped_plain, output[0..io.write_pos]);
+    try t.expect(std.mem.allEqual(u8, output[io.write_pos..], 0xa5));
+    var saved: [wrapped_plain.len]u8 = undefined;
+    try t.expectError(error.InvalidStreamState, decoder.captureBlockRestart(&saved));
+    try t.expectEqual(HeaderLog{ .starts = @intFromBool(gzip), .ends = @intFromBool(gzip) }, headers);
+
+    try expectHeader(try decoder.pumpToBlockHeaderEnd(source, sink, observer), (wire.len + header_len) * 8 + 3, 2 * wrapped_plain.len);
+    try expectDone(try decoder.pumpWithHeaderEvents(source, sink, observer), both.len, plain.len);
+    try t.expectEqualSlices(u8, plain, &output);
+    try t.expectEqual(HeaderLog{ .starts = if (gzip) 2 else 0, .ends = if (gzip) 2 else 0 }, headers);
+    try t.expectEqual(@as(usize, 1), io.reads);
+
+    var damaged = wire[0..wire.len].*;
+    damaged[wire.len - footer_len] ^= 1;
+    io = .{ .input = &damaged, .output = &output };
+    decoder = try Decoder.init(.{ .input_offset = input_offset, .output_offset = output_offset }, &history, &scratch);
+    const damaged_source = io.source(scratch.len);
+    try expectHeader(try decoder.pumpToBlockHeaderEnd(damaged_source, sink, null), header_len * 8 + 3, 0);
+    try expectHeader(try decoder.pumpToBlockHeaderEnd(damaged_source, sink, null), header_len * 8 + 349, wrapped_plain.len);
+    try t.expectError(error.ChecksumMismatch, decoder.pumpToBlockHeaderEnd(damaged_source, sink, null));
+    try t.expectEqualSlices(u8, wrapped_plain ** 2, output[0..io.write_pos]);
+}
+
+fn wrappedEmptyDynamicHeader(comptime window: usize, comptime Decoder: type, comptime prefix: []const u8, comptime gzip: bool) !void {
+    const wire = prefix ++ empty_dynamic ++ if (gzip) "\x00" ** 8 else "\x00\x00\x00\x01";
+    var history: [window]u8 = undefined;
+    var scratch: [1]u8 = undefined;
+    var io = Io{ .input = wire, .output = &.{} };
+    const source = io.source(1);
+    const sink = io.sink();
+    var decoder = try Decoder.init(.{
+        .input_offset = input_offset,
+        .output_offset = output_offset,
+        .decode = .{ .max_output_len = 0, .expected_output_len = 0 },
+    }, &history, &scratch);
+    io.fail_read_at = prefix.len + 2;
+    try t.expectError(error.SourceReadFailed, decoder.pumpToBlockHeaderEnd(source, sink, null));
+    try expectHeader(try decoder.pumpToBlockHeaderEnd(source, sink, null), prefix.len * 8 + 109, 0);
+    try t.expectEqual(@as(usize, prefix.len + empty_dynamic.len), io.read_pos);
+    try expectDone((try decoder.pumpToBlockHeaderEnd(source, sink, null)).done, wire.len, 0);
+}
+
+fn wrappedHeaderDictionary(comptime window: usize, comptime Decoder: type) !void {
+    const dictionary = "catalog/unique-prefix:0123456789";
+    const first = ":0123456789";
+    const plain = first ++ dictionary ++ first;
+    const wire = "\x78\x3f\xc4\xcf\x0a\xa4\x42\x62\x02\x96\x4c\xbc\x52\x00\xb6\xc8\x0f\x32";
+    var history: [window]u8 = undefined;
+    var scratch: [wire.len]u8 = undefined;
+    var output: [plain.len]u8 = undefined;
+    var io = Io{ .input = wire, .output = &output };
+    var decoder = try Decoder.init(.{ .input_offset = input_offset, .output_offset = output_offset }, &history, &scratch);
+    const source = io.source(scratch.len);
+    const sink = io.sink();
+    try t.expectError(error.NeedDictionary, decoder.pumpToBlockHeaderEnd(source, sink, null));
+    try t.expectEqual(@as(?u32, 0xc4cf0aa4), decoder.requiredDictionaryId());
+    try t.expectError(error.DictionaryMismatch, decoder.provideDictionary("another dictionary"));
+    try decoder.provideDictionary(dictionary);
+    try expectHeader(try decoder.pumpToBlockHeaderEnd(source, sink, null), 51, 0);
+    try expectDone(try decoder.pump(source, sink), wire.len, plain.len);
+    try t.expectEqualSlices(u8, plain, &output);
+    try t.expectEqual(@as(usize, 1), io.reads);
+}

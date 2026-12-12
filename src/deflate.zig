@@ -553,6 +553,10 @@ test "Deflate source decode contracts" {
     try @import("deflate/decode/source_tests.zig").contracts(@This());
 }
 
+test "Deflate source decode block headers" {
+    try @import("deflate/decode/source_block_tests.zig").headerContracts(@This());
+}
+
 test "Deflate source decode full-flush recovery contracts" {
     try @import("deflate/decode/source_recovery_tests.zig").contracts(@This());
 }
@@ -598,6 +602,10 @@ test "Deflate wrapped source decode contracts" {
 
 test "Deflate wrapped source decode block checkpoints" {
     try @import("deflate/decode/source_block_tests.zig").wrappedContracts(@This());
+}
+
+test "Deflate wrapped source decode block headers" {
+    try @import("deflate/decode/source_block_tests.zig").wrappedHeaderContracts(@This());
 }
 
 const gzip_index = @import("deflate/gzip_index.zig");

@@ -579,6 +579,12 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
             return self.stepBorrowedInternal(input, limit, .block);
         }
 
+        /// Borrow a contiguous output span and pause after the next complete
+        /// block header. Check `blockHeaderEndPosition` for the pause.
+        pub fn stepBorrowedToBlockHeaderEnd(self: *Self, input: []const u8, limit: usize) Error!BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, .block_header);
+        }
+
         fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, comptime stop: block_position.StepStop) Error!BorrowedStepResult {
             if (self.phase == .fast_dynamic_block) return error.InvalidStreamState;
             if (self.history.len == 0) return error.OutputTooSmall;

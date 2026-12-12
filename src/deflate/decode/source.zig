@@ -43,6 +43,7 @@ pub fn Decoder(comptime Raw: type) type {
         pub const Result = source_decode.Result;
         pub const Snapshot = source_decode.Snapshot;
         pub const BlockResult = union(enum) { block_boundary: block_position.Position, done: Result };
+        pub const BlockHeaderResult = union(enum) { block_header: block_position.Position, done: Result };
         pub const RecoveryPoint = FullFlushPoint;
 
         options: Options,
@@ -80,7 +81,7 @@ pub fn Decoder(comptime Raw: type) type {
         /// Decode a single raw stream. Retry source or sink failures with the
         /// same stable input and destination offsets. The returned offsets
         /// delimit the stream and its delivered output for the caller.
-        /// A pending block pause requires `pumpToBlockBoundary`.
+        /// Retry a pending pause with the method that requested it.
         pub fn pump(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!Result {
             return self.transport.pump(&self.raw, std.mem.asBytes(self), rangeOptions(self.options), self.input_scratch, true, source, sink, {});
         }
@@ -96,6 +97,27 @@ pub fn Decoder(comptime Raw: type) type {
             // The raw decoder may still hold bits from the following block.
             self.transport.need_input = false;
             return .{ .block_boundary = at };
+        }
+
+        /// Pause after the next complete block header, once all preceding
+        /// plaintext is delivered. Position is relative to this raw stream.
+        /// Retry a pending header delivery with this method.
+        pub fn pumpToBlockHeaderEnd(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!BlockHeaderResult {
+            if (try self.transport.pumpUntil(
+                &self.raw,
+                std.mem.asBytes(self),
+                rangeOptions(self.options),
+                self.input_scratch,
+                true,
+                source,
+                sink,
+                BlockHeaderStep{},
+                .block_header,
+                SourceDriver.reachedBlockHeaderEnd,
+            )) |done| return .{ .done = done };
+            // The reservoir can already contain payload and another header.
+            self.transport.need_input = false;
+            return .{ .block_header = self.raw.blockHeaderEndPosition() orelse unreachable };
         }
 
         /// After a payload data error, deliver any produced prefix and scan to
@@ -169,6 +191,7 @@ fn wrappedDecoder(comptime Wrapped: type, comptime mode: SourceMode) type {
         pub const DetectedMemberCheckpoint = if (supports_detected_members) Wrapped.DetectedMemberCheckpoint else void;
         pub const DetectedMemberResult = union(enum) { member_boundary: DetectedMemberCheckpoint, done: Result };
         pub const BlockResult = union(enum) { block_boundary: block_position.Position, done: Result };
+        pub const BlockHeaderResult = union(enum) { block_header: block_position.Position, done: Result };
         pub const RecoveryPoint = FullFlushPoint;
 
         decoder: Wrapped,
@@ -286,6 +309,27 @@ fn wrappedDecoder(comptime Wrapped: type, comptime mode: SourceMode) type {
             return .{ .block_boundary = self.decoder.blockBoundaryPosition() orelse unreachable };
         }
 
+        /// Pause after the next complete payload block header, once all
+        /// preceding plaintext is delivered. Position is relative to the
+        /// configured ranges. The observer receives gzip member-header events.
+        /// Retry a pending header delivery with this method.
+        pub fn pumpToBlockHeaderEnd(self: *Self, source: byte_source.Source, sink: byte_sink.Sink, observer: ?HeaderObserver) Error!BlockHeaderResult {
+            if (try self.transport.pumpUntil(
+                &self.decoder,
+                std.mem.asBytes(self),
+                self.range,
+                self.input_scratch,
+                self.decoder.options.allow_trailing_data,
+                source,
+                sink,
+                BlockHeaderStep{ .observer = observer },
+                .block_header,
+                SourceDriver.reachedBlockHeaderEnd,
+            )) |done| return .{ .done = done };
+            self.transport.need_input = false;
+            return .{ .block_header = self.decoder.blockHeaderEndPosition() orelse unreachable };
+        }
+
         /// Save a delivered payload boundary and its history for raw restart.
         /// Wrapper checksum and member state are outside the restart point.
         pub fn captureBlockRestart(self: *const Self, history_output: []u8) Error!block_restart.Point {
@@ -359,6 +403,7 @@ fn wrappedDecoder(comptime Wrapped: type, comptime mode: SourceMode) type {
 }
 
 const BlockStep = struct { observer: ?header_events.Observer = null };
+const BlockHeaderStep = struct { observer: ?header_events.Observer = null };
 const MemberStep = struct { observer: ?header_events.Observer };
 const DetectedMemberStep = struct { observer: ?header_events.Observer };
 
@@ -368,7 +413,7 @@ fn Driver(comptime Codec: type, comptime mode: SourceMode) type {
         const StepError = @typeInfo(@TypeOf(Codec.stepBorrowed)).@"fn".return_type.?;
         pub const Decoder = Codec;
         pub const Step = @typeInfo(StepError).error_union.payload;
-        pub const Boundary = enum { block, member, detected_member };
+        pub const Boundary = enum { block, block_header, member, detected_member };
         const zlib_checkpoint = @hasDecl(Codec, "sourceZlibMemberCheckpoint");
         const Checkpoint = if (mode == .detected_members)
             Codec.DetectedMemberCheckpoint
@@ -471,6 +516,10 @@ fn Driver(comptime Codec: type, comptime mode: SourceMode) type {
                 if (!wrapped or zlib_checkpoint) return decoder.stepBorrowedToBlockBoundary(input, limit);
                 return decoder.stepBorrowedToBlockBoundary(input, limit, observer.observer);
             }
+            if (@TypeOf(observer) == BlockHeaderStep) {
+                if (!wrapped or zlib_checkpoint) return decoder.stepBorrowedToBlockHeaderEnd(input, limit);
+                return decoder.stepBorrowedToBlockHeaderEnd(input, limit, observer.observer);
+            }
             if (@TypeOf(observer) == MemberStep) {
                 if (mode == .detected_members) return decoder.stepBorrowedToDetectedMemberBoundary(input, limit, observer.observer);
                 if (zlib_checkpoint) return decoder.stepBorrowedToMemberBoundary(input, limit);
@@ -485,6 +534,10 @@ fn Driver(comptime Codec: type, comptime mode: SourceMode) type {
 
         fn reachedBlockBoundary(_: *const Codec, _: Count, stepped: Step) bool {
             return stepped.block_boundary;
+        }
+
+        fn reachedBlockHeaderEnd(decoder: *const Codec, _: Count, _: Step) bool {
+            return decoder.atBlockHeaderEnd();
         }
 
         fn memberCheckpoint(decoder: *const Codec) ?Checkpoint {

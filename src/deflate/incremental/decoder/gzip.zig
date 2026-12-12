@@ -442,6 +442,12 @@ pub fn Decoder(comptime Codec: type) type {
             return self.stepBorrowedInternal(input, limit, observer, .block);
         }
 
+        /// Borrow output through the next block header. Check
+        /// `blockHeaderEndPosition` for the pause before payload decoding.
+        pub fn stepBorrowedToBlockHeaderEnd(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, observer, .block_header);
+        }
+
         /// Stop after the next complete footer in concatenated mode, before
         /// accepting the next member's header. A pause returns `.need_input`.
         pub fn stepBorrowedToMemberBoundary(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
@@ -449,7 +455,7 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         const BorrowedOutput = struct {
-            const Stop = enum { none, block, member };
+            const Stop = enum { none, block, block_header, member };
 
             limit: usize,
             stop: Stop,
@@ -461,7 +467,7 @@ pub fn Decoder(comptime Codec: type) type {
             if (self.raw.history.len == 0) return error.OutputTooSmall;
             try step_borrows.validate(std.mem.asBytes(self), input, &.{}, self.raw.history);
             var output: BorrowedOutput = .{ .limit = limit, .stop = stop };
-            const stepped = try self.stepAdmitted(input, &output, .none, observer);
+            const stepped = try self.stepAdmitted(input, &output, if (stop == .block_header) .block_header else .none, observer);
             return .{
                 .progress = stepped.progress,
                 .status = stepped.status,
@@ -788,10 +794,11 @@ pub fn Decoder(comptime Codec: type) type {
             const destination = wrapper_count.outputWindow(self.total_output, self.member_output, available_output);
             const before = wrapper_count.Before.init(self.raw.total_input, self.raw.total_output);
             const raw_result: Error!core.StepResult = if (borrow_output) blk: {
-                const borrowed = if (output.stop == .block)
-                    self.raw.stepBorrowedToBlockBoundary(supplied, destination.len)
-                else
-                    self.raw.stepBorrowed(supplied, destination.len);
+                const borrowed = switch (output.stop) {
+                    .block => self.raw.stepBorrowedToBlockBoundary(supplied, destination.len),
+                    .block_header => self.raw.stepBorrowedToBlockHeaderEnd(supplied, destination.len),
+                    .none, .member => self.raw.stepBorrowed(supplied, destination.len),
+                };
                 if (borrowed) |stepped| {
                     output.span = stepped.output;
                     break :blk .{ .progress = stepped.progress, .status = stepped.status, .block_boundary = stepped.block_boundary };

@@ -2,6 +2,7 @@ const std = @import("std");
 const codec = @import("codec");
 const ref = @import("checkpoint_reference.zig");
 const checkpoint_restart = @import("checkpoint_restart.zig");
+const source_checkpoints = @import("source_block_checkpoint_interop.zig");
 
 const Raw = codec.RawDeflateIncrementalFixedLiteralDecoder;
 const Auto = codec.ZlibOrGzipIncrementalDecoder;
@@ -43,6 +44,7 @@ pub fn main(init: std.process.Init) !void {
     defer allocator.destroy(semantic);
     var counts: Counts = .{};
     var header_counts: HeaderCounts = .{};
+    var source_header_counts: source_checkpoints.HeaderCounts = .{};
     const one_chunk = [_]u8{ 200, 201, 202, 203, 204, 205 };
     const chunk_len = 8 * 1024;
     var several_chunks: [3 * chunk_len]u8 = undefined;
@@ -86,6 +88,10 @@ pub fn main(init: std.process.Init) !void {
                         if (plateau < 3) return error.MissingReferenceMixedTail;
                     }
                     counts.reference_wires += 1;
+                    source_checkpoints.verifyHeaders(format[0], allocator, wire, fixture.plain, headers, &source_header_counts) catch |err| {
+                        std.log.err("source block header fixture wrapper={s} flush={s} strategy={d}", .{ @tagName(format[0]), @tagName(flush), strategy });
+                        return err;
+                    };
                     for (schedules) |schedule| {
                         check(format[1], allocator, history, wire, fixture.plain, trace, schedule, null, &counts) catch |err| {
                             logFailure(format[0], flush, strategy, fixture.plain.len, schedule, "compact");
@@ -137,7 +143,8 @@ pub fn main(init: std.process.Init) !void {
         .{ header_counts.runs, header_counts.kinds[@intFromEnum(ref.BlockKind.stored)], header_counts.kinds[@intFromEnum(ref.BlockKind.fixed)], header_counts.kinds[@intFromEnum(ref.BlockKind.dynamic)], header_counts.empty_output, header_counts.exact_limit, header_counts.nonaligned },
     );
     try stdout.interface.writeAll("deflate_dictionary_append_interop_ok prefix=3 dictionary=1 decoded=6\n");
-    try @import("source_block_checkpoint_interop.zig").verify(allocator, &stdout.interface);
+    try source_checkpoints.verify(allocator, &stdout.interface);
+    try source_header_counts.report(&stdout.interface);
     try stdout.interface.flush();
 }
 

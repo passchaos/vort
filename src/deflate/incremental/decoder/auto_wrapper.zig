@@ -131,7 +131,7 @@ pub fn Decoder(comptime Codec: type) type {
             zlib: Codec.ZlibDecoder,
             gzip: Codec.GzipDecoder,
         };
-        const BorrowedStop = enum { none, block, gzip_member, detected_member };
+        const BorrowedStop = enum { none, block, block_header, gzip_member, detected_member };
 
         pub fn init(options: Options, history: []u8) Error!Self {
             _ = try Codec.ZlibDecoder.init(zlibOptions(options), history);
@@ -501,6 +501,12 @@ pub fn Decoder(comptime Codec: type) type {
             return self.stepBorrowedInternal(input, limit, observer, .block);
         }
 
+        /// Borrow output through the next DEFLATE block header in the detected
+        /// wrapper. Check `blockHeaderEndPosition` for the payload position.
+        pub fn stepBorrowedToBlockHeaderEnd(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, observer, .block_header);
+        }
+
         pub fn stepToBlockBoundary(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
             return self.stepInternal(input, output, .block, null);
         }
@@ -557,11 +563,13 @@ pub fn Decoder(comptime Codec: type) type {
                 .detecting => return .{ .progress = self.last_step_progress, .status = .need_input, .output = &.{} },
                 .zlib => |*decoder| switch (stop) {
                     .block => decoder.stepBorrowedToBlockBoundary(remaining, limit),
+                    .block_header => decoder.stepBorrowedToBlockHeaderEnd(remaining, limit),
                     .detected_member => decoder.stepBorrowedToMemberBoundary(remaining, limit),
                     else => decoder.stepBorrowed(remaining, limit),
                 },
                 .gzip => |*decoder| switch (stop) {
                     .block => decoder.stepBorrowedToBlockBoundary(remaining, limit, observer),
+                    .block_header => decoder.stepBorrowedToBlockHeaderEnd(remaining, limit, observer),
                     .gzip_member, .detected_member => decoder.stepBorrowedToMemberBoundary(remaining, limit, observer),
                     .none => if (observer) |sink|
                         decoder.stepBorrowedWithHeaderEvents(remaining, limit, sink)

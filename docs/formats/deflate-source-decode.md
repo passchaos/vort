@@ -191,6 +191,36 @@ the block report, use any pump method to continue.
 `inflateSetDictionary` and verifies the resumed plaintext.
 [zlib-ng random-access sample](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/utils/zran.c#L201-L235)
 
+### Pause after a payload block header
+
+Call `pumpToBlockHeaderEnd(source, sink)` on Raw Deflate or Deflate64. On
+zlib, gzip, and auto-detecting Source decoders, call
+`pumpToBlockHeaderEnd(source, sink, observer)`. Pass `null` to omit gzip
+member-header events.
+
+The `.block_header` result reports the exact compressed bit position before
+the next block's payload and the number of plaintext bytes acknowledged by
+the sink. Both coordinates are relative to the configured ranges. The
+decoder pauses after the three fixed-block header bits, the validated
+stored LEN/NLEN pair, or the complete dynamic Huffman trees. Every block can
+produce a pause, including empty and final blocks. Lookahead stays in the
+decoder and may include payload bits or the start of another block.
+
+Call the method again to reach the following header or `.done`. In wrapped
+streams, advancing follows the selected footer, concatenation, and trailing
+data policies. Any pump method can continue after a reported pause. After a
+callback error, retry with the same method, source, and sink. Once a header is
+pending sink acknowledgement, a different pump method returns
+`InvalidStreamState` until the header has been reported. Use
+`pumpToBlockBoundary` for dictionary insertion or saving a raw restart point.
+
+`run-deflate-checkpoint-interop` compares the positions and delivered
+plaintext against libz `inflate(Z_TREES)` with bytewise and wider reads and
+short writes. The native and WASI Source tests exercise resuming an empty
+dynamic block from the decoder's reservoir at the end of the input and
+reaching a later fixed header without a source read.
+[zlib-ng test fixtures](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/test/infcover.c#L619-L628)
+
 ### Resuming concatenated zlib at a member boundary
 
 On a `ZlibSourceDecoder` with `decode.allow_concatenated = true`, call
