@@ -27,6 +27,7 @@ pub fn Cursor(comptime Codec: type) type {
         const Self = @This();
 
         prepared: *const source_sequences.Prepared(Codec.Tables),
+        resident_tables: ?Codec.ResidentTables,
         reader: reverse.Reader,
         state: Codec.State,
         remaining_count: usize,
@@ -37,6 +38,18 @@ pub fn Cursor(comptime Codec: type) type {
         /// leaves all semantic cursor state unchanged.
         pub fn next(self: *Self) Error!?Codec.Sequence {
             if (self.remaining_count == 0) return null;
+            const last = self.remaining_count == 1;
+            const resident = if (self.resident_tables) |*tables|
+                try Codec.readResidentSequence(&self.reader, tables, &self.state, last)
+            else
+                null;
+            const sequence = resident orelse try self.readPaged(last);
+            self.remaining_count -= 1;
+            self.decoded_count += 1;
+            return sequence;
+        }
+
+        fn readPaged(self: *Self, last: bool) Error!Codec.Sequence {
             const saved = self.reader.checkpoint();
             errdefer self.reader.restore(saved);
             var candidate = self.state;
@@ -44,11 +57,9 @@ pub fn Cursor(comptime Codec: type) type {
                 &self.reader,
                 &self.prepared.tables,
                 &candidate,
-                self.remaining_count == 1,
+                last,
             );
             self.state = candidate;
-            self.remaining_count -= 1;
-            self.decoded_count += 1;
             return sequence;
         }
 
@@ -99,6 +110,7 @@ pub fn init(
     );
     return .{
         .prepared = prepared,
+        .resident_tables = Codec.bindResidentTables(&prepared.tables),
         .reader = reader,
         .state = state,
         .remaining_count = prepared.sequence_count,

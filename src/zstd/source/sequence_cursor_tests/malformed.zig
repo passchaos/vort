@@ -160,9 +160,34 @@ fn truncatedDescendingStream(comptime Support: type) !void {
     try std.testing.expectError(error.InvalidStreamState, cursor.finalRepeatedOffsets());
 }
 
+fn invalidResidentRepeatRollsBack(comptime Support: type) !void {
+    var bytes: [13]u8 = @splat(0);
+    // Predefined modes and initial state zero for all three tables. With a
+    // zero LL, OF state zero selects repeat[1]. The marker leaves a full
+    // resident word available after initialization.
+    bytes[bytes.len - 1] = 0x80;
+    var source = common.TrackingSource{ .bytes = &bytes };
+    const range = try common.source_input.Range.init(source.source(bytes.len), 0, bytes.len);
+    for ([_]usize{ 1, 2 }) |sequence_count| {
+        const layout = try common.layoutFor(range, sequence_count);
+        var scratch: [1]u8 = undefined;
+        const prepared = (try common.source_sequences.prepare(Support.Codec, layout, null, &scratch)) orelse
+            return error.TestUnexpectedResult;
+        var page: [12]u8 = undefined;
+        var cursor = try source_sequence_cursor.init(Support.Codec, &prepared, .{ 1, 0, 8 }, &page);
+        try std.testing.expect(cursor.reader.residentGroup(15) != null);
+        const before = cursor.snapshot();
+        const calls = source.calls;
+        try std.testing.expectError(error.InvalidMatch, cursor.next());
+        try common.expectSemanticSnapshotEqual(before, cursor.snapshot());
+        try std.testing.expectEqual(calls, source.calls);
+    }
+}
+
 pub fn contracts(comptime Support: type) !void {
     try pageAndCountContracts(Support);
     try zeroMarker(Support);
     try extraBitsAtExactEnd(Support);
     try truncatedDescendingStream(Support);
+    try invalidResidentRepeatRollsBack(Support);
 }
