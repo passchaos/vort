@@ -170,3 +170,17 @@ reuse. The ReleaseFast differential compares 12 header reports with
 `ZSTD_getFrameHeader` in libzstd 1.6.0 and forbids both payload reads during
 the preview and header reads during the next pump.
 [Source header contract](../formats/zstd-source-output.md#skip-an-unopened-data-frame)
+
+## Brotli output quota recovery
+
+Both callback decoders and their incremental counterparts can pause at an
+unadmitted data meta-block. The recovery retains the wire length field and
+checks the per-stream and cumulative plaintext budgets together. The scoped
+regressions cover bytewise and prefetched input, a second stream with a
+history-dependent block, and a sink refusal after admitting a stored block.
+The reference driver resumes each data block at its exact quota. libbrotli
+1.0.9 and 1.2.0 validate the three input fixtures, including the upstream
+flush/metadata stream and Vort's mixed and final-block wires. Both Vort history
+modes complete a combined 14 quota resumes per version with matching plaintext.
+The 1.2.0 run also compares metadata callbacks with the reference.
+[Brotli quota contract](../formats/brotli-source-decode.md#retry-an-output-quota-at-a-meta-block)

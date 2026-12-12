@@ -19,6 +19,8 @@ pub fn Decoder(comptime Codec: type, comptime owned: bool) type {
         pub const Error = Transport.Error;
         pub const Result = source_decode.Result;
         pub const Snapshot = source_decode.Snapshot;
+        pub const OutputLimitFailure = Codec.OutputLimitFailure;
+        pub const OutputLimits = Codec.OutputLimits;
         pub const MetaBlockResult = union(enum) { meta_block: meta_block_boundary.Position, done: Result };
         pub const Options = struct {
             input_offset: u64 = 0,
@@ -81,6 +83,7 @@ pub fn Decoder(comptime Codec: type, comptime owned: bool) type {
         /// Retry callback failures with the same stable source and sink.
         /// The returned offsets delimit the stream and its delivered output.
         pub fn pump(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!Result {
+            if (self.outputLimitFailure() != null) return error.OutputLimitExceeded;
             return self.transport.pump(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.allow_trailing_data, source, sink, {});
         }
 
@@ -113,6 +116,7 @@ pub fn Decoder(comptime Codec: type, comptime owned: bool) type {
         /// Deliver plaintext and metadata through one meta-block. Retry a
         /// sink refusal with this call and the same source and sink offsets.
         pub fn pumpNextMetaBlock(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!MetaBlockResult {
+            if (self.outputLimitFailure() != null) return error.OutputLimitExceeded;
             if (try self.transport.pumpUntil(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.allow_trailing_data, source, sink, MetaBlockStep{}, .next, SourceDriver.reachedMetaBlock)) |done|
                 return .{ .done = done };
             const position = self.decoder.metaBlockBoundary() orelse unreachable;
@@ -127,6 +131,16 @@ pub fn Decoder(comptime Codec: type, comptime owned: bool) type {
 
         pub fn decodeSnapshot(self: *const Self) Codec.Snapshot {
             return self.decoder.snapshot();
+        }
+
+        pub fn outputLimitFailure(self: *const Self) ?OutputLimitFailure {
+            return self.decoder.outputLimitFailure();
+        }
+
+        /// Change caps for a pending output refusal without resetting the source.
+        pub fn retryOutputLimits(self: *Self, limits: OutputLimits) Error!void {
+            try self.decoder.retryOutputLimits(limits);
+            self.transport.need_input = false;
         }
 
         pub fn attachRawDictionary(self: *Self, prefix: []const u8) Error!void {
@@ -196,6 +210,7 @@ fn Driver(comptime Codec: type, comptime owned: bool) type {
         }
 
         pub fn canRetry(decoder: *const Codec, err: Codec.Error) bool {
+            if (err == error.OutputLimitExceeded) return decoder.outputLimitFailure() != null;
             return if (owned) false else err == error.UnsupportedBrotliFeature and decoder.header_storage_exhausted;
         }
     };

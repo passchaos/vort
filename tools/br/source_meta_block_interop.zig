@@ -40,6 +40,8 @@ const Fixture = struct {
     blocks: ?[]const ExpectedBlock = null,
 };
 
+const Coverage = struct { events: usize, output_retries: usize };
+
 pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer, reference: *const libbrotli.Runtime) !void {
     var decoder_library = reference.decoder;
     const set_metadata = decoder_library.lookup(SetMetadata, "BrotliDecoderSetMetadataCallbacks");
@@ -90,8 +92,9 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer, reference: *con
         .blocks = &.{.{ .bit_end = hello_end, .decoded_end = 5, .kind = .compressed, .final = true }},
     });
 
-    try out.print("br_source_meta_block_interop=ok staged_events={d} mixed_events={d} final_events={d} libbrotli_metadata_callbacks={}\n", .{
-        staged_events, mixed_events, final_events, set_metadata != null,
+    try out.print("br_source_meta_block_interop=ok staged_events={d} mixed_events={d} final_events={d} output_limit_retries={d} libbrotli_metadata_callbacks={}\n", .{
+        staged_events.events,                                                                           mixed_events.events,  final_events.events,
+        2 * (staged_events.output_retries + mixed_events.output_retries + final_events.output_retries), set_metadata != null,
     });
 }
 
@@ -188,18 +191,19 @@ fn checkReference(reference: *const libbrotli.Runtime, set_metadata: ?SetMetadat
     return if (set_metadata != null) observer.blocks else null;
 }
 
-fn checkFixture(allocator: std.mem.Allocator, history: []u8, reference: *const libbrotli.Runtime, set_metadata: ?SetMetadata, fixture: Fixture) !usize {
+fn checkFixture(allocator: std.mem.Allocator, history: []u8, reference: *const libbrotli.Runtime, set_metadata: ?SetMetadata, fixture: Fixture) !Coverage {
     errdefer std.log.err("Brotli meta-block fixture wire={d} plaintext={d}", .{ fixture.wire.len, fixture.plaintext.len });
     const reference_metadata_count = try checkReference(reference, set_metadata, fixture);
     const input = try std.mem.concat(allocator, u8, &.{ input_prefix, fixture.wire });
     defer allocator.free(input);
     const owned_events = try checkSource(vort.BrotliSourceDecoder, allocator, history, input, fixture, reference_metadata_count);
     const copy_events = try checkSource(vort.BrotliCopySourceDecoder, allocator, history, input, fixture, reference_metadata_count);
-    if (owned_events != copy_events) return error.SourceMetaBlockDecoderMismatch;
+    if (owned_events.events != copy_events.events or owned_events.output_retries != copy_events.output_retries)
+        return error.SourceMetaBlockDecoderMismatch;
     return owned_events;
 }
 
-fn checkSource(comptime Decoder: type, allocator: std.mem.Allocator, history: []u8, bytes: []const u8, fixture: Fixture, reference_metadata_count: ?usize) !usize {
+fn checkSource(comptime Decoder: type, allocator: std.mem.Allocator, history: []u8, bytes: []const u8, fixture: Fixture, reference_metadata_count: ?usize) !Coverage {
     const storage = if (Decoder == vort.BrotliSourceDecoder) allocator else history;
     var input: vort.SliceByteSource = .{ .bytes = bytes };
     var output = vort.BufferByteSink.init(allocator);
@@ -214,8 +218,9 @@ fn checkSource(comptime Decoder: type, allocator: std.mem.Allocator, history: []
         .input_offset = input_prefix.len,
         .output_offset = output_base,
         .decode = .{
-            .expected_output_len = fixture.plaintext.len,
-            .max_output_len = fixture.plaintext.len,
+            .max_output_len = 0,
+            .max_total_output_len = 0,
+            .retry_output_limits = true,
             .metadata_observer = .{ .context = &observer, .on_event = MetadataObserver.onVortEvent },
         },
     }, storage, &scratch);
@@ -227,9 +232,27 @@ fn checkSource(comptime Decoder: type, allocator: std.mem.Allocator, history: []
     var prior_metadata_complete = false;
     var checkpoint_index: usize = 0;
     var saw_final = false;
+    var retries: usize = 0;
     const wire_bits = fixture.wire.len * 8;
     for (0..wire_bits + 1) |block_index| {
-        switch (try decoder.pumpNextMetaBlock(source, sink)) {
+        const event = decoder.pumpNextMetaBlock(source, sink) catch |err| retry: {
+            if (err != error.OutputLimitExceeded) return err;
+            const needed = decoder.outputLimitFailure() orelse return error.SourceMetaBlockMissingQuota;
+            const paused = decoder.snapshot();
+            if (paused.output_written != prior_decoded or paused.decoded_output != prior_decoded or paused.pending_output != 0 or
+                needed.required_output_len <= prior_decoded or needed.required_output_len > fixture.plaintext.len or
+                needed.required_output_len != needed.required_total_output_len) return error.SourceMetaBlockQuota;
+            try decoder.retryOutputLimits(.{
+                .max_output_len = needed.required_output_len,
+                .max_total_output_len = needed.required_total_output_len,
+            });
+            const resumed = try decoder.pumpNextMetaBlock(source, sink);
+            if (resumed != .meta_block or resumed.meta_block.decoded_offset != needed.required_output_len)
+                return error.SourceMetaBlockQuota;
+            retries += 1;
+            break :retry resumed;
+        };
+        switch (event) {
             .meta_block => |block| {
                 if (block.compressed_byte_offset > fixture.wire.len) return error.SourceMetaBlockBitOffset;
                 const bits = block.compressed_byte_offset * 8 + block.compressed_bit_offset;
@@ -278,7 +301,8 @@ fn checkSource(comptime Decoder: type, allocator: std.mem.Allocator, history: []
                     if (observer.blocks != count) return error.SourceMetaBlockMetadata;
                 for (fixture.checkpoints[checkpoint_index..]) |checkpoint|
                     try checkCheckpoint(checkpoint, prior_decoded, prior_metadata_complete);
-                return block_index;
+                if (retries != block_index - observer.blocks) return error.SourceMetaBlockMissingQuota;
+                return .{ .events = block_index, .output_retries = retries };
             },
         }
     }

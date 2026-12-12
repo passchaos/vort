@@ -1,4 +1,5 @@
 const std = @import("std");
+const core = @import("../../core.zig");
 const t = std.testing;
 const Source = @import("../../io/source.zig").Source;
 const Sink = @import("../../io/sink.zig").Sink;
@@ -14,7 +15,11 @@ pub fn contracts(comptime B: type) !void {
         try retryBoundary(Decoder);
         try finalCompressed(Decoder);
         try emptyAndFinalMetadata(Decoder);
+        try retryStoredOutput(Decoder);
+        try retryDependentOutput(B, Decoder);
     }
+    inline for (.{ B.IncrementalStreamDecoder, B.IncrementalCopyStreamDecoder }) |Decoder|
+        try retryIncrementalOutput(Decoder);
 }
 
 const Input = struct {
@@ -374,4 +379,159 @@ noinline fn emptyAndFinalMetadata(comptime Decoder: type) !void {
         try expectDone(try decoder.pumpNextMetaBlock(source, sink), wire.len, 0);
         try t.expectEqual(@as(usize, 0), output.calls);
     }
+}
+
+noinline fn retryStoredOutput(comptime Decoder: type) !void {
+    const fixture = Mixed.init();
+    const wire = fixture.wire.slice();
+    var history: [Mixed.plain.len]u8 = undefined;
+    var scratch: [64]u8 = undefined;
+    var decoded: [Mixed.plain.len]u8 = undefined;
+
+    for ([_]usize{ 1, scratch.len }) |read_size| {
+        var input: Input = .{ .bytes = wire };
+        var output: Output = .{ .bytes = &decoded };
+        var metadata: MetadataLog = .{};
+        var options = optionsAtOffsets(Decoder);
+        options.decode.max_output_len = 5;
+        options.decode.max_total_output_len = 7;
+        options.decode.expected_compressed_len = wire.len;
+        options.decode.retry_output_limits = true;
+        var decoder = try init(Decoder, options, &history, &scratch);
+        defer decoder.deinit();
+        decoder.setMetadataObserver(.{ .context = &metadata, .on_event = MetadataLog.event });
+        const source = input.source(read_size);
+        const sink = output.sink();
+
+        try t.expectError(error.InvalidStreamState, decoder.retryOutputLimits(.{}));
+        try t.expectError(error.OutputLimitExceeded, decoder.pump(source, sink));
+        try t.expectEqualDeep(Decoder.OutputLimitFailure{
+            .required_output_len = Mixed.plain.len,
+            .required_total_output_len = Mixed.plain.len,
+        }, decoder.outputLimitFailure().?);
+        const paused = decoder.snapshot();
+        const reads = input.calls;
+        const writes = output.calls;
+        // The stored block body starts three bytes before its end.
+        try t.expectEqual(@as(u64, (fixture.stored_end / 8) - Mixed.tail.len), paused.input_read);
+        try t.expectEqual(@as(u64, 5), paused.decoded_output);
+        try t.expectEqual(@as(usize, 0), paused.pending_output);
+        try t.expectEqualStrings("hello", decoded[0..output.position]);
+        try t.expectEqualDeep(MetadataLog{ .starts = 2, .bytes = Mixed.tag.len }, metadata);
+        try t.expectError(error.OutputLimitExceeded, decoder.retryOutputLimits(.{ .max_output_len = Mixed.plain.len }));
+        try t.expectError(error.OutputLimitExceeded, decoder.retryOutputLimits(.{ .max_total_output_len = Mixed.plain.len }));
+        try t.expectError(error.OutputLimitExceeded, decoder.pump(source, sink));
+        try t.expectError(error.OutputLimitExceeded, decoder.pumpNextMetaBlock(source, sink));
+        try t.expectEqualDeep(paused, decoder.snapshot());
+        try t.expectEqual(reads, input.calls);
+        try t.expectEqual(writes, output.calls);
+
+        try decoder.retryOutputLimits(.{ .max_output_len = Mixed.plain.len, .max_total_output_len = Mixed.plain.len });
+        try t.expectEqual(@as(?Decoder.OutputLimitFailure, null), decoder.outputLimitFailure());
+        if (read_size == scratch.len) {
+            output.writable_prefix = 6;
+            try t.expectError(error.SinkWriteFailed, decoder.pumpNextMetaBlock(source, sink));
+            try t.expectEqualStrings("helloX", decoded[0..output.position]);
+            try t.expectEqual(@as(usize, 2), decoder.snapshot().pending_output);
+            try t.expectError(error.InvalidStreamState, decoder.pump(source, sink));
+            output.writable_prefix = null;
+        }
+        try expectBlock(try decoder.pumpNextMetaBlock(source, sink), .uncompressed, fixture.stored_end, Mixed.plain.len, false);
+        try expectDone(try decoder.pumpNextMetaBlock(source, sink), wire.len, Mixed.plain.len);
+        try t.expectEqualStrings(Mixed.plain, &decoded);
+        try t.expectEqualDeep(MetadataLog{ .starts = 2, .bytes = Mixed.tag.len }, metadata);
+        try t.expectEqual(if (read_size == 1) wire.len else 1, input.calls);
+    }
+}
+
+noinline fn retryDependentOutput(comptime B: type, comptime Decoder: type) !void {
+    const second = try B.IncrementalTestSupport.encodeCompressedCopiesAcrossMetaBlocks(t.allocator);
+    defer t.allocator.free(second);
+    const first = Wire.hello(true);
+    const frame_len = first.slice().len;
+    const wire = try std.mem.concat(t.allocator, u8, &.{ first.slice(), second });
+    defer t.allocator.free(wire);
+    var input: Input = .{ .bytes = wire };
+    var history: [5]u8 = undefined;
+    var scratch: [64]u8 = undefined;
+    var decoded: [10]u8 = undefined;
+    var output: Output = .{ .bytes = &decoded };
+    var options = optionsAtOffsets(Decoder);
+    options.decode.max_total_output_len = 8;
+    var decoder = try init(Decoder, options, &history, &scratch);
+    defer decoder.deinit();
+    const source = input.source(scratch.len);
+    const sink = output.sink();
+
+    try expectResult(try decoder.pump(source, sink), frame_len, 5);
+    try decoder.nextStream(.{ .retry_output_limits = true, .max_output_len = 5 });
+    try t.expectError(error.OutputLimitExceeded, decoder.pump(source, sink));
+    const paused = decoder.snapshot();
+    try t.expectEqualDeep(Decoder.OutputLimitFailure{ .required_output_len = 5, .required_total_output_len = 10 }, decoder.outputLimitFailure().?);
+    try t.expectEqual(@as(u64, 3), paused.output_written);
+    try t.expectEqualStrings("helloaaa", decoded[0..output.position]);
+    try decoder.retryOutputLimits(.{ .max_total_output_len = 10 });
+    const done = try decoder.pump(source, sink);
+    try t.expectEqual(@as(u64, second.len), done.input_read);
+    try t.expectEqual(input_base + wire.len, done.next_input_offset);
+    try t.expectEqual(@as(u64, 5), done.output_written);
+    try t.expectEqual(output_base + decoded.len, done.next_output_offset);
+    try t.expectEqualStrings("helloaaaaa", &decoded);
+    try t.expectEqual(@as(usize, 1), input.calls);
+}
+
+noinline fn retryIncrementalOutput(comptime Decoder: type) !void {
+    const fixture = Mixed.init();
+    const wire = fixture.wire.slice();
+    const Storage = @typeInfo(@TypeOf(Decoder.initWithOptions)).@"fn".params[0].type.?;
+    var history: [Mixed.plain.len]u8 = undefined;
+    var decoded: [Mixed.plain.len]u8 = undefined;
+    const storage = if (Storage == std.mem.Allocator) t.allocator else &history;
+    var decoder = Decoder.initWithOptions(storage, .{ .retry_output_limits = true, .max_output_len = 0, .expected_output_len = Mixed.plain.len });
+    defer if (Storage == std.mem.Allocator) decoder.deinit();
+
+    try t.expectError(error.OutputLimitExceeded, decoder.step(wire, &decoded));
+    try t.expectEqualDeep(Decoder.OutputLimitFailure{
+        .required_output_len = Mixed.plain.len,
+        .required_total_output_len = Mixed.plain.len,
+    }, decoder.outputLimitFailure().?);
+    try t.expectEqualDeep(core.Progress{}, decoder.diagnostics().last_step_progress);
+    try t.expectError(error.OutputLimitExceeded, decoder.finish());
+    try decoder.retryOutputLimits(.{ .max_output_len = Mixed.plain.len });
+    const result = try decoder.step(wire, &decoded);
+    try t.expectEqual(.done, result.status);
+    try t.expectEqual(wire.len, result.progress.input_read);
+    try t.expectEqual(decoded.len, result.progress.output_written);
+    try t.expectEqualStrings(Mixed.plain, &decoded);
+
+    try resetWithOptions(&decoder, .{ .retry_output_limits = true, .max_output_len = 5 });
+    try t.expectError(error.OutputLimitExceeded, decoder.step(wire, &decoded));
+    const progress = decoder.diagnostics().last_step_progress.?;
+    try t.expectEqual(@as(usize, 5), progress.output_written);
+    try t.expectEqualStrings("hello", decoded[0..progress.output_written]);
+    try t.expectError(error.OutputLimitExceeded, decoder.step(wire[progress.input_read..], decoded[progress.output_written..]));
+    try t.expectEqualDeep(core.Progress{}, decoder.diagnostics().last_step_progress);
+    try decoder.retryOutputLimits(.{ .max_output_len = Mixed.plain.len });
+    const resumed = try decoder.step(wire[progress.input_read..], decoded[progress.output_written..]);
+    try t.expectEqual(.done, resumed.status);
+    try t.expectEqual(wire.len, progress.input_read + resumed.progress.input_read);
+    try t.expectEqual(decoded.len, progress.output_written + resumed.progress.output_written);
+    try t.expectEqualStrings(Mixed.plain, &decoded);
+
+    // A compressed-input cap still has the same error code and remains fatal.
+    try resetWithOptions(&decoder, .{ .retry_output_limits = true, .max_compressed_len = 2 });
+    try t.expectError(error.OutputLimitExceeded, decoder.step(wire, &decoded));
+    try t.expectEqual(@as(?Decoder.OutputLimitFailure, null), decoder.outputLimitFailure());
+    try t.expectError(error.InvalidStreamState, decoder.retryOutputLimits(.{ .max_output_len = Mixed.plain.len }));
+
+    try resetWithOptions(&decoder, .{ .max_output_len = 5 });
+    try t.expectError(error.OutputLimitExceeded, decoder.step(wire, &decoded));
+    try t.expectEqual(@as(?Decoder.OutputLimitFailure, null), decoder.outputLimitFailure());
+}
+
+fn resetWithOptions(decoder: anytype, options: @TypeOf(decoder.*).Options) !void {
+    if (@typeInfo(@TypeOf(decoder.resetWithOptions(options))) == .error_union)
+        try decoder.resetWithOptions(options)
+    else
+        decoder.resetWithOptions(options);
 }

@@ -9,6 +9,7 @@ const borrowed_output = @import("borrowed_output.zig");
 const meta_block_boundary = @import("../decode/meta_block_boundary.zig");
 const dictionary_attachments = @import("dictionary_attachments.zig");
 const decode_memory = @import("decode_memory.zig");
+const output_admission = @import("output_admission.zig");
 const SerializedDictionary = @import("../serialized_dictionary.zig").Dictionary;
 
 /// Allocator-owning facade for the true symbol-progressive Brotli decoder.
@@ -16,6 +17,7 @@ const SerializedDictionary = @import("../serialized_dictionary.zig").Dictionary;
 /// the embedded capacity, bounded grow-on-demand header scratch. Compressed
 /// input and decoded output remain caller-provided on every step.
 pub fn Decoder(comptime Codec: type) type {
+    const supports_output_retry = @hasDecl(Codec.ProgressiveDecoder, "retryOutputLimits");
     return struct {
         allocator: std.mem.Allocator,
         options: Options,
@@ -43,6 +45,7 @@ pub fn Decoder(comptime Codec: type) type {
         last_error_name: []const u8 = "",
         last_error_phase: Phase = .input,
         fatal_error: ?Error = null,
+        output_failure: ?OutputLimitFailure = null,
         error_input_offset: ?Counter = null,
         error_output_offset: ?Counter = null,
         last_step_progress: core.Progress = .{},
@@ -51,6 +54,8 @@ pub fn Decoder(comptime Codec: type) type {
         pub const Error = Codec.Error;
         pub const Counter = core.StreamCount;
         pub const BorrowedStepResult = borrowed_output.Result;
+        pub const OutputLimitFailure = output_admission.Failure;
+        pub const OutputLimits = output_admission.Limits;
         pub const MetadataEvent = metadata_events.Event;
         pub const MetadataObserver = metadata_events.Observer;
         pub const Options = struct {
@@ -60,6 +65,8 @@ pub fn Decoder(comptime Codec: type) type {
             /// Cap on total decoded output across nextFrame calls. Only reset
             /// or resetWithOptions begins a new operation.
             max_total_output_len: Counter = std.math.maxInt(Counter),
+            /// Pause at an output pledge or data meta-block length that exceeds a cap.
+            retry_output_limits: bool = false,
             /// Live requested heap bytes, including retained capacities and
             /// old/new buffers simultaneously alive during replacement. The
             /// lower of this and decode.max_total_working_memory applies.
@@ -402,6 +409,26 @@ pub fn Decoder(comptime Codec: type) type {
             return if (self.progressive) |*decoder| decoder.metaBlockBoundary() else null;
         }
 
+        pub fn outputLimitFailure(self: *const Self) ?OutputLimitFailure {
+            return self.output_failure;
+        }
+
+        /// Resume the retained header with new caps. Null keeps a current cap.
+        pub fn retryOutputLimits(self: *Self, limits: OutputLimits) Error!void {
+            const required = self.output_failure orelse return error.InvalidStreamState;
+            var options = self.options;
+            try required.apply(&options, limits);
+            if (supports_output_retry) {
+                if (self.progressive) |*decoder| try decoder.retryOutputLimits(limits);
+            }
+            self.options = options;
+            self.output_failure = null;
+            self.last_status = .need_output; // Resume from the bit reservoir before waiting for input.
+            self.last_error_name = "";
+            self.error_input_offset = null;
+            self.error_output_offset = null;
+        }
+
         fn stepBorrowedInternal(self: *Self, comptime stop: bool, input: []const u8, limit: usize) Error!BorrowedStepResult {
             if (self.fatal_error == null) {
                 const configured = self.options.decode.shared_dictionary;
@@ -417,6 +444,7 @@ pub fn Decoder(comptime Codec: type) type {
             if (self.fatal_error == null) try self.validateStepMemoryProfile(input, output);
             self.last_step_progress = .{};
             if (self.fatal_error) |err| return err;
+            if (self.output_failure != null) return error.OutputLimitExceeded;
             defer self.reportMemory();
             const before_input = self.frame_input_read;
             const before_output = self.frame_output_written;
@@ -460,8 +488,12 @@ pub fn Decoder(comptime Codec: type) type {
                 return result(0, 0, .done);
             }
             if (self.options.expected_output_len) |expected| {
-                if (expected > self.options.max_output_len or expected > self.options.max_total_output_len -| self.total_output)
+                if (expected > self.options.max_output_len or expected > self.options.max_total_output_len -| self.total_output) {
+                    if (self.options.retry_output_limits)
+                        self.output_failure = OutputLimitFailure.init(self.total_output, expected) catch |err|
+                            return self.fail(.input, err);
                     return self.fail(.input, error.OutputLimitExceeded);
+                }
             }
             const input = try self.inputWindow(offered);
             self.checkFrameRoom() catch |err| return self.fail(.input, err);
@@ -550,6 +582,7 @@ pub fn Decoder(comptime Codec: type) type {
             if (self.fatal_error == null) try self.validateStepMemoryProfile(&.{}, &.{});
             self.last_step_progress = .{};
             if (self.fatal_error) |err| return err;
+            if (self.output_failure != null) return error.OutputLimitExceeded;
             defer self.reportMemory();
             self.finishImpl() catch |original| {
                 const err = decode_memory.mapOwnedError(&self.budget, original);
@@ -609,10 +642,16 @@ pub fn Decoder(comptime Codec: type) type {
 
         fn prepareProgressive(self: *Self) Error!bool {
             if (self.progressive != null) return true;
-            const output_bound = @min(
-                self.options.expected_output_len orelse self.options.max_output_len,
-                self.options.max_total_output_len -| self.total_output,
-            );
+            const grow_on_demand = self.growsHistoryOnDemand();
+            // A quota may change after the ring has wrapped. Preserve the
+            // fixed history geometry and grow only as data blocks are admitted.
+            const output_bound = if (self.options.retry_output_limits and grow_on_demand)
+                std.math.maxInt(Counter)
+            else
+                @min(
+                    self.options.expected_output_len orelse self.options.max_output_len,
+                    self.options.max_total_output_len -| self.total_output,
+                );
             const decode = if (@hasField(Codec.DecodeOptions, "shared_dictionary")) blk: {
                 var configured = self.options.decode;
                 configured.shared_dictionary = self.attachments.view(configured.shared_dictionary);
@@ -627,7 +666,7 @@ pub fn Decoder(comptime Codec: type) type {
                 self.window_limit_exceeded = err == error.OutputLimitExceeded;
                 return err;
             }) orelse return false;
-            if (!self.growsHistoryOnDemand()) {
+            if (!grow_on_demand) {
                 if (plan.capped and plan.allocation_len == 0) return error.OutputLimitExceeded;
                 try self.history.ensureTotalCapacityPrecise(self.budget.allocator(), plan.allocation_len);
             }
@@ -649,7 +688,7 @@ pub fn Decoder(comptime Codec: type) type {
                 )]
             else
                 &.{};
-            self.progressive = Codec.ProgressiveDecoder.initWithOptions(self.history.items, .{
+            var options: Codec.ProgressiveDecoder.Options = .{
                 .max_output_len = self.options.max_output_len,
                 .max_total_output_len = self.options.max_total_output_len -| self.total_output,
                 .expected_output_len = self.options.expected_output_len,
@@ -661,7 +700,13 @@ pub fn Decoder(comptime Codec: type) type {
                 .max_metadata_blocks = self.options.max_metadata_blocks,
                 .metadata_observer = self.options.metadata_observer,
                 .allow_trailing_data = self.options.allow_trailing_data,
-            });
+            };
+            if (supports_output_retry) {
+                options.max_total_output_len = self.options.max_total_output_len;
+                options.retry_output_limits = self.options.retry_output_limits;
+            }
+            self.progressive = Codec.ProgressiveDecoder.initWithOptions(self.history.items, options);
+            if (supports_output_retry) self.progressive.?.operation_output = self.total_output;
             if (@hasField(Codec.ProgressiveDecoder, "attachments"))
                 self.progressive.?.attachments = self.attachments;
             return true;
@@ -839,7 +884,10 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         fn publishFailure(self: *Self, err: Error) void {
-            self.fatal_error = err;
+            if (supports_output_retry and err == error.OutputLimitExceeded) {
+                if (self.progressive) |*decoder| self.output_failure = decoder.outputLimitFailure();
+            }
+            if (self.output_failure == null) self.fatal_error = err;
             self.last_error_name = @errorName(err);
             self.error_input_offset = self.snapshot().total_compressed;
             self.error_output_offset = self.snapshot().total_output;

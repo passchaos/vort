@@ -48,8 +48,8 @@ Retry a failed callback by calling `pump` with the same stable source and sink.
 The decoder drains any pending history span before it reads or decodes more.
 Callbacks honor their maximum request sizes and commit the byte count they
 return. A zero-byte read inside the declared range yields `TruncatedFrame`.
-Format and budget errors are sticky. The caller-history decoder can recover
-from compressed-header storage exhaustion with
+Format errors and budget errors without a recovery API are sticky. The
+caller-history decoder can recover from compressed-header storage exhaustion with
 `replaceCompressedHeaderScratch` and a subsequent call to `pump`.
 
 `snapshot()` reports accepted compressed bytes including reservoir lookahead,
@@ -76,13 +76,48 @@ offsets. `snapshot().buffered_input` includes unconsumed carried input.
 once, and includes accepted bytes while a stream is in progress. The next
 stream uses its own window, output pledge, metadata and dictionary options.
 Install any dynamic dictionary attachments before it accepts input. The
-operation-wide output and owned working-memory limits can only tighten.
+operation-wide output and owned working-memory limits can only tighten in
+`nextStream`.
 An invalid transition leaves the previous completed result available.
 
 Both history modes take a per-stream `max_compressed_len` and
 `expected_compressed_len` in their decode options. These bound the bytes the
 codec accepts. Any additional source bytes already in scratch remain
 available at the next stream boundary. [Compressed input policy](brotli-prefix-decode.md#bound-the-incremental-prefix)
+
+## Retry an output quota at a meta-block
+
+Set `.decode.retry_output_limits = true` to suspend decoding when an output
+pledge or a data meta-block's declared length exceeds `max_output_len` or
+`max_total_output_len`. The decoder retains the declared length at the pause
+before parsing the block body, growing its history for the block, or delivering
+its output. Earlier bytes fetched by the source remain available in scratch or
+the bit reservoir. Both pumps return `OutputLimitExceeded` while suspended,
+with no additional source reads, sink writes, or metadata callbacks.
+
+`outputLimitFailure()` reports the minimum `required_output_len` for the
+current stream and `required_total_output_len` for the operation, including
+completed streams. `retryOutputLimits` applies the supplied caps together.
+Omit a cap to keep its current value. An insufficient proposal returns
+`OutputLimitExceeded` and preserves the pause and both caps. A successful
+proposal clears the pause and retains the new caps for the rest of the stream
+and the next transition. Continue with the same decoder and callbacks. An
+ordinary `pump` or `pumpNextMetaBlock` can resume at the retained length.
+
+```zig
+const needed = decoder.outputLimitFailure().?;
+try decoder.retryOutputLimits(.{
+    .max_output_len = needed.required_output_len,
+    .max_total_output_len = needed.required_total_output_len,
+});
+const result = try decoder.pump(source, sink);
+```
+
+The incremental copy and owned decoders expose the same option and methods.
+When a copying `step` reaches the refusal after committing part of its input
+or output, use `diagnostics().last_step_progress` from that call to advance
+the caller's buffers. History limits, metadata quotas, compressed input caps
+and stream size checks still apply during resume.
 
 ## Pause at a meta-block
 

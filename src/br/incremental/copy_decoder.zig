@@ -14,6 +14,7 @@ const history_growth = @import("history_growth.zig");
 const borrowed_output = @import("borrowed_output.zig");
 const decode_memory = @import("decode_memory.zig");
 const compressed_input = @import("compressed_input.zig");
+const output_admission = @import("output_admission.zig");
 
 pub const trailing_capacity = 16;
 const InputLimits = enum { apply, already_applied };
@@ -107,6 +108,7 @@ pub fn Decoder(comptime Codec: type) type {
         operation_output: Counter = 0,
         frame_count: Counter = 0,
         fatal_error: ?Error = null,
+        output_failure: ?OutputLimitFailure = null,
         compressed_limit_exceeded: bool = false,
         header_storage_exhausted: bool = false,
         /// Internal failure cause for the owned facade. Caller-owned history
@@ -124,6 +126,8 @@ pub fn Decoder(comptime Codec: type) type {
         pub const Error = Codec.Error;
         pub const Counter = core.StreamCount;
         pub const BorrowedStepResult = borrowed_output.Result;
+        pub const OutputLimitFailure = output_admission.Failure;
+        pub const OutputLimits = output_admission.Limits;
         pub const MetadataEvent = metadata_events.Event;
         pub const MetadataObserver = metadata_events.Observer;
         pub const embedded_compressed_header_capacity: usize = Codec.max_stream_header_bytes;
@@ -135,6 +139,8 @@ pub fn Decoder(comptime Codec: type) type {
             max_output_len: Counter = std.math.maxInt(Counter),
             /// Output cap across frames until reset or resetWithOptions.
             max_total_output_len: Counter = std.math.maxInt(Counter),
+            /// Pause at an output pledge or data meta-block length that exceeds a cap.
+            retry_output_limits: bool = false,
             expected_output_len: ?Counter = null,
             decode: Codec.DecodeOptions = .{},
             dictionary_attachment_order: dictionary_attachments.Order = .serialized_last,
@@ -156,7 +162,7 @@ pub fn Decoder(comptime Codec: type) type {
             allow_trailing_data: bool = false,
         };
         pub const Phase = enum { window, compressed_header, command, literals, distance, copy, dictionary, trailer, stored, metadata, padding, done };
-        const NextHeaderState = enum { is_last, last_empty, nibbles, metadata_reserved, metadata_count, metadata_len, block_len, uncompressed, alignment };
+        const NextHeaderState = enum { is_last, last_empty, nibbles, metadata_reserved, metadata_count, metadata_len, block_len, block_admission, uncompressed, alignment };
         const DictionarySource = enum { static, compound };
         pub const Snapshot = struct {
             phase: Phase,
@@ -356,6 +362,8 @@ pub fn Decoder(comptime Codec: type) type {
                     "grow_compressed_header"
                 else if (self.compressed_limit_exceeded)
                     "raise_compressed_limit"
+                else if (self.output_failure != null)
+                    "raise_output_limit"
                 else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.TruncatedFrame)))
                     "truncated_input"
                 else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.UnsupportedBrotliFeature)))
@@ -369,6 +377,7 @@ pub fn Decoder(comptime Codec: type) type {
             if (self.fatal_error == null) try self.validateMemoryProfile(self.options, &self.attachments, &.{}, &.{});
             self.last_step_progress = .{};
             if (self.fatal_error) |err| return err;
+            if (self.output_failure != null) return error.OutputLimitExceeded;
             self.validateOptions() catch |err| {
                 self.publishFailure(err);
                 return err;
@@ -390,6 +399,20 @@ pub fn Decoder(comptime Codec: type) type {
         pub fn trailingInput(self: *const Self) []const u8 {
             if (!self.options.allow_trailing_data) return &.{};
             return self.trailing_bytes[0..self.trailing_len];
+        }
+
+        pub fn outputLimitFailure(self: *const Self) ?OutputLimitFailure {
+            return self.output_failure;
+        }
+
+        /// Resume the retained header with new caps. Null keeps a current cap.
+        pub fn retryOutputLimits(self: *Self, limits: OutputLimits) Error!void {
+            const required = self.output_failure orelse return error.InvalidStreamState;
+            try required.apply(&self.options, limits);
+            self.output_failure = null;
+            self.last_error_name = "";
+            self.error_input_offset = null;
+            self.error_output_offset = null;
         }
 
         fn frameCompressedLen(self: *const Self) Counter {
@@ -456,6 +479,7 @@ pub fn Decoder(comptime Codec: type) type {
             self.last_step_progress = .{};
             self.last_meta_block = null;
             if (self.fatal_error) |err| return err;
+            if (self.output_failure != null) return error.OutputLimitExceeded;
             self.header_storage_exhausted = false;
             self.drain_pending = false;
             const before_input = self.total_input;
@@ -526,7 +550,7 @@ pub fn Decoder(comptime Codec: type) type {
 
         fn stepImpl(self: *Self, comptime borrow_output: bool, comptime stop_at_meta_block: bool, comptime input_limits: InputLimits, offered: []const u8, destination: []u8, limit: usize, accepted_input: *usize, reservation: Reservation) Error!core.StepResult {
             if (self.options.expected_output_len) |expected| {
-                if (expected > self.outputLimit()) return self.fail(self.phase, error.OutputLimitExceeded);
+                if (expected > self.outputLimit()) return self.refuseOutput(expected);
             }
             if (self.finished and offered.len != 0 and !self.options.allow_trailing_data)
                 return self.fail(self.phase, error.TrailingData);
@@ -835,7 +859,16 @@ pub fn Decoder(comptime Codec: type) type {
                             const nibbles = self.next_length_width / 4;
                             if (nibbles > 4 and ((len_minus_one >> @intCast((nibbles - 1) * 4)) & 0xf) == 0) return self.fail(.trailer, error.CorruptFrame);
                             self.stored_remaining = std.math.add(usize, len_minus_one, 1) catch return self.fail(.trailer, error.IntegerOverflow);
-                            if (self.total_output > self.outputLimit() or self.stored_remaining > self.outputLimit() - self.total_output) return self.fail(.trailer, error.OutputLimitExceeded);
+                            self.next_header_state = .block_admission;
+                        },
+                        .block_admission => {
+                            const cap = self.outputLimit();
+                            if (self.total_output > cap or self.stored_remaining > cap - self.total_output) {
+                                if (!self.options.retry_output_limits) return self.fail(.trailer, error.OutputLimitExceeded);
+                                const required = stream_count.addLocal(self.total_output, self.stored_remaining) catch
+                                    return self.fail(.trailer, error.IntegerOverflow);
+                                return self.refuseOutput(required);
+                            }
                             if (self.options.expected_output_len) |expected|
                                 if (self.total_output > expected or self.stored_remaining > expected - self.total_output) return self.fail(.trailer, error.SizeMismatch);
                             if (reservation == null and self.history.len == 0) return self.fail(.trailer, error.OutputTooSmall);
@@ -1293,6 +1326,12 @@ pub fn Decoder(comptime Codec: type) type {
         fn outputLimit(self: *const Self) Counter {
             return @min(self.options.max_output_len, self.options.max_total_output_len -| self.operation_output);
         }
+        fn refuseOutput(self: *Self, required: Counter) Error {
+            if (self.options.retry_output_limits)
+                self.output_failure = OutputLimitFailure.init(self.operation_output, required) catch |err|
+                    return self.fail(self.phase, err);
+            return self.fail(self.phase, error.OutputLimitExceeded);
+        }
         fn outputEnd(self: *Self, len: usize) Error!Counter {
             const end = stream_count.addLocal(self.total_output, len) catch
                 return self.fail(self.phase, error.IntegerOverflow);
@@ -1302,7 +1341,7 @@ pub fn Decoder(comptime Codec: type) type {
             return end;
         }
         fn publishFailure(self: *Self, err: Error) void {
-            if (err != error.UnsupportedBrotliFeature or !self.header_storage_exhausted) {
+            if ((err != error.UnsupportedBrotliFeature or !self.header_storage_exhausted) and self.output_failure == null) {
                 self.header_storage_exhausted = false;
                 self.fatal_error = err;
             }
