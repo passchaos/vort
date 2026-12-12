@@ -70,8 +70,20 @@ pub const Cursor = struct {
 
     /// Consume a slot only after quota and layout checks succeed.
     pub fn admitHeader(self: *Cursor, header: Header) Error!Element {
+        const element = try self.prepareHeader(header);
+        try self.commitElement(element);
+        return element;
+    }
+
+    /// Validate an element without advancing the checkpoint.
+    pub fn prepareHeader(self: *const Cursor, header: Header) Error!Element {
         if (self.pending_data_start != null) return error.InvalidStreamState;
-        const element = try source_frame.admitStreamElementHeader(header, self.remaining_limits);
+        return source_frame.admitStreamElementHeader(header, self.remaining_limits);
+    }
+
+    /// Commit a prepared element with the same cursor position and quotas.
+    pub fn commitElement(self: *Cursor, element: Element) Error!void {
+        if (self.pending_data_start != null) return error.InvalidStreamState;
         switch (element) {
             .skippable => |skippable| {
                 if (skippable.header_range.offset != self.next_offset or skippable.next_element_offset <= self.next_offset)
@@ -88,7 +100,6 @@ pub const Cursor = struct {
             },
         }
         frame_count_limit.consume(&self.remaining_limits.max_frames);
-        return element;
     }
 
     /// Publish the exact end offset reported by a successful frame executor.

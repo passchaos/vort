@@ -14,9 +14,11 @@ const input_base: u64 = 0x1_0000_0042;
 const output_base: u64 = 0x2_0000_0031;
 const head_plain = "first checksummed frame\n";
 const tail_plain = "last checksummed frame\n";
+const skippable_header_len = 8;
 const skip_payload = "side metadata";
 const skip = "\x55\x2a\x4d\x18\x0d\x00\x00\x00" ++ skip_payload;
 const skip_empty = "\x5f\x2a\x4d\x18\x00\x00\x00\x00";
+const skippable_read_fault = 5;
 const long_frame_index = 2;
 const fault_offsets = [_]usize{ head_plain.len + block_len + 2051, head_plain.len + block_len + 2234 };
 const second_block_output_end = head_plain.len + 2 * block_len;
@@ -45,6 +47,12 @@ const Boundary = struct {
     input_end: usize,
     output_end: usize,
     skippable_payload_len: ?usize = null,
+};
+
+const Skippable = struct {
+    frame_offset: u64,
+    id: u4,
+    payload: []const u8,
 };
 
 const Fixture = struct {
@@ -90,17 +98,20 @@ const Reference = struct {
     const Out = extern struct { dst: [*]u8, size: usize, pos: usize = 0 };
     const DecompressStream = *const fn (*anyopaque, *Out, *In) callconv(.c) usize;
     const GetErrorCode = *const fn (usize) callconv(.c) c_uint;
+    const ReadSkippable = *const fn ([*]u8, usize, *c_uint, [*]const u8, usize) callconv(.c) usize;
     const checksum_wrong = 22; // ZSTD_error_checksum_wrong in zstd_errors.h.
 
     runtime: *Runtime,
     decompress: DecompressStream,
     get_error_code: GetErrorCode,
+    read_skippable: ReadSkippable,
 
     fn init(runtime: *Runtime) !Reference {
         return .{
             .runtime = runtime,
             .decompress = runtime.library.lookup(DecompressStream, "ZSTD_decompressStream") orelse return error.ReferenceUnavailable,
             .get_error_code = runtime.library.lookup(GetErrorCode, "ZSTD_getErrorCode") orelse return error.ReferenceUnavailable,
+            .read_skippable = runtime.library.lookup(ReadSkippable, "ZSTD_readSkippableFrame") orelse return error.ReferenceUnavailable,
         };
     }
 
@@ -180,12 +191,32 @@ const Reference = struct {
         try expect(stream.written >= second_block_output_end);
         try expectEqualSlices(u8, fixture.plain[0..stream.written], output[0..stream.written]);
     }
+
+    fn readSkippable(self: Reference, fixture: Fixture, index: usize, payload: []u8) !Skippable {
+        const start = fixture.boundaries[index - 1].input_end;
+        const end = fixture.boundaries[index];
+        const tail = fixture.wire[start..];
+        var id: c_uint = undefined;
+        const len = self.read_skippable(payload.ptr, payload.len, &id, tail.ptr, tail.len);
+        if (self.runtime.is_error(len) != 0) return error.ReferenceDecodeFailed;
+        try expect(id <= std.math.maxInt(u4));
+        try expectEqual(end.skippable_payload_len, @as(?usize, len));
+        try expectEqual(end.input_end, start + skippable_header_len + len);
+        return .{ .frame_offset = input_base + start, .id = @intCast(id), .payload = payload[0..len] };
+    }
 };
 
 const Source = struct {
+    const ObservedPayload = struct {
+        read: usize = 0,
+        short_reads: usize = 0,
+        failures: usize = 0,
+    };
+
     wire: []const u8,
     skip_start: usize,
     read_window: ?struct { start: usize, end: usize } = null,
+    observed_payload: ?ObservedPayload = null,
     reads: usize = 0,
     rejected_reads: usize = 0,
 
@@ -208,14 +239,84 @@ const Source = struct {
                 return error.SourceReadFailed;
             }
         }
-        const amount = @min(output.len, self.wire.len - offset, 7);
-        const end = offset + amount;
-        if (offset < self.skip_start + skip.len and end > self.skip_start + skip.len - skip_payload.len) {
-            self.rejected_reads += 1;
-            return error.SourceReadFailed;
+        var amount: usize = @min(output.len, self.wire.len - offset, 7);
+        const payload_start = self.skip_start + skippable_header_len;
+        const payload_end = self.skip_start + skip.len;
+        if (offset < payload_end and offset + amount > payload_start) {
+            if (self.observed_payload) |*payload| {
+                if (offset != payload_start + payload.read or output.len > payload_end - offset) {
+                    self.rejected_reads += 1;
+                    return error.SourceReadFailed;
+                }
+                if (payload.read == skippable_read_fault and payload.failures == 0) {
+                    payload.failures += 1;
+                    return error.SourceReadFailed;
+                }
+                amount = if (payload.read < skippable_read_fault)
+                    @min(output.len, skippable_read_fault - payload.read)
+                else
+                    output.len;
+                payload.read += amount;
+                if (amount < output.len) payload.short_reads += 1;
+            } else {
+                self.rejected_reads += 1;
+                return error.SourceReadFailed;
+            }
         }
+        const end = offset + amount;
         @memcpy(output[0..amount], self.wire[offset..end]);
         return amount;
+    }
+};
+
+const SkippableRecorder = struct {
+    expected: []const Skippable,
+    starts: usize = 0,
+    payload_read: usize = 0,
+    failure: ?anyerror = null,
+
+    fn observer(self: *SkippableRecorder) vort.ZstdSourceSinkDecoder.SkippableObserver {
+        return .{ .context = self, .on_event = onEvent };
+    }
+
+    fn onEvent(context: ?*anyopaque, event: vort.ZstdSourceSinkDecoder.SkippableObservation) void {
+        const self: *SkippableRecorder = @ptrCast(@alignCast(context.?));
+        if (self.failure == null) self.record(event) catch |err| {
+            self.failure = err;
+        };
+    }
+
+    fn record(self: *SkippableRecorder, event: vort.ZstdSourceSinkDecoder.SkippableObservation) !void {
+        switch (event) {
+            .start => |start| {
+                try expect(self.starts < self.expected.len);
+                if (self.starts != 0) try expectEqual(self.expected[self.starts - 1].payload.len, self.payload_read);
+                const frame = self.expected[self.starts];
+                try expectEqual(self.starts, start.skippable_index);
+                try expectEqual(frame.id, start.id);
+                try expectEqual(frame.frame_offset, start.frame_offset);
+                try expectEqual(frame.payload.len, start.payload_len);
+                self.starts += 1;
+                self.payload_read = 0;
+            },
+            .chunk => |chunk| {
+                try expect(self.starts != 0);
+                const frame = self.expected[self.starts - 1];
+                try expectEqual(self.starts - 1, chunk.skippable_index);
+                try expectEqual(frame.id, chunk.id);
+                try expectEqual(self.payload_read, chunk.offset);
+                const remaining = frame.payload[self.payload_read..];
+                try expect(chunk.bytes.len > 0 and chunk.bytes.len <= remaining.len);
+                try expectEqualSlices(u8, remaining[0..chunk.bytes.len], chunk.bytes);
+                self.payload_read += chunk.bytes.len;
+            },
+        }
+    }
+
+    fn expectProgress(self: *const SkippableRecorder, starts: usize, payload_read: usize) !void {
+        if (self.failure) |err| return err;
+        try expectEqual(starts, self.starts);
+        try expectEqual(payload_read, self.payload_read);
     }
 };
 
@@ -554,6 +655,91 @@ fn verifyFrameAdmissionRetry(
     try expectEqual(0, sink.finish_calls);
 }
 
+fn verifySkippableObservation(
+    fixture: Fixture,
+    expected: []const Skippable,
+    reference_output: []const u8,
+    workspace: zstd.SourceFrameWorkspace,
+    frame_scratch: ?[]u8,
+    output: []u8,
+) !void {
+    const Decoder = vort.ZstdSourceSinkDecoder;
+    var source: Source = .{
+        .wire = fixture.wire,
+        .skip_start = fixture.boundaries[0].input_end,
+        .observed_payload = .{},
+    };
+    var sink: Sink = .{ .bytes = output };
+    var recorder: SkippableRecorder = .{ .expected = expected };
+    var decoder: Decoder = undefined;
+    const options: Decoder.Options = .{
+        .input_offset = input_base,
+        .input_len = fixture.wire.len,
+        .output_offset = output_base,
+        .skippable_observer = recorder.observer(),
+    };
+    if (frame_scratch) |scratch| {
+        try decoder.initVerified(source.view(), workspace, scratch, options);
+    } else {
+        try decoder.init(source.view(), workspace, options);
+    }
+    @memset(output, 0);
+
+    var observed: usize = 0;
+    var payload_len: usize = 0;
+    var input_start: usize = 0;
+    for (fixture.boundaries) |end| {
+        source.read_window = .{ .start = input_start, .end = end.input_end };
+        const checkpoint = decoder.checkpoint();
+        if (input_start == source.skip_start) {
+            var paused = decoder.snapshot();
+            try expectError(error.SourceReadFailed, decoder.pumpNext(sink.view()));
+            try expectEqual(1, source.observed_payload.?.failures);
+            try expectEqual(1, source.observed_payload.?.short_reads);
+            try expectEqual(skippable_read_fault, source.observed_payload.?.read);
+            try recorder.expectProgress(1, skippable_read_fault);
+            paused.skippable_payload_read = skippable_read_fault;
+            try expectEqual(paused, decoder.snapshot());
+            try expectEqual(checkpoint, decoder.checkpoint());
+            try expectEqual(checkpoint.decoded_len, sink.written);
+
+            // Resume with both the admitted header and observed prefix unreadable.
+            source.read_window.?.start = input_start + skippable_header_len + skippable_read_fault;
+        }
+
+        const result = (try decoder.pumpNext(sink.view())) orelse return error.MissingElement;
+        const skippable = end.skippable_payload_len != null;
+        try expectEqual(Decoder.Result{
+            .input_read = end.input_end,
+            .output_written = end.output_end,
+            .next_input_offset = input_base + end.input_end,
+            .next_output_offset = output_base + end.output_end,
+            .data_frames = checkpoint.data_frames + @intFromBool(!skippable),
+            .skippable_frames = checkpoint.skippable_frames + @intFromBool(skippable),
+            .skippable_bytes = checkpoint.skippable_bytes + (end.skippable_payload_len orelse 0),
+        }, result);
+        try expectEqual(@as(?u32, null), decoder.snapshot().skippable_payload_read);
+        if (end.skippable_payload_len) |len| {
+            observed += 1;
+            payload_len = len;
+        }
+        try recorder.expectProgress(observed, payload_len);
+        try expectEqual(end.output_end, sink.written);
+        try expectEqualSlices(u8, reference_output[0..end.output_end], output[0..sink.written]);
+        input_start = end.input_end;
+    }
+
+    source.read_window = .{ .start = input_start, .end = input_start };
+    const reads = source.reads;
+    try expectEqual(@as(?Decoder.Result, null), try decoder.pumpNext(sink.view()));
+    try expect(decoder.snapshot().done);
+    try recorder.expectProgress(expected.len, 0);
+    try expectEqual(reads, source.reads);
+    try expectEqual(skip_payload.len, source.observed_payload.?.read);
+    try expectEqual(0, source.rejected_reads);
+    try expectEqual(0, sink.finish_calls);
+}
+
 pub fn main(init: std.process.Init) !void {
     var arena = std.heap.ArenaAllocator.init(init.gpa);
     defer arena.deinit();
@@ -616,6 +802,17 @@ pub fn main(init: std.process.Init) !void {
             try verifyFrameAdmissionRetry(fixture, reference_output, workspace, null, output);
             try verifyFrameAdmissionRetry(fixture, reference_output, workspace, frame_scratch, output);
             try out.print("producer=libzstd frame_admission_retry_modes=2 frame_admission_quota_rejections_per_mode=2 frame_admission_header_replays=0 frame_admission_skippable_payload_reads=0 status=ok\n", .{});
+
+            var payload: [skip_payload.len]u8 = undefined;
+            const skippables = [_]Skippable{
+                try reference.readSkippable(fixture, 1, &payload),
+                try reference.readSkippable(fixture, 3, &.{}),
+            };
+            try verifySkippableObservation(fixture, &skippables, reference_output, workspace, null, output);
+            try verifySkippableObservation(fixture, &skippables, reference_output, workspace, frame_scratch, output);
+            try out.print("producer=libzstd skippable_observer_modes=2 skippable_observed_frames={d} skippable_observed_bytes={d} skippable_source_retries_per_mode=1 skippable_header_replays=0 skippable_payload_replays=0 status=ok\n", .{
+                skippables.len, payload.len,
+            });
         }
 
         const damaged = try allocator.dupe(u8, fixture.wire);

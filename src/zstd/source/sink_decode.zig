@@ -5,6 +5,7 @@ const byte_source = @import("../../io/source.zig");
 const byte_sink = @import("../../io/sink.zig");
 const history_workspace = @import("../decode/history_workspace.zig");
 const block_limit = @import("../frame/block_limit.zig");
+const skippable_observation = @import("../incremental/skippable_observer.zig");
 const frame_api = @import("decode_api.zig");
 const legacy = @import("legacy_frame_executor.zig");
 const output_alias = @import("output_alias.zig");
@@ -21,6 +22,8 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         const Self = @This();
         pub const Error = frame_api.Error || byte_sink.Error;
         pub const Checkpoint = Api.StreamCheckpoint;
+        pub const SkippableObserver = skippable_observation.Observer;
+        pub const SkippableObservation = skippable_observation.Observation;
         pub const Result = struct {
             /// Compressed span since the original range start.
             input_read: Count,
@@ -86,6 +89,8 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             data_frames: Count,
             skippable_frames: Count,
             skippable_bytes: Count,
+            /// Payload bytes observed in an incomplete skippable frame.
+            skippable_payload_read: ?u32 = null,
             done: bool,
         };
 
@@ -100,6 +105,8 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             checkpoint: ?Checkpoint = null,
             /// Retain a frame header refused by limits or workspace size.
             retry_frame_admission_limits: bool = false,
+            /// Deliver admitted skippable payloads synchronously in bounded chunks.
+            skippable_observer: ?SkippableObserver = null,
         };
 
         const Active = union(enum) {
@@ -108,6 +115,12 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             legacy: legacy.LegacyExecutor,
             /// Compressed end of a validated frame whose plaintext is pending.
             verified: u64,
+            skippable: ObservedSkippable,
+        };
+
+        const ObservedSkippable = struct {
+            layout: source_frame.SkippableFrameLayout,
+            read: u32 = 0,
         };
 
         const Verification = struct {
@@ -126,6 +139,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         pending_header: ?stream_cursor.Header = null,
         admission_error: ?FrameAdmissionError = null,
         retry_frame_admission_limits: bool,
+        skippable_observer: ?SkippableObserver,
         dictionary_wait: ?u32 = null,
         active: Active = .none,
         verification: ?Verification = null,
@@ -177,6 +191,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                 .workspace = workspace,
                 .options = options.decode,
                 .retry_frame_admission_limits = options.retry_frame_admission_limits,
+                .skippable_observer = options.skippable_observer,
                 .verification = if (frame_scratch) |scratch| .{ .scratch = scratch } else null,
                 .written = start.decoded_len,
                 .complete_written = start.decoded_len,
@@ -297,6 +312,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                 .data_frames = self.data_frames,
                 .skippable_frames = self.skippable_frames,
                 .skippable_bytes = self.cursor.skippable_bytes,
+                .skippable_payload_read = if (self.active == .skippable) self.active.skippable.read else null,
                 .done = self.done,
             };
         }
@@ -386,6 +402,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                         try self.flushPending(sink);
                         try self.finishPublication(end);
                     },
+                    .skippable => |*frame| try self.driveSkippable(frame),
                     .none => {
                         if (self.pending_header == null) {
                             self.pending_header = (self.cursor.readNextHeader() catch |err| {
@@ -397,7 +414,8 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                         }
                         const header = self.pending_header.?;
                         if (!self.cursor.pending()) {
-                            const element = self.cursor.admitHeader(header) catch |err| {
+                            const observe = header == .skippable and self.skippable_observer != null;
+                            const element = (if (observe) self.cursor.prepareHeader(header) else self.cursor.admitHeader(header)) catch |err| {
                                 if (!self.retry_frame_admission_limits and source_input.isRetryable(err)) {
                                     self.pending_header = null;
                                     return err;
@@ -406,6 +424,10 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                             };
                             if (element == .skippable) {
                                 self.pending_header = null;
+                                if (observe) {
+                                    self.startSkippable(element.skippable);
+                                    continue;
+                                }
                                 count.advance(&self.skippable_frames, 1) catch |err| return self.reject(err);
                                 return true;
                             }
@@ -432,6 +454,44 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                 if (stop_at_block) if (boundary.* != null) return true;
                 if (self.active == .none) return true;
             }
+        }
+
+        fn startSkippable(self: *Self, layout: source_frame.SkippableFrameLayout) void {
+            self.active = .{ .skippable = .{ .layout = layout } };
+            self.skippable_observer.?.emit(.{ .start = .{
+                .skippable_index = self.skippable_frames,
+                .id = layout.skippable_id,
+                .frame_offset = layout.header_range.offset,
+                .payload_len = @intCast(layout.payload.len),
+            } });
+        }
+
+        noinline fn driveSkippable(self: *Self, frame: *ObservedSkippable) Error!void {
+            const payload = frame.layout.payload;
+            const observer = self.skippable_observer.?;
+            // Data-frame staging is idle until the next data frame opens.
+            var fallback: [256]u8 = undefined;
+            const scratch = if (self.workspace.staging.len != 0) self.workspace.staging else &fallback;
+            const max_read = @min(scratch.len, payload.source.max_read_size);
+            while (frame.read < payload.len) {
+                if (max_read == 0) return error.SourceReadFailed;
+                const size = count.bounded(payload.len - frame.read, max_read);
+                const bytes = scratch[0..size];
+                const amount = try payload.source.read_at(payload.source.context, payload.offset + frame.read, bytes);
+                if (amount == 0) return error.TruncatedFrame;
+                if (amount > size) return error.SourceReadFailed;
+                const offset = frame.read;
+                frame.read += @intCast(amount);
+                observer.emit(.{ .chunk = .{
+                    .skippable_index = self.skippable_frames,
+                    .id = frame.layout.skippable_id,
+                    .offset = offset,
+                    .bytes = bytes[0..amount],
+                } });
+            }
+            self.cursor.commitElement(.{ .skippable = frame.layout }) catch |err| return self.reject(err);
+            count.advance(&self.skippable_frames, 1) catch |err| return self.reject(err);
+            self.active = .none;
         }
 
         fn openFrame(self: *Self, header: source_frame.DataHeader) Error!Active {

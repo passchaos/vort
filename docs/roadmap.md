@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zstd callback decoders can observe skippable payloads in bounded chunks,
+  resume at the first undelivered byte and checkpoint complete observations.
+  [Skippable observation](formats/zstd-source-output.md#observe-skippable-metadata)
 - Zstd callback decoders can retain a refused frame header and retry with
   adjusted limits or caller workspaces without replaying the header. This
   includes the total frame count and skippable payload quotas.

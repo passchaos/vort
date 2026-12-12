@@ -171,10 +171,11 @@ and `pump`. Configured dictionary-set entries take precedence over the
 fallback for nonzero IDs.
 
 The range can contain standard current and legacy data frames and skippable
-frames. Skippable payload ranges count toward the returned input span and
-quota without being read. Magicless decoding uses the existing stream
-format option. On success the result reports both absolute end offsets,
-and re-polling returns it without invoking callbacks.
+frames. Omit `skippable_observer` to advance across payload ranges without
+reading them. Their bytes count toward the input span and quota. Magicless
+decoding uses the existing stream format option. On success the result
+reports both absolute end offsets, and re-polling returns it without
+invoking callbacks.
 
 The differential uses libzstd 1.6.0's `ZSTD_decompressStream`. Both encoders
 produce three-block checksummed data frames. The comparison exercises
@@ -185,6 +186,31 @@ and a corrupted checksum. [libzstd flush stage](https://github.com/facebook/zstd
 zig build -j2 test-zstd-source-sink test-zstd-source-sink-wasm
 zig build -j2 -Dtarget=x86-linux test-zstd-source-sink
 zig build -j2 run-zstd-source-sink-diff -- --libzstd /path/to/libzstd.so.1.6.0
+```
+
+## Observe skippable metadata
+
+Set `Options.skippable_observer` on `init` or `initVerified` to consume
+skippable metadata through the same synchronous `start` and `chunk` events
+as incremental decoding. A start event follows header, quota and range
+validation. It reports the absolute frame offset, the skippable ID and the
+declared payload size. An empty frame emits just the start event. Nonempty
+chunks carry payload-relative offsets and borrow their bytes for the duration
+of the callback. Keep the observer's context independent of the workspaces
+and decoder state. The caller's plaintext sink receives data frames.
+
+The observer uses the idle data-frame staging buffer, or a small temporary
+buffer when staging is empty. Reads honor the source's callback limit and
+the declared payload range. If a read fails or returns zero inside the
+payload, retry the same pump on the same decoder. The next read starts at
+the first byte the observer has yet to receive. `snapshot().skippable_payload_read`
+reports this progress. The public checkpoint and skippable counters advance
+only after the entire payload has been delivered. Restoring a new decoder
+from the previous checkpoint replays a partially observed frame, so reset
+the corresponding partial observation when doing a checkpoint restart.
+
+```sh
+zig build -j2 test-zstd-source-sink-skippable-observer test-zstd-source-sink-skippable-observer-wasm
 ```
 
 ## Retry a refused frame header
@@ -213,10 +239,10 @@ retries. The next pump attempts the retained header with the new settings
 and can report a dictionary request or another refusal.
 
 The total frame quota is checked before the skippable payload quota. When
-both permit the element, the decoder validates the skippable range and
-advances past it without reading the payload. An out-of-range cached
-payload produces a terminal error. A callback failure while reading the
-header itself retains the usual source retry behavior.
+both permit the element, the decoder validates the skippable range. It
+advances past the payload directly unless an observer is configured. An
+out-of-range cached payload produces a terminal error. A callback failure
+while reading the header itself retains the usual source retry behavior.
 
 Verified mode uses `replaceFrameScratch` for its publication scratch.
 Corruption and errors while decoding the body keep their usual behavior.
