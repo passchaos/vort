@@ -82,7 +82,7 @@ fn checkCases(
             .initial_frame_decoded = core.stream_count.fromLocal(committed.len),
         };
         var expected_state = state;
-        const result = copyPendingMatch(&state, false);
+        const result = copyPendingMatch(&state, .staging, {});
         if (case.expected) |match| {
             try result;
             @memcpy(expected_output[guard_len + current.len ..][0..case.length], match);

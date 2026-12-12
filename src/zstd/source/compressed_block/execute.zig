@@ -3,24 +3,25 @@ const std = @import("std");
 const core = @import("../../../core.zig");
 const block_limit = @import("../../frame/block_limit.zig");
 const match_copy = @import("../../sequence/match_copy.zig");
+const output_history = @import("../output_history.zig");
 const source_input = @import("../input.zig");
 
 const count = core.stream_count;
 
 pub const Error = core.Error || source_input.Error;
 
-pub fn drive(self: anytype, comptime contiguous: bool) Error!void {
+pub fn drive(self: anytype, comptime mode: output_history.Mode, block: output_history.BlockFor(mode)) Error!void {
     // Dispatch once to resume the interrupted operation. Each sequence then
     // records the same phases as it reads fields, copies literals, and matches.
     switch (self.phase) {
         .sequence => {},
         .sequence_literals => {
             try copyLiteralRun(self, .sequence_match);
-            try copyPendingMatch(self, contiguous);
+            try copyPendingMatch(self, mode, block);
         },
-        .sequence_match => try copyPendingMatch(self, contiguous),
-        .tail_literals => return copyTailAndCommit(self, contiguous),
-        .finalize => return finishAndCommit(self, contiguous),
+        .sequence_match => try copyPendingMatch(self, mode, block),
+        .tail_literals => return copyTailAndCommit(self, mode),
+        .finalize => return finishAndCommit(self, mode),
         .committed, .drained => return error.InvalidStreamState,
     }
 
@@ -29,11 +30,11 @@ pub fn drive(self: anytype, comptime contiguous: bool) Error!void {
             try beginSequence(self, sequence);
             if (sequence.literal_len != 0)
                 try copyLiteralRun(self, .sequence_match);
-            try copyPendingMatch(self, contiguous);
+            try copyPendingMatch(self, mode, block);
         }
     }
     self.phase = .tail_literals;
-    return copyTailAndCommit(self, contiguous);
+    return copyTailAndCommit(self, mode);
 }
 
 inline fn beginSequence(self: anytype, sequence: anytype) Error!void {
@@ -94,12 +95,17 @@ fn copyLiteralRun(self: anytype, next_phase: anytype) Error!void {
     self.phase = next_phase;
 }
 
-fn copyPendingMatch(self: anytype, comptime contiguous: bool) Error!void {
+fn copyPendingMatch(self: anytype, comptime mode: output_history.Mode, block: output_history.BlockFor(mode)) Error!void {
     if (self.written > self.staging.len or
         self.match_len > self.staging.len - self.written)
         return error.OutputTooSmall;
     const distance = self.match_offset;
-    if (contiguous) {
+    if (mode == .wrapping) {
+        try block.copyMatch(self.history.window, &self.written, distance, self.match_len);
+        self.phase = .sequence;
+        return;
+    }
+    if (mode == .linear) {
         // Block initialization proved the prefix and staging are successive
         // parts of the same arena, all within one frame window.
         const prefix: usize = @intCast(self.initial_frame_decoded);
@@ -158,14 +164,14 @@ test "Zstd source ring matches preserve staging and history" {
     try @import("ring_match_tests.zig").contracts(copyPendingMatch);
 }
 
-fn copyTailAndCommit(self: anytype, comptime contiguous: bool) Error!void {
+fn copyTailAndCommit(self: anytype, comptime mode: output_history.Mode) Error!void {
     if (self.literal_run_remaining == 0) {
         const tail = self.literals.remaining();
         try validateGrowth(self, tail);
         self.literal_run_remaining = tail;
     }
     try copyLiteralRun(self, .finalize);
-    return finishAndCommit(self, contiguous);
+    return finishAndCommit(self, mode);
 }
 
 fn validateGrowth(self: anytype, additional: usize) Error!void {
@@ -184,7 +190,7 @@ fn validateGrowth(self: anytype, additional: usize) Error!void {
         if (next_frame > expected) return error.SizeMismatch;
 }
 
-fn finishAndCommit(self: anytype, comptime contiguous: bool) Error!void {
+fn finishAndCommit(self: anytype, comptime mode: output_history.Mode) Error!void {
     var final_repeated_offsets = self.committed.repeated_offsets;
     if (self.sequences) |*cursor| {
         if (!cursor.isFinished()) return error.CorruptFrame;
@@ -207,7 +213,7 @@ fn finishAndCommit(self: anytype, comptime contiguous: bool) Error!void {
 
     // Every operation below is infallible. History and frame state therefore
     // become visible as one successful block publication.
-    if (contiguous)
+    if (mode == .linear)
         self.history.commitContiguous(@intCast(next_frame_decoded))
     else if (self.limits.history_commit == .retain)
         self.history.append(self.staging[0..self.written]);

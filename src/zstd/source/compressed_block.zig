@@ -14,6 +14,7 @@
 const std = @import("std");
 const core = @import("../../core.zig");
 const history_workspace = @import("../decode/history_workspace.zig");
+const output_history = @import("output_history.zig");
 const stable_output = @import("../decode/stable_output.zig");
 const block_limit = @import("../frame/block_limit.zig");
 const execution = @import("compressed_block/execute.zig");
@@ -29,7 +30,7 @@ const Count = core.StreamCount;
 
 pub const Error = core.Error || source_input.Error;
 
-pub const HistoryCommit = enum { retain, retire, contiguous };
+pub const HistoryCommit = enum { retain, retire, contiguous, wrapping };
 
 pub const Limits = struct {
     /// Maximum decoded block size imposed by the frame format.
@@ -144,6 +145,36 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             sequence_page: []u8,
             limits: Limits,
         ) Error!Self {
+            return initImpl(prepared, committed, history, dictionary_history, staging, literal_page, sequence_page, limits, false, {});
+        }
+
+        pub fn executeWrappedBlock(
+            prepared: *const BlockPrepared,
+            committed: *State,
+            history: *history_workspace.Binding,
+            staging: []u8,
+            literal_page: []u8,
+            sequence_page: []u8,
+            limits: Limits,
+            block: output_history.Block,
+        ) Error![]const u8 {
+            var executor = try initImpl(prepared, committed, history, &.{}, staging, literal_page, sequence_page, limits, true, block);
+            try executor.executeMode(.wrapping, block);
+            return try executor.committedBytes();
+        }
+
+        fn initImpl(
+            prepared: *const BlockPrepared,
+            committed: *State,
+            history: *history_workspace.Binding,
+            dictionary_history: []const u8,
+            staging: []u8,
+            literal_page: []u8,
+            sequence_page: []u8,
+            limits: Limits,
+            comptime wrapping: bool,
+            block: if (wrapping) output_history.Block else void,
+        ) Error!Self {
             try block_limit.validate(limits.max_block_size);
             const staging_required = @min(limits.block_decoded_max, limits.max_block_size);
             if (staging.len < staging_required)
@@ -155,12 +186,19 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             try block_limit.admit(prepared.literals.regenerated_size, limits.max_block_size);
             try workspace.validateHistory(
                 history.*,
-                committed.frame_decoded,
+                if (wrapping) 0 else committed.frame_decoded,
                 dictionary_history.len,
                 limits.block_decoded_max,
             );
-            if (limits.history_commit == .contiguous)
+            if (wrapping) {
+                try block.validate(history.storage, history.window, staging_required, committed.frame_decoded);
+                if (staging.ptr != block.destination(staging_required).ptr or staging.len != staging_required)
+                    return error.InvalidBlockPlan;
+            } else if (limits.history_commit == .contiguous) {
                 try workspace.validateContiguousOutput(history.*, committed.frame_decoded, dictionary_history.len, staging);
+            } else if (limits.history_commit == .wrapping) {
+                return error.InvalidBlockPlan;
+            }
             try workspace.validateAliases(
                 prepared,
                 committed,
@@ -168,7 +206,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 dictionary_history,
                 // The contiguous reservation was proved to be in the
                 // unused tail of the fully checked history storage.
-                if (limits.history_commit == .contiguous) &.{} else staging,
+                if (wrapping or limits.history_commit == .contiguous) &.{} else staging,
                 literal_page,
                 sequence_page,
             );
@@ -218,14 +256,14 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
         /// advances `written` by the exact committed prefix reported by the
         /// literal stream; sequence reads remain atomic in their own cursor.
         pub fn execute(self: *Self) Error!void {
-            return self.executeMode(false);
+            return self.executeMode(.staging, {});
         }
 
         pub fn executeInHistory(self: *Self) Error!void {
-            return self.executeMode(true);
+            return self.executeMode(.linear, {});
         }
 
-        fn executeMode(self: *Self, comptime contiguous: bool) Error!void {
+        fn executeMode(self: *Self, comptime mode: output_history.Mode, block: output_history.BlockFor(mode)) Error!void {
             if (self.phase == .committed or self.phase == .drained)
                 return error.InvalidStreamState;
             if (self.failure != null) return error.InvalidStreamState;
@@ -234,8 +272,9 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 self.history.len != self.initial_history_len)
                 return error.InvalidStreamState;
 
-            std.debug.assert((self.limits.history_commit == .contiguous) == contiguous);
-            execution.drive(self, contiguous) catch |err| {
+            std.debug.assert((self.limits.history_commit == .contiguous) == (mode == .linear));
+            std.debug.assert((self.limits.history_commit == .wrapping) == (mode == .wrapping));
+            execution.drive(self, mode, block) catch |err| {
                 if (!isRetryableSourceError(err)) self.failure = err;
                 return err;
             };

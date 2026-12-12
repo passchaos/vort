@@ -19,6 +19,7 @@ const Options = struct {
     rounds: usize = 6,
     warmup: usize = 2,
     history_as_output: bool = false,
+    history_extra_blocks: usize = 0,
 
     fn parse(args: *std.process.Args.Iterator) !Options {
         const Key = enum {
@@ -31,6 +32,7 @@ const Options = struct {
             @"--rounds",
             @"--warmup",
             @"--history-as-output",
+            @"--history-extra-blocks",
         };
         var options: Options = .{};
         while (args.next()) |arg| {
@@ -46,6 +48,7 @@ const Options = struct {
                 .@"--rounds" => options.rounds = try std.fmt.parseInt(usize, value, 10),
                 .@"--warmup" => options.warmup = try std.fmt.parseInt(usize, value, 10),
                 .@"--history-as-output" => options.history_as_output = try std.fmt.parseInt(u1, value, 10) != 0,
+                .@"--history-extra-blocks" => options.history_extra_blocks = try std.fmt.parseInt(usize, value, 10),
             }
         }
         if (options.input_path == null or options.encoded_path == null or options.reference_path == null)
@@ -232,8 +235,11 @@ pub fn main(init: std.process.Init) !void {
     const decoder = try allocator.create(vort.ZstdSourceSinkDecoder);
     defer allocator.destroy(decoder);
     const sizes = try workspaceSizes(wire.data);
-    const block_end = sizes.history + sizes.staging;
-    const work = try allocator.alloc(u8, block_end + 2 * entropy_page_len);
+    const extra_history = try std.math.mul(usize, options.history_extra_blocks, sizes.staging);
+    const history_len = try std.math.add(usize, sizes.history, extra_history);
+    const block_end = try std.math.add(usize, history_len, sizes.staging);
+    const work_len = try std.math.add(usize, block_end, 2 * entropy_page_len);
+    const work = try allocator.alloc(u8, work_len);
     defer allocator.free(work);
     const input_page = try allocator.alloc(u8, options.read_size);
     defer allocator.free(input_page);
@@ -248,8 +254,8 @@ pub fn main(init: std.process.Init) !void {
         .plaintext = plain,
         .vort_decoder = decoder,
         .workspace = .{
-            .history = work[0..sizes.history],
-            .staging = work[sizes.history..block_end],
+            .history = work[0..history_len],
+            .staging = work[history_len..block_end],
             .literal_page = work[block_end..][0..entropy_page_len],
             .sequence_page = work[block_end + entropy_page_len ..],
         },
@@ -297,6 +303,7 @@ pub fn main(init: std.process.Init) !void {
         .schema = "vort.zstd.source-sink-compare.v1",
         .lifecycle = "retained-workspaces",
         .history_as_output = options.history_as_output,
+        .history_extra_blocks = options.history_extra_blocks,
         .vort_api = "ZstdSourceSinkDecoder.init+pump",
         .reference_api = "ZSTD_DCtx_reset(session_only)+ZSTD_decompressStream",
         .iterations = options.iterations,
@@ -316,7 +323,7 @@ pub fn main(init: std.process.Init) !void {
         .retained = .{
             .vort = .{
                 .decoder = @sizeOf(vort.ZstdSourceSinkDecoder),
-                .history = sizes.history,
+                .history = history_len,
                 .staging = sizes.staging,
                 .literal_page = entropy_page_len,
                 .sequence_page = entropy_page_len,

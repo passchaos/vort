@@ -161,8 +161,10 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
             retry_frame_admission_limits: bool = false,
             /// Retain a decoded block refused by the frame or stream output cap.
             retry_frame_output_limits: bool = false,
-            /// Borrow plaintext from history for known frames that fit. Sink
-            /// backing must be disjoint from every mutable workspace.
+            /// Borrow plaintext from history for current dictionary-free frames.
+            /// Long and unknown-size frames need room for the window and two
+            /// maximum blocks. Sink backing must be disjoint from every
+            /// mutable workspace.
             history_as_output: bool = false,
             /// Deliver admitted skippable payloads synchronously in bounded chunks.
             skippable_observer: ?SkippableObserver = null,

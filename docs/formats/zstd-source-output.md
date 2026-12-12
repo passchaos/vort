@@ -143,12 +143,15 @@ sink acknowledges it. Keep the decoder at its initialized address, with
 stable source and sink backing, for the duration of the operation.
 
 Set `history_as_output = true` when the sink backing is disjoint from all
-mutable workspace slices. For a known-size current frame without a selected
-dictionary, the decoder can use the uncommitted tail of the history buffer
-as staging. It borrows that block for delivery and extends history after a
-successful decode. A frame that exceeds the history capacity, or a block that
-cannot reserve a full block in the remaining tail, uses the supplied staging
-slice. Both paths keep the current lease through short writes and retry.
+mutable workspace slices. A current frame without a selected dictionary can
+decode directly into the history buffer. If the known content size fits the
+window, a block borrows the uncommitted tail when it can reserve a full block.
+For a larger frame or one with unknown content size, provide history capacity
+of at least `window_size + 2 * min(frame_block_size_max, max_block_size)`.
+The decoder wraps before a full reservation would exceed that capacity and
+keeps the visible suffix of the previous span for backward matches. With less
+capacity it uses the supplied staging and history ring. An active block lease
+stays valid through short writes and retry.
 
 ```zig
 var decoder: vort.ZstdSourceSinkDecoder = undefined;
