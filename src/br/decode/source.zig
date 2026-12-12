@@ -45,7 +45,7 @@ pub fn Decoder(comptime Codec: type, comptime owned: bool) type {
             if (input_scratch.len == 0) return error.OutputTooSmall;
             if (options.input_len) |len| _ = try source_decode.absolute(options.input_offset, len);
             if (options.decode.expected_output_len) |len| _ = try source_decode.absolute(options.output_offset, len);
-            try validateInitBorrows(std.mem.asBytes(self), options.decode, if (owned) &.{} else storage, input_scratch);
+            try validateBorrows(std.mem.asBytes(self), options.decode, if (owned) &.{} else storage, input_scratch, &.{}, null);
             var decode = options.decode;
             // Use the codec's boundary accounting in both modes. The transport
             // checks the declared source end, including any unfetched bytes.
@@ -57,17 +57,20 @@ pub fn Decoder(comptime Codec: type, comptime owned: bool) type {
             self.transport = .{};
         }
 
-        fn validateInitBorrows(receiver: []const u8, options: Codec.Options, history: []u8, input_scratch: []u8) Codec.Error!void {
+        fn validateBorrows(receiver: []const u8, options: Codec.Options, history: []u8, input_scratch: []u8, retained_header: []const u8, active_profile: ?*decode_memory.Profile) Codec.Error!void {
             const writers = [_][]const u8{
                 receiver,
                 input_scratch,
+                retained_header,
                 options.compressed_header_scratch,
                 options.metadata_output,
                 std.mem.sliceAsBytes(options.metadata_block_lengths),
             };
             const dictionary = options.decode.shared_dictionary;
             try borrowed_output.validate(&.{}, history, &writers, dictionary, dictionary.raw_prefixes);
-            try decode_memory.validateProfile(decode_memory.profile(options.decode), options.decode, null, &(writers ++ .{history}));
+            const spans = writers ++ .{history};
+            try decode_memory.validateProfile(decode_memory.profile(options.decode), options.decode, null, &spans);
+            try decode_memory.validateProfile(active_profile, options.decode, null, &spans);
         }
 
         pub fn deinit(self: *Self) void {
@@ -79,6 +82,32 @@ pub fn Decoder(comptime Codec: type, comptime owned: bool) type {
         /// The returned offsets delimit the stream and its delivered output.
         pub fn pump(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!Result {
             return self.transport.pump(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.allow_trailing_data, source, sink, {});
+        }
+
+        /// Continue with the next independent stream in the original source
+        /// range and destination mapping. Preserve prefetched suffix bytes.
+        /// The previous result must have been fully delivered to the sink.
+        pub fn nextStream(self: *Self, options: Codec.Options) Error!void {
+            const completed = self.transport.completed orelse return error.InvalidStreamState;
+            const end = self.transport.source_end orelse unreachable;
+            if (options.expected_output_len) |len| _ = try source_decode.absolute(completed.next_output_offset, len);
+
+            var decode = options;
+            decode.decode = decode_memory.nextDecodeOptions(self.decoder.options.decode, options.decode);
+            decode.allow_trailing_data = true;
+            const history = if (owned) self.decoder.history.allocatedSlice() else self.decoder.history;
+            const retained_header = if (owned) self.decoder.compressed_header.allocatedSlice() else &.{};
+            const active_profile = if (owned) self.decoder.active_memory_profile else null;
+            try validateBorrows(std.mem.asBytes(self), decode, history, self.input_scratch, retained_header, active_profile);
+            const next_transport = try self.transport.continueInput(self.decoder.trailingInput());
+            try self.decoder.nextFrame(decode);
+            self.range = .{
+                .input_offset = completed.next_input_offset,
+                .input_len = end - completed.next_input_offset,
+                .output_offset = completed.next_output_offset,
+            };
+            self.allow_trailing_data = options.allow_trailing_data;
+            self.transport = next_transport;
         }
 
         /// Deliver plaintext and metadata through one meta-block. Retry a
@@ -133,6 +162,7 @@ const MetaBlockStep = struct {};
 fn Driver(comptime Codec: type, comptime owned: bool) type {
     return struct {
         pub const Decoder = Codec;
+        pub const tail_capacity = @import("../incremental/copy_decoder.zig").trailing_capacity;
 
         pub fn admit(decoder: *const Codec, receiver: []const u8, scratch: []u8) Codec.Error!void {
             try decoder.validateSourceBorrows(receiver, scratch, &.{});

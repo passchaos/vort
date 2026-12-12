@@ -202,6 +202,7 @@ const Coverage = struct {
     short_writes: usize = 0,
     source_retries: usize = 0,
     sink_retries: usize = 0,
+    next_stream_transitions: usize = 0,
 };
 
 fn checkVort(
@@ -324,6 +325,78 @@ fn checkFixture(
     }
 }
 
+fn checkNextStream(
+    allocator: std.mem.Allocator,
+    reference: *const libbrotli.Runtime,
+    take_output: TakeOutput,
+    coverage: *Coverage,
+) !void {
+    const first_plain = "upstream Brotli stream";
+    const second_plain = "a Vort stored stream follows it\n";
+    const first_wire = try reference.encodeWithOptionsAlloc(allocator, first_plain, .{ .quality = 4, .lgwin = window_bits });
+    defer allocator.free(first_wire);
+    const second_wire = try br.encodeStoredStreamWithOptionsAlloc(allocator, second_plain, .{ .window_bits = window_bits });
+    defer allocator.free(second_wire);
+    const bytes = try std.mem.concat(allocator, u8, &.{ first_wire, second_wire });
+    defer allocator.free(bytes);
+
+    const first = try decodeReference(reference, take_output, bytes, first_plain, .uneven);
+    if (first.input_read != first_wire.len or !first.fetched_suffix) return error.ReferenceDecodeBoundary;
+    const second = try decodeReference(reference, take_output, bytes[first.input_read..], second_plain, .uneven);
+    if (second.input_read != second_wire.len or second.fetched_suffix) return error.ReferenceDecodeBoundary;
+    coverage.reference_decodes += 2;
+    coverage.reference_suffixes += 1;
+    coverage.reference_spans += first.output_spans + second.output_spans;
+
+    const history = try allocator.alloc(u8, window_len);
+    defer allocator.free(history);
+    inline for (.{ vort.BrotliSourceDecoder, vort.BrotliCopySourceDecoder }) |Decoder| {
+        const owned = Decoder == vort.BrotliSourceDecoder;
+        errdefer std.log.err("Brotli source nextStream history={s}", .{if (owned) "owned" else "caller"});
+        var input: Input = .{ .bytes = bytes, .schedule = .uneven, .fail_at = null };
+        var output: Output = .{ .expected = first_plain ++ second_plain, .schedule = .uneven, .fail_at = null };
+        const source = input.source();
+        const sink = output.sink();
+        var scratch: [257]u8 = undefined;
+        var decoder = try Decoder.init(.{
+            .input_offset = input_offset,
+            .input_len = bytes.len,
+            .output_offset = output_offset,
+            .decode = .{
+                .max_output_len = first_plain.len,
+                .expected_output_len = first_plain.len,
+                .allow_trailing_data = true,
+            },
+        }, if (owned) allocator else history, &scratch);
+        defer decoder.deinit();
+
+        const first_result = try decoder.pump(source, sink);
+        if (first_result.input_read != first.input_read or first_result.next_input_offset != input_offset + first.input_read or
+            first_result.output_written != first_plain.len or first_result.next_output_offset != output_offset + first_plain.len or
+            output.written != first_plain.len) return error.VortSourceDecodeProgress;
+        if (input.delivered != bytes.len or input.calls != 1) return error.VortSourcePrefetch;
+
+        try decoder.nextStream(.{
+            .max_output_len = second_plain.len,
+            .expected_output_len = second_plain.len,
+            .allow_trailing_data = false,
+        });
+        const next = decoder.snapshot();
+        if (next.done or next.input_read != 0 or next.decoded_output != 0 or next.output_written != 0 or
+            next.pending_output != 0 or next.buffered_input != second.input_read) return error.VortSourceDecodeProgress;
+        const second_result = try decoder.pump(source, sink);
+        if (second_result.input_read != second.input_read or second_result.next_input_offset != first_result.next_input_offset + second.input_read or
+            second_result.output_written != second_plain.len or second_result.next_output_offset != first_result.next_output_offset + second_plain.len or
+            output.written != output.expected.len) return error.VortSourceDecodeProgress;
+        if (input.delivered != bytes.len or input.calls != 1) return error.VortSourceRefetch;
+        coverage.vort_decodes += 2;
+        coverage.vort_suffixes += 1;
+        coverage.short_reads += input.short_reads;
+        coverage.short_writes += output.short_writes;
+        coverage.next_stream_transitions += 1;
+    }
+}
+
 pub fn main(init: std.process.Init) !void {
     const allocator = init.gpa;
     var args = try std.process.Args.Iterator.initAllocator(init.minimal.args, allocator);
@@ -364,6 +437,7 @@ pub fn main(init: std.process.Init) !void {
     try checkFixture(allocator, &reference, take_output, "vort-metadata", vort_wire, plaintext, metadata, &coverage);
     if (coverage.reference_suffixes == 0 or coverage.vort_suffixes == 0 or
         coverage.source_retries != 4 or coverage.sink_retries != 4) return error.MissingSourceDecodeCoverage;
+    try checkNextStream(allocator, &reference, take_output, &coverage);
 
     var buffer: [512]u8 = undefined;
     var stdout = std.Io.File.stdout().writerStreaming(init.io, &buffer);
@@ -371,12 +445,12 @@ pub fn main(init: std.process.Init) !void {
     try stdout.interface.print(
         "br_source_decode_interop=ok libbrotli={x} reference_decodes={d} vort_decodes={d} plaintext={d} " ++
             "reference_wire={d} vort_wire={d} reference_output_spans={d} reference_suffixes={d} vort_suffixes={d} " ++
-            "short_reads={d} short_writes={d} source_retries={d} sink_retries={d}\n",
+            "short_reads={d} short_writes={d} source_retries={d} sink_retries={d} next_stream_transitions={d}\n",
         .{
-            version,                coverage.reference_decodes, coverage.vort_decodes,    plaintext.len,
-            reference_wire.len,     vort_wire.len,              coverage.reference_spans, coverage.reference_suffixes,
-            coverage.vort_suffixes, coverage.short_reads,       coverage.short_writes,    coverage.source_retries,
-            coverage.sink_retries,
+            version,                coverage.reference_decodes,       coverage.vort_decodes,    plaintext.len,
+            reference_wire.len,     vort_wire.len,                    coverage.reference_spans, coverage.reference_suffixes,
+            coverage.vort_suffixes, coverage.short_reads,             coverage.short_writes,    coverage.source_retries,
+            coverage.sink_retries,  coverage.next_stream_transitions,
         },
     );
     try stdout.interface.flush();

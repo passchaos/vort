@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Brotli callback decoders reuse history and prefetched input across independent
+  streams in one source range, with exact cumulative compressed counts.
+  [Brotli decoder reuse](formats/brotli-source-decode.md#reuse-the-decoder-for-another-stream)
 - Brotli callback encoders can reuse workspace for independent streams with
   separate codec options and plaintext pledges. Sink offsets and limits are
   cumulative. [Brotli source reuse](formats/brotli-source-encode.md#reuse-the-encoder-for-another-stream)

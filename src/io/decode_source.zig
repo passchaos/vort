@@ -31,12 +31,19 @@ pub const Snapshot = struct {
 };
 
 pub fn Transport(comptime Driver: type) type {
+    const tail_capacity = if (@hasDecl(Driver, "tail_capacity")) Driver.tail_capacity else 0;
+    const CarriedInput = if (tail_capacity == 0) void else struct {
+        bytes: [tail_capacity]u8 = undefined,
+        start: usize = 0,
+        end: usize = 0,
+    };
     return struct {
         const Self = @This();
         pub const Error = Driver.Decoder.Error || byte_source.Error || byte_sink.Error;
 
         input_start: usize = 0,
         input_end: usize = 0,
+        carried: CarriedInput = if (tail_capacity == 0) {} else .{},
         source_end: ?u64 = null,
         pending: []const u8 = &.{},
         written: Count = 0,
@@ -51,10 +58,40 @@ pub fn Transport(comptime Driver: type) type {
                 .input_read = Driver.inputRead(decoder),
                 .decoded_output = Driver.decodedOutput(decoder),
                 .output_written = self.written,
-                .buffered_input = self.input_end - self.input_start,
+                .buffered_input = self.bufferedLen(),
                 .pending_output = self.pending.len,
                 .done = self.completed != null,
             };
+        }
+
+        /// Retain bytes read beyond a completed frame. The decoder's returned
+        /// tail precedes the unconsumed carried bytes and the scratch suffix.
+        pub fn continueInput(self: *const Self, tail: []const u8) Error!Self {
+            if (comptime tail_capacity == 0) @compileError("the driver does not support input handoff");
+            if (self.completed == null) return error.InvalidStreamState;
+            const remaining = self.carried.bytes[self.carried.start..self.carried.end];
+            // While carried input remains, the decoder could only have
+            // accepted bytes from that same bounded prefix.
+            if (tail.len > tail_capacity - remaining.len) return error.InvalidStreamState;
+            var next: Self = .{ .input_start = self.input_start, .input_end = self.input_end };
+            @memcpy(next.carried.bytes[0..tail.len], tail);
+            @memcpy(next.carried.bytes[tail.len..][0..remaining.len], remaining);
+            next.carried.end = tail.len + remaining.len;
+            return next;
+        }
+
+        fn carriedLen(self: *const Self) usize {
+            return if (tail_capacity == 0) 0 else self.carried.end - self.carried.start;
+        }
+
+        fn bufferedLen(self: *const Self) usize {
+            return self.carriedLen() + (self.input_end - self.input_start);
+        }
+
+        fn consumeInput(self: *Self, from_carry: bool, amount: usize) void {
+            if (tail_capacity != 0 and from_carry) {
+                self.carried.start += amount;
+            } else self.input_start += amount;
         }
 
         /// Pending output is always drained before the codec or input changes.
@@ -98,7 +135,7 @@ pub fn Transport(comptime Driver: type) type {
                     return result;
                 }
                 const prior_input = Driver.inputRead(decoder);
-                if (self.need_input and self.input_start == self.input_end) {
+                if (self.need_input and self.bufferedLen() == 0) {
                     const offset = try absolute(range.input_offset, prior_input);
                     if (offset == end) {
                         Driver.finishAtEnd(decoder) catch |err| return self.rejectDecode(decoder, err);
@@ -108,11 +145,16 @@ pub fn Transport(comptime Driver: type) type {
                     try self.read(source, scratch, offset, end);
                 }
 
-                const stepped = Driver.step(decoder, scratch[self.input_start..self.input_end], step_context) catch |err| {
-                    self.input_start += @intCast(Driver.inputRead(decoder) - prior_input);
+                const from_carry = self.carriedLen() != 0;
+                const input = if (tail_capacity != 0 and from_carry)
+                    self.carried.bytes[self.carried.start..self.carried.end]
+                else
+                    scratch[self.input_start..self.input_end];
+                const stepped = Driver.step(decoder, input, step_context) catch |err| {
+                    self.consumeInput(from_carry, @intCast(Driver.inputRead(decoder) - prior_input));
                     return self.rejectDecode(decoder, err);
                 };
-                self.input_start += stepped.progress.input_read;
+                self.consumeInput(from_carry, stepped.progress.input_read);
                 self.pending = stepped.output;
                 self.need_input = stepped.status == .need_input;
                 if (pause_at_boundary) {
@@ -124,7 +166,7 @@ pub fn Transport(comptime Driver: type) type {
                 if (stepped.status == .done) {
                     try self.finishFrame(decoder);
                 } else if (stepped.progress.input_read == 0 and stepped.progress.output_written == 0 and
-                    (!self.need_input or self.input_start != self.input_end))
+                    (!self.need_input or self.bufferedLen() != 0))
                 {
                     return self.reject(error.InvalidStreamState);
                 }

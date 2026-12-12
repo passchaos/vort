@@ -14,6 +14,8 @@ const history_growth = @import("history_growth.zig");
 const borrowed_output = @import("borrowed_output.zig");
 const decode_memory = @import("decode_memory.zig");
 
+pub const trailing_capacity = 16;
+
 /// Internal bridge used by the allocator-owning facade. Do not retain the
 /// reservation, which borrows the owner for this call only.
 pub fn stepOwned(decoder: anytype, input: []const u8, output: []u8, reservation: history_growth.Reservation) @TypeOf(decoder.*).Error!core.StepResult {
@@ -61,7 +63,7 @@ pub fn Decoder(comptime Codec: type) type {
         header: Codec.Header = undefined,
         staged_bits: u128 = 0,
         staged_bit_count: u8 = 0,
-        trailing_bytes: [16]u8 = undefined,
+        trailing_bytes: [trailing_capacity]u8 = undefined,
         trailing_len: u5 = 0,
         /// Wrapping consumed-bit phase for alignment, not an absolute offset.
         /// Stored/metadata bytes do not affect it; diagnostics count bytes.
@@ -267,7 +269,7 @@ pub fn Decoder(comptime Codec: type) type {
             next.decode = decode_memory.nextDecodeOptions(self.options.decode, next.decode);
             try self.validateMemoryProfile(next, null, &.{}, &.{});
             next.max_total_output_len = @min(self.options.max_total_output_len, next.max_total_output_len);
-            const read = try stream_count.add(self.operation_input, self.total_input);
+            const read = try stream_count.add(self.operation_input, self.frameCompressedLen());
             const written = try stream_count.add(self.operation_output, self.total_output);
             if (written > next.max_total_output_len) return error.OutputLimitExceeded;
             const count = try stream_count.add(self.frame_count, 1);
@@ -300,7 +302,7 @@ pub fn Decoder(comptime Codec: type) type {
                 .trailing_input_bytes = self.trailing_len,
                 .last_error_name = self.last_error_name,
                 .last_error_phase = self.last_error_phase,
-                .total_compressed = self.operation_input + self.total_input,
+                .total_compressed = self.operation_input + self.frameCompressedLen(),
                 .total_output = self.operation_output + self.total_output,
                 .frame_count = self.frame_count + @intFromBool(self.phase == .done),
                 .error_input_offset = self.error_input_offset,
@@ -350,6 +352,10 @@ pub fn Decoder(comptime Codec: type) type {
             if (self.phase != .done or !self.options.allow_trailing_data)
                 return &.{};
             return self.trailing_bytes[0..self.trailing_len];
+        }
+
+        fn frameCompressedLen(self: *const Self) Counter {
+            return self.total_input - stream_count.fromLocal(self.trailingInput().len);
         }
 
         /// Replace compressed-header storage without resetting the progressive

@@ -59,6 +59,26 @@ reached the sink. `decodeSnapshot()` exposes the underlying codec counters,
 including owned working memory or caller entropy-header capacity. A completed
 `pump` returns the same result on subsequent calls without invoking callbacks.
 
+## Reuse the decoder for another stream
+
+After `pump` or `pumpNextMetaBlock` returns a completed result, call
+`nextStream(decode_options)` to process the next independent stream with the
+same source and destination mapping. It starts at the preceding result's
+`next_input_offset` and `next_output_offset`, within the original source
+range. It retains the decoder allocations, input scratch and bytes already
+read beyond the boundary. Supply `allow_trailing_data = true` on streams
+followed by another stream in the range. Use strict trailing policy for the
+final stream when it must end at the declared source limit.
+
+Each pump result reports local byte counts for that stream and absolute next
+offsets. `snapshot().buffered_input` includes unconsumed carried input.
+`decodeSnapshot().total_compressed` counts completed compressed stream bytes
+once, and includes accepted bytes while a stream is in progress. The next
+stream uses its own window, output pledge, metadata and dictionary options.
+Install any dynamic dictionary attachments before it accepts input. The
+operation-wide output and owned working-memory limits can only tighten.
+An invalid transition leaves the previous completed result available.
+
 ## Pause at a meta-block
 
 Both source decoders expose `pumpNextMetaBlock(source, sink)`. A
@@ -104,6 +124,7 @@ prefetched suffix bytes.
 
 ```sh
 zig build -j2 test-br-source-decode test-br-source-decode-wasm
+zig build -j2 test-br-source-next-decode-stream test-br-source-next-decode-stream-wasm
 zig build -j2 test-br-source-meta-block test-br-source-meta-block-wasm
 zig build -j2 -Dtarget=x86-linux test-br-source-decode
 zig build -j2 run-br-source-decode-diff

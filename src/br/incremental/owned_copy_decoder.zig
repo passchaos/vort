@@ -845,11 +845,11 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         fn commitFrame(self: *Self) Error!void {
+            const frame_len = self.frame_input_read - counts.fromLocal(self.trailingInput().len);
             if (self.options.expected_compressed_len) |expected| {
-                const frame_len = self.frame_input_read - counts.fromLocal(self.trailingInput().len);
                 if (frame_len != expected) return self.fail(.done, error.SizeMismatch);
             }
-            const compressed = try counts.add(self.total_compressed, self.frame_input_read);
+            const compressed = try counts.add(self.total_compressed, frame_len);
             const output = try counts.add(self.total_output, self.frame_output_written);
             const frame_count = try counts.add(self.frame_count, 1);
             self.total_compressed = compressed;
