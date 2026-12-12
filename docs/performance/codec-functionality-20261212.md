@@ -87,6 +87,26 @@ also checks pending sink delivery, preset dictionary resolution, cumulative
 coordinates across members, and wrapper footer failures after a block pause.
 [Source block checkpoints](../formats/deflate-source-decode.md#save-a-payload-block-restart-point)
 
+## Detected member restart and Brotli probe admission
+
+- The ordinary auto-detecting Deflate Source decoder reports zlib and gzip
+  member stops with a format-tagged, delivered checkpoint. Both libz 1.2.11
+  and zlib-ng 1.3.2 pass two cases per wrapper and two mixed-suffix controls
+  through `run-deflate-wrapped-source-decode-diff`. The trace compares each
+  member's cumulative offsets and output, including an empty member. It
+  also checks restoration through both constructors and the selected
+  wrapper's treatment of a trailing member of the other format.
+  [Detected member checkpoints](../formats/deflate-source-decode.md#resume-an-automatically-detected-member)
+- Brotli accepts an extended static-dictionary probe budget through
+  one-shot and reusable calls that route to explicit ordinary chunking.
+  A 16,709-byte input with a 16 KiB target has a 325-byte tail. With the
+  legacy ratio preset, a budget of 64 changes the wire from 93 to 83 bytes
+  and selects four static-dictionary copies in the tail. The q7 control
+  and the ratio case match their chunked and incremental wires. The
+  libbrotli v1.2.0 release independently decodes both Vort wires, and
+  Vort decodes its q7 stream flushed at the same plaintext boundary.
+  [Block-length contract](../formats/brotli-block-length.md)
+
 The [three-codec decode matrix](decode/current-baseline-20261212/README.md)
 and [callback baseline](decode/zstd-source-sink-20261212/README.md) describe
 their own measured revisions. The functionality checks above contain no
