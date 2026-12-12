@@ -878,6 +878,9 @@ pub fn build(b: *std.Build) void {
     @import("build/codec_state_controls.zig").register(b, target, optimize, vort_mod_releasefast);
     const br_prefix_decode_gates = @import("build/br_prefix_decode.zig").register(b, target, optimize, vort_mod_releasefast);
     wasm_check_step.dependOn(br_prefix_decode_gates.compile_wasm);
+    const br_source_decode_wasm = b.step("check-br-source-decode-wasm", "Compile Brotli callback decoding contracts for WASI");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, br_source_decode_wasm, "br", "br-source-decode", "Brotli source decode contracts", "Validate resumable Brotli callbacks and exact stream boundaries");
+    wasm_check_step.dependOn(br_source_decode_wasm);
     const zlib_or_gzip_auto_gates = @import("build/zlib_or_gzip_auto.zig").register(b, target, optimize, vort_mod_releasefast);
     wasm_check_step.dependOn(zlib_or_gzip_auto_gates.compile_wasm);
     const gzip_direct_chunk_gates = @import("build/gzip_direct_chunks.zig").register(b, target, optimize, vort_mod_releasefast);
@@ -6789,6 +6792,20 @@ pub fn build(b: *std.Build) void {
         "Decode streamed multi-meta-block libbrotli operation schedules byte progressively",
     );
     br_upstream_multiblock_diff_step.dependOn(&run_br_upstream_multiblock_diff.step);
+    const br_source_decode_diff_exe = b.addExecutable(.{
+        .name = "vort-br-source-decode-interop",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/br/source_decode_interop.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+            .imports = &.{.{ .name = "vort", .module = vort_mod }},
+        }),
+    });
+    const br_source_decode_diff = b.addRunArtifact(br_source_decode_diff_exe);
+    if (b.args) |args| br_source_decode_diff.addArgs(args);
+    b.step("run-br-source-decode-diff", "Compare Brotli callbacks with upstream streaming history output")
+        .dependOn(&br_source_decode_diff.step);
     const br_encoder_take_output_diff_exe = b.addExecutable(.{
         .name = "vort-br-encoder-take-output-interop",
         .root_module = b.createModule(.{
@@ -8630,6 +8647,7 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(&br_stored_corpus_exe.step);
     check_step.dependOn(&br_static_dictionary_report_exe.step);
     check_step.dependOn(&br_upstream_multiblock_diff_exe.step);
+    check_step.dependOn(&br_source_decode_diff_exe.step);
     check_step.dependOn(&br_encoder_take_output_diff_exe.step);
     check_step.dependOn(&br_incremental_decode_memory_diff_exe.step);
     check_step.dependOn(br_stream_offset_gates.compile_probe);

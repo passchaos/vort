@@ -40,6 +40,15 @@ pub fn validate(
         for (writers[0..index]) |other|
             if (alias.overlaps(writer, other)) return error.InvalidBlockPlan;
     }
+    try validateDictionary(history, writers, dictionary, raw_descriptors);
+}
+
+pub fn validateDictionary(
+    history: []const u8,
+    writers: []const []const u8,
+    dictionary: shared.Dictionary,
+    raw_descriptors: []const []const u8,
+) error{InvalidBlockPlan}!void {
     if (raw_descriptors.len <= shared.max_raw_prefixes and
         overlapsWriter(std.mem.sliceAsBytes(raw_descriptors), history, writers))
         return error.InvalidBlockPlan;

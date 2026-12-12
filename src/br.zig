@@ -1558,6 +1558,14 @@ const IncrementalOwnedCodec = struct {
     }
 };
 pub const IncrementalStreamDecoder = incremental_owned_copy.Decoder(IncrementalOwnedCodec);
+const source_decoder = @import("br/decode/source.zig");
+pub const SourceDecoder = source_decoder.Decoder(IncrementalStreamDecoder, true);
+pub const CopySourceDecoder = source_decoder.Decoder(IncrementalCopyStreamDecoder, false);
+
+test "Brotli source decode contracts" {
+    try @import("br/decode/source_tests.zig").contracts(@This());
+}
+
 pub const IncrementalRleStreamDecoder = incremental_rle.Decoder(IncrementalRleCodec);
 pub const IncrementalStoredStreamDecoder = incremental_stored.Decoder;
 

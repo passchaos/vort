@@ -181,6 +181,20 @@ pub fn Decoder(comptime Codec: type) type {
             };
         }
 
+        /// Validate writable source scratch before the first read callback.
+        pub fn validateSourceBorrows(self: *const Self, receiver: []const u8, input_scratch: []u8, additional_writer: []u8) Error!void {
+            var writers = self.otherWriters() ++ .{ input_scratch, additional_writer };
+            writers[0] = receiver;
+            const history = self.history.allocatedSlice();
+            const configured = self.options.decode.shared_dictionary;
+            try borrowed_output.validate(&.{}, history, &writers, self.attachments.view(configured), configured.raw_prefixes);
+            if (self.attachments.len != 0)
+                try borrowed_output.validateDictionary(history, &writers, configured, &.{});
+            const spans = writers ++ .{history};
+            try decode_memory.validateProfile(decode_memory.profile(self.options.decode), self.options.decode, &self.attachments, &spans);
+            try decode_memory.validateProfile(self.active_memory_profile, self.options.decode, &self.attachments, &spans);
+        }
+
         /// Change the observer between calls to step. Only future events are
         /// delivered; null detaches without changing decode state or captures.
         pub fn setMetadataObserver(self: *Self, observer: ?MetadataObserver) void {

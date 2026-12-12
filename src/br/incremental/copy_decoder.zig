@@ -225,6 +225,18 @@ pub fn Decoder(comptime Codec: type) type {
             return self.otherWriters() ++ .{ self.history, decode_memory.profileBytes(decode_memory.profile(self.options.decode)) };
         }
 
+        /// The source callback writes into input scratch before the codec
+        /// reads it. Admit that scratch as a writer, along with the transport.
+        pub fn validateSourceBorrows(self: *const Self, receiver: []const u8, input_scratch: []u8, additional_writer: []u8) Error!void {
+            var writers = self.otherWriters() ++ .{ input_scratch, additional_writer };
+            writers[0] = receiver;
+            const configured = self.options.decode.shared_dictionary;
+            try borrowed_output.validate(&.{}, self.history, &writers, self.effectiveDictionary(), configured.raw_prefixes);
+            if (self.attachments.len != 0)
+                try borrowed_output.validateDictionary(self.history, &writers, configured, &.{});
+            try decode_memory.validateProfile(decode_memory.profile(self.options.decode), self.options.decode, &self.attachments, &(writers ++ .{self.history}));
+        }
+
         /// Change the observer between calls to step. Only future events are
         /// delivered; null detaches without changing decode state or captures.
         pub fn setMetadataObserver(self: *Self, observer: ?MetadataObserver) void {

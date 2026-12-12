@@ -1,0 +1,400 @@
+//! Compare Brotli source and sink progress with libbrotli's streaming decoder.
+const std = @import("std");
+const vort = @import("vort");
+const br = vort.br;
+const libbrotli = @import("libbrotli_runtime.zig");
+
+const TakeOutput = *const fn (*anyopaque, *usize) callconv(.c) ?[*]const u8;
+const ReferenceStatus = enum(c_int) { failure = 0, success = 1, needs_input = 2, needs_output = 3, _ };
+
+const window_bits = 16;
+const window_len = 1 << window_bits;
+const random_prefix_len = 40 * 1024 + 13;
+const payload_len = 2 * window_len + 313;
+const metadata = "\x00Brotli metadata\xff, outside the decoded payload";
+const suffix = "\xffbytes belonging to the next source consumer\x00";
+const input_offset: u64 = (1 << 32) + 17;
+const output_offset: u64 = (1 << 33) + 19;
+const source_max = 191;
+const sink_max = 61;
+const source_failure_at = 131;
+const sink_failure_at = window_len + 17;
+
+const Schedule = enum {
+    bytewise,
+    uneven,
+
+    fn readGrant(self: Schedule, index: usize) usize {
+        const chunks = [_]usize{ 113, 19, 71, 5, 1, 163, 41 };
+        return switch (self) {
+            .bytewise => 1,
+            .uneven => chunks[index % chunks.len],
+        };
+    }
+
+    fn writeGrant(self: Schedule, index: usize) usize {
+        const chunks = [_]usize{ 17, 1, 29, 7, 3, 37 };
+        return switch (self) {
+            .bytewise => 1,
+            .uneven => chunks[index % chunks.len],
+        };
+    }
+};
+
+const Input = struct {
+    bytes: []const u8,
+    schedule: Schedule,
+    fail_at: ?usize,
+    failed: bool = false,
+    delivered: usize = 0,
+    calls: usize = 0,
+    short_reads: usize = 0,
+
+    fn source(self: *Input) vort.ByteSource {
+        return .{
+            .context = self,
+            .len = input_offset + self.bytes.len,
+            .max_read_size = source_max,
+            .read_at = readAt,
+        };
+    }
+
+    fn readAt(raw: *anyopaque, offset: u64, output: []u8) error{SourceReadFailed}!usize {
+        const self: *Input = @ptrCast(@alignCast(raw));
+        if (offset != input_offset + self.delivered or output.len == 0 or
+            output.len > @min(source_max, self.bytes.len - self.delivered)) return error.SourceReadFailed;
+        var count = @min(output.len, self.schedule.readGrant(self.calls));
+        if (self.fail_at) |at| {
+            if (self.delivered == at) {
+                self.failed = true;
+                return error.SourceReadFailed;
+            }
+            count = @min(count, at - self.delivered);
+        }
+        @memcpy(output[0..count], self.bytes[self.delivered..][0..count]);
+        self.delivered += count;
+        self.calls += 1;
+        self.short_reads += @intFromBool(count < output.len);
+        return count;
+    }
+};
+
+const Output = struct {
+    expected: []const u8,
+    schedule: Schedule,
+    fail_at: ?usize,
+    failed: bool = false,
+    written: usize = 0,
+    calls: usize = 0,
+    short_writes: usize = 0,
+
+    fn sink(self: *Output) vort.ByteSink {
+        return .{
+            .context = self,
+            .max_write_size = sink_max,
+            .write_at = writeAt,
+            .set_len = setLen,
+        };
+    }
+
+    fn writeAt(raw: *anyopaque, offset: u64, input: []const u8) error{SinkWriteFailed}!usize {
+        const self: *Output = @ptrCast(@alignCast(raw));
+        if (offset != output_offset + self.written or input.len == 0 or
+            input.len > @min(sink_max, self.expected.len - self.written)) return error.SinkWriteFailed;
+        var count = @min(input.len, self.schedule.writeGrant(self.calls));
+        if (self.fail_at) |at| {
+            if (self.written == at) {
+                self.failed = true;
+                return error.SinkWriteFailed;
+            }
+            count = @min(count, at - self.written);
+        }
+        if (!std.mem.eql(u8, input[0..count], self.expected[self.written..][0..count]))
+            return error.SinkWriteFailed;
+        self.written += count;
+        self.calls += 1;
+        self.short_writes += @intFromBool(count < input.len);
+        return count;
+    }
+
+    fn setLen(_: *anyopaque, _: u64) error{SinkWriteFailed}!void {
+        return error.SinkWriteFailed;
+    }
+};
+
+const ReferenceResult = struct {
+    input_read: usize,
+    fetched_suffix: bool,
+    output_spans: usize,
+};
+
+fn decodeReference(
+    reference: *const libbrotli.Runtime,
+    take_output: TakeOutput,
+    bytes: []const u8,
+    plain: []const u8,
+    schedule: Schedule,
+) !ReferenceResult {
+    const state = reference.create_decoder(null, null, null) orelse return error.ReferenceDecodeFailed;
+    defer reference.destroy_decoder(state);
+
+    var delivered: usize = 0;
+    var read_calls: usize = 0;
+    var written: usize = 0;
+    var output_spans: usize = 0;
+    var available_in: usize = 0;
+    var next_in = bytes.ptr;
+    var status: ReferenceStatus = .needs_input;
+    while (true) {
+        if (status == .needs_input) {
+            if (available_in != 0) return error.ReferenceDecodeProgress;
+            if (delivered == bytes.len) return error.ReferenceDecodeTruncated;
+            available_in = @min(bytes.len - delivered, schedule.readGrant(read_calls));
+            delivered += available_in;
+            read_calls += 1;
+        }
+
+        const offered = available_in;
+        var available_out: usize = 0;
+        var unused_output: [1]u8 = undefined;
+        var next_out: [*]u8 = &unused_output;
+        status = @enumFromInt(reference.decompress_stream(state, &available_in, &next_in, &available_out, &next_out, null));
+        if (available_in > offered or next_in != bytes.ptr + (delivered - available_in))
+            return error.ReferenceDecodeProgress;
+
+        const prior_written = written;
+        while (true) {
+            var count: usize = if (schedule == .bytewise) 1 else 0;
+            const span = take_output(state, &count);
+            if (count == 0) break;
+            if ((schedule == .bytewise and count > 1) or count > plain.len - written or span == null)
+                return error.ReferenceDecodeOutput;
+            if (!std.mem.eql(u8, span.?[0..count], plain[written..][0..count]))
+                return error.ReferenceDecodeOutput;
+            written += count;
+            output_spans += 1;
+        }
+
+        switch (status) {
+            .success => {
+                if (written != plain.len) return error.ReferenceDecodeOutput;
+                return .{
+                    .input_read = delivered - available_in,
+                    .fetched_suffix = available_in != 0,
+                    .output_spans = output_spans,
+                };
+            },
+            .needs_input => {},
+            .needs_output => if (offered == available_in and prior_written == written)
+                return error.ReferenceDecodeProgress,
+            else => return error.ReferenceDecodeFailed,
+        }
+    }
+}
+
+const Coverage = struct {
+    reference_decodes: usize = 0,
+    vort_decodes: usize = 0,
+    reference_suffixes: usize = 0,
+    vort_suffixes: usize = 0,
+    reference_spans: usize = 0,
+    short_reads: usize = 0,
+    short_writes: usize = 0,
+    source_retries: usize = 0,
+    sink_retries: usize = 0,
+};
+
+fn checkVort(
+    comptime Decoder: type,
+    storage: anytype,
+    bytes: []const u8,
+    plain: []const u8,
+    expected_metadata: []const u8,
+    frame_len: usize,
+    schedule: Schedule,
+    coverage: *Coverage,
+) !void {
+    errdefer std.log.err("Brotli source decoder history={s}", .{if (Decoder == br.SourceDecoder) "owned" else "caller"});
+    var scratch: [257]u8 = undefined;
+    var captured_metadata: [metadata.len]u8 = @splat(0xa5);
+    var captured_lengths = [_]usize{std.math.maxInt(usize)};
+    const retry = plain.len > sink_failure_at and schedule == .uneven;
+    var input: Input = .{
+        .bytes = bytes,
+        .schedule = schedule,
+        .fail_at = if (retry) source_failure_at else null,
+    };
+    var output: Output = .{
+        .expected = plain,
+        .schedule = schedule,
+        .fail_at = if (retry) sink_failure_at else null,
+    };
+    var decoder = try Decoder.init(.{
+        .input_offset = input_offset,
+        .input_len = if (schedule == .uneven) bytes.len else null,
+        .output_offset = output_offset,
+        .decode = .{
+            .max_output_len = plain.len,
+            .expected_output_len = plain.len,
+            .allow_trailing_data = true,
+            .metadata_output = &captured_metadata,
+            .metadata_block_lengths = &captured_lengths,
+        },
+    }, storage, &scratch);
+    defer decoder.deinit();
+
+    if (retry) {
+        if (decoder.pump(input.source(), output.sink())) |_| return error.MissingSourceFailure else |err| {
+            if (err != error.SourceReadFailed) return err;
+        }
+        const after_read = decoder.snapshot();
+        if (!input.failed or input.delivered != source_failure_at or after_read.done or
+            after_read.input_read != source_failure_at or after_read.output_written != output.written or
+            after_read.pending_output != 0 or output.failed) return error.SourceFailureProgress;
+        input.fail_at = null;
+        coverage.source_retries += 1;
+
+        if (decoder.pump(input.source(), output.sink())) |_| return error.MissingSinkFailure else |err| {
+            if (err != error.SinkWriteFailed) return err;
+        }
+        const after_write = decoder.snapshot();
+        if (!output.failed or output.written != sink_failure_at or after_write.done or
+            after_write.output_written != output.written or after_write.pending_output == 0 or
+            after_write.decoded_output != after_write.output_written + after_write.pending_output)
+            return error.SinkFailureProgress;
+        output.fail_at = null;
+        coverage.sink_retries += 1;
+    }
+
+    const result = try decoder.pump(input.source(), output.sink());
+    const done = decoder.snapshot();
+    if (result.input_read != frame_len or result.next_input_offset != input_offset + frame_len or
+        result.output_written != plain.len or result.next_output_offset != output_offset + plain.len or
+        output.written != plain.len or !done.done or done.pending_output != 0 or
+        done.decoded_output != plain.len or done.output_written != plain.len)
+        return error.VortSourceDecodeProgress;
+    if (expected_metadata.len > 0) {
+        if (captured_lengths[0] != expected_metadata.len or
+            !std.mem.eql(u8, expected_metadata, captured_metadata[0..expected_metadata.len]))
+            return error.VortSourceDecodeMetadata;
+    } else if (captured_lengths[0] != std.math.maxInt(usize)) {
+        return error.VortSourceDecodeMetadata;
+    }
+
+    const read_calls = input.calls;
+    const write_calls = output.calls;
+    const repeated = try decoder.pump(input.source(), output.sink());
+    if (!std.meta.eql(result, repeated) or read_calls != input.calls or write_calls != output.calls)
+        return error.VortSourceDecodeAfterDone;
+    if (retry and (input.short_reads == 0 or output.short_writes == 0)) return error.MissingShortCallbacks;
+    coverage.vort_decodes += 1;
+    coverage.vort_suffixes += @intFromBool(input.delivered > frame_len);
+    coverage.short_reads += input.short_reads;
+    coverage.short_writes += output.short_writes;
+}
+
+fn checkFixture(
+    allocator: std.mem.Allocator,
+    reference: *const libbrotli.Runtime,
+    take_output: TakeOutput,
+    name: []const u8,
+    wire: []const u8,
+    plain: []const u8,
+    expected_metadata: []const u8,
+    coverage: *Coverage,
+) !void {
+    errdefer std.log.err("Brotli source differential fixture={s} wire_bytes={d} plaintext_bytes={d}", .{ name, wire.len, plain.len });
+    if (plain.len != 0 and (wire.len <= 32 * 1024 or wire.len >= plain.len or plain.len <= 2 * window_len))
+        return error.MissingLargeFixture;
+    const bytes = try std.mem.concat(allocator, u8, &.{ wire, suffix });
+    defer allocator.free(bytes);
+    const history = try allocator.alloc(u8, window_len);
+    defer allocator.free(history);
+
+    for (std.enums.values(Schedule)) |schedule| {
+        errdefer std.log.err("Brotli source differential schedule={s}", .{@tagName(schedule)});
+        const decoded = try decodeReference(reference, take_output, bytes, plain, schedule);
+        if (decoded.input_read != wire.len or (plain.len != 0 and decoded.output_spans < 2))
+            return error.ReferenceDecodeBoundary;
+        coverage.reference_decodes += 1;
+        coverage.reference_suffixes += @intFromBool(decoded.fetched_suffix);
+        coverage.reference_spans += decoded.output_spans;
+        try checkVort(vort.BrotliSourceDecoder, allocator, bytes, plain, expected_metadata, decoded.input_read, schedule, coverage);
+        try checkVort(vort.BrotliCopySourceDecoder, history, bytes, plain, expected_metadata, decoded.input_read, schedule, coverage);
+    }
+}
+
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.gpa;
+    var args = try std.process.Args.Iterator.initAllocator(init.minimal.args, allocator);
+    defer args.deinit();
+    _ = args.next();
+    var reference = try openReference(&args);
+    defer reference.deinit();
+    const take_output = reference.decoder.lookup(TakeOutput, "BrotliDecoderTakeOutput") orelse
+        return error.ReferenceUnavailable;
+    const version = reference.decoder_version();
+    if (version != reference.encoder_version()) return error.ReferenceVersionMismatch;
+
+    const plaintext = try allocator.alloc(u8, payload_len);
+    defer allocator.free(plaintext);
+    var prng: std.Random.DefaultPrng = .init(0x73da6fa91a0f144d);
+    prng.random().bytes(plaintext[0..random_prefix_len]);
+    for (plaintext[random_prefix_len..], 0..) |*byte, index| byte.* = plaintext[index % 1837];
+
+    const reference_empty = try reference.encodeWithOptionsAlloc(allocator, "", .{ .quality = 4, .lgwin = window_bits });
+    defer allocator.free(reference_empty);
+    const vort_empty = try br.encodeStoredStreamWithOptionsAlloc(allocator, "", .{ .window_bits = window_bits });
+    defer allocator.free(vort_empty);
+    const reference_wire = try reference.encodeOperationsAlloc(allocator, &.{
+        .{ .flush = plaintext[0..random_prefix_len] },
+        .{ .metadata = metadata },
+        .{ .finish = plaintext[random_prefix_len..] },
+    }, .{ .quality = 4, .lgwin = window_bits, .lgblock = window_bits });
+    defer allocator.free(reference_wire);
+    const vort_wire = try br.encodePlannedStreamChunksWithOptionsAlloc(allocator, &.{
+        plaintext[0..random_prefix_len], plaintext[random_prefix_len..],
+    }, .{ .quality = 4, .window_bits = window_bits, .metadata = metadata });
+    defer allocator.free(vort_wire);
+
+    var coverage: Coverage = .{};
+    try checkFixture(allocator, &reference, take_output, "reference-empty", reference_empty, "", "", &coverage);
+    try checkFixture(allocator, &reference, take_output, "vort-empty", vort_empty, "", "", &coverage);
+    try checkFixture(allocator, &reference, take_output, "reference-metadata", reference_wire, plaintext, metadata, &coverage);
+    try checkFixture(allocator, &reference, take_output, "vort-metadata", vort_wire, plaintext, metadata, &coverage);
+    if (coverage.reference_suffixes == 0 or coverage.vort_suffixes == 0 or
+        coverage.source_retries != 4 or coverage.sink_retries != 4) return error.MissingSourceDecodeCoverage;
+
+    var buffer: [512]u8 = undefined;
+    var stdout = std.Io.File.stdout().writerStreaming(init.io, &buffer);
+    try stdout.interface.print(
+        "br_source_decode_interop=ok libbrotli={x} reference_decodes={d} vort_decodes={d} plaintext={d} " ++
+            "reference_wire={d} vort_wire={d} reference_output_spans={d} reference_suffixes={d} vort_suffixes={d} " ++
+            "short_reads={d} short_writes={d} source_retries={d} sink_retries={d}\n",
+        .{
+            version,                coverage.reference_decodes, coverage.vort_decodes,    plaintext.len,
+            reference_wire.len,     vort_wire.len,              coverage.reference_spans, coverage.reference_suffixes,
+            coverage.vort_suffixes, coverage.short_reads,       coverage.short_writes,    coverage.source_retries,
+            coverage.sink_retries,
+        },
+    );
+    try stdout.interface.flush();
+}
+
+fn openReference(args: *std.process.Args.Iterator) !libbrotli.Runtime {
+    var paths: libbrotli.Paths = .{ .encoder = "", .decoder = "", .common = "" };
+    var explicit = false;
+    while (args.next()) |arg| {
+        const path = if (std.mem.eql(u8, arg, "--libbrotli-encoder"))
+            &paths.encoder
+        else if (std.mem.eql(u8, arg, "--libbrotli-decoder"))
+            &paths.decoder
+        else if (std.mem.eql(u8, arg, "--libbrotli-common"))
+            &paths.common
+        else
+            return error.UnknownArgument;
+        path.* = args.next() orelse return error.MissingReferencePath;
+        explicit = true;
+    }
+    return if (explicit) libbrotli.Runtime.openPaths(paths) else libbrotli.Runtime.open();
+}

@@ -2379,6 +2379,10 @@ Use `vort encode-br-stream-file - -` to compress and
 [Brotli CLI standard-stream contract](docs/formats/brotli-stdio-cli.md) for
 limits, Large Window opt-in, and failure behavior.
 
+`BrotliSourceDecoder` and `BrotliCopySourceDecoder` provide resumable
+[callback decoding](docs/formats/brotli-source-decode.md) with exact input
+offsets and direct history-ring output to a `ByteSink`.
+
 ### Brotli HQ encoding
 
 Quality 10 and 11 can opt into standard-window HQ command parsing. Null `hq`
