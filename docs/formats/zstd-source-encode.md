@@ -27,6 +27,30 @@ Call `nextFrame(options, expected_input_len, dictionary)` after finishing to
 reuse the workspace for another frame at the current destination offset.
 `finish` leaves final sink length to the caller.
 
+## Interleave skippable frames
+
+In standard format, `writeSkippableSource(id, source, range, sink)` emits
+one skippable frame with a 4-bit ID and a payload length representable by
+`u32`. Call it before starting a data frame or after that frame's `finish`.
+Several skippable frames can appear at the same boundary. The next data
+frame keeps its configured size pledge, preset dictionary or prefix.
+
+The eight-byte header is delivered before the payload is read. Payload slices
+are lent from input scratch until the sink acknowledges them. Retry with the
+same ID, source and range. `skippable_frames` and `skippable_bytes` count
+fully delivered skippable frames and their payload bytes. `frame_count` and
+`input_read` continue to count data frames and plaintext.
+
+`max_skippable_frames` and `max_skippable_bytes` bound the respective totals
+across the output stream. Empty payloads use one frame credit. Each new
+skippable frame is admitted against both limits, `max_output_len` including
+the header, and the absolute destination offset before any callback runs.
+For skippable-only output, commit the sink length using the configured
+destination offset plus `snapshot().output_written`.
+[Upstream skippable frame writer](https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/compress/zstd_compress.c#L4780)
+
+## Pledges, limits and retry
+
 The default options write an unknown-size frame. To pledge a size, set both
 `expected_input_len` and `encode.include_content_size = true`. An oversized
 range or an early `finish` reports
@@ -52,10 +76,12 @@ or end. The borrowed bytes update the same counters as a copied step.
 
 The reference differential uses libzstd's streaming decoder at the flush
 boundary and at both frame ends. It checks exact extents, content sizes,
-checksums, and retry offsets. [libzstd streaming contract](https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/zstd.h#L734)
+checksums, and retry offsets. It also checks the wire for skippable frames
+interleaved with data frames. [libzstd streaming contract](https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/zstd.h#L734)
 
 ```sh
 zig build -j2 test-zstd-source-encode test-zstd-source-encode-wasm
+zig build -j2 test-zstd-source-encode-skippable test-zstd-source-encode-skippable-wasm
 zig build -j2 -Dtarget=x86-linux test-zstd-source-encode
 zig build -j2 run-zstd-source-sink-diff -- --libzstd /path/to/libzstd.so.1.6.0
 ```

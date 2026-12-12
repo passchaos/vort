@@ -2663,6 +2663,10 @@ pub const SourceEncoder = @import("zstd/source/encode.zig").Encoder(NativeIncrem
 test "Zstd source encode contracts" {
     try @import("zstd/source/encode_tests.zig").contracts(@This());
 }
+
+test "Zstd source encode skippable contracts" {
+    try @import("zstd/source/encode_skippable_tests.zig").contracts(@This());
+}
 pub const IncrementalParallelOptions = @import("zstd/incremental_parallel/types.zig").ParallelOptions;
 pub const IncrementalParallelProfile = @import("zstd/incremental_parallel/types.zig").Profile;
 pub const IncrementalParallelSnapshot = @import("zstd/incremental_parallel/types.zig").Snapshot;

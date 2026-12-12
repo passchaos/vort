@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zstd callback encoding can interleave source-backed skippable frames with
+  data frames, enforce cumulative caps and resume partial delivery.
+  [Skippable callback frames](formats/zstd-source-encode.md#interleave-skippable-frames)
 - Native Zstd data frames can encode source ranges through a retryable byte
   sink, with borrowed wire, exact size pledges and workspace reuse.
   [Callback encoding](formats/zstd-source-encode.md)

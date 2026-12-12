@@ -1,4 +1,4 @@
-//! Source-to-sink encoding for ordinary Zstd data frames.
+//! Source-to-sink encoding for Zstd data frames and skippable elements.
 const std = @import("std");
 const count = @import("../../core.zig").stream_count;
 const byte_source = @import("../../io/source.zig");
@@ -6,6 +6,7 @@ const byte_sink = @import("../../io/sink.zig");
 const transport = @import("../../io/encode_source.zig");
 const TrackedAllocator = @import("../../io/requested_heap_budget/state.zig").State;
 const Admission = @import("../incremental/encoder/step_borrows.zig").Admission;
+const skippable = @import("../incremental/skippable_stream.zig");
 const overlaps = @import("../decode/stable_output.zig").overlaps;
 
 pub fn Encoder(comptime Incremental: type, comptime FrameOptions: type, comptime Dictionary: type) type {
@@ -19,6 +20,8 @@ pub fn Encoder(comptime Incremental: type, comptime FrameOptions: type, comptime
             dictionary: ?Dictionary = null,
             output_offset: u64 = 0,
             max_output_len: u64 = std.math.maxInt(u64),
+            max_skippable_frames: u64 = std.math.maxInt(u64),
+            max_skippable_bytes: u64 = std.math.maxInt(u64),
         };
         pub const Snapshot = struct {
             input_read: u64,
@@ -28,6 +31,8 @@ pub fn Encoder(comptime Incremental: type, comptime FrameOptions: type, comptime
             buffered_input: usize,
             pending_output: usize,
             frame_count: u64,
+            skippable_frames: u64 = 0,
+            skippable_bytes: u64 = 0,
             done: bool,
         };
         pub const Result = struct {
@@ -35,19 +40,33 @@ pub fn Encoder(comptime Incremental: type, comptime FrameOptions: type, comptime
             output_written: u64,
             next_output_offset: u64,
             frame_count: u64,
+            skippable_frames: u64 = 0,
+            skippable_bytes: u64 = 0,
         };
 
-        const State = union(enum) { ready, input: transport.Input, flushing, finishing, done };
+        const ActiveSkippable = struct {
+            cursor: transport.Input,
+            wire: skippable.State,
+            id: u4,
+            before_data: bool,
+            header_pending: u8 = 0,
+        };
+        const State = union(enum) { ready, input: transport.Input, skippable: ActiveSkippable, flushing, finishing, done };
 
         encoder: Incremental,
         scratch: []u8,
         output_offset: u64,
         max_output_len: u64,
+        max_skippable_frames: u64,
+        max_skippable_bytes: u64,
         state: State = .ready,
         input_start: usize = 0,
         input_end: usize = 0,
         pending: []const u8 = &.{},
+        encoded_output: u64 = 0,
         output_written: u64 = 0,
+        skippable_frames: u64 = 0,
+        skippable_bytes: u64 = 0,
 
         pub fn init(allocator: std.mem.Allocator, options: Options, input_scratch: []u8) Error!Self {
             if (input_scratch.len == 0) return error.OutputTooSmall;
@@ -72,6 +91,8 @@ pub fn Encoder(comptime Incremental: type, comptime FrameOptions: type, comptime
                 .scratch = input_scratch,
                 .output_offset = options.output_offset,
                 .max_output_len = options.max_output_len,
+                .max_skippable_frames = options.max_skippable_frames,
+                .max_skippable_bytes = options.max_skippable_bytes,
             };
             errdefer self.encoder.deinit();
             try self.validateScratch();
@@ -88,11 +109,14 @@ pub fn Encoder(comptime Incremental: type, comptime FrameOptions: type, comptime
             return .{
                 .input_read = frame.input_read,
                 .frame_input = frame.frame_input,
-                .encoded_output = frame.output_written,
+                .encoded_output = self.encoded_output,
                 .output_written = self.output_written,
                 .buffered_input = self.input_end - self.input_start,
-                .pending_output = self.pending.len + frame.pending_output,
+                .pending_output = self.pending.len + frame.pending_output +
+                    if (self.state == .skippable) self.state.skippable.wire.pendingHeaderLen() + self.state.skippable.header_pending else 0,
                 .frame_count = frame.frame_count,
+                .skippable_frames = self.skippable_frames,
+                .skippable_bytes = self.skippable_bytes,
                 .done = self.state == .done,
             };
         }
@@ -115,10 +139,7 @@ pub fn Encoder(comptime Incremental: type, comptime FrameOptions: type, comptime
             while (true) {
                 try self.publish(sink);
                 const active = &self.state.input;
-                if (self.input_start == self.input_end and active.next != active.end) {
-                    self.input_end = try active.read(source, self.scratch);
-                    self.input_start = 0;
-                }
+                try self.refill(source, active);
                 const bytes = self.scratch[self.input_start..self.input_end];
                 switch (self.encoder.stepDetailed(bytes, &.{})) {
                     .failure => |failure| {
@@ -137,6 +158,72 @@ pub fn Encoder(comptime Incremental: type, comptime FrameOptions: type, comptime
                 }
             }
             self.state = .ready;
+        }
+
+        /// Write one skippable element before an unstarted data frame or
+        /// after a completed frame. On failure retry the same ID and range.
+        pub fn writeSkippableSource(self: *Self, id: u4, source: byte_source.Source, range: InputRange, sink: byte_sink.Sink) Error!void {
+            if (self.state != .ready and self.state != .done and self.state != .skippable) return error.InvalidStreamState;
+            const input = try transport.Input.init(source, range);
+            try self.admit(sink);
+            if (self.state == .skippable) {
+                const active = &self.state.skippable;
+                if (active.id != id or !active.cursor.matches(input)) return error.InvalidStreamState;
+            } else {
+                if (self.state == .ready and self.encoder.header_written) return error.InvalidStreamState;
+                if (self.encoder.options.format == .magicless) return error.InvalidBlockPlan;
+                const payload_len = std.math.cast(u32, input.end - input.start) orelse return error.IntegerOverflow;
+                try self.admitSkippable(payload_len);
+                const before_data = self.state == .ready;
+                self.state = .{ .skippable = .{
+                    .cursor = input,
+                    .wire = .init(id, payload_len),
+                    .id = id,
+                    .before_data = before_data,
+                } };
+            }
+
+            while (true) {
+                try self.drainPending(sink);
+                const active = &self.state.skippable;
+                try self.publishSkippableHeader(active, sink);
+                if (active.wire.complete()) {
+                    self.skippable_frames += 1;
+                    self.skippable_bytes += active.cursor.end - active.cursor.start;
+                    self.state = if (active.before_data) .ready else .done;
+                    return;
+                }
+
+                try self.refill(source, &active.cursor);
+                const borrowed = try active.wire.take(self.scratch[self.input_start..self.input_end]);
+                std.debug.assert(borrowed.output.len != 0);
+                self.input_start += borrowed.input_read;
+                self.pending = borrowed.output;
+                self.encoded_output += borrowed.output.len;
+            }
+        }
+
+        fn publishSkippableHeader(self: *Self, active: *ActiveSkippable, sink: byte_sink.Sink) Error!void {
+            if (active.wire.pendingHeaderLen() != 0) {
+                const header = try active.wire.take(&.{});
+                self.encoded_output += header.output.len;
+                active.header_pending = @intCast(header.output.len);
+            }
+            if (active.header_pending == 0) return;
+            // Keep an offset into the inline header across callback failures.
+            // A retained pointer would become stale if the encoder were moved.
+            var pending: []const u8 = active.wire.header[active.wire.header.len - active.header_pending ..];
+            defer active.header_pending = @intCast(pending.len);
+            try transport.drain(sink, self.output_offset, self.max_output_len, &self.output_written, &pending);
+        }
+
+        fn admitSkippable(self: *const Self, payload_len: u32) Error!void {
+            std.debug.assert(self.pending.len == 0 and self.encoded_output == self.output_written);
+            if (self.skippable_frames == self.max_skippable_frames or
+                payload_len > self.max_skippable_bytes - self.skippable_bytes) return error.OutputLimitExceeded;
+            const end = try count.add(self.output_written, skippable.wireLen(payload_len));
+            if (end > self.max_output_len) return error.OutputLimitExceeded;
+            _ = try count.add(self.output_offset, end);
         }
 
         pub fn flush(self: *Self, sink: byte_sink.Sink) Error!void {
@@ -170,6 +257,8 @@ pub fn Encoder(comptime Incremental: type, comptime FrameOptions: type, comptime
                 .output_written = self.output_written,
                 .next_output_offset = try count.add(self.output_offset, self.output_written),
                 .frame_count = self.encoder.frame_count,
+                .skippable_frames = self.skippable_frames,
+                .skippable_bytes = self.skippable_bytes,
             };
         }
 
@@ -200,8 +289,21 @@ pub fn Encoder(comptime Incremental: type, comptime FrameOptions: type, comptime
         }
 
         fn publish(self: *Self, sink: byte_sink.Sink) Error!void {
-            try transport.drain(sink, self.output_offset, self.max_output_len, &self.output_written, &self.pending);
+            try self.drainPending(sink);
+            _ = try count.addLocal(self.encoded_output, self.encoder.pendingOutputLen());
             self.pending = try self.encoder.takeOutput(0);
+            self.encoded_output += self.pending.len;
+            try self.drainPending(sink);
+        }
+
+        fn refill(self: *Self, source: byte_source.Source, cursor: *transport.Input) Error!void {
+            if (self.input_start == self.input_end and cursor.next != cursor.end) {
+                self.input_end = try cursor.read(source, self.scratch);
+                self.input_start = 0;
+            }
+        }
+
+        fn drainPending(self: *Self, sink: byte_sink.Sink) Error!void {
             try transport.drain(sink, self.output_offset, self.max_output_len, &self.output_written, &self.pending);
         }
 
