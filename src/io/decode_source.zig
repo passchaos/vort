@@ -57,7 +57,7 @@ pub fn Transport(comptime Driver: type) type {
         }
 
         /// Pending output is always drained before the codec or input changes.
-        pub fn pump(self: *Self, decoder: *Driver.Decoder, receiver: []const u8, range: RangeOptions, scratch: []u8, allow_trailing_data: bool, source: byte_source.Source, sink: byte_sink.Sink) Error!Result {
+        pub fn pump(self: *Self, decoder: *Driver.Decoder, receiver: []const u8, range: RangeOptions, scratch: []u8, allow_trailing_data: bool, source: byte_source.Source, sink: byte_sink.Sink, step_context: anytype) Error!Result {
             if (self.completed) |result| return result;
             if (self.failure) |err| return err;
             try Driver.admit(decoder, receiver, scratch);
@@ -94,7 +94,7 @@ pub fn Transport(comptime Driver: type) type {
                     try self.read(source, scratch, offset, end);
                 }
 
-                const stepped = Driver.step(decoder, scratch[self.input_start..self.input_end]) catch |err| {
+                const stepped = Driver.step(decoder, scratch[self.input_start..self.input_end], step_context) catch |err| {
                     self.input_start += @intCast(Driver.inputRead(decoder) - prior_input);
                     return self.rejectDecode(decoder, err);
                 };

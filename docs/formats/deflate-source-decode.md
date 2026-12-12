@@ -99,6 +99,34 @@ use the selected wrapper. A different wrapper remains available at
 can be resolved on the same decoder. A fresh `ZlibOrGzipIncrementalDecoder`
 with a configured dictionary or dictionary set can also be adopted.
 
+`GzipSourceDecoder.pumpWithHeaderEvents` and
+`ZlibOrGzipSourceDecoder.pumpWithHeaderEvents` accept a synchronous
+[gzip header observer](gzip-header-events.md) for the duration of each call.
+The observer receives the member index, fixed header, borrowed extra, filename
+and comment slices, and a completion event after header validation.
+Offsets are relative to the source range start. Add the configured
+`input_offset` for absolute source offsets. Field slices are valid only
+during their callback, and callbacks must leave decoder and scratch storage
+untouched.
+
+```zig
+const result = try decoder.pumpWithHeaderEvents(source, sink, .{
+    .context = &collector,
+    .on_event = Collector.onHeaderEvent,
+});
+```
+
+Pass an observer again when retrying after a source or sink failure. Previously
+delivered events remain delivered, and ordinary `pump` advances past events
+silently. Pending plaintext is drained before accepting the following
+member's header. A completed call returns its saved result on later calls.
+Only gzip members produce events, including when using auto detection.
+
+The source differential checks 1-byte and 7-byte reads against
+`inflateGetHeader` and `Z_BLOCK` in zlib 1.2.11 and zlib-ng 1.3.2.
+Both confirm the optional-field fixture at byte 29. A flipped FHCRC byte
+produces a header error before completion or plaintext publication.
+
 `ZlibIncrementalDecoder.stepBorrowed` and `GzipIncrementalDecoder.stepBorrowed`
 return the first nonempty output span with `.need_output`. Use the slice before
 the next decoder call, which can advance through the footer and begin a new
@@ -112,6 +140,7 @@ zig build -j2 run-deflate-source-decode-diff
 zig build -j2 -Dzlib-ng-root="$HOME/Work/zlib-ng" run-deflate-source-decode-diff
 zig build -j2 test-deflate-wrapped-source-decode test-deflate-wrapped-source-decode-wasm
 zig build -j2 test-deflate-auto-source-decode test-deflate-auto-source-decode-wasm
+zig build -j2 test-deflate-source-header-events test-deflate-source-header-events-wasm
 zig build -j2 run-deflate-wrapped-source-decode-diff
 zig build -j2 -Dzlib-ng-root="$HOME/Work/zlib-ng" run-deflate-wrapped-source-decode-diff
 ```

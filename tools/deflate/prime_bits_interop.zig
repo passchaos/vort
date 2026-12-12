@@ -78,6 +78,7 @@ pub fn main(init: std.process.Init) !void {
             try @import("source_decode_interop.zig").verify(init.gpa, &stdout.interface);
         } else if (std.mem.eql(u8, arg, "--wrapped-source-decode")) {
             try @import("wrapped_source_decode_interop.zig").verify(init.gpa, &stdout.interface);
+            try @import("source_header_events_interop.zig").verify(init.gpa, &stdout.interface);
         } else return error.UnknownArgument;
         return stdout.interface.flush();
     }

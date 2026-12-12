@@ -4,6 +4,7 @@ const core = @import("../../core.zig");
 const byte_source = @import("../../io/source.zig");
 const byte_sink = @import("../../io/sink.zig");
 const overlaps = @import("../decoder/output_alias.zig").overlaps;
+const header_events = @import("../incremental/decoder/gzip_header_events.zig");
 const Count = core.StreamCount;
 const source_decode = @import("../../io/decode_source.zig");
 const absolute = source_decode.absolute;
@@ -61,7 +62,7 @@ pub fn Decoder(comptime Raw: type) type {
         /// same stable input and destination offsets. The returned offsets
         /// delimit the stream and its delivered output for the caller.
         pub fn pump(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!Result {
-            return self.transport.pump(&self.raw, std.mem.asBytes(self), rangeOptions(self.options), self.input_scratch, true, source, sink);
+            return self.transport.pump(&self.raw, std.mem.asBytes(self), rangeOptions(self.options), self.input_scratch, true, source, sink, {});
         }
     };
 }
@@ -80,6 +81,7 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
         pub const Options = WrappedOptions;
         pub const Result = source_decode.Result;
         pub const Snapshot = source_decode.Snapshot;
+        pub const HeaderObserver = header_events.Observer;
 
         decoder: Wrapped,
         range: RangeOptions,
@@ -124,7 +126,14 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
         }
 
         pub fn pump(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!Result {
-            return self.transport.pump(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.decoder.options.allow_trailing_data, source, sink);
+            return self.transport.pump(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.decoder.options.allow_trailing_data, source, sink, {});
+        }
+
+        /// Observe gzip headers as this call accepts their compressed bytes.
+        /// Offsets start at the configured input range. Borrowed field bytes
+        /// are valid during the event callback. The observer is per-call.
+        pub fn pumpWithHeaderEvents(self: *Self, source: byte_source.Source, sink: byte_sink.Sink, observer: HeaderObserver) Error!Result {
+            return self.transport.pump(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.decoder.options.allow_trailing_data, source, sink, observer);
         }
     };
 }
@@ -158,8 +167,11 @@ fn Driver(comptime Codec: type, comptime wrapped: bool) type {
             return decoder.total_output;
         }
 
-        pub fn step(decoder: *Codec, input: []const u8) @typeInfo(@TypeOf(Codec.stepBorrowed)).@"fn".return_type.? {
-            return decoder.stepBorrowed(input, history(decoder).len);
+        pub fn step(decoder: *Codec, input: []const u8, observer: anytype) @typeInfo(@TypeOf(Codec.stepBorrowed)).@"fn".return_type.? {
+            const limit = history(decoder).len;
+            if (@TypeOf(observer) != void and @hasDecl(Codec, "stepBorrowedWithHeaderEvents"))
+                return decoder.stepBorrowedWithHeaderEvents(input, limit, observer);
+            return decoder.stepBorrowed(input, limit);
         }
 
         pub fn finishAtEnd(decoder: *Codec) Codec.Error!void {

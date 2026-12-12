@@ -75,7 +75,7 @@ pub fn Decoder(comptime Codec: type, comptime owned: bool) type {
         /// Retry callback failures with the same stable source and sink.
         /// The returned offsets delimit the stream and its delivered output.
         pub fn pump(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!Result {
-            return self.transport.pump(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.allow_trailing_data, source, sink);
+            return self.transport.pump(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.allow_trailing_data, source, sink, {});
         }
 
         pub fn snapshot(self: *const Self) Snapshot {
@@ -130,7 +130,7 @@ fn Driver(comptime Codec: type, comptime owned: bool) type {
             return if (owned) decoder.frame_output_written else decoder.total_output;
         }
 
-        pub fn step(decoder: *Codec, input: []const u8) Codec.Error!Codec.BorrowedStepResult {
+        pub fn step(decoder: *Codec, input: []const u8, _: void) Codec.Error!Codec.BorrowedStepResult {
             return decoder.stepBorrowed(input, std.math.maxInt(usize));
         }
 

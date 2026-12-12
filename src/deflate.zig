@@ -607,6 +607,10 @@ test "Deflate auto source decode contracts" {
     try @import("deflate/decode/auto_source_tests.zig").contracts(@This());
 }
 
+test "Deflate source header events contracts" {
+    try @import("deflate/decode/source_header_event_tests.zig").contracts(@This());
+}
+
 test "zlib incremental relaxed footer and member boundary contracts" {
     try @import("deflate/incremental/tests/relaxed/zlib_contracts.zig").contracts(@This());
 }

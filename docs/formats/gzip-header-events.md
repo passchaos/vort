@@ -43,6 +43,10 @@ still applies (XLEN for extra data and lengths including the NUL for the
 strings). With concatenation enabled, member indices and offsets refer to the
 logical stream; trailing non-member data does not generate events.
 
+The [callback source decoders](deflate-source-decode.md#zlib-and-gzip-streams)
+deliver these events through `pumpWithHeaderEvents`, using the configured
+source range start as the origin for compressed offsets.
+
 Run the native, Linux x86 and executed wasm32-wasi contracts with:
 
 ```sh
