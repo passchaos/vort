@@ -16,6 +16,12 @@ const SourceMode = enum { raw, wrapped, detected_members };
 
 pub const RangeOptions = source_decode.RangeOptions;
 
+const FullFlushPoint = struct {
+    /// Absolute compressed offset immediately after the marker, before lookahead.
+    marker_end_offset: u64,
+    next_output_offset: u64,
+};
+
 const SourceOptions = struct {
     input_offset: u64 = 0,
     /// Available source span beginning at input_offset. Null uses the source end.
@@ -36,6 +42,7 @@ pub fn Decoder(comptime Raw: type) type {
         pub const Result = source_decode.Result;
         pub const Snapshot = source_decode.Snapshot;
         pub const BlockResult = union(enum) { block_boundary: block_position.Position, done: Result };
+        pub const RecoveryPoint = FullFlushPoint;
 
         options: Options,
         raw: Raw,
@@ -88,6 +95,16 @@ pub fn Decoder(comptime Raw: type) type {
             // The raw decoder may still hold bits from the following block.
             self.transport.need_input = false;
             return .{ .block_boundary = at };
+        }
+
+        /// After a payload data error, deliver any produced prefix and scan to
+        /// the next full-flush marker. Retry with the same source and sink
+        /// offsets after callback failures. Call pump again after success.
+        pub fn syncToFullFlush(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!RecoveryPoint {
+            const range = rangeOptions(self.options);
+            const at = try SourceDriver.synchronize(&self.raw, &self.transport, std.mem.asBytes(self), range, self.input_scratch, source, sink);
+            self.dictionary_position = at;
+            return recoveryPoint(range, at);
         }
 
         /// Append out-of-band bytes to the retained window before the first
@@ -147,6 +164,7 @@ fn wrappedDecoder(comptime Wrapped: type, comptime mode: SourceMode) type {
         pub const HeaderObserver = header_events.Observer;
         pub const MemberCheckpoint = SourceDriver.Checkpoint;
         pub const MemberResult = union(enum) { member_boundary: MemberCheckpoint, done: Result };
+        pub const RecoveryPoint = FullFlushPoint;
 
         decoder: Wrapped,
         range: RangeOptions,
@@ -218,6 +236,14 @@ fn wrappedDecoder(comptime Wrapped: type, comptime mode: SourceMode) type {
             return self.transport.pump(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.decoder.options.allow_trailing_data, source, sink, observer);
         }
 
+        /// Recover after a payload data error while keeping the configured
+        /// footer checks. Output delivered during recovery is provisional.
+        /// Retry callback failures here, then use the ordinary pump methods.
+        pub fn syncToFullFlush(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!RecoveryPoint {
+            const at = try SourceDriver.synchronize(&self.decoder, &self.transport, std.mem.asBytes(self), self.range, self.input_scratch, source, sink);
+            return recoveryPoint(self.range, at);
+        }
+
         /// Available at a member boundary once its plaintext is delivered.
         pub fn memberCheckpoint(self: *const Self) ?MemberCheckpoint {
             if (self.transport.failure != null or self.transport.pending.len != 0 or self.transport.boundary_pending) return null;
@@ -282,6 +308,67 @@ fn Driver(comptime Codec: type, comptime mode: SourceMode) type {
             return decoder.total_output;
         }
 
+        fn recoveryOutput(decoder: *const Codec, written: Count) []const u8 {
+            const undelivered: usize = @intCast(decodedOutput(decoder) - written);
+            if (undelivered == 0) return &.{};
+            // Each borrowed step writes at most one contiguous history span.
+            // On error its end is the current write cursor (or the ring end).
+            const storage = history(decoder);
+            const cursor = if (@hasDecl(Codec, "sourceHistoryPosition"))
+                decoder.sourceHistoryPosition()
+            else if (wrapped)
+                decoder.raw.history_pos
+            else
+                decoder.history_pos;
+            const end = if (cursor == 0) storage.len else cursor;
+            return storage[end - undelivered .. end];
+        }
+
+        fn synchronize(
+            decoder: *Codec,
+            transport: *source_decode.Transport(@This()),
+            receiver: []const u8,
+            range: RangeOptions,
+            scratch: []u8,
+            source: byte_source.Source,
+            sink: byte_sink.Sink,
+        ) source_decode.Transport(@This()).Error!block_position.Position {
+            const failure = transport.failure orelse return error.InvalidStreamState;
+            switch (failure) {
+                error.InvalidDeflateBlockType,
+                error.StoredLengthMismatch,
+                error.InvalidDynamicBlockHeader,
+                error.InvalidHuffmanCode,
+                error.InvalidMatch,
+                => {},
+                else => return error.InvalidStreamState,
+            }
+            const end = transport.source_end orelse return error.InvalidStreamState;
+            if (end > source.len) return error.TruncatedFrame;
+            try admit(decoder, receiver, scratch);
+            if (sink.max_write_size == 0) return error.SinkWriteFailed;
+            // Ordinary pump calls keep reporting the original data error until
+            // a marker has been found. Callback errors go to the recovery caller.
+            errdefer transport.failure = failure;
+            transport.pending = recoveryOutput(decoder, transport.written);
+            try transport.drain(sink, range.output_offset);
+            while (true) {
+                const input = scratch[transport.input_start..transport.input_end];
+                const scanned = try decoder.syncToFullFlush(input);
+                transport.input_start += scanned.input_read;
+                if (scanned.found) {
+                    transport.failure = null;
+                    // A marker entirely inside the reservoir can leave the
+                    // start of the next block there as well.
+                    transport.need_input = false;
+                    return decoder.blockBoundaryPosition() orelse unreachable;
+                }
+                const offset = try absolute(range.input_offset, inputRead(decoder));
+                if (offset == end) return error.TruncatedFrame;
+                try transport.read(source, scratch, offset, end);
+            }
+        }
+
         pub fn step(decoder: *Codec, input: []const u8, observer: anytype) StepError {
             const limit = history(decoder).len;
             if (@TypeOf(observer) == BlockStep)
@@ -333,6 +420,13 @@ fn Driver(comptime Codec: type, comptime mode: SourceMode) type {
         pub fn canRetry(_: *const Codec, err: Codec.Error) bool {
             return err == error.NeedDictionary;
         }
+    };
+}
+
+fn recoveryPoint(range: RangeOptions, at: block_position.Position) core.Error!FullFlushPoint {
+    return .{
+        .marker_end_offset = try absolute(range.input_offset, at.compressed_byte_offset),
+        .next_output_offset = try absolute(range.output_offset, at.decoded_offset),
     };
 }
 

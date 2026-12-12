@@ -553,6 +553,10 @@ test "Deflate source decode contracts" {
     try @import("deflate/decode/source_tests.zig").contracts(@This());
 }
 
+test "Deflate source decode full-flush recovery contracts" {
+    try @import("deflate/decode/source_recovery_tests.zig").contracts(@This());
+}
+
 test "Deflate source block boundary contracts" {
     try @import("deflate/decode/source_block_tests.zig").contracts(@This());
 }

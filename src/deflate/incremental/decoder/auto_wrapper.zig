@@ -258,6 +258,14 @@ pub fn Decoder(comptime Codec: type) type {
             };
         }
 
+        pub fn sourceHistoryPosition(self: *const Self) usize {
+            return switch (self.active) {
+                .detecting => 0,
+                .zlib => |*decoder| decoder.raw.history_pos,
+                .gzip => |*decoder| decoder.raw.history_pos,
+            };
+        }
+
         /// Protect retained dictionary bytes and descriptor tables before a
         /// source callback can write to scratch.
         pub fn validateSourceBorrows(self: *const Self, receiver: []const u8, input_scratch: []u8) Error!void {

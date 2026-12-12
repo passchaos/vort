@@ -156,6 +156,33 @@ the invalid fixed code, zlib-ng had accepted its first zero byte at the decode
 error and its subsequent scan returned `Z_DATA_ERROR`. Vort recovers that
 fixture from its reservoir.
 
+### Recover a callback source
+
+After `pump` reports a payload data error, call `syncToFullFlush(source, sink)`
+on the raw Deflate, Deflate64, zlib, gzip or auto-detecting Source decoder.
+The call first delivers plaintext produced before the error, then scans the
+bit reservoir, buffered input and the remaining configured source range.
+It reports the absolute `marker_end_offset` and `next_output_offset`. The
+compressed offset can precede the accepted input count when the reservoir
+already contains bytes from the next block. Call `pump` with the same range
+and sink to continue. History is cleared at the marker, and output counts
+and limits carry across recovery.
+
+Retry a callback failure through `syncToFullFlush`. Any acknowledged output
+and any matched portion of the marker carry across calls. Exhausting the
+range without a marker returns `TruncatedFrame`. Until recovery succeeds,
+ordinary pumps continue reporting the original payload error. Header,
+footer and output limit errors cannot enter this scan.
+
+Recovered output is provisional. Wrapped decoders parse their footer with
+the configured checksum and size checks. The verified member Source APIs
+require a complete verified member before publication.
+
+```sh
+zig build -j2 test-deflate-source-decode test-deflate-source-decode-wasm
+zig build -j2 run-deflate-params-interop
+```
+
 ## Validation
 
 ```sh

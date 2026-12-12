@@ -179,7 +179,7 @@ pub fn Transport(comptime Driver: type) type {
                 return self.reject(error.InvalidStreamState);
         }
 
-        fn read(self: *Self, source: byte_source.Source, scratch: []u8, offset: u64, end: u64) Error!void {
+        pub fn read(self: *Self, source: byte_source.Source, scratch: []u8, offset: u64, end: u64) Error!void {
             if (source.max_read_size == 0) return error.SourceReadFailed;
             const limit = @min(source.len, end);
             if (offset >= limit) return self.reject(error.TruncatedFrame);
@@ -192,7 +192,7 @@ pub fn Transport(comptime Driver: type) type {
             self.need_input = false;
         }
 
-        fn drain(self: *Self, sink: byte_sink.Sink, output_offset: u64) Error!void {
+        pub fn drain(self: *Self, sink: byte_sink.Sink, output_offset: u64) Error!void {
             while (self.pending.len != 0) {
                 const offset = try absolute(output_offset, self.written);
                 const size = count.bounded(std.math.maxInt(u64) - offset, @min(self.pending.len, sink.max_write_size));

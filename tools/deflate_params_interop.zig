@@ -1,6 +1,7 @@
 const std = @import("std");
 const vort = @import("vort");
 const zlib = @import("zlib");
+const source_sync = @import("deflate/source_sync_interop.zig");
 const sync_point = @import("deflate_sync_point_interop.zig");
 
 const tiny_output_len = 3;
@@ -54,6 +55,8 @@ const Counts = struct {
     sync_vort_to_libz: usize = 0,
     sync_libz_to_vort: usize = 0,
     sync_buffered_cases: usize = 0,
+    sync_source_cases: usize = 0,
+    sync_libz_isize_rejections: usize = 0,
     params_changes: usize = 0,
     same_family_changes: usize = 0,
     vort_observed_changes: usize = 0,
@@ -107,37 +110,46 @@ pub fn main(init: std.process.Init) !void {
     corrupt_vort_sync[0] = (corrupt_vort_sync[0] & ~@as(u8, 0x06)) | 0x06;
     const libz_recovered = try inflateLibzSync(
         init.gpa,
+        .raw,
         corrupt_vort_sync,
         &counts,
     );
-    defer init.gpa.free(libz_recovered);
-    try expectEqual(.raw, "vort-full-to-libz-inflateSync", sync_second, libz_recovered);
+    defer init.gpa.free(libz_recovered.plain);
+    try expectEqual(.raw, "vort-full-to-libz-inflateSync", sync_second, libz_recovered.plain);
     counts.sync_vort_to_libz += 1;
 
     const libz_sync_wire = try deflateLibzFullFlush(
         init.gpa,
+        .raw,
+        "",
         sync_first,
         sync_second,
         &counts,
     );
-    defer init.gpa.free(libz_sync_wire);
-    const corrupt_libz_sync = try init.gpa.dupe(u8, libz_sync_wire);
-    defer init.gpa.free(corrupt_libz_sync);
-    corrupt_libz_sync[0] = (corrupt_libz_sync[0] & ~@as(u8, 0x06)) | 0x06;
+    defer init.gpa.free(libz_sync_wire.bytes);
+    libz_sync_wire.corrupt();
     const vort_recovered = try vort.decodeRawDeflateAfterSyncAlloc(
         init.gpa,
-        corrupt_libz_sync,
+        libz_sync_wire.bytes,
     );
     defer vort_recovered.deinit(init.gpa);
     try expectEqual(.raw, "libz-full-to-vort-sync", sync_second, vort_recovered.bytes);
+    if (vort_recovered.sync_point.resume_offset != libz_sync_wire.marker_end_offset or vort_recovered.input_read != libz_sync_wire.end_offset)
+        return error.UnexpectedSyncProgress;
     counts.sync_libz_to_vort += 1;
+
+    const delivered = "decoded history before the damaged block abcdefghijklmnopqrstuvwxyz\n" ** 27;
+    const suffix = delivered ++ sync_second;
+    inline for (.{ Wrapper.raw, Wrapper.zlib, Wrapper.gzip }) |wrapper| {
+        try verifySourceSync(init.gpa, wrapper, delivered, sync_first, suffix, &counts);
+    }
 
     // The reserved fixed code makes Vort's bulk refill own the first two
     // marker bytes. Both reference libraries recover this same wire.
     const buffered_wire = "\x1a\x03junk\x00\x00\xff\xff\x01\x02\x00\xfd\xffok";
-    const buffered_libz = try inflateLibzSync(init.gpa, buffered_wire, &counts);
-    defer init.gpa.free(buffered_libz);
-    try expectEqual(.raw, "buffered-full-flush-libz", "ok", buffered_libz);
+    const buffered_libz = try inflateLibzSync(init.gpa, .raw, buffered_wire, &counts);
+    defer init.gpa.free(buffered_libz.plain);
+    try expectEqual(.raw, "buffered-full-flush-libz", "ok", buffered_libz.plain);
     var buffered_decoder = vort.RawDeflateIncrementalFixedLiteralDecoder.init();
     var recovered: [2]u8 = undefined;
     if (buffered_decoder.step(buffered_wire, &recovered)) |_|
@@ -153,7 +165,8 @@ pub fn main(init: std.process.Init) !void {
     const remaining = buffered_wire[accepted + found.input_read ..];
     const decoded = try buffered_decoder.step(remaining, &recovered);
     if (decoded.status != .done or decoded.progress.input_read != remaining.len) return error.UnexpectedSyncProgress;
-    try expectEqual(.raw, "buffered-full-flush-vort", buffered_libz, recovered[0..decoded.progress.output_written]);
+    try expectEqual(.raw, "buffered-full-flush-vort", buffered_libz.plain, recovered[0..decoded.progress.output_written]);
+    counts.sync_source_cases += try source_sync.verify(vort.RawDeflateSourceDecoder, .{}, buffered_wire, buffered_libz, error.InvalidHuffmanCode);
     counts.sync_buffered_cases += 1;
     const sync_points = try sync_point.verify();
 
@@ -203,7 +216,8 @@ pub fn main(init: std.process.Init) !void {
             "deflate_params_interop_ok cases={d} wrappers={d} params_changes={d} " ++
             "same_family_changes={d} vort_to_libz={d} libz_to_vort={d} " ++
             "partial_flush_cases={d} partial_vort_to_libz={d} partial_libz_to_vort={d} " ++
-            "sync_recovery_cases={d} sync_vort_to_libz={d} sync_libz_to_vort={d} sync_buffered_cases={d} " ++
+            "sync_recovery_cases={d} sync_vort_to_libz={d} sync_libz_to_vort={d} sync_buffered_cases={d} sync_source_cases={d} " ++
+            "sync_libz_isize_rejections={d} " ++
             "vort_observed_changes={d} vort_boundary_requests={d} " ++
             "tiny_output_bytes={d} vort_tiny_steps={d} libz_tiny_calls={d} " ++
             "z_buf_errors={d} input_bytes_per_case={d} compressed_bytes={d} " ++
@@ -219,10 +233,12 @@ pub fn main(init: std.process.Init) !void {
             counts.partial_vort_to_libz + counts.partial_libz_to_vort,
             counts.partial_vort_to_libz,
             counts.partial_libz_to_vort,
-            counts.sync_vort_to_libz + counts.sync_libz_to_vort + counts.sync_buffered_cases,
+            counts.sync_vort_to_libz + counts.sync_libz_to_vort + counts.sync_buffered_cases + counts.sync_source_cases,
             counts.sync_vort_to_libz,
             counts.sync_libz_to_vort,
             counts.sync_buffered_cases,
+            counts.sync_source_cases,
+            counts.sync_libz_isize_rejections,
             counts.vort_observed_changes,
             counts.vort_boundary_requests,
             tiny_output_len,
@@ -298,36 +314,50 @@ fn drainVortDone(
     }
 }
 
+const FullFlushFixture = struct {
+    bytes: []u8,
+    damage_offset: usize,
+    marker_end_offset: usize,
+    end_offset: usize,
+
+    fn corrupt(self: FullFlushFixture) void {
+        // The preceding flush (or wrapper header) ends on a byte boundary.
+        const first_byte = &self.bytes[self.damage_offset];
+        first_byte.* = (first_byte.* & ~@as(u8, 0x06)) | 0x06;
+    }
+};
+
 fn deflateLibzFullFlush(
     allocator: std.mem.Allocator,
+    wrapper: Wrapper,
+    delivered: []const u8,
     first: []const u8,
     second: []const u8,
     counts: *Counts,
-) ![]u8 {
+) !FullFlushFixture {
     var stream: zlib.z_stream = std.mem.zeroes(zlib.z_stream);
-    if (zlib.deflateInit2_(&stream, 1, zlib.Z_DEFLATED, -15, 8, zlib.Z_DEFAULT_STRATEGY, zlib.ZLIB_VERSION, @sizeOf(zlib.z_stream)) != zlib.Z_OK)
+    if (zlib.deflateInit2_(&stream, 1, zlib.Z_DEFLATED, wrapper.windowBits(), 8, zlib.Z_DEFAULT_STRATEGY, zlib.ZLIB_VERSION, @sizeOf(zlib.z_stream)) != zlib.Z_OK)
         return error.ZlibFailure;
     defer _ = zlib.deflateEnd(&stream);
     var wire: std.ArrayList(u8) = .empty;
     errdefer wire.deinit(allocator);
+    const damage_offset: usize = if (delivered.len == 0) offset: {
+        break :offset switch (wrapper) {
+            .raw => 0,
+            .zlib => 2,
+            .gzip => 10,
+        };
+    } else offset: {
+        try feedLibz(&stream, delivered, allocator, &wire, counts);
+        try flushLibz(&stream, zlib.Z_SYNC_FLUSH, allocator, &wire);
+        break :offset wire.items.len;
+    };
     try feedLibz(&stream, first, allocator, &wire, counts);
-    var iterations: usize = 0;
-    while (true) {
-        iterations += 1;
-        if (iterations > first.len * 8) return error.NoProgress;
-        var tiny: [16]u8 = undefined;
-        stream.next_out = &tiny;
-        stream.avail_out = tiny.len;
-        if (zlib.deflate(&stream, zlib.Z_FULL_FLUSH) != zlib.Z_OK)
-            return error.ZlibFailure;
-        counts.libz_tiny_calls += 1;
-        const written = tiny.len - @as(usize, @intCast(stream.avail_out));
-        try wire.appendSlice(allocator, tiny[0..written]);
-        if (stream.avail_out != 0) break;
-        if (written == 0) return error.NoProgress;
-    }
+    try flushLibz(&stream, zlib.Z_FULL_FLUSH, allocator, &wire);
+    const marker_end_offset = wire.items.len;
+    try expectEqual(wrapper, "libz-full-flush-marker", "\x00\x00\xff\xff", wire.items[marker_end_offset - 4 ..]);
     try feedLibz(&stream, second, allocator, &wire, counts);
-    iterations = 0;
+    var iterations: usize = 0;
     while (true) {
         iterations += 1;
         if (iterations > second.len * 8) return error.NoProgress;
@@ -341,40 +371,103 @@ fn deflateLibzFullFlush(
         if (result == zlib.Z_STREAM_END) break;
         if (result != zlib.Z_OK or written == 0) return error.ZlibFailure;
     }
-    return wire.toOwnedSlice(allocator);
+    const end_offset = wire.items.len;
+    try wire.appendSlice(allocator, "\x07bytes after the compressed stream");
+    return .{
+        .bytes = try wire.toOwnedSlice(allocator),
+        .damage_offset = damage_offset,
+        .marker_end_offset = marker_end_offset,
+        .end_offset = end_offset,
+    };
+}
+
+fn flushLibz(stream: *zlib.z_stream, mode: c_int, allocator: std.mem.Allocator, wire: *std.ArrayList(u8)) !void {
+    // These short, compressible fixtures fit each entire flush in one call.
+    var output: [256]u8 = undefined;
+    stream.next_out = &output;
+    stream.avail_out = output.len;
+    if (zlib.deflate(stream, mode) != zlib.Z_OK or stream.avail_out == 0) return error.ZlibFailure;
+    const written = output.len - @as(usize, @intCast(stream.avail_out));
+    try wire.appendSlice(allocator, output[0..written]);
+}
+
+fn verifySourceSync(
+    allocator: std.mem.Allocator,
+    comptime wrapper: Wrapper,
+    delivered: []const u8,
+    first: []const u8,
+    second: []const u8,
+    counts: *Counts,
+) !void {
+    errdefer std.log.err("source inflateSync differential failed wrapper={s}", .{wrapper.name()});
+    const fixture = try deflateLibzFullFlush(allocator, wrapper, delivered, first, second, counts);
+    defer allocator.free(fixture.bytes);
+    fixture.corrupt();
+    const reference = try inflateLibzSync(allocator, wrapper, fixture.bytes, counts);
+    defer allocator.free(reference.plain);
+    if (reference.marker_end_offset != fixture.marker_end_offset or reference.input_read != fixture.end_offset or
+        reference.output_before_sync != delivered.len)
+        return error.UnexpectedLibzSyncProgress;
+    try expectEqual(wrapper, "libz-before-sync", delivered, reference.plain[0..reference.output_before_sync]);
+    try expectEqual(wrapper, "libz-after-sync", second, reference.plain[reference.output_before_sync..]);
+
+    const Decoder = switch (wrapper) {
+        .raw => vort.RawDeflateSourceDecoder,
+        .zlib => vort.ZlibSourceDecoder,
+        .gzip => vort.GzipSourceDecoder,
+    };
+    // Both decoders skip validation of the complete stream after recovery.
+    const options: Decoder.Options = switch (wrapper) {
+        .raw => .{},
+        .zlib => .{ .decode = .{ .allow_trailing_data = true, .ignore_adler = true } },
+        .gzip => .{ .decode = .{ .allow_trailing_data = true, .ignore_crc32 = true, .ignore_isize = true } },
+    };
+    counts.sync_source_cases += try source_sync.verify(Decoder, options, fixture.bytes, reference, error.InvalidDeflateBlockType);
+    if (wrapper != .raw) {
+        counts.sync_source_cases += try source_sync.verify(vort.ZlibOrGzipSourceDecoder, .{ .decode = .{
+            .allow_trailing_data = true,
+            .ignore_zlib_adler = wrapper == .zlib,
+            .ignore_gzip_crc32 = wrapper == .gzip,
+            .ignore_gzip_isize = wrapper == .gzip,
+        } }, fixture.bytes, reference, error.InvalidDeflateBlockType);
+    }
 }
 
 fn inflateLibzSync(
     allocator: std.mem.Allocator,
+    wrapper: Wrapper,
     wire: []const u8,
     counts: *Counts,
-) ![]u8 {
+) !source_sync.Reference {
     var stream: zlib.z_stream = std.mem.zeroes(zlib.z_stream);
-    if (zlib.inflateInit2_(&stream, -15, zlib.ZLIB_VERSION, @sizeOf(zlib.z_stream)) != zlib.Z_OK)
+    if (zlib.inflateInit2_(&stream, wrapper.windowBits(), zlib.ZLIB_VERSION, @sizeOf(zlib.z_stream)) != zlib.Z_OK)
         return error.ZlibFailure;
     defer _ = zlib.inflateEnd(&stream);
     stream.next_in = @constCast(wire.ptr);
     stream.avail_in = @intCast(wire.len);
-    var discarded: [tiny_output_len]u8 = undefined;
-    var iterations: usize = 0;
-    while (true) {
-        iterations += 1;
-        if (iterations > wire.len * 8) return error.NoProgress;
-        stream.next_out = &discarded;
-        stream.avail_out = discarded.len;
-        const result = zlib.inflate(&stream, zlib.Z_NO_FLUSH);
-        counts.libz_tiny_calls += 1;
-        if (result == zlib.Z_DATA_ERROR) break;
-        if (result != zlib.Z_OK) return error.ZlibFailure;
-    }
-    if (zlib.inflateSync(&stream) != zlib.Z_OK) return error.ZlibFailure;
-
     var plain: std.ArrayList(u8) = .empty;
     errdefer plain.deinit(allocator);
-    iterations = 0;
     while (true) {
-        iterations += 1;
-        if (iterations > wire.len * 8) return error.NoProgress;
+        const before_input = stream.avail_in;
+        var tiny: [tiny_output_len]u8 = undefined;
+        stream.next_out = &tiny;
+        stream.avail_out = tiny.len;
+        const result = zlib.inflate(&stream, zlib.Z_NO_FLUSH);
+        counts.libz_tiny_calls += 1;
+        const written = tiny.len - @as(usize, @intCast(stream.avail_out));
+        try plain.appendSlice(allocator, tiny[0..written]);
+        if (result == zlib.Z_DATA_ERROR) break;
+        if (result != zlib.Z_OK) return error.ZlibFailure;
+        if (before_input == stream.avail_in and written == 0) return error.NoProgress;
+    }
+    if (zlib.inflateSync(&stream) != zlib.Z_OK) return error.ZlibFailure;
+    const marker_end_offset = wire.len - @as(usize, @intCast(stream.avail_in));
+    const output_before_sync = plain.items.len;
+    // Older zlib retains trailer validation across inflateSync.
+    if (wrapper != .raw and zlib.inflateValidate(&stream, 0) != zlib.Z_OK) return error.ZlibFailure;
+
+    while (true) {
+        const before_input = stream.avail_in;
         var tiny: [tiny_output_len]u8 = undefined;
         stream.next_out = &tiny;
         stream.avail_out = tiny.len;
@@ -383,9 +476,25 @@ fn inflateLibzSync(
         const written = tiny.len - @as(usize, @intCast(stream.avail_out));
         try plain.appendSlice(allocator, tiny[0..written]);
         if (result == zlib.Z_STREAM_END) break;
-        if (result != zlib.Z_OK or written == 0) return error.ZlibFailure;
+        // zlib 1.2.11 consumes ISIZE and can reject it even with validation
+        // disabled. The fixture still requires exact end and plaintext.
+        if (result == zlib.Z_DATA_ERROR and wrapper == .gzip and stream.msg != null and
+            std.mem.eql(u8, std.mem.span(stream.msg), "incorrect length check"))
+        {
+            counts.sync_libz_isize_rejections += 1;
+            break;
+        }
+        if (result != zlib.Z_OK) return error.ZlibFailure;
+        if (before_input == stream.avail_in and written == 0) return error.NoProgress;
     }
-    return plain.toOwnedSlice(allocator);
+    const input_read = wire.len - @as(usize, @intCast(stream.avail_in));
+    if (stream.total_in != input_read or stream.total_out != plain.items.len) return error.UnexpectedLibzSyncProgress;
+    return .{
+        .plain = try plain.toOwnedSlice(allocator),
+        .marker_end_offset = marker_end_offset,
+        .output_before_sync = output_before_sync,
+        .input_read = input_read,
+    };
 }
 
 fn encodeVortPartial(
