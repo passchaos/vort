@@ -702,15 +702,23 @@ pub fn main(init: std.process.Init) !void {
     const flag = args.next() orelse return error.MissingReferenceLibrary;
     if (!std.mem.eql(u8, flag, "--libzstd")) return error.UnknownArgument;
     const path = args.next() orelse return error.MissingReferenceLibrary;
-    const golden_directory = if (args.next()) |mode| directory: {
-        if (!std.mem.eql(u8, mode, "--upstream-golden")) return error.UnknownArgument;
-        break :directory args.next() orelse return error.MissingGoldenDirectory;
+    const Replay = union(enum) {
+        upstream_golden: []const u8,
+        long_history: []const u8,
+    };
+    const replay: ?Replay = if (args.next()) |mode| selected: {
+        if (std.mem.eql(u8, mode, "--upstream-golden"))
+            break :selected .{ .upstream_golden = args.next() orelse return error.MissingGoldenDirectory };
+        if (std.mem.eql(u8, mode, "--long-history"))
+            break :selected .{ .long_history = args.next() orelse return error.MissingLongHistoryDirectory };
+        return error.UnknownArgument;
     } else null;
     if (args.next() != null) return error.UnknownArgument;
 
     var runtime = try Runtime.openPath(path);
     defer runtime.deinit();
-    if (!std.mem.eql(u8, runtime.version(), reference_version)) {
+    const long_history = if (replay) |selected| selected == .long_history else false;
+    if (!long_history and !std.mem.eql(u8, runtime.version(), reference_version)) {
         std.debug.print("Expected libzstd {s}, loaded {s} from {s}\n", .{ reference_version, runtime.version(), path });
         return error.ReferenceVersionMismatch;
     }
@@ -719,8 +727,11 @@ pub fn main(init: std.process.Init) !void {
     const out = &stdout.interface;
     try out.print("libzstd={s} path={s}\n", .{ runtime.version(), path });
     try out.flush();
-    if (golden_directory) |directory| {
-        try @import("source_golden_interop.zig").verify(init.io, init.gpa, out, &runtime, directory);
+    if (replay) |selected| {
+        switch (selected) {
+            .upstream_golden => |directory| try @import("source_golden_interop.zig").verify(init.io, init.gpa, out, &runtime, directory),
+            .long_history => |directory| try @import("source_long_history_interop.zig").verify(init.io, init.gpa, out, &runtime, directory),
+        }
         return out.flush();
     }
     const reference = try Reference.init(&runtime);
