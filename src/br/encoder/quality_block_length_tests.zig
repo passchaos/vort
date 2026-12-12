@@ -39,6 +39,84 @@ pub fn contracts(comptime B: type) !void {
     try oneBlockControls(B, input);
 }
 
+pub fn extendedDictionaryProbeContracts(comptime B: type) !void {
+    const input = ("0123456789ABCDEF" ** (block_len / 16)) ++
+        ("Information about compression performance and dictionary support." ** 5);
+    const chunks = [_][]const u8{ input[0..block_len], input[block_len..] };
+    const probes = 64;
+    for ([_]?u4{ null, 7 }) |quality| {
+        const level: B.PlannedCompressionLevel = if (quality == null) .ratio else .fast;
+        const options: B.PlannedEncodeOptions = .{
+            .level = level,
+            .quality = quality,
+            .block_len = block_len,
+            .extended_dictionary_probes = probes,
+        };
+        const stream_options: B.PlannedStreamChunksOptions = .{
+            .level = level,
+            .quality = quality,
+            .block_len = block_len,
+            .extended_dictionary_probes = probes,
+        };
+        const expected = try B.encodePlannedStreamChunksWithOptionsAlloc(allocator, &chunks, stream_options);
+        defer allocator.free(expected);
+        const owned = try B.encodePlannedStreamWithOptionsAlloc(allocator, input, options);
+        defer allocator.free(owned);
+        try testing.expectEqualSlices(u8, expected, owned);
+        const bound = try B.encodedPlannedStreamBoundWithOptions(input.len, options);
+        try testing.expectEqual(try B.encodedPlannedStreamChunksBoundWithOptions(&chunks, stream_options), bound);
+        try testing.expect(owned.len <= bound);
+        try expectBufferParity(B, input, options, expected, bound);
+        try expectIncremental(B, input, stream_options, expected);
+
+        var report = try B.diagnoseMetaBlocksAlloc(testing.io, allocator, owned, .{
+            .max_output_len = input.len,
+            .max_meta_blocks = 2,
+        });
+        defer report.deinit(allocator);
+        try testing.expectEqualSlices(u8, input, report.output);
+        try testing.expectEqual(@as(usize, 2), report.records.len);
+        try testing.expectEqual(@as(B.Counter, block_len), report.records[1].decoded_start);
+        try testing.expectEqual(@as(B.Counter, 0), report.records[0].stats.static_dictionary_copy_count);
+        try testing.expect(report.records[1].stats.static_dictionary_copy_count > 0);
+
+        if (quality == null) {
+            var default_options = options;
+            default_options.extended_dictionary_probes = 0;
+            const baseline = try B.encodePlannedStreamWithOptionsAlloc(allocator, input, default_options);
+            defer allocator.free(baseline);
+            try testing.expect(owned.len < baseline.len);
+            try testing.expectEqual(@as(B.Counter, 0), (try B.summarizeStream(baseline)).static_dictionary_copy_count);
+        }
+    }
+
+    var reusable = B.PlannedStreamEncoder.init(allocator);
+    defer reusable.deinit();
+    const rejected = [_]B.PlannedEncodeOptions{
+        .{ .quality = 7, .extended_dictionary_probes = probes },
+        .{ .quality = 7, .block_len = input.len, .extended_dictionary_probes = probes },
+        .{ .quality = 10, .block_len = block_len, .hq = .{}, .extended_dictionary_probes = probes },
+        .{ .quality = 6, .block_len = block_len, .extended_dictionary_probes = probes },
+        .{ .quality = 12, .block_len = block_len, .extended_dictionary_probes = probes },
+        .{ .quality = 7, .block_len = block_len, .extended_dictionary_probes = B.max_extended_dictionary_probes + 1 },
+        .{ .level = .ratio, .extended_dictionary_probes = probes },
+        .{ .level = .balanced, .block_len = block_len, .extended_dictionary_probes = probes },
+    };
+    for (rejected) |options| {
+        try testing.expectError(error.InvalidBlockPlan, B.encodedPlannedStreamBoundWithOptions(input.len, options));
+        try testing.expectError(error.InvalidBlockPlan, B.encodePlannedStreamWithOptionsAlloc(allocator, input, options));
+        try testing.expectError(error.InvalidBlockPlan, reusable.encodeWithOptionsAlloc(allocator, input, options));
+        try testing.expectError(error.InvalidBlockPlan, reusable.encodeScratchWithOptions(input, options));
+    }
+
+    var profile: B.QualityQ8Profile = .{};
+    try testing.expectError(error.InvalidBlockPlan, B.benchmarkQualityProfileAlloc(allocator, input, testing.io, .{
+        .quality = 7,
+        .block_len = block_len,
+        .extended_dictionary_probes = probes,
+    }, &profile));
+}
+
 fn surfaceParity(comptime B: type, input: []const u8, options: B.PlannedEncodeOptions, check_memory: bool) !void {
     const stream_options: B.PlannedStreamChunksOptions = .{
         .quality = options.quality,
@@ -66,6 +144,21 @@ fn surfaceParity(comptime B: type, input: []const u8, options: B.PlannedEncodeOp
     const bound = try B.encodedPlannedStreamBoundWithOptions(input.len, options);
     try testing.expectEqual(try B.encodedPlannedStreamChunksBoundWithOptions(&chunks, stream_options), bound);
     try testing.expect(owned.len <= bound);
+    try expectBufferParity(B, input, options, expected, bound);
+    try expectIncremental(B, input, stream_options, expected);
+    if (check_memory) {
+        try testing.expect(profile.available and profile.peak_requested_bytes > 0);
+        var capped = options;
+        capped.max_total_working_memory = profile.peak_requested_bytes;
+        const at_cap = try B.encodePlannedStreamWithOptionsAlloc(allocator, input, capped);
+        defer allocator.free(at_cap);
+        try testing.expectEqualSlices(u8, expected, at_cap);
+        capped.max_total_working_memory.? -= 1;
+        try testing.expectError(error.WorkingMemoryLimitExceeded, B.encodePlannedStreamWithOptionsAlloc(allocator, input, capped));
+    }
+}
+
+fn expectBufferParity(comptime B: type, input: []const u8, options: B.PlannedEncodeOptions, expected: []const u8, bound: usize) !void {
     const output = try allocator.alloc(u8, bound);
     defer allocator.free(output);
     const into_len = try B.encodePlannedStreamWithOptionsInto(input, output, options);
@@ -79,18 +172,6 @@ fn surfaceParity(comptime B: type, input: []const u8, options: B.PlannedEncodeOp
     try testing.expectEqualSlices(u8, expected, try reusable.encodeScratchWithOptions(input, options));
     const reusable_len = try reusable.encodeIntoWithOptions(input, output, options);
     try testing.expectEqualSlices(u8, expected, output[0..reusable_len]);
-
-    try expectIncremental(B, input, stream_options, expected);
-    if (check_memory) {
-        try testing.expect(profile.available and profile.peak_requested_bytes > 0);
-        var capped = options;
-        capped.max_total_working_memory = profile.peak_requested_bytes;
-        const at_cap = try B.encodePlannedStreamWithOptionsAlloc(allocator, input, capped);
-        defer allocator.free(at_cap);
-        try testing.expectEqualSlices(u8, expected, at_cap);
-        capped.max_total_working_memory.? -= 1;
-        try testing.expectError(error.WorkingMemoryLimitExceeded, B.encodePlannedStreamWithOptionsAlloc(allocator, input, capped));
-    }
 }
 
 fn expectPhysicalBlocks(comptime B: type, input: []const u8, wire: []const u8, window_bits: u5) !void {

@@ -16,8 +16,13 @@ meta-block target. Zero keeps the quality/level default: 16 KiB for q0,
   with a nonzero target use the chunked core.
 - Adaptive command, literal and distance splits and the distance-parameter
   override apply within each ordinary planned meta-block. Those fields
-  can also be set on `PlannedStreamChunksOptions`. The existing
-  extended dictionary probe limit applies to eligible short blocks.
+  can also be set on `PlannedStreamChunksOptions`.
+- Ratio and q7–q11 can set `extended_dictionary_probes` to cap the literal
+  positions examined for RFC static-dictionary matches. With an explicit
+  target that routes to the ordinary chunked core, the budget applies
+  separately to eligible blocks of 257–4096 bytes, such as a short final
+  block. Other one-shot routes require an input of at most 4096 bytes for
+  a nonzero budget.
 - q10 and q11 apply their command-state search limits to each explicit
   block. Whole-encoder memory limits cover the full operation, including
   history and retained scratch across blocks.
@@ -46,7 +51,10 @@ wire that differs from the default, decode of both wires, and a legacy
 fast-level 64 KiB target that routes through the chunked core and stays
 within its bound. The explicit quality tests check decoded block boundaries,
 matching wire bytes across encoder entry points, search controls and memory
-limits.
+limits. A 16,709-byte input with a 16 KiB target exercises a 325-byte tail
+in ratio and q7, with byte parity across one-shot, reusable, chunked and
+incremental encoding. At ratio level, a 64-probe budget produces static
+dictionary copies in the tail and shrinks the wire compared with the default.
 
 libbrotli treats `BROTLI_PARAM_LGBLOCK` as an input block size and clamps it
 for the general quality encoder. The interoperability test flushes libbrotli
@@ -57,6 +65,10 @@ The libbrotli 1.2.0 comparison uses a 33,595-byte fixture. Vort q5 with a
 16,384-byte target and q8 with a 16,641-byte target each produce three
 data meta-blocks and match the equivalent chunked Vort stream byte for
 byte. Both implementations decode both fixtures to the original bytes.
+For the 16,709-byte dictionary fixture, libbrotli 1.2.0 decodes the
+83-byte ratio and 82-byte q7 Vort streams. Vort also decodes the 70-byte
+libbrotli q7 stream produced with `lgwin=16`, `lgblock=16` and a flush at
+16 KiB.
 
 ```sh
 zig build -j2 test-br-quality-block-length test-br-quality-block-length-wasm

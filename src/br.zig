@@ -382,12 +382,13 @@ pub const PlannedEncodeOptions = struct {
     block_len: usize = 0,
     /// Optional metadata emitted before the payload meta-block.
     metadata: []const u8 = "",
-    /// For ratio inputs above the automatic 256-byte dictionary gate, examine
-    /// at most this many literal positions for RFC static-dictionary matches.
-    /// Zero preserves the default latency policy. Non-zero values are valid
-    /// only at ratio level and for inputs no larger than 4096 bytes. Values
-    /// above `max_extended_dictionary_probes` are rejected. Inputs at or below
-    /// the automatic gate retain their existing complete search.
+    /// Limit the literal positions examined for RFC static-dictionary matches
+    /// at ratio level or q7...q11. Zero preserves the default latency policy.
+    /// Values above `max_extended_dictionary_probes` are rejected.
+    /// The input must fit within 4096 bytes unless an explicit `block_len`
+    /// routes it to the ordinary chunked encoder. That encoder applies the
+    /// budget per block from 257 through 4096 bytes. Inputs and blocks at or
+    /// below 256 bytes retain their automatic complete search.
     extended_dictionary_probes: u16 = 0,
     /// Opt into the allocator-backed Viterbi command block splitter in ratio
     /// mode. It searches arbitrary temporal boundaries and general type reuse,
@@ -502,6 +503,10 @@ test "Brotli Base64 reusable legacy APIs use explicit block length" {
 
 test "Brotli explicit quality block length" {
     try @import("br/encoder/quality_block_length_tests.zig").contracts(br);
+}
+
+test "Brotli explicit quality block length budgets extended dictionary probes per block" {
+    try @import("br/encoder/quality_block_length_tests.zig").extendedDictionaryProbeContracts(br);
 }
 
 test "Brotli explicit quality block length applies ordinary search controls" {
@@ -6006,6 +6011,9 @@ pub fn benchmarkQualityProfileAlloc(
         outer.failure(err);
     }
     try validatePlannedEncodeOptions(input.len, options);
+    // The traced quality pipeline searches a single meta-block directly.
+    if (options.extended_dictionary_probes != 0 and input.len > ratio_extended_static_dictionary_max_input_len)
+        return error.InvalidBlockPlan;
     var lease = try total_budget.Lease.init(allocator, profile.request.max_total_working_memory, profile.request.memory_profile, 0);
     defer lease.deinit();
     const wire = encodePlannedStreamQualityWithOptionsAllocRecorded(true, trace, lease.allocator(), input, options) catch |err| {
@@ -8435,6 +8443,8 @@ fn validatePlannedEncodeOptions(input_len: usize, options: PlannedEncodeOptions)
         if (options.block_len > max_block_len) return error.InvalidBlockPlan;
     }
     const explicit_ordinary_blocks = options.block_len != 0 and options.hq == null;
+    const dictionary_probe_input_too_large = input_len > ratio_extended_static_dictionary_max_input_len and
+        !(explicit_ordinary_blocks and usesChunkedPlannedCore(input_len, options));
     if (options.quality != null) {
         if (options.level != .fast) return error.InvalidBlockPlan;
         const schedule = try resolvedQualitySchedule(options);
@@ -8443,7 +8453,7 @@ fn validatePlannedEncodeOptions(input_len: usize, options: PlannedEncodeOptions)
             return error.InvalidBlockPlan;
         if (options.extended_dictionary_probes > max_extended_dictionary_probes or
             (options.extended_dictionary_probes != 0 and
-                (!schedule.dictionary.extended_search or input_len > ratio_extended_static_dictionary_max_input_len)))
+                (!schedule.dictionary.extended_search or dictionary_probe_input_too_large)))
             return error.InvalidBlockPlan;
         if (options.binary_command_state and
             (options.quality.? < 10 or (input_len > 64 * 1024 and !explicit_ordinary_blocks)))
@@ -8470,7 +8480,7 @@ fn validatePlannedEncodeOptions(input_len: usize, options: PlannedEncodeOptions)
     if (options.extended_dictionary_probes != 0 and
         (options.level != .ratio or
             options.extended_dictionary_probes > max_extended_dictionary_probes or
-            input_len > ratio_extended_static_dictionary_max_input_len)) return error.InvalidBlockPlan;
+            dictionary_probe_input_too_large)) return error.InvalidBlockPlan;
 }
 
 fn selectExtendedRatioStaticDictionary(allocator: std.mem.Allocator, input: []const u8, lz_commands: []const command_plan.Command, window_bits: u5, large_window: bool, metadata: []const u8, probe_limit: usize, baseline: *[]u8) Error!void {
