@@ -237,19 +237,31 @@ zig build -j2 test-zstd-source-sink-quota-retry test-zstd-source-sink-quota-retr
 
 ## Skip an unopened data frame
 
-Call `ZstdSourceSinkDecoder.skipPendingData()` after a data frame has been
-admitted by the stream cursor but its decode has not started. This includes
-a cached `NeedDictionary` request and a frame waiting for a retryable window,
-workspace or verified-scratch admission. The returned `FrameInfo` describes
-the frame and its exact compressed end. Decoding can then continue in the
-same Source and sink range.
+At an element boundary, call `peekNextElementHeader()` to inspect a standard,
+magicless, legacy or skippable header. A data report gives the absolute start
+and first block offset, declared size and window when available, dictionary ID,
+checksum flag, and format. A skippable report gives the absolute start and
+payload offset, payload length, and ID. The reported legacy v0.6 content size
+is a hint. The skippable payload's extent is checked when the element is
+admitted. Peeking reads only the header and leaves the checkpoint, frame and
+payload budgets, dictionary state, and observers untouched. Another peek or
+the next pump reuses the header. `null` indicates the end of the source range.
+An element in progress must finish before the decoder can peek again.
+
+Call `ZstdSourceSinkDecoder.skipPendingData()` after peeking at a data frame
+to advance without opening it. It also accepts a frame with a cached
+`NeedDictionary` request or a retryable window, workspace or verified-scratch
+refusal. The returned `FrameInfo` describes the frame and its exact compressed
+end. Decoding can then continue in the same Source and sink range.
 
 The operation uses the cached frame header. It walks block headers, checks
 the encoded extents and includes the range of any footer. It reads no
 block payload or checksum value. The skipped frame publishes no plaintext,
 even in verified mode. If the scan fails, the previous checkpoint, output
 offset and pending frame stay available. A scan retry can revisit block
-headers within that frame.
+headers within that frame. A peeked frame consumes its frame credit only
+when the skip succeeds. If all credits are used, a skip of a peeked frame
+returns `OutputLimitExceeded` before reading any block header.
 
 `skipped_data_frames` in results, snapshots and checkpoints counts these
 advances. `data_frames` counts decoded frames. Both use frame credits,
@@ -257,6 +269,12 @@ including after restart, and the output counters measure only delivered
 bytes. An unadmitted frame cannot be skipped past the frame-count limit.
 Skipping consumes a pending single-use prefix for the element and releases
 any temporary dictionary supplied for it.
+
+`run-zstd-source-sink-diff` compares the peeked fields and header offsets with
+`ZSTD_getFrameHeader` from libzstd 1.6.0. Its source restricts reads to the
+header during each first peek and forbids reading the header again during
+subsequent peeks and decode.
+[libzstd header parser](https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress.c#L444)
 
 ## Switch a Source dictionary catalog
 

@@ -1,4 +1,4 @@
-//! Structurally skipping an admitted source-to-sink frame at its cached header.
+//! Source-to-sink header previews and structural data-frame skips.
 const std = @import("std");
 const byte_sink = @import("../../io/sink.zig");
 const common = @import("stream_cursor_tests/common.zig");
@@ -69,6 +69,206 @@ fn rejectSkip(comptime Z: type, decoder: *Z.SourceSinkDecoder, input: *const com
     try t.expectEqual(reads, input.calls);
     try t.expectEqualDeep(snapshot, decoder.snapshot());
     try t.expectEqualDeep(checkpoint, decoder.checkpoint());
+}
+
+fn peekAndSkip(comptime Z: type, comptime verified: bool) !void {
+    const Observer = struct {
+        starts: usize = 0,
+        payload_bytes: usize = 0,
+
+        fn onEvent(raw: ?*anyopaque, event: Z.SourceSinkDecoder.SkippableObservation) void {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            switch (event) {
+                .start => self.starts += 1,
+                .chunk => |chunk| self.payload_bytes += chunk.bytes.len,
+            }
+        }
+    };
+    const raw = "discard this text";
+    const repeats = 7;
+    const content_size = raw.len + repeats;
+    const dictionary_id = 17;
+    const marker = "metadata";
+    const tail = "tail";
+
+    var fixture: common.Fixture = .{};
+    fixture.appendSlice("outside input");
+    const start = fixture.len;
+    fixture.appendSlice(&.{ 0x28, 0xb5, 0x2f, 0xfd, 0x25, dictionary_id, content_size });
+    const raw_header = fixture.len;
+    common.appendRawBlock(&fixture, raw, false);
+    const rle_header = fixture.len;
+    common.appendRleBlock(&fixture, 'z', repeats, true);
+    fixture.appendLittle(0, 4);
+    const marker_start = common.appendSkippable(&fixture, 15, marker);
+    const marker_body = marker_start + 8;
+    const tail_start = fixture.len;
+    common.appendDataHeader(&fixture, 0x24, null, tail.len);
+    const tail_body = fixture.len;
+    common.appendRawBlock(&fixture, tail, true);
+    common.appendChecksum(&fixture, tail);
+
+    var input: common.TrackingSource = .{
+        .bytes = fixture.bytes(),
+        .forbidden = &.{ span(0, start), span(raw_header, fixture.len) },
+    };
+    var storage: Storage = .{};
+    var output: [tail.len + 1]u8 = @splat(canary);
+    var target: TrackingSink = .{ .output = &output };
+    var observer: Observer = .{};
+    var decoder: Z.SourceSinkDecoder = undefined;
+    try storage.init(Z, verified, &decoder, input.source(), .{
+        .input_offset = start,
+        .decode = .{
+            .max_frames = 3,
+            .max_skippable_bytes = marker.len,
+            .max_window_size = tail.len,
+            .max_block_size = tail.len,
+            .frame_decoded_max = tail.len,
+            .total_decoded_max = tail.len,
+        },
+        .skippable_observer = .{ .context = &observer, .on_event = Observer.onEvent },
+    });
+    const checkpoint = decoder.checkpoint();
+    const snapshot = decoder.snapshot();
+    try rejectSkip(Z, &decoder, &input);
+
+    const header = try decoder.peekNextElementHeader();
+    try t.expectEqualDeep(Z.SourceSinkDecoder.ElementHeader{ .data = .{
+        .input_offset = start,
+        .header_end_offset = raw_header,
+        .format = .standard,
+        .content_size = content_size,
+        .window_size = content_size,
+        .dictionary_id = dictionary_id,
+        .has_checksum = true,
+        .block_size_max = content_size,
+        .legacy_version = null,
+    } }, header.?);
+    try t.expectEqual(raw_header - start, input.bytes_returned);
+    try t.expectEqualDeep(checkpoint, decoder.checkpoint());
+    try t.expectEqualDeep(snapshot, decoder.snapshot());
+    try t.expect(decoder.requiredDictionaryId() == null);
+    try t.expect(decoder.frameAdmissionFailure() == null);
+    try t.expect(decoder.requiredFrameScratchLen() == null);
+
+    input.forbidden = &.{
+        span(0, raw_header),
+        span(raw_header + 3, rle_header),
+        span(rle_header + 3, fixture.len),
+    };
+    const header_reads = input.calls;
+    try t.expectEqualDeep(header, try decoder.peekNextElementHeader());
+    try t.expectEqual(header_reads, input.calls);
+
+    input.mode = .fail;
+    input.fault_call = input.calls + 2;
+    try t.expectError(error.SourceReadFailed, decoder.skipPendingData());
+    try t.expectEqualDeep(checkpoint, decoder.checkpoint());
+    try t.expectEqualDeep(snapshot, decoder.snapshot());
+    const failed_scan_reads = input.calls;
+    try t.expectEqualDeep(header, try decoder.peekNextElementHeader());
+    try t.expectEqual(failed_scan_reads, input.calls);
+
+    input.clearFault();
+    const skipped = try decoder.skipPendingData();
+    try t.expectEqual(@as(u64, marker_start), skipped.frame_end_offset);
+    try t.expectEqual(@as(?Count, content_size), skipped.decoded_size);
+    try t.expectEqual(@as(u32, dictionary_id), skipped.dictionary_id);
+    try t.expect(skipped.has_checksum);
+    try t.expectEqualDeep(Z.SourceStreamCheckpoint{
+        .compressed_offset = marker_start,
+        .skipped_data_frames = 1,
+    }, decoder.checkpoint());
+    try t.expectEqual(@as(usize, 0), target.calls);
+    try t.expect(std.mem.allEqual(u8, &output, canary));
+    try t.expect(std.mem.allEqual(u8, &storage.scratch, canary));
+
+    input.forbidden = &.{ span(0, marker_start), span(marker_body, fixture.len) };
+    const marker_checkpoint = decoder.checkpoint();
+    const skippable = try decoder.peekNextElementHeader();
+    try t.expectEqualDeep(Z.SourceSinkDecoder.ElementHeader{ .skippable = .{
+        .input_offset = marker_start,
+        .header_end_offset = marker_body,
+        .payload_len = marker.len,
+        .id = 15,
+    } }, skippable.?);
+    try t.expectEqualDeep(marker_checkpoint, decoder.checkpoint());
+    try t.expectEqualDeep(Observer{}, observer);
+    try rejectSkip(Z, &decoder, &input);
+
+    input.forbidden = &.{ span(0, marker_body), span(tail_start, fixture.len) };
+    const observed = (try decoder.pumpNext(target.sink())) orelse return error.TestUnexpectedResult;
+    try t.expectEqual(@as(u64, tail_start), observed.next_input_offset);
+    try t.expectEqualDeep(Observer{ .starts = 1, .payload_bytes = marker.len }, observer);
+    try t.expectEqual(@as(usize, 0), target.calls);
+
+    input.forbidden = &.{ span(0, tail_start), span(tail_body, fixture.len) };
+    const next = (try decoder.peekNextElementHeader()) orelse return error.TestUnexpectedResult;
+    try t.expect(next == .data);
+    try t.expectEqual(@as(u64, tail_body), next.data.header_end_offset);
+    input.forbidden = &.{span(0, tail_body)};
+    const result = try decoder.pump(target.sink());
+    try t.expect(!input.forbidden_read);
+    try t.expectEqual(@as(u64, fixture.len), result.next_input_offset);
+    try t.expectEqual(@as(Count, 1), result.data_frames);
+    try t.expectEqual(@as(Count, 1), result.skipped_data_frames);
+    try t.expectEqual(@as(Count, 1), result.skippable_frames);
+    try t.expectEqual(@as(Count, marker.len), result.skippable_bytes);
+    try t.expectEqualStrings(tail, output[0..tail.len]);
+    try t.expectEqual(canary, output[tail.len]);
+    const done_reads = input.calls;
+    try t.expect((try decoder.peekNextElementHeader()) == null);
+    try t.expectEqual(done_reads, input.calls);
+}
+
+fn rejectPeekedSkipAtFrameLimit(comptime Z: type, comptime verified: bool) !void {
+    const tail = "tail";
+    var fixture: common.Fixture = .{};
+    common.appendDataHeader(&fixture, 0x20, null, tail.len);
+    const body = fixture.len;
+    common.appendRawBlock(&fixture, tail, true);
+
+    var input: common.TrackingSource = .{
+        .bytes = fixture.bytes(),
+        .forbidden = &.{span(body, fixture.len)},
+    };
+    var storage: Storage = .{};
+    var output: [tail.len]u8 = @splat(canary);
+    var target: TrackingSink = .{ .output = &output };
+    var decoder: Z.SourceSinkDecoder = undefined;
+    try storage.init(Z, verified, &decoder, input.source(), .{
+        .retry_frame_admission_limits = true,
+        .decode = .{ .max_frames = 0 },
+    });
+    const initial = decoder.snapshot();
+    const checkpoint = decoder.checkpoint();
+    const header = try decoder.peekNextElementHeader();
+    try t.expect(header != null);
+    const reads = input.calls;
+    input.forbidden = &.{span(0, fixture.len)};
+    try t.expectError(error.OutputLimitExceeded, decoder.skipPendingData());
+    try t.expectEqualDeep(initial, decoder.snapshot());
+    try t.expectEqualDeep(checkpoint, decoder.checkpoint());
+    try t.expect(decoder.frameAdmissionFailure() == null);
+    try t.expectEqualDeep(header, try decoder.peekNextElementHeader());
+    try t.expectEqual(reads, input.calls);
+
+    try t.expectError(error.OutputLimitExceeded, decoder.pumpNext(target.sink()));
+    try t.expectEqual(.frames, decoder.frameAdmissionFailure().?.quota.?);
+    try rejectSkip(Z, &decoder, &input);
+    try t.expectEqualDeep(initial, decoder.snapshot());
+    try t.expectEqualDeep(checkpoint, decoder.checkpoint());
+    try t.expectEqual(reads, input.calls);
+    try t.expectEqual(@as(usize, 0), target.calls);
+    try decoder.retryFrameAdmission(.{ .max_frames = 1 });
+
+    input.forbidden = &.{span(0, body)};
+    const result = try decoder.pump(target.sink());
+    try t.expect(!input.forbidden_read);
+    try t.expectEqual(@as(Count, 1), result.data_frames);
+    try t.expectEqual(@as(Count, 0), result.skipped_data_frames);
+    try t.expectEqualStrings(tail, &output);
 }
 
 fn dictionaryFrameAndCheckpoint(comptime Z: type, comptime verified: bool) !void {
@@ -287,6 +487,9 @@ fn rejectAfterPublication(comptime Z: type, comptime verified: bool) !void {
 
     input.forbidden = &.{span(0, if (verified) fixture.len else second)};
     try rejectSkip(Z, &decoder, &input);
+    const reads = input.calls;
+    try t.expectError(error.InvalidStreamState, decoder.peekNextElementHeader());
+    try t.expectEqual(reads, input.calls);
     target.stop_at = null;
     const decoded = try decoder.pump(target.sink());
     try t.expect(!input.forbidden_read);
@@ -369,6 +572,15 @@ fn skipLegacy(comptime Z: type) !void {
         .retry_frame_admission_limits = true,
         .decode = .{ .frame_decoded_max = tail.len },
     });
+    const header = (try decoder.peekNextElementHeader()) orelse return error.TestUnexpectedResult;
+    try t.expect(header == .data);
+    try t.expectEqual(.standard, header.data.format);
+    try t.expectEqual(@as(u64, header_end), header.data.header_end_offset);
+    try t.expectEqual(@as(?u64, 100), header.data.content_size);
+    try t.expectEqual(.v07, header.data.legacy_version.?);
+    try t.expect(header.data.block_size_max == null);
+    try t.expect(header.data.has_checksum);
+    input.forbidden = &.{span(0, fixture.len)};
     try t.expectError(error.OutputLimitExceeded, decoder.pumpNext(target.sink()));
     try t.expectEqual(@as(?u64, 100), decoder.frameAdmissionFailure().?.content_size);
     input.forbidden = &.{ span(0, header_end), span(header_end + 3, end_marker), span(wire.len, fixture.len) };
@@ -383,6 +595,37 @@ fn skipLegacy(comptime Z: type) !void {
     try t.expectEqual(@as(Count, 1), result.skipped_data_frames);
     try t.expectEqual(@as(Count, 1), result.data_frames);
     try t.expectEqualStrings(tail, &output);
+}
+
+fn peekMagicless(comptime Z: type) !void {
+    var fixture: common.Fixture = .{};
+    common.appendMagiclessHeader(&fixture, 0x00, 1, null);
+    const body = fixture.len;
+    common.appendRawBlock(&fixture, "x", true);
+    var input: common.TrackingSource = .{
+        .bytes = fixture.bytes(),
+        .forbidden = &.{span(body, fixture.len)},
+    };
+    var storage: Storage = .{};
+    var decoder: Z.SourceSinkDecoder = undefined;
+    try storage.init(Z, false, &decoder, input.source(), .{ .decode = .{ .format = .magicless } });
+    const header = (try decoder.peekNextElementHeader()) orelse return error.TestUnexpectedResult;
+    try t.expectEqualDeep(Z.SourceSinkDecoder.ElementHeader{ .data = .{
+        .input_offset = 0,
+        .header_end_offset = body,
+        .format = .magicless,
+        .content_size = null,
+        .window_size = 1152,
+        .dictionary_id = 0,
+        .has_checksum = false,
+        .block_size_max = 1152,
+        .legacy_version = null,
+    } }, header);
+    input.forbidden = &.{ span(0, body), span(body + 3, fixture.len) };
+    const skipped = try decoder.skipPendingData();
+    try t.expectEqual(@as(u64, fixture.len), skipped.frame_end_offset);
+    try t.expect(!input.forbidden_read);
+    try t.expect((try decoder.peekNextElementHeader()) == null);
 }
 
 fn truncatedFooter(comptime Z: type) !void {
@@ -412,6 +655,8 @@ fn truncatedFooter(comptime Z: type) !void {
 
 pub fn contracts(comptime Z: type) !void {
     inline for (.{ false, true }) |verified| {
+        try peekAndSkip(Z, verified);
+        try rejectPeekedSkipAtFrameLimit(Z, verified);
         try dictionaryFrameAndCheckpoint(Z, verified);
         try rejectAfterPublication(Z, verified);
     }
@@ -419,5 +664,6 @@ pub fn contracts(comptime Z: type) !void {
         try skipAdmission(Z, admission);
     }
     try skipLegacy(Z);
+    try peekMagicless(Z);
     try truncatedFooter(Z);
 }

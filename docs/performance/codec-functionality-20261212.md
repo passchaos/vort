@@ -159,3 +159,14 @@ The [three-codec decode matrix](decode/current-baseline-20261212/README.md)
 and [callback baseline](decode/zstd-source-sink-20261212/README.md) describe
 their own measured revisions. The functionality checks above contain no
 new timing measurements.
+
+## Zstd Source header previews
+
+Ordinary and verified Source sinks now let the caller inspect the next wire
+header and skip a data frame before opening it. The native, x86 and WASI
+regressions cover standard, magicless, legacy and skippable headers, quota
+refusals, a failed block-header scan, observer ordering and cached-header
+reuse. The ReleaseFast differential compares 12 header reports with
+`ZSTD_getFrameHeader` in libzstd 1.6.0 and forbids both payload reads during
+the preview and header reads during the next pump.
+[Source header contract](../formats/zstd-source-output.md#skip-an-unopened-data-frame)

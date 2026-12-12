@@ -24,7 +24,20 @@ const Reference = struct {
     const NextType = *const fn (*anyopaque) callconv(.c) Input;
     const Continue = *const fn (*anyopaque, [*]u8, usize, [*]const u8, usize) callconv(.c) usize;
     const GetErrorCode = *const fn (usize) callconv(.c) c_uint;
+    const GetFrameHeader = *const fn (*FrameHeader, [*]const u8, usize) callconv(.c) usize;
     const checksum_wrong = 22; // ZSTD_error_checksum_wrong in zstd_errors.h.
+
+    const FrameHeader = extern struct {
+        content_size: c_ulonglong,
+        window_size: c_ulonglong,
+        block_size_max: c_uint,
+        frame_type: enum(c_uint) { data, skippable },
+        header_size: c_uint,
+        dictionary_id: c_uint,
+        checksum_flag: c_uint,
+        reserved_1: c_uint,
+        reserved_2: c_uint,
+    };
 
     runtime: *Runtime,
     begin: Begin,
@@ -32,6 +45,7 @@ const Reference = struct {
     next_type: NextType,
     decompress: Continue,
     get_error_code: GetErrorCode,
+    get_frame_header: GetFrameHeader,
 
     fn init(runtime: *Runtime) !Reference {
         return .{
@@ -41,6 +55,7 @@ const Reference = struct {
             .next_type = runtime.library.lookup(NextType, "ZSTD_nextInputType") orelse return error.ReferenceUnavailable,
             .decompress = runtime.library.lookup(Continue, "ZSTD_decompressContinue") orelse return error.ReferenceUnavailable,
             .get_error_code = runtime.library.lookup(GetErrorCode, "ZSTD_getErrorCode") orelse return error.ReferenceUnavailable,
+            .get_frame_header = runtime.library.lookup(GetFrameHeader, "ZSTD_getFrameHeader") orelse return error.ReferenceUnavailable,
         };
     }
 
@@ -88,6 +103,7 @@ const Reference = struct {
 
 const Source = struct {
     wire: []const u8,
+    readable_start: usize = 0,
     readable: usize = 0,
 
     fn view(self: *Source) vort.ByteSource {
@@ -97,7 +113,8 @@ const Source = struct {
     fn readAt(raw: *anyopaque, absolute: u64, output: []u8) error{SourceReadFailed}!usize {
         const self: *Source = @ptrCast(@alignCast(raw));
         const relative = std.math.sub(u64, absolute, input_base) catch return error.SourceReadFailed;
-        if (relative >= self.readable or output.len > self.readable - relative) return error.SourceReadFailed;
+        if (relative < self.readable_start or relative >= self.readable or output.len > self.readable - relative)
+            return error.SourceReadFailed;
         const offset: usize = @intCast(relative);
         const amount = @min(output.len, 113);
         @memcpy(output[0..amount], self.wire[offset..][0..amount]);
@@ -139,6 +156,40 @@ const Comparison = struct {
         try expectEqualSlices(u8, self.reference.output[0..self.reference.output_written], self.sink.output[0..self.sink.written]);
     }
 
+    fn expectHeader(self: *Comparison, prior: Decoder.Checkpoint) !void {
+        const start = self.reference.input_read;
+        const bytes = self.reference.wire[start..];
+        var header: Reference.FrameHeader = undefined;
+        if (self.reference.api.get_frame_header(&header, bytes.ptr, bytes.len) != 0) return error.ReferenceDecodeFailed;
+        self.source.readable = start + header.header_size;
+        const offset = input_base + start;
+        const end = offset + header.header_size;
+        const expected: Decoder.ElementHeader = switch (header.frame_type) {
+            .data => .{ .data = .{
+                .input_offset = offset,
+                .header_end_offset = end,
+                .format = .standard,
+                .content_size = if (header.content_size == std.math.maxInt(u64)) null else header.content_size,
+                .window_size = header.window_size,
+                .dictionary_id = header.dictionary_id,
+                .has_checksum = header.checksum_flag != 0,
+                .block_size_max = header.block_size_max,
+            } },
+            .skippable => .{ .skippable = .{
+                .input_offset = offset,
+                .header_end_offset = end,
+                .payload_len = @intCast(header.content_size),
+                .id = @intCast(header.dictionary_id),
+            } },
+        };
+        try expectEqual(@as(?Decoder.ElementHeader, expected), try self.decoder.peekNextElementHeader());
+        // Close off the header for both a repeated peek and the following pump.
+        self.source.readable_start = self.source.readable;
+        try expectEqual(@as(?Decoder.ElementHeader, expected), try self.decoder.peekNextElementHeader());
+        try expectEqual(prior, self.decoder.checkpoint());
+        try self.compareOutput();
+    }
+
     fn expectElement(self: *Comparison, prior: Decoder.Checkpoint, skippable_bytes: ?usize) !void {
         const report = (try self.decoder.pumpNextBlock(self.sink.view())) orelse return error.MissingElement;
         const result = switch (report) {
@@ -166,6 +217,7 @@ const Comparison = struct {
 
     fn verifyFrame(self: *Comparison, expected_blocks: u64, corrupt_footer: bool) !void {
         const prior = self.decoder.checkpoint();
+        try self.expectHeader(prior);
         const frame_input_offset = input_base + self.reference.input_read;
         const frame_output_start = self.reference.output_written;
         try self.reference.begin();
@@ -218,6 +270,7 @@ const Comparison = struct {
 
     fn verifySkippable(self: *Comparison) !void {
         const prior = self.decoder.checkpoint();
+        try self.expectHeader(prior);
         const input_start = self.reference.input_read;
         const output_start = self.reference.output_written;
         try self.reference.begin();
@@ -308,6 +361,6 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer, runtime: *Runti
         try expectEqualSlices(u8, plain, output[head_plain.len..]);
         wire[wire.len - 1] ^= 0x80;
         try verifyWire(reference, wire, workspace, decoded, output, true);
-        try out.print("block_oracle=bufferless producer={s} blocks=4 elements=3 checksum_rejected=true status=ok\n", .{@tagName(producer)});
+        try out.print("block_oracle=bufferless producer={s} blocks=4 elements=3 headers=6 checksum_rejected=true status=ok\n", .{@tagName(producer)});
     }
 }

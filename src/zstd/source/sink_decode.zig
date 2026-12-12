@@ -5,7 +5,9 @@ const byte_source = @import("../../io/source.zig");
 const byte_sink = @import("../../io/sink.zig");
 const history_workspace = @import("../decode/history_workspace.zig");
 const block_limit = @import("../frame/block_limit.zig");
+const skippable_frame = @import("../frame/skippable.zig");
 const skippable_observation = @import("../incremental/skippable_observer.zig");
+const legacy_decoder = @import("../legacy/decoder.zig");
 const prefix = @import("../prefix/binding.zig");
 const frame_api = @import("decode_api.zig");
 const legacy = @import("legacy_frame_executor.zig");
@@ -55,6 +57,33 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
         };
 
         pub const BlockResult = union(enum) { block: Block, element: Result };
+
+        pub const ElementHeader = union(enum) {
+            data: Data,
+            skippable: Skippable,
+
+            pub const Data = struct {
+                input_offset: u64,
+                /// Absolute offset of the first block header.
+                header_end_offset: u64,
+                format: stream_cursor.FrameFormat,
+                /// Declared size. For v0.6 this is a hint.
+                content_size: ?u64,
+                window_size: ?u64,
+                dictionary_id: u32,
+                has_checksum: bool,
+                block_size_max: ?usize,
+                legacy_version: ?legacy_decoder.Version = null,
+            };
+
+            pub const Skippable = struct {
+                input_offset: u64,
+                /// Absolute offset of the first payload byte.
+                header_end_offset: u64,
+                payload_len: u32,
+                id: u4,
+            };
+        };
 
         const FrameAdmissionError = error{ OutputLimitExceeded, OutputTooSmall };
         pub const FrameAdmissionQuota = source_frame.StreamQuota;
@@ -407,12 +436,52 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
             };
         }
 
-        /// Advance past an admitted, unopened data frame using its cached
+        /// Read and retain the next element's wire header at an element
+        /// boundary. The checkpoint and quotas do not advance. Subsequent
+        /// calls and the next pump reuse the header. Null marks range end.
+        pub fn peekNextElementHeader(self: *Self) Error!?ElementHeader {
+            if (self.location != self or self.active != .none) return error.InvalidStreamState;
+            if (self.failure) |err| return err;
+            if (self.pending_header == null and !try self.loadNextHeader()) return null;
+
+            const offset = self.cursor.offset();
+            return switch (self.pending_header.?) {
+                .data => |frame| .{ .data = .{
+                    .input_offset = offset,
+                    .header_end_offset = frame.first_block_offset,
+                    .format = frame.format,
+                    .content_size = frame.header.content_size,
+                    .window_size = frame.header.window_size,
+                    .dictionary_id = frame.header.dictionary_id,
+                    .has_checksum = frame.header.has_checksum,
+                    .block_size_max = frame.header.block_size_max,
+                } },
+                .legacy => |frame| .{ .data = .{
+                    .input_offset = offset,
+                    .header_end_offset = frame.first_block_offset,
+                    .format = .standard,
+                    .content_size = frame.header.content_size,
+                    .window_size = frame.header.window_size,
+                    .dictionary_id = frame.header.dictionary_id,
+                    .has_checksum = frame.header.checksum,
+                    .block_size_max = null,
+                    .legacy_version = frame.version,
+                } },
+                .skippable => |frame| .{ .skippable = .{
+                    .input_offset = offset,
+                    .header_end_offset = offset + skippable_frame.encoded_len,
+                    .payload_len = frame.header.payload_len,
+                    .id = frame.header.id,
+                } },
+            };
+        }
+
+        /// Advance past an unopened data frame using its peeked or admitted
         /// header. Only block headers and extents are checked. Failed scans
-        /// preserve the pending frame and the last complete checkpoint.
+        /// preserve the pending frame, quotas and last complete checkpoint.
         pub fn skipPendingData(self: *Self) Error!Api.FrameInfo {
             try self.admitBinding();
-            if (!self.cursor.pending()) return error.InvalidStreamState;
+            if (self.admission_error != null and !self.cursor.pending()) return error.InvalidStreamState;
             const header = self.pending_header orelse return error.InvalidStreamState;
             const frame: source_frame.DataHeader = switch (header) {
                 .data => |layout| .{ .data = layout },
@@ -420,8 +489,12 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
                 .skippable => return error.InvalidStreamState,
             };
             const skipped = try count.add(self.skipped_data_frames, 1);
+            // Keep any new frame credit provisional until the scan succeeds.
+            var cursor = self.cursor;
+            if (!cursor.pending()) _ = try cursor.admitHeader(header);
             const info = try Api.inspectFrameExtent(frame);
-            try self.cursor.finishData(info.frame_end_offset);
+            try cursor.finishData(info.frame_end_offset);
+            self.cursor = cursor;
             self.skipped_data_frames = skipped;
             self.pending_header = null;
             self.admission_error = null;
@@ -588,6 +661,16 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
             return self.drive(sink, null);
         }
 
+        fn loadNextHeader(self: *Self) Error!bool {
+            if (self.done) return false;
+            self.pending_header = self.cursor.readNextHeader() catch |err| {
+                return if (source_input.isRetryable(err)) err else self.reject(err);
+            };
+            if (self.pending_header != null) return true;
+            self.done = true;
+            return false;
+        }
+
         fn drive(self: *Self, sink: byte_sink.Sink, boundary: anytype) Error!bool {
             const stop_at_block = @TypeOf(boundary) != @TypeOf(null);
             if (self.done) return false;
@@ -601,14 +684,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
                     },
                     .skippable => |*frame| try self.driveSkippable(frame),
                     .none => {
-                        if (self.pending_header == null) {
-                            self.pending_header = (self.cursor.readNextHeader() catch |err| {
-                                return if (source_input.isRetryable(err)) err else self.reject(err);
-                            }) orelse {
-                                self.done = true;
-                                return false;
-                            };
-                        }
+                        if (self.pending_header == null and !try self.loadNextHeader()) return false;
                         const header = self.pending_header.?;
                         if (!self.cursor.pending()) {
                             const observe = header == .skippable and self.skippable_observer != null;
