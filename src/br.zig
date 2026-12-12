@@ -2294,6 +2294,7 @@ const IncrementalStaticDictionaryEncoderCodec = struct {
     pub const defer_full_block_until_more_input = true;
     pub const validateStreamOptions = IncrementalStoredEncoderCodec.validateStreamOptions;
     pub const validateMetadata = IncrementalStoredEncoderCodec.validateMetadata;
+    pub const extractMemoryConfig = IncrementalStoredEncoderCodec.extractMemoryConfig;
     pub const State = struct {
         bit_index: u3 = 0,
         window_bits: u5 = default_window_bits,
@@ -2315,7 +2316,11 @@ const IncrementalStaticDictionaryEncoderCodec = struct {
     }
 
     pub fn stateRetainedCapacity(state: *const State) usize {
-        return state.commands.capacity * @sizeOf(command_plan.Command);
+        return requiredTotalRetainedBytes(state) catch std.math.maxInt(usize);
+    }
+
+    pub fn requiredTotalRetainedBytes(state: *const State) br.Error!usize {
+        return std.math.mul(usize, state.commands.capacity, @sizeOf(command_plan.Command)) catch error.IntegerOverflow;
     }
 
     pub fn readyOutputLen(
@@ -2439,6 +2444,14 @@ const IncrementalStaticDictionaryEncoderCodec = struct {
 pub const IncrementalStaticDictionaryStreamEncoder =
     incremental_stored_encoder.Encoder(IncrementalStaticDictionaryEncoderCodec);
 pub const StaticDictionaryStreamOptions = IncrementalStaticDictionaryStreamEncoder.Options;
+const source_encoder = @import("br/encode/source.zig");
+pub const SourceEncoder = source_encoder.Encoder(IncrementalPlannedStreamEncoder);
+pub const StoredSourceEncoder = source_encoder.Encoder(IncrementalStoredStreamEncoder);
+pub const StaticDictionarySourceEncoder = source_encoder.Encoder(IncrementalStaticDictionaryStreamEncoder);
+
+test "Brotli source encode contracts" {
+    try @import("br/encode/source_tests.zig").contracts(@This());
+}
 
 /// Reusable complete static-dictionary encoder. Scratch results are borrowed
 /// until the next method call; allocating results are independent.

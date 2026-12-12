@@ -881,6 +881,9 @@ pub fn build(b: *std.Build) void {
     const br_source_decode_wasm = b.step("check-br-source-decode-wasm", "Compile Brotli callback decoding contracts for WASI");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, br_source_decode_wasm, "br", "br-source-decode", "Brotli source decode contracts", "Validate resumable Brotli callbacks and exact stream boundaries");
     wasm_check_step.dependOn(br_source_decode_wasm);
+    const br_source_encode_wasm = b.step("check-br-source-encode-wasm", "Compile Brotli callback encoding contracts for WASI");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, br_source_encode_wasm, "br", "br-source-encode", "Brotli source encode contracts", "Validate resumable Brotli source-to-sink encoding");
+    wasm_check_step.dependOn(br_source_encode_wasm);
     const zlib_or_gzip_auto_gates = @import("build/zlib_or_gzip_auto.zig").register(b, target, optimize, vort_mod_releasefast);
     wasm_check_step.dependOn(zlib_or_gzip_auto_gates.compile_wasm);
     const gzip_direct_chunk_gates = @import("build/gzip_direct_chunks.zig").register(b, target, optimize, vort_mod_releasefast);

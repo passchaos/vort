@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Stored, planned and static-dictionary Brotli encoders support resumable
+  source-to-sink data and metadata, with explicit flush and finish.
+  [Callback encoding](formats/brotli-source-encode.md)
 - Brotli incremental encoders can return streamed metadata bodies directly
   from caller input, with the same wire and counters as copied steps.
   [Borrowed metadata output](formats/brotli-borrowed-output.md#encoder-wire-bytes)
