@@ -4433,3 +4433,15 @@ libzstd 1.6.0. Full-file `x-ray` L19 reaches 1.26418x and
 `ooffice` 1 MiB L19 reaches 1.14722x. The independent caller-buffer
 controls use byte-identical executables and all pass 0.98x.
 [Paired samples and upstream source comparison](decode/zstd-source-hash-ring-20261213/README.md)
+
+## Zstd Source output history reuse (2026-12-13)
+
+`211844e` retires terminal history writes for sinks and adds an
+opt-in path that decodes a block into unused history storage.
+The default Source matrix gains 1.03257x with 64 KiB callback caps
+and 1.02966x with 4 KiB caps. Opt-in gives 1.11283x and 1.10853x,
+reaching 33.90% and 33.91% of libzstd 1.6.0. Source probes keep the
+same retained workspace capacities. The 1 MiB group gains 1.17491x
+with opt-in. Rejected layouts and full-file fallback repeats remain
+in the archive.
+[Paired samples, layout investigation and replay](decode/zstd-source-output-history-20261213/README.md)

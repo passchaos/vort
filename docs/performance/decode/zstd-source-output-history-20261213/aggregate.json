@@ -1,0 +1,3732 @@
+{
+  "default": {
+    "source": {
+      "control": {
+        "time_ratio_geomean": 1.2358810382102277,
+        "throughput_ratio_geomean": 0.8091393662355847,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366906,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.8055710385270188,
+          0.8126827300723559
+        ],
+        "rows": 12,
+        "weakest_row": {
+          "key": "4096/zstd/dickens/1048576/19",
+          "group": "control",
+          "name": "dickens",
+          "size": "1048576",
+          "level": 19,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 313515,
+          "input_sha256": "afd479dd0e0339643530bf4ee3d10423265c515a06e7994bbe26ccba39aea9ab",
+          "encoded_sha256": "0eb298815df066fb18d7e5eda2b539126e51bf1e241faa01b8b859ec00564545",
+          "baseline_geomean_ns": 25323908.660439417,
+          "candidate_geomean_ns": 35194482.915177345,
+          "baseline_median_ns": 24948629.5,
+          "candidate_median_ns": 34852488.0,
+          "baseline_mib_s": 315.9069994790127,
+          "candidate_mib_s": 227.30835453047848,
+          "candidate_over_baseline": 0.7195420009855751,
+          "candidate_over_baseline_ci95": [
+            0.6993611054049927,
+            0.7404112095339851
+          ],
+          "ab_candidate_over_baseline": 0.7257426824976939,
+          "ba_candidate_over_baseline": 0.713394297549766,
+          "ab_baseline_rss_kib": 9592,
+          "ab_candidate_rss_kib": 9592,
+          "ba_baseline_rss_kib": 9720,
+          "ba_candidate_rss_kib": 9464
+        },
+        "ab_candidate_over_baseline": 0.8104180165270984,
+        "ba_candidate_over_baseline": 0.8078627333554991
+      },
+      "control/size/1048576": {
+        "time_ratio_geomean": 1.2703698716275453,
+        "throughput_ratio_geomean": 0.7871723207028213,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366907,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.7805386146120054,
+          0.7937743190836684
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/dickens/1048576/19",
+          "group": "control",
+          "name": "dickens",
+          "size": "1048576",
+          "level": 19,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 313515,
+          "input_sha256": "afd479dd0e0339643530bf4ee3d10423265c515a06e7994bbe26ccba39aea9ab",
+          "encoded_sha256": "0eb298815df066fb18d7e5eda2b539126e51bf1e241faa01b8b859ec00564545",
+          "baseline_geomean_ns": 25323908.660439417,
+          "candidate_geomean_ns": 35194482.915177345,
+          "baseline_median_ns": 24948629.5,
+          "candidate_median_ns": 34852488.0,
+          "baseline_mib_s": 315.9069994790127,
+          "candidate_mib_s": 227.30835453047848,
+          "candidate_over_baseline": 0.7195420009855751,
+          "candidate_over_baseline_ci95": [
+            0.6993611054049927,
+            0.7404112095339851
+          ],
+          "ab_candidate_over_baseline": 0.7257426824976939,
+          "ba_candidate_over_baseline": 0.713394297549766,
+          "ab_baseline_rss_kib": 9592,
+          "ab_candidate_rss_kib": 9592,
+          "ba_baseline_rss_kib": 9720,
+          "ba_candidate_rss_kib": 9464
+        },
+        "ab_candidate_over_baseline": 0.792184089728716,
+        "ba_candidate_over_baseline": 0.7821922587373112
+      },
+      "control/size/65536": {
+        "time_ratio_geomean": 1.1895612050006465,
+        "throughput_ratio_geomean": 0.8406461103440713,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366908,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.8343727394484769,
+          0.8471666194429976
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/dickens/65536/3",
+          "group": "control",
+          "name": "dickens",
+          "size": "65536",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 27128,
+          "input_sha256": "134ad989a7b8b40c900a3b9c0f4895317dfd827d9e6e933895b08d2f4a8a8293",
+          "encoded_sha256": "e126b9ca7b25bf7246ee974b22409217f4a376ba68b4261c85cd6d471584abc3",
+          "baseline_geomean_ns": 7632819.063820871,
+          "candidate_geomean_ns": 9747171.498166436,
+          "baseline_median_ns": 7617665.0,
+          "candidate_median_ns": 9744267.0,
+          "baseline_mib_s": 262.02638674875533,
+          "candidate_mib_s": 205.18773065357726,
+          "candidate_over_baseline": 0.7830804110973844,
+          "candidate_over_baseline_ci95": [
+            0.7798797912939471,
+            0.7864977941854283
+          ],
+          "ab_candidate_over_baseline": 0.7833955178944148,
+          "ba_candidate_over_baseline": 0.7827654310464117,
+          "ab_baseline_rss_kib": 3960,
+          "ab_candidate_rss_kib": 4088,
+          "ba_baseline_rss_kib": 4216,
+          "ba_candidate_rss_kib": 4088
+        },
+        "ab_candidate_over_baseline": 0.8392355855791015,
+        "ba_candidate_over_baseline": 0.8420590058141768
+      },
+      "control/size/full": {
+        "time_ratio_geomean": 1.2491455050559175,
+        "throughput_ratio_geomean": 0.8005472508626891,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366909,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.7955662808894386,
+          0.8055495591863864
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/dickens/full/3",
+          "group": "control",
+          "name": "dickens",
+          "size": "full",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 1,
+          "input_bytes": 10192446,
+          "encoded_bytes": 3663504,
+          "input_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+          "encoded_sha256": "6a96d91aa7f23209b3497e97b22f23f3798cb295d84c4f6a1e7c1dcd27d30871",
+          "baseline_geomean_ns": 35087951.671093956,
+          "candidate_geomean_ns": 48459632.70016169,
+          "baseline_median_ns": 35042533.5,
+          "candidate_median_ns": 47670129.5,
+          "baseline_mib_s": 277.02597354992776,
+          "candidate_mib_s": 200.58497000381072,
+          "candidate_over_baseline": 0.7240655720235559,
+          "candidate_over_baseline_ci95": [
+            0.715440974185973,
+            0.7362782608403133
+          ],
+          "ab_candidate_over_baseline": 0.7154387011142643,
+          "ba_candidate_over_baseline": 0.732796467081345,
+          "ab_baseline_rss_kib": 45176,
+          "ab_candidate_rss_kib": 45304,
+          "ba_baseline_rss_kib": 45176,
+          "ba_candidate_rss_kib": 45304
+        },
+        "ab_candidate_over_baseline": 0.8006030781223229,
+        "ba_candidate_over_baseline": 0.8004914274959742
+      },
+      "primary": {
+        "time_ratio_geomean": 1.253972925906275,
+        "throughput_ratio_geomean": 0.7974653832954782,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366910,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.7958222673946005,
+          0.7992077894126376
+        ],
+        "rows": 72,
+        "weakest_row": {
+          "key": "65536/zstd/dickens/full/19",
+          "group": "primary",
+          "name": "dickens",
+          "size": "full",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 10192446,
+          "encoded_bytes": 2849941,
+          "input_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+          "encoded_sha256": "09f471cd51be114b3f069657a6fc5ef8184a9dd878d03ac921b7ac4bc2c88a96",
+          "baseline_geomean_ns": 28263692.40678531,
+          "candidate_geomean_ns": 39130138.992825195,
+          "baseline_median_ns": 28112800.5,
+          "candidate_median_ns": 38539270.0,
+          "baseline_mib_s": 343.91380403022134,
+          "candidate_mib_s": 248.40887923602577,
+          "candidate_over_baseline": 0.7222998214232681,
+          "candidate_over_baseline_ci95": [
+            0.7075951234215225,
+            0.7355282884346256
+          ],
+          "ab_candidate_over_baseline": 0.7183064885019524,
+          "ba_candidate_over_baseline": 0.7263153547674891,
+          "ab_baseline_rss_kib": 55928,
+          "ab_candidate_rss_kib": 56056,
+          "ba_baseline_rss_kib": 55928,
+          "ba_candidate_rss_kib": 56056
+        },
+        "ab_candidate_over_baseline": 0.7990004313522673,
+        "ba_candidate_over_baseline": 0.795933284389208
+      },
+      "primary/size/1048576": {
+        "time_ratio_geomean": 1.2627558025567214,
+        "throughput_ratio_geomean": 0.7919187526006884,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366911,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.7901043491937096,
+          0.7936673499660898
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/dickens/1048576/3",
+          "group": "primary",
+          "name": "dickens",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 372119,
+          "input_sha256": "afd479dd0e0339643530bf4ee3d10423265c515a06e7994bbe26ccba39aea9ab",
+          "encoded_sha256": "63a08d72c5939521c35592fed3e28b1be9c93fd8a8d5769f1efe46960e3941e7",
+          "baseline_geomean_ns": 27559716.002801772,
+          "candidate_geomean_ns": 37969677.407154515,
+          "baseline_median_ns": 27604123.0,
+          "candidate_median_ns": 37560777.0,
+          "baseline_mib_s": 290.27875320582785,
+          "candidate_mib_s": 210.6944421522155,
+          "candidate_over_baseline": 0.7258348736354762,
+          "candidate_over_baseline_ci95": [
+            0.7156991834530629,
+            0.7343548276682732
+          ],
+          "ab_candidate_over_baseline": 0.7369721124786537,
+          "ba_candidate_over_baseline": 0.7148659425029293,
+          "ab_baseline_rss_kib": 9848,
+          "ab_candidate_rss_kib": 9720,
+          "ba_baseline_rss_kib": 9720,
+          "ba_candidate_rss_kib": 9720
+        },
+        "ab_candidate_over_baseline": 0.7904306588026405,
+        "ba_candidate_over_baseline": 0.793409647938792
+      },
+      "primary/size/65536": {
+        "time_ratio_geomean": 1.2401079162170165,
+        "throughput_ratio_geomean": 0.806381434166252,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366912,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.8048940334520595,
+          0.8077688812696582
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/dickens/65536/19",
+          "group": "primary",
+          "name": "dickens",
+          "size": "65536",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 24902,
+          "input_sha256": "134ad989a7b8b40c900a3b9c0f4895317dfd827d9e6e933895b08d2f4a8a8293",
+          "encoded_sha256": "42e7a27fa9b9e0d408d04479c5711be132f509ad48b6e93ef5e158116cbf06c1",
+          "baseline_geomean_ns": 7809389.919925087,
+          "candidate_geomean_ns": 10565001.868205728,
+          "baseline_median_ns": 7800412.5,
+          "candidate_median_ns": 10546773.5,
+          "baseline_mib_s": 256.10195168986843,
+          "candidate_mib_s": 189.3042731983599,
+          "candidate_over_baseline": 0.7391754414570082,
+          "candidate_over_baseline_ci95": [
+            0.7381150066126584,
+            0.7402660632691773
+          ],
+          "ab_candidate_over_baseline": 0.738356203513847,
+          "ba_candidate_over_baseline": 0.7399955883798791,
+          "ab_baseline_rss_kib": 4088,
+          "ab_candidate_rss_kib": 3960,
+          "ba_baseline_rss_kib": 4088,
+          "ba_candidate_rss_kib": 3960
+        },
+        "ab_candidate_over_baseline": 0.808651985431309,
+        "ba_candidate_over_baseline": 0.8041172582061963
+      },
+      "primary/size/full": {
+        "time_ratio_geomean": 1.2591736504143507,
+        "throughput_ratio_geomean": 0.794171637621971,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366913,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.7897009289025834,
+          0.7985251661951676
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/dickens/full/19",
+          "group": "primary",
+          "name": "dickens",
+          "size": "full",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 10192446,
+          "encoded_bytes": 2849941,
+          "input_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+          "encoded_sha256": "09f471cd51be114b3f069657a6fc5ef8184a9dd878d03ac921b7ac4bc2c88a96",
+          "baseline_geomean_ns": 28263692.40678531,
+          "candidate_geomean_ns": 39130138.992825195,
+          "baseline_median_ns": 28112800.5,
+          "candidate_median_ns": 38539270.0,
+          "baseline_mib_s": 343.91380403022134,
+          "candidate_mib_s": 248.40887923602577,
+          "candidate_over_baseline": 0.7222998214232681,
+          "candidate_over_baseline_ci95": [
+            0.7075951234215225,
+            0.7355282884346256
+          ],
+          "ab_candidate_over_baseline": 0.7183064885019524,
+          "ba_candidate_over_baseline": 0.7263153547674891,
+          "ab_baseline_rss_kib": 55928,
+          "ab_candidate_rss_kib": 56056,
+          "ba_baseline_rss_kib": 55928,
+          "ba_candidate_rss_kib": 56056
+        },
+        "ab_candidate_over_baseline": 0.7980233649737796,
+        "ba_candidate_over_baseline": 0.7903385009584101
+      }
+    },
+    "cpu": 4,
+    "source_probe_sha256": {
+      "baseline": "a3b28da29a2cbf8a1ba47cad318b01064d10ce93d8455e2d37994e553eb8a444",
+      "candidate": "ffd7da65919b6f7061bc57dfebc40352a93ffcf53870e0b90dd3a398ae8e2819"
+    },
+    "frozen_manifest_sha256": "24a097ce9827b8f84c79e2992b7a42345d68c2965f1fc04266770322daa8cbb2",
+    "absolute_mib_s": {
+      "primary": {
+        "baseline": 376.6412007932503,
+        "candidate": 300.3583195554583,
+        "reference": 1249.964192351341,
+        "candidate_over_reference": 0.2402935391216658,
+        "median_candidate_over_baseline": 0.7931996833404606
+      },
+      "control": {
+        "baseline": 409.47525516787607,
+        "candidate": 331.32254845569,
+        "reference": 1359.2954163582735,
+        "candidate_over_reference": 0.24374579982278285,
+        "median_candidate_over_baseline": 0.813359482539402
+      }
+    },
+    "history_as_output": false,
+    "focus_mib_s": {
+      "65536/zstd/dickens/65536/3": {
+        "baseline": 261.04589594483025,
+        "candidate": 201.25327602172462,
+        "reference": 1071.9690663365136,
+        "candidate_over_baseline": 0.7709497798971631,
+        "candidate_over_reference": 0.18774168242514097
+      },
+      "65536/zstd/ooffice/1048576/19": {
+        "baseline": 186.4302602461676,
+        "candidate": 149.50425747118294,
+        "reference": 736.2253217483501,
+        "candidate_over_baseline": 0.8019312812939994,
+        "candidate_over_reference": 0.2030686164340937
+      },
+      "65536/zstd/xml/65536/19": {
+        "baseline": 1056.6271434739642,
+        "candidate": 912.0806878216689,
+        "reference": 4206.168670484033,
+        "candidate_over_baseline": 0.863200130201977,
+        "candidate_over_reference": 0.21684358362088924
+      },
+      "65536/zstd/x-ray/full/19": {
+        "baseline": 175.98328988934512,
+        "candidate": 139.2216432638043,
+        "reference": 599.8910444577035,
+        "candidate_over_baseline": 0.7911071747286017,
+        "candidate_over_reference": 0.2320782157861008
+      }
+    },
+    "weakest_relative_to_libzstd": {
+      "primary": {
+        "key": "65536/zstd/dickens/65536/3",
+        "candidate_mib_s": 201.25327602172462,
+        "reference_mib_s": 1071.9690663365136,
+        "candidate_over_reference": 0.18774168242514097
+      },
+      "control": {
+        "key": "4096/zstd/dickens/65536/3",
+        "candidate_mib_s": 205.18773065357726,
+        "reference_mib_s": 1041.265870572415,
+        "candidate_over_reference": 0.1970560415475631
+      }
+    },
+    "min_caller_buffer_ratio": 0.9977311866359556,
+    "control_pairs": {
+      "deflate_mr_65536_6_cold": 12,
+      "deflate_dickens_full_6_cold": 12,
+      "zstd_nci_65536_19_cold": 12,
+      "zstd_nci_65536_19_prepared": 12,
+      "zstd_mozilla_1048576_3_cold": 24,
+      "zstd_mozilla_1048576_3_prepared": 12,
+      "brotli_x-ray_65536_6_cold": 12,
+      "brotli_samba_full_11_cold": 12
+    },
+    "caller_buffer_pass": true,
+    "isolation": {
+      "sibling_cpu": 12,
+      "sibling_busy_fraction": 0.004954954954954955,
+      "checkpoints": 88,
+      "competing_build_checks": 0
+    },
+    "phase_sibling_busy_fraction": {
+      "source": 0.004955592740378427,
+      "caller-buffer": 0.007640134092149372
+    },
+    "original_phase_sibling_busy_fraction": {
+      "source": 0.004955592740378427
+    },
+    "caller_buffer_directory": "caller-repeat",
+    "caller_buffer_cpu": 1,
+    "caller_buffer_isolation": {
+      "sibling_cpu": 9,
+      "sibling_busy_fraction": 0.0076395385095104455,
+      "checkpoints": 12,
+      "competing_build_checks": 0
+    },
+    "isolation_qualified": true,
+    "weak_row_repeat": null
+  },
+  "history-output": {
+    "source": {
+      "control": {
+        "time_ratio_geomean": 1.1781518685561227,
+        "throughput_ratio_geomean": 0.8487870084402143,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366906,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.8447045383215648,
+          0.8525337041399457
+        ],
+        "rows": 12,
+        "weakest_row": {
+          "key": "4096/zstd/dickens/full/3",
+          "group": "control",
+          "name": "dickens",
+          "size": "full",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 1,
+          "input_bytes": 10192446,
+          "encoded_bytes": 3663504,
+          "input_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+          "encoded_sha256": "6a96d91aa7f23209b3497e97b22f23f3798cb295d84c4f6a1e7c1dcd27d30871",
+          "baseline_geomean_ns": 34932819.68341303,
+          "candidate_geomean_ns": 47484047.47460971,
+          "baseline_median_ns": 34846210.5,
+          "candidate_median_ns": 47494812.5,
+          "baseline_mib_s": 278.2562089075519,
+          "candidate_mib_s": 204.7060958052315,
+          "candidate_over_baseline": 0.7356748537936243,
+          "candidate_over_baseline_ci95": [
+            0.7322201269569526,
+            0.7395660915325136
+          ],
+          "ab_candidate_over_baseline": 0.7378765674137583,
+          "ba_candidate_over_baseline": 0.733479709758539,
+          "ab_baseline_rss_kib": 45176,
+          "ab_candidate_rss_kib": 45304,
+          "ba_baseline_rss_kib": 45304,
+          "ba_candidate_rss_kib": 45304
+        },
+        "ab_candidate_over_baseline": 0.8568330564096678,
+        "ba_candidate_over_baseline": 0.8408165164818676
+      },
+      "control/size/1048576": {
+        "time_ratio_geomean": 1.1529661420517385,
+        "throughput_ratio_geomean": 0.8673281578073658,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366907,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.8641807666619147,
+          0.8703525299719563
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/xml/1048576/3",
+          "group": "control",
+          "name": "xml",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 159789,
+          "input_sha256": "f0e6a94c2cda4d451675ced3fb34ddc6a9186a210df053eee123905f7119c1af",
+          "encoded_sha256": "a3ad3967aef722534c107b0187e9713476cba1ea5d739ecb92ae2d52f0c4d7c4",
+          "baseline_geomean_ns": 13792227.343800412,
+          "candidate_geomean_ns": 16306151.099233396,
+          "baseline_median_ns": 13712925.5,
+          "candidate_median_ns": 16308568.5,
+          "baseline_mib_s": 580.036842533341,
+          "candidate_mib_s": 490.6124045652996,
+          "candidate_over_baseline": 0.8458297276816503,
+          "candidate_over_baseline_ci95": [
+            0.8418943305223925,
+            0.8496512445492914
+          ],
+          "ab_candidate_over_baseline": 0.8527491151925636,
+          "ba_candidate_over_baseline": 0.8389664855512167,
+          "ab_baseline_rss_kib": 9208,
+          "ab_candidate_rss_kib": 9208,
+          "ba_baseline_rss_kib": 9208,
+          "ba_candidate_rss_kib": 9208
+        },
+        "ab_candidate_over_baseline": 0.872932315852595,
+        "ba_candidate_over_baseline": 0.8617599780239394
+      },
+      "control/size/65536": {
+        "time_ratio_geomean": 1.1746159462089412,
+        "throughput_ratio_geomean": 0.8513420946033365,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366908,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.8402840735756556,
+          0.8599534784506246
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/dickens/65536/3",
+          "group": "control",
+          "name": "dickens",
+          "size": "65536",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 27128,
+          "input_sha256": "134ad989a7b8b40c900a3b9c0f4895317dfd827d9e6e933895b08d2f4a8a8293",
+          "encoded_sha256": "e126b9ca7b25bf7246ee974b22409217f4a376ba68b4261c85cd6d471584abc3",
+          "baseline_geomean_ns": 7572996.071641329,
+          "candidate_geomean_ns": 9354387.941778785,
+          "baseline_median_ns": 7572388.0,
+          "candidate_median_ns": 9352586.0,
+          "baseline_mib_s": 264.0962679869093,
+          "candidate_mib_s": 213.80340567954784,
+          "candidate_over_baseline": 0.8095661756573768,
+          "candidate_over_baseline_ci95": [
+            0.8089728142366917,
+            0.8101057079083892
+          ],
+          "ab_candidate_over_baseline": 0.8093449580229316,
+          "ba_candidate_over_baseline": 0.8097874537570676,
+          "ab_baseline_rss_kib": 3960,
+          "ab_candidate_rss_kib": 4088,
+          "ba_baseline_rss_kib": 4088,
+          "ba_candidate_rss_kib": 4088
+        },
+        "ab_candidate_over_baseline": 0.8667846186193325,
+        "ba_candidate_over_baseline": 0.8361746926221137
+      },
+      "control/size/full": {
+        "time_ratio_geomean": 1.2075117980557473,
+        "throughput_ratio_geomean": 0.8281492583427602,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366909,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.8228753308944847,
+          0.833520521270371
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/dickens/full/3",
+          "group": "control",
+          "name": "dickens",
+          "size": "full",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 1,
+          "input_bytes": 10192446,
+          "encoded_bytes": 3663504,
+          "input_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+          "encoded_sha256": "6a96d91aa7f23209b3497e97b22f23f3798cb295d84c4f6a1e7c1dcd27d30871",
+          "baseline_geomean_ns": 34932819.68341303,
+          "candidate_geomean_ns": 47484047.47460971,
+          "baseline_median_ns": 34846210.5,
+          "candidate_median_ns": 47494812.5,
+          "baseline_mib_s": 278.2562089075519,
+          "candidate_mib_s": 204.7060958052315,
+          "candidate_over_baseline": 0.7356748537936243,
+          "candidate_over_baseline_ci95": [
+            0.7322201269569526,
+            0.7395660915325136
+          ],
+          "ab_candidate_over_baseline": 0.7378765674137583,
+          "ba_candidate_over_baseline": 0.733479709758539,
+          "ab_baseline_rss_kib": 45176,
+          "ab_candidate_rss_kib": 45304,
+          "ba_baseline_rss_kib": 45304,
+          "ba_candidate_rss_kib": 45304
+        },
+        "ab_candidate_over_baseline": 0.8313748299811722,
+        "ba_candidate_over_baseline": 0.8249362012910538
+      },
+      "primary": {
+        "time_ratio_geomean": 1.1955329755909405,
+        "throughput_ratio_geomean": 0.8364470243957174,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366910,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.834802958158162,
+          0.838215294693491
+        ],
+        "rows": 72,
+        "weakest_row": {
+          "key": "65536/zstd/dickens/full/3",
+          "group": "primary",
+          "name": "dickens",
+          "size": "full",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 10192446,
+          "encoded_bytes": 3663504,
+          "input_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+          "encoded_sha256": "6a96d91aa7f23209b3497e97b22f23f3798cb295d84c4f6a1e7c1dcd27d30871",
+          "baseline_geomean_ns": 34953994.88834262,
+          "candidate_geomean_ns": 48268566.31915091,
+          "baseline_median_ns": 34910615.5,
+          "candidate_median_ns": 47774711.5,
+          "baseline_mib_s": 278.0876407005309,
+          "candidate_mib_s": 201.3789659151535,
+          "candidate_over_baseline": 0.7241564760226629,
+          "candidate_over_baseline_ci95": [
+            0.7153731502339781,
+            0.7321047301055049
+          ],
+          "ab_candidate_over_baseline": 0.7126940026171501,
+          "ba_candidate_over_baseline": 0.7358033038581128,
+          "ab_baseline_rss_kib": 45304,
+          "ab_candidate_rss_kib": 45432,
+          "ba_baseline_rss_kib": 45304,
+          "ba_candidate_rss_kib": 45432
+        },
+        "ab_candidate_over_baseline": 0.8374600988603882,
+        "ba_candidate_over_baseline": 0.8354351754459964
+      },
+      "primary/size/1048576": {
+        "time_ratio_geomean": 1.1481630075636073,
+        "throughput_ratio_geomean": 0.8709564699545511,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366911,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.8673905767776569,
+          0.8749538873010835
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/webster/1048576/3",
+          "group": "primary",
+          "name": "webster",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 309196,
+          "input_sha256": "2e22bff2997b86befa1165366bd320c9535882009e4d5cd7c838542edf13baf2",
+          "encoded_sha256": "49c0ddce7e6e8006f0f1d840a0a59b7b46b1fc77364c48a4ae9cf4eae7c86928",
+          "baseline_geomean_ns": 23574488.63141025,
+          "candidate_geomean_ns": 28769720.46190455,
+          "baseline_median_ns": 23557428.0,
+          "candidate_median_ns": 28231893.5,
+          "baseline_mib_s": 339.3498847453656,
+          "candidate_mib_s": 278.0701331663339,
+          "candidate_over_baseline": 0.8194201491330596,
+          "candidate_over_baseline_ci95": [
+            0.8001092528128665,
+            0.8339371905722431
+          ],
+          "ab_candidate_over_baseline": 0.8441239086598045,
+          "ba_candidate_over_baseline": 0.7954393589814199,
+          "ab_baseline_rss_kib": 9720,
+          "ab_candidate_rss_kib": 9592,
+          "ba_baseline_rss_kib": 9720,
+          "ba_candidate_rss_kib": 9592
+        },
+        "ab_candidate_over_baseline": 0.8698415835268012,
+        "ba_candidate_over_baseline": 0.8720727853456551
+      },
+      "primary/size/65536": {
+        "time_ratio_geomean": 1.1961196920664372,
+        "throughput_ratio_geomean": 0.8360367333075025,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366912,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.833975080937711,
+          0.8379811658032019
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/dickens/65536/19",
+          "group": "primary",
+          "name": "dickens",
+          "size": "65536",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 24902,
+          "input_sha256": "134ad989a7b8b40c900a3b9c0f4895317dfd827d9e6e933895b08d2f4a8a8293",
+          "encoded_sha256": "42e7a27fa9b9e0d408d04479c5711be132f509ad48b6e93ef5e158116cbf06c1",
+          "baseline_geomean_ns": 7806099.389473604,
+          "candidate_geomean_ns": 10109296.674251616,
+          "baseline_median_ns": 7800390.0,
+          "candidate_median_ns": 10118035.0,
+          "baseline_mib_s": 256.2099071780929,
+          "candidate_mib_s": 197.83769973770788,
+          "candidate_over_baseline": 0.7721703735686913,
+          "candidate_over_baseline_ci95": [
+            0.7663559112659436,
+            0.7766569123079546
+          ],
+          "ab_candidate_over_baseline": 0.7730225262760716,
+          "ba_candidate_over_baseline": 0.7713191602443328,
+          "ab_baseline_rss_kib": 4088,
+          "ab_candidate_rss_kib": 3960,
+          "ba_baseline_rss_kib": 4088,
+          "ba_candidate_rss_kib": 3960
+        },
+        "ab_candidate_over_baseline": 0.8360584372424144,
+        "ba_candidate_over_baseline": 0.8360150299360211
+      },
+      "primary/size/full": {
+        "time_ratio_geomean": 1.2442466718470506,
+        "throughput_ratio_geomean": 0.8036991559845018,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366913,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.8009267279800336,
+          0.8065053852652228
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/dickens/full/3",
+          "group": "primary",
+          "name": "dickens",
+          "size": "full",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 10192446,
+          "encoded_bytes": 3663504,
+          "input_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+          "encoded_sha256": "6a96d91aa7f23209b3497e97b22f23f3798cb295d84c4f6a1e7c1dcd27d30871",
+          "baseline_geomean_ns": 34953994.88834262,
+          "candidate_geomean_ns": 48268566.31915091,
+          "baseline_median_ns": 34910615.5,
+          "candidate_median_ns": 47774711.5,
+          "baseline_mib_s": 278.0876407005309,
+          "candidate_mib_s": 201.3789659151535,
+          "candidate_over_baseline": 0.7241564760226629,
+          "candidate_over_baseline_ci95": [
+            0.7153731502339781,
+            0.7321047301055049
+          ],
+          "ab_candidate_over_baseline": 0.7126940026171501,
+          "ba_candidate_over_baseline": 0.7358033038581128,
+          "ab_baseline_rss_kib": 45304,
+          "ab_candidate_rss_kib": 45432,
+          "ba_baseline_rss_kib": 45304,
+          "ba_candidate_rss_kib": 45432
+        },
+        "ab_candidate_over_baseline": 0.807635820261772,
+        "ba_candidate_over_baseline": 0.7997816802142829
+      }
+    },
+    "cpu": 4,
+    "source_probe_sha256": {
+      "baseline": "a3b28da29a2cbf8a1ba47cad318b01064d10ce93d8455e2d37994e553eb8a444",
+      "candidate": "ffd7da65919b6f7061bc57dfebc40352a93ffcf53870e0b90dd3a398ae8e2819"
+    },
+    "frozen_manifest_sha256": "24a097ce9827b8f84c79e2992b7a42345d68c2965f1fc04266770322daa8cbb2",
+    "absolute_mib_s": {
+      "primary": {
+        "baseline": 376.93934636353134,
+        "candidate": 315.28979464344246,
+        "reference": 1249.2969142679565,
+        "candidate_over_reference": 0.25237378804236543,
+        "median_candidate_over_baseline": 0.8420399249082776
+      },
+      "control": {
+        "baseline": 411.7117736224678,
+        "candidate": 349.4556046726291,
+        "reference": 1357.0161235354738,
+        "candidate_over_reference": 0.2575176511257524,
+        "median_candidate_over_baseline": 0.8496283817554064
+      }
+    },
+    "history_as_output": true,
+    "focus_mib_s": {
+      "65536/zstd/dickens/65536/3": {
+        "baseline": 260.26374157838194,
+        "candidate": 211.68542269740524,
+        "reference": 1071.9089221117629,
+        "candidate_over_baseline": 0.8133496483744868,
+        "candidate_over_reference": 0.1974845234801897
+      },
+      "65536/zstd/ooffice/1048576/19": {
+        "baseline": 187.8058166935904,
+        "candidate": 160.95415146140934,
+        "reference": 723.0825335965316,
+        "candidate_over_baseline": 0.8570243153012125,
+        "candidate_over_reference": 0.22259443975342816
+      },
+      "65536/zstd/xml/65536/19": {
+        "baseline": 1038.8693893039788,
+        "candidate": 915.0994127349027,
+        "reference": 3811.5916971443426,
+        "candidate_over_baseline": 0.8808608879582067,
+        "candidate_over_reference": 0.24008327372013594
+      },
+      "65536/zstd/x-ray/full/19": {
+        "baseline": 174.7832984615621,
+        "candidate": 139.2609283845658,
+        "reference": 603.5342522578603,
+        "candidate_over_baseline": 0.7967633613184826,
+        "candidate_over_reference": 0.23074237769203942
+      }
+    },
+    "weakest_relative_to_libzstd": {
+      "primary": {
+        "key": "65536/zstd/dickens/65536/3",
+        "candidate_mib_s": 211.68542269740524,
+        "reference_mib_s": 1071.9089221117629,
+        "candidate_over_reference": 0.1974845234801897
+      },
+      "control": {
+        "key": "4096/zstd/dickens/65536/3",
+        "candidate_mib_s": 213.80340567954784,
+        "reference_mib_s": 1049.1213918534731,
+        "candidate_over_reference": 0.2037928187717375
+      }
+    },
+    "min_caller_buffer_ratio": 0.9977311866359556,
+    "control_pairs": {
+      "deflate_mr_65536_6_cold": 12,
+      "deflate_dickens_full_6_cold": 12,
+      "zstd_nci_65536_19_cold": 12,
+      "zstd_nci_65536_19_prepared": 12,
+      "zstd_mozilla_1048576_3_cold": 24,
+      "zstd_mozilla_1048576_3_prepared": 12,
+      "brotli_x-ray_65536_6_cold": 12,
+      "brotli_samba_full_11_cold": 12
+    },
+    "caller_buffer_pass": true,
+    "isolation": {
+      "sibling_cpu": 12,
+      "sibling_busy_fraction": 0.007528068012200662,
+      "checkpoints": 88,
+      "competing_build_checks": 0
+    },
+    "phase_sibling_busy_fraction": {
+      "source": 0.0075290452391769975,
+      "caller-buffer": 0.007640134092149372
+    },
+    "original_phase_sibling_busy_fraction": {
+      "source": 0.0075290452391769975
+    },
+    "caller_buffer_directory": "caller-repeat",
+    "caller_buffer_cpu": 1,
+    "caller_buffer_isolation": {
+      "sibling_cpu": 9,
+      "sibling_busy_fraction": 0.0076395385095104455,
+      "checkpoints": 12,
+      "competing_build_checks": 0
+    },
+    "isolation_qualified": true,
+    "weak_row_repeat": null
+  },
+  "history-output-batches": {
+    "source": {
+      "control": {
+        "time_ratio_geomean": 0.9020986406574572,
+        "throughput_ratio_geomean": 1.1085262242177767,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366906,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0969666273939855,
+          1.1195058535437408
+        ],
+        "rows": 12,
+        "weakest_row": {
+          "key": "4096/zstd/sao/full/3",
+          "group": "control",
+          "name": "sao",
+          "size": "full",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 1,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504,
+          "input_sha256": "c2d0ea2cc59d4c21b7fe43a71499342a00cbe530a1d5548770e91ecd6214adcc",
+          "encoded_sha256": "ec78b8b8e9b0beb9c61083f508f10a193555e99fc77e87b137434892eb47d9f8",
+          "baseline_geomean_ns": 25985764.04674474,
+          "candidate_geomean_ns": 25784897.022679687,
+          "baseline_median_ns": 26003631.5,
+          "candidate_median_ns": 25753007.0,
+          "baseline_mib_s": 266.1454450358091,
+          "candidate_mib_s": 268.2187456763271,
+          "candidate_over_baseline": 1.0077901037917043,
+          "candidate_over_baseline_ci95": [
+            0.999975232066846,
+            1.0160521085739596
+          ],
+          "ab_candidate_over_baseline": 1.0079183790223316,
+          "ba_candidate_over_baseline": 1.0076618448863421,
+          "ab_baseline_rss_kib": 40312,
+          "ab_candidate_rss_kib": 40440,
+          "ba_baseline_rss_kib": 40184,
+          "ba_candidate_rss_kib": 40440
+        },
+        "ab_candidate_over_baseline": 1.0939499291764971,
+        "ba_candidate_over_baseline": 1.1232967405588286
+      },
+      "control/size/1048576": {
+        "time_ratio_geomean": 0.875290198452692,
+        "throughput_ratio_geomean": 1.1424782338106445,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366907,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.1203105564291418,
+          1.1641570610909509
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/sao/1048576/19",
+          "group": "control",
+          "name": "sao",
+          "size": "1048576",
+          "level": 19,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 732075,
+          "input_sha256": "ac3e75948e2d88287758dd1e22bbe3ba45d92595b393202e300374a45559bc26",
+          "encoded_sha256": "8fb7ebca3012d486f7016423f46be2f33c3ed72d51c275ca662eb5fea5260557",
+          "baseline_geomean_ns": 34383478.343707025,
+          "candidate_geomean_ns": 33402593.642675832,
+          "baseline_median_ns": 34437163.5,
+          "candidate_median_ns": 30242044.5,
+          "baseline_mib_s": 232.66988639222959,
+          "candidate_mib_s": 239.50235977421337,
+          "candidate_over_baseline": 1.029365525070423,
+          "candidate_over_baseline_ci95": [
+            0.9501176088660311,
+            1.1134738757058436
+          ],
+          "ab_candidate_over_baseline": 0.9458997746900581,
+          "ba_candidate_over_baseline": 1.1201962539326147,
+          "ab_baseline_rss_kib": 10232,
+          "ab_candidate_rss_kib": 10360,
+          "ba_baseline_rss_kib": 10232,
+          "ba_candidate_rss_kib": 10488
+        },
+        "ab_candidate_over_baseline": 1.1228339974476402,
+        "ba_candidate_over_baseline": 1.1624661505602087
+      },
+      "control/size/65536": {
+        "time_ratio_geomean": 0.9079369788117484,
+        "throughput_ratio_geomean": 1.1013980301900888,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366908,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0977508753409635,
+          1.105041443629061
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/sao/65536/3",
+          "group": "control",
+          "name": "sao",
+          "size": "65536",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 53272,
+          "input_sha256": "17cbd7166a47786139f60ba33b4e771ce0154f6fa56986883d129bc23f78ebee",
+          "encoded_sha256": "b9e698689acd27722560e6db2ca94bc8987195e6729743edeba854ea20dd23c6",
+          "baseline_geomean_ns": 6831567.163839024,
+          "candidate_geomean_ns": 6427739.137904779,
+          "baseline_median_ns": 6826528.0,
+          "candidate_median_ns": 6379841.0,
+          "baseline_mib_s": 292.7585943363679,
+          "candidate_mib_s": 311.1513950847624,
+          "candidate_over_baseline": 1.0628258268218853,
+          "candidate_over_baseline_ci95": [
+            1.052930836246234,
+            1.0703383348919029
+          ],
+          "ab_candidate_over_baseline": 1.054101310172176,
+          "ba_candidate_over_baseline": 1.071622553979291,
+          "ab_baseline_rss_kib": 4216,
+          "ab_candidate_rss_kib": 4216,
+          "ba_baseline_rss_kib": 4216,
+          "ba_candidate_rss_kib": 4344
+        },
+        "ab_candidate_over_baseline": 1.104473894843982,
+        "ba_candidate_over_baseline": 1.0983307315542907
+      },
+      "control/size/full": {
+        "time_ratio_geomean": 0.923749710666782,
+        "throughput_ratio_geomean": 1.0825443174192486,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366909,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0574876403516937,
+          1.106361881957158
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/sao/full/3",
+          "group": "control",
+          "name": "sao",
+          "size": "full",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 1,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504,
+          "input_sha256": "c2d0ea2cc59d4c21b7fe43a71499342a00cbe530a1d5548770e91ecd6214adcc",
+          "encoded_sha256": "ec78b8b8e9b0beb9c61083f508f10a193555e99fc77e87b137434892eb47d9f8",
+          "baseline_geomean_ns": 25985764.04674474,
+          "candidate_geomean_ns": 25784897.022679687,
+          "baseline_median_ns": 26003631.5,
+          "candidate_median_ns": 25753007.0,
+          "baseline_mib_s": 266.1454450358091,
+          "candidate_mib_s": 268.2187456763271,
+          "candidate_over_baseline": 1.0077901037917043,
+          "candidate_over_baseline_ci95": [
+            0.999975232066846,
+            1.0160521085739596
+          ],
+          "ab_candidate_over_baseline": 1.0079183790223316,
+          "ba_candidate_over_baseline": 1.0076618448863421,
+          "ab_baseline_rss_kib": 40312,
+          "ab_candidate_rss_kib": 40440,
+          "ba_baseline_rss_kib": 40184,
+          "ba_candidate_rss_kib": 40440
+        },
+        "ab_candidate_over_baseline": 1.0556533354705466,
+        "ba_candidate_over_baseline": 1.110120301618091
+      },
+      "primary": {
+        "time_ratio_geomean": 0.8986131119298104,
+        "throughput_ratio_geomean": 1.1128259611663767,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366910,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.110249306572521,
+          1.1153881541543471
+        ],
+        "rows": 72,
+        "weakest_row": {
+          "key": "65536/zstd/nci/full/19",
+          "group": "primary",
+          "name": "nci",
+          "size": "full",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 33553445,
+          "encoded_bytes": 1664984,
+          "input_sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+          "encoded_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe",
+          "baseline_geomean_ns": 29292338.662114695,
+          "candidate_geomean_ns": 30925711.513153106,
+          "baseline_median_ns": 29215288.5,
+          "candidate_median_ns": 30241480.5,
+          "baseline_mib_s": 1092.4036859110793,
+          "candidate_mib_s": 1034.707276171806,
+          "candidate_over_baseline": 0.9471839847453878,
+          "candidate_over_baseline_ci95": [
+            0.92349670805407,
+            0.968651576802381
+          ],
+          "ab_candidate_over_baseline": 0.8968339811780912,
+          "ba_candidate_over_baseline": 1.000360735416866,
+          "ab_baseline_rss_kib": 122104,
+          "ab_candidate_rss_kib": 122232,
+          "ba_baseline_rss_kib": 122104,
+          "ba_candidate_rss_kib": 122104
+        },
+        "ab_candidate_over_baseline": 1.112478177821894,
+        "ba_candidate_over_baseline": 1.1131738532350184
+      },
+      "primary/size/1048576": {
+        "time_ratio_geomean": 0.85112851226158,
+        "throughput_ratio_geomean": 1.174910704545481,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366911,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.1723096009532845,
+          1.177577132216827
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/mozilla/1048576/19",
+          "group": "primary",
+          "name": "mozilla",
+          "size": "1048576",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657,
+          "input_sha256": "d307112d2151eef3c035e308b0478e831f6039bdd9770bb753207b02e1fd579d",
+          "encoded_sha256": "f54b1d112af053a00bdd652a36ebf937b55c7359f6eae4f8ac60cb479211acf0",
+          "baseline_geomean_ns": 8428375.049299514,
+          "candidate_geomean_ns": 7776797.212388837,
+          "baseline_median_ns": 8404863.0,
+          "candidate_median_ns": 7700982.5,
+          "baseline_mib_s": 949.1746574168984,
+          "candidate_mib_s": 1028.7011196917401,
+          "candidate_over_baseline": 1.0837848562995418,
+          "candidate_over_baseline_ci95": [
+            1.07496577466897,
+            1.0933847927635925
+          ],
+          "ab_candidate_over_baseline": 1.0680336281651017,
+          "ba_candidate_over_baseline": 1.0997683816025359,
+          "ab_baseline_rss_kib": 10360,
+          "ab_candidate_rss_kib": 10488,
+          "ba_baseline_rss_kib": 10488,
+          "ba_candidate_rss_kib": 10360
+        },
+        "ab_candidate_over_baseline": 1.1795560693091718,
+        "ba_candidate_over_baseline": 1.17028363430322
+      },
+      "primary/size/65536": {
+        "time_ratio_geomean": 0.9005384001869121,
+        "throughput_ratio_geomean": 1.110446816918017,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366912,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.1061544767593117,
+          1.1148689863918435
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/x-ray/65536/3",
+          "group": "primary",
+          "name": "x-ray",
+          "size": "65536",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 51729,
+          "input_sha256": "b5a07146616bcd7c2d10071d41e07d204de0ac629c4ca37d8e867ff00574d0d8",
+          "encoded_sha256": "9db495a71155b2dcf84e32ca2f084bbd0d577f2079f9c70abddac11c63cba013",
+          "baseline_geomean_ns": 6021814.782556741,
+          "candidate_geomean_ns": 5764569.668915769,
+          "baseline_median_ns": 5998545.5,
+          "candidate_median_ns": 5753546.5,
+          "baseline_mib_s": 332.1257913467143,
+          "candidate_mib_s": 346.9469734722055,
+          "candidate_over_baseline": 1.0446252068091222,
+          "candidate_over_baseline_ci95": [
+            1.0390269109726753,
+            1.049485680371059
+          ],
+          "ab_candidate_over_baseline": 1.0488973701342463,
+          "ba_candidate_over_baseline": 1.0403704440228843,
+          "ab_baseline_rss_kib": 4216,
+          "ab_candidate_rss_kib": 4216,
+          "ba_baseline_rss_kib": 4216,
+          "ba_candidate_rss_kib": 4344
+        },
+        "ab_candidate_over_baseline": 1.1123057578998998,
+        "ba_candidate_over_baseline": 1.1085909826912237
+      },
+      "primary/size/full": {
+        "time_ratio_geomean": 0.9467185305884711,
+        "throughput_ratio_geomean": 1.056280158980737,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366913,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.050837182055033,
+          1.0618289283663227
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/nci/full/19",
+          "group": "primary",
+          "name": "nci",
+          "size": "full",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 33553445,
+          "encoded_bytes": 1664984,
+          "input_sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+          "encoded_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe",
+          "baseline_geomean_ns": 29292338.662114695,
+          "candidate_geomean_ns": 30925711.513153106,
+          "baseline_median_ns": 29215288.5,
+          "candidate_median_ns": 30241480.5,
+          "baseline_mib_s": 1092.4036859110793,
+          "candidate_mib_s": 1034.707276171806,
+          "candidate_over_baseline": 0.9471839847453878,
+          "candidate_over_baseline_ci95": [
+            0.92349670805407,
+            0.968651576802381
+          ],
+          "ab_candidate_over_baseline": 0.8968339811780912,
+          "ba_candidate_over_baseline": 1.000360735416866,
+          "ab_baseline_rss_kib": 122104,
+          "ab_candidate_rss_kib": 122232,
+          "ba_baseline_rss_kib": 122104,
+          "ba_candidate_rss_kib": 122104
+        },
+        "ab_candidate_over_baseline": 1.0493774492540564,
+        "ba_candidate_over_baseline": 1.0632282741062138
+      }
+    },
+    "cpu": 7,
+    "source_probe_sha256": {
+      "baseline": "a3b28da29a2cbf8a1ba47cad318b01064d10ce93d8455e2d37994e553eb8a444",
+      "candidate": "a42dcbd41ef2ba3235703c26100b54645c4756cc56a2ca5b079d9d76f902ebaf"
+    },
+    "frozen_manifest_sha256": "24a097ce9827b8f84c79e2992b7a42345d68c2965f1fc04266770322daa8cbb2",
+    "absolute_mib_s": {
+      "primary": {
+        "baseline": 373.5969410800446,
+        "candidate": 415.7483750462189,
+        "reference": 1226.2903064977384,
+        "candidate_over_reference": 0.339029325146986,
+        "median_candidate_over_baseline": 1.110238451926369
+      },
+      "control": {
+        "baseline": 406.39792324179194,
+        "candidate": 450.5027553811693,
+        "reference": 1328.709942283993,
+        "candidate_over_reference": 0.3390527466113298,
+        "median_candidate_over_baseline": 1.1122085641018615
+      }
+    },
+    "history_as_output": true,
+    "focus_mib_s": {
+      "65536/zstd/dickens/65536/3": {
+        "baseline": 263.8014370691785,
+        "candidate": 293.1880211319808,
+        "reference": 1070.7527952231262,
+        "candidate_over_baseline": 1.1113966034047646,
+        "candidate_over_reference": 0.2738148547825042
+      },
+      "65536/zstd/ooffice/1048576/19": {
+        "baseline": 184.8448111809902,
+        "candidate": 219.79765874303283,
+        "reference": 719.4040425402751,
+        "candidate_over_baseline": 1.1890929333570455,
+        "candidate_over_reference": 0.3055274167864127
+      },
+      "65536/zstd/xml/65536/19": {
+        "baseline": 1042.526924612602,
+        "candidate": 1156.2460747744465,
+        "reference": 4155.90260554182,
+        "candidate_over_baseline": 1.1090803004479735,
+        "candidate_over_reference": 0.2782177987599164
+      },
+      "65536/zstd/x-ray/full/19": {
+        "baseline": 172.44860651626328,
+        "candidate": 179.19903196450727,
+        "reference": 556.259513349489,
+        "candidate_over_baseline": 1.0391445636158698,
+        "candidate_over_reference": 0.3221500534624014
+      }
+    },
+    "weakest_relative_to_libzstd": {
+      "primary": {
+        "key": "65536/zstd/dickens/65536/3",
+        "candidate_mib_s": 293.1880211319808,
+        "reference_mib_s": 1070.7527952231262,
+        "candidate_over_reference": 0.2738148547825042
+      },
+      "control": {
+        "key": "4096/zstd/dickens/65536/3",
+        "candidate_mib_s": 294.42403225817617,
+        "reference_mib_s": 1040.8515243312795,
+        "candidate_over_reference": 0.2828684258759539
+      }
+    },
+    "min_caller_buffer_ratio": 0.9977311866359556,
+    "control_pairs": {
+      "deflate_mr_65536_6_cold": 12,
+      "deflate_dickens_full_6_cold": 12,
+      "zstd_nci_65536_19_cold": 12,
+      "zstd_nci_65536_19_prepared": 12,
+      "zstd_mozilla_1048576_3_cold": 24,
+      "zstd_mozilla_1048576_3_prepared": 12,
+      "brotli_x-ray_65536_6_cold": 12,
+      "brotli_samba_full_11_cold": 12
+    },
+    "caller_buffer_pass": true,
+    "isolation": {
+      "kind": "fixed-batches",
+      "qualified_batches": 12,
+      "sibling_cpu": 15,
+      "sibling_busy_fraction": 0.0047704700086024865,
+      "rejected_batches": 1
+    },
+    "phase_sibling_busy_fraction": {
+      "source": 0.0047704700086024865,
+      "caller-buffer": 0.007640134092149372
+    },
+    "original_phase_sibling_busy_fraction": {
+      "source": 0.0047704700086024865
+    },
+    "caller_buffer_directory": "caller-repeat",
+    "caller_buffer_cpu": 1,
+    "caller_buffer_isolation": {
+      "sibling_cpu": 9,
+      "sibling_busy_fraction": 0.0076395385095104455,
+      "checkpoints": 12,
+      "competing_build_checks": 0
+    },
+    "isolation_qualified": true,
+    "weak_row_repeat": null
+  },
+  "history-output-repeat": {
+    "source": {
+      "control": {
+        "time_ratio_geomean": 0.9038105192923078,
+        "throughput_ratio_geomean": 1.106426600105307,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366906,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0980040071609918,
+          1.1150547440146301
+        ],
+        "rows": 12,
+        "weakest_row": {
+          "key": "4096/zstd/sao/full/3",
+          "group": "control",
+          "name": "sao",
+          "size": "full",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 1,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504,
+          "input_sha256": "c2d0ea2cc59d4c21b7fe43a71499342a00cbe530a1d5548770e91ecd6214adcc",
+          "encoded_sha256": "ec78b8b8e9b0beb9c61083f508f10a193555e99fc77e87b137434892eb47d9f8",
+          "baseline_geomean_ns": 26327546.311897814,
+          "candidate_geomean_ns": 25608803.819943383,
+          "baseline_median_ns": 26338699.5,
+          "candidate_median_ns": 25570277.0,
+          "baseline_mib_s": 262.69036449063105,
+          "candidate_mib_s": 270.0630917962062,
+          "candidate_over_baseline": 1.0280662266386176,
+          "candidate_over_baseline_ci95": [
+            1.0164809143130604,
+            1.0385092104812386
+          ],
+          "ab_candidate_over_baseline": 1.0224928329180478,
+          "ba_candidate_over_baseline": 1.03366999975801,
+          "ab_baseline_rss_kib": 40184,
+          "ab_candidate_rss_kib": 40440,
+          "ba_baseline_rss_kib": 40312,
+          "ba_candidate_rss_kib": 40312
+        },
+        "ab_candidate_over_baseline": 1.0953330275570634,
+        "ba_candidate_over_baseline": 1.1176325287578464
+      },
+      "control/size/1048576": {
+        "time_ratio_geomean": 0.8591055586489491,
+        "throughput_ratio_geomean": 1.164001315010259,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366907,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.1580293327099331,
+          1.1700399285897134
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/mozilla/1048576/3",
+          "group": "control",
+          "name": "mozilla",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529,
+          "input_sha256": "d307112d2151eef3c035e308b0478e831f6039bdd9770bb753207b02e1fd579d",
+          "encoded_sha256": "7b9c06a9a419ed0171ad4e2876d4083ea8635c0ab910b02a5e7368282440599a",
+          "baseline_geomean_ns": 7870257.3055141,
+          "candidate_geomean_ns": 7154954.238476548,
+          "baseline_median_ns": 7867926.0,
+          "candidate_median_ns": 7132277.5,
+          "baseline_mib_s": 1016.4851909473149,
+          "candidate_mib_s": 1118.1063824250791,
+          "candidate_over_baseline": 1.0999731155778654,
+          "candidate_over_baseline_ci95": [
+            1.0894451974343788,
+            1.1073446488237055
+          ],
+          "ab_candidate_over_baseline": 1.1015443478724944,
+          "ba_candidate_over_baseline": 1.098404124473914,
+          "ab_baseline_rss_kib": 10232,
+          "ab_candidate_rss_kib": 10232,
+          "ba_baseline_rss_kib": 10232,
+          "ba_candidate_rss_kib": 10232
+        },
+        "ab_candidate_over_baseline": 1.1471232381991507,
+        "ba_candidate_over_baseline": 1.1811277256248818
+      },
+      "control/size/65536": {
+        "time_ratio_geomean": 0.9204207370862445,
+        "throughput_ratio_geomean": 1.0864596588356732,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366908,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.082173454968633,
+          1.0908724007339017
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/sao/65536/3",
+          "group": "control",
+          "name": "sao",
+          "size": "65536",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 53272,
+          "input_sha256": "17cbd7166a47786139f60ba33b4e771ce0154f6fa56986883d129bc23f78ebee",
+          "encoded_sha256": "b9e698689acd27722560e6db2ca94bc8987195e6729743edeba854ea20dd23c6",
+          "baseline_geomean_ns": 6831804.846078443,
+          "candidate_geomean_ns": 6516310.94202418,
+          "baseline_median_ns": 6787202.5,
+          "candidate_median_ns": 6511594.5,
+          "baseline_mib_s": 292.7484091042251,
+          "candidate_mib_s": 306.9221247718321,
+          "candidate_over_baseline": 1.0484160296924463,
+          "candidate_over_baseline_ci95": [
+            1.0384086721887287,
+            1.0594496117647498
+          ],
+          "ab_candidate_over_baseline": 1.043017378718467,
+          "ba_candidate_over_baseline": 1.0538426240477474,
+          "ab_baseline_rss_kib": 4216,
+          "ab_candidate_rss_kib": 4216,
+          "ba_baseline_rss_kib": 4216,
+          "ba_candidate_rss_kib": 4344
+        },
+        "ab_candidate_over_baseline": 1.0815353947965094,
+        "ba_candidate_over_baseline": 1.0914063432010175
+      },
+      "control/size/full": {
+        "time_ratio_geomean": 0.933682569624239,
+        "throughput_ratio_geomean": 1.0710278123778731,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366909,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0491646064853826,
+          1.0961118715274898
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/sao/full/3",
+          "group": "control",
+          "name": "sao",
+          "size": "full",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 1,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504,
+          "input_sha256": "c2d0ea2cc59d4c21b7fe43a71499342a00cbe530a1d5548770e91ecd6214adcc",
+          "encoded_sha256": "ec78b8b8e9b0beb9c61083f508f10a193555e99fc77e87b137434892eb47d9f8",
+          "baseline_geomean_ns": 26327546.311897814,
+          "candidate_geomean_ns": 25608803.819943383,
+          "baseline_median_ns": 26338699.5,
+          "candidate_median_ns": 25570277.0,
+          "baseline_mib_s": 262.69036449063105,
+          "candidate_mib_s": 270.0630917962062,
+          "candidate_over_baseline": 1.0280662266386176,
+          "candidate_over_baseline_ci95": [
+            1.0164809143130604,
+            1.0385092104812386
+          ],
+          "ab_candidate_over_baseline": 1.0224928329180478,
+          "ba_candidate_over_baseline": 1.03366999975801,
+          "ab_baseline_rss_kib": 40184,
+          "ab_candidate_rss_kib": 40440,
+          "ba_baseline_rss_kib": 40312,
+          "ba_candidate_rss_kib": 40312
+        },
+        "ab_candidate_over_baseline": 1.059223810507509,
+        "ba_candidate_over_baseline": 1.0829633581757563
+      },
+      "primary": {
+        "time_ratio_geomean": 0.8964923459192191,
+        "throughput_ratio_geomean": 1.115458491700394,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366910,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.113398967288957,
+          1.117422767338382
+        ],
+        "rows": 72,
+        "weakest_row": {
+          "key": "65536/zstd/nci/full/19",
+          "group": "primary",
+          "name": "nci",
+          "size": "full",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 33553445,
+          "encoded_bytes": 1664984,
+          "input_sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+          "encoded_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe",
+          "baseline_geomean_ns": 29005166.236869663,
+          "candidate_geomean_ns": 29984393.682945084,
+          "baseline_median_ns": 28957268.0,
+          "candidate_median_ns": 29238000.0,
+          "baseline_mib_s": 1103.2192838382834,
+          "candidate_mib_s": 1067.1904545347052,
+          "candidate_over_baseline": 0.9673420961440907,
+          "candidate_over_baseline_ci95": [
+            0.9294162022090824,
+            1.0034246508227767
+          ],
+          "ab_candidate_over_baseline": 0.9317562575262605,
+          "ba_candidate_over_baseline": 1.0042870368875094,
+          "ab_baseline_rss_kib": 122104,
+          "ab_candidate_rss_kib": 122232,
+          "ba_baseline_rss_kib": 122104,
+          "ba_candidate_rss_kib": 122104
+        },
+        "ab_candidate_over_baseline": 1.117666933637475,
+        "ba_candidate_over_baseline": 1.1132544135103675
+      },
+      "primary/size/1048576": {
+        "time_ratio_geomean": 0.8453782459172245,
+        "throughput_ratio_geomean": 1.1829024520438338,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366911,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.179169659369955,
+          1.186525489258272
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/x-ray/1048576/3",
+          "group": "primary",
+          "name": "x-ray",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 707958,
+          "input_sha256": "7d21ad3a7773607c966985ba5abc0919081a8237d76123af1b7a909bbadcc67f",
+          "encoded_sha256": "a67163225af29df65b867225f0e51cc442f03733fcd9956056f4a16b9119a452",
+          "baseline_geomean_ns": 34374044.319396846,
+          "candidate_geomean_ns": 31460416.729246143,
+          "baseline_median_ns": 34415465.5,
+          "candidate_median_ns": 30751241.5,
+          "baseline_mib_s": 232.73374310178855,
+          "candidate_mib_s": 254.28779500441465,
+          "candidate_over_baseline": 1.092612491920431,
+          "candidate_over_baseline_ci95": [
+            1.058836721556128,
+            1.12011687277073
+          ],
+          "ab_candidate_over_baseline": 1.0671804627144645,
+          "ba_candidate_over_baseline": 1.1186505930440633,
+          "ab_baseline_rss_kib": 10616,
+          "ab_candidate_rss_kib": 10488,
+          "ba_baseline_rss_kib": 10488,
+          "ba_candidate_rss_kib": 10488
+        },
+        "ab_candidate_over_baseline": 1.188812135242789,
+        "ba_candidate_over_baseline": 1.1770221463675976
+      },
+      "primary/size/65536": {
+        "time_ratio_geomean": 0.9000179808877601,
+        "throughput_ratio_geomean": 1.111088912927739,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366912,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.109663412566825,
+          1.1125769801221044
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/x-ray/65536/3",
+          "group": "primary",
+          "name": "x-ray",
+          "size": "65536",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 51729,
+          "input_sha256": "b5a07146616bcd7c2d10071d41e07d204de0ac629c4ca37d8e867ff00574d0d8",
+          "encoded_sha256": "9db495a71155b2dcf84e32ca2f084bbd0d577f2079f9c70abddac11c63cba013",
+          "baseline_geomean_ns": 6012615.413878645,
+          "candidate_geomean_ns": 5756756.3129348755,
+          "baseline_median_ns": 6000038.5,
+          "candidate_median_ns": 5728098.0,
+          "baseline_mib_s": 332.6339475136713,
+          "candidate_mib_s": 347.41786716005214,
+          "candidate_over_baseline": 1.0444450115716875,
+          "candidate_over_baseline_ci95": [
+            1.0401860989883447,
+            1.0485153941364982
+          ],
+          "ab_candidate_over_baseline": 1.045006784561239,
+          "ba_candidate_over_baseline": 1.0438835405791147,
+          "ab_baseline_rss_kib": 4216,
+          "ab_candidate_rss_kib": 4344,
+          "ba_baseline_rss_kib": 4216,
+          "ba_candidate_rss_kib": 4344
+        },
+        "ab_candidate_over_baseline": 1.1144337927779477,
+        "ba_candidate_over_baseline": 1.1077540724547326
+      },
+      "primary/size/full": {
+        "time_ratio_geomean": 0.9469727980389706,
+        "throughput_ratio_geomean": 1.0559965418973387,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366913,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0517790313161048,
+          1.0603810785392132
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/nci/full/19",
+          "group": "primary",
+          "name": "nci",
+          "size": "full",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 33553445,
+          "encoded_bytes": 1664984,
+          "input_sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+          "encoded_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe",
+          "baseline_geomean_ns": 29005166.236869663,
+          "candidate_geomean_ns": 29984393.682945084,
+          "baseline_median_ns": 28957268.0,
+          "candidate_median_ns": 29238000.0,
+          "baseline_mib_s": 1103.2192838382834,
+          "candidate_mib_s": 1067.1904545347052,
+          "candidate_over_baseline": 0.9673420961440907,
+          "candidate_over_baseline_ci95": [
+            0.9294162022090824,
+            1.0034246508227767
+          ],
+          "ab_candidate_over_baseline": 0.9317562575262605,
+          "ba_candidate_over_baseline": 1.0042870368875094,
+          "ab_baseline_rss_kib": 122104,
+          "ab_candidate_rss_kib": 122232,
+          "ba_baseline_rss_kib": 122104,
+          "ba_candidate_rss_kib": 122104
+        },
+        "ab_candidate_over_baseline": 1.0538279308928438,
+        "ba_candidate_over_baseline": 1.0581696155598739
+      }
+    },
+    "cpu": 4,
+    "source_probe_sha256": {
+      "baseline": "a3b28da29a2cbf8a1ba47cad318b01064d10ce93d8455e2d37994e553eb8a444",
+      "candidate": "a42dcbd41ef2ba3235703c26100b54645c4756cc56a2ca5b079d9d76f902ebaf"
+    },
+    "frozen_manifest_sha256": "24a097ce9827b8f84c79e2992b7a42345d68c2965f1fc04266770322daa8cbb2",
+    "absolute_mib_s": {
+      "primary": {
+        "baseline": 376.39945478456616,
+        "candidate": 419.85796811084265,
+        "reference": 1250.5048419111174,
+        "candidate_over_reference": 0.3357507736388957,
+        "median_candidate_over_baseline": 1.118760819685252
+      },
+      "control": {
+        "baseline": 408.005223208377,
+        "candidate": 451.42783193965136,
+        "reference": 1347.79591020418,
+        "candidate_over_reference": 0.33493782591406124,
+        "median_candidate_over_baseline": 1.0990263521092059
+      }
+    },
+    "history_as_output": true,
+    "focus_mib_s": {
+      "65536/zstd/dickens/65536/3": {
+        "baseline": 264.2983646329202,
+        "candidate": 296.93513709939384,
+        "reference": 1083.7632946896051,
+        "candidate_over_baseline": 1.1234845796787367,
+        "candidate_over_reference": 0.2739852314194101
+      },
+      "65536/zstd/ooffice/1048576/19": {
+        "baseline": 187.78934820064498,
+        "candidate": 222.804193078857,
+        "reference": 729.762724052591,
+        "candidate_over_baseline": 1.1864580990014415,
+        "candidate_over_reference": 0.3053104601473183
+      },
+      "65536/zstd/xml/65536/19": {
+        "baseline": 1038.1354871646029,
+        "candidate": 1161.4823905044793,
+        "reference": 4110.242524019203,
+        "candidate_over_baseline": 1.1188158047431425,
+        "candidate_over_reference": 0.2825824470738829
+      },
+      "65536/zstd/x-ray/full/19": {
+        "baseline": 176.2118319992284,
+        "candidate": 180.82973489257776,
+        "reference": 585.8944987284966,
+        "candidate_over_baseline": 1.0262065426649079,
+        "candidate_over_reference": 0.3086387315207993
+      }
+    },
+    "weakest_relative_to_libzstd": {
+      "primary": {
+        "key": "65536/zstd/dickens/65536/3",
+        "candidate_mib_s": 296.93513709939384,
+        "reference_mib_s": 1083.7632946896051,
+        "candidate_over_reference": 0.2739852314194101
+      },
+      "control": {
+        "key": "4096/zstd/dickens/65536/3",
+        "candidate_mib_s": 288.99407587220156,
+        "reference_mib_s": 1027.9000953222817,
+        "candidate_over_reference": 0.2811499650475196
+      }
+    },
+    "min_caller_buffer_ratio": 0.9977311866359556,
+    "control_pairs": {
+      "deflate_mr_65536_6_cold": 12,
+      "deflate_dickens_full_6_cold": 12,
+      "zstd_nci_65536_19_cold": 12,
+      "zstd_nci_65536_19_prepared": 12,
+      "zstd_mozilla_1048576_3_cold": 24,
+      "zstd_mozilla_1048576_3_prepared": 12,
+      "brotli_x-ray_65536_6_cold": 12,
+      "brotli_samba_full_11_cold": 12
+    },
+    "caller_buffer_pass": true,
+    "isolation": {
+      "sibling_cpu": 12,
+      "sibling_busy_fraction": 0.012869300491247493,
+      "checkpoints": 88,
+      "competing_build_checks": 0
+    },
+    "phase_sibling_busy_fraction": {
+      "source": 0.012870190977027402,
+      "caller-buffer": 0.007640134092149372
+    },
+    "original_phase_sibling_busy_fraction": {
+      "source": 0.012870190977027402
+    },
+    "caller_buffer_directory": "caller-repeat",
+    "caller_buffer_cpu": 1,
+    "caller_buffer_isolation": {
+      "sibling_cpu": 9,
+      "sibling_busy_fraction": 0.0076395385095104455,
+      "checkpoints": 12,
+      "competing_build_checks": 0
+    },
+    "isolation_qualified": false,
+    "weak_row_repeat": null
+  },
+  "history-output-split": {
+    "source": {
+      "control": {
+        "time_ratio_geomean": 0.8990092291559642,
+        "throughput_ratio_geomean": 1.1123356330155265,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366906,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.1064613090090654,
+          1.118023273661229
+        ],
+        "rows": 12,
+        "weakest_row": {
+          "key": "4096/zstd/sao/full/3",
+          "group": "control",
+          "name": "sao",
+          "size": "full",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 1,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504,
+          "input_sha256": "c2d0ea2cc59d4c21b7fe43a71499342a00cbe530a1d5548770e91ecd6214adcc",
+          "encoded_sha256": "ec78b8b8e9b0beb9c61083f508f10a193555e99fc77e87b137434892eb47d9f8",
+          "baseline_geomean_ns": 26202085.946555026,
+          "candidate_geomean_ns": 25758169.565077722,
+          "baseline_median_ns": 26189987.0,
+          "candidate_median_ns": 25737586.5,
+          "baseline_mib_s": 263.9481738562002,
+          "candidate_mib_s": 268.4970575779164,
+          "candidate_over_baseline": 1.0172340033850544,
+          "candidate_over_baseline_ci95": [
+            1.0138680790520957,
+            1.0205945523614361
+          ],
+          "ab_candidate_over_baseline": 1.023795508013068,
+          "ba_candidate_over_baseline": 1.0107145514351845,
+          "ab_baseline_rss_kib": 40184,
+          "ab_candidate_rss_kib": 40440,
+          "ba_baseline_rss_kib": 40184,
+          "ba_candidate_rss_kib": 40312
+        },
+        "ab_candidate_over_baseline": 1.1218602006032903,
+        "ba_candidate_over_baseline": 1.1028919287899583
+      },
+      "control/size/1048576": {
+        "time_ratio_geomean": 0.8631650408457708,
+        "throughput_ratio_geomean": 1.1585269938876945,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366907,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.1440553999501222,
+          1.1728753205166316
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/mozilla/1048576/3",
+          "group": "control",
+          "name": "mozilla",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529,
+          "input_sha256": "d307112d2151eef3c035e308b0478e831f6039bdd9770bb753207b02e1fd579d",
+          "encoded_sha256": "7b9c06a9a419ed0171ad4e2876d4083ea8635c0ab910b02a5e7368282440599a",
+          "baseline_geomean_ns": 7976209.336204037,
+          "candidate_geomean_ns": 7477498.751994519,
+          "baseline_median_ns": 8011494.5,
+          "candidate_median_ns": 7351809.5,
+          "baseline_mib_s": 1002.9827030351344,
+          "candidate_mib_s": 1069.8764741172456,
+          "candidate_over_baseline": 1.0666948401798806,
+          "candidate_over_baseline_ci95": [
+            1.0542597047633815,
+            1.0796695839947676
+          ],
+          "ab_candidate_over_baseline": 1.102276491735718,
+          "ba_candidate_over_baseline": 1.032261769707767,
+          "ab_baseline_rss_kib": 10232,
+          "ab_candidate_rss_kib": 10232,
+          "ba_baseline_rss_kib": 10232,
+          "ba_candidate_rss_kib": 10232
+        },
+        "ab_candidate_over_baseline": 1.1774676955977894,
+        "ba_candidate_over_baseline": 1.139890971603296
+      },
+      "control/size/65536": {
+        "time_ratio_geomean": 0.9055425987444262,
+        "throughput_ratio_geomean": 1.1043102791481516,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366908,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.102371128578208,
+          1.1061910102500732
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/sao/65536/3",
+          "group": "control",
+          "name": "sao",
+          "size": "65536",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 53272,
+          "input_sha256": "17cbd7166a47786139f60ba33b4e771ce0154f6fa56986883d129bc23f78ebee",
+          "encoded_sha256": "b9e698689acd27722560e6db2ca94bc8987195e6729743edeba854ea20dd23c6",
+          "baseline_geomean_ns": 6806442.3332158225,
+          "candidate_geomean_ns": 6392433.316153159,
+          "baseline_median_ns": 6800074.0,
+          "candidate_median_ns": 6373541.0,
+          "baseline_mib_s": 293.8392631698189,
+          "candidate_mib_s": 312.8699043204976,
+          "candidate_over_baseline": 1.0647654807781113,
+          "candidate_over_baseline_ci95": [
+            1.0604198617208187,
+            1.068660612643911
+          ],
+          "ab_candidate_over_baseline": 1.0635832033756982,
+          "ba_candidate_over_baseline": 1.0659490723982104,
+          "ab_baseline_rss_kib": 4088,
+          "ab_candidate_rss_kib": 4344,
+          "ba_baseline_rss_kib": 4216,
+          "ba_candidate_rss_kib": 4344
+        },
+        "ab_candidate_over_baseline": 1.1056004837006876,
+        "ba_candidate_over_baseline": 1.1030215802279049
+      },
+      "control/size/full": {
+        "time_ratio_geomean": 0.9295863172540364,
+        "throughput_ratio_geomean": 1.075747331301049,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366909,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0667150477025384,
+          1.0841156988500833
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/sao/full/3",
+          "group": "control",
+          "name": "sao",
+          "size": "full",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 1,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504,
+          "input_sha256": "c2d0ea2cc59d4c21b7fe43a71499342a00cbe530a1d5548770e91ecd6214adcc",
+          "encoded_sha256": "ec78b8b8e9b0beb9c61083f508f10a193555e99fc77e87b137434892eb47d9f8",
+          "baseline_geomean_ns": 26202085.946555026,
+          "candidate_geomean_ns": 25758169.565077722,
+          "baseline_median_ns": 26189987.0,
+          "candidate_median_ns": 25737586.5,
+          "baseline_mib_s": 263.9481738562002,
+          "candidate_mib_s": 268.4970575779164,
+          "candidate_over_baseline": 1.0172340033850544,
+          "candidate_over_baseline_ci95": [
+            1.0138680790520957,
+            1.0205945523614361
+          ],
+          "ab_candidate_over_baseline": 1.023795508013068,
+          "ba_candidate_over_baseline": 1.0107145514351845,
+          "ab_baseline_rss_kib": 40184,
+          "ab_candidate_rss_kib": 40440,
+          "ba_baseline_rss_kib": 40184,
+          "ba_candidate_rss_kib": 40312
+        },
+        "ab_candidate_over_baseline": 1.0845985076801923,
+        "ba_candidate_over_baseline": 1.0669683874786908
+      },
+      "primary": {
+        "time_ratio_geomean": 0.8934024799975452,
+        "throughput_ratio_geomean": 1.119316346651229,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366910,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.1172914007937127,
+          1.1212908121485672
+        ],
+        "rows": 72,
+        "weakest_row": {
+          "key": "65536/zstd/mozilla/full/3",
+          "group": "primary",
+          "name": "mozilla",
+          "size": "full",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 51220480,
+          "encoded_bytes": 18227296,
+          "input_sha256": "657fc3764b0c75ac9de9623125705831ebbfbe08fed248df73bc2dc66e2a963b",
+          "encoded_sha256": "72c3b2ba97b1cebf03e197da161e958c86e85643b840726fabe249370969a076",
+          "baseline_geomean_ns": 145532551.83330947,
+          "candidate_geomean_ns": 147324503.53503743,
+          "baseline_median_ns": 144831055.5,
+          "candidate_median_ns": 146530970.0,
+          "baseline_mib_s": 335.64763095715716,
+          "candidate_mib_s": 331.56504911202916,
+          "candidate_over_baseline": 0.9878367029331162,
+          "candidate_over_baseline_ci95": [
+            0.9778228178281595,
+            0.997981569157495
+          ],
+          "ab_candidate_over_baseline": 0.9930197578753787,
+          "ba_candidate_over_baseline": 0.9826807008851405,
+          "ab_baseline_rss_kib": 193912,
+          "ab_candidate_rss_kib": 194292,
+          "ba_baseline_rss_kib": 194040,
+          "ba_candidate_rss_kib": 194296
+        },
+        "ab_candidate_over_baseline": 1.1196004304629776,
+        "ba_candidate_over_baseline": 1.1190323349219933
+      },
+      "primary/size/1048576": {
+        "time_ratio_geomean": 0.8435724743349623,
+        "throughput_ratio_geomean": 1.1854346015597044,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366911,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.1824158516944578,
+          1.1885537360237866
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/sao/1048576/3",
+          "group": "primary",
+          "name": "sao",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 803976,
+          "input_sha256": "ac3e75948e2d88287758dd1e22bbe3ba45d92595b393202e300374a45559bc26",
+          "encoded_sha256": "991271d451a57105a61085a627e08e5dbd7e6ead4e8e01ca5e804891d322ceb7",
+          "baseline_geomean_ns": 29469629.519052703,
+          "candidate_geomean_ns": 26867852.39763178,
+          "baseline_median_ns": 29496982.0,
+          "candidate_median_ns": 26764073.5,
+          "baseline_mib_s": 271.46591696471245,
+          "candidate_mib_s": 297.75360834962555,
+          "candidate_over_baseline": 1.096836065753071,
+          "candidate_over_baseline_ci95": [
+            1.08986865650121,
+            1.1035239207051362
+          ],
+          "ab_candidate_over_baseline": 1.1034099619616453,
+          "ba_candidate_over_baseline": 1.0903013355053368,
+          "ab_baseline_rss_kib": 10744,
+          "ab_candidate_rss_kib": 10744,
+          "ba_baseline_rss_kib": 10600,
+          "ba_candidate_rss_kib": 10744
+        },
+        "ab_candidate_over_baseline": 1.189095239566197,
+        "ba_candidate_over_baseline": 1.1817852328529017
+      },
+      "primary/size/65536": {
+        "time_ratio_geomean": 0.899457702316822,
+        "throughput_ratio_geomean": 1.1117810180781167,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366912,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.1091582725475968,
+          1.114280704526582
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/sao/65536/19",
+          "group": "primary",
+          "name": "sao",
+          "size": "65536",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 48074,
+          "input_sha256": "17cbd7166a47786139f60ba33b4e771ce0154f6fa56986883d129bc23f78ebee",
+          "encoded_sha256": "b9b8bdad682b6b26f78c183f85f7a7d2d461e2c6043d01cdd5b05b40172da81c",
+          "baseline_geomean_ns": 8447362.899767363,
+          "candidate_geomean_ns": 8075978.375853397,
+          "baseline_median_ns": 8437503.5,
+          "candidate_median_ns": 7945255.5,
+          "baseline_mib_s": 236.76027935950037,
+          "candidate_mib_s": 247.6480132710432,
+          "candidate_over_baseline": 1.0459863197534538,
+          "candidate_over_baseline_ci95": [
+            1.006690097785596,
+            1.0738807425277934
+          ],
+          "ab_candidate_over_baseline": 1.01186414967858,
+          "ba_candidate_over_baseline": 1.081259160588813,
+          "ab_baseline_rss_kib": 4216,
+          "ab_candidate_rss_kib": 4216,
+          "ba_baseline_rss_kib": 4216,
+          "ba_candidate_rss_kib": 4216
+        },
+        "ab_candidate_over_baseline": 1.113797137436671,
+        "ba_candidate_over_baseline": 1.1097685481608575
+      },
+      "primary/size/full": {
+        "time_ratio_geomean": 0.9398062213143458,
+        "throughput_ratio_geomean": 1.0640491383441488,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366913,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0596793038076915,
+          1.0685693710124302
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/mozilla/full/3",
+          "group": "primary",
+          "name": "mozilla",
+          "size": "full",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 51220480,
+          "encoded_bytes": 18227296,
+          "input_sha256": "657fc3764b0c75ac9de9623125705831ebbfbe08fed248df73bc2dc66e2a963b",
+          "encoded_sha256": "72c3b2ba97b1cebf03e197da161e958c86e85643b840726fabe249370969a076",
+          "baseline_geomean_ns": 145532551.83330947,
+          "candidate_geomean_ns": 147324503.53503743,
+          "baseline_median_ns": 144831055.5,
+          "candidate_median_ns": 146530970.0,
+          "baseline_mib_s": 335.64763095715716,
+          "candidate_mib_s": 331.56504911202916,
+          "candidate_over_baseline": 0.9878367029331162,
+          "candidate_over_baseline_ci95": [
+            0.9778228178281595,
+            0.997981569157495
+          ],
+          "ab_candidate_over_baseline": 0.9930197578753787,
+          "ba_candidate_over_baseline": 0.9826807008851405,
+          "ab_baseline_rss_kib": 193912,
+          "ab_candidate_rss_kib": 194292,
+          "ba_baseline_rss_kib": 194040,
+          "ba_candidate_rss_kib": 194296
+        },
+        "ab_candidate_over_baseline": 1.0596597354209762,
+        "ba_candidate_over_baseline": 1.0684567233850124
+      }
+    },
+    "cpu": 1,
+    "source_probe_sha256": {
+      "baseline": "a3b28da29a2cbf8a1ba47cad318b01064d10ce93d8455e2d37994e553eb8a444",
+      "candidate": "a42dcbd41ef2ba3235703c26100b54645c4756cc56a2ca5b079d9d76f902ebaf"
+    },
+    "frozen_manifest_sha256": "24a097ce9827b8f84c79e2992b7a42345d68c2965f1fc04266770322daa8cbb2",
+    "absolute_mib_s": {
+      "primary": {
+        "baseline": 374.5739774033711,
+        "candidate": 419.26677593776134,
+        "reference": 1241.1623747431372,
+        "candidate_over_reference": 0.3378017127086454,
+        "median_candidate_over_baseline": 1.1244521654139206
+      },
+      "control": {
+        "baseline": 408.12882424266047,
+        "candidate": 453.9762340658427,
+        "reference": 1342.4870434257566,
+        "candidate_over_reference": 0.3381606074255933,
+        "median_candidate_over_baseline": 1.1108691897178307
+      }
+    },
+    "history_as_output": true,
+    "focus_mib_s": {
+      "65536/zstd/dickens/65536/3": {
+        "baseline": 263.59236510431583,
+        "candidate": 296.56557427586523,
+        "reference": 1085.6736807488521,
+        "candidate_over_baseline": 1.125091670081189,
+        "candidate_over_reference": 0.27316271871977843
+      },
+      "65536/zstd/ooffice/1048576/19": {
+        "baseline": 187.32936785172203,
+        "candidate": 221.80186797755835,
+        "reference": 726.1698244880162,
+        "candidate_over_baseline": 1.1840207999480494,
+        "candidate_over_reference": 0.30544076674342546
+      },
+      "65536/zstd/xml/65536/19": {
+        "baseline": 1045.4119124971353,
+        "candidate": 1156.9884103362695,
+        "reference": 4140.029112138196,
+        "candidate_over_baseline": 1.1067296981269477,
+        "candidate_over_reference": 0.2794638344315219
+      },
+      "65536/zstd/x-ray/full/19": {
+        "baseline": 173.95177817635943,
+        "candidate": 182.63339158385793,
+        "reference": 586.8524940566789,
+        "candidate_over_baseline": 1.049908161322138,
+        "candidate_over_reference": 0.311208341846493
+      }
+    },
+    "weakest_relative_to_libzstd": {
+      "primary": {
+        "key": "65536/zstd/dickens/65536/3",
+        "candidate_mib_s": 296.56557427586523,
+        "reference_mib_s": 1085.6736807488521,
+        "candidate_over_reference": 0.27316271871977843
+      },
+      "control": {
+        "key": "4096/zstd/dickens/65536/3",
+        "candidate_mib_s": 292.4757645656113,
+        "reference_mib_s": 1029.8829975014382,
+        "candidate_over_reference": 0.28398931264539384
+      }
+    },
+    "min_caller_buffer_ratio": 0.9977311866359556,
+    "control_pairs": {
+      "deflate_mr_65536_6_cold": 12,
+      "deflate_dickens_full_6_cold": 12,
+      "zstd_nci_65536_19_cold": 12,
+      "zstd_nci_65536_19_prepared": 12,
+      "zstd_mozilla_1048576_3_cold": 24,
+      "zstd_mozilla_1048576_3_prepared": 12,
+      "brotli_x-ray_65536_6_cold": 12,
+      "brotli_samba_full_11_cold": 12
+    },
+    "caller_buffer_pass": true,
+    "isolation": {
+      "sibling_cpu": 9,
+      "sibling_busy_fraction": 0.011264685556323428,
+      "checkpoints": 88,
+      "competing_build_checks": 0
+    },
+    "phase_sibling_busy_fraction": {
+      "source": 0.011265464095652775,
+      "caller-buffer": 0.007640134092149372
+    },
+    "original_phase_sibling_busy_fraction": {
+      "source": 0.011265464095652775
+    },
+    "caller_buffer_directory": "caller-repeat",
+    "caller_buffer_cpu": 1,
+    "caller_buffer_isolation": {
+      "sibling_cpu": 9,
+      "sibling_busy_fraction": 0.0076395385095104455,
+      "checkpoints": 12,
+      "competing_build_checks": 0
+    },
+    "isolation_qualified": false,
+    "weak_row_repeat": null
+  },
+  "split-default": {
+    "source": {
+      "control": {
+        "time_ratio_geomean": 0.9656798161697764,
+        "throughput_ratio_geomean": 1.0355399204327884,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366906,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0320296335835608,
+          1.0390682137329654
+        ],
+        "rows": 12,
+        "weakest_row": {
+          "key": "4096/zstd/mozilla/1048576/3",
+          "group": "control",
+          "name": "mozilla",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529,
+          "input_sha256": "d307112d2151eef3c035e308b0478e831f6039bdd9770bb753207b02e1fd579d",
+          "encoded_sha256": "7b9c06a9a419ed0171ad4e2876d4083ea8635c0ab910b02a5e7368282440599a",
+          "baseline_geomean_ns": 7925606.978480257,
+          "candidate_geomean_ns": 7910826.294216163,
+          "baseline_median_ns": 7906518.0,
+          "candidate_median_ns": 7914587.5,
+          "baseline_mib_s": 1009.3864131443479,
+          "candidate_mib_s": 1011.2723630209191,
+          "candidate_over_baseline": 1.0018684121878525,
+          "candidate_over_baseline_ci95": [
+            0.9995586351473325,
+            1.0038013778020916
+          ],
+          "ab_candidate_over_baseline": 1.0046829429876165,
+          "ba_candidate_over_baseline": 0.9990617660482972,
+          "ab_baseline_rss_kib": 10232,
+          "ab_candidate_rss_kib": 10232,
+          "ba_baseline_rss_kib": 10232,
+          "ba_candidate_rss_kib": 10232
+        },
+        "ab_candidate_over_baseline": 1.0287238942919652,
+        "ba_candidate_over_baseline": 1.042401107585823
+      },
+      "control/size/1048576": {
+        "time_ratio_geomean": 0.9728201525839518,
+        "throughput_ratio_geomean": 1.0279392314641658,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366907,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0243720470296898,
+          1.0311190632845377
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/mozilla/1048576/3",
+          "group": "control",
+          "name": "mozilla",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529,
+          "input_sha256": "d307112d2151eef3c035e308b0478e831f6039bdd9770bb753207b02e1fd579d",
+          "encoded_sha256": "7b9c06a9a419ed0171ad4e2876d4083ea8635c0ab910b02a5e7368282440599a",
+          "baseline_geomean_ns": 7925606.978480257,
+          "candidate_geomean_ns": 7910826.294216163,
+          "baseline_median_ns": 7906518.0,
+          "candidate_median_ns": 7914587.5,
+          "baseline_mib_s": 1009.3864131443479,
+          "candidate_mib_s": 1011.2723630209191,
+          "candidate_over_baseline": 1.0018684121878525,
+          "candidate_over_baseline_ci95": [
+            0.9995586351473325,
+            1.0038013778020916
+          ],
+          "ab_candidate_over_baseline": 1.0046829429876165,
+          "ba_candidate_over_baseline": 0.9990617660482972,
+          "ab_baseline_rss_kib": 10232,
+          "ab_candidate_rss_kib": 10232,
+          "ba_baseline_rss_kib": 10232,
+          "ba_candidate_rss_kib": 10232
+        },
+        "ab_candidate_over_baseline": 1.0245455421413519,
+        "ba_candidate_over_baseline": 1.0313441619927108
+      },
+      "control/size/65536": {
+        "time_ratio_geomean": 0.9475621679306232,
+        "throughput_ratio_geomean": 1.0553397274016285,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366908,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.049101639658742,
+          1.062820566855348
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/xml/65536/19",
+          "group": "control",
+          "name": "xml",
+          "size": "65536",
+          "level": 19,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 4473,
+          "input_sha256": "e32aff2bebf00105a17dd57f5490c1986d17543cee837b42eb56b3e0e6f8e7f1",
+          "encoded_sha256": "dcfe0429cc4e1572decaf39f6dc3b0ef296c83086245db3febccd5f4d4621237",
+          "baseline_geomean_ns": 1937769.427135026,
+          "candidate_geomean_ns": 1862103.0000865445,
+          "baseline_median_ns": 1934733.0,
+          "candidate_median_ns": 1858835.5,
+          "baseline_mib_s": 1032.1145395285657,
+          "candidate_mib_s": 1074.0544426957297,
+          "candidate_over_baseline": 1.0406349310671674,
+          "candidate_over_baseline_ci95": [
+            1.0336001523610134,
+            1.048038785915909
+          ],
+          "ab_candidate_over_baseline": 1.0594896345229785,
+          "ba_candidate_over_baseline": 1.0221157663753262,
+          "ab_baseline_rss_kib": 4088,
+          "ab_candidate_rss_kib": 4088,
+          "ba_baseline_rss_kib": 3960,
+          "ba_candidate_rss_kib": 4088
+        },
+        "ab_candidate_over_baseline": 1.038199921842788,
+        "ba_candidate_over_baseline": 1.0727624967022438
+      },
+      "control/size/full": {
+        "time_ratio_geomean": 0.9769204281452359,
+        "throughput_ratio_geomean": 1.023624822646592,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366909,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0164694786376356,
+          1.0303405002555048
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/xml/full/19",
+          "group": "control",
+          "name": "xml",
+          "size": "full",
+          "level": 19,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 1,
+          "input_bytes": 5345280,
+          "encoded_bytes": 452941,
+          "input_sha256": "0e82e54e695c1938e4193448022543845b33020c8be6bf3bf3ead2224903e08c",
+          "encoded_sha256": "975a5b16834c86dc20acb4a021ae9283cc19d36c32016e67ec3c032e66f9f18c",
+          "baseline_geomean_ns": 5866292.951639512,
+          "candidate_geomean_ns": 5834366.063213975,
+          "baseline_median_ns": 5881843.5,
+          "candidate_median_ns": 5777903.5,
+          "baseline_mib_s": 868.9740338615901,
+          "candidate_mib_s": 873.7292440632112,
+          "candidate_over_baseline": 1.0054722120757629,
+          "candidate_over_baseline_ci95": [
+            0.9862006998123928,
+            1.0245070032910542
+          ],
+          "ab_candidate_over_baseline": 1.028335301485474,
+          "ba_candidate_over_baseline": 0.9831174401930307,
+          "ab_baseline_rss_kib": 30840,
+          "ab_candidate_rss_kib": 30968,
+          "ba_baseline_rss_kib": 30840,
+          "ba_candidate_rss_kib": 31096
+        },
+        "ab_candidate_over_baseline": 1.0234914575263865,
+        "ba_candidate_over_baseline": 1.023758205144818
+      },
+      "primary": {
+        "time_ratio_geomean": 0.9647238721540722,
+        "throughput_ratio_geomean": 1.0365660360069269,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366910,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0343745441768724,
+          1.0385607247657713
+        ],
+        "rows": 72,
+        "weakest_row": {
+          "key": "65536/zstd/ooffice/full/3",
+          "group": "primary",
+          "name": "ooffice",
+          "size": "full",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 6152192,
+          "encoded_bytes": 3126146,
+          "input_sha256": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb",
+          "encoded_sha256": "bb765ca404da9d739a068bc8009d29a6743d74ab564b4be07b7ea45bd173da32",
+          "baseline_geomean_ns": 22433190.94043653,
+          "candidate_geomean_ns": 22645452.676518477,
+          "baseline_median_ns": 22375142.5,
+          "candidate_median_ns": 22410527.0,
+          "baseline_mib_s": 261.5404788190079,
+          "candidate_mib_s": 259.0889916757462,
+          "candidate_over_baseline": 0.9906267391023672,
+          "candidate_over_baseline_ci95": [
+            0.9766011175029694,
+            1.0027175952011198
+          ],
+          "ab_candidate_over_baseline": 0.9760011013254659,
+          "ba_candidate_over_baseline": 1.0054715459766093,
+          "ab_baseline_rss_kib": 32376,
+          "ab_candidate_rss_kib": 32504,
+          "ba_baseline_rss_kib": 32376,
+          "ba_candidate_rss_kib": 32504
+        },
+        "ab_candidate_over_baseline": 1.0340792325759505,
+        "ba_candidate_over_baseline": 1.0390588198222972
+      },
+      "primary/size/1048576": {
+        "time_ratio_geomean": 0.9598756556970138,
+        "throughput_ratio_geomean": 1.0418016063485327,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366911,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0392669624184054,
+          1.0445636038015045
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/nci/1048576/19",
+          "group": "primary",
+          "name": "nci",
+          "size": "1048576",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 70518,
+          "input_sha256": "3d234780bf0ef1a8f13459589904c5f6b0abe8da8c3e2119f20201c6bea6010d",
+          "encoded_sha256": "52ed7ac2f3989673dba5116890c7b13ee07a0eef93cb0cb005ddd24a16a80e6c",
+          "baseline_geomean_ns": 9233269.027848223,
+          "candidate_geomean_ns": 9179476.10343994,
+          "baseline_median_ns": 9245408.5,
+          "candidate_median_ns": 9187248.5,
+          "baseline_mib_s": 866.4320270395466,
+          "candidate_mib_s": 871.5094314589544,
+          "candidate_over_baseline": 1.005860130120948,
+          "candidate_over_baseline_ci95": [
+            1.0026488934984303,
+            1.0094338859617438
+          ],
+          "ab_candidate_over_baseline": 1.0078900717935848,
+          "ba_candidate_over_baseline": 1.0038342768536934,
+          "ab_baseline_rss_kib": 9080,
+          "ab_candidate_rss_kib": 9080,
+          "ba_baseline_rss_kib": 9208,
+          "ba_candidate_rss_kib": 9208
+        },
+        "ab_candidate_over_baseline": 1.0409154192110115,
+        "ba_candidate_over_baseline": 1.0426885479447043
+      },
+      "primary/size/65536": {
+        "time_ratio_geomean": 0.9632501574973998,
+        "throughput_ratio_geomean": 1.0381519195367475,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366912,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0357652128232335,
+          1.0404555595120466
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/x-ray/65536/19",
+          "group": "primary",
+          "name": "x-ray",
+          "size": "65536",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 44094,
+          "input_sha256": "b5a07146616bcd7c2d10071d41e07d204de0ac629c4ca37d8e867ff00574d0d8",
+          "encoded_sha256": "b217ef6b458daf8bf3710976e7772180a3e2b9c7aa9fd7b3990e9c06679d2942",
+          "baseline_geomean_ns": 12585107.594684659,
+          "candidate_geomean_ns": 12681528.622974116,
+          "baseline_median_ns": 12607414.0,
+          "candidate_median_ns": 12261154.0,
+          "baseline_mib_s": 158.917989771077,
+          "candidate_mib_s": 157.70969411185644,
+          "candidate_over_baseline": 0.9923967345612585,
+          "candidate_over_baseline_ci95": [
+            0.9589860876697978,
+            1.0220030453094537
+          ],
+          "ab_candidate_over_baseline": 0.9623831174760012,
+          "ba_candidate_over_baseline": 1.0233463792993105,
+          "ab_baseline_rss_kib": 4088,
+          "ab_candidate_rss_kib": 4088,
+          "ba_baseline_rss_kib": 4088,
+          "ba_candidate_rss_kib": 4088
+        },
+        "ab_candidate_over_baseline": 1.0362370141491823,
+        "ba_candidate_over_baseline": 1.0400703635574566
+      },
+      "primary/size/full": {
+        "time_ratio_geomean": 0.9710800006640351,
+        "throughput_ratio_geomean": 1.0297812737531296,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366913,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.024626835377157,
+          1.0349860607508974
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/ooffice/full/3",
+          "group": "primary",
+          "name": "ooffice",
+          "size": "full",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 6152192,
+          "encoded_bytes": 3126146,
+          "input_sha256": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb",
+          "encoded_sha256": "bb765ca404da9d739a068bc8009d29a6743d74ab564b4be07b7ea45bd173da32",
+          "baseline_geomean_ns": 22433190.94043653,
+          "candidate_geomean_ns": 22645452.676518477,
+          "baseline_median_ns": 22375142.5,
+          "candidate_median_ns": 22410527.0,
+          "baseline_mib_s": 261.5404788190079,
+          "candidate_mib_s": 259.0889916757462,
+          "candidate_over_baseline": 0.9906267391023672,
+          "candidate_over_baseline_ci95": [
+            0.9766011175029694,
+            1.0027175952011198
+          ],
+          "ab_candidate_over_baseline": 0.9760011013254659,
+          "ba_candidate_over_baseline": 1.0054715459766093,
+          "ab_baseline_rss_kib": 32376,
+          "ab_candidate_rss_kib": 32504,
+          "ba_baseline_rss_kib": 32376,
+          "ba_candidate_rss_kib": 32504
+        },
+        "ab_candidate_over_baseline": 1.0251487957267023,
+        "ba_candidate_over_baseline": 1.0344346851823516
+      }
+    },
+    "cpu": 1,
+    "source_probe_sha256": {
+      "baseline": "a3b28da29a2cbf8a1ba47cad318b01064d10ce93d8455e2d37994e553eb8a444",
+      "candidate": "a42dcbd41ef2ba3235703c26100b54645c4756cc56a2ca5b079d9d76f902ebaf"
+    },
+    "frozen_manifest_sha256": "24a097ce9827b8f84c79e2992b7a42345d68c2965f1fc04266770322daa8cbb2",
+    "absolute_mib_s": {
+      "primary": {
+        "baseline": 374.6031063716697,
+        "candidate": 388.30085704756317,
+        "reference": 1242.229478450493,
+        "candidate_over_reference": 0.3125838371923954,
+        "median_candidate_over_baseline": 1.0379144478164264
+      },
+      "control": {
+        "baseline": 407.3141494394022,
+        "candidate": 421.7900619016274,
+        "reference": 1357.1325118278212,
+        "candidate_over_reference": 0.310795046338953,
+        "median_candidate_over_baseline": 1.0380838555969403
+      }
+    },
+    "history_as_output": false,
+    "focus_mib_s": {
+      "65536/zstd/dickens/65536/3": {
+        "baseline": 264.2115492275942,
+        "candidate": 276.0253556316152,
+        "reference": 1078.0941049036232,
+        "candidate_over_baseline": 1.0447134367841144,
+        "candidate_over_reference": 0.25603085516944796
+      },
+      "65536/zstd/ooffice/1048576/19": {
+        "baseline": 185.73058611269968,
+        "candidate": 191.06181725953002,
+        "reference": 724.675931390749,
+        "candidate_over_baseline": 1.0287041098529426,
+        "candidate_over_reference": 0.2636513908953166
+      },
+      "65536/zstd/xml/65536/19": {
+        "baseline": 1047.4751682985736,
+        "candidate": 1079.3536475156398,
+        "reference": 4170.765241855802,
+        "candidate_over_baseline": 1.0304336371704608,
+        "candidate_over_reference": 0.25879031422909243
+      },
+      "65536/zstd/x-ray/full/19": {
+        "baseline": 174.65992786054252,
+        "candidate": 183.0150494087416,
+        "reference": 588.6521487232699,
+        "candidate_over_baseline": 1.0478365109303733,
+        "candidate_over_reference": 0.3109052601025643
+      }
+    },
+    "weakest_relative_to_libzstd": {
+      "primary": {
+        "key": "65536/zstd/dickens/65536/3",
+        "candidate_mib_s": 276.0253556316152,
+        "reference_mib_s": 1078.0941049036232,
+        "candidate_over_reference": 0.25603085516944796
+      },
+      "control": {
+        "key": "4096/zstd/dickens/65536/3",
+        "candidate_mib_s": 276.62164362614686,
+        "reference_mib_s": 1041.7284105260885,
+        "candidate_over_reference": 0.26554103817371055
+      }
+    },
+    "min_caller_buffer_ratio": 0.9977311866359556,
+    "control_pairs": {
+      "deflate_mr_65536_6_cold": 12,
+      "deflate_dickens_full_6_cold": 12,
+      "zstd_nci_65536_19_cold": 12,
+      "zstd_nci_65536_19_prepared": 12,
+      "zstd_mozilla_1048576_3_cold": 24,
+      "zstd_mozilla_1048576_3_prepared": 12,
+      "brotli_x-ray_65536_6_cold": 12,
+      "brotli_samba_full_11_cold": 12
+    },
+    "caller_buffer_pass": true,
+    "isolation": {
+      "sibling_cpu": 9,
+      "sibling_busy_fraction": 0.014823338297008258,
+      "checkpoints": 88,
+      "competing_build_checks": 0
+    },
+    "phase_sibling_busy_fraction": {
+      "source": 0.01482434170446084,
+      "caller-buffer": 0.007640134092149372
+    },
+    "original_phase_sibling_busy_fraction": {
+      "source": 0.01482434170446084
+    },
+    "caller_buffer_directory": "caller-repeat",
+    "caller_buffer_cpu": 1,
+    "caller_buffer_isolation": {
+      "sibling_cpu": 9,
+      "sibling_busy_fraction": 0.0076395385095104455,
+      "checkpoints": 12,
+      "competing_build_checks": 0
+    },
+    "isolation_qualified": false,
+    "weak_row_repeat": null
+  },
+  "split-default-batches": {
+    "source": {
+      "control": {
+        "time_ratio_geomean": 0.9711902494928856,
+        "throughput_ratio_geomean": 1.029664373712728,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366906,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0261135710994962,
+          1.0332674531469004
+        ],
+        "rows": 12,
+        "weakest_row": {
+          "key": "4096/zstd/mozilla/1048576/3",
+          "group": "control",
+          "name": "mozilla",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529,
+          "input_sha256": "d307112d2151eef3c035e308b0478e831f6039bdd9770bb753207b02e1fd579d",
+          "encoded_sha256": "7b9c06a9a419ed0171ad4e2876d4083ea8635c0ab910b02a5e7368282440599a",
+          "baseline_geomean_ns": 7872431.943980285,
+          "candidate_geomean_ns": 7914140.224599499,
+          "baseline_median_ns": 7891916.5,
+          "candidate_median_ns": 7922215.0,
+          "baseline_mib_s": 1016.204402518495,
+          "candidate_mib_s": 1010.8489075204434,
+          "candidate_over_baseline": 0.9947299037626883,
+          "candidate_over_baseline_ci95": [
+            0.9893873889704313,
+            1.001072493312644
+          ],
+          "ab_candidate_over_baseline": 0.9921987420354261,
+          "ba_candidate_over_baseline": 0.9972675226435611,
+          "ab_baseline_rss_kib": 10232,
+          "ab_candidate_rss_kib": 10232,
+          "ba_baseline_rss_kib": 10232,
+          "ba_candidate_rss_kib": 10232
+        },
+        "ab_candidate_over_baseline": 1.029124269925994,
+        "ba_candidate_over_baseline": 1.0302047609560947
+      },
+      "control/size/1048576": {
+        "time_ratio_geomean": 0.9731719068778273,
+        "throughput_ratio_geomean": 1.0275676814472006,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366907,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0244876996297418,
+          1.0307457144824863
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/mozilla/1048576/3",
+          "group": "control",
+          "name": "mozilla",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529,
+          "input_sha256": "d307112d2151eef3c035e308b0478e831f6039bdd9770bb753207b02e1fd579d",
+          "encoded_sha256": "7b9c06a9a419ed0171ad4e2876d4083ea8635c0ab910b02a5e7368282440599a",
+          "baseline_geomean_ns": 7872431.943980285,
+          "candidate_geomean_ns": 7914140.224599499,
+          "baseline_median_ns": 7891916.5,
+          "candidate_median_ns": 7922215.0,
+          "baseline_mib_s": 1016.204402518495,
+          "candidate_mib_s": 1010.8489075204434,
+          "candidate_over_baseline": 0.9947299037626883,
+          "candidate_over_baseline_ci95": [
+            0.9893873889704313,
+            1.001072493312644
+          ],
+          "ab_candidate_over_baseline": 0.9921987420354261,
+          "ba_candidate_over_baseline": 0.9972675226435611,
+          "ab_baseline_rss_kib": 10232,
+          "ab_candidate_rss_kib": 10232,
+          "ba_baseline_rss_kib": 10232,
+          "ba_candidate_rss_kib": 10232
+        },
+        "ab_candidate_over_baseline": 1.0309006881605227,
+        "ba_candidate_over_baseline": 1.0242454506833745
+      },
+      "control/size/65536": {
+        "time_ratio_geomean": 0.9678234402138762,
+        "throughput_ratio_geomean": 1.0332463117229451,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366908,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.02861914967297,
+          1.037592827615337
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/mozilla/65536/19",
+          "group": "control",
+          "name": "mozilla",
+          "size": "65536",
+          "level": 19,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 13347,
+          "input_sha256": "b0050240663f54371d372303eeaba0a59ab0758bcd565f4f639d06561e6bc996",
+          "encoded_sha256": "c4e406112bb2923ae0c43ea900d7634c79de8586c799481ac74bd47e4e53ee2c",
+          "baseline_geomean_ns": 5580031.524712677,
+          "candidate_geomean_ns": 5438742.852529135,
+          "baseline_median_ns": 5555901.0,
+          "candidate_median_ns": 5424939.0,
+          "baseline_mib_s": 358.4209141368574,
+          "candidate_mib_s": 367.7320392285059,
+          "candidate_over_baseline": 1.0259781857709718,
+          "candidate_over_baseline_ci95": [
+            1.0207910267123954,
+            1.031214915049441
+          ],
+          "ab_candidate_over_baseline": 1.030933668502424,
+          "ba_candidate_over_baseline": 1.021046523009564,
+          "ab_baseline_rss_kib": 3960,
+          "ab_candidate_rss_kib": 4088,
+          "ba_baseline_rss_kib": 4088,
+          "ba_candidate_rss_kib": 4216
+        },
+        "ab_candidate_over_baseline": 1.0353600021793792,
+        "ba_candidate_over_baseline": 1.031136936371727
+      },
+      "control/size/full": {
+        "time_ratio_geomean": 0.9725842692356274,
+        "throughput_ratio_geomean": 1.0281885401929431,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366909,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0192175776605512,
+          1.0372617259584131
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/mozilla/full/19",
+          "group": "control",
+          "name": "mozilla",
+          "size": "full",
+          "level": 19,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 1,
+          "input_bytes": 51220480,
+          "encoded_bytes": 15065760,
+          "input_sha256": "657fc3764b0c75ac9de9623125705831ebbfbe08fed248df73bc2dc66e2a963b",
+          "encoded_sha256": "5ca6ddec0723bee3826757df77001744d948fdf4e2f15ebb5bf7dc1cd6b2c349",
+          "baseline_geomean_ns": 171133979.79643747,
+          "candidate_geomean_ns": 169658198.55413923,
+          "baseline_median_ns": 170002736.5,
+          "candidate_median_ns": 167757876.5,
+          "baseline_mib_s": 285.43516786148433,
+          "candidate_mib_s": 287.9180414874695,
+          "candidate_over_baseline": 1.0086985554183343,
+          "candidate_over_baseline_ci95": [
+            0.9859753689873932,
+            1.0294240265088959
+          ],
+          "ab_candidate_over_baseline": 1.0008667069524533,
+          "ba_candidate_over_baseline": 1.0165916886187023,
+          "ab_baseline_rss_kib": 200056,
+          "ab_candidate_rss_kib": 200312,
+          "ba_baseline_rss_kib": 200056,
+          "ba_candidate_rss_kib": 200312
+        },
+        "ab_candidate_over_baseline": 1.0211634173915491,
+        "ba_candidate_over_baseline": 1.035261992526647
+      },
+      "primary": {
+        "time_ratio_geomean": 0.968456809044037,
+        "throughput_ratio_geomean": 1.0325705706866777,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366910,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.029876997012574,
+          1.0351889010281887
+        ],
+        "rows": 72,
+        "weakest_row": {
+          "key": "65536/zstd/reymont/65536/19",
+          "group": "primary",
+          "name": "reymont",
+          "size": "65536",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 17263,
+          "input_sha256": "a5ecaaabb133f1adf8de6062be6381d143e87f9f8050eea9b5be6f92b88c3c22",
+          "encoded_sha256": "99bbfa0967006b6b43582cf0db460898e19b314cddb0a8f91fce4997a84a8816",
+          "baseline_geomean_ns": 6070551.615844718,
+          "candidate_geomean_ns": 6129693.2259770855,
+          "baseline_median_ns": 6104585.5,
+          "candidate_median_ns": 5695156.5,
+          "baseline_mib_s": 329.45935173004864,
+          "candidate_mib_s": 326.2806026775012,
+          "candidate_over_baseline": 0.9903516199013459,
+          "candidate_over_baseline_ci95": [
+            0.9132088688230184,
+            1.0675271872454413
+          ],
+          "ab_candidate_over_baseline": 1.0785935192850566,
+          "ba_candidate_over_baseline": 0.9093289673123002,
+          "ab_baseline_rss_kib": 4088,
+          "ab_candidate_rss_kib": 4088,
+          "ba_baseline_rss_kib": 4088,
+          "ba_candidate_rss_kib": 4088
+        },
+        "ab_candidate_over_baseline": 1.0318270946139647,
+        "ba_candidate_over_baseline": 1.0333145824660739
+      },
+      "primary/size/1048576": {
+        "time_ratio_geomean": 0.9722431971069986,
+        "throughput_ratio_geomean": 1.0285492384781858,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366911,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0255106408884265,
+          1.0313697384202054
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/ooffice/1048576/3",
+          "group": "primary",
+          "name": "ooffice",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 591896,
+          "input_sha256": "1ed1cfc6b104bb390188e22082608ac8a79b59e367cdbb82796d99b980a9e2bd",
+          "encoded_sha256": "78240d5038dbdf7225adbb9b9d1295edc6b307fe531ff6fe10fd8bbbe1d06fd7",
+          "baseline_geomean_ns": 31212867.168184135,
+          "candidate_geomean_ns": 31387459.775478687,
+          "baseline_median_ns": 31229363.5,
+          "candidate_median_ns": 30913417.5,
+          "baseline_mib_s": 256.3045540447675,
+          "candidate_mib_s": 254.8788610873813,
+          "candidate_over_baseline": 0.9944375043873079,
+          "candidate_over_baseline_ci95": [
+            0.9739116254303959,
+            1.0129617042343844
+          ],
+          "ab_candidate_over_baseline": 0.9756216037544141,
+          "ba_candidate_over_baseline": 1.013616289682928,
+          "ab_baseline_rss_kib": 10360,
+          "ab_candidate_rss_kib": 10488,
+          "ba_baseline_rss_kib": 10232,
+          "ba_candidate_rss_kib": 10488
+        },
+        "ab_candidate_over_baseline": 1.0218517426570766,
+        "ba_candidate_over_baseline": 1.0352906315188242
+      },
+      "primary/size/65536": {
+        "time_ratio_geomean": 0.9637542207009786,
+        "throughput_ratio_geomean": 1.0376089448123593,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366912,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.033085576302593,
+          1.041491828522063
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/reymont/65536/19",
+          "group": "primary",
+          "name": "reymont",
+          "size": "65536",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 17263,
+          "input_sha256": "a5ecaaabb133f1adf8de6062be6381d143e87f9f8050eea9b5be6f92b88c3c22",
+          "encoded_sha256": "99bbfa0967006b6b43582cf0db460898e19b314cddb0a8f91fce4997a84a8816",
+          "baseline_geomean_ns": 6070551.615844718,
+          "candidate_geomean_ns": 6129693.2259770855,
+          "baseline_median_ns": 6104585.5,
+          "candidate_median_ns": 5695156.5,
+          "baseline_mib_s": 329.45935173004864,
+          "candidate_mib_s": 326.2806026775012,
+          "candidate_over_baseline": 0.9903516199013459,
+          "candidate_over_baseline_ci95": [
+            0.9132088688230184,
+            1.0675271872454413
+          ],
+          "ab_candidate_over_baseline": 1.0785935192850566,
+          "ba_candidate_over_baseline": 0.9093289673123002,
+          "ab_baseline_rss_kib": 4088,
+          "ab_candidate_rss_kib": 4088,
+          "ba_baseline_rss_kib": 4088,
+          "ba_candidate_rss_kib": 4088
+        },
+        "ab_candidate_over_baseline": 1.0432527505753488,
+        "ba_candidate_over_baseline": 1.0319956710019311
+      },
+      "primary/size/full": {
+        "time_ratio_geomean": 0.9693922978654455,
+        "throughput_ratio_geomean": 1.031574113186118,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366913,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0256982836015076,
+          1.037046026788526
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/samba/full/3",
+          "group": "primary",
+          "name": "samba",
+          "size": "full",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 21606400,
+          "encoded_bytes": 4955117,
+          "input_sha256": "93ba07bc44d8267789c1d911992f40b089ffa2140b4a160fac11ccae9a40e7b2",
+          "encoded_sha256": "5aa41100313f82c7f77f0bfdf4da145a93e9ab395e2f0eb05ce0362cfff2c1ec",
+          "baseline_geomean_ns": 40874871.09019758,
+          "candidate_geomean_ns": 41121198.93211161,
+          "baseline_median_ns": 40711733.5,
+          "candidate_median_ns": 39624369.5,
+          "baseline_mib_s": 504.1109170602744,
+          "candidate_mib_s": 501.09114726976395,
+          "candidate_over_baseline": 0.9940097115767289,
+          "candidate_over_baseline_ci95": [
+            0.9236318363536224,
+            1.0377387679513637
+          ],
+          "ab_candidate_over_baseline": 0.9537715549100615,
+          "ba_candidate_over_baseline": 1.0359454542571498,
+          "ab_baseline_rss_kib": 81272,
+          "ab_candidate_rss_kib": 81400,
+          "ba_baseline_rss_kib": 81400,
+          "ba_candidate_rss_kib": 81400
+        },
+        "ab_candidate_over_baseline": 1.0304889875035321,
+        "ba_candidate_over_baseline": 1.0326603815279278
+      }
+    },
+    "cpu": 7,
+    "source_probe_sha256": {
+      "baseline": "a3b28da29a2cbf8a1ba47cad318b01064d10ce93d8455e2d37994e553eb8a444",
+      "candidate": "a42dcbd41ef2ba3235703c26100b54645c4756cc56a2ca5b079d9d76f902ebaf"
+    },
+    "frozen_manifest_sha256": "24a097ce9827b8f84c79e2992b7a42345d68c2965f1fc04266770322daa8cbb2",
+    "absolute_mib_s": {
+      "primary": {
+        "baseline": 373.3082381672681,
+        "candidate": 385.4671005264142,
+        "reference": 1229.226001973947,
+        "candidate_over_reference": 0.3135852153366538,
+        "median_candidate_over_baseline": 1.035801039648383
+      },
+      "control": {
+        "baseline": 409.7422331446985,
+        "candidate": 421.8969798745907,
+        "reference": 1350.1787182732135,
+        "candidate_over_reference": 0.31247491473881933,
+        "median_candidate_over_baseline": 1.0273481564132056
+      }
+    },
+    "history_as_output": false,
+    "focus_mib_s": {
+      "65536/zstd/dickens/65536/3": {
+        "baseline": 262.7596821722133,
+        "candidate": 276.0474934815759,
+        "reference": 1081.7185539919906,
+        "candidate_over_baseline": 1.0505702062033009,
+        "candidate_over_reference": 0.2551934534753481
+      },
+      "65536/zstd/ooffice/1048576/19": {
+        "baseline": 185.63424443487267,
+        "candidate": 188.8010593933034,
+        "reference": 715.6856558135581,
+        "candidate_over_baseline": 1.0170594330160982,
+        "candidate_over_reference": 0.2638044480277911
+      },
+      "65536/zstd/xml/65536/19": {
+        "baseline": 1040.1563577292889,
+        "candidate": 1067.9869766689822,
+        "reference": 4179.52665370376,
+        "candidate_over_baseline": 1.0267561878874143,
+        "candidate_over_reference": 0.2555282129191752
+      },
+      "65536/zstd/x-ray/full/19": {
+        "baseline": 173.39969225600737,
+        "candidate": 177.2373186140386,
+        "reference": 579.4855814924274,
+        "candidate_over_baseline": 1.0221316791748705,
+        "candidate_over_reference": 0.30585285341798396
+      }
+    },
+    "weakest_relative_to_libzstd": {
+      "primary": {
+        "key": "65536/zstd/dickens/65536/3",
+        "candidate_mib_s": 276.0474934815759,
+        "reference_mib_s": 1081.7185539919906,
+        "candidate_over_reference": 0.2551934534753481
+      },
+      "control": {
+        "key": "4096/zstd/dickens/65536/3",
+        "candidate_mib_s": 276.50467706515667,
+        "reference_mib_s": 1038.7470396059828,
+        "candidate_over_reference": 0.26619058011471236
+      }
+    },
+    "min_caller_buffer_ratio": 0.9977311866359556,
+    "control_pairs": {
+      "deflate_mr_65536_6_cold": 12,
+      "deflate_dickens_full_6_cold": 12,
+      "zstd_nci_65536_19_cold": 12,
+      "zstd_nci_65536_19_prepared": 12,
+      "zstd_mozilla_1048576_3_cold": 24,
+      "zstd_mozilla_1048576_3_prepared": 12,
+      "brotli_x-ray_65536_6_cold": 12,
+      "brotli_samba_full_11_cold": 12
+    },
+    "caller_buffer_pass": true,
+    "isolation": {
+      "kind": "fixed-batches",
+      "qualified_batches": 12,
+      "sibling_cpu": 15,
+      "sibling_busy_fraction": 0.004253344675585802,
+      "rejected_batches": 4
+    },
+    "phase_sibling_busy_fraction": {
+      "source": 0.004253344675585802,
+      "caller-buffer": 0.007640134092149372
+    },
+    "original_phase_sibling_busy_fraction": {
+      "source": 0.004253344675585802
+    },
+    "caller_buffer_directory": "caller-repeat",
+    "caller_buffer_cpu": 1,
+    "caller_buffer_isolation": {
+      "sibling_cpu": 9,
+      "sibling_busy_fraction": 0.0076395385095104455,
+      "checkpoints": 12,
+      "competing_build_checks": 0
+    },
+    "isolation_qualified": true,
+    "weak_row_repeat": null
+  },
+  "split-default-repeat": {
+    "source": {
+      "control": {
+        "time_ratio_geomean": 0.9779826053716881,
+        "throughput_ratio_geomean": 1.022513073859779,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366906,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.016542788596972,
+          1.028177165614315
+        ],
+        "rows": 12,
+        "weakest_row": {
+          "key": "4096/zstd/xml/full/19",
+          "group": "control",
+          "name": "xml",
+          "size": "full",
+          "level": 19,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 1,
+          "input_bytes": 5345280,
+          "encoded_bytes": 452941,
+          "input_sha256": "0e82e54e695c1938e4193448022543845b33020c8be6bf3bf3ead2224903e08c",
+          "encoded_sha256": "975a5b16834c86dc20acb4a021ae9283cc19d36c32016e67ec3c032e66f9f18c",
+          "baseline_geomean_ns": 5843546.025552085,
+          "candidate_geomean_ns": 6130593.455012782,
+          "baseline_median_ns": 5875825.0,
+          "candidate_median_ns": 5821859.5,
+          "baseline_mib_s": 872.3566525718235,
+          "candidate_mib_s": 831.5110580088812,
+          "candidate_over_baseline": 0.9531778723271912,
+          "candidate_over_baseline_ci95": [
+            0.9015376077203611,
+            1.004247842476011
+          ],
+          "ab_candidate_over_baseline": 1.0126910512500034,
+          "ba_candidate_over_baseline": 0.897162125776401,
+          "ab_baseline_rss_kib": 30840,
+          "ab_candidate_rss_kib": 31096,
+          "ba_baseline_rss_kib": 30840,
+          "ba_candidate_rss_kib": 30968
+        },
+        "ab_candidate_over_baseline": 1.0252146528271515,
+        "ba_candidate_over_baseline": 1.0198186139175751
+      },
+      "control/size/1048576": {
+        "time_ratio_geomean": 0.9681254495473858,
+        "throughput_ratio_geomean": 1.0329239877616234,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366907,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0250907946325067,
+          1.0417444439923207
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/mozilla/1048576/3",
+          "group": "control",
+          "name": "mozilla",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529,
+          "input_sha256": "d307112d2151eef3c035e308b0478e831f6039bdd9770bb753207b02e1fd579d",
+          "encoded_sha256": "7b9c06a9a419ed0171ad4e2876d4083ea8635c0ab910b02a5e7368282440599a",
+          "baseline_geomean_ns": 7832695.3348834785,
+          "candidate_geomean_ns": 7895107.3652314115,
+          "baseline_median_ns": 7819805.5,
+          "candidate_median_ns": 7905428.0,
+          "baseline_mib_s": 1021.3597820371511,
+          "candidate_mib_s": 1013.2857768635948,
+          "candidate_over_baseline": 0.9920948471679086,
+          "candidate_over_baseline_ci95": [
+            0.9862576318122817,
+            0.9984491322271639
+          ],
+          "ab_candidate_over_baseline": 0.995376721415387,
+          "ba_candidate_over_baseline": 0.9888237936462363,
+          "ab_baseline_rss_kib": 10232,
+          "ab_candidate_rss_kib": 10232,
+          "ba_baseline_rss_kib": 10232,
+          "ba_candidate_rss_kib": 10232
+        },
+        "ab_candidate_over_baseline": 1.020260847984158,
+        "ba_candidate_over_baseline": 1.0457442982365046
+      },
+      "control/size/65536": {
+        "time_ratio_geomean": 0.9714271181389793,
+        "throughput_ratio_geomean": 1.0294133047425724,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366908,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.02652115380172,
+          1.0321033707218104
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/xml/65536/19",
+          "group": "control",
+          "name": "xml",
+          "size": "65536",
+          "level": 19,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 4473,
+          "input_sha256": "e32aff2bebf00105a17dd57f5490c1986d17543cee837b42eb56b3e0e6f8e7f1",
+          "encoded_sha256": "dcfe0429cc4e1572decaf39f6dc3b0ef296c83086245db3febccd5f4d4621237",
+          "baseline_geomean_ns": 1900171.7852706586,
+          "candidate_geomean_ns": 1873748.568680168,
+          "baseline_median_ns": 1906950.5,
+          "candidate_median_ns": 1873261.0,
+          "baseline_mib_s": 1052.536415656294,
+          "candidate_mib_s": 1067.379067517453,
+          "candidate_over_baseline": 1.0141017941425858,
+          "candidate_over_baseline_ci95": [
+            1.010354859243344,
+            1.0185513643581723
+          ],
+          "ab_candidate_over_baseline": 1.0235001651873852,
+          "ba_candidate_over_baseline": 1.0047897243816555,
+          "ab_baseline_rss_kib": 3960,
+          "ab_candidate_rss_kib": 4088,
+          "ba_baseline_rss_kib": 3960,
+          "ba_candidate_rss_kib": 4076
+        },
+        "ab_candidate_over_baseline": 1.034296227111954,
+        "ba_candidate_over_baseline": 1.0245534346963459
+      },
+      "control/size/full": {
+        "time_ratio_geomean": 0.9946070457712176,
+        "throughput_ratio_geomean": 1.005422195882999,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366909,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.9909228025096053,
+          1.0204780884313285
+        ],
+        "rows": 4,
+        "weakest_row": {
+          "key": "4096/zstd/xml/full/19",
+          "group": "control",
+          "name": "xml",
+          "size": "full",
+          "level": 19,
+          "read_size": 4096,
+          "write_size": 4096,
+          "iterations": 1,
+          "input_bytes": 5345280,
+          "encoded_bytes": 452941,
+          "input_sha256": "0e82e54e695c1938e4193448022543845b33020c8be6bf3bf3ead2224903e08c",
+          "encoded_sha256": "975a5b16834c86dc20acb4a021ae9283cc19d36c32016e67ec3c032e66f9f18c",
+          "baseline_geomean_ns": 5843546.025552085,
+          "candidate_geomean_ns": 6130593.455012782,
+          "baseline_median_ns": 5875825.0,
+          "candidate_median_ns": 5821859.5,
+          "baseline_mib_s": 872.3566525718235,
+          "candidate_mib_s": 831.5110580088812,
+          "candidate_over_baseline": 0.9531778723271912,
+          "candidate_over_baseline_ci95": [
+            0.9015376077203611,
+            1.004247842476011
+          ],
+          "ab_candidate_over_baseline": 1.0126910512500034,
+          "ba_candidate_over_baseline": 0.897162125776401,
+          "ab_baseline_rss_kib": 30840,
+          "ab_candidate_rss_kib": 31096,
+          "ba_baseline_rss_kib": 30840,
+          "ba_candidate_rss_kib": 30968
+        },
+        "ab_candidate_over_baseline": 1.0211469686672385,
+        "ba_candidate_over_baseline": 0.9899395708862015
+      },
+      "primary": {
+        "time_ratio_geomean": 0.9691964236099656,
+        "throughput_ratio_geomean": 1.0317825939506673,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366910,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0300694622357571,
+          1.0336270148282294
+        ],
+        "rows": 72,
+        "weakest_row": {
+          "key": "65536/zstd/nci/full/19",
+          "group": "primary",
+          "name": "nci",
+          "size": "full",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 33553445,
+          "encoded_bytes": 1664984,
+          "input_sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+          "encoded_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe",
+          "baseline_geomean_ns": 28840151.283516876,
+          "candidate_geomean_ns": 29685573.77960674,
+          "baseline_median_ns": 28789973.5,
+          "candidate_median_ns": 29186064.0,
+          "baseline_mib_s": 1109.531583550959,
+          "candidate_mib_s": 1077.9329704394083,
+          "candidate_over_baseline": 0.9715207628336099,
+          "candidate_over_baseline_ci95": [
+            0.9314570225090713,
+            0.9965365531454898
+          ],
+          "ab_candidate_over_baseline": 0.9391246194355919,
+          "ba_candidate_over_baseline": 1.0050344470620405,
+          "ab_baseline_rss_kib": 121976,
+          "ab_candidate_rss_kib": 122232,
+          "ba_baseline_rss_kib": 122104,
+          "ba_candidate_rss_kib": 122104
+        },
+        "ab_candidate_over_baseline": 1.0326929843626036,
+        "ba_candidate_over_baseline": 1.0308730061109517
+      },
+      "primary/size/1048576": {
+        "time_ratio_geomean": 0.9692840106204279,
+        "throughput_ratio_geomean": 1.031689359406549,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366911,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0291864497728758,
+          1.0341321352033637
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/mozilla/1048576/3",
+          "group": "primary",
+          "name": "mozilla",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529,
+          "input_sha256": "d307112d2151eef3c035e308b0478e831f6039bdd9770bb753207b02e1fd579d",
+          "encoded_sha256": "7b9c06a9a419ed0171ad4e2876d4083ea8635c0ab910b02a5e7368282440599a",
+          "baseline_geomean_ns": 7924060.180990543,
+          "candidate_geomean_ns": 7920675.353555096,
+          "baseline_median_ns": 7967696.5,
+          "candidate_median_ns": 7911273.0,
+          "baseline_mib_s": 1009.5834480398865,
+          "candidate_mib_s": 1010.0148841991485,
+          "candidate_over_baseline": 1.0004273407612796,
+          "candidate_over_baseline_ci95": [
+            0.9958165014452839,
+            1.004181838954221
+          ],
+          "ab_candidate_over_baseline": 1.0214587087302573,
+          "ba_candidate_over_baseline": 0.9798289990466832,
+          "ab_baseline_rss_kib": 10232,
+          "ab_candidate_rss_kib": 10360,
+          "ba_baseline_rss_kib": 10232,
+          "ba_candidate_rss_kib": 10360
+        },
+        "ab_candidate_over_baseline": 1.0347318409266764,
+        "ba_candidate_over_baseline": 1.028655823869752
+      },
+      "primary/size/65536": {
+        "time_ratio_geomean": 0.9637811238012792,
+        "throughput_ratio_geomean": 1.0375799808735295,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366912,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0347728817142408,
+          1.040458797513316
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/ooffice/65536/3",
+          "group": "primary",
+          "name": "ooffice",
+          "size": "65536",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 34220,
+          "input_sha256": "9d30521922187d0a26f56cf2df85001f9585d0d4ec6a0a8797466afcc367f825",
+          "encoded_sha256": "4346ee005bdfc292e499cb674ce7fe4b128d64b12d4fac7f0587ebee4f829644",
+          "baseline_geomean_ns": 6796998.164401202,
+          "candidate_geomean_ns": 6990108.329279911,
+          "baseline_median_ns": 6786771.5,
+          "candidate_median_ns": 6815670.5,
+          "baseline_mib_s": 294.24754158017265,
+          "candidate_mib_s": 286.1185987093323,
+          "candidate_over_baseline": 0.9723737951141871,
+          "candidate_over_baseline_ci95": [
+            0.9519691533206381,
+            0.9904790767761744
+          ],
+          "ab_candidate_over_baseline": 0.9457433716287211,
+          "ba_candidate_over_baseline": 0.9997540831784488,
+          "ab_baseline_rss_kib": 4088,
+          "ab_candidate_rss_kib": 4088,
+          "ba_baseline_rss_kib": 4088,
+          "ba_candidate_rss_kib": 4216
+        },
+        "ab_candidate_over_baseline": 1.0428987884070113,
+        "ba_candidate_over_baseline": 1.0322882993794031
+      },
+      "primary/size/full": {
+        "time_ratio_geomean": 0.9745540797554658,
+        "throughput_ratio_geomean": 1.0261103214004492,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366913,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.021909715817263,
+          1.0303568441691222
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "65536/zstd/nci/full/19",
+          "group": "primary",
+          "name": "nci",
+          "size": "full",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "iterations": 1,
+          "input_bytes": 33553445,
+          "encoded_bytes": 1664984,
+          "input_sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+          "encoded_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe",
+          "baseline_geomean_ns": 28840151.283516876,
+          "candidate_geomean_ns": 29685573.77960674,
+          "baseline_median_ns": 28789973.5,
+          "candidate_median_ns": 29186064.0,
+          "baseline_mib_s": 1109.531583550959,
+          "candidate_mib_s": 1077.9329704394083,
+          "candidate_over_baseline": 0.9715207628336099,
+          "candidate_over_baseline_ci95": [
+            0.9314570225090713,
+            0.9965365531454898
+          ],
+          "ab_candidate_over_baseline": 0.9391246194355919,
+          "ba_candidate_over_baseline": 1.0050344470620405,
+          "ab_baseline_rss_kib": 121976,
+          "ab_candidate_rss_kib": 122232,
+          "ba_baseline_rss_kib": 122104,
+          "ba_candidate_rss_kib": 122104
+        },
+        "ab_candidate_over_baseline": 1.0205721280516962,
+        "ba_candidate_over_baseline": 1.0316785680739258
+      }
+    },
+    "cpu": 4,
+    "source_probe_sha256": {
+      "baseline": "a3b28da29a2cbf8a1ba47cad318b01064d10ce93d8455e2d37994e553eb8a444",
+      "candidate": "a42dcbd41ef2ba3235703c26100b54645c4756cc56a2ca5b079d9d76f902ebaf"
+    },
+    "frozen_manifest_sha256": "24a097ce9827b8f84c79e2992b7a42345d68c2965f1fc04266770322daa8cbb2",
+    "absolute_mib_s": {
+      "primary": {
+        "baseline": 377.0001635135769,
+        "candidate": 388.9822066298642,
+        "reference": 1249.0803186504431,
+        "candidate_over_reference": 0.3114148872749323,
+        "median_candidate_over_baseline": 1.0291236146115597
+      },
+      "control": {
+        "baseline": 411.1520041925225,
+        "candidate": 420.4082996305046,
+        "reference": 1355.7332435859992,
+        "candidate_over_reference": 0.31009662234032,
+        "median_candidate_over_baseline": 1.0281793391123677
+      }
+    },
+    "history_as_output": false,
+    "focus_mib_s": {
+      "65536/zstd/dickens/65536/3": {
+        "baseline": 253.10234664237421,
+        "candidate": 273.4362670579685,
+        "reference": 1060.0938968798778,
+        "candidate_over_baseline": 1.0803387273383345,
+        "candidate_over_reference": 0.2579358940399148
+      },
+      "65536/zstd/ooffice/1048576/19": {
+        "baseline": 187.33200994047684,
+        "candidate": 192.49115281886446,
+        "reference": 730.528606680178,
+        "candidate_over_baseline": 1.0275401031571,
+        "candidate_over_reference": 0.2634957085303248
+      },
+      "65536/zstd/xml/65536/19": {
+        "baseline": 1047.651353042847,
+        "candidate": 1070.5965205994485,
+        "reference": 4197.561433699229,
+        "candidate_over_baseline": 1.0219015300175565,
+        "candidate_over_reference": 0.2550520194902669
+      },
+      "65536/zstd/x-ray/full/19": {
+        "baseline": 176.6466114614933,
+        "candidate": 179.09573369788805,
+        "reference": 603.6702886359241,
+        "candidate_over_baseline": 1.0138645299569113,
+        "candidate_over_reference": 0.2966780659399015
+      }
+    },
+    "weakest_relative_to_libzstd": {
+      "primary": {
+        "key": "65536/zstd/xml/65536/19",
+        "candidate_mib_s": 1070.5965205994485,
+        "reference_mib_s": 4197.561433699229,
+        "candidate_over_reference": 0.2550520194902669
+      },
+      "control": {
+        "key": "4096/zstd/dickens/65536/3",
+        "candidate_mib_s": 276.49763085057685,
+        "reference_mib_s": 1036.0437903552088,
+        "candidate_over_reference": 0.26687832447292537
+      }
+    },
+    "min_caller_buffer_ratio": 0.9977311866359556,
+    "control_pairs": {
+      "deflate_mr_65536_6_cold": 12,
+      "deflate_dickens_full_6_cold": 12,
+      "zstd_nci_65536_19_cold": 12,
+      "zstd_nci_65536_19_prepared": 12,
+      "zstd_mozilla_1048576_3_cold": 24,
+      "zstd_mozilla_1048576_3_prepared": 12,
+      "brotli_x-ray_65536_6_cold": 12,
+      "brotli_samba_full_11_cold": 12
+    },
+    "caller_buffer_pass": true,
+    "isolation": {
+      "sibling_cpu": 12,
+      "sibling_busy_fraction": 0.01105273930545132,
+      "checkpoints": 88,
+      "competing_build_checks": 0
+    },
+    "phase_sibling_busy_fraction": {
+      "source": 0.01105349344978166,
+      "caller-buffer": 0.007640134092149372
+    },
+    "original_phase_sibling_busy_fraction": {
+      "source": 0.01105349344978166
+    },
+    "caller_buffer_directory": "caller-repeat",
+    "caller_buffer_cpu": 1,
+    "caller_buffer_isolation": {
+      "sibling_cpu": 9,
+      "sibling_busy_fraction": 0.0076395385095104455,
+      "checkpoints": 12,
+      "competing_build_checks": 0
+    },
+    "isolation_qualified": false,
+    "weak_row_repeat": null
+  }
+}
