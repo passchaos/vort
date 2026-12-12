@@ -42,6 +42,7 @@ const Counts = struct {
 };
 
 pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
+    try @import("source_encode_interop.zig").verify(allocator, out);
     const plain = try allocator.alloc(u8, large_len + 71);
     defer allocator.free(plain);
     const pattern = "source-backed DEFLATE over short wrapper reads\n";

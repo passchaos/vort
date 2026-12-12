@@ -7,6 +7,7 @@ const prime_bits = @import("prime_bits.zig");
 const resource_budget = @import("resource_budget.zig");
 const allocator_identity = @import("../../../io/requested_heap_budget/identity.zig");
 const shared_budget = @import("../../../io/requested_heap_budget.zig");
+const wire_output = @import("wire_output.zig");
 
 /// Only these factories lend the private raw bridge to a format adapter. The
 /// public raw entrypoints always perform their own complete borrow admission.
@@ -312,6 +313,20 @@ pub fn Encoder(comptime Codec: type) type {
         pub fn matchFinderSnapshot(self: *const Self) MatchFinderSnapshot {
             return self.match_finder.snapshot();
         }
+        pub fn pendingOutputLen(self: *const Self) usize {
+            return wire_output.pendingLen(self);
+        }
+
+        /// Lend ready wire until the next mutating call. Zero takes all ready
+        /// bytes. Step again after draining to acknowledge a flush or finish.
+        pub fn takeOutput(self: *Self, limit: usize) Error![]const u8 {
+            const available = self.pendingOutputLen();
+            const n = if (limit == 0) available else @min(limit, available);
+            if (n == 0) return &.{};
+            try step_borrows.validate(self, &.{}, &.{});
+            try self.admitResources(&.{}, &.{});
+            return wire_output.consume(self, n);
+        }
         pub fn snapshot(self: *const Self) Snapshot {
             const managed_valid = self.managedParamsValid();
             const managed_active = if (managed_valid)
@@ -557,18 +572,14 @@ pub fn Encoder(comptime Codec: type) type {
             var input_read: usize = 0;
             var output_written: usize = 0;
             while (true) {
-                if (self.pending_offset != self.pending.items.len) {
-                    const remaining = self.pending.items[self.pending_offset..];
-                    const n = @min(output_limit - output_written, remaining.len);
+                const available = self.pendingOutputLen();
+                if (available != 0) {
+                    const n = @min(output_limit - output_written, available);
                     if (n == 0) return result(input_read, output_written, .need_output);
-                    const total_output = try core.stream_count.addLocal(self.total_output, n);
-                    @memcpy(output[output_written..][0..n], remaining[0..n]);
-                    self.pending_offset += n;
+                    const bytes = try wire_output.consume(self, n);
+                    @memcpy(output[output_written..][0..n], bytes);
                     output_written += n;
-                    self.total_output = total_output;
-                    if (self.pending_offset != self.pending.items.len) return result(input_read, output_written, .need_output);
-                    self.pending.clearRetainingCapacity();
-                    self.pending_offset = 0;
+                    if (n != available) return result(input_read, output_written, .need_output);
                     if (output_written == output_limit and output.len != 0) return result(input_read, output_written, .need_output);
                 }
 

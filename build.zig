@@ -935,6 +935,9 @@ pub fn build(b: *std.Build) void {
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-source-member-checkpoint", "Deflate source member checkpoint", "Validate gzip callback member checkpoint resume");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-source-verified", "Deflate verified source", "Validate gzip callback output after member verification");
     wasm_check_step.dependOn(deflate_source_decode_wasm);
+    const deflate_source_encode_wasm = b.step("check-deflate-source-encode-wasm", "Compile Deflate callback encoding contracts for WASI");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_encode_wasm, "deflate", "deflate-source-encode", "Deflate source encode contracts", "Validate retryable Raw Deflate, zlib and gzip source encoding");
+    wasm_check_step.dependOn(deflate_source_encode_wasm);
     wasm_check_step.dependOn(@import("build/zstd_huffman_fallback.zig").register(b, target, optimize));
     const zstd_external_sequence_wasm = b.step("check-zstd-external-sequence-wasm", "Compile Zstd external sequence encoding for WASI");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_external_sequence_wasm, "zstd", "zstd-external-sequence", "Zstd external sequence encoding", "Validate Zstd external match sequences and block boundaries");

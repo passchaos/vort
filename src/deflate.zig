@@ -517,6 +517,15 @@ const IncrementalGzipBestEncoderCodec = struct {
 };
 
 pub const GzipIncrementalBestEncoder = incremental_fixed_encoder.GzipEncoder(IncrementalGzipBestEncoderCodec);
+const source_encoder = @import("deflate/encode/source.zig");
+pub const RawDeflateSourceEncoder = source_encoder.Encoder(RawDeflateIncrementalBestEncoder);
+pub const ZlibSourceEncoder = source_encoder.Encoder(ZlibIncrementalBestEncoder);
+pub const GzipSourceEncoder = source_encoder.Encoder(GzipIncrementalBestEncoder);
+
+test "Deflate source encode contracts" {
+    try @import("deflate/encode/source_tests.zig").contracts(@This());
+}
+
 pub const RawDeflateIncrementalStoredDecoder = incremental_stored_decoder.Decoder;
 pub const RawDeflateIncrementalFixedLiteralDecoder = incremental_fixed_literal_decoder.Decoder;
 pub const RawDeflateSourceDecoder = @import("deflate/decode/source.zig").Decoder(RawDeflateIncrementalFixedLiteralDecoder);

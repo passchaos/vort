@@ -5,6 +5,7 @@ const Count = core.StreamCount;
 const step_borrows = @import("step_borrows.zig");
 const resource_budget = @import("resource_budget.zig");
 const wrapper_resources = @import("wrapper_resources.zig");
+const wire_output = @import("wire_output.zig");
 
 /// Upper bound of one raw pending batch copied through stack storage.
 const raw_batch = 4096;
@@ -181,7 +182,7 @@ pub fn Encoder(comptime Codec: type, comptime step_raw: anytype) type {
                 .output_written = self.stream_output,
                 .member_input = self.total_input,
                 .member_output = self.total_output,
-                .pending_output = std.math.add(usize, self.pending.items.len - self.pending_offset, raw_snapshot.pending_output) catch std.math.maxInt(usize),
+                .pending_output = self.pendingOutputLen(),
                 .pending_bits = raw_snapshot.pending_bits,
                 .active_params = raw_snapshot.active_params,
                 .requested_params = raw_snapshot.requested_params,
@@ -197,6 +198,15 @@ pub fn Encoder(comptime Codec: type, comptime step_raw: anytype) type {
         }
         pub fn memorySnapshot(self: *const Self) resource_budget.Snapshot {
             return self.raw.memorySnapshot();
+        }
+        pub fn pendingOutputLen(self: *const Self) usize {
+            return wire_output.wrappedPendingLen(self);
+        }
+
+        /// Lend the next contiguous span in wrapper order. Zero takes all
+        /// bytes in that span. Step again to advance flush or finish.
+        pub fn takeOutput(self: *Self, limit: usize) Error![]const u8 {
+            return wire_output.takeWrapped(self, limit);
         }
         /// Request zlib-compatible compression parameters for subsequent raw
         /// DEFLATE blocks without resetting the member checksum or history.
@@ -280,20 +290,10 @@ pub fn Encoder(comptime Codec: type, comptime step_raw: anytype) type {
 
         /// Copy pending bytes into the remaining window. Returns the count.
         fn drainPending(self: *Self, output: []u8, output_written: usize) Error!usize {
-            if (self.pending_offset == self.pending.items.len) return 0;
-            const remaining = self.pending.items[self.pending_offset..];
-            const n = @min(output.len - output_written, remaining.len);
+            const n = @min(output.len - output_written, wire_output.pendingLen(self));
             if (n == 0) return 0;
-            const next_total = try counts.addLocal(self.total_output, n);
-            const next_stream = try counts.addLocal(self.stream_output, n);
-            @memcpy(output[output_written..][0..n], remaining[0..n]);
-            self.pending_offset += n;
-            self.total_output = next_total;
-            self.stream_output = next_stream;
-            if (self.pending_offset == self.pending.items.len) {
-                self.pending.clearRetainingCapacity();
-                self.pending_offset = 0;
-            }
+            const bytes = try wire_output.consume(self, n);
+            @memcpy(output[output_written..][0..n], bytes);
             return n;
         }
 

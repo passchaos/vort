@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Raw Deflate, zlib and gzip support resumable callback encoding, borrowed
+  wire output and independent stream or member reuse.
+  [Callback encoding](formats/deflate-source-encode.md)
 - Zstd callback encoding can interleave source-backed skippable frames with
   data frames, enforce cumulative caps and resume partial delivery.
   [Skippable callback frames](formats/zstd-source-encode.md#interleave-skippable-frames)
