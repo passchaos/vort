@@ -526,6 +526,10 @@ test "Deflate source encode contracts" {
     try @import("deflate/encode/source_tests.zig").contracts(@This());
 }
 
+test "Deflate source parameter contracts" {
+    try @import("deflate/encode/source_params_tests.zig").contracts(@This());
+}
+
 pub const RawDeflateIncrementalStoredDecoder = incremental_stored_decoder.Decoder;
 pub const RawDeflateIncrementalFixedLiteralDecoder = incremental_fixed_literal_decoder.Decoder;
 pub const RawDeflateSourceDecoder = @import("deflate/decode/source.zig").Decoder(RawDeflateIncrementalFixedLiteralDecoder);

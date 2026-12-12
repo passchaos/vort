@@ -12,9 +12,12 @@ pub fn Encoder(comptime Incremental: type) type {
     const wrapped = @hasField(Incremental, "raw");
     const gzip = @hasDecl(Incremental, "nextMemberWithOptions");
     const Raw = if (wrapped) @FieldType(Incremental, "raw") else Incremental;
+    const ParameterSet = @typeInfo(@FieldType(Incremental.Snapshot, "active_params")).optional.child;
     return struct {
         const Self = @This();
         pub const Error = Incremental.Error || byte_source.Error || byte_sink.Error || error{InvalidStreamState};
+        pub const Params = ParameterSet;
+        pub const ParamsError = Error || Incremental.ParamsError;
         pub const InputRange = transport.InputRange;
         pub const FlushMode = enum { block, partial, sync, full };
         pub const Options = struct {
@@ -33,6 +36,8 @@ pub fn Encoder(comptime Incremental: type) type {
             pending_output: usize,
             stream_count: u64,
             done: bool,
+            active_params: ?Params = null,
+            pending_params: ?Params = null,
         };
         pub const Result = struct {
             input_read: u64,
@@ -41,7 +46,15 @@ pub fn Encoder(comptime Incremental: type) type {
             stream_count: u64,
         };
 
-        const State = union(enum) { ready, input: transport.Input, flushing: FlushMode, finishing, done };
+        const ParamsChange = struct { requested: Params, previous: ?Params };
+        const State = union(enum) {
+            ready,
+            input: transport.Input,
+            flushing: FlushMode,
+            changing_params: ParamsChange,
+            finishing,
+            done,
+        };
 
         encoder: Incremental,
         scratch: []u8,
@@ -93,6 +106,8 @@ pub fn Encoder(comptime Incremental: type) type {
                 .pending_output = self.pending.len +| self.encoder.pendingOutputLen(),
                 .stream_count = self.stream_count,
                 .done = self.state == .done,
+                .active_params = if (self.state == .changing_params) self.state.changing_params.previous else self.encoder.snapshot().active_params,
+                .pending_params = if (self.state == .changing_params) self.state.changing_params.requested else null,
             };
         }
 
@@ -167,6 +182,26 @@ pub fn Encoder(comptime Incremental: type) type {
             self.state = .ready;
         }
 
+        /// Select parameters for subsequent input. When the encoder ends an
+        /// old-parameter block, complete its delivery before accepting more
+        /// input. Retry a failed delivery with the same parameter values.
+        pub fn setParams(self: *Self, params: Params, sink: byte_sink.Sink) ParamsError!void {
+            switch (self.state) {
+                .ready => {},
+                .changing_params => |change| if (!std.meta.eql(change.requested, params)) return error.InvalidStreamState,
+                else => return error.InvalidStreamState,
+            }
+            try self.admit(sink);
+            if (self.state == .ready) {
+                const previous = self.encoder.snapshot().active_params;
+                try self.encoder.requestParams(params);
+                if (!self.encoder.snapshot().params_boundary_pending) return;
+                self.state = .{ .changing_params = .{ .requested = params, .previous = previous } };
+            }
+            try self.driveControl(sink);
+            self.state = .ready;
+        }
+
         /// Finish the stream or member. Sink length remains caller-controlled.
         pub fn finish(self: *Self, sink: byte_sink.Sink) Error!Result {
             if (self.state != .done) {
@@ -235,7 +270,7 @@ pub fn Encoder(comptime Incremental: type) type {
             while (true) {
                 try self.publish(sink);
                 switch ((try self.encoder.step(&.{}, &.{})).status) {
-                    .need_input => if (self.state == .flushing) return else return error.InvalidStreamState,
+                    .need_input => if (self.state == .flushing or self.state == .changing_params) return else return error.InvalidStreamState,
                     .done => if (self.state == .finishing) return else return error.InvalidStreamState,
                     .need_output => if (self.encoder.pendingOutputLen() == 0) return error.InvalidStreamState,
                 }

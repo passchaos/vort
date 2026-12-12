@@ -30,6 +30,23 @@ wrapper stream the checksum continues over all accepted plaintext.
 bit-oriented boundaries. `finish` delivers the final block and any wrapper
 footer. The caller commits the destination length separately.
 
+## Change compression parameters in an open stream
+
+`setParams(params, sink)` selects the compression level and strategy for
+subsequent input. It can apply a compatible change immediately. When the
+codec ends an old-parameter block, the adapter delivers its ready bytes
+before completing the call. The bit stream, match history and wrapper
+checksum carry through the change.
+
+If the sink fails during that delivery, retry `setParams` with the same
+parameter values. `snapshot().active_params` shows the previous selection
+and `snapshot().pending_params` shows the requested selection until all
+ready bytes from the transition are acknowledged. Then the adapter accepts
+new input. The parameter boundary uses block semantics. Call `flush` for
+a byte-aligned prefix. [zlib-ng `deflateParams` implementation](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/deflate.c#L627)
+
+## Reuse, limits and retry
+
 After `finish`, `nextStream(options, expected_input_len, dictionary)` reuses
 the workspace for an independent stream or gzip member. Pass a null pledge
 for the next stream when its plaintext length is open. Each successful
@@ -51,6 +68,7 @@ acknowledge a flush or finish. [zlib-ng flush and finish contract](https://githu
 
 ```sh
 zig build -j2 test-deflate-source-encode test-deflate-source-encode-wasm
+zig build -j2 test-deflate-source-params test-deflate-source-params-wasm
 zig build -j2 -Dtarget=x86-linux test-deflate-source-encode
 zig build -j2 run-deflate-wrapped-source-decode-diff
 ```

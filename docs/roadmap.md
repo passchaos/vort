@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Deflate callback encoding can change level and strategy inside a stream,
+  with retryable delivery of the preceding block.
+  [Parameter switching](formats/deflate-source-encode.md#change-compression-parameters-in-an-open-stream)
 - Raw Deflate, zlib and gzip support resumable callback encoding, borrowed
   wire output and independent stream or member reuse.
   [Callback encoding](formats/deflate-source-encode.md)
