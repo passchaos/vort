@@ -7201,6 +7201,20 @@ pub fn build(b: *std.Build) void {
         }),
     });
     b.step("build-zstd-encode-bench", "Build the allocating encoder comparison").dependOn(&b.addInstallArtifact(zstd_encode_bench_exe, .{}).step);
+    const zstd_stable_input_bench = b.addExecutable(.{
+        .name = "vort-zstd-stable-input-bench",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/zstd/stable_input_bench.zig"),
+            .target = target,
+            .optimize = .ReleaseFast,
+            .imports = &.{
+                .{ .name = "vort_zstd", .module = zstd_encode_bench_mod },
+                .{ .name = "benchmark_provenance", .module = benchmark_provenance_mod },
+            },
+        }),
+    });
+    b.step("build-zstd-stable-input-bench", "Build the paired stable and copied input benchmark")
+        .dependOn(&b.addInstallArtifact(zstd_stable_input_bench, .{}).step);
     const run_zstd_encode_bench = b.addRunArtifact(zstd_encode_bench_exe);
     if (b.args) |args| run_zstd_encode_bench.addArgs(args);
     const zstd_encode_bench_step = b.step("run-zstd-encode-bench", "Compare Zstd encoding with runtime libzstd");
