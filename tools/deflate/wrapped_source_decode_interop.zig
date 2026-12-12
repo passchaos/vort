@@ -9,6 +9,8 @@ const ZlibVerified = codec.ZlibVerifiedSourceDecoder;
 const Gzip = codec.GzipSourceDecoder;
 const Auto = codec.ZlibOrGzipSourceDecoder;
 const AutoVerified = codec.ZlibOrGzipVerifiedSourceDecoder;
+const AutoIncremental = codec.ZlibOrGzipIncrementalDecoder;
+const AutoCheckpoint = AutoIncremental.DetectedMemberCheckpoint;
 const MemberCheckpoint = Gzip.MemberCheckpoint;
 const HeaderEvent = codec.GzipIncrementalDecoder.HeaderEvent;
 const Source = @typeInfo(@TypeOf(Gzip.pump)).@"fn".params[1].type.?;
@@ -44,6 +46,7 @@ const Counts = struct {
     zlib_verified_cases: usize = 0,
     gzip_checkpoint_cases: usize = 0,
     gzip_verified_cases: usize = 0,
+    fixed_format_restore_cases: usize = 0,
 };
 
 pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
@@ -69,6 +72,7 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
     if (auto_counts.libz_members != 11 or auto_counts.vort_streams != 11 or
         auto_counts.libz_suffixes == 0 or auto_counts.vort_suffixes == 0 or
         auto_counts.dictionary_requests != 1 or auto_counts.source_retries != 2 or auto_counts.sink_retries != 2 or
+        auto_counts.zlib_checkpoint_cases != 2 or auto_counts.gzip_checkpoint_cases != 2 or auto_counts.fixed_format_restore_cases != 2 or
         auto_counts.zlib_verified_cases != 1 or auto_counts.gzip_verified_cases != 1 or auto_counts.footer_failures != 2)
         return error.MissingAutoWrappedSourceDecodeCoverage;
 
@@ -79,15 +83,17 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
             "auto_libz_members={d} auto_vort_streams={d} auto_libz_suffixes={d} auto_vort_suffixes={d} " ++
             "auto_dictionary_requests={d} auto_source_retries={d} auto_sink_retries={d} " ++
             "gzip_checkpoint_cases={d} gzip_verified_cases={d} zlib_checkpoint_cases={d} zlib_verified_cases={d} " ++
+            "auto_detected_zlib_checkpoint_cases={d} auto_detected_gzip_checkpoint_cases={d} auto_fixed_format_restore_cases={d} " ++
             "auto_verified_zlib_cases={d} auto_verified_gzip_cases={d} auto_verified_footer_failures={d}\n",
         .{
-            std.mem.span(C.zlibVersion()),   counts.libz_members,             counts.vort_streams,          counts.large_streams,
-            counts.libz_suffixes,            counts.vort_suffixes,            counts.short_reads,           counts.short_writes,
-            counts.concatenated,             counts.dictionary_requests,      counts.footer_failures,       counts.source_retries,
-            counts.sink_retries,             auto_counts.libz_members,        auto_counts.vort_streams,     auto_counts.libz_suffixes,
-            auto_counts.vort_suffixes,       auto_counts.dictionary_requests, auto_counts.source_retries,   auto_counts.sink_retries,
-            counts.gzip_checkpoint_cases,    counts.gzip_verified_cases,      counts.zlib_checkpoint_cases, counts.zlib_verified_cases,
-            auto_counts.zlib_verified_cases, auto_counts.gzip_verified_cases, auto_counts.footer_failures,
+            std.mem.span(C.zlibVersion()),     counts.libz_members,               counts.vort_streams,                    counts.large_streams,
+            counts.libz_suffixes,              counts.vort_suffixes,              counts.short_reads,                     counts.short_writes,
+            counts.concatenated,               counts.dictionary_requests,        counts.footer_failures,                 counts.source_retries,
+            counts.sink_retries,               auto_counts.libz_members,          auto_counts.vort_streams,               auto_counts.libz_suffixes,
+            auto_counts.vort_suffixes,         auto_counts.dictionary_requests,   auto_counts.source_retries,             auto_counts.sink_retries,
+            counts.gzip_checkpoint_cases,      counts.gzip_verified_cases,        counts.zlib_checkpoint_cases,           counts.zlib_verified_cases,
+            auto_counts.zlib_checkpoint_cases, auto_counts.gzip_checkpoint_cases, auto_counts.fixed_format_restore_cases, auto_counts.zlib_verified_cases,
+            auto_counts.gzip_verified_cases,   auto_counts.footer_failures,
         },
     );
 }
@@ -157,7 +163,13 @@ fn checkWrapper(comptime wrapper: Wrapper, allocator: std.mem.Allocator, plain: 
         try checkGzipVerifiedSource(allocator, first, second, plain, counts);
     }
     try checkFooterFailures(wrapper, allocator, reference_wire, primary, counts);
-    try checkAutoVerifiedSource(wrapper, allocator, first, second, plain, auto_counts);
+    const members = [_]MemberSample{
+        .{ .wire_len = first.wire_len, .plain = first.plain },
+        .{ .wire_len = second.wire_len, .plain = second.plain },
+    };
+    const checkpoints = try traceAutoMembers(wrapper, two_members, &members, uneven);
+    try checkAutoVerifiedSource(wrapper, allocator, first, second, plain, &checkpoints, auto_counts);
+    try checkAutoMemberCheckpoints(wrapper, allocator, first, second, plain, &checkpoints, auto_counts);
 }
 
 fn checkGzipVerifiedSource(allocator: std.mem.Allocator, first: DecodeCase, second: DecodeCase, plain: []const u8, counts: *Counts) !void {
@@ -244,17 +256,28 @@ fn checkGzipVerifiedSource(allocator: std.mem.Allocator, first: DecodeCase, seco
     }
 }
 
-fn checkAutoVerifiedSource(comptime wrapper: Wrapper, allocator: std.mem.Allocator, first: DecodeCase, second: DecodeCase, plain: []const u8, counts: *Counts) !void {
-    errdefer std.log.err("verified auto source differential wrapper={s}", .{@tagName(wrapper)});
+const MemberSample = struct { wire_len: usize, plain: []const u8 };
+
+fn traceAutoMembers(comptime wrapper: Wrapper, bytes: []const u8, members: anytype, schedule: Schedule) ![members.len]AutoCheckpoint {
     const format: codec.ZlibOrGzipFormat = if (wrapper == .zlib) .zlib else .gzip;
-    var checkpoints: [2]AutoVerified.MemberCheckpoint = undefined;
+    var stream: C.z_stream = std.mem.zeroes(C.z_stream);
+    if (C.inflateInit2_(&stream, auto_window_bits, C.ZLIB_VERSION, @sizeOf(C.z_stream)) != C.Z_OK)
+        return error.LibzInflateInit;
+    defer _ = C.inflateEnd(&stream);
+    var checkpoints: [members.len]AutoCheckpoint = undefined;
+    var delivered: usize = 0;
     var input_read: usize = 0;
     var output_written: usize = 0;
-    for ([_]DecodeCase{ first, second }, &checkpoints, 1..) |member, *checkpoint, index| {
-        const reply = try inflateReference(auto_window_bits, member.bytes, member.plain, null, uneven, null);
+    for (members, &checkpoints, 1..) |member, *checkpoint, index| {
+        errdefer std.log.err("libz auto source checkpoint member={d}", .{index});
+        // Keep the unread suffix and reset only the member decoder.
+        if (index != 1 and C.inflateReset(&stream) != C.Z_OK) return error.LibzInflateReset;
+        if (delivered - stream.avail_in != input_read) return error.LibzAutoMemberResetInput;
+        const reply = try inflateReferenceMember(&stream, &delivered, auto_window_bits, bytes, member.plain, null, schedule, null);
         if (reply.verdict != .complete or reply.format != wrapper or
-            reply.input_read != member.wire_len or reply.output_written != member.plain.len)
-            return error.LibzAutoVerifiedBoundaryMismatch;
+            reply.input_read != member.wire_len or reply.output_written != member.plain.len or
+            stream.total_in != reply.input_read or stream.total_out != reply.output_written)
+            return error.LibzAutoMemberBoundaryMismatch;
         checkpoint.* = .{
             .format = format,
             .input_read = input_read + reply.input_read,
@@ -266,6 +289,142 @@ fn checkAutoVerifiedSource(comptime wrapper: Wrapper, allocator: std.mem.Allocat
         input_read += reply.input_read;
         output_written += reply.output_written;
     }
+    return checkpoints;
+}
+
+fn checkAutoMemberCheckpoints(comptime wrapper: Wrapper, allocator: std.mem.Allocator, first: DecodeCase, second: DecodeCase, plain: []const u8, checkpoints: *const [2]AutoCheckpoint, counts: *Counts) !void {
+    errdefer std.log.err("auto source member checkpoint wrapper={s}", .{@tagName(wrapper)});
+    try checkVortAutoCheckpoints(first.bytes, plain, uneven, checkpoints);
+
+    const empty = try reference.deflate(allocator, wrapper, "", null);
+    defer allocator.free(empty);
+    const bytes = try std.mem.concat(allocator, u8, &.{ first.bytes[0..first.wire_len], empty, second.bytes });
+    defer allocator.free(bytes);
+    const members = [_]MemberSample{
+        .{ .wire_len = first.wire_len, .plain = first.plain },
+        .{ .wire_len = empty.len, .plain = "" },
+        .{ .wire_len = second.wire_len, .plain = second.plain },
+    };
+    const wide: Schedule = .{ .read_chunk = source_max, .write_chunk = tiny.write_chunk };
+    const three = try traceAutoMembers(wrapper, bytes, &members, wide);
+    try checkVortAutoCheckpoints(bytes, plain, wide, &three);
+    if (wrapper == .zlib) counts.zlib_checkpoint_cases += 2 else counts.gzip_checkpoint_cases += 2;
+
+    try checkAutoFixedFormatRestore(wrapper, allocator, first, second.plain, checkpoints[0]);
+    counts.fixed_format_restore_cases += 1;
+}
+
+fn autoMemberOptions(bytes: []const u8, plain: []const u8, member_count: usize) Auto.Options {
+    return .{
+        .input_offset = input_offset,
+        .input_len = bytes.len,
+        .output_offset = output_offset,
+        .decode = .{ .allow_concatenated = true, .allow_trailing_data = true, .expected_output_len = plain.len, .max_output_len = plain.len, .max_members = member_count },
+    };
+}
+
+fn checkVortAutoCheckpoints(bytes: []const u8, plain: []const u8, schedule: Schedule, checkpoints: []const AutoCheckpoint) !void {
+    errdefer std.log.err("auto source checkpoint members={d} read={d} write={d}", .{ checkpoints.len, schedule.read_chunk, schedule.write_chunk });
+    const options = autoMemberOptions(bytes, plain, checkpoints.len);
+    var input: Input = .{ .bytes = bytes, .chunk_size = schedule.read_chunk, .fail_at = null };
+    var output: Output = .{ .expected = plain, .chunk_size = schedule.write_chunk, .fail_at = null };
+    var history: [window_len]u8 = undefined;
+    var scratch: [127]u8 = undefined;
+    var decoder = try Auto.init(options, &history, &scratch);
+    if (decoder.detectedMemberCheckpoint() != null) return error.UnexpectedVortAutoMemberCheckpoint;
+    const saved = try checkAutoMemberPause(&decoder, &input, &output, checkpoints[0]);
+    try checkRemainingAutoMembers(&decoder, &input, &output, checkpoints[1..]);
+
+    for ([_]bool{ false, true }) |from_decoder| {
+        errdefer std.log.err("auto source checkpoint restore from_decoder={}", .{from_decoder});
+        // Recreate caller state at the footer and discard any prefetched input.
+        input = .{ .bytes = bytes, .chunk_size = schedule.read_chunk, .fail_at = null, .delivered = @intCast(saved.input_read) };
+        output = .{ .expected = plain, .chunk_size = schedule.write_chunk, .fail_at = null, .written = @intCast(saved.output_written) };
+        @memset(&history, 0xa5);
+        @memset(&scratch, 0xa5);
+        decoder = if (from_decoder) blk: {
+            const fresh = try AutoIncremental.init(options.decode, &history);
+            break :blk try Auto.initFromDecoderAtDetectedMemberCheckpoint(.{
+                .input_offset = options.input_offset,
+                .input_len = options.input_len,
+                .output_offset = options.output_offset,
+            }, fresh, &scratch, saved);
+        } else try Auto.initAtDetectedMemberCheckpoint(options, &history, &scratch, saved);
+        try checkAutoMemberState(&decoder, &input, &output, saved);
+        try checkRemainingAutoMembers(&decoder, &input, &output, checkpoints[1..]);
+    }
+}
+
+fn checkAutoMemberPause(decoder: *Auto, input: *Input, output: *Output, expected: AutoCheckpoint) !AutoCheckpoint {
+    errdefer std.log.err("auto source paused member={d}", .{expected.member_count});
+    const boundary = switch (try decoder.pumpToDetectedMemberBoundary(input.source(), output.sink(), null)) {
+        .member_boundary => |boundary| boundary,
+        .done => return error.MissingVortAutoMemberBoundary,
+    };
+    if (!std.meta.eql(boundary, expected)) return error.VortAutoMemberBoundaryMismatch;
+    try checkAutoMemberState(decoder, input, output, expected);
+    return boundary;
+}
+
+fn checkAutoMemberState(decoder: *Auto, input: *const Input, output: *const Output, expected: AutoCheckpoint) !void {
+    const current = decoder.detectedMemberCheckpoint() orelse return error.MissingVortAutoMemberCheckpoint;
+    const snapshot = decoder.snapshot();
+    const wrapped = decoder.decodeSnapshot();
+    if (!std.meta.eql(current, expected) or wrapped.format != expected.format or
+        wrapped.member_end_offset != expected.input_read or wrapped.total_input != expected.input_read or
+        wrapped.total_output != expected.output_written or output.written != expected.output_written or
+        snapshot.input_read != expected.input_read or input.delivered < expected.input_read or
+        snapshot.buffered_input != input.delivered - expected.input_read or
+        snapshot.decoded_output != expected.output_written or snapshot.output_written != expected.output_written or
+        snapshot.pending_output != 0 or snapshot.done)
+        return error.VortAutoMemberCheckpointMismatch;
+}
+
+fn checkRemainingAutoMembers(decoder: *Auto, input: *Input, output: *Output, checkpoints: []const AutoCheckpoint) !void {
+    for (checkpoints) |checkpoint| {
+        _ = try checkAutoMemberPause(decoder, input, output, checkpoint);
+        if (checkpoint.member_output == 0 and input.delivered <= checkpoint.input_read)
+            return error.MissingVortAutoMemberLookahead;
+    }
+    try checkAutoMemberCompletion(decoder, input, output, checkpoints[checkpoints.len - 1]);
+}
+
+fn checkAutoMemberCompletion(decoder: *Auto, input: *Input, output: *Output, expected: AutoCheckpoint) !void {
+    const done = switch (try decoder.pumpToDetectedMemberBoundary(input.source(), output.sink(), null)) {
+        .member_boundary => return error.UnexpectedVortAutoMemberBoundary,
+        .done => |done| done,
+    };
+    try checkWrappedCompletion(done, output, expected);
+    const wrapped = decoder.decodeSnapshot();
+    if (wrapped.format != expected.format or wrapped.member_end_offset != expected.input_read or !wrapped.done)
+        return error.VortAutoMemberCompletionMismatch;
+}
+
+fn checkAutoFixedFormatRestore(comptime wrapper: Wrapper, allocator: std.mem.Allocator, first: DecodeCase, other_plain: []const u8, saved: AutoCheckpoint) !void {
+    const opposite: Wrapper = if (wrapper == .zlib) .gzip else .zlib;
+    const other = try reference.deflate(allocator, opposite, other_plain, null);
+    defer allocator.free(other);
+    const bytes = try std.mem.concat(allocator, u8, &.{ first.bytes[0..first.wire_len], other });
+    defer allocator.free(bytes);
+    const tail = bytes[first.wire_len..];
+    const detected = try inflateReference(auto_window_bits, tail, other_plain, null, uneven, null);
+    const fixed = try inflateReference(reference.bits(wrapper), tail, "", null, uneven, null);
+    if (detected.verdict != .complete or detected.format != opposite or detected.input_read != other.len or
+        detected.output_written != other_plain.len or fixed.verdict != .corrupt or fixed.output_written != 0)
+        return error.LibzAutoMemberFormatMismatch;
+
+    const options = autoMemberOptions(bytes, first.plain, 2);
+    var input: Input = .{ .bytes = bytes, .chunk_size = uneven.read_chunk, .fail_at = null, .delivered = @intCast(saved.input_read) };
+    var output: Output = .{ .expected = first.plain, .chunk_size = uneven.write_chunk, .fail_at = null, .written = @intCast(saved.output_written) };
+    var history: [window_len]u8 = undefined;
+    var scratch: [127]u8 = undefined;
+    var restored = try Auto.initAtDetectedMemberCheckpoint(options, &history, &scratch, saved);
+    try checkAutoMemberCompletion(&restored, &input, &output, saved);
+    if (output.write_calls != 0) return error.VortAutoFixedFormatOutput;
+}
+
+fn checkAutoVerifiedSource(comptime wrapper: Wrapper, allocator: std.mem.Allocator, first: DecodeCase, second: DecodeCase, plain: []const u8, checkpoints: *const [2]AutoCheckpoint, counts: *Counts) !void {
+    errdefer std.log.err("verified auto source differential wrapper={s}", .{@tagName(wrapper)});
     const options: AutoVerified.Options = .{
         .input_offset = input_offset,
         .input_len = first.bytes.len,
@@ -287,7 +446,7 @@ fn checkAutoVerifiedSource(comptime wrapper: Wrapper, allocator: std.mem.Allocat
     const corrupted = try allocator.dupe(u8, first.bytes);
     defer allocator.free(corrupted);
     const footer_len: usize = if (wrapper == .zlib) 4 else 8;
-    corrupted[input_read - footer_len] ^= 1;
+    corrupted[@as(usize, @intCast(checkpoints[1].input_read)) - footer_len] ^= 1;
     const reply = try inflateReference(auto_window_bits, corrupted[first.wire_len..], second.plain, null, uneven, null);
     if (reply.verdict != .corrupt or reply.format != wrapper or
         reply.input_read != second.wire_len - footer_len + 4 or reply.output_written != second.plain.len)
@@ -831,25 +990,30 @@ fn inflateReference(bits: c_int, bytes: []const u8, plain: []const u8, dictionar
     if (C.inflateInit2_(&stream, bits, C.ZLIB_VERSION, @sizeOf(C.z_stream)) != C.Z_OK)
         return error.LibzInflateInit;
     defer _ = C.inflateEnd(&stream);
+    var delivered: usize = 0;
+    return inflateReferenceMember(&stream, &delivered, bits, bytes, plain, dictionary, schedule, header_capture);
+}
+
+fn inflateReferenceMember(stream: *C.z_stream, delivered: *usize, bits: c_int, bytes: []const u8, plain: []const u8, dictionary: ?[]const u8, schedule: Schedule, header_capture: ?*C.gz_header) !ReferenceResult {
     var detected_header: C.gz_header = std.mem.zeroes(C.gz_header);
     const header = header_capture orelse &detected_header;
-    if ((bits == auto_window_bits or header_capture != null) and C.inflateGetHeader(&stream, header) != C.Z_OK)
+    if ((bits == auto_window_bits or header_capture != null) and C.inflateGetHeader(stream, header) != C.Z_OK)
         return error.LibzInflateGetHeader;
-    var delivered: usize = 0;
+    const member_offset = delivered.* - stream.avail_in;
     var written: usize = 0;
     var dictionary_request_offset: ?usize = null;
     var output: [sink_max]u8 = undefined;
     const verdict: Verdict = while (true) {
-        if (stream.avail_in == 0 and delivered < bytes.len) {
-            const n = @min(bytes.len - delivered, schedule.read_chunk);
-            stream.next_in = @constCast(bytes[delivered..].ptr);
+        if (stream.avail_in == 0 and delivered.* < bytes.len) {
+            const n = @min(bytes.len - delivered.*, schedule.read_chunk);
+            stream.next_in = @constCast(bytes[delivered.*..].ptr);
             stream.avail_in = @intCast(n);
-            delivered += n;
+            delivered.* += n;
         }
         const before = stream.avail_in;
         stream.next_out = &output;
         stream.avail_out = @intCast(schedule.write_chunk);
-        const status = C.inflate(&stream, C.Z_NO_FLUSH);
+        const status = C.inflate(stream, C.Z_NO_FLUSH);
         const n = schedule.write_chunk - stream.avail_out;
         if (n > plain.len - written or !std.mem.eql(u8, output[0..n], plain[written..][0..n]))
             return error.LibzWrappedDecodeOutput;
@@ -860,25 +1024,25 @@ fn inflateReference(bits: c_int, bytes: []const u8, plain: []const u8, dictionar
             C.Z_NEED_DICT => {
                 const dict = dictionary orelse return error.UnexpectedLibzDictionary;
                 // Z_NEED_DICT can return before inflate updates total_in.
-                const request_offset = delivered - stream.avail_in;
+                const request_offset = delivered.* - stream.avail_in - member_offset;
                 if (dictionary_request_offset != null or written != 0 or request_offset != 6 or
                     stream.adler != reference.adler(dict))
                     return error.LibzDictionaryProgress;
                 const wrong = "wrong preset dictionary";
-                if (C.inflateSetDictionary(&stream, wrong.ptr, wrong.len) != C.Z_DATA_ERROR or
-                    C.inflateSetDictionary(&stream, dict.ptr, @intCast(dict.len)) != C.Z_OK)
+                if (C.inflateSetDictionary(stream, wrong.ptr, wrong.len) != C.Z_DATA_ERROR or
+                    C.inflateSetDictionary(stream, dict.ptr, @intCast(dict.len)) != C.Z_OK)
                     return error.LibzDictionary;
                 dictionary_request_offset = request_offset;
             },
             C.Z_OK, C.Z_BUF_ERROR => if (before == stream.avail_in and n == 0) {
-                if (stream.avail_in == 0 and delivered == bytes.len) break .truncated;
+                if (stream.avail_in == 0 and delivered.* == bytes.len) break .truncated;
                 return error.LibzInflateNoProgress;
             },
             else => return error.LibzInflate,
         }
     };
-    const input_read = delivered - stream.avail_in;
-    if (delivered != 0 and stream.next_in != bytes.ptr + input_read) return error.LibzWrappedDecodeUnusedInput;
+    const input_read = delivered.* - stream.avail_in;
+    if (delivered.* != 0 and stream.next_in != bytes.ptr + input_read) return error.LibzWrappedDecodeUnusedInput;
     return .{
         .verdict = verdict,
         .format = switch (header.done) {
@@ -886,9 +1050,9 @@ fn inflateReference(bits: c_int, bytes: []const u8, plain: []const u8, dictionar
             1 => .gzip,
             else => null,
         },
-        .input_read = input_read,
+        .input_read = input_read - member_offset,
         .output_written = written,
-        .overread = delivered > input_read,
+        .overread = delivered.* > input_read,
         .dictionary_request_offset = dictionary_request_offset,
     };
 }
