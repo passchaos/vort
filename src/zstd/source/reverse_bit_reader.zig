@@ -5,6 +5,7 @@
 //! caller-owned page and never materializes the complete reverse payload.
 const std = @import("std");
 const core = @import("../../core.zig");
+const slice_bits = @import("../sequence/bit_reader.zig");
 const field_group = @import("../sequence/field_group.zig");
 const source_input = @import("input.zig");
 
@@ -88,6 +89,15 @@ pub const Reader = struct {
         const padding = @as(u3, 0) -% @as(u3, @truncate(self.remaining_bits));
         const bits = std.mem.readInt(u64, self.page[offset..][0..8], .little);
         return .{ .bits = bits << padding };
+    }
+
+    /// Borrow the initialized page, with the logical bit position relative
+    /// to its first byte. A slice reader must never refill the source.
+    pub inline fn residentSlice(self: *const Reader) ?slice_bits.Reader {
+        if (self.page_start > self.remaining_bits >> 3) return null;
+        const bits = self.remaining_bits - self.page_start * 8;
+        if (bits == 0 or ((bits - 1) >> 3) >= self.page_len) return null;
+        return .{ .bytes = self.page[0..self.page_len], .remaining_bits = bits };
     }
 
     pub fn peekSmall(self: *Reader, bit_count: u4) Error!usize {

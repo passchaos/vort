@@ -71,6 +71,10 @@ pub const DummyCodec = struct {
     pub fn readSymbol(_: *reverse.Reader, _: *const Table) !u8 {
         return error.CorruptFrame;
     }
+
+    pub fn copySymbols(_: *reverse.Reader, _: *const Table, _: []u8, _: *usize) !void {
+        return error.CorruptFrame;
+    }
 };
 
 pub fn layout(

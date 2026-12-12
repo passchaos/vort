@@ -2032,6 +2032,48 @@ const SourceHuffmanCodec = struct {
         return readCold(reader, &table.tree);
     }
 
+    pub fn copySymbols(
+        reader: *source_reverse_bit_reader.Reader,
+        table: *const Table,
+        dest: []u8,
+        decoded: *usize,
+    ) source_reverse_bit_reader.Error!void {
+        const width = table.tree.max_bit_count;
+        if (width == 0) return error.CorruptFrame;
+        var written: usize = 0;
+        defer decoded.* += written;
+        while (written < dest.len) {
+            if (reader.residentSlice()) |resident| {
+                if (huffman_reservoir.Reservoir.init(resident)) |initial| {
+                    var reservoir = initial;
+                    while (dest.len - written >= 5 and reservoir.canDecodeFive(width)) {
+                        const output = dest[written..][0..5];
+                        inline for (0..5) |index| {
+                            const entry = table.lookup.lookupAssumeComplete(reservoir.peek(CompleteHuffmanLiteralLookup.bit_width));
+                            output[index] = entry.symbol;
+                            reservoir.consume(entry.bit_count);
+                        }
+                        written += 5;
+                        reservoir.reload();
+                    }
+                    // The loaded word has at least 57 stream bits. Leave a
+                    // full lookup prefix ahead of the reservoir sentinel.
+                    var budget: u8 = 56;
+                    while (written < dest.len and budget >= CompleteHuffmanLiteralLookup.bit_width) : (written += 1) {
+                        const entry = table.lookup.lookupAssumeComplete(reservoir.peek(CompleteHuffmanLiteralLookup.bit_width));
+                        dest[written] = entry.symbol;
+                        reservoir.consume(entry.bit_count);
+                        budget -= entry.bit_count;
+                    }
+                    reader.remaining_bits -= resident.remaining_bits - reservoir.remainingBits();
+                    if (written == dest.len) break;
+                }
+            }
+            dest[written] = try readSymbol(reader, table);
+            written += 1;
+        }
+    }
+
     fn readCold(
         reader: *source_reverse_bit_reader.Reader,
         tree: *const StdZstdHuffmanTree,

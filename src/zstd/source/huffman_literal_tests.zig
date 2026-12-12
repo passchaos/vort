@@ -6,7 +6,7 @@ const transactions = @import("huffman_literal_tests/transactions.zig");
 /// `Support` supplies the production source codec plus an independent slice
 /// oracle with transactional previous-tree state:
 ///
-/// - `Codec`: `Table`, `decodeDescription`, and `readSymbol`.
+/// - `Codec`: `Table`, `decodeDescription`, `readSymbol`, and `copySymbols`.
 /// - `SliceOracle` and `initSliceOracle()`.
 /// - `decodeSliceLiterals(*SliceOracle, block, exact_output)`.
 pub fn contracts(comptime Support: type) !void {

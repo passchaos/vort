@@ -51,7 +51,13 @@ pub fn Cursor(comptime Codec: type) type {
             if (dest.len > self.remaining()) return error.CorruptFrame;
             if (try slicesOverlap(dest, self.reader.page))
                 return error.InvalidStreamState;
-            for (dest) |*out| out.* = try self.readSymbol();
+            var written: usize = 0;
+            while (written < dest.len) {
+                try self.prepareStreamForSymbol();
+                const amount = @min(dest.len - written, self.segment_end - self.decoded);
+                try Codec.copySymbols(&self.reader, self.table, dest[written..][0..amount], &self.decoded);
+                written += amount;
+            }
             if (self.decoded == self.regenerated_size) {
                 try self.expectEnd();
             } else if (dest.len != 0) {

@@ -53,7 +53,7 @@ fn initFailuresRetry(comptime Support: type) !void {
     }
 }
 
-fn refillFailuresRetryExactPrefix(comptime Support: type) !void {
+fn refillFailuresRetryExactPrefix(comptime Support: type, comptime page_len: usize) !void {
     inline for (.{ common.Mode.zero, .excessive, .fail }) |mode| {
         const bytes = try common.decodeHex(common.numbered_hex);
         defer std.testing.allocator.free(bytes);
@@ -69,9 +69,9 @@ fn refillFailuresRetryExactPrefix(comptime Support: type) !void {
             decoded.layout.regenerated_size,
         );
         defer std.testing.allocator.free(expected);
-        var page_storage: [11]u8 = @splat(0x42);
+        var page_storage: [page_len + 2]u8 = @splat(0x42);
         page_storage[0] = 0x39;
-        page_storage[10] = 0xc6;
+        page_storage[page_len + 1] = 0xc6;
         const output = try std.testing.allocator.alloc(u8, expected.len + 2);
         defer std.testing.allocator.free(output);
         @memset(output, 0xd8);
@@ -85,7 +85,7 @@ fn refillFailuresRetryExactPrefix(comptime Support: type) !void {
             Support.Codec,
             decoded.layout,
             &decoded.prepared,
-            page_storage[1..10],
+            page_storage[1..][0..page_len],
         );
         try std.testing.expectError(
             common.expectedError(mode),
@@ -98,7 +98,7 @@ fn refillFailuresRetryExactPrefix(comptime Support: type) !void {
             try std.testing.expectEqual(@as(u8, 0xd8), byte);
         try std.testing.expectEqualDeep(prepared_before, decoded.prepared);
         try common.expectOutputCanaries(output);
-        try common.expectPageCanaries(&page_storage, 9);
+        try common.expectPageCanaries(&page_storage, page_len);
 
         source.mode = .normal;
         source.fault_call = null;
@@ -106,7 +106,7 @@ fn refillFailuresRetryExactPrefix(comptime Support: type) !void {
         try std.testing.expectEqualSlices(u8, expected, output[1 .. output.len - 1]);
         try cursor.expectEnd();
         try common.expectOutputCanaries(output);
-        try common.expectPageCanaries(&page_storage, 9);
+        try common.expectPageCanaries(&page_storage, page_len);
     }
 }
 
@@ -167,6 +167,7 @@ fn nextStreamInitFailuresRetry(comptime Support: type) !void {
 
 pub fn contracts(comptime Support: type) !void {
     try initFailuresRetry(Support);
-    try refillFailuresRetryExactPrefix(Support);
+    try refillFailuresRetryExactPrefix(Support, 9);
+    try refillFailuresRetryExactPrefix(Support, 31);
     try nextStreamInitFailuresRetry(Support);
 }
