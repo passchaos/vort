@@ -61,6 +61,9 @@ def main() -> int:
         stream_boundaries = int(fields.get("rotation_reference_boundaries", -1))
         if stream_boundaries not in (0, 12) or (fields["version"].startswith("1.6.") and stream_boundaries != 12):
             raise SystemExit(f"reference stream boundaries were not exercised: {output!r}")
+        if (int(fields.get("rotation_source_binding_boundaries", 0)) != 24
+                or int(fields.get("rotation_source_dictionary_requests", 0)) != 8):
+            raise SystemExit(f"Source dictionary binding coverage was not exercised: {output!r}")
 
         def sizes(name: str) -> tuple[int, int]:
             trained, baseline = fields.get(name, "0/0").split("/", 1)

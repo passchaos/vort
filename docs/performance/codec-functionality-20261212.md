@@ -120,6 +120,19 @@ skippable boundaries, rejection of the next dependent frame without a
 prefix, and successful decode after another binding.
 [Source prefix contract](../formats/zstd-source-output.md#bind-a-prefix-for-one-source-element)
 
+## Zstd Source dictionary catalog rotation
+
+The callback decoder can replace a persistent catalog or supply one
+dictionary for a cached frame header. The libzstd 1.6.0 full-dictionary
+fixture rotates four frames across two dictionary IDs. Its reference
+trace has 12 element boundaries. Vort checks persistent replacement and
+single-frame provision with both ordinary and verified output. These
+paths cover 24 element boundaries and eight dictionary requests. The
+Source callback refuses reads through each already accepted frame header
+after a request. The tests verify that a temporary dictionary is released
+after its frame and subsequent frames use the persistent binding.
+[Source dictionary catalog contract](../formats/zstd-source-output.md#switch-a-source-dictionary-catalog)
+
 The [three-codec decode matrix](decode/current-baseline-20261212/README.md)
 and [callback baseline](decode/zstd-source-sink-20261212/README.md) describe
 their own measured revisions. The functionality checks above contain no
