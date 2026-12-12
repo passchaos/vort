@@ -184,3 +184,20 @@ flush/metadata stream and Vort's mixed and final-block wires. Both Vort history
 modes complete a combined 14 quota resumes per version with matching plaintext.
 The 1.2.0 run also compares metadata callbacks with the reference.
 [Brotli quota contract](../formats/brotli-source-decode.md#retry-an-output-quota-at-a-meta-block)
+
+## Brotli verified Source publication
+
+The two Brotli Source history modes stage one stream in caller-owned
+plaintext scratch and begin sink writes after the structure, padding,
+length pledges and trailing policy pass. The native, x86 and executed
+WASI regressions cover invalid padding, truncation, strict trailing
+data, both length pledges and output offset overflow. They also check
+overlapping scratch replacement, late source failures, short sink writes
+and a cumulative quota pause across consecutive streams.
+
+The ReleaseFast reference driver uses libbrotli 1.0.9 and 1.2.0. For each
+version it checks four resumed decodes of the 131,385-byte upstream and
+Vort fixtures through both history modes, four strict trailing refusals
+with zero sink calls, and two transitions using prefetched bytes. The
+resumed output and stream boundaries match the reference.
+[Verified Source contract](../formats/brotli-source-decode.md#publish-after-stream-validation)

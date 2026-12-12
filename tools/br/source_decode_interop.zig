@@ -48,6 +48,7 @@ const Input = struct {
     failed: bool = false,
     delivered: usize = 0,
     calls: usize = 0,
+    attempts: usize = 0,
     short_reads: usize = 0,
 
     fn source(self: *Input) vort.ByteSource {
@@ -61,6 +62,7 @@ const Input = struct {
 
     fn readAt(raw: *anyopaque, offset: u64, output: []u8) error{SourceReadFailed}!usize {
         const self: *Input = @ptrCast(@alignCast(raw));
+        self.attempts += 1;
         if (offset != input_offset + self.delivered or output.len == 0 or
             output.len > @min(source_max, self.bytes.len - self.delivered)) return error.SourceReadFailed;
         var count = @min(output.len, self.schedule.readGrant(self.calls));
@@ -83,9 +85,12 @@ const Output = struct {
     expected: []const u8,
     schedule: Schedule,
     fail_at: ?usize,
+    input_boundary: ?struct { source: *const Input, len: usize } = null,
+    reads_at_first_write: ?usize = null,
     failed: bool = false,
     written: usize = 0,
     calls: usize = 0,
+    attempts: usize = 0,
     short_writes: usize = 0,
 
     fn sink(self: *Output) vort.ByteSink {
@@ -99,6 +104,15 @@ const Output = struct {
 
     fn writeAt(raw: *anyopaque, offset: u64, input: []const u8) error{SinkWriteFailed}!usize {
         const self: *Output = @ptrCast(@alignCast(raw));
+        self.attempts += 1;
+        if (self.input_boundary) |boundary| {
+            if (boundary.source.delivered < boundary.len) return error.SinkWriteFailed;
+            if (self.reads_at_first_write) |reads| {
+                if (boundary.source.attempts != reads) return error.SinkWriteFailed;
+            } else {
+                self.reads_at_first_write = boundary.source.attempts;
+            }
+        }
         if (offset != output_offset + self.written or input.len == 0 or
             input.len > @min(sink_max, self.expected.len - self.written)) return error.SinkWriteFailed;
         var count = @min(input.len, self.schedule.writeGrant(self.calls));
@@ -117,7 +131,9 @@ const Output = struct {
         return count;
     }
 
-    fn setLen(_: *anyopaque, _: u64) error{SinkWriteFailed}!void {
+    fn setLen(raw: *anyopaque, _: u64) error{SinkWriteFailed}!void {
+        const self: *Output = @ptrCast(@alignCast(raw));
+        self.attempts += 1;
         return error.SinkWriteFailed;
     }
 };
@@ -203,6 +219,9 @@ const Coverage = struct {
     source_retries: usize = 0,
     sink_retries: usize = 0,
     next_stream_transitions: usize = 0,
+    verified_decodes: usize = 0,
+    verified_strict_refusals: usize = 0,
+    verified_next_stream_transitions: usize = 0,
 };
 
 fn checkVort(
@@ -322,7 +341,118 @@ fn checkFixture(
         coverage.reference_spans += decoded.output_spans;
         try checkVort(vort.BrotliSourceDecoder, allocator, bytes, plain, expected_metadata, decoded.input_read, schedule, coverage);
         try checkVort(vort.BrotliCopySourceDecoder, history, bytes, plain, expected_metadata, decoded.input_read, schedule, coverage);
+        if (schedule == .uneven and plain.len != 0) {
+            const stream_scratch = try allocator.alloc(u8, plain.len);
+            defer allocator.free(stream_scratch);
+            try checkVerified(vort.BrotliSourceDecoder, allocator, bytes, plain, decoded.input_read, stream_scratch, coverage);
+            try checkVerified(vort.BrotliCopySourceDecoder, history, bytes, plain, decoded.input_read, stream_scratch, coverage);
+        }
     }
+}
+
+fn checkVerified(
+    comptime Decoder: type,
+    storage: anytype,
+    bytes: []const u8,
+    plain: []const u8,
+    frame_len: usize,
+    stream_scratch: []u8,
+    coverage: *Coverage,
+) !void {
+    errdefer std.log.err("Brotli verified source history={s}", .{if (Decoder == vort.BrotliSourceDecoder) "owned" else "caller"});
+    var input_scratch: [257]u8 = undefined;
+    var initial_output: [1024]u8 = undefined;
+    const read_failure = frame_len - 1;
+    var input: Input = .{ .bytes = bytes, .schedule = .uneven, .fail_at = read_failure };
+    var output: Output = .{
+        .expected = plain,
+        .schedule = .uneven,
+        .fail_at = sink_failure_at,
+        .input_boundary = .{ .source = &input, .len = frame_len },
+    };
+    const source = input.source();
+    const sink = output.sink();
+    const options: Decoder.Options = .{
+        .input_offset = input_offset,
+        .input_len = bytes.len,
+        .output_offset = output_offset,
+        .decode = .{ .max_output_len = plain.len, .allow_trailing_data = true },
+    };
+    {
+        var decoder = try Decoder.initVerified(options, storage, &input_scratch, &initial_output);
+        defer decoder.deinit();
+        if (decoder.pumpNextMetaBlock(source, sink)) |_| return error.VerifiedMetaBlockAllowed else |err| {
+            if (err != error.InvalidStreamState) return err;
+        }
+        if (input.attempts != 0 or output.attempts != 0) return error.VerifiedMetaBlockProgress;
+
+        if (decoder.pump(source, sink)) |_| return error.MissingStreamScratchRefusal else |err| {
+            if (err != error.OutputTooSmall) return err;
+        }
+        const needed = decoder.requiredStreamScratchLen() orelse return error.MissingStreamScratchRequirement;
+        const after_stage = decoder.snapshot();
+        if (needed <= initial_output.len or needed > stream_scratch.len or input.failed or output.attempts != 0 or
+            after_stage.output_written != 0 or after_stage.pending_output != 0)
+            return error.VerifiedStreamScratchProgress;
+        try decoder.replaceStreamScratch(stream_scratch);
+        @memset(&initial_output, 0xa5);
+
+        if (decoder.pump(source, sink)) |_| return error.MissingSourceFailure else |err| {
+            if (err != error.SourceReadFailed) return err;
+        }
+        const after_read = decoder.snapshot();
+        if (!input.failed or input.delivered != read_failure or output.attempts != 0 or after_read.done or
+            after_read.decoded_output < random_prefix_len or after_read.output_written != 0 or after_read.pending_output != 0)
+            return error.VerifiedSourceFailureProgress;
+        input.fail_at = null;
+
+        if (decoder.pump(source, sink)) |_| return error.MissingSinkFailure else |err| {
+            if (err != error.SinkWriteFailed) return err;
+        }
+        const after_write = decoder.snapshot();
+        const read_attempts = output.reads_at_first_write orelse return error.VerifiedSinkFailureProgress;
+        if (!output.failed or output.written != sink_failure_at or after_write.done or
+            after_write.decoded_output != plain.len or after_write.output_written != output.written or
+            after_write.pending_output != plain.len - output.written or input.attempts != read_attempts)
+            return error.VerifiedSinkFailureProgress;
+        if (decoder.nextStream(options.decode)) return error.VerifiedUndeliveredNextStream else |err| {
+            if (err != error.InvalidStreamState) return err;
+        }
+        output.fail_at = null;
+
+        const result = try decoder.pump(source, sink);
+        const done = decoder.snapshot();
+        if (result.input_read != frame_len or result.next_input_offset != input_offset + frame_len or
+            result.output_written != plain.len or result.next_output_offset != output_offset + plain.len or
+            output.written != plain.len or !done.done or done.pending_output != 0 or
+            input.attempts != read_attempts or input.short_reads == 0 or output.short_writes == 0)
+            return error.VerifiedSourceDecodeProgress;
+
+        const write_attempts = output.attempts;
+        const repeated = try decoder.pump(source, sink);
+        if (!std.meta.eql(result, repeated) or input.attempts != read_attempts or output.attempts != write_attempts)
+            return error.VerifiedSourceAfterDone;
+        coverage.verified_decodes += 1;
+    }
+
+    input = .{ .bytes = bytes, .schedule = .uneven, .fail_at = null };
+    output = .{ .expected = plain, .schedule = .uneven, .fail_at = null };
+    var strict = options;
+    strict.decode.allow_trailing_data = false;
+    var decoder = try Decoder.initVerified(strict, storage, &input_scratch, stream_scratch);
+    defer decoder.deinit();
+    if (decoder.pump(input.source(), output.sink())) |_| return error.MissingVerifiedTrailingData else |err| {
+        if (err != error.TrailingData) return err;
+    }
+    const after_trailing = decoder.snapshot();
+    if (output.attempts != 0 or after_trailing.output_written != 0 or after_trailing.pending_output != 0 or after_trailing.done)
+        return error.VerifiedTrailingDataOutput;
+    const read_attempts = input.attempts;
+    if (decoder.pump(input.source(), output.sink())) |_| return error.MissingVerifiedTrailingData else |err| {
+        if (err != error.TrailingData) return err;
+    }
+    if (input.attempts != read_attempts or output.attempts != 0) return error.VerifiedTrailingDataOutput;
+    coverage.verified_strict_refusals += 1;
 }
 
 fn checkNextStream(
@@ -350,50 +480,71 @@ fn checkNextStream(
 
     const history = try allocator.alloc(u8, window_len);
     defer allocator.free(history);
-    inline for (.{ vort.BrotliSourceDecoder, vort.BrotliCopySourceDecoder }) |Decoder| {
-        const owned = Decoder == vort.BrotliSourceDecoder;
-        errdefer std.log.err("Brotli source nextStream history={s}", .{if (owned) "owned" else "caller"});
-        var input: Input = .{ .bytes = bytes, .schedule = .uneven, .fail_at = null };
-        var output: Output = .{ .expected = first_plain ++ second_plain, .schedule = .uneven, .fail_at = null };
-        const source = input.source();
-        const sink = output.sink();
-        var scratch: [257]u8 = undefined;
-        var decoder = try Decoder.init(.{
-            .input_offset = input_offset,
-            .input_len = bytes.len,
-            .output_offset = output_offset,
-            .decode = .{
-                .max_output_len = first_plain.len,
-                .expected_output_len = first_plain.len,
-                .allow_trailing_data = true,
-            },
-        }, if (owned) allocator else history, &scratch);
-        defer decoder.deinit();
+    inline for (.{ false, true }) |verified| {
+        inline for (.{ vort.BrotliSourceDecoder, vort.BrotliCopySourceDecoder }) |Decoder| {
+            const owned = Decoder == vort.BrotliSourceDecoder;
+            errdefer std.log.err("Brotli source nextStream history={s} verified={}", .{ if (owned) "owned" else "caller", verified });
+            var input: Input = .{ .bytes = bytes, .schedule = .uneven, .fail_at = null };
+            var output: Output = .{ .expected = first_plain ++ second_plain, .schedule = .uneven, .fail_at = null };
+            const source = input.source();
+            const sink = output.sink();
+            var scratch: [257]u8 = undefined;
+            var first_stage: [first_plain.len]u8 = undefined;
+            var second_stage: [second_plain.len]u8 = undefined;
+            const options: Decoder.Options = .{
+                .input_offset = input_offset,
+                .input_len = bytes.len,
+                .output_offset = output_offset,
+                .decode = .{
+                    .max_output_len = first_plain.len,
+                    .expected_output_len = first_plain.len,
+                    .allow_trailing_data = true,
+                },
+            };
+            var decoder = if (verified)
+                try Decoder.initVerified(options, if (owned) allocator else history, &scratch, &first_stage)
+            else
+                try Decoder.init(options, if (owned) allocator else history, &scratch);
+            defer decoder.deinit();
 
-        const first_result = try decoder.pump(source, sink);
-        if (first_result.input_read != first.input_read or first_result.next_input_offset != input_offset + first.input_read or
-            first_result.output_written != first_plain.len or first_result.next_output_offset != output_offset + first_plain.len or
-            output.written != first_plain.len) return error.VortSourceDecodeProgress;
-        if (input.delivered != bytes.len or input.calls != 1) return error.VortSourcePrefetch;
+            const first_result = try decoder.pump(source, sink);
+            if (first_result.input_read != first.input_read or first_result.next_input_offset != input_offset + first.input_read or
+                first_result.output_written != first_plain.len or first_result.next_output_offset != output_offset + first_plain.len or
+                output.written != first_plain.len) return error.VortSourceDecodeProgress;
+            if (input.delivered != bytes.len or input.attempts != 1) return error.VortSourcePrefetch;
 
-        try decoder.nextStream(.{
-            .max_output_len = second_plain.len,
-            .expected_output_len = second_plain.len,
-            .allow_trailing_data = false,
-        });
-        const next = decoder.snapshot();
-        if (next.done or next.input_read != 0 or next.decoded_output != 0 or next.output_written != 0 or
-            next.pending_output != 0 or next.buffered_input != second.input_read) return error.VortSourceDecodeProgress;
-        const second_result = try decoder.pump(source, sink);
-        if (second_result.input_read != second.input_read or second_result.next_input_offset != first_result.next_input_offset + second.input_read or
-            second_result.output_written != second_plain.len or second_result.next_output_offset != first_result.next_output_offset + second_plain.len or
-            output.written != output.expected.len) return error.VortSourceDecodeProgress;
-        if (input.delivered != bytes.len or input.calls != 1) return error.VortSourceRefetch;
-        coverage.vort_decodes += 2;
-        coverage.vort_suffixes += 1;
-        coverage.short_reads += input.short_reads;
-        coverage.short_writes += output.short_writes;
-        coverage.next_stream_transitions += 1;
+            try decoder.nextStream(.{
+                .max_output_len = second_plain.len,
+                .expected_output_len = second_plain.len,
+                .allow_trailing_data = false,
+            });
+            const next = decoder.snapshot();
+            if (next.done or next.input_read != 0 or next.decoded_output != 0 or next.output_written != 0 or
+                next.pending_output != 0 or next.buffered_input != second.input_read) return error.VortSourceDecodeProgress;
+            if (verified) {
+                const write_attempts = output.attempts;
+                if (decoder.pump(source, sink)) |_| return error.MissingStreamScratchRefusal else |err| {
+                    if (err != error.OutputTooSmall) return err;
+                }
+                if (decoder.requiredStreamScratchLen() != second_plain.len or input.attempts != 1 or output.attempts != write_attempts or
+                    !std.meta.eql(next, decoder.snapshot())) return error.VerifiedStreamScratchProgress;
+                try decoder.replaceStreamScratch(&second_stage);
+            }
+            const second_result = try decoder.pump(source, sink);
+            if (second_result.input_read != second.input_read or second_result.next_input_offset != first_result.next_input_offset + second.input_read or
+                second_result.output_written != second_plain.len or second_result.next_output_offset != first_result.next_output_offset + second_plain.len or
+                output.written != output.expected.len) return error.VortSourceDecodeProgress;
+            if (input.delivered != bytes.len or input.attempts != 1) return error.VortSourceRefetch;
+            if (verified) {
+                coverage.verified_next_stream_transitions += 1;
+            } else {
+                coverage.vort_decodes += 2;
+                coverage.vort_suffixes += 1;
+                coverage.short_reads += input.short_reads;
+                coverage.short_writes += output.short_writes;
+                coverage.next_stream_transitions += 1;
+            }
+        }
     }
 }
 
@@ -438,10 +589,16 @@ pub fn main(init: std.process.Init) !void {
     if (coverage.reference_suffixes == 0 or coverage.vort_suffixes == 0 or
         coverage.source_retries != 4 or coverage.sink_retries != 4) return error.MissingSourceDecodeCoverage;
     try checkNextStream(allocator, &reference, take_output, &coverage);
+    if (coverage.verified_decodes != 4 or coverage.verified_strict_refusals != 4 or
+        coverage.verified_next_stream_transitions != 2) return error.MissingVerifiedSourceDecodeCoverage;
 
     var buffer: [512]u8 = undefined;
     var stdout = std.Io.File.stdout().writerStreaming(init.io, &buffer);
     try @import("source_meta_block_interop.zig").verify(allocator, &stdout.interface, &reference);
+    try stdout.interface.print(
+        "br_source_verified_interop=ok retry_decodes={d} strict_trailing_refusals={d} next_stream_transitions={d}\n",
+        .{ coverage.verified_decodes, coverage.verified_strict_refusals, coverage.verified_next_stream_transitions },
+    );
     try stdout.interface.print(
         "br_source_decode_interop=ok libbrotli={x} reference_decodes={d} vort_decodes={d} plaintext={d} " ++
             "reference_wire={d} vort_wire={d} reference_output_spans={d} reference_suffixes={d} vort_suffixes={d} " ++

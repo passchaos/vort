@@ -41,8 +41,9 @@ byte, even if a read callback prefetched it or the bit reservoir accepted
 it. A null `input_len` admits the rest of the source. Set
 `decode.allow_trailing_data = false` to require the stream to fill the declared
 range. Setting `decode` explicitly uses the incremental options' defaults for
-its omitted fields, including strict trailing data. Strict mode can deliver
-the complete first stream before returning `TrailingData`.
+its omitted fields, including strict trailing data. Ordinary decoding can
+deliver the complete first stream before returning `TrailingData` in strict
+mode.
 
 Retry a failed callback by calling `pump` with the same stable source and sink.
 The decoder drains any pending history span before it reads or decodes more.
@@ -58,6 +59,44 @@ On error, the codec output can include bytes from a failed step which never
 reached the sink. `decodeSnapshot()` exposes the underlying codec counters,
 including owned working memory or caller entropy-header capacity. A completed
 `pump` returns the same result on subsequent calls without invoking callbacks.
+
+## Publish after stream validation
+
+Both decoders expose `initVerified(options, storage, input_scratch, stream_scratch)`
+and the in-place form `initVerifiedInto`. They stage plaintext in caller-owned
+scratch in a single pass. Sink writes begin after the stream passes structural
+and final padding checks, any exact compressed and decoded length pledges,
+and the selected trailing-data policy. A validation failure leaves the sink
+untouched for that stream. Metadata capture and observers run during parsing.
+
+```zig
+var decoder = try vort.BrotliCopySourceDecoder.initVerified(
+    options, history, input_scratch, stream_scratch,
+);
+defer decoder.deinit();
+const result = try decoder.pump(source, sink);
+try sink.finish(result.next_output_offset);
+```
+
+Size the staging scratch for the stream's plaintext. An empty stream can use
+an empty slice. A short slice yields `OutputTooSmall`.
+`requiredStreamScratchLen()` reports the exact decoded pledge when present,
+or the capacity needed to stage the next retained history span. It may take
+more than one extension to fit an unpledged stream. Call
+`replaceStreamScratch` to move or grow the scratch before validation
+completes, then continue with the same source. Replacement preserves the
+staged prefix and supports overlapping old and new scratch. A slice shorter
+than the staged prefix yields `OutputTooSmall` and preserves the old scratch.
+Keep the scratch disjoint from the decoder, history, input page, header
+scratch, capture buffers, dictionaries, profiles, and source and sink backing.
+
+Retry a failed sink write with the same sink. The decoder continues from the
+last acknowledged byte and drains the verified scratch without additional
+reads from the source. `snapshot().output_written` counts acknowledged bytes
+and `pending_output` counts only verified bytes ready for delivery.
+`nextStream` becomes available after delivery completes and retains the
+staging scratch along with any prefetched input. `pumpNextMetaBlock` returns
+`InvalidStreamState` in verified mode.
 
 ## Reuse the decoder for another stream
 
@@ -164,6 +203,7 @@ prefetched suffix bytes.
 
 ```sh
 zig build -j2 test-br-source-decode test-br-source-decode-wasm
+zig build -j2 test-br-verified-source-decode test-br-verified-source-decode-wasm
 zig build -j2 test-br-source-next-decode-stream test-br-source-next-decode-stream-wasm
 zig build -j2 test-br-copy-compressed-input test-br-copy-compressed-input-wasm
 zig build -j2 test-br-source-meta-block test-br-source-meta-block-wasm

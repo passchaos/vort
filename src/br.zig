@@ -1734,6 +1734,10 @@ test "Brotli source decode contracts" {
     try @import("br/decode/source_tests.zig").contracts(@This());
 }
 
+test "Brotli verified source decode contracts" {
+    try @import("br/decode/source_verified_tests.zig").contracts(@This());
+}
+
 test "Brotli source next decode stream contracts" {
     try @import("br/decode/source_next_stream_tests.zig").contracts(@This());
 }
