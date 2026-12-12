@@ -23,6 +23,27 @@ pub fn register(b: *std.Build, target: std.Build.ResolvedTarget, vort: *std.Buil
     const run = b.addRunArtifact(probe);
     if (b.args) |args| run.addArgs(args);
     b.step("run-decode-compare", "Compare caller-buffer decoding with explicit reference lifecycles").dependOn(&run.step);
+    const source_sink_probe = b.addExecutable(.{
+        .name = "vort-zstd-source-sink-compare",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/decode/zstd_source_sink_compare.zig"),
+            .target = target,
+            .optimize = .ReleaseFast,
+            .link_libc = true,
+            .imports = &.{
+                .{ .name = "vort", .module = vort },
+                .{ .name = "benchmark_provenance", .module = provenance },
+                .{ .name = "libzstd_runtime", .module = zstd_runtime },
+            },
+        }),
+    });
+    const install_source_sink = b.addInstallArtifact(source_sink_probe, .{});
+    b.step("build-zstd-source-sink-compare", "Build the retained-workspace Zstd callback comparison")
+        .dependOn(&install_source_sink.step);
+    const run_source_sink = b.addRunArtifact(source_sink_probe);
+    if (b.args) |args| run_source_sink.addArgs(args);
+    b.step("run-zstd-source-sink-compare", "Compare Zstd source-to-sink callbacks with libzstd streaming")
+        .dependOn(&run_source_sink.step);
     const tests = b.addTest(.{
         .name = "vort-decode-sampling-tests",
         .root_module = b.createModule(.{
