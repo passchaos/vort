@@ -37,6 +37,13 @@ below 0.98x when pooled, with 49 identical allocated ELF sections across
 its two executables. The production copy awaits dedicated-host validation.
 The regression model covers both directions of dictionary overlap.
 
+The [current-source repeat at 7922137](decode/zstd-history-copy-repeat-20261212/README.md)
+finds 1.38232x callback throughput with the 64 KiB caps and 1.39411x
+with 4 KiB caps. All eight fixed-path caller-buffer A/B point estimates
+exceed 0.98x. The weakest is full `samba` q11 at 0.98830x, with a
+95% interval of [0.96874, 1.00709]. This remains a development-host
+screen with dedicated-host validation pending.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
