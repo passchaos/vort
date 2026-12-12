@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Caller-history Brotli incremental and callback decoders accept the same
+  compressed length cap and exact size pledge as the owned decoder.
+  [Bounded prefix handoff](formats/brotli-prefix-decode.md#bound-the-incremental-prefix)
 - Brotli callback decoders reuse history and prefetched input across independent
   streams in one source range, with exact cumulative compressed counts.
   [Brotli decoder reuse](formats/brotli-source-decode.md#reuse-the-decoder-for-another-stream)
@@ -104,7 +107,7 @@ substitute for competitive throughput, ratio, latency or memory evidence.
   [Reusable output limit policy](formats/zstd-decode-memory.md#zstd-whole-operation-decode-memory)
 - Brotli owned prefix decoding applies compressed input caps and exact-size
   pledges with output backpressure and tail handoff. A pledge that ends inside
-  the window header reports truncation. [Bounded prefix handoff](formats/brotli-prefix-decode.md#bound-the-owned-incremental-prefix)
+  the window header reports truncation. [Bounded prefix handoff](formats/brotli-prefix-decode.md#bound-the-incremental-prefix)
 - Deflate incremental decoders can query and stop at a byte-aligned stored
   block's LEN/NLEN boundary, including wrapped and Deflate64 streams.
   [Sync-point behavior and zlib comparisons](formats/deflate-wide-decode.md#stop-at-a-sync-point)

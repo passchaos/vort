@@ -1,4 +1,5 @@
 const std = @import("std");
+const compressed_input = @import("compressed_input.zig");
 const core = @import("../../core.zig");
 const counts = core.stream_count;
 const working = @import("../../io/working_allocator.zig");
@@ -443,30 +444,12 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         fn inputWindow(self: *Self, offered: []const u8) Error![]const u8 {
-            if (self.options.allow_trailing_data) {
-                const pledged = self.options.expected_compressed_len orelse std.math.maxInt(Counter);
-                if (self.frame_input_read > pledged) return self.fail(.input, error.SizeMismatch);
-                if (self.frame_input_read > self.options.max_compressed_len) return self.fail(.input, error.OutputLimitExceeded);
-                const accepted = counts.add(self.total_compressed, self.frame_input_read) catch
-                    return self.fail(.input, error.IntegerOverflow);
-                const remaining = @min(pledged - self.frame_input_read, self.options.max_compressed_len - self.frame_input_read, std.math.maxInt(Counter) - accepted);
-                const input = offered[0..counts.bounded(remaining, offered.len)];
-                if (self.input_finished and input.len != 0) return self.fail(self.phase, error.TrailingData);
-                return input;
-            }
-
-            if (self.input_finished and offered.len != 0) return self.fail(self.phase, error.TrailingData);
-            if (self.options.expected_compressed_len) |expected| {
-                if (self.frame_input_read > expected or counts.fromLocal(offered.len) > expected - self.frame_input_read)
-                    return self.fail(.input, error.SizeMismatch);
-            }
-            const offered_end = counts.addLocal(self.frame_input_read, offered.len) catch
-                return self.fail(.input, error.IntegerOverflow);
-            _ = counts.add(self.total_compressed, offered_end) catch
-                return self.fail(.input, error.IntegerOverflow);
-            if (offered_end > self.options.max_compressed_len)
-                return self.fail(.input, error.OutputLimitExceeded);
-            return offered;
+            if (!self.options.allow_trailing_data and self.input_finished and offered.len != 0)
+                return self.fail(self.phase, error.TrailingData);
+            const input = compressed_input.window(self.options, self.total_compressed, self.frame_input_read, offered) catch |err|
+                return self.fail(.input, err);
+            if (self.input_finished and input.len != 0) return self.fail(self.phase, error.TrailingData);
+            return input;
         }
 
         fn stepImpl(self: *Self, comptime borrow_output: bool, comptime stop: bool, offered: []const u8, output: []u8, limit: usize) Error!core.StepResult {
@@ -579,9 +562,8 @@ pub fn Decoder(comptime Codec: type) type {
             try self.validateOptions();
             if (self.phase == .done) return;
             self.checkFrameRoom() catch |err| return self.fail(self.phase, err);
-            if (self.options.expected_compressed_len) |expected| {
-                if (self.frame_input_read != expected) return self.fail(.input, error.SizeMismatch);
-            }
+            compressed_input.checkComplete(self.options.expected_compressed_len, self.frame_input_read) catch |err|
+                return self.fail(.input, err);
             self.decode_options_validated = true;
             self.input_finished = true;
             if (self.last_status == .need_output) return;
@@ -741,8 +723,8 @@ pub fn Decoder(comptime Codec: type) type {
                 Codec.stepBorrowedWithHistoryToMetaBlock(decoder, input, bounded_len, reservation)
             else if (borrow_output)
                 Codec.stepBorrowedWithHistory(decoder, input, bounded_len, reservation)
-            else if (@hasDecl(Codec, "stepWithHistory") and reservation != null)
-                Codec.stepWithHistory(decoder, input, output[0..bounded_len], reservation.?)
+            else if (@hasDecl(Codec, "stepWithHistory"))
+                Codec.stepWithHistory(decoder, input, output[0..bounded_len], reservation)
             else
                 decoder.step(input, output[0..bounded_len]);
             const stepped = outcome catch |err| {
@@ -807,12 +789,8 @@ pub fn Decoder(comptime Codec: type) type {
                 decoder.finish() catch |err| return self.fail(.input, self.mapHistoryError(err));
                 status = .done;
             }
-            if (status == .need_input and self.options.allow_trailing_data) {
-                if (self.options.max_compressed_len != std.math.maxInt(Counter) and self.frame_input_read == self.options.max_compressed_len)
-                    return self.fail(.input, error.OutputLimitExceeded);
-                if (self.frame_input_read == std.math.maxInt(Counter) - self.total_compressed)
-                    return self.fail(.input, error.IntegerOverflow);
-            }
+            if (status == .need_input) compressed_input.checkPrefixRoom(self.options, self.total_compressed, self.frame_input_read) catch |err|
+                return self.fail(.input, err);
             if (status == .done) try self.commitFrame();
             self.last_status = status;
             self.phase = switch (status) {
@@ -846,9 +824,8 @@ pub fn Decoder(comptime Codec: type) type {
 
         fn commitFrame(self: *Self) Error!void {
             const frame_len = self.frame_input_read - counts.fromLocal(self.trailingInput().len);
-            if (self.options.expected_compressed_len) |expected| {
-                if (frame_len != expected) return self.fail(.done, error.SizeMismatch);
-            }
+            compressed_input.checkComplete(self.options.expected_compressed_len, frame_len) catch |err|
+                return self.fail(.done, err);
             const compressed = try counts.add(self.total_compressed, frame_len);
             const output = try counts.add(self.total_output, self.frame_output_written);
             const frame_count = try counts.add(self.frame_count, 1);

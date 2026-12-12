@@ -1,5 +1,7 @@
 const std = @import("std");
 const codec = @import("codec");
+const OwnedDecoder = codec.BrotliIncrementalStreamDecoder;
+const CopyDecoder = codec.BrotliIncrementalCopyStreamDecoder;
 
 pub fn main(init: std.process.Init) !void {
     var args = try std.process.Args.Iterator.initAllocator(init.minimal.args, init.gpa);
@@ -42,9 +44,17 @@ pub fn main(init: std.process.Init) !void {
     defer init.gpa.free(scratch);
     const chunked = try codec.brDecodeStreamPrefixChunksInto(chunks.items, scratch, output);
     try require(chunked.input_read == direct.input_read and chunked.output_written == direct.output_written);
-    const exact = try ownedHandoff(init.gpa, input, plain, direct.input_read, true);
-    const limited = try ownedHandoff(init.gpa, input, plain, direct.input_read, false);
+    const exact = try boundedHandoff(OwnedDecoder, init.gpa, input, plain, direct.input_read, true);
+    const limited = try boundedHandoff(OwnedDecoder, init.gpa, input, plain, direct.input_read, false);
     try require(std.meta.eql(exact, limited));
+
+    // One history byte per plaintext byte covers every fixture match distance.
+    const history = output[0..plain.len];
+    for ([_]bool{ true, false }) |pledged| {
+        @memset(history, 0xa5);
+        const receipt = try boundedHandoff(CopyDecoder, history, input, plain, direct.input_read, pledged);
+        try require(std.meta.eql(exact, receipt));
+    }
 
     var stdout_buffer: [4096]u8 = undefined;
     var stdout = std.Io.File.stdout().writerStreaming(init.io, &stdout_buffer);
@@ -69,7 +79,7 @@ const Observer = struct {
     bytes: usize = 0,
     crc: std.hash.Crc32 = .init(),
 
-    fn observe(context: ?*anyopaque, event: codec.BrotliIncrementalStreamDecoder.MetadataEvent) void {
+    fn observe(context: ?*anyopaque, event: OwnedDecoder.MetadataEvent) void {
         const self: *Observer = @ptrCast(@alignCast(context.?));
         switch (event) {
             .start => self.blocks += 1,
@@ -81,21 +91,26 @@ const Observer = struct {
     }
 };
 
-fn ownedHandoff(allocator: std.mem.Allocator, input: []const u8, plain: []const u8, frame_len: usize, pledged: bool) !MetadataReceipt {
+fn boundedHandoff(comptime Decoder: type, storage: anytype, input: []const u8, plain: []const u8, frame_len: usize, pledged: bool) !MetadataReceipt {
     var observer: Observer = .{};
-    var decoder = codec.BrotliIncrementalStreamDecoder.initWithOptions(allocator, .{
+    const options: Decoder.Options = .{
         .allow_trailing_data = true,
         .expected_output_len = plain.len,
-        .expected_compressed_len = if (pledged) frame_len else null,
         .max_compressed_len = if (pledged) std.math.maxInt(codec.StreamCount) else frame_len,
         .metadata_observer = .{ .context = &observer, .on_event = Observer.observe },
-    });
-    defer decoder.deinit();
+    };
+    var decoder = if (pledged)
+        Decoder.initExactCompressedSize(storage, options, frame_len)
+    else
+        Decoder.initWithOptions(storage, options);
+    defer if (Decoder == OwnedDecoder) decoder.deinit();
     var read: usize = 0;
     var written: usize = 0;
     while (true) {
         const piece = try decoder.stepBorrowed(input[read..], 127);
         try require(piece.progress.output_written == piece.output.len and piece.output.len <= plain.len - written);
+        if (Decoder == CopyDecoder and piece.output.len != 0)
+            try require(piece.output.ptr == storage[written..].ptr);
         try require(std.mem.eql(u8, piece.output, plain[written..][0..piece.output.len]));
         read += piece.progress.input_read;
         written += piece.output.len;

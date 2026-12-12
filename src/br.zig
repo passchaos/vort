@@ -1733,6 +1733,10 @@ test "Brotli source next decode stream contracts" {
     try @import("br/decode/source_next_stream_tests.zig").contracts(@This());
 }
 
+test "Brotli copy compressed input contracts" {
+    try @import("br/incremental/compressed_input_tests.zig").contracts(@This());
+}
+
 test "Brotli source meta-block contracts" {
     try @import("br/decode/source_meta_block_tests.zig").contracts(@This());
 }

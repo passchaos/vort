@@ -37,12 +37,13 @@ counter because reservoir lookahead is accepted and returned by
 `trailingInput()`; tests prove that `accepted - trailingInput().len` equals the
 one-shot prefix boundary without changing incremental accounting.
 
-### Bound the owned incremental prefix
+### Bound the incremental prefix
 
 Set `allow_trailing_data` with `max_compressed_len` or
 `expected_compressed_len` when a supplied slice may extend past the Brotli
-stream. The owned incremental decoder offers only the remaining compressed
-byte allowance to the parser. The unread suffix stays with the caller, including
+stream. Both `BrotliIncrementalStreamDecoder` and
+`BrotliIncrementalCopyStreamDecoder` offer only the remaining compressed byte
+allowance to the parser. The unread suffix stays with the caller, including
 while pending plaintext is drained through `step` or `stepBorrowed`.
 
 An exact compressed length is checked against the stream end, including
@@ -50,14 +51,18 @@ validated padding. Retained lookahead bytes returned by `trailingInput()`
 remain part of accepted input progress, and the exact-size comparison
 excludes them. An exact length ending before the window header or frame
 completes reports `TruncatedFrame`. Reaching the compressed byte cap while
-the decoder still needs input reports `OutputLimitExceeded`.
+the decoder still needs input reports `OutputLimitExceeded` in prefix mode.
+A complete stream of a different size or an explicit `finish` before the
+pledged input arrives reports `SizeMismatch`. Once the exact input has been
+accepted, `finish` seals input and allows any pending output or meta-block
+pause to drain through subsequent steps.
 
 The libbrotli 1.2.0 comparison includes a 30-byte frame with 106 plaintext
 bytes and a nine-byte metadata block between the two data meta-blocks.
 The reference reads exactly the frame with one-byte caller output and with
 three-byte `BrotliDecoderTakeOutput` slices. The Vort native and x86 probes
-check both compressed length policies against the same plaintext, metadata,
-and input boundary. The suffix is eight bytes.
+check both history modes and both compressed length policies against the
+same plaintext, metadata and input boundary. The suffix is eight bytes.
 
 Contracts cover empty/stored/compressed/metadata and large streams, two-member
 handoff, arbitrary invalid suffixes, corruption/truncation, output transactions,

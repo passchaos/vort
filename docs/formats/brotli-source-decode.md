@@ -79,6 +79,11 @@ Install any dynamic dictionary attachments before it accepts input. The
 operation-wide output and owned working-memory limits can only tighten.
 An invalid transition leaves the previous completed result available.
 
+Both history modes take a per-stream `max_compressed_len` and
+`expected_compressed_len` in their decode options. These bound the bytes the
+codec accepts. Any additional source bytes already in scratch remain
+available at the next stream boundary. [Compressed input policy](brotli-prefix-decode.md#bound-the-incremental-prefix)
+
 ## Pause at a meta-block
 
 Both source decoders expose `pumpNextMetaBlock(source, sink)`. A
@@ -125,6 +130,7 @@ prefetched suffix bytes.
 ```sh
 zig build -j2 test-br-source-decode test-br-source-decode-wasm
 zig build -j2 test-br-source-next-decode-stream test-br-source-next-decode-stream-wasm
+zig build -j2 test-br-copy-compressed-input test-br-copy-compressed-input-wasm
 zig build -j2 test-br-source-meta-block test-br-source-meta-block-wasm
 zig build -j2 -Dtarget=x86-linux test-br-source-decode
 zig build -j2 run-br-source-decode-diff

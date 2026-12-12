@@ -13,24 +13,26 @@ const metadata_limits = @import("metadata_limits.zig");
 const history_growth = @import("history_growth.zig");
 const borrowed_output = @import("borrowed_output.zig");
 const decode_memory = @import("decode_memory.zig");
+const compressed_input = @import("compressed_input.zig");
 
 pub const trailing_capacity = 16;
+const InputLimits = enum { apply, already_applied };
 
 /// Internal bridge used by the allocator-owning facade. Do not retain the
 /// reservation, which borrows the owner for this call only.
-pub fn stepOwned(decoder: anytype, input: []const u8, output: []u8, reservation: history_growth.Reservation) @TypeOf(decoder.*).Error!core.StepResult {
-    return decoder.stepInternal(false, false, input, output, 0, reservation);
+pub fn stepOwned(decoder: anytype, input: []const u8, output: []u8, reservation: ?history_growth.Reservation) @TypeOf(decoder.*).Error!core.StepResult {
+    return decoder.stepInternal(false, false, .already_applied, input, output, 0, reservation);
 }
 
 /// The owner admits external borrows before the inner decoder replays its
 /// private window prefix or writes into the history allocation.
 pub fn stepBorrowedOwned(decoder: anytype, input: []const u8, limit: usize, reservation: ?history_growth.Reservation) @TypeOf(decoder.*).Error!core.StepResult {
-    return decoder.stepInternal(true, false, input, &.{}, limit, reservation);
+    return decoder.stepInternal(true, false, .already_applied, input, &.{}, limit, reservation);
 }
 
 /// Borrowed owner bridge with an intentional pause at the next meta-block end.
 pub fn stepBorrowedOwnedToMetaBlock(decoder: anytype, input: []const u8, limit: usize, reservation: ?history_growth.Reservation) @TypeOf(decoder.*).Error!core.StepResult {
-    return decoder.stepInternal(true, true, input, &.{}, limit, reservation);
+    return decoder.stepInternal(true, true, .already_applied, input, &.{}, limit, reservation);
 }
 
 /// Progressive decoder for compressed Brotli streams with explicit distances.
@@ -100,10 +102,12 @@ pub fn Decoder(comptime Codec: type) type {
         total_input: Counter = 0,
         total_output: Counter = 0,
         finished: bool = false,
+        drain_pending: bool = false,
         operation_input: Counter = 0,
         operation_output: Counter = 0,
         frame_count: Counter = 0,
         fatal_error: ?Error = null,
+        compressed_limit_exceeded: bool = false,
         header_storage_exhausted: bool = false,
         /// Internal failure cause for the owned facade. Caller-owned history
         /// keeps its existing InvalidMatch error for an undersized ring.
@@ -124,6 +128,10 @@ pub fn Decoder(comptime Codec: type) type {
         pub const MetadataObserver = metadata_events.Observer;
         pub const embedded_compressed_header_capacity: usize = Codec.max_stream_header_bytes;
         pub const Options = struct {
+            /// Compressed byte cap for the current stream.
+            max_compressed_len: Counter = std.math.maxInt(Counter),
+            /// Exact wire length through final padding, excluding any suffix.
+            expected_compressed_len: ?Counter = null,
             max_output_len: Counter = std.math.maxInt(Counter),
             /// Output cap across frames until reset or resetWithOptions.
             max_total_output_len: Counter = std.math.maxInt(Counter),
@@ -154,6 +162,7 @@ pub fn Decoder(comptime Codec: type) type {
             phase: Phase,
             window_bits: u5,
             input_read: Counter,
+            expected_compressed_len: ?Counter = null,
             output_written: Counter,
             payload_remaining: usize,
             pending_literals: usize,
@@ -195,6 +204,12 @@ pub fn Decoder(comptime Codec: type) type {
                 .metadata_output = options.metadata_output,
                 .metadata_block_lengths = options.metadata_block_lengths,
             };
+        }
+
+        pub fn initExactCompressedSize(history: []u8, options: Options, expected_compressed_len: Counter) Self {
+            var exact = options;
+            exact.expected_compressed_len = expected_compressed_len;
+            return initWithOptions(history, exact);
         }
         /// Append a borrowed RAW prefix for this frame before accepting input.
         /// An empty poll does not lock the dictionary. Empty attachments use
@@ -279,11 +294,19 @@ pub fn Decoder(comptime Codec: type) type {
             self.frame_count = count;
             decode_memory.observeNoHeap(next.decode);
         }
+
+        pub fn nextFrameExactCompressedSize(self: *Self, options: Options, expected_compressed_len: Counter) Error!void {
+            var exact = options;
+            exact.expected_compressed_len = expected_compressed_len;
+            return self.nextFrame(exact);
+        }
+
         pub fn snapshot(self: *const Self) Snapshot {
             return .{
                 .phase = self.phase,
                 .window_bits = self.window_bits,
                 .input_read = self.total_input,
+                .expected_compressed_len = self.options.expected_compressed_len,
                 .output_written = self.total_output,
                 .payload_remaining = @intCast(self.decoded_len -| self.total_output),
                 .pending_literals = self.pending_literals,
@@ -329,7 +352,17 @@ pub fn Decoder(comptime Codec: type) type {
                 .payload_remaining = snap.payload_remaining,
                 .last_error_name = snap.last_error_name,
                 .last_error_phase_name = if (snap.last_error_name.len == 0) "" else @tagName(snap.last_error_phase),
-                .recoverability_hint_name = if (self.header_storage_exhausted) "grow_compressed_header" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.TruncatedFrame))) "truncated_input" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.UnsupportedBrotliFeature))) "unsupported_feature" else if (snap.last_error_phase == .window and std.mem.eql(u8, snap.last_error_name, @errorName(error.OutputLimitExceeded))) "raise_window_limit" else if (snap.last_error_name.len == 0) "none" else "payload_corrupt",
+                .recoverability_hint_name = if (self.header_storage_exhausted)
+                    "grow_compressed_header"
+                else if (self.compressed_limit_exceeded)
+                    "raise_compressed_limit"
+                else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.TruncatedFrame)))
+                    "truncated_input"
+                else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.UnsupportedBrotliFeature)))
+                    "unsupported_feature"
+                else if (snap.last_error_phase == .window and std.mem.eql(u8, snap.last_error_name, @errorName(error.OutputLimitExceeded)))
+                    "raise_window_limit"
+                else if (snap.last_error_name.len == 0) "none" else "payload_corrupt",
             };
         }
         pub fn finish(self: *Self) Error!void {
@@ -340,17 +373,22 @@ pub fn Decoder(comptime Codec: type) type {
                 self.publishFailure(err);
                 return err;
             };
-            if (self.phase != .done) {
-                const err = self.fail(self.phase, error.TruncatedFrame);
+            self.finishInput() catch |err| {
                 self.publishFailure(err);
                 return err;
-            }
+            };
             self.finished = true;
         }
 
+        fn finishInput(self: *Self) Error!void {
+            compressed_input.checkComplete(self.options.expected_compressed_len, self.frameCompressedLen()) catch |err|
+                return self.fail(self.phase, err);
+            if (self.phase != .done and !(self.options.expected_compressed_len != null and self.drain_pending))
+                return self.fail(self.phase, error.TruncatedFrame);
+        }
+
         pub fn trailingInput(self: *const Self) []const u8 {
-            if (self.phase != .done or !self.options.allow_trailing_data)
-                return &.{};
+            if (!self.options.allow_trailing_data) return &.{};
             return self.trailing_bytes[0..self.trailing_len];
         }
 
@@ -379,7 +417,7 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         pub fn step(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
-            return self.stepInternal(false, false, input, output, 0, null);
+            return self.stepInternal(false, false, .apply, input, output, 0, null);
         }
 
         /// Decode up to limit bytes directly into history and return the
@@ -409,22 +447,22 @@ pub fn Decoder(comptime Codec: type) type {
                 try borrowed_output.validate(input, self.history, &self.otherWriters(), self.effectiveDictionary(), descriptors);
             }
             const start = self.total_output;
-            const step_result = try self.stepInternal(true, stop_at_meta_block, input, &.{}, limit, null);
+            const step_result = try self.stepInternal(true, stop_at_meta_block, .apply, input, &.{}, limit, null);
             return borrowed_output.result(step_result, self.history, start);
         }
 
-        fn stepInternal(self: *Self, comptime borrow_output: bool, comptime stop_at_meta_block: bool, input: []const u8, output: []u8, limit: usize, reservation: Reservation) Error!core.StepResult {
+        fn stepInternal(self: *Self, comptime borrow_output: bool, comptime stop_at_meta_block: bool, comptime input_limits: InputLimits, input: []const u8, output: []u8, limit: usize, reservation: Reservation) Error!core.StepResult {
             if (self.fatal_error == null) try self.validateMemoryProfile(self.options, &self.attachments, input, output);
             self.last_step_progress = .{};
             self.last_meta_block = null;
             if (self.fatal_error) |err| return err;
             self.header_storage_exhausted = false;
+            self.drain_pending = false;
             const before_input = self.total_input;
             const before_output = self.total_output;
             var accepted_input: usize = 0;
-            const outcome = self.stepImpl(borrow_output, stop_at_meta_block, input, output, limit, &accepted_input, reservation);
-            // stepImpl preflights the full offered input before parsing. Its
-            // accepted prefix therefore fits, including when parsing failed.
+            const outcome = self.stepImpl(borrow_output, stop_at_meta_block, input_limits, input, output, limit, &accepted_input, reservation);
+            // stepImpl bounds its input before parsing, including on failure.
             self.total_input = stream_count.addLocal(self.total_input, accepted_input) catch unreachable;
             const stepped = outcome catch |err| {
                 self.last_step_progress = .{
@@ -435,7 +473,28 @@ pub fn Decoder(comptime Codec: type) type {
                 return err;
             };
             self.last_step_progress = stepped.progress;
+            if (input_limits == .apply and stepped.status == .need_input and !stepped.block_boundary) {
+                self.checkInputWait() catch |err| {
+                    self.publishFailure(err);
+                    return err;
+                };
+            }
+            if (input_limits == .apply and self.options.expected_compressed_len == self.total_input) {
+                self.finished = true;
+                self.drain_pending = stepped.status == .need_output or stepped.block_boundary;
+            }
             return stepped;
+        }
+
+        fn checkInputWait(self: *Self) Error!void {
+            if (self.options.expected_compressed_len == self.total_input) return self.fail(self.phase, error.TruncatedFrame);
+            compressed_input.checkPrefixRoom(self.options, self.operation_input, self.total_input) catch |err|
+                return self.failCompressedInput(err);
+        }
+
+        fn failCompressedInput(self: *Self, err: Error) Error {
+            self.compressed_limit_exceeded = err == error.OutputLimitExceeded;
+            return self.fail(self.phase, err);
         }
 
         fn validateMemoryProfile(self: *const Self, options: Options, attachments: ?*const dictionary_attachments.State, input: []const u8, output: []const u8) Error!void {
@@ -465,19 +524,27 @@ pub fn Decoder(comptime Codec: type) type {
             decode_memory.observeNoHeap(self.options.decode);
         }
 
-        fn stepImpl(self: *Self, comptime borrow_output: bool, comptime stop_at_meta_block: bool, input: []const u8, destination: []u8, limit: usize, accepted_input: *usize, reservation: Reservation) Error!core.StepResult {
+        fn stepImpl(self: *Self, comptime borrow_output: bool, comptime stop_at_meta_block: bool, comptime input_limits: InputLimits, offered: []const u8, destination: []u8, limit: usize, accepted_input: *usize, reservation: Reservation) Error!core.StepResult {
             if (self.options.expected_output_len) |expected| {
                 if (expected > self.outputLimit()) return self.fail(self.phase, error.OutputLimitExceeded);
             }
-            const cumulative_input = stream_count.add(self.operation_input, self.total_input) catch
-                return self.fail(self.phase, error.IntegerOverflow);
-            _ = stream_count.addLocal(cumulative_input, input.len) catch
-                return self.fail(self.phase, error.IntegerOverflow);
-            if (self.finished) {
-                if (input.len != 0 and !self.options.allow_trailing_data)
+            if (self.finished and offered.len != 0 and !self.options.allow_trailing_data)
+                return self.fail(self.phase, error.TrailingData);
+            if (self.phase == .done) {
+                if (offered.len != 0 and !self.options.allow_trailing_data)
                     return self.fail(.done, error.TrailingData);
                 return result(0, 0, .done);
             }
+            const input = if (input_limits == .already_applied) retained: {
+                // The owner already clipped the offer and tracks its own
+                // counters. Keep the progressive parser's safety preflight.
+                const cumulative = stream_count.add(self.operation_input, self.total_input) catch
+                    return self.fail(self.phase, error.IntegerOverflow);
+                _ = stream_count.addLocal(cumulative, offered.len) catch
+                    return self.fail(self.phase, error.IntegerOverflow);
+                break :retained offered;
+            } else compressed_input.window(self.options, self.operation_input, self.total_input, offered) catch |err|
+                return self.failCompressedInput(err);
             var input_read: usize = 0;
             var output_written: usize = 0;
             var output = if (borrow_output) borrowed_output.writable(self.history, self.total_output, limit) else destination;
@@ -926,6 +993,11 @@ pub fn Decoder(comptime Codec: type) type {
                     self.trailing_len = trailing_len;
                     self.staged_bits = 0;
                     self.staged_bit_count = 0;
+                    if (input_limits == .apply and self.options.expected_compressed_len != null) {
+                        const frame_len = self.total_input + stream_count.fromLocal(input_read) - trailing_len;
+                        compressed_input.checkComplete(self.options.expected_compressed_len, frame_len) catch |err|
+                            return self.fail(.padding, err);
+                    }
                     self.phase = .done;
                 },
                 .done => {
