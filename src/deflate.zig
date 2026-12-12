@@ -534,6 +534,10 @@ test "Deflate source keep history contracts" {
     try @import("deflate/encode/source_keep_history_tests.zig").contracts(@This());
 }
 
+test "Deflate encoder history export contracts" {
+    try @import("deflate/incremental/tests/encoder_history_export.zig").contracts(@This());
+}
+
 pub const RawDeflateIncrementalStoredDecoder = incremental_stored_decoder.Decoder;
 pub const RawDeflateIncrementalFixedLiteralDecoder = incremental_fixed_literal_decoder.Decoder;
 pub const RawDeflateSourceDecoder = @import("deflate/decode/source.zig").Decoder(RawDeflateIncrementalFixedLiteralDecoder);

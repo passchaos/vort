@@ -939,6 +939,7 @@ pub fn build(b: *std.Build) void {
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_encode_wasm, "deflate", "deflate-source-encode", "Deflate source encode contracts", "Validate retryable Raw Deflate, zlib and gzip source encoding");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_encode_wasm, "deflate", "deflate-source-params", "Deflate source parameter contracts", "Validate retryable Deflate callback parameter changes");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_encode_wasm, "deflate", "deflate-source-keep-history", "Deflate source keep history contracts", "Validate Raw Deflate callback history continuation");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_encode_wasm, "deflate", "deflate-encoder-history", "Deflate encoder history export contracts", "Validate sliding dictionary export across Deflate encoder wrappers");
     wasm_check_step.dependOn(deflate_source_encode_wasm);
     wasm_check_step.dependOn(@import("build/zstd_huffman_fallback.zig").register(b, target, optimize));
     const zstd_external_sequence_wasm = b.step("check-zstd-external-sequence-wasm", "Compile Zstd external sequence encoding for WASI");
@@ -2423,6 +2424,10 @@ pub fn build(b: *std.Build) void {
     deflate_encoder_retry_diff.addArg("--retry-schedules");
     b.step("run-deflate-encoder-retry-diff", "Cross-decode recovered stored Deflate streams with libz")
         .dependOn(&deflate_encoder_retry_diff.step);
+    const deflate_encoder_history_diff = b.addRunArtifact(deflate_prime_bits_interop_exe);
+    deflate_encoder_history_diff.addArg("--encoder-history");
+    b.step("run-deflate-encoder-history-diff", "Cross-check exported Deflate encoder history with libz")
+        .dependOn(&deflate_encoder_history_diff.step);
     const deflate_source_decode_diff = b.addRunArtifact(deflate_prime_bits_interop_exe);
     deflate_source_decode_diff.addArg("--source-decode");
     b.step("run-deflate-source-decode-diff", "Compare callback raw Deflate decoding with inflateBack")

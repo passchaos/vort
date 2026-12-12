@@ -74,6 +74,8 @@ pub fn main(init: std.process.Init) !void {
         if (args.next() != null) return error.UnknownArgument;
         if (std.mem.eql(u8, arg, "--retry-schedules")) {
             try @import("encoder_retry_schedule.zig").verify(init.gpa, &stdout.interface);
+        } else if (std.mem.eql(u8, arg, "--encoder-history")) {
+            try @import("encoder_history_interop.zig").verify(init.gpa, &stdout.interface);
         } else if (std.mem.eql(u8, arg, "--source-decode")) {
             try @import("source_decode_interop.zig").verify(init.gpa, &stdout.interface);
         } else if (std.mem.eql(u8, arg, "--wrapped-source-decode")) {

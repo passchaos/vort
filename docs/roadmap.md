@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Raw Deflate, zlib and gzip encoders can copy their current sliding history,
+  including accepted plaintext in an unencoded block.
+  [Encoder history export](formats/deflate-source-encode.md#export-the-current-match-history)
 - Zstd serial incremental encoding can borrow a stable input allocation
   for both current blocks and retained matching history.
   [Stable input](formats/zstd-stable-input.md)

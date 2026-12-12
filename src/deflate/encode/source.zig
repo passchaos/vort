@@ -111,6 +111,23 @@ pub fn Encoder(comptime Incremental: type) type {
             };
         }
 
+        /// Length of the match-window suffix through input accepted by the
+        /// encoder. Bytes read ahead into source scratch are excluded.
+        pub fn retainedHistoryLen(self: *const Self) usize {
+            return self.encoder.retainedHistoryLen();
+        }
+
+        /// Copy the same history as the incremental encoder exposes, also
+        /// protecting the callback adapter and its input scratch.
+        pub fn copyHistory(self: *const Self, output: []u8) Error![]u8 {
+            const len = self.retainedHistoryLen();
+            if (output.len < len) return error.OutputTooSmall;
+            const destination = output[0..len];
+            if (overlaps(destination, std.mem.asBytes(self)) or overlaps(destination, self.scratch))
+                return error.InvalidBlockPlan;
+            return self.encoder.copyHistory(destination);
+        }
+
         /// Feed a source range into the open stream. Retry a callback error
         /// with the same source and range, retaining both scratch and sink.
         pub fn writeSource(self: *Self, source: byte_source.Source, range: InputRange, sink: byte_sink.Sink) Error!void {

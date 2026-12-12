@@ -6,6 +6,7 @@ const step_borrows = @import("step_borrows.zig");
 const resource_budget = @import("resource_budget.zig");
 const wrapper_resources = @import("wrapper_resources.zig");
 const wire_output = @import("wire_output.zig");
+const history_export = @import("history_export.zig");
 
 /// Upper bound of one raw pending batch copied through stack storage.
 const raw_batch = 4096;
@@ -201,6 +202,16 @@ pub fn Encoder(comptime Codec: type, comptime step_raw: anytype) type {
         }
         pub fn pendingOutputLen(self: *const Self) usize {
             return wire_output.wrappedPendingLen(self);
+        }
+
+        /// Length of the current member's match-window suffix, including
+        /// accepted plaintext still waiting in the next block.
+        pub fn retainedHistoryLen(self: *const Self) usize {
+            return self.raw.retainedHistoryLen();
+        }
+
+        pub fn copyHistory(self: *const Self, output: []u8) Error![]u8 {
+            return history_export.copy(self, self.raw.window_limit, output);
         }
 
         /// Lend the next contiguous span in wrapper order. Zero takes all

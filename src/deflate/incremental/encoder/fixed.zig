@@ -8,6 +8,7 @@ const resource_budget = @import("resource_budget.zig");
 const allocator_identity = @import("../../../io/requested_heap_budget/identity.zig");
 const shared_budget = @import("../../../io/requested_heap_budget.zig");
 const wire_output = @import("wire_output.zig");
+const history_export = @import("history_export.zig");
 
 /// Only these factories lend the private raw bridge to a format adapter. The
 /// public raw entrypoints always perform their own complete borrow admission.
@@ -315,6 +316,18 @@ pub fn Encoder(comptime Codec: type) type {
         }
         pub fn pendingOutputLen(self: *const Self) usize {
             return wire_output.pendingLen(self);
+        }
+
+        /// Length of the current match-window suffix, including accepted
+        /// plaintext still waiting in the next block.
+        pub fn retainedHistoryLen(self: *const Self) usize {
+            return history_export.length(self, self.effectiveWindowLimit());
+        }
+
+        /// Copy the suffix oldest byte first into disjoint caller storage.
+        /// A committed full flush starts a new history segment.
+        pub fn copyHistory(self: *const Self, output: []u8) Error![]u8 {
+            return history_export.copy(self, self.effectiveWindowLimit(), output);
         }
 
         /// Lend ready wire until the next mutating call. Zero takes all ready

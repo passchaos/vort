@@ -30,6 +30,48 @@ wrapper stream the checksum continues over all accepted plaintext.
 bit-oriented boundaries. `finish` delivers the final block and any wrapper
 footer. The caller commits the destination length separately.
 
+## Export the current match history
+
+`retainedHistoryLen()` queries the required capacity. `copyHistory(output)`
+copies that suffix in chronological order and returns the filled slice.
+The methods are available on the fixed and best incremental encoders for
+Raw Deflate, zlib and gzip, and on their best-strategy callback adapters.
+
+The suffix combines the retained preset or previously encoded bytes with
+plaintext accepted into the current block. For callback encoding, the
+boundary is `snapshot().stream_input`. Unaccepted bytes still in input
+scratch are outside the history. The format caps the result at 32 KiB for
+Raw Deflate and gzip, and at the declared window for zlib. The compression
+preset can search a smaller part of the retained window.
+
+The export takes no heap allocation and leaves stream progress and pending
+wire untouched. A short destination returns `OutputTooSmall`. The written
+prefix must be disjoint from the encoder, retained storage, preset, gzip
+header metadata, heap observers and callback scratch.
+
+A block, partial or sync flush preserves history. A committed full flush
+starts an empty match segment, including when it reuses the previous sync
+marker. The resulting wire still follows the normal delivery and retry
+rules. Gzip starts each new member with empty history. Raw Deflate and zlib
+can seed an independent stream with the exported bytes as a preset.
+For a handoff coordinated with a decoder, first flush and deliver all
+accepted bytes so the decoder can reach the same plaintext boundary.
+[zlib-ng dictionary export](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/deflate.c#L497)
+
+The native and WASI contracts check window suffixes, flush and retry
+boundaries, and aliased destinations. The interop probe compares exported
+bytes with `deflateGetDictionary`. It seeds a fresh raw encoder with the
+export and decodes its stream with the independently captured reference
+dictionary. When the reference returns a shorter suffix after a window slide,
+the probe checks every overlapping byte and compares Vort's full suffix
+with the input.
+
+```sh
+zig build -j2 test-deflate-encoder-history test-deflate-encoder-history-wasm
+zig build -j2 run-deflate-encoder-history-diff
+zig build -j2 run-deflate-encoder-history-diff -Dzlib-ng-root="$HOME/Work/zlib-ng"
+```
+
 ## Change compression parameters in an open stream
 
 `setParams(params, sink)` selects the compression level and strategy for
