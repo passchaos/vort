@@ -26,12 +26,12 @@ pub fn Encoder(comptime Codec: type) type {
             const block_size = try Codec.blockSize(options);
             var state: Codec.State = .{};
             if (input.len == 0) {
-                try writeBlockImpl(false, is_baseline, allocator, out, input, true, options, &state, dictionary, &.{}, 0, records, scratch, block_scratch, null);
+                try writeBlockImpl(false, is_baseline, allocator, allocator, out, input, true, options, &state, dictionary, &.{}, 0, records, scratch, block_scratch, null);
             } else {
                 var offset: usize = 0;
                 while (offset != input.len) {
                     const end = offset + @min(block_size, input.len - offset);
-                    try writeBlockImpl(false, is_baseline, allocator, out, input[offset..end], end == input.len, options, &state, dictionary, input[0..offset], offset, records, scratch, block_scratch, null);
+                    try writeBlockImpl(false, is_baseline, allocator, allocator, out, input[offset..end], end == input.len, options, &state, dictionary, input[0..offset], offset, records, scratch, block_scratch, null);
                     offset = end;
                 }
             }
@@ -39,14 +39,18 @@ pub fn Encoder(comptime Codec: type) type {
         }
 
         pub fn writeBlock(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, options: Codec.Options, state: *Codec.State, dictionary: ?Codec.Dictionary, history: []const u8, frame_offset: Count, records: *std.ArrayList(source_mod.Record), scratch: *Codec.SequenceScratch, block_scratch: *Codec.BlockScratch) Codec.Error!void {
-            return writeBlockBounded(allocator, out, block, last, options, state, dictionary, history, frame_offset, records, scratch, block_scratch, null);
+            return writeBlockTo(allocator, allocator, out, block, last, options, state, dictionary, history, frame_offset, records, scratch, block_scratch);
+        }
+
+        pub fn writeBlockTo(allocator: std.mem.Allocator, out_allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, options: Codec.Options, state: *Codec.State, dictionary: ?Codec.Dictionary, history: []const u8, frame_offset: Count, records: *std.ArrayList(source_mod.Record), scratch: *Codec.SequenceScratch, block_scratch: *Codec.BlockScratch) Codec.Error!void {
+            return writeBlockImpl(true, false, allocator, out_allocator, out, block, last, options, state, dictionary, history, frame_offset, records, scratch, block_scratch, null);
         }
 
         pub fn writeBlockBounded(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, options: Codec.Options, state: *Codec.State, dictionary: ?Codec.Dictionary, history: []const u8, frame_offset: Count, records: *std.ArrayList(source_mod.Record), scratch: *Codec.SequenceScratch, block_scratch: *Codec.BlockScratch, window_limit: ?usize) Codec.Error!void {
-            return writeBlockImpl(true, false, allocator, out, block, last, options, state, dictionary, history, frame_offset, records, scratch, block_scratch, window_limit);
+            return writeBlockImpl(true, false, allocator, allocator, out, block, last, options, state, dictionary, history, frame_offset, records, scratch, block_scratch, window_limit);
         }
 
-        fn writeBlockImpl(comptime guard_block: bool, comptime is_baseline: bool, allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, options: Codec.Options, state: *Codec.State, dictionary: ?Codec.Dictionary, history: []const u8, frame_offset: Count, records: *std.ArrayList(source_mod.Record), scratch: *Codec.SequenceScratch, block_scratch: *Codec.BlockScratch, window_limit: ?usize) Codec.Error!void {
+        fn writeBlockImpl(comptime guard_block: bool, comptime is_baseline: bool, allocator: std.mem.Allocator, out_allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, options: Codec.Options, state: *Codec.State, dictionary: ?Codec.Dictionary, history: []const u8, frame_offset: Count, records: *std.ArrayList(source_mod.Record), scratch: *Codec.SequenceScratch, block_scratch: *Codec.BlockScratch, window_limit: ?usize) Codec.Error!void {
             // Dictionary initialization belongs to the block transaction too.
             const original_state = state.*;
             errdefer state.* = original_state;
@@ -69,7 +73,7 @@ pub fn Encoder(comptime Codec: type) type {
             // Empty single-segment frames legitimately advertise a zero-byte
             // window. They need only the mandatory terminal raw block.
             if (block.len == 0 or Codec.rle(block)) {
-                try Codec.writeRaw(allocator, out, block, last);
+                try Codec.writeRaw(out_allocator, out, block, last);
                 countBlock(profile, out.items[output_start..]);
                 return;
             }
@@ -87,15 +91,15 @@ pub fn Encoder(comptime Codec: type) type {
                 .fast, .double_fast => try fast.planReuse(records, allocator, source, parameters),
                 .greedy, .lazy, .optimal => try search.planReuseWithIndex(records, allocator, source, parameters, &block_scratch.controlled_index),
                 .lazy2, .btlazy2, .btopt, .btultra, .btultra2 => return if (guard_block)
-                    hq_codec.Encoder(Codec).writeBlock(allocator, out, source, last, options, state, dictionary, scratch, block_scratch)
+                    hq_codec.Encoder(Codec).writeBlockTo(allocator, out_allocator, out, source, last, options, state, dictionary, scratch, block_scratch)
                 else
-                    hq_codec.Encoder(Codec).writeBlockSingle(is_baseline, allocator, out, source, last, options, state, dictionary, scratch, block_scratch),
+                    hq_codec.Encoder(Codec).writeBlockSingleTo(is_baseline, allocator, out_allocator, out, source, last, options, state, dictionary, scratch, block_scratch),
                 .auto => return error.InvalidBlockPlan,
             }
             try validateRecords(source, records.items);
             const prepare_fallback = if (@hasDecl(Codec, "use_prepared_fallback")) Codec.use_prepared_fallback else false;
             if (comptime prepare_fallback) {
-                if (try writePreparedRecordBlock(allocator, out, block, last, state, records.items, scratch, block_scratch))
+                if (try writePreparedRecordBlockTo(allocator, out_allocator, out, block, last, state, records.items, scratch, block_scratch))
                     countReferences(profile, source, records.items);
             } else {
                 // Independent legacy reference: retain its materialized tree,
@@ -107,11 +111,11 @@ pub fn Encoder(comptime Codec: type) type {
                 if (!try Codec.writeHuffman(allocator, fallback, block, last, &next_huffman))
                     try Codec.writeRaw(allocator, fallback, block, last);
                 if (prepared.ready and candidate.items.len <= fallback.items.len) {
-                    try Codec.commitSequencesPrepared(allocator, out, candidate.items, last, state, prepared.final_offsets);
+                    try Codec.commitSequencesPrepared(out_allocator, out, candidate.items, last, state, prepared.final_offsets);
                     state.previous_huffman_plan = null;
                     countReferences(profile, source, records.items);
                 } else {
-                    try out.appendSlice(allocator, fallback.items);
+                    try out.appendSlice(out_allocator, fallback.items);
                     if (blockType(fallback.items) == 2) state.previous_huffman_plan = next_huffman;
                 }
             }
@@ -120,19 +124,19 @@ pub fn Encoder(comptime Codec: type) type {
 
         /// Encode previously validated records with the same entropy state and
         /// fallback policy as internally generated matches. The caller handles RLE.
-        pub fn writePreparedRecordBlock(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, state: *Codec.State, records: []const source_mod.Record, scratch: *Codec.SequenceScratch, block_scratch: *Codec.BlockScratch) Codec.Error!bool {
+        pub fn writePreparedRecordBlockTo(allocator: std.mem.Allocator, out_allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, state: *Codec.State, records: []const source_mod.Record, scratch: *Codec.SequenceScratch, block_scratch: *Codec.BlockScratch) Codec.Error!bool {
             const prepared = try prepareRecordCandidate(allocator, block, last, state, records, scratch, block_scratch);
             const candidate = block_scratch.candidate.items;
             const plan = try Codec.prepareFallback(block, if (state.previous_huffman_plan) |*previous| previous else null);
             if (prepared.ready and candidate.len <= plan.wireBytes()) {
-                try Codec.commitSequencesPrepared(allocator, out, candidate, last, state, prepared.final_offsets);
+                try Codec.commitSequencesPrepared(out_allocator, out, candidate, last, state, prepared.final_offsets);
                 state.previous_huffman_plan = null;
                 return true;
             }
 
             const fallback = &block_scratch.best;
             try Codec.writeFallbackPrepared(allocator, fallback, block, last, &plan);
-            try out.appendSlice(allocator, fallback.items);
+            try out.appendSlice(out_allocator, fallback.items);
             if (plan.nextHuffman()) |next| state.previous_huffman_plan = next;
             return false;
         }

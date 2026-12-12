@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zstd serial incremental encoding can commit complete wire blocks directly
+  to caller slices, with a resumable capacity error.
+  [Direct output](formats/zstd-direct-output.md)
 - Raw Deflate, zlib and gzip encoders can copy their current sliding history,
   including accepted plaintext in an unencoded block.
   [Encoder history export](formats/deflate-source-encode.md#export-the-current-match-history)

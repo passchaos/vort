@@ -956,6 +956,7 @@ pub fn build(b: *std.Build) void {
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_source_encode_wasm, "zstd", "zstd-source-encode-skippable", "Zstd source encode skippable contracts", "Validate source-backed skippable elements and interleaved data frames");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_source_encode_wasm, "zstd", "zstd-hidden-pledge", "Zstd hidden input pledge contracts", "Validate Zstd length pledges with omitted content size");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_source_encode_wasm, "zstd", "zstd-stable-input", "Zstd stable input contracts", "Validate borrowed Zstd stream input and history");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_source_encode_wasm, "zstd", "zstd-direct-output", "Zstd direct output contracts", "Validate fixed-slice Zstd stream emission and retries");
     wasm_check_step.dependOn(zstd_source_encode_wasm);
     wasm_check_step.dependOn(@import("build/puffin_dynamic_bounds.zig").register(b, target, optimize));
     const zstd_test_filter = b.option(

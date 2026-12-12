@@ -6,6 +6,10 @@ and its sliding history directly from that allocation. The caller controls
 which prefix is initialized through `stepStableInput(available_len, output,
 directive)`.
 
+Use `stepStableInputDirect` to combine this input binding with complete
+wire blocks written directly into a fixed caller slice.
+[Direct output](zstd-direct-output.md)
+
 ```zig
 var encoder = try vort.ZstdNativeIncrementalFrameEncoder.initExactSize(
     allocator, .{ .content_checksum = true }, plain.len,

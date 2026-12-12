@@ -9,8 +9,8 @@ pub const EntropyModel = parser.EntropyModel;
 
 pub fn Encoder(comptime Codec: type) type {
     return struct {
-        pub fn writeBlock(allocator: std.mem.Allocator, output: *std.ArrayList(u8), source: source_mod.Source, last: bool, options: Codec.Options, state: *Codec.State, dictionary: ?Codec.Dictionary, scratch: *Codec.SequenceScratch, block_scratch: *Codec.BlockScratch) Codec.Error!void {
-            if (!safeguard.expanded(options)) return writeBlockSingle(false, allocator, output, source, last, options, state, dictionary, scratch, block_scratch);
+        pub fn writeBlockTo(allocator: std.mem.Allocator, out_allocator: std.mem.Allocator, output: *std.ArrayList(u8), source: source_mod.Source, last: bool, options: Codec.Options, state: *Codec.State, dictionary: ?Codec.Dictionary, scratch: *Codec.SequenceScratch, block_scratch: *Codec.BlockScratch) Codec.Error!void {
+            if (!safeguard.expanded(options)) return writeBlockSingleTo(false, allocator, out_allocator, output, source, last, options, state, dictionary, scratch, block_scratch);
             const emission = controls.EmissionTransaction.init(options.control_profile);
             errdefer emission.rollback();
             const start = output.items.len;
@@ -22,17 +22,17 @@ pub fn Encoder(comptime Codec: type) type {
             defer baseline_wire.deinit(allocator);
             var requested_state = state.*;
             var baseline_state = state.*;
-            try writeBlockSingle(false, allocator, &requested_wire, source, last, options, &requested_state, dictionary, scratch, block_scratch);
+            try writeBlockSingleTo(false, allocator, allocator, &requested_wire, source, last, options, &requested_state, dictionary, scratch, block_scratch);
             const requested_emitted = if (options.control_profile) |profile| profile.emitted() else controls.Profile.Emitted{};
             if (options.control_profile) |profile| profile.restoreEmitted(emission.previous);
-            try writeBlockSingle(true, allocator, &baseline_wire, source, last, safeguard.baselineOptions(options), &baseline_state, dictionary, scratch, block_scratch);
+            try writeBlockSingleTo(true, allocator, allocator, &baseline_wire, source, last, safeguard.baselineOptions(options), &baseline_state, dictionary, scratch, block_scratch);
             const baseline_emitted = if (options.control_profile) |profile| profile.emitted() else controls.Profile.Emitted{};
             const choose_baseline = baseline_wire.items.len <= requested_wire.items.len;
             const selected = if (choose_baseline) &baseline_wire else &requested_wire;
             const discarded = if (choose_baseline) &requested_wire else &baseline_wire;
             discarded.deinit(allocator);
             discarded.* = .empty;
-            try output.appendSlice(allocator, selected.items);
+            try output.appendSlice(out_allocator, selected.items);
             state.* = if (choose_baseline) baseline_state else requested_state;
             if (options.control_profile) |profile| {
                 profile.restoreEmitted(if (choose_baseline) baseline_emitted else requested_emitted);
@@ -42,7 +42,7 @@ pub fn Encoder(comptime Codec: type) type {
 
         /// Frame guards call this once per block in each independent pass.
         /// Default and cap-only requests retain this original single-plan path.
-        pub fn writeBlockSingle(comptime is_baseline: bool, allocator: std.mem.Allocator, output: *std.ArrayList(u8), source: source_mod.Source, last: bool, options: Codec.Options, state: *Codec.State, dictionary: ?Codec.Dictionary, scratch: *Codec.SequenceScratch, block_scratch: *Codec.BlockScratch) Codec.Error!void {
+        pub fn writeBlockSingleTo(comptime is_baseline: bool, allocator: std.mem.Allocator, out_allocator: std.mem.Allocator, output: *std.ArrayList(u8), source: source_mod.Source, last: bool, options: Codec.Options, state: *Codec.State, dictionary: ?Codec.Dictionary, scratch: *Codec.SequenceScratch, block_scratch: *Codec.BlockScratch) Codec.Error!void {
             const emission = controls.EmissionTransaction.init(options.control_profile);
             errdefer emission.rollback();
             const start = output.items.len;
@@ -66,13 +66,13 @@ pub fn Encoder(comptime Codec: type) type {
             if (ready and candidate.items.len <= fallback.items.len) {
                 // The same decoder authority verifies table transitions and
                 // exact offset selectors before publishing the output/state.
-                try Codec.commitHqSequences(allocator, output, candidate.items, last, &next_state, plan.final_repeated_offsets);
+                try Codec.commitHqSequences(out_allocator, output, candidate.items, last, &next_state, plan.final_repeated_offsets);
                 next_state.previous_huffman_plan = null;
                 const committed_model = try Codec.hqModelFromCommitted(&next_state, null);
                 next_state.hq_entropy = committed_model.refined(&plan.statistics);
                 countReferences(options.control_profile, source, plan.records);
             } else {
-                try output.appendSlice(allocator, fallback.items);
+                try output.appendSlice(out_allocator, fallback.items);
                 if (blockType(fallback.items) == 2) {
                     next_state.previous_huffman_plan = next_huffman;
                     next_state.hq_entropy = try Codec.hqModelFromCommitted(&next_state, next_huffman);

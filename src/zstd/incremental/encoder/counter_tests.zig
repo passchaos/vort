@@ -50,7 +50,7 @@ const Codec = struct {
 };
 
 const Emitter = struct {
-    pub fn write(a: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, _: Codec.Options, state: *Codec.State, _: ?Codec.Dictionary, _: Codec.HistoryView, offset: Count) Codec.Error!void {
+    pub fn write(_: std.mem.Allocator, a: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, _: Codec.Options, state: *Codec.State, _: ?Codec.Dictionary, _: Codec.HistoryView, offset: Count) Codec.Error!void {
         state.writes += 1;
         state.last_offset = offset;
         try out.append(a, if (last) 'F' else 'B');

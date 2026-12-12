@@ -2159,7 +2159,7 @@ const IncrementalEncoderCodec = struct {
     }
     pub const State = LiteralOnlyEncoderState;
     pub const HistoryView = incremental_history.View;
-    pub const emitProducedBlock = ExternalSequenceEncoder.emitProducedBlock;
+    pub const emitProducedBlock = ExternalSequenceEncoder.emitProducedBlockTo;
     pub const allow_zero_dictionary_id = true;
     pub const max_block_len = std.compress.zstd.block_size_max;
     pub fn validate(options: Options, expected_input_len: ?Count, dictionary_id: ?u32) zstd.Error!void {
@@ -2211,28 +2211,28 @@ const IncrementalEncoderCodec = struct {
     pub fn writeRawOrRle(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool) zstd.Error!void {
         try emitBlock(allocator, out, block, last);
     }
-    pub fn writeEntropy(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, options: Options, state: *State, dictionary: ?IncrementalEncoderCodec.Dictionary, frame_history: HistoryView, frame_offset: Count) zstd.Error!void {
-        if (encode_controls.active(options)) return writeControlled(allocator, out, block, last, options, state, dictionary, frame_history, frame_offset);
-        try emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(false, allocator, out, block, last, state, dictionary, frame_history, frame_offset, options.match_search_budget, false, null, null, null, try nativeMatchWindowLenForBlock(options, frame_offset, block.len, last));
+    pub fn writeEntropy(allocator: std.mem.Allocator, out_allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, options: Options, state: *State, dictionary: ?IncrementalEncoderCodec.Dictionary, frame_history: HistoryView, frame_offset: Count) zstd.Error!void {
+        if (encode_controls.active(options)) return writeControlled(allocator, out_allocator, out, block, last, options, state, dictionary, frame_history, frame_offset);
+        try emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(false, allocator, out_allocator, out, block, last, state, dictionary, frame_history, frame_offset, options.match_search_budget, false, null, null, null, try nativeMatchWindowLenForBlock(options, frame_offset, block.len, last));
     }
-    pub fn writeFastCompressed(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, options: Options, state: *State, dictionary: ?IncrementalEncoderCodec.Dictionary, frame_history: HistoryView, frame_offset: Count) zstd.Error!void {
+    pub fn writeFastCompressed(allocator: std.mem.Allocator, out_allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, options: Options, state: *State, dictionary: ?IncrementalEncoderCodec.Dictionary, frame_history: HistoryView, frame_offset: Count) zstd.Error!void {
         if (try nativeLargeLegacyFastOptions(options)) |controlled|
-            return writeControlled(allocator, out, block, last, controlled, state, dictionary, frame_history, frame_offset);
-        if (encode_controls.active(options)) return writeControlled(allocator, out, block, last, options, state, dictionary, frame_history, frame_offset);
+            return writeControlled(allocator, out_allocator, out, block, last, controlled, state, dictionary, frame_history, frame_offset);
+        if (encode_controls.active(options)) return writeControlled(allocator, out_allocator, out, block, last, options, state, dictionary, frame_history, frame_offset);
         var block_scratch: NativeBlockEncodeScratch = .{};
         defer block_scratch.deinit(allocator);
         var large_sequence_scratch: LargeSequenceScratch = .{};
         defer large_sequence_scratch.deinit(allocator);
-        try emitFastCompressedBlockWithScratch(allocator, out, block, last, state, dictionaryVisibleAtOffset(dictionary, frame_offset, try nativeMatchWindowLenForBlock(options, frame_offset, block.len, last)), &large_sequence_scratch, &block_scratch, options.fast_parser);
+        try emitFastCompressedBlockWithScratch(allocator, out_allocator, out, block, last, state, dictionaryVisibleAtOffset(dictionary, frame_offset, try nativeMatchWindowLenForBlock(options, frame_offset, block.len, last)), &large_sequence_scratch, &block_scratch, options.fast_parser);
     }
-    fn writeControlled(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, options: Options, state: *State, dictionary: ?IncrementalEncoderCodec.Dictionary, frame_history: HistoryView, frame_offset: Count) zstd.Error!void {
+    fn writeControlled(allocator: std.mem.Allocator, out_allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, options: Options, state: *State, dictionary: ?IncrementalEncoderCodec.Dictionary, frame_history: HistoryView, frame_offset: Count) zstd.Error!void {
         var records: std.ArrayList(controlled_source.Record) = .empty;
         defer records.deinit(allocator);
         var sequence_scratch: LargeSequenceScratch = .{};
         defer sequence_scratch.deinit(allocator);
         var block_scratch: NativeBlockEncodeScratch = .{};
         defer block_scratch.deinit(allocator);
-        try ControlledFrameEncoder.writeBlock(allocator, out, block, last, options, state, dictionary, frame_history.bytes, frame_offset, &records, &sequence_scratch, &block_scratch);
+        try ControlledFrameEncoder.writeBlockTo(allocator, out_allocator, out, block, last, options, state, dictionary, frame_history.bytes, frame_offset, &records, &sequence_scratch, &block_scratch);
     }
     pub fn writeChecksum(allocator: std.mem.Allocator, out: *std.ArrayList(u8), options: Options, hasher: *StreamingXxHash64) zstd.Error!void {
         if (!options.content_checksum) return;
@@ -2491,7 +2491,7 @@ const ExternalSequenceEncoder = external_sequence.Encoder(struct {
     pub const Block = ControlledEncoderCodec;
     pub const inspectHeader = inspectNativeFrameHeaderWithFormat;
     pub const deinitSequenceScratch = LargeSequenceScratch.deinit;
-    pub const writeRecordBlock = ControlledFrameEncoder.writePreparedRecordBlock;
+    pub const writeRecordBlockTo = ControlledFrameEncoder.writePreparedRecordBlockTo;
 });
 
 const SequenceLiteralsEncoder = sequence_literals.Encoder(struct {
@@ -2500,7 +2500,7 @@ const SequenceLiteralsEncoder = sequence_literals.Encoder(struct {
     pub const writeHeader = emitFrameHeader;
     pub const inspectHeader = inspectNativeFrameHeaderWithFormat;
     pub const deinitSequenceScratch = LargeSequenceScratch.deinit;
-    pub const writeRecordBlock = ControlledFrameEncoder.writePreparedRecordBlock;
+    pub const writeRecordBlockTo = ControlledFrameEncoder.writePreparedRecordBlockTo;
     pub const writeChecksum = IncrementalEncoderCodec.writeChecksum;
 });
 
@@ -2577,7 +2577,7 @@ pub const ParallelCodecSupport = struct {
         large_sequence_scratch: *LargeSequenceScratch,
         scratch: *NativeBlockEncodeScratch,
     ) !void {
-        return emitFastCompressedBlockWithScratch(allocator, out, block, last, state, dictionary, large_sequence_scratch, scratch, .auto);
+        return emitFastCompressedBlockWithScratch(allocator, allocator, out, block, last, state, dictionary, large_sequence_scratch, scratch, .auto);
     }
     pub const frameHeader = emitFrameHeader;
     pub const frameChecksum = emitContentChecksum;
@@ -2667,6 +2667,10 @@ test "Zstd hidden input pledge contracts" {
 
 test "Zstd stable input contracts" {
     try @import("zstd/incremental/encoder/stable_input_tests.zig").contracts(@This());
+}
+
+test "Zstd direct output contracts" {
+    try @import("zstd/incremental/encoder/direct_output_tests.zig").contracts(@This());
 }
 
 test "Zstd source encode skippable contracts" {
@@ -11878,7 +11882,7 @@ fn encodeLiteralOnlyFrameAppendWithDictionaryInternalImpl(
     var frame_history: incremental_history.Rolling = .{ .borrowed = input };
     defer frame_history.deinit(allocator);
     if (input.len == 0) {
-        try emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(enable_decisive_history, allocator, out, "", true, &encoder_state, dictionary, emptyIncrementalHistoryView(), 0, match_search_budget, frame_options.rep_beam_search, rep_beam_scratch, large_sequence_scratch, block_scratch, try nativeMatchWindowLenForBlock(frame_options, 0, 0, true));
+        try emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(enable_decisive_history, allocator, allocator, out, "", true, &encoder_state, dictionary, emptyIncrementalHistoryView(), 0, match_search_budget, frame_options.rep_beam_search, rep_beam_scratch, large_sequence_scratch, block_scratch, try nativeMatchWindowLenForBlock(frame_options, 0, 0, true));
     } else {
         while (offset < input.len) {
             const block_end = @min(input.len, offset + block_size_max);
@@ -11891,7 +11895,7 @@ fn encodeLiteralOnlyFrameAppendWithDictionaryInternalImpl(
             // appendCompletedBlock can index them for the following block.
             if (!last)
                 try frame_history.prepareCompletedBlock(allocator, block, history_window_len);
-            try emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(enable_decisive_history, allocator, out, block, last, &encoder_state, dictionary, frame_history.view(), offset, match_search_budget, frame_options.rep_beam_search, rep_beam_scratch, large_sequence_scratch, block_scratch, try nativeMatchWindowLenForBlock(frame_options, offset, block.len, last));
+            try emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(enable_decisive_history, allocator, allocator, out, block, last, &encoder_state, dictionary, frame_history.view(), offset, match_search_budget, frame_options.rep_beam_search, rep_beam_scratch, large_sequence_scratch, block_scratch, try nativeMatchWindowLenForBlock(frame_options, offset, block.len, last));
             if (!last) frame_history.appendCompletedBlock(block, history_window_len);
             offset = block_end;
         }
@@ -12453,13 +12457,13 @@ pub const NativeFrameEncoder = struct {
                 const block_size_max = try nativeBlockSizeMax(frame_options);
                 var state: LiteralOnlyEncoderState = .{};
                 if (input.len == 0) {
-                    try emitFastCompressedBlockWithScratch(self.allocator, out, "", true, &state, dictionary, &self.large_sequence_scratch, &self.block_scratch, frame_options.fast_parser);
+                    try emitFastCompressedBlockWithScratch(self.allocator, self.allocator, out, "", true, &state, dictionary, &self.large_sequence_scratch, &self.block_scratch, frame_options.fast_parser);
                 } else {
                     var offset: usize = 0;
                     while (offset < input.len) {
                         const end = @min(input.len, offset + block_size_max);
                         const last = end == input.len;
-                        try emitFastCompressedBlockWithScratch(self.allocator, out, input[offset..end], last, &state, dictionaryVisibleAtOffset(dictionary, offset, try nativeMatchWindowLenForBlock(frame_options, offset, end - offset, last)), &self.large_sequence_scratch, &self.block_scratch, frame_options.fast_parser);
+                        try emitFastCompressedBlockWithScratch(self.allocator, self.allocator, out, input[offset..end], last, &state, dictionaryVisibleAtOffset(dictionary, offset, try nativeMatchWindowLenForBlock(frame_options, offset, end - offset, last)), &self.large_sequence_scratch, &self.block_scratch, frame_options.fast_parser);
                         offset = end;
                     }
                 }
@@ -21896,6 +21900,7 @@ fn emitLiteralOnlyCompressedBlockWithHistoryAndScratch(
     return try emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(
         true,
         allocator,
+        allocator,
         out,
         block,
         last,
@@ -22033,6 +22038,7 @@ const SingleSequenceEmitScratch = struct {
 fn emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(
     comptime enable_decisive_history: bool,
     allocator: std.mem.Allocator,
+    out_allocator: std.mem.Allocator,
     out: *std.ArrayList(u8),
     block: []const u8,
     last: bool,
@@ -22093,14 +22099,14 @@ fn emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(
         // improved materially by the local repeated-match family.
         if (enable_decisive_history and visible_dictionary == null and decisiveHistoryCandidate(block, candidate.items.len)) {
             state.previous_huffman_plan = null;
-            try appendSequenceCandidateAndCommit(allocator, out, candidate.items, last, &state.sequence_state);
+            try appendSequenceCandidateAndCommit(out_allocator, out, candidate.items, last, &state.sequence_state);
             return;
         }
         if (enable_decisive_history and visible_dictionary == null and
             candidate.items.len <= block.len / decisive_wide_history_ratio and decisiveWideHistoryBlock(block))
         {
             state.previous_huffman_plan = null;
-            try appendSequenceCandidateAndCommit(allocator, out, candidate.items, last, &state.sequence_state);
+            try appendSequenceCandidateAndCommit(out_allocator, out, candidate.items, last, &state.sequence_state);
             return;
         }
     }
@@ -22120,7 +22126,7 @@ fn emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(
             // raw, RLE, or Huffman-only candidate can tie or beat it.
             if (candidate.items.len <= block.len / 8) {
                 state.previous_huffman_plan = null;
-                try appendSequenceCandidateAndCommit(allocator, out, candidate.items, last, &state.sequence_state);
+                try appendSequenceCandidateAndCommit(out_allocator, out, candidate.items, last, &state.sequence_state);
                 return;
             }
             try best.appendSlice(allocator, candidate.items);
@@ -22152,22 +22158,22 @@ fn emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(
     if (best_kind) |kind| switch (kind) {
         .dictionary => {
             state.previous_huffman_plan = null;
-            try appendSequenceCandidateAndCommit(allocator, out, best.items, last, &state.sequence_state);
+            try appendSequenceCandidateAndCommit(out_allocator, out, best.items, last, &state.sequence_state);
             return;
         },
         .history => {
             state.previous_huffman_plan = null;
-            try appendSequenceCandidateAndCommit(allocator, out, best.items, last, &state.sequence_state);
+            try appendSequenceCandidateAndCommit(out_allocator, out, best.items, last, &state.sequence_state);
             return;
         },
         .huffman => {
-            try out.appendSlice(allocator, best.items);
+            try out.appendSlice(out_allocator, best.items);
             state.previous_huffman_plan = huffman_plan;
             return;
         },
         .match => {
             state.previous_huffman_plan = null;
-            try appendSequenceCandidateAndCommit(allocator, out, best.items, last, &state.sequence_state);
+            try appendSequenceCandidateAndCommit(out_allocator, out, best.items, last, &state.sequence_state);
             return;
         },
     };
@@ -22190,7 +22196,7 @@ fn emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(
     // also sidesteps deployed zstd CLI/lib builds that reject some
     // sequence-free compressed blocks once Block_Size exceeds the regenerated
     // block size.
-    if (payload_len >= block.len) return try emitBlock(allocator, out, block, last);
+    if (payload_len >= block.len) return try emitBlock(out_allocator, out, block, last);
 
     candidate.clearRetainingCapacity();
     const payload = candidate;
@@ -22202,12 +22208,13 @@ fn emitLiteralOnlyCompressedBlockWithHistoryAndScratchImpl(
         try payload.appendSlice(allocator, block);
     }
     try payload.append(allocator, 0); // sequence_count=0: the compressed block is literals-only.
-    try emitBlockHeader(allocator, out, 2, payload.items.len, last);
-    try out.appendSlice(allocator, payload.items);
+    try emitBlockHeader(out_allocator, out, 2, payload.items.len, last);
+    try out.appendSlice(out_allocator, payload.items);
 }
 
 fn emitFastCompressedBlockWithScratch(
     allocator: std.mem.Allocator,
+    out_allocator: std.mem.Allocator,
     out: *std.ArrayList(u8),
     block: []const u8,
     last: bool,
@@ -22219,7 +22226,7 @@ fn emitFastCompressedBlockWithScratch(
 ) Error!void {
     try ensureEncoderSequenceState(state, dictionary);
     if (rleByte(block)) |byte| {
-        try emitRleBlock(allocator, out, byte, block.len, last);
+        try emitRleBlock(out_allocator, out, byte, block.len, last);
         return;
     }
     scratch.clearRetainingCapacity();
@@ -22248,7 +22255,7 @@ fn emitFastCompressedBlockWithScratch(
         {
             if (candidate.items.len <= block.len / 8) {
                 state.previous_huffman_plan = null;
-                try appendSequenceCandidateAndCommit(allocator, out, candidate.items, last, &state.sequence_state);
+                try appendSequenceCandidateAndCommit(out_allocator, out, candidate.items, last, &state.sequence_state);
                 return;
             }
             try best.appendSlice(allocator, candidate.items);
@@ -22286,14 +22293,14 @@ fn emitFastCompressedBlockWithScratch(
             if (can_commit_known_offsets) {
                 if (comptime builtin.is_test) test_atomic_counter.add(&test_fast_large_known_offsets_commit_hits, 1);
                 try appendSequenceCandidateAndCommitKnownOffsets(
-                    allocator,
+                    out_allocator,
                     out,
                     candidate.items,
                     &state.sequence_state,
                     large_sequence_scratch.offset_extras.items[0..3].*,
                 );
             } else {
-                try appendSequenceCandidateAndCommit(allocator, out, candidate.items, last, &state.sequence_state);
+                try appendSequenceCandidateAndCommit(out_allocator, out, candidate.items, last, &state.sequence_state);
             }
             return;
         }
@@ -22303,7 +22310,7 @@ fn emitFastCompressedBlockWithScratch(
     }
     if (best_is_match) {
         state.previous_huffman_plan = null;
-        try appendSequenceCandidateAndCommit(allocator, out, best.items, last, &state.sequence_state);
+        try appendSequenceCandidateAndCommit(out_allocator, out, best.items, last, &state.sequence_state);
         return;
     }
 
@@ -22311,16 +22318,16 @@ fn emitFastCompressedBlockWithScratch(
     var next_huffman_plan = state.previous_huffman_plan;
     const huffman_ok = try emitSmallHuffmanLiteralBlock(allocator, &scratch.small_huffman, candidate, block, last, &next_huffman_plan);
     if (huffman_ok and (best.items.len == 0 or candidate.items.len <= best.items.len)) {
-        try out.appendSlice(allocator, candidate.items);
+        try out.appendSlice(out_allocator, candidate.items);
         state.previous_huffman_plan = next_huffman_plan;
         return;
     }
     if (huffman_ok) {
-        try out.appendSlice(allocator, candidate.items);
+        try out.appendSlice(out_allocator, candidate.items);
         state.previous_huffman_plan = next_huffman_plan;
         return;
     }
-    try emitBlock(allocator, out, block, last);
+    try emitBlock(out_allocator, out, block, last);
 }
 
 inline fn decisiveHistoryCandidate(block: []const u8, encoded_len: usize) bool {

@@ -132,8 +132,12 @@ pub fn BlockWriter(comptime Codec: type) type {
         }
 
         pub fn write(self: *@This(), allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, state: *Block.State, records: []const Record) Block.Error!void {
-            if (block.len == 0 or Block.rle(block)) return Block.writeRaw(allocator, out, block, last);
-            _ = try Codec.writeRecordBlock(allocator, out, block, last, state, records, &self.sequences, &self.entropy);
+            return self.writeTo(allocator, allocator, out, block, last, state, records);
+        }
+
+        pub fn writeTo(self: *@This(), allocator: std.mem.Allocator, out_allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, state: *Block.State, records: []const Record) Block.Error!void {
+            if (block.len == 0 or Block.rle(block)) return Block.writeRaw(out_allocator, out, block, last);
+            _ = try Codec.writeRecordBlockTo(allocator, out_allocator, out, block, last, state, records, &self.sequences, &self.entropy);
         }
     };
 }
@@ -141,14 +145,14 @@ pub fn BlockWriter(comptime Codec: type) type {
 pub fn Encoder(comptime Codec: type) type {
     const Block = Codec.Block;
     return struct {
-        pub fn emitProducedBlock(allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: BlockInput, sequences: []const Sequence, dictionary: ?Block.Dictionary, state: *Block.State) Block.Error!void {
+        pub fn emitProducedBlockTo(allocator: std.mem.Allocator, out_allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: BlockInput, sequences: []const Sequence, dictionary: ?Block.Dictionary, state: *Block.State) Block.Error!void {
             var records: std.ArrayList(Record) = .empty;
             defer records.deinit(allocator);
             try collectBlockRecords(allocator, &records, input, sequences);
             try Block.ensureState(state, dictionary);
             var writer: BlockWriter(Codec) = .{};
             defer writer.deinit(allocator);
-            try writer.write(allocator, out, input.block, input.last, state, records.items);
+            try writer.writeTo(allocator, out_allocator, out, input.block, input.last, state, records.items);
         }
 
         /// Allocate a frame, checking each sequence's geometry and match bytes.

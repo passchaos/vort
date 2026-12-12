@@ -104,7 +104,7 @@ pub fn Encoder(comptime S: type) type {
                     try S.emitFast(allocator, out, block, last, &state, visible, &scratch, &blocks);
                 } else {
                     const history_view: S.HistoryView = .{ .bytes = history, .absolute_start = prefix_start, .index = &index };
-                    try S.emitEntropy(true, allocator, out, block, last, &state, dictionary, history_view, global_offset, options.match_search_budget, options.rep_beam_search, &beam, &scratch, &blocks, window);
+                    try S.emitEntropy(true, allocator, allocator, out, block, last, &state, dictionary, history_view, global_offset, options.match_search_budget, options.rep_beam_search, &beam, &scratch, &blocks, window);
                     if (!last) index.insertBlock(block, global_offset);
                 }
                 offset = block_end;

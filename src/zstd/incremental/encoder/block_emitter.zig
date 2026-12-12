@@ -9,6 +9,7 @@ pub fn Emitter(comptime Codec: type) type {
     return struct {
         pub fn write(
             allocator: std.mem.Allocator,
+            out_allocator: std.mem.Allocator,
             out: *std.ArrayList(u8),
             block: []const u8,
             last: bool,
@@ -19,9 +20,10 @@ pub fn Emitter(comptime Codec: type) type {
             frame_offset: Count,
         ) Codec.Error!void {
             switch (options.selection) {
-                .raw_or_rle => try Codec.writeRawOrRle(allocator, out, block, last),
+                .raw_or_rle => try Codec.writeRawOrRle(out_allocator, out, block, last),
                 .fast_compressed => try Codec.writeFastCompressed(
                     allocator,
+                    out_allocator,
                     out,
                     block,
                     last,
@@ -33,6 +35,7 @@ pub fn Emitter(comptime Codec: type) type {
                 ),
                 .literal_only, .auto => try Codec.writeEntropy(
                     allocator,
+                    out_allocator,
                     out,
                     block,
                     last,
