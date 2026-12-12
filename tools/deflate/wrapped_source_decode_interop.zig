@@ -2,6 +2,7 @@
 const std = @import("std");
 const codec = @import("codec");
 const reference = @import("incremental_relaxed/reference.zig");
+const upstream_corpus = @import("source_decode_corpus.zig");
 const C = reference.C;
 const Wrapper = reference.Wrapper;
 const Zlib = codec.ZlibSourceDecoder;
@@ -96,6 +97,97 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
             auto_counts.gzip_verified_cases,   auto_counts.footer_failures,
         },
     );
+    try upstream_corpus.verifyIfRequested(allocator, out, checkUpstreamFixture);
+}
+
+fn checkUpstreamFixture(fixture: upstream_corpus.Fixture, counts: *upstream_corpus.Counts) !void {
+    for ([_]Schedule{ tiny, uneven }) |schedule| {
+        switch (fixture.spec.wrapper) {
+            .raw => try checkUpstreamFormat(.raw, false, fixture, schedule, counts),
+            .zlib => {
+                try checkUpstreamFormat(.zlib, false, fixture, schedule, counts);
+                try checkUpstreamFormat(.zlib, true, fixture, schedule, counts);
+            },
+            .gzip => {
+                try checkUpstreamFormat(.gzip, false, fixture, schedule, counts);
+                try checkUpstreamFormat(.gzip, true, fixture, schedule, counts);
+            },
+        }
+    }
+}
+
+fn checkUpstreamFormat(comptime wrapper: Wrapper, comptime auto_detect: bool, fixture: upstream_corpus.Fixture, schedule: Schedule, counts: *upstream_corpus.Counts) !void {
+    const member_len = fixture.spec.member_len;
+    try checkUpstreamSlice(wrapper, auto_detect, fixture, schedule, null);
+    counts.accepted += 1;
+
+    // Cut in the first byte, near the middle, and just before completion. For
+    // wrappers also stop at the end of the fixed header and before the footer.
+    const header_cut, const footer_cut = switch (wrapper) {
+        .raw => .{ 0, 0 },
+        .zlib => .{ 2, member_len - 4 },
+        .gzip => .{ 10, member_len - 8 },
+    };
+    const cuts = [_]usize{ 1, member_len / 2, member_len - 1, header_cut, footer_cut };
+    for (cuts, 0..) |cut, i| {
+        if (cut == 0 or std.mem.indexOfScalar(usize, cuts[0..i], cut) != null) continue;
+        try checkUpstreamSlice(wrapper, auto_detect, fixture, schedule, cut);
+        counts.truncated += 1;
+    }
+}
+
+fn checkUpstreamSlice(comptime wrapper: Wrapper, comptime auto_detect: bool, fixture: upstream_corpus.Fixture, schedule: Schedule, cut: ?usize) !void {
+    const wire = fixture.wire[0 .. cut orelse fixture.wire.len];
+    errdefer std.log.err("upstream Deflate wrapper={s} auto={} cut={?d} read={d} write={d}", .{
+        @tagName(wrapper), auto_detect, cut, schedule.read_chunk, schedule.write_chunk,
+    });
+    const bits = if (auto_detect) auto_window_bits else reference.bits(wrapper);
+    const reply = try inflateReference(bits, wire, fixture.plain, null, schedule, null);
+
+    const Decoder = if (auto_detect) Auto else switch (wrapper) {
+        .raw => codec.RawDeflateSourceDecoder,
+        .zlib => Zlib,
+        .gzip => Gzip,
+    };
+    const expected_len = if (cut == null) fixture.plain.len else null;
+    const options: Decoder.Options = if (wrapper == .raw)
+        .{ .input_offset = input_offset, .input_len = wire.len, .output_offset = output_offset, .max_output_len = fixture.plain.len, .expected_output_len = expected_len }
+    else
+        .{ .input_offset = input_offset, .input_len = wire.len, .output_offset = output_offset, .decode = .{ .max_output_len = fixture.plain.len, .expected_output_len = expected_len, .allow_trailing_data = true } };
+    var history: [window_len]u8 = undefined;
+    var scratch: [127]u8 = undefined;
+    var input: Input = .{ .bytes = wire, .chunk_size = schedule.read_chunk, .fail_at = null };
+    var output: Output = .{ .expected = fixture.plain, .chunk_size = schedule.write_chunk, .fail_at = null };
+    var decoder = try Decoder.init(options, &history, &scratch);
+
+    const result = pump(&decoder, &input, &output);
+    if (cut) |end| {
+        if (reply.verdict != .truncated or reply.input_read != end) return error.LibzUpstreamDeflateTruncation;
+        try expectError(error.TruncatedFrame, result);
+        const state = decoder.snapshot();
+        if (state.done or state.input_read != end or state.output_written != reply.output_written or
+            input.delivered != end or output.written != reply.output_written)
+            return error.VortUpstreamDeflateTruncationProgress;
+        const reads = input.read_calls;
+        const writes = output.write_calls;
+        try expectError(error.TruncatedFrame, pump(&decoder, &input, &output));
+        if (input.read_calls != reads or output.write_calls != writes or !std.meta.eql(state, decoder.snapshot()))
+            return error.VortUpstreamDeflateTruncationProgress;
+        return;
+    }
+
+    if (reply.verdict != .complete or reply.input_read != fixture.spec.member_len or reply.output_written != fixture.plain.len or
+        (auto_detect and reply.format != wrapper))
+        return error.LibzUpstreamDeflateCompletion;
+    const done = try result;
+    if (auto_detect) {
+        const format: codec.ZlibOrGzipFormat = if (wrapper == .zlib) .zlib else .gzip;
+        if (decoder.decodeSnapshot().format != format) return error.VortAutoWrappedDecodeFormat;
+    }
+    if (done.input_read != reply.input_read or done.output_written != reply.output_written or
+        done.next_input_offset != input_offset + reply.input_read or done.next_output_offset != output_offset + reply.output_written or
+        output.written != reply.output_written or !decoder.snapshot().done)
+        return error.VortUpstreamDeflateCompletion;
 }
 
 fn checkWrapper(comptime wrapper: Wrapper, allocator: std.mem.Allocator, plain: []const u8, counts: *Counts, auto_counts: *Counts) !void {
@@ -1062,6 +1154,7 @@ const Input = struct {
     chunk_size: usize,
     fail_at: ?usize,
     delivered: usize = 0,
+    read_calls: usize = 0,
     short_reads: usize = 0,
     failures: usize = 0,
 
@@ -1071,6 +1164,7 @@ const Input = struct {
 
     fn readAt(raw: *anyopaque, offset: u64, output: []u8) error{SourceReadFailed}!usize {
         const self: *Input = @ptrCast(@alignCast(raw));
+        self.read_calls += 1;
         if (offset != input_offset + self.delivered or output.len == 0 or
             output.len > @min(source_max, self.bytes.len - self.delivered))
             return error.SourceReadFailed;
