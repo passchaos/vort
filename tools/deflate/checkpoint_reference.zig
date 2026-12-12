@@ -27,8 +27,7 @@ pub const HeaderEnd = struct { position: Boundary, kind: BlockKind };
 
 pub fn encode(a: std.mem.Allocator, wrapper: Wrapper, plain: []const u8, chunk_len: usize, flush: Flush, strategy: c_int) ![]u8 {
     var stream: C.z_stream = std.mem.zeroes(C.z_stream);
-    if (C.deflateInit2_(&stream, 6, C.Z_DEFLATED, ref.bits(wrapper), 8, strategy, C.ZLIB_VERSION, @sizeOf(C.z_stream)) != C.Z_OK)
-        return error.LibzInit;
+    try deflateInit(&stream, wrapper, strategy);
     defer _ = C.deflateEnd(&stream);
     var result: std.ArrayList(u8) = .empty;
     errdefer result.deinit(a);
@@ -46,6 +45,22 @@ pub fn encode(a: std.mem.Allocator, wrapper: Wrapper, plain: []const u8, chunk_l
     // output limit, but the decoder still has block ends and footer to read.
     try encodePart(a, &stream, &result, &.{}, C.Z_FINISH);
     return result.toOwnedSlice(a);
+}
+
+pub fn encodeTwoBlocks(a: std.mem.Allocator, wrapper: Wrapper, first: []const u8, last: []const u8) ![]u8 {
+    var stream: C.z_stream = std.mem.zeroes(C.z_stream);
+    try deflateInit(&stream, wrapper, C.Z_FIXED);
+    defer _ = C.deflateEnd(&stream);
+    var result: std.ArrayList(u8) = .empty;
+    errdefer result.deinit(a);
+    try encodePart(a, &stream, &result, first, C.Z_BLOCK);
+    try encodePart(a, &stream, &result, last, C.Z_FINISH);
+    return result.toOwnedSlice(a);
+}
+
+fn deflateInit(stream: *C.z_stream, wrapper: Wrapper, strategy: c_int) !void {
+    if (C.deflateInit2_(stream, 6, C.Z_DEFLATED, ref.bits(wrapper), 8, strategy, C.ZLIB_VERSION, @sizeOf(C.z_stream)) != C.Z_OK)
+        return error.LibzInit;
 }
 
 fn encodePart(a: std.mem.Allocator, stream: *C.z_stream, result: *std.ArrayList(u8), plain: []const u8, flush: c_int) !void {
@@ -72,8 +87,16 @@ pub const Trace = struct {
 };
 
 pub fn boundaries(a: std.mem.Allocator, wrapper: Wrapper, wire: []const u8, plain: []const u8) !Trace {
+    return boundariesWithWindowBits(a, ref.bits(wrapper), wire, plain);
+}
+
+pub fn detectedBoundaries(a: std.mem.Allocator, wire: []const u8, plain: []const u8) !Trace {
+    return boundariesWithWindowBits(a, 47, wire, plain);
+}
+
+fn boundariesWithWindowBits(a: std.mem.Allocator, window_bits: c_int, wire: []const u8, plain: []const u8) !Trace {
     var stream: C.z_stream = std.mem.zeroes(C.z_stream);
-    if (C.inflateInit2_(&stream, ref.bits(wrapper), C.ZLIB_VERSION, @sizeOf(C.z_stream)) != C.Z_OK)
+    if (C.inflateInit2_(&stream, window_bits, C.ZLIB_VERSION, @sizeOf(C.z_stream)) != C.Z_OK)
         return error.LibzInit;
     defer _ = C.inflateEnd(&stream);
     const output = try a.alloc(u8, plain.len + 1);
@@ -84,7 +107,7 @@ pub fn boundaries(a: std.mem.Allocator, wrapper: Wrapper, wire: []const u8, plai
     stream.avail_out = @intCast(output.len);
     var result: std.ArrayList(Boundary) = .empty;
     errdefer result.deinit(a);
-    var wrapper_header_pending = wrapper != .raw;
+    var wrapper_header_pending = window_bits > 0;
     var final_eob_bits: ?usize = null;
     while (true) {
         const previous_in = stream.total_in;

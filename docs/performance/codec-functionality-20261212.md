@@ -73,6 +73,20 @@ variants, `run-br-incremental-fuzz-smoke`, `run-br-prefix-decode-diff`,
   incremental input fragmentation, and Source decoding.
   [History error fixtures](../../src/br/incremental/history_error_tests.zig)
 
+## Deflate Source block restart points
+
+The zlib, gzip and auto-detecting Source decoders can now deliver a nonfinal
+payload block, stop at its bit boundary and save the current window for raw
+restart. The reference fixture has a 42-byte first block and a dependent
+42-byte suffix. Independent zlib `Z_BLOCK` traces place the first stop at bit
+362 for the zlib member and bit 426 for the gzip member. The larger fixtures
+reach the full 32 KiB history window. Both zlib 1.2.11 and zlib-ng 1.3.2 pass
+16 Source runs and 56 restart comparisons, including 40 non-byte-aligned
+points and 40 full-window points per reference. The scoped Zig regression
+also checks pending sink delivery, preset dictionary resolution, cumulative
+coordinates across members, and wrapper footer failures after a block pause.
+[Source block checkpoints](../formats/deflate-source-decode.md#save-a-payload-block-restart-point)
+
 The [three-codec decode matrix](decode/current-baseline-20261212/README.md)
 and [callback baseline](decode/zstd-source-sink-20261212/README.md) describe
 their own measured revisions. The functionality checks above contain no

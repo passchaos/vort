@@ -1,6 +1,7 @@
 const std = @import("std");
 const codec = @import("codec");
 const ref = @import("checkpoint_reference.zig");
+const checkpoint_restart = @import("checkpoint_restart.zig");
 
 const Raw = codec.RawDeflateIncrementalFixedLiteralDecoder;
 const Auto = codec.ZlibOrGzipIncrementalDecoder;
@@ -136,6 +137,7 @@ pub fn main(init: std.process.Init) !void {
         .{ header_counts.runs, header_counts.kinds[@intFromEnum(ref.BlockKind.stored)], header_counts.kinds[@intFromEnum(ref.BlockKind.fixed)], header_counts.kinds[@intFromEnum(ref.BlockKind.dynamic)], header_counts.empty_output, header_counts.exact_limit, header_counts.nonaligned },
     );
     try stdout.interface.writeAll("deflate_dictionary_append_interop_ok prefix=3 dictionary=1 decoded=6\n");
+    try @import("source_block_checkpoint_interop.zig").verify(allocator, &stdout.interface);
     try stdout.interface.flush();
 }
 
@@ -220,7 +222,7 @@ fn check(
                 return error.CheckpointMismatch;
             }
             if (schedule.output_max == std.math.maxInt(usize) and written < plain.len) {
-                try verifyRestart(a, &decoder, wire, plain, written, position);
+                try checkpoint_restart.verify(a, &decoder, wire, plain, position, trace.final_eob_bits);
                 counts.restarts += 1;
                 counts.nonaligned_restarts += @intFromBool(position.compressed_bit_offset != 0);
             }
@@ -315,38 +317,6 @@ fn checkBlockHeaderEnds(
         }
     }
     return error.DecoderStepLimit;
-}
-
-fn verifyRestart(a: std.mem.Allocator, decoder: anytype, wire: []const u8, plain: []const u8, written: usize, at: codec.BlockBoundaryPosition) !void {
-    const saved = try a.alloc(u8, Raw.required_history_len);
-    defer a.free(saved);
-    const point = try decoder.captureBlockRestart(saved);
-    if (!std.meta.eql(point.position, at) or point.window_size != Raw.required_history_len or
-        !std.mem.eql(u8, point.history, plain[written -| point.max_distance..written]))
-        return error.RestartCaptureMismatch;
-
-    const output = try a.alloc(u8, plain.len - written + 1);
-    defer a.free(output);
-    const byte_offset: usize = @intCast(at.compressed_byte_offset);
-    try ref.verifyRestart(wire, byte_offset, at.compressed_bit_offset, point.history, plain[written..], output);
-    @memset(output, sentinel);
-
-    const history = try a.alloc(u8, Raw.required_history_len);
-    defer a.free(history);
-    var restored = try Raw.initWithHistory(.{}, history);
-    const initial_byte = if (at.compressed_bit_offset == 0) null else wire[byte_offset];
-    const next = try restored.restartAtBlockBoundary(point, initial_byte, .{
-        .max_output_len = plain.len,
-        .expected_output_len = plain.len,
-        .allow_trailing_data = true,
-    });
-    if (next != byte_offset + @intFromBool(initial_byte != null) or
-        !std.meta.eql(restored.blockBoundaryPosition().?, at)) return error.RestartPositionMismatch;
-    const step = try restored.step(wire[@intCast(next)..], output);
-    if (step.status != .done or step.progress.output_written != plain.len - written or
-        !std.mem.eql(u8, output[0 .. output.len - 1], plain[written..]) or output[output.len - 1] != sentinel)
-        return error.RestartPlaintextMismatch;
-    try restored.finish();
 }
 
 fn logFailure(wrapper: ref.Wrapper, flush: ref.Flush, strategy: c_int, bytes: usize, schedule: Schedule, mode: []const u8) void {
