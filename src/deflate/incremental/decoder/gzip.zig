@@ -424,34 +424,50 @@ pub fn Decoder(comptime Codec: type) type {
         /// Input, decoder storage, and history must be disjoint. An active
         /// semantic raw block returns `InvalidStreamState`.
         pub fn stepBorrowed(self: *Self, input: []const u8, limit: usize) Error!BorrowedStepResult {
-            return self.stepBorrowedInternal(input, limit, null, false);
+            return self.stepBorrowedInternal(input, limit, null, .none);
         }
 
         /// Observe headers while stepping with borrowed output. Header events
         /// follow the same rules as `stepWithHeaderEvents`.
         pub fn stepBorrowedWithHeaderEvents(self: *Self, input: []const u8, limit: usize, observer: HeaderObserver) Error!BorrowedStepResult {
-            return self.stepBorrowedInternal(input, limit, observer, false);
+            return self.stepBorrowedInternal(input, limit, observer, .none);
+        }
+
+        /// Borrow a contiguous history slice and pause at the next nonfinal
+        /// DEFLATE block end. A `block_boundary` result has status `.need_input`
+        /// and may contain plaintext. Consume or copy the slice before the next
+        /// mutating call. After final block output, resume to read the gzip footer.
+        /// The observer follows the borrowing rules of `stepWithHeaderEvents`.
+        pub fn stepBorrowedToBlockBoundary(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, observer, .block);
         }
 
         /// Stop after the next complete footer in concatenated mode, before
         /// accepting the next member's header. A pause returns `.need_input`.
         pub fn stepBorrowedToMemberBoundary(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
-            return self.stepBorrowedInternal(input, limit, observer, true);
+            return self.stepBorrowedInternal(input, limit, observer, .member);
         }
 
         const BorrowedOutput = struct {
+            const Stop = enum { none, block, member };
+
             limit: usize,
-            stop_at_member: bool,
+            stop: Stop,
             span: []const u8 = &.{},
         };
 
-        fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver, stop_at_member: bool) Error!BorrowedStepResult {
+        fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver, stop: BorrowedOutput.Stop) Error!BorrowedStepResult {
             if (self.raw.phase == .fast_dynamic_block) return error.InvalidStreamState;
             if (self.raw.history.len == 0) return error.OutputTooSmall;
             try step_borrows.validate(std.mem.asBytes(self), input, &.{}, self.raw.history);
-            var output: BorrowedOutput = .{ .limit = limit, .stop_at_member = stop_at_member };
+            var output: BorrowedOutput = .{ .limit = limit, .stop = stop };
             const stepped = try self.stepAdmitted(input, &output, .none, observer);
-            return .{ .progress = stepped.progress, .status = stepped.status, .output = output.span };
+            return .{
+                .progress = stepped.progress,
+                .status = stepped.status,
+                .output = output.span,
+                .block_boundary = stepped.block_boundary,
+            };
         }
 
         fn stepAdmitted(self: *Self, input: []const u8, output: anytype, stop: block_position.StepStop, observer: ?HeaderObserver) Error!core.StepResult {
@@ -596,19 +612,14 @@ pub fn Decoder(comptime Codec: type) type {
                     // buffered bits first, including EOB after an exact fill.
                     if (input_read == input.len or !self.raw.atBlockHeaderEnd()) {
                         const drained = try self.stepRaw("", output, &input_read, &output_written);
-                        if (borrow_output and drained.progress.output_written != 0) {
-                            if (drained.status == .done) self.phase = .footer;
-                            return result(input_read, output_written, .need_output);
-                        }
+                        if (drained.status == .done) self.phase = .footer;
                         if (drained.block_boundary or self.requested_stop.reachedPayloadPause(&self.raw)) {
                             var paused = result(input_read, output_written, .need_input);
                             paused.block_boundary = drained.block_boundary;
                             return paused;
                         }
-                        if (drained.status == .done) {
-                            self.phase = .footer;
-                            continue;
-                        }
+                        if (borrow_output and drained.progress.output_written != 0) return result(input_read, output_written, .need_output);
+                        if (drained.status == .done) continue;
                         if (drained.status == .need_output) {
                             if (drained.progress.output_written != 0) continue;
                             // The raw decoder can retain one decoded literal when
@@ -623,19 +634,14 @@ pub fn Decoder(comptime Codec: type) type {
                     if (input_read == input.len) return result(input_read, output_written, .need_input);
 
                     const supplied = try self.stepRaw(input[input_read..], output, &input_read, &output_written);
-                    if (borrow_output and supplied.progress.output_written != 0) {
-                        if (supplied.status == .done) self.phase = .footer;
-                        return result(input_read, output_written, .need_output);
-                    }
+                    if (supplied.status == .done) self.phase = .footer;
                     if (supplied.block_boundary or self.requested_stop.reachedPayloadPause(&self.raw)) {
                         var paused = result(input_read, output_written, .need_input);
                         paused.block_boundary = supplied.block_boundary;
                         return paused;
                     }
-                    if (supplied.status == .done) {
-                        self.phase = .footer;
-                        continue;
-                    }
+                    if (borrow_output and supplied.progress.output_written != 0) return result(input_read, output_written, .need_output);
+                    if (supplied.status == .done) continue;
                     // Re-enter the raw phase once so an EOB already buffered
                     // behind an exactly filled caller output can advance to the
                     // footer. A pending literal or match immediately returns
@@ -660,7 +666,7 @@ pub fn Decoder(comptime Codec: type) type {
                     self.member_end_offset = self.total_input;
                     self.prefix.reset();
                     self.phase = if (self.options.allow_concatenated or self.options.allow_trailing_zero_padding) .between_members else .done;
-                    if (borrow_output and output.stop_at_member and self.options.allow_concatenated)
+                    if (borrow_output and output.stop == .member and self.options.allow_concatenated)
                         return result(input_read, output_written, .need_input);
                 },
                 .between_members => {
@@ -782,9 +788,13 @@ pub fn Decoder(comptime Codec: type) type {
             const destination = wrapper_count.outputWindow(self.total_output, self.member_output, available_output);
             const before = wrapper_count.Before.init(self.raw.total_input, self.raw.total_output);
             const raw_result: Error!core.StepResult = if (borrow_output) blk: {
-                if (self.raw.stepBorrowed(supplied, destination.len)) |stepped| {
+                const borrowed = if (output.stop == .block)
+                    self.raw.stepBorrowedToBlockBoundary(supplied, destination.len)
+                else
+                    self.raw.stepBorrowed(supplied, destination.len);
+                if (borrowed) |stepped| {
                     output.span = stepped.output;
-                    break :blk .{ .progress = stepped.progress, .status = stepped.status };
+                    break :blk .{ .progress = stepped.progress, .status = stepped.status, .block_boundary = stepped.block_boundary };
                 } else |err| break :blk err;
             } else switch (self.requested_stop) {
                 .none => self.raw.step(supplied, destination),
@@ -799,7 +809,7 @@ pub fn Decoder(comptime Codec: type) type {
             };
             try self.recordRawProgress(stepped.progress, if (borrow_output) output.span else destination, input_read, output_written);
             if (stepped.status == .need_input and supplied.len < input.len and stepped.progress.input_read == supplied.len and
-                !self.requested_stop.reachedPayloadPause(&self.raw))
+                !stepped.block_boundary and !self.requested_stop.reachedPayloadPause(&self.raw))
                 return error.IntegerOverflow;
             // Re-enter once after a nonempty copy so a buffered EOB can still
             // complete a stream whose last byte filled the counter exactly.

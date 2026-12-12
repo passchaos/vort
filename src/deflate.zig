@@ -596,6 +596,10 @@ test "Deflate wrapped source decode contracts" {
     try @import("deflate/decode/wrapped_source_tests.zig").contracts(@This());
 }
 
+test "Deflate wrapped source decode block checkpoints" {
+    try @import("deflate/decode/source_block_tests.zig").wrappedContracts(@This());
+}
+
 const gzip_index = @import("deflate/gzip_index.zig");
 pub const GzipSourceIndex = gzip_index.Index(struct {
     pub const RawDecoder = RawDeflateIncrementalFixedLiteralDecoder;

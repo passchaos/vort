@@ -162,6 +162,35 @@ The source differential checks 1-byte and 7-byte reads against
 Both confirm the optional-field fixture at byte 29. A flipped FHCRC byte
 produces a header error before completion or plaintext publication.
 
+### Save a payload block restart point
+
+`ZlibSourceDecoder`, `GzipSourceDecoder` and `ZlibOrGzipSourceDecoder` expose
+`pumpToBlockBoundary(source, sink, observer)`. It returns `.block_boundary`
+after the sink acknowledges the plaintext through the next nonfinal block.
+The optional observer receives gzip header events. Offsets are relative to
+the configured input and output ranges, including bytes from preceding
+members. A boundary can be partway through a byte, and accepted compressed
+input can extend beyond it. The last block in each member is followed by
+ordinary footer checking and the configured concatenation policy.
+
+Use `captureBlockRestart(history_output)` at the boundary to save the
+position, distance limits and history suffix in caller storage. The point can
+restart an incremental raw Deflate decoder. For a non-byte-aligned position,
+read the byte at the saved offset and pass it to `restartAtBlockBoundary`
+as the initial byte. Raw replay starts inside the member and does not validate
+that member's wrapper footer. Continue the original Source decoder to verify
+the wrapper. The saved history contains only the active member's window.
+
+Retry a short-write failure by calling `pumpToBlockBoundary` again with the
+same source and sink. Until the sink acknowledges the block, member and
+ordinary pumps return `InvalidStreamState` for the pending boundary. After
+the block report, use any pump method to continue.
+
+`run-deflate-checkpoint-interop` compares these points against libz
+`inflate(Z_BLOCK)`. It also tests the saved window with `inflatePrime` and
+`inflateSetDictionary` and verifies the resumed plaintext.
+[zlib-ng random-access sample](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/utils/zran.c#L201-L235)
+
 ### Resuming concatenated zlib at a member boundary
 
 On a `ZlibSourceDecoder` with `decode.allow_concatenated = true`, call

@@ -1,6 +1,7 @@
 const std = @import("std");
 const t = std.testing;
 const Position = @import("../incremental/block_boundary_position.zig").Position;
+const Header = @import("../incremental/decoder/gzip_header_events.zig");
 const Source = @import("../../io/source.zig").Source;
 const Sink = @import("../../io/sink.zig").Sink;
 
@@ -220,5 +221,175 @@ fn retainedHeader(comptime Decoder: type, comptime window: usize) !void {
     const at: Position = .{ .compressed_byte_offset = 1, .compressed_bit_offset = 2, .decoded_offset = 0 };
     try t.expectEqual(Decoder.BlockResult{ .block_boundary = at }, try decoder.pumpToBlockBoundary(source, io.sink()));
     try t.expectError(error.InvalidDeflateBlockType, decoder.pumpToBlockBoundary(source, io.sink()));
+    try t.expectEqual(@as(usize, 1), io.reads);
+}
+
+// zlib-ng 1.3.2, level 6 and Z_FIXED. Z_BLOCK separates two copies of
+// wrapped_plain. The next block starts at raw bit 346 and matches history.
+const wrapped_plain = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEF";
+const two_fixed_blocks = "\x4a\x4c\x4a\x4e\x49\x4d\x4b\xcf\xc8\xcc\xca\xce\xc9\xcd\xcb\x2f" ++
+    "\x28\x2c\x2a\x2e\x29\x2d\x2b\xaf\xa8\xac\x32\x30\x34\x32\x36\x31\x35\x33" ++
+    "\xb7\xb0\x74\x74\x72\x76\x71\x75\x03\x2c\x91\x68\x95\x00";
+const zlib_wire = "\x78\x01" ++ two_fixed_blocks ++ "\x2a\x77\x1d\x83";
+const gzip_wire = "\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff" ++ two_fixed_blocks ++ "\xb7\x54\xbe\xe0\x54\x00\x00\x00";
+
+pub fn wrappedContracts(comptime D: type) !void {
+    const window = D.RawDeflateIncrementalFixedLiteralDecoder.required_history_len;
+    inline for (.{
+        .{ D.ZlibSourceDecoder, zlib_wire, 2, false, true },
+        .{ D.GzipSourceDecoder, gzip_wire, 10, true, true },
+        .{ D.ZlibOrGzipSourceDecoder, zlib_wire, 2, false, false },
+        .{ D.ZlibOrGzipSourceDecoder, gzip_wire, 10, true, true },
+    }) |variant| {
+        try wrappedRestart(D.RawDeflateIncrementalFixedLiteralDecoder, variant[0], variant[1], variant[2], variant[3]);
+        try wrappedNextMember(window, variant[0], variant[1], variant[2], variant[4]);
+    }
+    try wrappedDictionary(window, D.ZlibSourceDecoder);
+    try wrappedDictionary(window, D.ZlibOrGzipSourceDecoder);
+}
+
+const HeaderLog = struct {
+    starts: usize = 0,
+    ends: usize = 0,
+
+    fn observe(context: ?*anyopaque, event: Header.Event) void {
+        const self: *HeaderLog = @ptrCast(@alignCast(context.?));
+        switch (event) {
+            .start => self.starts += 1,
+            .complete => self.ends += 1,
+            .field => {},
+        }
+    }
+};
+
+fn wrappedRestart(comptime Raw: type, comptime Decoder: type, wire: []const u8, header_len: usize, observe_gzip: bool) !void {
+    const plain = wrapped_plain ++ wrapped_plain;
+    const at: Position = .{ .compressed_byte_offset = header_len + 43, .compressed_bit_offset = 2, .decoded_offset = wrapped_plain.len };
+    var history: [Raw.required_history_len]u8 = undefined;
+    var scratch: [80]u8 = undefined;
+    for ([_]usize{ 1, scratch.len }) |quantum| {
+        var output: [plain.len]u8 = @splat(0xa5);
+        var io = Io{ .input = wire, .output = &output };
+        var headers = HeaderLog{};
+        const observer: Header.Observer = .{ .on_event = HeaderLog.observe, .context = &headers };
+        const source = io.source(quantum);
+        const sink = io.sink();
+        var decoder = try Decoder.init(.{
+            .input_offset = input_offset,
+            .output_offset = output_offset,
+            .decode = .{ .expected_output_len = plain.len },
+        }, &history, &scratch);
+        var saved: [wrapped_plain.len]u8 = undefined;
+        try t.expectError(error.InvalidStreamState, decoder.captureBlockRestart(&saved));
+        if (quantum == 1) {
+            io.fail_read_at = 1;
+            try t.expectError(error.SourceReadFailed, decoder.pumpToBlockBoundary(source, sink, observer));
+            try t.expectEqual(@as(usize, 0), io.write_pos);
+        } else {
+            io.fail_write_at = 5;
+            try t.expectError(error.SinkWriteFailed, decoder.pumpToBlockBoundary(source, sink, observer));
+            const paused = decoder.snapshot();
+            try t.expectEqual(@as(u64, wrapped_plain.len), paused.decoded_output);
+            try t.expectEqual(@as(u64, 5), paused.output_written);
+            try t.expectError(error.InvalidStreamState, decoder.pump(source, sink));
+            try t.expectError(error.InvalidStreamState, decoder.pumpToMemberBoundary(source, sink, observer));
+            try t.expectError(error.InvalidStreamState, decoder.captureBlockRestart(&saved));
+            try t.expectEqualDeep(paused, decoder.snapshot());
+            try t.expectEqual(@as(usize, 1), io.reads);
+        }
+        try t.expectEqual(Decoder.BlockResult{ .block_boundary = at }, try decoder.pumpToBlockBoundary(source, sink, observer));
+        try t.expectEqualSlices(u8, wrapped_plain, output[0..io.write_pos]);
+        try t.expect(std.mem.allEqual(u8, output[io.write_pos..], 0xa5));
+        try t.expectEqual(HeaderLog{ .starts = @intFromBool(observe_gzip), .ends = @intFromBool(observe_gzip) }, headers);
+        try t.expectError(error.OutputTooSmall, decoder.captureBlockRestart(saved[0 .. saved.len - 1]));
+        try t.expectError(error.InvalidBlockPlan, decoder.captureBlockRestart(scratch[0..saved.len]));
+        const point = try decoder.captureBlockRestart(&saved);
+        try t.expectEqual(at, point.position);
+        try t.expectEqualSlices(u8, wrapped_plain, point.history);
+
+        const done = try decoder.pumpToBlockBoundary(source, sink, observer);
+        try t.expect(done == .done);
+        try expectDone(done.done, wire.len, plain.len);
+        try t.expectEqualSlices(u8, plain, &output);
+        try t.expectError(error.InvalidStreamState, decoder.captureBlockRestart(&saved));
+
+        var raw = try Raw.initWithHistory(.{ .allow_trailing_data = true }, &history);
+        const byte = try @import("../../core.zig").stream_count.toLocal(at.compressed_byte_offset);
+        const next_byte = try raw.restartAtBlockBoundary(point, wire[byte], .{ .allow_trailing_data = true, .expected_output_len = plain.len });
+        try t.expectEqual(@as(u64, byte + 1), next_byte);
+        var suffix: [wrapped_plain.len + 1]u8 = undefined;
+        const decoded = try raw.step(wire[byte + 1 ..], &suffix);
+        try t.expectEqual(.done, decoded.status);
+        try t.expectEqualSlices(u8, wrapped_plain, suffix[0..decoded.progress.output_written]);
+    }
+
+    var damaged: [80]u8 = undefined;
+    @memcpy(damaged[0..wire.len], wire);
+    const footer_start = wire.len - (if (observe_gzip) @as(usize, 8) else 4);
+    damaged[footer_start] ^= 1;
+    var output: [plain.len]u8 = undefined;
+    var io = Io{ .input = damaged[0..wire.len], .output = &output };
+    var decoder = try Decoder.init(.{ .input_offset = input_offset, .output_offset = output_offset }, &history, &scratch);
+    const source = io.source(scratch.len);
+    try t.expectEqual(Decoder.BlockResult{ .block_boundary = at }, try decoder.pumpToBlockBoundary(source, io.sink(), null));
+    try t.expectError(error.ChecksumMismatch, decoder.pumpToBlockBoundary(source, io.sink(), null));
+    try t.expectEqualSlices(u8, plain, &output);
+}
+
+fn wrappedNextMember(comptime window: usize, comptime Decoder: type, comptime wire: []const u8, header_len: usize, comptime pause_at_member: bool) !void {
+    const both = wire ++ wire;
+    var history: [window]u8 = undefined;
+    var scratch: [both.len]u8 = undefined;
+    var output: [4 * wrapped_plain.len]u8 = undefined;
+    var io = Io{ .input = both, .output = &output };
+    var decoder = try Decoder.init(.{
+        .input_offset = input_offset,
+        .output_offset = output_offset,
+        .decode = .{ .allow_concatenated = true },
+    }, &history, &scratch);
+    const source = io.source(scratch.len);
+    const sink = io.sink();
+    try t.expect((try decoder.pumpToBlockBoundary(source, sink, null)) == .block_boundary);
+    if (pause_at_member) try t.expect((try decoder.pumpToMemberBoundary(source, sink, null)) == .member_boundary);
+    const second: Position = .{
+        .compressed_byte_offset = wire.len + header_len + 43,
+        .compressed_bit_offset = 2,
+        .decoded_offset = 3 * wrapped_plain.len,
+    };
+    try t.expectEqual(Decoder.BlockResult{ .block_boundary = second }, try decoder.pumpToBlockBoundary(source, sink, null));
+    var saved: [wrapped_plain.len]u8 = undefined;
+    const point = try decoder.captureBlockRestart(&saved);
+    try t.expectEqual(second, point.position);
+    try t.expectEqualSlices(u8, wrapped_plain, point.history);
+    try expectDone(try decoder.pump(source, sink), both.len, output.len);
+    try t.expectEqualSlices(u8, wrapped_plain ** 4, &output);
+}
+
+fn wrappedDictionary(comptime window: usize, comptime Decoder: type) !void {
+    // zlib Z_FIXED with a preset dictionary and Z_BLOCK after the first span.
+    const dictionary = "catalog/unique-prefix:0123456789";
+    const first = ":0123456789";
+    const plain = first ++ dictionary ++ first;
+    const wire = "\x78\x3f\xc4\xcf\x0a\xa4\x42\x62\x02\x96\x4c\xbc\x52\x00\xb6\xc8\x0f\x32";
+    var history: [window]u8 = undefined;
+    var scratch: [wire.len]u8 = undefined;
+    var output: [plain.len]u8 = undefined;
+    var io = Io{ .input = wire, .output = &output };
+    var decoder = try Decoder.init(.{ .input_offset = input_offset, .output_offset = output_offset }, &history, &scratch);
+    const source = io.source(scratch.len);
+    const sink = io.sink();
+    try t.expectError(error.NeedDictionary, decoder.pumpToBlockBoundary(source, sink, null));
+    try t.expectEqual(@as(?u32, 0xc4cf0aa4), decoder.requiredDictionaryId());
+    try t.expectError(error.DictionaryMismatch, decoder.provideDictionary("another dictionary"));
+    try decoder.provideDictionary(dictionary);
+    const event = try decoder.pumpToBlockBoundary(source, sink, null);
+    try t.expect(event == .block_boundary);
+    try t.expectEqual(@as(u64, first.len), event.block_boundary.decoded_offset);
+    var saved: [dictionary.len + first.len]u8 = undefined;
+    const point = try decoder.captureBlockRestart(&saved);
+    try t.expectEqual(event.block_boundary, point.position);
+    try t.expectEqualSlices(u8, dictionary ++ first, point.history);
+    try expectDone(try decoder.pump(source, sink), wire.len, plain.len);
+    try t.expectEqualSlices(u8, plain, &output);
     try t.expectEqual(@as(usize, 1), io.reads);
 }

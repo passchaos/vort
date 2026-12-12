@@ -40,6 +40,7 @@ pub fn Transport(comptime Driver: type) type {
     return struct {
         const Self = @This();
         pub const Error = Driver.Decoder.Error || byte_source.Error || byte_sink.Error;
+        pub const Boundary = if (@hasDecl(Driver, "Boundary")) Driver.Boundary else enum { next };
 
         input_start: usize = 0,
         input_end: usize = 0,
@@ -48,7 +49,7 @@ pub fn Transport(comptime Driver: type) type {
         pending: []const u8 = &.{},
         written: Count = 0,
         need_input: bool = true,
-        boundary_pending: bool = false,
+        boundary_pending: ?Boundary = null,
         frame_bytes: ?Count = null,
         completed: ?Result = null,
         failure: ?Error = null,
@@ -96,16 +97,15 @@ pub fn Transport(comptime Driver: type) type {
 
         /// Pending output is always drained before the codec or input changes.
         pub fn pump(self: *Self, decoder: *Driver.Decoder, receiver: []const u8, range: RangeOptions, scratch: []u8, allow_trailing_data: bool, source: byte_source.Source, sink: byte_sink.Sink, step_context: anytype) Error!Result {
-            return (try self.pumpUntil(decoder, receiver, range, scratch, allow_trailing_data, source, sink, step_context, null)).?;
+            return (try self.pumpUntil(decoder, receiver, range, scratch, allow_trailing_data, source, sink, step_context, null, null)).?;
         }
 
         /// Return null after delivering output through a codec boundary. A sink
-        /// failure keeps the boundary pending for the next boundary-aware pump.
-        pub fn pumpUntil(self: *Self, decoder: *Driver.Decoder, receiver: []const u8, range: RangeOptions, scratch: []u8, allow_trailing_data: bool, source: byte_source.Source, sink: byte_sink.Sink, step_context: anytype, comptime reached_boundary: anytype) Error!?Result {
-            const pause_at_boundary = @TypeOf(reached_boundary) != @TypeOf(null);
+        /// failure keeps the boundary pending for a pump of the same kind.
+        pub fn pumpUntil(self: *Self, decoder: *Driver.Decoder, receiver: []const u8, range: RangeOptions, scratch: []u8, allow_trailing_data: bool, source: byte_source.Source, sink: byte_sink.Sink, step_context: anytype, comptime boundary: ?Boundary, comptime reached_boundary: anytype) Error!?Result {
             if (self.completed) |result| return result;
             if (self.failure) |err| return err;
-            if (!pause_at_boundary and self.boundary_pending) return error.InvalidStreamState;
+            if (self.boundary_pending != null and self.boundary_pending != boundary) return error.InvalidStreamState;
             try Driver.admit(decoder, receiver, scratch);
             if (sink.max_write_size == 0) return error.SinkWriteFailed;
             if (self.source_end == null) {
@@ -118,8 +118,8 @@ pub fn Transport(comptime Driver: type) type {
             const end = self.source_end.?;
             while (true) {
                 if (self.pending.len != 0) try self.drain(sink, range.output_offset);
-                if (self.boundary_pending) {
-                    self.boundary_pending = false;
+                if (self.boundary_pending != null) {
+                    self.boundary_pending = null;
                     return null;
                 }
                 if (self.frame_bytes) |input_read| {
@@ -157,9 +157,9 @@ pub fn Transport(comptime Driver: type) type {
                 self.consumeInput(from_carry, stepped.progress.input_read);
                 self.pending = stepped.output;
                 self.need_input = stepped.status == .need_input;
-                if (pause_at_boundary) {
+                if (boundary != null) {
                     if (reached_boundary(decoder, prior_input, stepped)) {
-                        self.boundary_pending = true;
+                        self.boundary_pending = boundary;
                         continue;
                     }
                 }

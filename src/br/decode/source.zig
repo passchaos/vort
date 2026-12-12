@@ -113,7 +113,7 @@ pub fn Decoder(comptime Codec: type, comptime owned: bool) type {
         /// Deliver plaintext and metadata through one meta-block. Retry a
         /// sink refusal with this call and the same source and sink offsets.
         pub fn pumpNextMetaBlock(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!MetaBlockResult {
-            if (try self.transport.pumpUntil(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.allow_trailing_data, source, sink, MetaBlockStep{}, SourceDriver.reachedMetaBlock)) |done|
+            if (try self.transport.pumpUntil(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.allow_trailing_data, source, sink, MetaBlockStep{}, .next, SourceDriver.reachedMetaBlock)) |done|
                 return .{ .done = done };
             const position = self.decoder.metaBlockBoundary() orelse unreachable;
             // The codec may advance with sub-byte lookahead already staged.

@@ -131,7 +131,7 @@ pub fn Decoder(comptime Codec: type) type {
             zlib: Codec.ZlibDecoder,
             gzip: Codec.GzipDecoder,
         };
-        const MemberStop = enum { none, gzip, detected };
+        const BorrowedStop = enum { none, block, gzip_member, detected_member };
 
         pub fn init(options: Options, history: []u8) Error!Self {
             _ = try Codec.ZlibDecoder.init(zlibOptions(options), history);
@@ -489,11 +489,16 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         pub fn stepBorrowedToMemberBoundary(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
-            return self.stepBorrowedInternal(input, limit, observer, .gzip);
+            return self.stepBorrowedInternal(input, limit, observer, .gzip_member);
         }
 
         pub fn stepBorrowedToDetectedMemberBoundary(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
-            return self.stepBorrowedInternal(input, limit, observer, .detected);
+            return self.stepBorrowedInternal(input, limit, observer, .detected_member);
+        }
+
+        /// Borrow output through the next nonfinal payload block.
+        pub fn stepBorrowedToBlockBoundary(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, observer, .block);
         }
 
         pub fn stepToBlockBoundary(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
@@ -532,7 +537,7 @@ pub fn Decoder(comptime Codec: type) type {
             }
         }
 
-        fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver, comptime stop: MemberStop) Error!BorrowedStepResult {
+        fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver, comptime stop: BorrowedStop) Error!BorrowedStepResult {
             try self.checkDetectionInput(input);
             switch (self.active) {
                 .detecting => {},
@@ -550,16 +555,19 @@ pub fn Decoder(comptime Codec: type) type {
             const before = wrapper_count.Before.init(self.sourceInputRead(), self.sourceOutputWritten());
             var stepped = switch (self.active) {
                 .detecting => return .{ .progress = self.last_step_progress, .status = .need_input, .output = &.{} },
-                .zlib => |*decoder| if (stop == .detected)
-                    decoder.stepBorrowedToMemberBoundary(remaining, limit)
-                else
-                    decoder.stepBorrowed(remaining, limit),
-                .gzip => |*decoder| if (stop != .none)
-                    decoder.stepBorrowedToMemberBoundary(remaining, limit, observer)
-                else if (observer) |sink|
-                    decoder.stepBorrowedWithHeaderEvents(remaining, limit, sink)
-                else
-                    decoder.stepBorrowed(remaining, limit),
+                .zlib => |*decoder| switch (stop) {
+                    .block => decoder.stepBorrowedToBlockBoundary(remaining, limit),
+                    .detected_member => decoder.stepBorrowedToMemberBoundary(remaining, limit),
+                    else => decoder.stepBorrowed(remaining, limit),
+                },
+                .gzip => |*decoder| switch (stop) {
+                    .block => decoder.stepBorrowedToBlockBoundary(remaining, limit, observer),
+                    .gzip_member, .detected_member => decoder.stepBorrowedToMemberBoundary(remaining, limit, observer),
+                    .none => if (observer) |sink|
+                        decoder.stepBorrowedWithHeaderEvents(remaining, limit, sink)
+                    else
+                        decoder.stepBorrowed(remaining, limit),
+                },
             } catch |err| {
                 const partial = try before.progress(self.sourceInputRead(), self.sourceOutputWritten());
                 try self.recordChildProgress(detected_input, partial);
