@@ -138,6 +138,16 @@ pub const Reader = struct {
         std.debug.assert(byte_count <= minimum_page_len);
         try self.ensureBytes(first_byte, byte_end);
 
+        const page_offset = first_byte - self.page_start;
+        const word_bytes = @sizeOf(usize);
+        if (byte_count <= word_bytes and self.page_len - page_offset >= word_bytes) {
+            const word = std.mem.readInt(usize, self.page[page_offset..][0..word_bytes], .little);
+            const Shift = std.math.Log2Int(usize);
+            const shift: Shift = @intCast(start_bit & 7);
+            const mask = @as(usize, std.math.maxInt(usize)) >> @as(Shift, @intCast(@bitSizeOf(usize) - bit_count));
+            return (word >> shift) & mask;
+        }
+
         var reservoir: u72 = 0;
         for (0..byte_count) |index|
             reservoir |= @as(u72, self.cachedByte(first_byte + index)) << @intCast(index * 8);
@@ -208,6 +218,37 @@ test "Zstd source reverse reader matches slice reads across page boundaries" {
     try actual.expectEnd();
     try std.testing.expect(actual.snapshot().descending_loads != 0);
     try std.testing.expect(actual.snapshot().page_capacity < bytes.len);
+}
+
+test "Zstd source reverse reader matches slice widths at every byte alignment" {
+    const byte_source = @import("../../io/source.zig");
+    const slice_reader = @import("../sequence/bit_reader.zig");
+    const t = std.testing;
+    var bytes: [37]u8 = undefined;
+    for (&bytes, 0..) |*byte, i| byte.* = @truncate(i * 61 + 43);
+    bytes[bytes.len - 1] |= 0x80;
+    var source_context = byte_source.SliceSource{ .bytes = &bytes };
+    const range = try source_input.Range.init(source_context.source(), 0, bytes.len);
+    var page: [32]u8 = undefined;
+    for ([_]usize{ minimum_page_len, page.len }) |capacity| {
+        for (0..8) |alignment| {
+            for (1..@bitSizeOf(usize) + 1) |width| {
+                var actual = try Reader.init(range, page[0..capacity]);
+                var expected = try slice_reader.Reader.init(&bytes);
+                const skipped: u8 = @intCast(@bitSizeOf(usize) + alignment);
+                try actual.skip(skipped);
+                _ = try expected.read(skipped - @as(u8, @intCast(alignment)));
+                _ = try expected.read(@intCast(alignment));
+                const requested: u8 = @intCast(width);
+                const value = try expected.read(requested);
+                const saved = actual.checkpoint();
+                try t.expectEqual(value, try actual.peek(requested));
+                try t.expectEqual(saved.remaining_bits, actual.available());
+                try t.expectEqual(value, try actual.read(requested));
+                try t.expectEqual(expected.available(), actual.available());
+            }
+        }
+    }
 }
 
 test "Zstd source reverse reader checkpoint restores across page refills" {

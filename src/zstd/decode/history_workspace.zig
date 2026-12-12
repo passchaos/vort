@@ -2,6 +2,7 @@
 const std = @import("std");
 const core = @import("../../core.zig");
 const stable = @import("stable_output.zig");
+const match_copy = @import("../sequence/match_copy.zig");
 
 const Count = core.StreamCount;
 const count = core.stream_count;
@@ -99,6 +100,8 @@ pub const Binding = struct {
         @memcpy(destination[first..], self.storage[0 .. destination.len - first]);
     }
 
+    /// Copy from the visible dictionary, ring, and current output in order.
+    /// The caller keeps the ring disjoint from output.
     pub fn copyMatch(
         self: Binding,
         dictionary: []const u8,
@@ -114,59 +117,48 @@ pub const Binding = struct {
         if (step_start > written.*) return error.OutputTooSmall;
         if (distance == 0) return error.InvalidMatch;
 
-        const current = std.math.sub(usize, written.*, step_start) catch
-            return error.IntegerOverflow;
+        const current = written.* - step_start;
         const segments = try self.visibleSegments(dictionary.len, committed_position, current);
         const available = try segments.available();
         if (distance > available) return error.InvalidMatch;
 
-        const destination = written.*;
-        const destination_end = std.math.add(usize, destination, match_len) catch
+        var source = available - distance;
+        _ = std.math.add(usize, source, match_len) catch
             return error.IntegerOverflow;
-        const dictionary_start = std.math.sub(usize, dictionary.len, segments.dictionary_keep) catch
-            return error.IntegerOverflow;
-        const ring_start = std.math.sub(usize, self.len, segments.ring_keep) catch
-            return error.IntegerOverflow;
-        const current_start = std.math.sub(usize, written.*, segments.current_keep) catch
-            return error.IntegerOverflow;
-        const ring_end = std.math.add(usize, segments.dictionary_keep, segments.ring_keep) catch
-            return error.IntegerOverflow;
-        const source_start = std.math.sub(usize, available, distance) catch
-            return error.IntegerOverflow;
-        _ = std.math.add(usize, source_start, match_len) catch
-            return error.IntegerOverflow;
+        if (match_len == 0) return;
 
-        var source = source_start;
-        var destination_index = destination;
-        while (destination_index < destination_end) {
-            output[destination_index] = if (source < segments.dictionary_keep)
-                dictionary[std.math.add(usize, dictionary_start, source) catch return error.IntegerOverflow]
-            else if (source < ring_end)
-                self.chronological(std.math.add(
-                    usize,
-                    ring_start,
-                    std.math.sub(usize, source, segments.dictionary_keep) catch return error.IntegerOverflow,
-                ) catch return error.IntegerOverflow)
-            else if (source < available)
-                output[
-                    std.math.add(
-                        usize,
-                        current_start,
-                        std.math.sub(usize, source, ring_end) catch return error.IntegerOverflow,
-                    ) catch return error.IntegerOverflow
-                ]
-            else
-                output[
-                    std.math.add(
-                        usize,
-                        destination,
-                        std.math.sub(usize, source, available) catch return error.IntegerOverflow,
-                    ) catch return error.IntegerOverflow
-                ];
-            source = std.math.add(usize, source, 1) catch return error.IntegerOverflow;
-            destination_index = std.math.add(usize, destination_index, 1) catch return error.IntegerOverflow;
+        var destination = written.*;
+        const end = destination + match_len;
+        if (source < segments.dictionary_keep) {
+            const len = @min(end - destination, segments.dictionary_keep - source);
+            const start = dictionary.len - segments.dictionary_keep + source;
+            const target = output[destination..][0..len];
+            const prefix = dictionary[start..][0..len];
+            // Ordinary incremental output can alias a borrowed dictionary.
+            // Preserve the forward byte-copy behavior in that case.
+            if (stable.overlaps(target, prefix)) {
+                std.mem.copyForwards(u8, target, prefix);
+            } else {
+                @memcpy(target, prefix);
+            }
+            source += len;
+            destination += len;
         }
-        written.* = destination_end;
+
+        const ring_end = available - segments.current_keep;
+        if (source < ring_end and destination < end) {
+            const back = ring_end - source;
+            const len = @min(end - destination, back);
+            try self.copyBack(back, output[destination..][0..len]);
+            destination += len;
+        }
+
+        // After any external seed, the remaining match has its original
+        // distance into the contiguous output, including overlap with bytes
+        // produced by this match. Use the exact, unpadded copy kernel.
+        if (destination < end)
+            match_copy.append(output, &destination, destination - distance, end - destination);
+        written.* = destination;
     }
 
     pub fn availableLen(self: Binding, dictionary_len: usize, produced: Count) core.Error!usize {
@@ -232,12 +224,6 @@ pub const Binding = struct {
             .ring_keep = @min(self.len, requested_ring_keep),
             .current_keep = current_keep,
         };
-    }
-
-    fn chronological(self: Binding, position: usize) u8 {
-        std.debug.assert(position < self.len and self.limit != 0);
-        const oldest = (self.head + self.limit - self.len) % self.limit;
-        return self.storage[(oldest + position) % self.limit];
     }
 };
 
