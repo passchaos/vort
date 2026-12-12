@@ -107,6 +107,19 @@ coordinates across members, and wrapper footer failures after a block pause.
   Vort decodes its q7 stream flushed at the same plaintext boundary.
   [Block-length contract](../formats/brotli-block-length.md)
 
+## Zstd Source single-use prefix
+
+`ZstdSourceSinkDecoder` now accepts RAW and full prefixes. The binding
+applies to one admitted data or skippable element and survives callback
+and output-budget retries on that element. The libzstd 1.6.0 comparison
+creates an ID-less, checksummed frame with a referenced RAW prefix.
+The prefix-dependent frame has 22 bytes and expands to 1,024 bytes.
+The control encoded without a prefix has 1,038 bytes. Direct and verified
+publication each pass three streaming cases. They check the data and
+skippable boundaries, rejection of the next dependent frame without a
+prefix, and successful decode after another binding.
+[Source prefix contract](../formats/zstd-source-output.md#bind-a-prefix-for-one-source-element)
+
 The [three-codec decode matrix](decode/current-baseline-20261212/README.md)
 and [callback baseline](decode/zstd-source-sink-20261212/README.md) describe
 their own measured revisions. The functionality checks above contain no

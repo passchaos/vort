@@ -3,6 +3,7 @@ const std = @import("std");
 const vort = @import("vort");
 const zstd = vort.zstd;
 const Runtime = @import("libzstd_runtime.zig").Runtime;
+const ReferenceStream = @import("source_sink_stream_reference.zig").Stream;
 
 const expect = std.testing.expect;
 const expectEqual = std.testing.expectEqual;
@@ -94,70 +95,20 @@ const Fixture = struct {
 };
 
 const Reference = struct {
-    const In = extern struct { src: [*]const u8, size: usize, pos: usize = 0 };
-    const Out = extern struct { dst: [*]u8, size: usize, pos: usize = 0 };
-    const DecompressStream = *const fn (*anyopaque, *Out, *In) callconv(.c) usize;
-    const GetErrorCode = *const fn (usize) callconv(.c) c_uint;
     const ReadSkippable = *const fn ([*]u8, usize, *c_uint, [*]const u8, usize) callconv(.c) usize;
-    const checksum_wrong = 22; // ZSTD_error_checksum_wrong in zstd_errors.h.
 
     runtime: *Runtime,
-    decompress: DecompressStream,
-    get_error_code: GetErrorCode,
     read_skippable: ReadSkippable,
 
     fn init(runtime: *Runtime) !Reference {
         return .{
             .runtime = runtime,
-            .decompress = runtime.library.lookup(DecompressStream, "ZSTD_decompressStream") orelse return error.ReferenceUnavailable,
-            .get_error_code = runtime.library.lookup(GetErrorCode, "ZSTD_getErrorCode") orelse return error.ReferenceUnavailable,
             .read_skippable = runtime.library.lookup(ReadSkippable, "ZSTD_readSkippableFrame") orelse return error.ReferenceUnavailable,
         };
     }
 
-    const Stream = struct {
-        reference: Reference,
-        context: *anyopaque,
-        input: In,
-        written: usize = 0,
-
-        fn init(reference: Reference, wire: []const u8) !Stream {
-            return .{
-                .reference = reference,
-                .context = reference.runtime.create_dctx() orelse return error.ReferenceUnavailable,
-                .input = .{ .src = wire.ptr, .size = wire.len },
-            };
-        }
-
-        fn deinit(self: Stream) void {
-            _ = self.reference.runtime.free_dctx(self.context);
-        }
-
-        fn step(self: *Stream, output: []u8, limit: usize) !usize {
-            const room = output[self.written..][0..@min(limit, output.len - self.written)];
-            const before = self.input.pos;
-            var out: Out = .{ .dst = room.ptr, .size = room.len };
-            const status = self.reference.decompress(self.context, &out, &self.input);
-            if (self.reference.runtime.is_error(status) != 0) {
-                return if (self.reference.get_error_code(status) == checksum_wrong)
-                    error.ChecksumMismatch
-                else
-                    error.ReferenceDecodeFailed;
-            }
-            if (status != 0 and before == self.input.pos and out.pos == 0) return error.ReferenceDecodeStalled;
-            self.written += out.pos;
-            return status;
-        }
-
-        fn element(self: *Stream, output: []u8, boundary: Boundary) !void {
-            while (try self.step(output, 1021) != 0) {}
-            try expectEqual(boundary.input_end, self.input.pos);
-            try expectEqual(boundary.output_end, self.written);
-        }
-    };
-
     fn verify(self: Reference, fixture: Fixture, output: []u8) !void {
-        var stream = try Stream.init(self, fixture.wire);
+        var stream = try ReferenceStream.init(self.runtime, fixture.wire);
         defer stream.deinit();
         for (fixture.boundaries, 0..) |boundary, index| {
             if (index == long_frame_index) {
@@ -178,16 +129,17 @@ const Reference = struct {
                 try expectEqual(fixture.second_block_input_end, stream.input.pos);
                 stream.input.size = available;
             }
-            try stream.element(output, boundary);
+            try stream.element(output, boundary.input_end, boundary.output_end);
         }
         try expectEqualSlices(u8, fixture.plain, output);
     }
 
     fn verifyChecksumFailure(self: Reference, fixture: Fixture, wire: []const u8, output: []u8) !void {
-        var stream = try Stream.init(self, wire);
+        var stream = try ReferenceStream.init(self.runtime, wire);
         defer stream.deinit();
-        for (fixture.boundaries[0..long_frame_index]) |boundary| try stream.element(output, boundary);
-        try expectError(error.ChecksumMismatch, stream.element(output, fixture.boundaries[long_frame_index]));
+        for (fixture.boundaries[0..long_frame_index]) |boundary| try stream.element(output, boundary.input_end, boundary.output_end);
+        const failure = fixture.boundaries[long_frame_index];
+        try expectError(error.ChecksumMismatch, stream.element(output, failure.input_end, failure.output_end));
         try expect(stream.written >= second_block_output_end);
         try expectEqualSlices(u8, fixture.plain[0..stream.written], output[0..stream.written]);
     }
@@ -789,6 +741,8 @@ pub fn main(init: std.process.Init) !void {
         .literal_page = &literal_page,
         .sequence_page = &sequence_page,
     };
+    try @import("source_sink_prefix_interop.zig").verify(allocator, out, &runtime, workspace);
+    try out.flush();
 
     for ([_]Producer{ .libzstd, .vort }) |producer| {
         errdefer std.debug.print("Source-to-sink differential failed for {s} wire\n", .{@tagName(producer)});
