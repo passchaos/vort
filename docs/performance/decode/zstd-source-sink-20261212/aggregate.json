@@ -1,0 +1,432 @@
+{
+  "revision": "df7345c0f83ea513221c12687036f5f0fd294fc1",
+  "source_registry_sha256": "9daccf7f960bcafc9cce12c389688b334ac17d3c1cdd85d151a04f7e3a469432",
+  "probe_sha256": "5c23ba5111cdab1b6dbf960ad8b7d43a08cf791a457225d3319a3e81384390c7",
+  "passes": {
+    "65536": {
+      "all": {
+        "time_ratio_geomean": 12.93885456255421,
+        "throughput_ratio_geomean": 0.07728659404628116,
+        "ci95": [
+          12.910297047398597,
+          12.96517361048178
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365649,
+        "resamples": 2000,
+        "rows": 72,
+        "vort_mib_per_second_geomean": 96.7687204474183,
+        "reference_mib_per_second_geomean": 1252.0764000736112,
+        "callbacks_median": {
+          "vort": {
+            "read_calls": 662.5,
+            "read_bytes": 333129.0,
+            "write_calls": 19.0,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.0001202906551252
+          },
+          "reference": {
+            "read_calls": 6.0,
+            "read_bytes": 333083.0,
+            "write_calls": 17.0,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.0
+          }
+        },
+        "median_paired_read_call_ratio": 98.25,
+        "weakest": {
+          "key": "zstd/xml/65536/19",
+          "throughput": 0.055222686734991026
+        }
+      },
+      "size/65536": {
+        "time_ratio_geomean": 13.940317662093722,
+        "throughput_ratio_geomean": 0.07173437680829779,
+        "ci95": [
+          13.878440327985423,
+          13.998665795585259
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365653,
+        "resamples": 2000,
+        "rows": 24,
+        "vort_mib_per_second_geomean": 96.26011376949796,
+        "reference_mib_per_second_geomean": 1341.8965641360842,
+        "callbacks_median": {
+          "vort": {
+            "read_calls": 71.0,
+            "read_bytes": 22588.0,
+            "write_calls": 1.0,
+            "write_bytes": 65536.0,
+            "median_read_to_wire": 1.0001329520491082
+          },
+          "reference": {
+            "read_calls": 1.0,
+            "read_bytes": 22585.0,
+            "write_calls": 1.0,
+            "write_bytes": 65536.0,
+            "median_read_to_wire": 1.0
+          }
+        },
+        "median_paired_read_call_ratio": 71.0,
+        "weakest": {
+          "key": "zstd/xml/65536/19",
+          "throughput": 0.055222686734991026
+        }
+      },
+      "level/3": {
+        "time_ratio_geomean": 13.06152870685028,
+        "throughput_ratio_geomean": 0.07656071677701383,
+        "ci95": [
+          13.021723019449983,
+          13.102462747360537
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365651,
+        "resamples": 2000,
+        "rows": 36,
+        "vort_mib_per_second_geomean": 98.36111173772441,
+        "reference_mib_per_second_geomean": 1284.7464845999948,
+        "callbacks_median": {
+          "vort": {
+            "read_calls": 614.5,
+            "read_bytes": 352122.5,
+            "write_calls": 16.5,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.0001102545845484
+          },
+          "reference": {
+            "read_calls": 6.0,
+            "read_bytes": 352101.5,
+            "write_calls": 16.5,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.0
+          }
+        },
+        "median_paired_read_call_ratio": 92.51785714285714,
+        "weakest": {
+          "key": "zstd/xml/65536/3",
+          "throughput": 0.05908959785762277
+        }
+      },
+      "level/19": {
+        "time_ratio_geomean": 12.817332576326049,
+        "throughput_ratio_geomean": 0.07801935340641987,
+        "ci95": [
+          12.778988182133451,
+          12.858253250336631
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365650,
+        "resamples": 2000,
+        "rows": 36,
+        "vort_mib_per_second_geomean": 95.20210875614923,
+        "reference_mib_per_second_geomean": 1220.237089895127,
+        "callbacks_median": {
+          "vort": {
+            "read_calls": 741.5,
+            "read_bytes": 307884.0,
+            "write_calls": 19.5,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.0001266082336053
+          },
+          "reference": {
+            "read_calls": 5.0,
+            "read_bytes": 307830.5,
+            "write_calls": 17.0,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.0
+          }
+        },
+        "median_paired_read_call_ratio": 104.3,
+        "weakest": {
+          "key": "zstd/xml/65536/19",
+          "throughput": 0.055222686734991026
+        }
+      },
+      "size/1048576": {
+        "time_ratio_geomean": 12.627269225859733,
+        "throughput_ratio_geomean": 0.07919368646643507,
+        "ci95": [
+          12.581655734138051,
+          12.671814231607774
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365652,
+        "resamples": 2000,
+        "rows": 24,
+        "vort_mib_per_second_geomean": 101.90138334530033,
+        "reference_mib_per_second_geomean": 1286.7362019886461,
+        "callbacks_median": {
+          "vort": {
+            "read_calls": 662.5,
+            "read_bytes": 333129.0,
+            "write_calls": 19.0,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.000103395641094
+          },
+          "reference": {
+            "read_calls": 6.0,
+            "read_bytes": 333083.0,
+            "write_calls": 17.0,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.0
+          }
+        },
+        "median_paired_read_call_ratio": 124.76666666666665,
+        "weakest": {
+          "key": "zstd/osdb/1048576/3",
+          "throughput": 0.0701918621266767
+        }
+      },
+      "size/full": {
+        "time_ratio_geomean": 12.305673368904694,
+        "throughput_ratio_geomean": 0.08126333033728232,
+        "ci95": [
+          12.258685727514884,
+          12.350546525492225
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365654,
+        "resamples": 2000,
+        "rows": 24,
+        "vort_mib_per_second_geomean": 92.38012491058751,
+        "reference_mib_per_second_geomean": 1136.7996429283064,
+        "callbacks_median": {
+          "vort": {
+            "read_calls": 6046.5,
+            "read_bytes": 3524680.5,
+            "write_calls": 160.0,
+            "write_bytes": 10028124.0,
+            "median_read_to_wire": 1.0001142233842755
+          },
+          "reference": {
+            "read_calls": 54.5,
+            "read_bytes": 3524491.5,
+            "write_calls": 156.0,
+            "write_bytes": 10028124.0,
+            "median_read_to_wire": 1.0
+          }
+        },
+        "median_paired_read_call_ratio": 139.79154135338345,
+        "weakest": {
+          "key": "zstd/nci/full/19",
+          "throughput": 0.06464023620844016
+        }
+      }
+    },
+    "4096": {
+      "all": {
+        "time_ratio_geomean": 12.726875391780602,
+        "throughput_ratio_geomean": 0.07857388158650708,
+        "ci95": [
+          12.696422673895928,
+          12.756330048869112
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365649,
+        "resamples": 2000,
+        "rows": 72,
+        "vort_mib_per_second_geomean": 96.67456849808248,
+        "reference_mib_per_second_geomean": 1230.3651868292536,
+        "callbacks_median": {
+          "vort": {
+            "read_calls": 730.5,
+            "read_bytes": 333129.0,
+            "write_calls": 256.0,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.0001202906551252
+          },
+          "reference": {
+            "read_calls": 82.0,
+            "read_bytes": 333083.0,
+            "write_calls": 256.5,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.0
+          }
+        },
+        "median_paired_read_call_ratio": 10.807273029874345,
+        "weakest": {
+          "key": "zstd/nci/65536/19",
+          "throughput": 0.05947575992530115
+        }
+      },
+      "size/65536": {
+        "time_ratio_geomean": 13.314001963751812,
+        "throughput_ratio_geomean": 0.07510889683827307,
+        "ci95": [
+          13.265285107709197,
+          13.36557355996332
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365653,
+        "resamples": 2000,
+        "rows": 24,
+        "vort_mib_per_second_geomean": 96.3985230827747,
+        "reference_mib_per_second_geomean": 1283.4501256268368,
+        "callbacks_median": {
+          "vort": {
+            "read_calls": 74.5,
+            "read_bytes": 22588.0,
+            "write_calls": 16.0,
+            "write_bytes": 65536.0,
+            "median_read_to_wire": 1.0001329520491082
+          },
+          "reference": {
+            "read_calls": 6.0,
+            "read_bytes": 22585.0,
+            "write_calls": 16.0,
+            "write_bytes": 65536.0,
+            "median_read_to_wire": 1.0
+          }
+        },
+        "median_paired_read_call_ratio": 12.333333333333334,
+        "weakest": {
+          "key": "zstd/nci/65536/19",
+          "throughput": 0.05947575992530115
+        }
+      },
+      "level/3": {
+        "time_ratio_geomean": 12.795488890255863,
+        "throughput_ratio_geomean": 0.07815254333591967,
+        "ci95": [
+          12.749003681527068,
+          12.836436959078203
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365651,
+        "resamples": 2000,
+        "rows": 36,
+        "vort_mib_per_second_geomean": 98.39174430365046,
+        "reference_mib_per_second_geomean": 1258.970471130255,
+        "callbacks_median": {
+          "vort": {
+            "read_calls": 672.0,
+            "read_bytes": 352122.5,
+            "write_calls": 256.0,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.0001102545845484
+          },
+          "reference": {
+            "read_calls": 86.5,
+            "read_bytes": 352101.5,
+            "write_calls": 256.0,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.0
+          }
+        },
+        "median_paired_read_call_ratio": 10.44778825235678,
+        "weakest": {
+          "key": "zstd/xml/65536/3",
+          "throughput": 0.06678221238372105
+        }
+      },
+      "level/19": {
+        "time_ratio_geomean": 12.658629820800217,
+        "throughput_ratio_geomean": 0.07899749136804957,
+        "ci95": [
+          12.615317404107044,
+          12.700580669652643
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365650,
+        "resamples": 2000,
+        "rows": 36,
+        "vort_mib_per_second_geomean": 94.98736159659379,
+        "reference_mib_per_second_geomean": 1202.4098481057747,
+        "callbacks_median": {
+          "vort": {
+            "read_calls": 798.5,
+            "read_bytes": 307884.0,
+            "write_calls": 258.0,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.0001266082336053
+          },
+          "reference": {
+            "read_calls": 75.5,
+            "read_bytes": 307830.5,
+            "write_calls": 258.0,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.0
+          }
+        },
+        "median_paired_read_call_ratio": 11.359484777517565,
+        "weakest": {
+          "key": "zstd/nci/65536/19",
+          "throughput": 0.05947575992530115
+        }
+      },
+      "size/1048576": {
+        "time_ratio_geomean": 12.65778000845336,
+        "throughput_ratio_geomean": 0.07900279506613016,
+        "ci95": [
+          12.609382799282836,
+          12.706561316138536
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365652,
+        "resamples": 2000,
+        "rows": 24,
+        "vort_mib_per_second_geomean": 101.74307629084858,
+        "reference_mib_per_second_geomean": 1287.841477072848,
+        "callbacks_median": {
+          "vort": {
+            "read_calls": 730.5,
+            "read_bytes": 333129.0,
+            "write_calls": 256.0,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.000103395641094
+          },
+          "reference": {
+            "read_calls": 82.0,
+            "read_bytes": 333083.0,
+            "write_calls": 256.5,
+            "write_bytes": 1048576.0,
+            "median_read_to_wire": 1.0
+          }
+        },
+        "median_paired_read_call_ratio": 9.096238244514108,
+        "weakest": {
+          "key": "zstd/osdb/1048576/19",
+          "throughput": 0.06996630086449442
+        }
+      },
+      "size/full": {
+        "time_ratio_geomean": 12.232049104991791,
+        "throughput_ratio_geomean": 0.08175245140177771,
+        "ci95": [
+          12.177321134079584,
+          12.282736319904508
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365654,
+        "resamples": 2000,
+        "rows": 24,
+        "vort_mib_per_second_geomean": 92.12160204579776,
+        "reference_mib_per_second_geomean": 1126.8359598547104,
+        "callbacks_median": {
+          "vort": {
+            "read_calls": 6768.5,
+            "read_bytes": 3524680.5,
+            "write_calls": 2465.5,
+            "write_bytes": 10028124.0,
+            "median_read_to_wire": 1.0001142233842755
+          },
+          "reference": {
+            "read_calls": 861.0,
+            "read_bytes": 3524491.5,
+            "write_calls": 2465.5,
+            "write_bytes": 10028124.0,
+            "median_read_to_wire": 1.0
+          }
+        },
+        "median_paired_read_call_ratio": 9.627332222751072,
+        "weakest": {
+          "key": "zstd/nci/full/19",
+          "throughput": 0.06426081255309585
+        }
+      }
+    }
+  },
+  "isolation_checks": 148
+}

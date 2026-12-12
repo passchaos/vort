@@ -15,6 +15,17 @@ The weakest measured cold conditions are Deflate `mr` 64 KiB L6,
 Zstd `nci` 64 KiB L19, and full Brotli `samba` q11. These are the public
 caller-buffer APIs on the pinned i7-10700K development host.
 
+## Zstd source-to-sink baseline, 2026-12-12
+
+The [paired callback campaign](decode/zstd-source-sink-20261212/README.md)
+uses the same 72 Zstd wires as the caller-buffer baseline with retained
+workspaces and matched callback limits. Vort reached 96.77 MiB/s to libzstd
+1.6.0's 1,252.08 MiB/s at 64 KiB limits and 96.67 to 1,230.37 MiB/s at 4 KiB.
+Across both matrices the median total physical bytes read were 1.00012x the wire
+length. In the separate Mozilla 1 MiB L19 CPU sample, ring-history match
+copying had the largest self weight (31.65%), with compressed-block
+execution and sequence transitions next.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
