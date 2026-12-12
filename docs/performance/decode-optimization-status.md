@@ -4459,3 +4459,14 @@ Three 24-row control groups range from 1.00073x to 1.00502x. The
 archive retains initial weak rows, independent repeats and rejected
 isolation windows.
 [Paired results, held leases and offline replay](decode/zstd-source-wrap-20261213/README.md)
+
+### Wrapped Source sequence loop experiment
+
+A local output cursor and block-relative limit check move the equal-capacity
+24-row whole-file comparison from 432.86 to 483.35 MiB/s, a 1.11665x gain
+and 42.82% of libzstd 1.6.0. The 20 rows admitted to wrapping gain 1.14058x.
+Eight initial control rows below 0.98x received independent repeats.
+Default full-file `dickens` L19 remains below the floor at 0.97190x,
+with its co-timed libzstd reference at 0.97201x. The source patch and
+regression tests remain available with the evidence for a layout comparison.
+[Prototype measurements and retained patch](decode/zstd-source-wrap-sequences-20261213/README.md)
