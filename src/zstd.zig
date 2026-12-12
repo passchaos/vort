@@ -2163,7 +2163,7 @@ const IncrementalEncoderCodec = struct {
     pub const allow_zero_dictionary_id = true;
     pub const max_block_len = std.compress.zstd.block_size_max;
     pub fn validate(options: Options, expected_input_len: ?Count, dictionary_id: ?u32) zstd.Error!void {
-        if (options.include_content_size != (expected_input_len != null)) return error.InvalidBlockPlan;
+        if (options.include_content_size and expected_input_len == null) return error.InvalidBlockPlan;
         if (options.dictionary_id != (dictionary_id orelse 0)) return error.InvalidBlockPlan;
         try options.validate();
     }
@@ -2200,16 +2200,13 @@ const IncrementalEncoderCodec = struct {
         std.debug.assert(options.dictionary_id == (dictionary_id orelse 0));
         const original_len = out.items.len;
         errdefer out.items.len = original_len;
-        if (expected_input_len) |len| return emitFrameHeader(allocator, out, @intCast(len), options);
-        if (options.format == .standard) try out.appendSlice(allocator, &frame_magic);
-        const checksum_flag: u8 = if (options.content_checksum) 0x04 else 0;
-        const wire_id = frame_dictionary_id.wireId(options);
-        try out.append(allocator, checksum_flag | nativeDictionaryIdFlag(wire_id));
-        // A no-size stream cannot tighten the window from content length. Use
-        // the configured descriptor, or retain the library's legacy native
-        // dictionary window when the caller did not select one explicitly.
-        try emitConfiguredWindowDescriptor(allocator, out, options, native_dictionary_window_len);
-        try emitDictionaryId(allocator, out, wire_id);
+        // Frame geometry follows the wire policy. When the field is omitted,
+        // keep the same window as an unpledged stream with these options.
+        const size_or_window: u64 = if (options.include_content_size)
+            expected_input_len orelse return error.InvalidBlockPlan
+        else
+            native_dictionary_window_len;
+        try emitFrameHeader(allocator, out, size_or_window, options);
     }
     pub fn writeRawOrRle(allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool) zstd.Error!void {
         try emitBlock(allocator, out, block, last);
@@ -2662,6 +2659,10 @@ pub const SourceEncoder = @import("zstd/source/encode.zig").Encoder(NativeIncrem
 
 test "Zstd source encode contracts" {
     try @import("zstd/source/encode_tests.zig").contracts(@This());
+}
+
+test "Zstd hidden input pledge contracts" {
+    try @import("zstd/incremental/encoder/hidden_pledge_tests.zig").contracts(@This());
 }
 
 test "Zstd source encode skippable contracts" {

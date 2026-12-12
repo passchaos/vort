@@ -31,8 +31,10 @@ var encoder = try vort.zstd.NativeIncrementalParallelFrameEncoder.init(
 defer encoder.deinit();
 ```
 
-Unknown-size initialization omits FCS; exact-size initialization uses matching
-content-size settings and a checked pledge. Job size rounds up to the effective
+Exact-size initialization checks its input pledge with either content-size
+setting. Set `frame.include_content_size = false` to omit FCS while preserving
+the pledge and the same window and job geometry as an unpledged frame. An
+explicit FCS request requires a pledge. Job size rounds up to the effective
 block size. The configured worker/job/byte/heap defaults and worker count 1...64
 match the one-shot policy, but ownership and delivery credit are persistent.
 Workers use the original native strategies/HQ/search budgets and mixed heap

@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zstd serial, parallel and callback encoders can verify an input length
+  pledge while omitting the frame content-size field.
+  [Source encoding pledges](formats/zstd-source-encode.md#pledges-limits-and-retry)
 - Raw Deflate callback encoding and decoding can continue with the sliding
   history of a fully delivered stream. [Callback continuation](formats/deflate-dictionary-borrows.md#keeping-history-across-raw-streams)
 - Deflate callback encoding can change level and strategy inside a stream,

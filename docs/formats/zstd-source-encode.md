@@ -51,13 +51,14 @@ destination offset plus `snapshot().output_written`.
 
 ## Pledges, limits and retry
 
-The default options write an unknown-size frame. To pledge a size, set both
-`expected_input_len` and `encode.include_content_size = true`. An oversized
-range or an early `finish` reports
-`SizeMismatch` before invoking callbacks for that request. After an early
-finish rejection, supply the remaining input and finish again. A preset
-dictionary or frame-scoped prefix can be supplied in `Options.dictionary`
-with the corresponding native encoder options.
+`expected_input_len` pledges the plaintext length. Set
+`encode.include_content_size = true` with a pledge to record that length in
+the frame header. The default `false` omits the field and uses the same
+window descriptor with or without a pledge. An oversized range or an early
+`finish` reports `SizeMismatch` before invoking callbacks for that request.
+After an early finish rejection, supply the remaining input and finish again.
+A preset dictionary or frame-scoped prefix can be supplied in
+`Options.dictionary` with the corresponding native encoder options.
 
 Retry a failed read or write by repeating the same operation on the same
 encoder. Keep the source identity, selected range, and acknowledged
@@ -82,6 +83,7 @@ interleaved with data frames. [libzstd streaming contract](https://github.com/fa
 ```sh
 zig build -j2 test-zstd-source-encode test-zstd-source-encode-wasm
 zig build -j2 test-zstd-source-encode-skippable test-zstd-source-encode-skippable-wasm
+zig build -j2 test-zstd-hidden-pledge test-zstd-hidden-pledge-wasm
 zig build -j2 -Dtarget=x86-linux test-zstd-source-encode
 zig build -j2 run-zstd-source-sink-diff -- --libzstd /path/to/libzstd.so.1.6.0
 ```
