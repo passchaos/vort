@@ -500,6 +500,89 @@ test "Brotli Base64 reusable legacy APIs use explicit block length" {
     try std.testing.expectEqualSlices(u8, expected, output[0..written]);
 }
 
+test "Brotli explicit quality block length" {
+    try @import("br/encoder/quality_block_length_tests.zig").contracts(br);
+}
+
+test "Brotli explicit quality block length applies ordinary search controls" {
+    const allocator = std.testing.allocator;
+    const options: PlannedEncodeOptions = .{
+        .quality = 10,
+        .block_len = 16 * 1024,
+        .extended_dictionary_probes = 37,
+        .adaptive_command_split = true,
+        .adaptive_literal_split = true,
+        .adaptive_distance_split = false,
+        .distance_parameter_search = false,
+    };
+    const stream = try plannedStreamChunksOptionsFromEncodeOptions(options);
+    var state: IncrementalPlannedEncoderCodec.State = .{};
+    defer IncrementalPlannedEncoderCodec.deinitState(&state, allocator);
+    var wire: std.ArrayList(u8) = .empty;
+    defer wire.deinit(allocator);
+    try IncrementalPlannedEncoderCodec.writePrefix(allocator, &wire, &state, stream);
+    try std.testing.expectEqualDeep(quality_schedule.SearchOverrides.fromOptions(options), state.search_overrides);
+
+    const schedule = try resolvedStreamQualitySchedule(stream);
+    const ordinary = PlannedMetaBlockPolicy.fromSchedule(schedule, false);
+    try std.testing.expectEqualDeep(ordinary, ordinary.forBlock(.{}, null));
+    const configured = ordinary.forBlock(state.search_overrides, null);
+    try std.testing.expect(configured.dictionary.extended_search);
+    try std.testing.expectEqual(@as(u16, 37), configured.dictionary.max_probes);
+    try std.testing.expect(configured.split.adaptive_command);
+    try std.testing.expect(configured.split.adaptive_literal);
+    try std.testing.expect(!configured.split.adaptive_distance);
+    try std.testing.expect(!configured.search_distance_parameters);
+
+    IncrementalPlannedEncoderCodec.resetState(&state);
+    try std.testing.expect(!state.search_overrides.requested());
+}
+
+test "Brotli explicit quality block length bounds block-local controls on large input" {
+    const input_len = max_uncompressed_meta_block_len + 17;
+    var options: PlannedEncodeOptions = .{
+        .quality = 10,
+        .block_len = 32 * 1024,
+        .adaptive_literal_split = true,
+        .adaptive_distance_split = true,
+        .distance_parameter_search = false,
+        .binary_command_state = true,
+    };
+    const stream = try plannedStreamChunksOptionsFromEncodeOptions(options);
+    try std.testing.expectEqual(
+        try encodedPlannedChunkedStreamBoundForInputLen(input_len, stream),
+        try encodedPlannedStreamBoundWithOptions(input_len, options),
+    );
+    options.block_len = 0;
+    try std.testing.expectError(error.InvalidBlockPlan, encodedPlannedStreamBoundWithOptions(input_len, options));
+}
+
+test "Brotli explicit quality block length applies q11 arbitration per block" {
+    const allocator = std.testing.allocator;
+    const block_len = 16 * 1024;
+    const input = try allocator.alloc(u8, block_len + 317);
+    defer allocator.free(input);
+    var random = std.Random.DefaultPrng.init(0x6d5ef159f22160a);
+    random.random().bytes(input);
+    const options: PlannedEncodeOptions = .{
+        .quality = 11,
+        .window_bits = 16,
+        .block_len = block_len,
+        .command_state_max_input_kib = 0,
+    };
+    const wire = try encodePlannedStreamWithOptionsAlloc(allocator, input, options);
+    defer allocator.free(wire);
+    const chunked_options = try plannedStreamChunksOptionsFromEncodeOptions(options);
+    const chunked = try encodePlannedStreamChunksWithOptionsAlloc(allocator, &.{ input[0..block_len], input[block_len..] }, chunked_options);
+    defer allocator.free(chunked);
+    try std.testing.expectEqualSlices(u8, chunked, wire);
+    const summary = try summarizeStreamWithOptions(wire, .{});
+    try std.testing.expectEqual(@as(Counter, 2), summary.compressed_meta_block_count + summary.uncompressed_meta_block_count);
+    const decoded = try decodeStreamAllocExactSize(allocator, wire, input.len);
+    defer allocator.free(decoded);
+    try std.testing.expectEqualSlices(u8, input, decoded);
+}
+
 test "Brotli prepared encode dictionary contracts" {
     try @import("br/encoder/prepared_dictionary_tests.zig").contracts(@This());
 }
@@ -2061,6 +2144,7 @@ const IncrementalPlannedEncoderCodec = struct {
         hq_state: @import("br/encoder/hq_codec.zig").State = .{},
         mode: PlannedMode = .generic,
         adaptive_blocks: bool = false,
+        search_overrides: quality_schedule.SearchOverrides = .{},
         command_state_max_input_kib: u8 = command_state_default_max_input_kib,
         binary_command_state: bool = false,
         tokens: std.ArrayList(lz77.Token) = .empty,
@@ -2131,6 +2215,7 @@ const IncrementalPlannedEncoderCodec = struct {
         state.hq = null;
         state.mode = .generic;
         state.adaptive_blocks = false;
+        state.search_overrides = .{};
         state.command_state_max_input_kib = command_state_default_max_input_kib;
         state.binary_command_state = false;
         state.tokens.clearRetainingCapacity();
@@ -2297,6 +2382,7 @@ const IncrementalPlannedEncoderCodec = struct {
         }
         state.mode = options.mode;
         state.adaptive_blocks = adaptive_blocks;
+        state.search_overrides = quality_schedule.SearchOverrides.fromOptions(options);
         state.command_state_max_input_kib = options.command_state_max_input_kib;
         state.binary_command_state = options.binary_command_state;
         if (stream_offset != 0) {
@@ -4342,6 +4428,14 @@ pub const PlannedStreamChunksOptions = struct {
     /// for 64 KiB blocks; false keeps every configured boundary unchanged.
     /// HQ uses its explicit meta-block target and rejects true.
     adaptive_blocks: ?bool = null,
+    /// Extra static-dictionary probes per eligible ordinary meta-block.
+    extended_dictionary_probes: u16 = 0,
+    /// Consider adaptive command and literal entropy splits within each block.
+    adaptive_command_split: bool = false,
+    adaptive_literal_split: bool = false,
+    /// Null follows the quality or level policy.
+    adaptive_distance_split: ?bool = null,
+    distance_parameter_search: ?bool = null,
     /// Same q10/q11 command-state work override, in KiB, as
     /// `PlannedEncodeOptions`.
     command_state_max_input_kib: u8 = command_state_default_max_input_kib,
@@ -4361,11 +4455,17 @@ fn validatePlannedStreamChunksOptions(options: PlannedStreamChunksOptions) Error
     _ = try plannedSharedDictionarySize(options.shared_dictionary);
     if (options.window_bits < 10 or options.window_bits > (if (options.large_window) @as(u5, 30) else 24))
         return error.InvalidBlockPlan;
+    if (options.extended_dictionary_probes > max_extended_dictionary_probes)
+        return error.InvalidBlockPlan;
     if (options.quality != null) {
         if (options.level != .fast) return error.InvalidBlockPlan;
         if (options.binary_command_state and options.quality.? < 10)
             return error.InvalidBlockPlan;
         const schedule = try resolvedStreamQualitySchedule(options);
+        if (options.extended_dictionary_probes != 0 and !schedule.dictionary.extended_search)
+            return error.InvalidBlockPlan;
+        if (options.distance_parameter_search == true and !schedule.use_recent_distances)
+            return error.InvalidBlockPlan;
         if (!options.large_window) {
             _ = schedule.window.resolve(options.window_bits) catch
                 return error.InvalidBlockPlan;
@@ -4377,6 +4477,9 @@ fn validatePlannedStreamChunksOptions(options: PlannedStreamChunksOptions) Error
     {
         return error.InvalidBlockPlan;
     }
+    if (options.quality == null and options.level != .ratio and
+        quality_schedule.SearchOverrides.fromOptions(options).requested())
+        return error.InvalidBlockPlan;
     const max_block_len = if (options.hq != null) hq_options.max_block_len else planned_chunk_max_input_len;
     if (options.block_len > max_block_len)
         return error.InvalidBlockPlan;
@@ -5290,12 +5393,14 @@ pub fn encodePlannedStreamAlloc(allocator: std.mem.Allocator, input: []const u8)
     return encodePlannedStreamAllocWithStats(allocator, input, &stats);
 }
 
-fn usesExplicitLegacyBlockLength(options: PlannedEncodeOptions) bool {
-    return options.quality == null and options.block_len != 0;
-}
-
-fn usesDedicatedQualityBlockCore(quality: ?u4) bool {
-    return if (quality) |value| value <= 3 else false;
+fn usesChunkedPlannedCore(input_len: usize, options: PlannedEncodeOptions) bool {
+    if (input_len > max_uncompressed_meta_block_len) return true;
+    if (options.quality) |quality| {
+        // A target that can hold the whole input fits the historical
+        // one-shot search. A smaller target requires physical meta-blocks.
+        return quality <= 3 or (options.block_len != 0 and input_len > options.block_len);
+    }
+    return options.block_len != 0;
 }
 
 pub fn encodePlannedStreamWithOptionsAlloc(allocator: std.mem.Allocator, input: []const u8, requested_options: PlannedEncodeOptions) Error![]u8 {
@@ -5308,17 +5413,7 @@ pub fn encodePlannedStreamWithOptionsAlloc(allocator: std.mem.Allocator, input: 
         const chunks = [_][]const u8{input};
         return encodeHqWholeStreamAlloc(allocator, &chunks, try plannedStreamChunksOptionsFromEncodeOptions(options));
     }
-    if (usesExplicitLegacyBlockLength(options)) {
-        // Legacy one-shot levels share the chunked meta-block core when an
-        // explicit target is requested. Zero keeps the historical wire.
-        const chunks = [_][]const u8{input};
-        return encodePlannedStreamChunksWithOptionsAlloc(
-            allocator,
-            &chunks,
-            try plannedStreamChunksOptionsFromEncodeOptions(options),
-        );
-    }
-    if (input.len > max_uncompressed_meta_block_len or usesDedicatedQualityBlockCore(options.quality)) {
+    if (usesChunkedPlannedCore(input.len, options)) {
         const chunks = [_][]const u8{input};
         return encodePlannedStreamChunksWithOptionsAlloc(
             allocator,
@@ -5734,8 +5829,7 @@ pub fn encodedPlannedStreamBound(input_len: usize) Error!usize {
 pub fn encodedPlannedStreamBoundWithOptions(input_len: usize, options: PlannedEncodeOptions) Error!usize {
     try validatePlannedEncodeOptions(input_len, options);
     const window_bits = try resolvedPlannedWindowBits(options);
-    if (options.hq != null or input_len > max_uncompressed_meta_block_len or usesDedicatedQualityBlockCore(options.quality) or
-        usesExplicitLegacyBlockLength(options))
+    if (options.hq != null or usesChunkedPlannedCore(input_len, options))
         return encodedPlannedChunkedStreamBoundForInputLen(
             input_len,
             try plannedStreamChunksOptionsFromEncodeOptions(options),
@@ -5794,6 +5888,10 @@ fn resolvedPlannedWindowBits(options: PlannedEncodeOptions) Error!u5 {
 }
 
 fn plannedStreamChunksOptionsFromEncodeOptions(options: PlannedEncodeOptions) Error!PlannedStreamChunksOptions {
+    const overrides = if (options.block_len != 0 and options.hq == null)
+        quality_schedule.SearchOverrides.fromOptions(options)
+    else
+        quality_schedule.SearchOverrides{};
     return .{
         .max_total_working_memory = options.max_total_working_memory,
         .memory_profile = options.memory_profile,
@@ -5806,6 +5904,11 @@ fn plannedStreamChunksOptionsFromEncodeOptions(options: PlannedEncodeOptions) Er
         .mode = options.mode,
         .window_bits = try resolvedPlannedWindowBits(options),
         .block_len = options.block_len,
+        .extended_dictionary_probes = overrides.extended_dictionary_probes,
+        .adaptive_command_split = overrides.adaptive_command_split,
+        .adaptive_literal_split = overrides.adaptive_literal_split,
+        .adaptive_distance_split = overrides.adaptive_distance_split,
+        .distance_parameter_search = overrides.distance_parameter_search,
         .metadata = options.metadata,
         .command_state_max_input_kib = options.command_state_max_input_kib,
         .binary_command_state = options.binary_command_state,
@@ -8305,22 +8408,23 @@ fn validatePlannedEncodeOptions(input_len: usize, options: PlannedEncodeOptions)
         const max_block_len = if (options.hq != null) hq_options.max_block_len else planned_chunk_max_input_len;
         if (options.block_len > max_block_len) return error.InvalidBlockPlan;
     }
+    const explicit_ordinary_blocks = options.block_len != 0 and options.hq == null;
     if (options.quality != null) {
         if (options.level != .fast) return error.InvalidBlockPlan;
         const schedule = try resolvedQualitySchedule(options);
         if ((options.adaptive_command_split or options.adaptive_literal_split or options.adaptive_distance_split == true) and
-            input_len > max_uncompressed_meta_block_len)
+            input_len > max_uncompressed_meta_block_len and !explicit_ordinary_blocks)
             return error.InvalidBlockPlan;
         if (options.extended_dictionary_probes > max_extended_dictionary_probes or
             (options.extended_dictionary_probes != 0 and
                 (!schedule.dictionary.extended_search or input_len > ratio_extended_static_dictionary_max_input_len)))
             return error.InvalidBlockPlan;
         if (options.binary_command_state and
-            (options.quality.? < 10 or input_len > 64 * 1024))
+            (options.quality.? < 10 or (input_len > 64 * 1024 and !explicit_ordinary_blocks)))
             return error.InvalidBlockPlan;
         if (options.distance_parameter_search == true and !schedule.use_recent_distances)
             return error.InvalidBlockPlan;
-        if (input_len > max_uncompressed_meta_block_len and options.distance_parameter_search != null)
+        if (input_len > max_uncompressed_meta_block_len and options.distance_parameter_search != null and !explicit_ordinary_blocks)
             return error.InvalidBlockPlan;
         return;
     }
@@ -8331,7 +8435,7 @@ fn validatePlannedEncodeOptions(input_len: usize, options: PlannedEncodeOptions)
     const window_bits = options.window_bits orelse default_window_bits;
     _ = try plannedWindowLen(options.level, window_bits, options.large_window);
     if ((options.adaptive_command_split or options.adaptive_literal_split or options.adaptive_distance_split == true) and
-        (options.level != .ratio or input_len > max_uncompressed_meta_block_len))
+        (options.level != .ratio or (input_len > max_uncompressed_meta_block_len and !explicit_ordinary_blocks)))
         return error.InvalidBlockPlan;
     if (options.adaptive_distance_split != null and options.level != .ratio)
         return error.InvalidBlockPlan;
@@ -8641,8 +8745,9 @@ const PlannedMetaBlockPolicy = struct {
     hash_candidates: usize = 1,
     fragment_variant: ?fast_fragment.Variant = null,
 
-    fn withBase64Regions(self: PlannedMetaBlockPolicy, regions: ?*const base64_literals.Regions) PlannedMetaBlockPolicy {
+    fn forBlock(self: PlannedMetaBlockPolicy, overrides: quality_schedule.SearchOverrides, regions: ?*const base64_literals.Regions) PlannedMetaBlockPolicy {
         var policy = self;
+        overrides.apply(&policy.split, &policy.dictionary, &policy.search_distance_parameters);
         policy.base64_regions = regions;
         return policy;
     }
@@ -10934,7 +11039,7 @@ fn writeRegularPlannedStreamMetaBlock(
                 allocator,
                 state,
                 block,
-                PlannedMetaBlockPolicy.fromSchedule(q10, state.disable_literal_context_modeling).withBase64Regions(base64_regions),
+                PlannedMetaBlockPolicy.fromSchedule(q10, state.disable_literal_context_modeling).forBlock(state.search_overrides, base64_regions),
                 start_byte,
                 start_bit_index,
                 &best,
@@ -10944,7 +11049,7 @@ fn writeRegularPlannedStreamMetaBlock(
             allocator,
             state,
             block,
-            PlannedMetaBlockPolicy.fromSchedule(schedule, state.disable_literal_context_modeling).withBase64Regions(base64_regions),
+            PlannedMetaBlockPolicy.fromSchedule(schedule, state.disable_literal_context_modeling).forBlock(state.search_overrides, base64_regions),
             start_byte,
             start_bit_index,
             &best,
@@ -10954,7 +11059,7 @@ fn writeRegularPlannedStreamMetaBlock(
             allocator,
             state,
             block,
-            PlannedMetaBlockPolicy.fromLevel(state.level, state.disable_literal_context_modeling).withBase64Regions(base64_regions),
+            PlannedMetaBlockPolicy.fromLevel(state.level, state.disable_literal_context_modeling).forBlock(state.search_overrides, base64_regions),
             start_byte,
             start_bit_index,
             &best,
@@ -12080,7 +12185,7 @@ pub const PlannedStreamEncoder = struct {
             const chunks = [_][]const u8{input};
             return encodeHqWholeStreamAlloc(allocator, &chunks, try plannedStreamChunksOptionsFromEncodeOptions(options));
         }
-        if (input.len > max_uncompressed_meta_block_len or usesDedicatedQualityBlockCore(options.quality) or usesExplicitLegacyBlockLength(options)) {
+        if (usesChunkedPlannedCore(input.len, options)) {
             const chunks = [_][]const u8{input};
             return self.encodeChunksWithOptionsAlloc(
                 allocator,
@@ -12226,7 +12331,7 @@ pub const PlannedStreamEncoder = struct {
         if (try @import("br/encoder/total_reusable.zig").aliasScratch(self, input, options, @This().encodeScratchWithOptions)) |protected|
             return protected;
         try validatePlannedEncodeOptions(input.len, options);
-        if (input.len > max_uncompressed_meta_block_len or usesDedicatedQualityBlockCore(options.quality) or usesExplicitLegacyBlockLength(options)) {
+        if (usesChunkedPlannedCore(input.len, options)) {
             const chunks = [_][]const u8{input};
             return self.encodeChunksScratchWithOptions(
                 &chunks,
@@ -12327,7 +12432,7 @@ pub const PlannedStreamEncoder = struct {
             return encoded.len;
         }
         if (options.large_window or options.quality != null or options.window_bits != null or options.metadata.len != 0 or options.level != .fast or
-            usesExplicitLegacyBlockLength(options) or hasBase64Region(input, options.base64) or
+            options.block_len != 0 or hasBase64Region(input, options.base64) or
             (try plannedSharedDictionarySize(options.shared_dictionary)) != 0 or options.shared_dictionary.hasSerializedStatic())
         {
             // Route balanced through this encoder's retained token/command

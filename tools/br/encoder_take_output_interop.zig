@@ -7,6 +7,7 @@ const TakeOutputFn = *const fn (*anyopaque, *usize) callconv(.c) ?[*]const u8;
 const Operation = enum(c_int) { process = 0, flush = 1, finish = 2 };
 const ReferenceParameter = enum(c_int) { quality = 1, lgwin = 2 };
 const ReferenceDecoderResult = enum(c_int) { success = 1, needs_more_input = 2 };
+const Mode = enum { take_output, retry_schedules, quality_blocks };
 
 const quality = 5;
 const window_bits = 22;
@@ -27,8 +28,8 @@ pub fn main(init: std.process.Init) !void {
     defer args.deinit();
     _ = args.next();
 
-    var retry_schedules = false;
-    var reference = try openReference(&args, &retry_schedules);
+    var mode: Mode = .take_output;
+    var reference = try openReference(&args, &mode);
     defer reference.deinit();
     const encoder_version = reference.encoder_version();
     const decoder_version = reference.decoder_version();
@@ -38,9 +39,16 @@ pub fn main(init: std.process.Init) !void {
     }
     var buffer: [512]u8 = undefined;
     var stdout = std.Io.File.stdout().writerStreaming(init.io, &buffer);
-    if (retry_schedules) {
-        try @import("encoder_retry_schedule.zig").verify(allocator, &stdout.interface, reference);
-        return stdout.interface.flush();
+    switch (mode) {
+        .retry_schedules => {
+            try @import("encoder_retry_schedule.zig").verify(allocator, &stdout.interface, reference);
+            return stdout.interface.flush();
+        },
+        .quality_blocks => {
+            try @import("quality_block_length_interop.zig").verify(allocator, &stdout.interface, &reference);
+            return stdout.interface.flush();
+        },
+        .take_output => {},
     }
     const take_output = reference.encoder.lookup(TakeOutputFn, "BrotliEncoderTakeOutput") orelse
         return error.ReferenceUnavailable;
@@ -66,13 +74,19 @@ pub fn main(init: std.process.Init) !void {
     try stdout.interface.flush();
 }
 
-fn openReference(args: *std.process.Args.Iterator, retry_schedules: *bool) !libbrotli.Runtime {
+fn openReference(args: *std.process.Args.Iterator, mode: *Mode) !libbrotli.Runtime {
     var paths: libbrotli.Paths = .{ .encoder = "", .decoder = "", .common = "" };
     var explicit_paths = false;
     while (args.next()) |arg| {
-        if (std.mem.eql(u8, arg, "--retry-schedules")) {
-            if (retry_schedules.*) return error.UnknownArgument;
-            retry_schedules.* = true;
+        const requested: ?Mode = if (std.mem.eql(u8, arg, "--retry-schedules"))
+            .retry_schedules
+        else if (std.mem.eql(u8, arg, "--quality-blocks"))
+            .quality_blocks
+        else
+            null;
+        if (requested) |selected| {
+            if (mode.* != .take_output) return error.UnknownArgument;
+            mode.* = selected;
             continue;
         }
         const path = if (std.mem.eql(u8, arg, "--libbrotli-encoder"))

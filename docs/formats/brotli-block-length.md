@@ -9,11 +9,18 @@ meta-block target. Zero keeps the quality/level default: 16 KiB for q0,
 
 - A non-zero value must be at least 16 KiB. Non-HQ encoding is limited to
   64 KiB; HQ may select up to its own 16 MiB target.
-- The one-shot and reusable APIs apply an explicit target to legacy
-  levels, q0–q3, and the explicit HQ parser. Legacy levels route through
-  the chunked meta-block core for a nonzero target. Use the chunked
-  `PlannedStreamChunksOptions.block_len` for an explicit target at any
-  quality.
+- The one-shot and reusable APIs honor the explicit target at every quality.
+  Ordinary q4–q11 inputs that exceed the target use the same bounded
+  meta-block core as the chunked and incremental entry points. Inputs that
+  fit the target use the single-meta-block quality search. Legacy levels
+  with a nonzero target use the chunked core.
+- Adaptive command, literal and distance splits and the distance-parameter
+  override apply within each ordinary planned meta-block. Those fields
+  can also be set on `PlannedStreamChunksOptions`. The existing
+  extended dictionary probe limit applies to eligible short blocks.
+- q10 and q11 apply their command-state search limits to each explicit
+  block. Whole-encoder memory limits cover the full operation, including
+  history and retained scratch across blocks.
 - q0/q1 matching remains fragment-local. A larger fragment lets the fixed-hash
   parser see more of the input, at the cost of fragment latency and a less
   homogeneous one-pass entropy model.
@@ -37,5 +44,21 @@ worse overall (`1.0180` geometric mean).
 Tests cover the 16 KiB lower bound, the non-HQ 64 KiB upper bound, a 64 KiB q0
 wire that differs from the default, decode of both wires, and a legacy
 fast-level 64 KiB target that routes through the chunked core and stays
-within its bound. The complete Brotli suite remains the broader control. No
-performance or RSS claim follows from the option itself.
+within its bound. The explicit quality tests check decoded block boundaries,
+matching wire bytes across encoder entry points, search controls and memory
+limits.
+
+libbrotli treats `BROTLI_PARAM_LGBLOCK` as an input block size and clamps it
+for the general quality encoder. The interoperability test flushes libbrotli
+at matching plaintext positions and checks both decoders.
+[libbrotli block selection](https://github.com/google/brotli/blob/558fc647cdaf391228d614ca85f711e02e4e583b/c/enc/quality.h#L75)
+
+The libbrotli 1.2.0 comparison uses a 33,595-byte fixture. Vort q5 with a
+16,384-byte target and q8 with a 16,641-byte target each produce three
+data meta-blocks and match the equivalent chunked Vort stream byte for
+byte. Both implementations decode both fixtures to the original bytes.
+
+```sh
+zig build -j2 test-br-quality-block-length test-br-quality-block-length-wasm
+zig build -j2 run-br-quality-block-length-diff
+```

@@ -883,6 +883,7 @@ pub fn build(b: *std.Build) void {
     wasm_check_step.dependOn(br_source_decode_wasm);
     const br_source_encode_wasm = b.step("check-br-source-encode-wasm", "Compile Brotli callback encoding contracts for WASI");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, br_source_encode_wasm, "br", "br-base64", "Brotli Base64", "Validate Base64 literal grouping, continuation, and encoder budgets");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, br_source_encode_wasm, "br", "br-quality-block-length", "Brotli explicit quality block length", "Validate explicit meta-block length and search controls across encoder APIs");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, br_source_encode_wasm, "br", "br-source-encode", "Brotli source encode contracts", "Validate resumable Brotli source-to-sink encoding");
     wasm_check_step.dependOn(br_source_encode_wasm);
     const zlib_or_gzip_auto_gates = @import("build/zlib_or_gzip_auto.zig").register(b, target, optimize, vort_mod_releasefast);
@@ -6869,6 +6870,11 @@ pub fn build(b: *std.Build) void {
     if (b.args) |args| br_encoder_retry_diff.addArgs(args);
     b.step("run-br-encoder-retry-diff", "Cross-decode recovered Brotli streams with libbrotli")
         .dependOn(&br_encoder_retry_diff.step);
+    const br_quality_block_length_diff = b.addRunArtifact(br_encoder_take_output_diff_exe);
+    br_quality_block_length_diff.addArg("--quality-blocks");
+    if (b.args) |args| br_quality_block_length_diff.addArgs(args);
+    b.step("run-br-quality-block-length-diff", "Cross-decode explicitly sized quality meta-block streams with libbrotli")
+        .dependOn(&br_quality_block_length_diff.step);
     const br_incremental_decode_memory_diff_exe = b.addExecutable(.{
         .name = "vort-br-incremental-decode-memory-interop",
         .root_module = b.createModule(.{

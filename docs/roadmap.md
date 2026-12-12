@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Brotli q4–q11 one-shot and reusable encoders apply explicit meta-block
+  lengths and carry ordinary entropy search controls into each block.
+  [Explicit block length](formats/brotli-block-length.md)
 - Brotli planned encoders can try a separate literal model for marked
   Base64 payloads and select it by encoded cost. An explicit option tracks
   those payloads across meta-blocks.

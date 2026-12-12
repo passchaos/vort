@@ -102,6 +102,42 @@ pub const SplitFlags = struct {
     adaptive_distance: bool,
 };
 
+/// Search controls supplied by the caller for an ordinary planned meta-block.
+pub const SearchOverrides = struct {
+    extended_dictionary_probes: u16 = 0,
+    adaptive_command_split: bool = false,
+    adaptive_literal_split: bool = false,
+    adaptive_distance_split: ?bool = null,
+    distance_parameter_search: ?bool = null,
+
+    pub fn fromOptions(options: anytype) SearchOverrides {
+        return .{
+            .extended_dictionary_probes = options.extended_dictionary_probes,
+            .adaptive_command_split = options.adaptive_command_split,
+            .adaptive_literal_split = options.adaptive_literal_split,
+            .adaptive_distance_split = options.adaptive_distance_split,
+            .distance_parameter_search = options.distance_parameter_search,
+        };
+    }
+
+    pub fn requested(self: SearchOverrides) bool {
+        return self.extended_dictionary_probes != 0 or self.adaptive_command_split or
+            self.adaptive_literal_split or self.adaptive_distance_split != null or
+            self.distance_parameter_search != null;
+    }
+
+    pub fn apply(self: SearchOverrides, split: *SplitFlags, dictionary: *DictionaryFlags, search_distance_parameters: *bool) void {
+        split.adaptive_command = split.adaptive_command or self.adaptive_command_split;
+        split.adaptive_literal = split.adaptive_literal or self.adaptive_literal_split;
+        split.adaptive_distance = self.adaptive_distance_split orelse split.adaptive_distance;
+        search_distance_parameters.* = self.distance_parameter_search orelse search_distance_parameters.*;
+        if (self.extended_dictionary_probes != 0) {
+            dictionary.extended_search = true;
+            dictionary.max_probes = self.extended_dictionary_probes;
+        }
+    }
+};
+
 pub const Schedule = struct {
     quality: Quality,
     mode: Mode,
