@@ -431,6 +431,7 @@ pub fn main(init: std.process.Init) !void {
     try @import("stable_input_interop.zig").verify(allocator, out, &runtime);
     try @import("direct_output_interop.zig").verify(allocator, out, &runtime);
     try @import("source_skippable_encode_interop.zig").verify(allocator, out, &runtime);
+    try @import("source_sink_block_interop.zig").verify(allocator, out, &runtime);
     try out.flush();
 
     const main_plain = try allocator.alloc(u8, 2 * block_len + 1933);

@@ -97,7 +97,7 @@ fn emptyLastRle(comptime Support: type) !void {
     defer runner.deinit();
     try runner.run();
     try std.testing.expectEqual(@as(usize, 0), runner.output.items.len);
-    try std.testing.expectEqual(@as(usize, 1), runner.executor.snapshot().block_index);
+    try std.testing.expectEqual(@as(u64, 1), runner.executor.snapshot().block_index);
     try std.testing.expectEqual(
         @as(u64, @intCast(fixture.len)),
         try runner.executor.frameEndOffset(),

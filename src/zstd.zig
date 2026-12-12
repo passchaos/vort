@@ -221,6 +221,10 @@ test "Zstd source sink checkpoint contracts" {
     try @import("zstd/source/sink_checkpoint_tests.zig").contracts(@This());
 }
 
+test "Zstd source sink block contracts" {
+    try @import("zstd/source/sink_block_tests.zig").contracts(@This());
+}
+
 test "Zstd source skippable payload quota contracts" {
     try @import("zstd/source/skippable_limit_tests.zig").contracts(@This());
 }

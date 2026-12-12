@@ -87,6 +87,7 @@ pub const LegacyExecutor = struct {
     hasher: StreamingXxHash64 = StreamingXxHash64.init(0),
     phase: Phase = .next_block,
     next_header_offset: u64,
+    block_index: Count = 0,
     staged_len: usize = 0,
     drain_offset: usize = 0,
     frame_decoded: Count = 0,
@@ -192,6 +193,7 @@ pub const LegacyExecutor = struct {
             self.frame_end_offset = self.next_header_offset;
             self.phase = .done;
         } else {
+            self.block_index += 1;
             self.phase = if (self.staged_len == 0) .next_block else .drain;
         }
     }

@@ -33,6 +33,23 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             skippable_bytes: Count,
         };
 
+        pub const Block = struct {
+            /// Absolute compressed position at the frame's start.
+            frame_input_offset: u64,
+            /// Absolute position immediately after this block, before any footer.
+            next_input_offset: u64,
+            /// Acknowledged bytes within this frame, including this block.
+            frame_output_written: Count,
+            next_output_offset: u64,
+            block_output_written: usize,
+            /// Number of delivered data blocks in this frame, including empty ones.
+            block_count: Count,
+            /// Legacy frames use a separate end marker.
+            last_block: ?bool,
+        };
+
+        pub const BlockResult = union(enum) { block: Block, element: Result };
+
         pub const Snapshot = struct {
             /// End of the last completed element, or the beginning of a pending frame.
             next_input_offset: u64,
@@ -239,6 +256,19 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             return if (try self.driveElement(sink)) self.result() else null;
         }
 
+        /// Deliver one complete data block, or finish a frame or skippable
+        /// element. A modern last block is reported before checking its footer.
+        /// Retry callback failures with the same sink and source. Whole-frame
+        /// verified publication uses pump or pumpNext.
+        pub fn pumpNextBlock(self: *Self, sink: byte_sink.Sink) Error!?BlockResult {
+            if (self.location != self or self.verification != null) return error.InvalidStreamState;
+            try self.admitPump(sink);
+            var boundary: ?Block = null;
+            if (!try self.drive(sink, &boundary)) return null;
+            if (boundary) |block| return .{ .block = block };
+            return .{ .element = self.result() };
+        }
+
         fn admitPump(self: *const Self, sink: byte_sink.Sink) Error!void {
             if (self.location != self) return error.InvalidStreamState;
             if (self.failure) |err| return err;
@@ -246,11 +276,16 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         }
 
         fn driveElement(self: *Self, sink: byte_sink.Sink) Error!bool {
+            return self.drive(sink, null);
+        }
+
+        fn drive(self: *Self, sink: byte_sink.Sink, boundary: anytype) Error!bool {
+            const stop_at_block = @TypeOf(boundary) != @TypeOf(null);
             if (self.done) return false;
             while (true) {
                 switch (self.active) {
-                    .current => |*executor| try self.driveFrame(executor, sink),
-                    .legacy => |*executor| try self.driveFrame(executor, sink),
+                    .current => |*executor| try self.driveFrame(executor, sink, boundary),
+                    .legacy => |*executor| try self.driveFrame(executor, sink, boundary),
                     .verified => |end| {
                         try self.flushPending(sink);
                         try self.finishPublication(end);
@@ -288,6 +323,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                         self.dictionary_wait = null;
                     },
                 }
+                if (stop_at_block) if (boundary.* != null) return true;
                 if (self.active == .none) return true;
             }
         }
@@ -338,20 +374,32 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             verification.staged_len = end;
         }
 
-        fn driveFrame(self: *Self, executor: anytype, sink: byte_sink.Sink) Error!void {
+        fn driveFrame(self: *Self, executor: anytype, sink: byte_sink.Sink, boundary: anytype) Error!void {
+            const stop_at_block = @TypeOf(boundary) != @TypeOf(null);
+            const legacy_frame = @TypeOf(executor.*) == legacy.LegacyExecutor;
             while (executor.phase != .done) {
                 if (executor.phase == .drain) {
                     if (self.verification != null)
                         try self.stageBlock(executor.committedBytes() catch |err| return self.reject(err))
                     else
                         try self.flushPending(sink);
+                    const block_len = if (stop_at_block) executor.staged_len else 0;
                     executor.discardCommittedBlock() catch |err| return self.reject(err);
+                    if (stop_at_block) {
+                        boundary.* = self.blockBoundary(executor, block_len);
+                        return;
+                    }
                 } else {
                     executor.execute() catch |err| {
                         return if (executor.failure == null and source_input.isRetryable(err)) err else self.reject(err);
                     };
                     if (executor.phase == .drain and self.verification == null)
                         self.pending_output = executor.committedBytes() catch |err| return self.reject(err);
+                    if (stop_at_block and legacy_frame and executor.phase == .next_block) {
+                        // The legacy executor keeps no lease for an empty block.
+                        boundary.* = self.blockBoundary(executor, 0);
+                        return;
+                    }
                 }
             }
             const end = executor.frameEndOffset() catch |err| return self.reject(err);
@@ -361,6 +409,18 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                 return;
             }
             try self.finishPublication(end);
+        }
+
+        fn blockBoundary(self: *const Self, executor: anytype, len: usize) Block {
+            return .{
+                .frame_input_offset = self.cursor.offset(),
+                .next_input_offset = executor.next_header_offset,
+                .frame_output_written = self.written - self.complete_written,
+                .next_output_offset = self.output_offset + self.written,
+                .block_output_written = len,
+                .block_count = executor.block_index,
+                .last_block = if (@hasField(@TypeOf(executor.*), "last_block")) executor.last_block else null,
+            };
         }
 
         fn finishPublication(self: *Self, end: u64) Error!void {

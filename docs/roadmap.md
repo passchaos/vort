@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zstd source-to-sink decoding can pause after delivering each data block.
+  Frame completion and checkpoint advance still follow the checksum.
+  [Block-level sink progress](formats/zstd-source-output.md#pause-after-a-delivered-block)
 - Raw Deflate encoders can append out-of-band dictionary bytes at a
   drained block boundary. Callback decoders can pause and deliver the
   block before installing the matching dictionary.

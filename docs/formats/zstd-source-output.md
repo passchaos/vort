@@ -187,6 +187,39 @@ zig build -j2 -Dtarget=x86-linux test-zstd-source-sink
 zig build -j2 run-zstd-source-sink-diff -- --libzstd /path/to/libzstd.so.1.6.0
 ```
 
+## Pause after a delivered block
+
+`ZstdSourceSinkDecoder.pumpNextBlock(sink)` advances by one delivered data
+block or one completed frame or skippable element. Its `.block` result
+reports the absolute frame start, the compressed position just after the
+block, the next absolute sink offset, the output length of this block,
+and the cumulative decoded bytes and delivered block count within the frame.
+An empty data block counts as a block. For a modern frame, `last_block`
+comes from its block header. For a legacy frame, it is null because the
+end marker is separate.
+
+A short sink write delays the block result until the entire block is
+acknowledged. Retry with the same source and destination after a callback
+failure. The decoder keeps the remaining output and avoids reading the
+next block or footer while the current block is pending.
+
+The modern last block is reported before reading its optional checksum.
+The later `.element` result covers the completed frame after configured
+size and checksum checks. A skipped element also returns `.element`;
+end of range returns null. The two results distinguish early delivery
+from whole-frame verification, and `checkpoint()` advances with a
+completed element. Applications can switch between `pumpNextBlock`,
+`pumpNext` and `pump` at published boundaries.
+
+`initVerified` uses whole-frame publication and rejects
+`pumpNextBlock` with `InvalidStreamState`. Use its frame-level pumps
+to keep plaintext unpublished until the checksum passes.
+[libzstd bufferless block interface](https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/zstd.h#L3095)
+
+```sh
+zig build -j2 test-zstd-source-sink-block test-zstd-source-sink-block-wasm
+```
+
 ## Resume from a saved sink checkpoint
 
 `ZstdSourceSinkDecoder.pumpNext` advances through one complete data frame or

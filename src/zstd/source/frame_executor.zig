@@ -59,7 +59,7 @@ pub const Phase = enum {
 
 pub const Snapshot = struct {
     phase: Phase,
-    block_index: usize,
+    block_index: Count,
     frame_decoded: Count,
     staged_len: usize,
     drained_len: usize,
@@ -95,7 +95,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
         hasher: StreamingXxHash64,
         phase: Phase = .next_block,
         next_header_offset: u64,
-        block_index: usize = 0,
+        block_index: Count = 0,
         staged_len: usize = 0,
         drain_offset: usize = 0,
         last_block: bool = false,
