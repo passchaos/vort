@@ -235,6 +235,36 @@ and frame checks still run before the first sink write.
 zig build -j2 test-zstd-source-sink-quota-retry test-zstd-source-sink-quota-retry-wasm
 ```
 
+## Bind a prefix for one Source element
+
+`ZstdSourceSinkDecoder.setPrefix(bytes)` borrows RAW history for the next
+admitted element. `setPrefixWithDictionary(dictionary)` also accepts a full
+dictionary and keeps its ID and entropy tables. To bind it at initialization,
+set `Options.dictionary_usage = .prefix` and pass the dictionary in
+`decode.dictionary` with no catalog. This works with `init` and
+`initVerified`, including a restored checkpoint.
+
+A prefix replaces the fallback and catalog. Between elements, empty prefix
+bytes or `clearDictionary()` clear both. `setDictionary` installs a persistent
+fallback and preserves a configured catalog. When a cached header requests a
+nonzero dictionary ID, a matching full prefix can satisfy that request for one
+frame. A refusal leaves the previous binding and source position available
+for retry.
+
+The prefix stays pending while a header or workspace admission can be
+retried. A successfully opened data frame or an admitted skippable frame
+selects it once, matching libzstd's streaming behavior between completed
+elements. Keep the backing bytes immutable during the binding. Callback
+failures, block output limits and verified sink retries retain the active
+prefix. Successful completion or a sticky active-frame error releases it.
+After a skippable element, bind a new prefix before decoding a following frame
+that depends on one.
+
+`prefixSnapshot()` reports the pending or active binding, its purpose and
+setter eligibility. A Source checkpoint records completed stream coordinates.
+When restoring it, supply the prefix required by the first element to decode.
+[Prefix lifetime in the incremental codec](zstd-prefix-stable-output.md#prefix-binding)
+
 ## Observe skippable metadata
 
 Set `Options.skippable_observer` on `init` or `initVerified` to consume

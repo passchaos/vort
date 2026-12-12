@@ -6,6 +6,7 @@ const byte_sink = @import("../../io/sink.zig");
 const history_workspace = @import("../decode/history_workspace.zig");
 const block_limit = @import("../frame/block_limit.zig");
 const skippable_observation = @import("../incremental/skippable_observer.zig");
+const prefix = @import("../prefix/binding.zig");
 const frame_api = @import("decode_api.zig");
 const legacy = @import("legacy_frame_executor.zig");
 const output_alias = @import("output_alias.zig");
@@ -17,7 +18,7 @@ const stream_progress = @import("stream_progress.zig");
 const Count = core.StreamCount;
 const count = core.stream_count;
 
-pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
+pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validatePrefixDictionary: anytype) type {
     return struct {
         const Self = @This();
         pub const Error = frame_api.Error || byte_sink.Error;
@@ -118,6 +119,9 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             input_len: ?u64 = null,
             output_offset: u64 = 0,
             decode: Api.StreamOptions = .{},
+            /// Use decode.dictionary for one admitted element. A prefix and a
+            /// dictionary catalog cannot be configured together.
+            dictionary_usage: prefix.Usage = .persistent,
             /// Resume from a complete element in the same source range and
             /// destination mapping. Limits include this completed prefix.
             checkpoint: ?Checkpoint = null,
@@ -154,6 +158,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         output_offset: u64,
         workspace: Api.Workspace,
         options: Api.StreamOptions,
+        prefix_state: prefix.State = .{},
         frame_state: Api.FrameState = undefined,
         history: history_workspace.Binding = undefined,
         pending_header: ?stream_cursor.Header = null,
@@ -186,22 +191,32 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         }
 
         fn initMode(self: *Self, source: byte_source.Source, workspace: Api.Workspace, frame_scratch: ?[]u8, options: Options) Error!void {
-            try block_limit.validate(options.decode.max_block_size);
-            try self.validateWorkspace(workspace, options.decode);
-            if (frame_scratch) |scratch| {
-                if (options.decode.ignore_checksum) return error.InvalidBlockPlan;
-                try validateFrameScratch(self, scratch, workspace, options.decode);
+            var decode = options.decode;
+            var prefix_state: prefix.State = .{};
+            if (options.dictionary_usage == .prefix) {
+                if (decode.dictionary_set != null) return error.InvalidBlockPlan;
+                if (decode.dictionary) |dictionary| {
+                    prefix_state.install(dictionary);
+                    if (prefix_state.phase == .none) decode.dictionary = null;
+                }
             }
+            try block_limit.validate(decode.max_block_size);
+            try self.validateWorkspace(workspace, decode);
+            if (frame_scratch) |scratch| {
+                if (decode.ignore_checksum) return error.InvalidBlockPlan;
+                try validateFrameScratch(self, scratch, workspace, decode);
+            }
+            if (prefix_state.phase == .pending) try validatePrefixDictionary(decode.dictionary.?);
             if (options.input_offset > source.len) return error.TruncatedFrame;
             const range = try source_input.Range.init(source, options.input_offset, options.input_len orelse (source.len - options.input_offset));
             const start = options.checkpoint orelse Checkpoint{
                 .compressed_offset = range.offset,
-                .format = options.decode.format,
+                .format = decode.format,
             };
-            if (start.format != options.decode.format) return error.InvalidBlockPlan;
+            if (start.format != decode.format) return error.InvalidBlockPlan;
             if (start.compressed_offset < range.offset or start.compressed_offset > try range.end())
                 return error.RangeOutOfBounds;
-            const limits = try remainingLimits(start, options.decode, false);
+            const limits = try remainingLimits(start, decode, false);
             _ = try count.add(options.output_offset, start.decoded_len);
             var cursor = stream_cursor.Cursor.initWithLimits(range, start.format, limits);
             cursor.next_offset = start.compressed_offset;
@@ -211,7 +226,8 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                 .cursor = cursor,
                 .output_offset = options.output_offset,
                 .workspace = workspace,
-                .options = options.decode,
+                .options = decode,
+                .prefix_state = prefix_state,
                 .retry_frame_admission_limits = options.retry_frame_admission_limits,
                 .retry_frame_output_limits = options.retry_frame_output_limits,
                 .skippable_observer = options.skippable_observer,
@@ -386,7 +402,38 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         /// Bind a fallback for the next frame or resolve a pending ID.
         /// The configured dictionary set still takes precedence for nonzero IDs.
         pub fn setDictionary(self: *Self, dictionary: ?Dictionary) Error!void {
-            if (self.location != self or self.done or self.active != .none) return error.InvalidStreamState;
+            try self.bindDictionary(dictionary, .persistent);
+        }
+
+        /// Borrow a raw prefix for the next admitted data or skippable frame.
+        /// Replaces the current dictionary or catalog. Empty bytes clear it.
+        pub fn setPrefix(self: *Self, bytes: []const u8) Error!void {
+            try self.setPrefixWithDictionary(Dictionary.initRawContent(bytes));
+        }
+
+        /// Bind a raw or full dictionary for one element, preserving its ID
+        /// and entropy tables. A matching dictionary can resolve a waiting ID.
+        pub fn setPrefixWithDictionary(self: *Self, dictionary: Dictionary) Error!void {
+            try self.bindDictionary(if (prefix.hasBytes(dictionary)) dictionary else null, .prefix);
+        }
+
+        /// Clear both the fallback and any configured catalog.
+        pub fn clearDictionary(self: *Self) Error!void {
+            try self.bindDictionary(null, .prefix);
+        }
+
+        pub fn prefixSnapshot(self: *const Self) prefix.Snapshot {
+            var observed = self.prefix_state.snapshot();
+            observed.setter_eligible = self.atBindingBoundary() and self.failure == null;
+            return observed;
+        }
+
+        fn atBindingBoundary(self: *const Self) bool {
+            return self.location == self and !self.done and self.active == .none;
+        }
+
+        fn bindDictionary(self: *Self, dictionary: ?Dictionary, usage: prefix.Usage) Error!void {
+            if (!self.atBindingBoundary()) return error.InvalidStreamState;
             if (self.failure) |err| return err;
             if (self.dictionary_wait) |id| {
                 const proposed = dictionary orelse return error.NeedDictionary;
@@ -394,10 +441,19 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             }
             var options = self.options;
             options.dictionary = dictionary;
+            if (usage == .prefix) options.dictionary_set = null;
             try output_alias.validateOperation(std.mem.asBytes(self), self.workspace, options);
             if (self.verification) |verification|
                 try validateFrameScratch(self, verification.scratch, self.workspace, options);
+            var prefix_state: prefix.State = .{};
+            if (usage == .prefix) {
+                if (dictionary) |value| {
+                    try validatePrefixDictionary(value);
+                    prefix_state.install(value);
+                }
+            }
             self.options = options;
+            self.prefix_state = prefix_state;
             self.dictionary_wait = null;
         }
 
@@ -474,11 +530,13 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                             };
                             if (element == .skippable) {
                                 self.pending_header = null;
+                                _ = self.prefix_state.activate(.skippable);
                                 if (observe) {
                                     self.startSkippable(element.skippable);
                                     continue;
                                 }
                                 count.advance(&self.skippable_frames, 1) catch |err| return self.reject(err);
+                                self.completePrefix();
                                 return true;
                             }
                         }
@@ -497,6 +555,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                             if (err == error.OutputTooSmall and self.requiredFrameScratchLen() != null) return err;
                             return self.rejectAdmission(err);
                         };
+                        _ = self.prefix_state.activate(.frame);
                         self.pending_header = null;
                         self.dictionary_wait = null;
                     },
@@ -541,6 +600,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             }
             self.cursor.commitElement(.{ .skippable = frame.layout }) catch |err| return self.reject(err);
             count.advance(&self.skippable_frames, 1) catch |err| return self.reject(err);
+            self.completePrefix();
             self.active = .none;
         }
 
@@ -672,7 +732,12 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             self.complete_written = self.written;
             if (self.verification) |*verification| verification.staged_len = 0;
             self.pending_output = &.{};
+            self.completePrefix();
             self.active = .none;
+        }
+
+        fn completePrefix(self: *Self) void {
+            if (self.prefix_state.phase == .active) self.prefix_state.complete(&self.options.dictionary);
         }
 
         fn flushPending(self: *Self, sink: byte_sink.Sink) Error!void {
@@ -700,6 +765,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         }
 
         fn reject(self: *Self, err: Error) Error {
+            self.completePrefix();
             self.failure = err;
             return err;
         }
