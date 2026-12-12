@@ -2809,19 +2809,31 @@ test "Zstd HQ first block failure restores the complete uninitialized coding sta
 
 test "Zstd HQ incremental header allocation failure retains no partial magic before retry" {
     const allocator = std.testing.allocator;
-    const options: NativeFrameOptions = .{ .strategy = .btopt, .window_log = 10, .content_checksum = true };
-    for ([_]?Count{ null, 64 }) |expected_len| {
+    const cases = [_]struct { expected: ?Count, include_content_size: bool }{
+        .{ .expected = null, .include_content_size = false },
+        .{ .expected = 64, .include_content_size = false },
+        .{ .expected = 64, .include_content_size = true },
+    };
+    for (cases) |case| {
+        const options: NativeFrameOptions = .{
+            .strategy = .btopt,
+            .window_log = 10,
+            .content_checksum = true,
+            .include_content_size = case.include_content_size,
+        };
         var normal: std.ArrayList(u8) = .empty;
         defer normal.deinit(allocator);
-        try IncrementalEncoderCodec.writeHeader(allocator, &normal, options, expected_len, null);
+        try IncrementalEncoderCodec.writeHeader(allocator, &normal, options, case.expected, null);
+        const header = try inspectNativeFrameHeader(normal.items);
+        try std.testing.expectEqual(if (case.include_content_size) case.expected else null, header.content_size);
         const storage = try allocator.alloc(u8, 4);
         var output = std.ArrayList(u8).fromOwnedSlice(storage);
         output.clearRetainingCapacity();
         defer output.deinit(allocator);
         var failing = std.testing.FailingAllocator.init(allocator, .{ .fail_index = 0, .resize_fail_index = 0 });
-        try std.testing.expectError(error.OutOfMemory, IncrementalEncoderCodec.writeHeader(failing.allocator(), &output, options, expected_len, null));
+        try std.testing.expectError(error.OutOfMemory, IncrementalEncoderCodec.writeHeader(failing.allocator(), &output, options, case.expected, null));
         try std.testing.expectEqual(@as(usize, 0), output.items.len);
-        try IncrementalEncoderCodec.writeHeader(allocator, &output, options, expected_len, null);
+        try IncrementalEncoderCodec.writeHeader(allocator, &output, options, case.expected, null);
         try std.testing.expectEqualSlices(u8, normal.items, output.items);
     }
 }
