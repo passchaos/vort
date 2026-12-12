@@ -26,6 +26,17 @@ length. In the separate Mozilla 1 MiB L19 CPU sample, ring-history match
 copying had the largest self weight (31.65%), with compressed-block
 execution and sequence transitions next.
 
+## Zstd segmented history copy experiment, 2026-12-12
+
+The [overlap-safe candidate](decode/zstd-history-copy-20261212/README.md)
+copies dictionary and ring spans in bulk and extends contiguous matches
+with the exact forward-overlap kernel. The 72 source-to-sink rows improved
+38.62% and the 12 small-callback controls improved 40.04% in the isolated
+development-host A/B. The `mozilla` cold caller-buffer control remained
+below 0.98x when pooled, with 49 identical allocated ELF sections across
+its two executables. The production copy awaits dedicated-host validation.
+The regression model covers both directions of dictionary overlap.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
