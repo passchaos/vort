@@ -3622,6 +3622,7 @@ pub const decodeRawDeflateAfterSyncAllocLimited = deflate.decodeRawDeflateAfterS
 pub const ZlibIncrementalDecoder = deflate.ZlibIncrementalDecoder;
 pub const ZlibSourceDecoder = deflate.ZlibSourceDecoder;
 pub const ZlibSourceMemberCheckpoint = deflate.ZlibSourceMemberCheckpoint;
+pub const ZlibVerifiedSourceDecoder = deflate.ZlibVerifiedSourceDecoder;
 pub const ZlibDictionaryEntry = deflate.ZlibDictionaryEntry;
 pub const ZlibPreparedDictionary = deflate.ZlibPreparedDictionary;
 pub const ZlibDictionarySet = deflate.ZlibDictionarySet;

@@ -1,21 +1,23 @@
-//! Stage one gzip member until its footer has been checked.
+//! Stage one zlib or gzip member until its footer has been checked.
 const std = @import("std");
 const core = @import("../../core.zig");
 const Source = @import("../../io/source.zig").Source;
 const Sink = @import("../../io/sink.zig").Sink;
-const absolute = @import("../../io/decode_source.zig").absolute;
+const source_decode = @import("../../io/decode_source.zig");
+const absolute = source_decode.absolute;
 const overlaps = @import("../decoder/output_alias.zig").overlaps;
 const Count = core.StreamCount;
 
-pub fn Decoder(comptime GzipSource: type) type {
+pub fn Decoder(comptime MemberSource: type) type {
+    const Incremental = @FieldType(MemberSource, "decoder");
     return struct {
         const Self = @This();
-        pub const Error = GzipSource.Error;
-        pub const Options = GzipSource.Options;
-        pub const Result = GzipSource.Result;
-        pub const MemberResult = GzipSource.MemberResult;
-        pub const MemberCheckpoint = GzipSource.MemberCheckpoint;
-        pub const HeaderObserver = GzipSource.HeaderObserver;
+        pub const Error = MemberSource.Error;
+        pub const Options = MemberSource.Options;
+        pub const Result = MemberSource.Result;
+        pub const MemberResult = MemberSource.MemberResult;
+        pub const MemberCheckpoint = MemberSource.MemberCheckpoint;
+        pub const HeaderObserver = MemberSource.HeaderObserver;
 
         pub const Snapshot = struct {
             input_read: Count,
@@ -38,7 +40,7 @@ pub fn Decoder(comptime GzipSource: type) type {
             done: Result,
         };
 
-        decoder: GzipSource,
+        decoder: MemberSource,
         scratch: []u8,
         staged: usize = 0,
         published: usize = 0,
@@ -50,17 +52,55 @@ pub fn Decoder(comptime GzipSource: type) type {
 
         /// Caller storage must be disjoint and remain live through retries.
         pub fn init(options: Options, history: []u8, input_scratch: []u8, member_scratch: []u8) Error!Self {
-            if (options.decode.ignore_crc32 or options.decode.ignore_isize) return error.InvalidBlockPlan;
+            try requireChecksums(options.decode);
             try validateScratch(member_scratch, history, input_scratch);
-            const decoder = try GzipSource.init(options, history, input_scratch);
-            const written = if (options.checkpoint) |saved| saved.output_written else 0;
-            return .{
+            const decoder = try MemberSource.init(options, history, input_scratch);
+            return initPublisher(decoder, member_scratch, options.checkpoint);
+        }
+
+        /// Adopt a fresh incremental decoder, including any configured zlib dictionaries.
+        pub fn initFromDecoder(range: source_decode.RangeOptions, incremental: Incremental, input_scratch: []u8, member_scratch: []u8) Error!Self {
+            try requireChecksums(incremental.options);
+            const decoder = try MemberSource.initFromDecoder(range, incremental, input_scratch);
+            return initPublisher(decoder, member_scratch, null);
+        }
+
+        /// Restore counters in the original ranges and adopt a fresh decoder configuration.
+        pub fn initFromDecoderAtCheckpoint(range: source_decode.RangeOptions, incremental: Incremental, input_scratch: []u8, member_scratch: []u8, saved: MemberCheckpoint) Error!Self {
+            try requireChecksums(incremental.options);
+            const decoder = try MemberSource.initFromDecoderAtCheckpoint(range, incremental, input_scratch, saved);
+            return initPublisher(decoder, member_scratch, saved);
+        }
+
+        fn initPublisher(decoder: MemberSource, member_scratch: []u8, saved: ?MemberCheckpoint) Error!Self {
+            const written = if (saved) |checkpoint_value| checkpoint_value.output_written else 0;
+            const self: Self = .{
                 .decoder = decoder,
                 .scratch = member_scratch,
-                .committed = options.checkpoint,
+                .committed = saved,
                 .complete_output_written = written,
                 .output_written = written,
             };
+            try self.admitScratch(member_scratch);
+            return self;
+        }
+
+        fn requireChecksums(options: Incremental.Options) Error!void {
+            const ignored = if (@hasField(Incremental.Options, "ignore_adler"))
+                options.ignore_adler
+            else
+                options.ignore_crc32 or options.ignore_isize;
+            if (ignored) return error.InvalidBlockPlan;
+        }
+
+        pub fn requiredDictionaryId(self: *const Self) ?u32 {
+            return self.decoder.requiredDictionaryId();
+        }
+
+        /// Seed the current zlib member. A mismatch keeps the request pending.
+        pub fn provideDictionary(self: *Self, dictionary: []const u8) Error!void {
+            if (overlaps(std.mem.asBytes(self), dictionary)) return error.InvalidBlockPlan;
+            try self.decoder.provideDictionary(dictionary);
         }
 
         /// Preserve the staged plaintext when growing or moving scratch.
@@ -183,6 +223,8 @@ pub fn Decoder(comptime GzipSource: type) type {
             if (overlaps(receiver, scratch) or overlaps(receiver, history) or overlaps(receiver, input_scratch))
                 return error.InvalidBlockPlan;
             try validateScratch(scratch, history, input_scratch);
+            if (@hasDecl(Incremental, "validateSourceBorrows"))
+                try self.decoder.decoder.validateSourceBorrows(receiver, scratch);
         }
     };
 }

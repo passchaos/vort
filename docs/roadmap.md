@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zlib callback decoders can stage a member until its Adler-32 check passes,
+  resume short writes and restore the last fully delivered checkpoint.
+  [Verified zlib publication](formats/deflate-source-decode.md#delivering-zlib-plaintext-after-member-verification)
 - Zlib callback decoders can pause after a complete member and restore the
   acknowledged input and output counters with fresh history and scratch.
   Later members can resolve DICTID or use a configured dictionary set.

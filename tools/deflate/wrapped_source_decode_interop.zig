@@ -5,6 +5,7 @@ const reference = @import("incremental_relaxed/reference.zig");
 const C = reference.C;
 const Wrapper = reference.Wrapper;
 const Zlib = codec.ZlibSourceDecoder;
+const ZlibVerified = codec.ZlibVerifiedSourceDecoder;
 const Gzip = codec.GzipSourceDecoder;
 const Auto = codec.ZlibOrGzipSourceDecoder;
 const MemberCheckpoint = Gzip.MemberCheckpoint;
@@ -39,6 +40,7 @@ const Counts = struct {
     source_retries: usize = 0,
     sink_retries: usize = 0,
     zlib_checkpoint_cases: usize = 0,
+    zlib_verified_cases: usize = 0,
     gzip_checkpoint_cases: usize = 0,
     gzip_verified_cases: usize = 0,
 };
@@ -60,7 +62,8 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
         counts.short_reads == 0 or counts.short_writes == 0 or counts.large_streams == 0 or
         counts.concatenated != 2 or counts.dictionary_requests != 1 or counts.footer_failures != 5 or
         counts.source_retries != 2 or counts.sink_retries != 2 or
-        counts.zlib_checkpoint_cases != 2 or counts.gzip_checkpoint_cases != 4 or counts.gzip_verified_cases != 3)
+        counts.zlib_checkpoint_cases != 2 or counts.zlib_verified_cases != 4 or
+        counts.gzip_checkpoint_cases != 4 or counts.gzip_verified_cases != 3)
         return error.MissingWrappedSourceDecodeCoverage;
     if (auto_counts.libz_members != 11 or auto_counts.vort_streams != 11 or
         auto_counts.libz_suffixes == 0 or auto_counts.vort_suffixes == 0 or
@@ -73,14 +76,14 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
             "concatenated={d} dictionary_requests={d} footer_failures={d} source_retries={d} sink_retries={d} " ++
             "auto_libz_members={d} auto_vort_streams={d} auto_libz_suffixes={d} auto_vort_suffixes={d} " ++
             "auto_dictionary_requests={d} auto_source_retries={d} auto_sink_retries={d} " ++
-            "gzip_checkpoint_cases={d} gzip_verified_cases={d} zlib_checkpoint_cases={d}\n",
+            "gzip_checkpoint_cases={d} gzip_verified_cases={d} zlib_checkpoint_cases={d} zlib_verified_cases={d}\n",
         .{
             std.mem.span(C.zlibVersion()), counts.libz_members,             counts.vort_streams,          counts.large_streams,
             counts.libz_suffixes,          counts.vort_suffixes,            counts.short_reads,           counts.short_writes,
             counts.concatenated,           counts.dictionary_requests,      counts.footer_failures,       counts.source_retries,
             counts.sink_retries,           auto_counts.libz_members,        auto_counts.vort_streams,     auto_counts.libz_suffixes,
             auto_counts.vort_suffixes,     auto_counts.dictionary_requests, auto_counts.source_retries,   auto_counts.sink_retries,
-            counts.gzip_checkpoint_cases,  counts.gzip_verified_cases,      counts.zlib_checkpoint_cases,
+            counts.gzip_checkpoint_cases,  counts.gzip_verified_cases,      counts.zlib_checkpoint_cases, counts.zlib_verified_cases,
         },
     );
 }
@@ -200,10 +203,10 @@ fn checkGzipVerifiedSource(allocator: std.mem.Allocator, first: DecodeCase, seco
 
     output.fail_at = null;
     const delivered = input.delivered;
-    try checkVerifiedGzipBoundary(&decoder, &input, &output, first_boundary);
+    try checkVerifiedBoundary(&decoder, &input, &output, first_boundary);
     if (input.delivered != delivered) return error.VortVerifiedGzipRetryReadAhead;
-    try checkVerifiedGzipBoundary(&decoder, &input, &output, second_boundary);
-    try checkGzipCompletion(try decoder.pump(input.source(), output.sink()), &output, second_boundary);
+    try checkVerifiedBoundary(&decoder, &input, &output, second_boundary);
+    try checkWrappedCompletion(try decoder.pump(input.source(), output.sink()), &output, second_boundary);
     counts.gzip_verified_cases += 1;
 
     const corrupted = try allocator.dupe(u8, first.bytes);
@@ -225,7 +228,7 @@ fn checkGzipVerifiedSource(allocator: std.mem.Allocator, first: DecodeCase, seco
         input = .{ .bytes = corrupted, .chunk_size = uneven.read_chunk, .fail_at = null };
         output = .{ .expected = plain, .chunk_size = uneven.write_chunk, .fail_at = null };
         decoder = try Verified.init(options, &history, &input_scratch, member_scratch);
-        try checkVerifiedGzipBoundary(&decoder, &input, &output, first_boundary);
+        try checkVerifiedBoundary(&decoder, &input, &output, first_boundary);
         const write_calls = output.write_calls;
         try expectError(failure.err, decoder.pump(input.source(), output.sink()));
         try expectError(failure.err, decoder.pump(input.source(), output.sink()));
@@ -236,18 +239,20 @@ fn checkGzipVerifiedSource(allocator: std.mem.Allocator, first: DecodeCase, seco
     }
 }
 
-fn checkVerifiedGzipBoundary(decoder: *codec.GzipVerifiedSourceDecoder, input: *Input, output: *Output, expected: MemberCheckpoint) !void {
+fn checkVerifiedBoundary(decoder: anytype, input: *Input, output: *Output, expected: @TypeOf(decoder.*).MemberCheckpoint) !void {
+    errdefer std.log.err("verified source differential member={d}", .{expected.member_count});
     const boundary = switch (try decoder.pumpToMemberBoundary(input.source(), output.sink(), null)) {
         .member_boundary => |boundary| boundary,
-        .done => return error.MissingVortVerifiedGzipBoundary,
+        .done => return error.MissingVortVerifiedBoundary,
     };
-    const checkpoint = decoder.checkpoint() orelse return error.MissingVortVerifiedGzipCheckpoint;
+    const checkpoint = decoder.checkpoint() orelse return error.MissingVortVerifiedCheckpoint;
     const snapshot = decoder.snapshot();
     if (!std.meta.eql(boundary, expected) or !std.meta.eql(checkpoint, expected) or
-        snapshot.input_read != expected.input_read or snapshot.output_written != expected.output_written or
-        snapshot.complete_output_written != expected.output_written or snapshot.pending_output != 0 or
-        output.written != expected.output_written)
-        return error.VortVerifiedGzipBoundaryMismatch;
+        snapshot.input_read != expected.input_read or input.delivered < expected.input_read or
+        snapshot.decoded_output != expected.output_written or snapshot.output_written != expected.output_written or
+        snapshot.complete_output_written != expected.output_written or snapshot.staged_output != 0 or
+        snapshot.pending_output != 0 or output.written != expected.output_written or snapshot.done)
+        return error.VortVerifiedBoundaryMismatch;
 }
 
 const GzipMember = struct {
@@ -336,7 +341,7 @@ fn checkVortGzipCheckpoints(comptime Decoder: type, bytes: []const u8, plain: []
     var decoder = try Decoder.init(options, &history, &scratch);
     const checkpoint = try checkMemberPause(&decoder, &input, &output, &members[0]);
     const last = members[2].checkpoint;
-    try checkGzipCompletion(try decoder.pump(input.source(), output.sink()), &output, last);
+    try checkWrappedCompletion(try decoder.pump(input.source(), output.sink()), &output, last);
 
     // A fresh reader starts at the footer end, even if the old reader prefetched beyond it.
     input.delivered = @intCast(members[0].checkpoint.input_read);
@@ -350,7 +355,7 @@ fn checkVortGzipCheckpoints(comptime Decoder: type, bytes: []const u8, plain: []
         return error.MissingVortGzipCheckpointLookahead;
     _ = try checkMemberPause(&resumed, &input, &output, &members[2]);
     switch (try resumed.pumpToMemberBoundary(input.source(), output.sink(), null)) {
-        .done => |done| try checkGzipCompletion(done, &output, last),
+        .done => |done| try checkWrappedCompletion(done, &output, last),
         .member_boundary => return error.UnexpectedVortGzipMemberBoundary,
     }
 }
@@ -407,11 +412,11 @@ const MemberEvents = struct {
     }
 };
 
-fn checkGzipCompletion(result: Gzip.Result, output: *const Output, last: MemberCheckpoint) !void {
+fn checkWrappedCompletion(result: codec.RawDeflateSourceDecoder.Result, output: *const Output, last: anytype) !void {
     if (result.input_read != last.input_read or result.next_input_offset != input_offset + last.input_read or
         result.output_written != last.output_written or result.next_output_offset != output_offset + last.output_written or
         output.written != last.output_written)
-        return error.VortGzipCheckpointCompletionMismatch;
+        return error.VortWrappedCheckpointCompletionMismatch;
 }
 
 fn checkDictionary(allocator: std.mem.Allocator, counts: *Counts, auto_counts: *Counts) !void {
@@ -483,9 +488,116 @@ fn checkZlibMemberCheckpoints(allocator: std.mem.Allocator, dict_wire: []const u
                 .member_output = reply.output_written,
             };
         }
-        try checkVortZlibCheckpoints(bytes, plain, dictionary, schedule, &checkpoints, dictionary_offset orelse return error.MissingLibzZlibCheckpointDictionary);
+        const request_offset = dictionary_offset orelse return error.MissingLibzZlibCheckpointDictionary;
+        try checkVortZlibCheckpoints(bytes, plain, dictionary, schedule, &checkpoints, request_offset);
         counts.zlib_checkpoint_cases += 1;
+        try checkZlibVerifiedSource(allocator, bytes, plain, dictionary, schedule, &checkpoints, request_offset, counts);
     }
+}
+
+fn zlibMemberOptions(input_len: usize, output_len: usize, member_count: usize) Zlib.Options {
+    return .{
+        .input_offset = input_offset,
+        .input_len = input_len,
+        .output_offset = output_offset,
+        .decode = .{
+            .allow_concatenated = true,
+            .allow_trailing_data = true,
+            .expected_output_len = output_len,
+            .max_output_len = output_len,
+            .max_members = member_count,
+        },
+    };
+}
+
+fn checkZlibVerifiedSource(allocator: std.mem.Allocator, bytes: []const u8, plain: []const u8, dictionary: []const u8, schedule: Schedule, checkpoints: *const [3]Zlib.MemberCheckpoint, dictionary_offset: u64, counts: *Counts) !void {
+    errdefer std.log.err("verified zlib source differential failed", .{});
+    const first, const member, const last = checkpoints.*;
+    const member_start: usize = @intCast(first.input_read);
+    const member_end: usize = @intCast(member.input_read);
+    const footer_start = member_end - 4;
+    const options = zlibMemberOptions(bytes.len, plain.len, checkpoints.len);
+    var history: [window_len]u8 = undefined;
+    var scratch: [127]u8 = undefined;
+    const member_scratch = try allocator.alloc(u8, @intCast(@max(first.member_output, member.member_output, last.member_output)));
+    defer allocator.free(member_scratch);
+
+    var input: Input = .{ .bytes = bytes, .chunk_size = schedule.read_chunk, .fail_at = footer_start };
+    var output: Output = .{ .expected = plain, .chunk_size = schedule.write_chunk, .fail_at = @intCast(first.output_written + 29) };
+    var decoder = try ZlibVerified.init(options, &history, &scratch, member_scratch);
+    try checkVerifiedBoundary(&decoder, &input, &output, first);
+    try checkVerifiedZlibDictionary(&decoder, &input, &output, first, dictionary, dictionary_offset);
+
+    const write_calls = output.write_calls;
+    const short_writes = output.short_writes;
+    try expectError(error.SourceReadFailed, decoder.pumpToMemberBoundary(input.source(), output.sink(), null));
+    const at_footer = decoder.snapshot();
+    if (input.failures != 1 or input.delivered != footer_start or at_footer.input_read != footer_start or
+        at_footer.decoded_output != member.output_written or at_footer.staged_output != member.member_output or
+        at_footer.pending_output != 0 or at_footer.output_written != first.output_written or
+        at_footer.complete_output_written != first.output_written or output.write_calls != write_calls or
+        !std.meta.eql(decoder.checkpoint(), @as(?Zlib.MemberCheckpoint, first)))
+        return error.VortVerifiedZlibUnverifiedOutput;
+
+    input.fail_at = null;
+    try expectError(error.SinkWriteFailed, decoder.pumpToMemberBoundary(input.source(), output.sink(), null));
+    const blocked = decoder.snapshot();
+    if (output.failures != 1 or output.short_writes <= short_writes or output.written != output.fail_at.? or
+        blocked.input_read != member.input_read or blocked.output_written != output.written or
+        blocked.complete_output_written != first.output_written or blocked.pending_output != member.output_written - output.written or
+        !std.meta.eql(decoder.checkpoint(), @as(?Zlib.MemberCheckpoint, first)))
+        return error.VortVerifiedZlibSinkRetryProgress;
+
+    output.fail_at = null;
+    const delivered = input.delivered;
+    try checkVerifiedBoundary(&decoder, &input, &output, member);
+    if (input.delivered != delivered) return error.VortVerifiedZlibRetryReadAhead;
+    try checkVerifiedBoundary(&decoder, &input, &output, last);
+    try checkWrappedCompletion(try decoder.pump(input.source(), output.sink()), &output, last);
+    const done = decoder.snapshot();
+    if (!done.done or done.input_read != last.input_read + 1) return error.VortVerifiedZlibCompletionMismatch;
+    counts.zlib_verified_cases += 1;
+
+    const corrupted = try allocator.dupe(u8, bytes);
+    defer allocator.free(corrupted);
+    corrupted[footer_start] ^= 1;
+    const member_plain = plain[@intCast(first.output_written)..@intCast(member.output_written)];
+    const reply = try inflateReference(reference.bits(.zlib), corrupted[member_start..], member_plain, dictionary, schedule, null);
+    if (reply.verdict != .corrupt or reply.input_read != member_end - member_start or reply.output_written != member_plain.len or
+        reply.dictionary_request_offset != @as(usize, @intCast(dictionary_offset - first.input_read)))
+        return error.LibzVerifiedZlibFooterFailureMismatch;
+
+    input = .{ .bytes = corrupted, .chunk_size = schedule.read_chunk, .fail_at = null };
+    output = .{ .expected = plain, .chunk_size = schedule.write_chunk, .fail_at = null };
+    decoder = try ZlibVerified.init(options, &history, &scratch, member_scratch);
+    try checkVerifiedBoundary(&decoder, &input, &output, first);
+    try checkVerifiedZlibDictionary(&decoder, &input, &output, first, dictionary, dictionary_offset);
+    const prior_write_calls = output.write_calls;
+    try expectError(error.ChecksumMismatch, decoder.pump(input.source(), output.sink()));
+    const rejected_delivered = input.delivered;
+    try expectError(error.ChecksumMismatch, decoder.pump(input.source(), output.sink()));
+    const rejected = decoder.snapshot();
+    if (input.delivered != rejected_delivered or rejected.input_read != first.input_read + reply.input_read or
+        output.write_calls != prior_write_calls or output.written != first.output_written or
+        rejected.output_written != first.output_written or rejected.complete_output_written != first.output_written or
+        rejected.pending_output != 0 or rejected.done or !std.meta.eql(decoder.checkpoint(), @as(?Zlib.MemberCheckpoint, first)))
+        return error.VortVerifiedZlibCorruptOutput;
+    counts.zlib_verified_cases += 1;
+}
+
+fn checkVerifiedZlibDictionary(decoder: *ZlibVerified, input: *Input, output: *Output, first: Zlib.MemberCheckpoint, dictionary: []const u8, dictionary_offset: u64) !void {
+    const write_calls = output.write_calls;
+    const id = reference.adler(dictionary);
+    try expectError(error.NeedDictionary, decoder.pumpToMemberBoundary(input.source(), output.sink(), null));
+    try expectError(error.DictionaryMismatch, decoder.provideDictionary("wrong preset dictionary"));
+    const snapshot = decoder.snapshot();
+    if (decoder.requiredDictionaryId() != id or snapshot.input_read != dictionary_offset or
+        snapshot.decoded_output != first.output_written or snapshot.output_written != first.output_written or
+        snapshot.complete_output_written != first.output_written or output.write_calls != write_calls or
+        !std.meta.eql(decoder.checkpoint(), @as(?Zlib.MemberCheckpoint, first)))
+        return error.VortVerifiedZlibDictionaryProgress;
+    try decoder.provideDictionary(dictionary);
+    if (decoder.requiredDictionaryId() != null) return error.VortVerifiedZlibDictionaryProgress;
 }
 
 fn checkVortZlibCheckpoints(bytes: []const u8, plain: []const u8, dictionary: []const u8, schedule: Schedule, checkpoints: *const [3]Zlib.MemberCheckpoint, dictionary_offset: u64) !void {
@@ -493,18 +605,7 @@ fn checkVortZlibCheckpoints(bytes: []const u8, plain: []const u8, dictionary: []
     var output: Output = .{ .expected = plain, .chunk_size = schedule.write_chunk, .fail_at = null };
     var history: [window_len]u8 = undefined;
     var scratch: [127]u8 = undefined;
-    var options: Zlib.Options = .{
-        .input_offset = input_offset,
-        .input_len = bytes.len,
-        .output_offset = output_offset,
-        .decode = .{
-            .allow_concatenated = true,
-            .allow_trailing_data = true,
-            .expected_output_len = plain.len,
-            .max_output_len = plain.len,
-            .max_members = checkpoints.len,
-        },
-    };
+    var options = zlibMemberOptions(bytes.len, plain.len, checkpoints.len);
     var decoder = try Zlib.init(options, &history, &scratch);
     const first = try checkZlibMemberPause(&decoder, &input, &output, checkpoints[0]);
     if ((input.delivered > first.input_read) != (schedule.read_chunk == source_max))
@@ -569,10 +670,9 @@ fn checkRemainingZlibMembers(decoder: *Zlib, input: *Input, output: *Output, che
         .done => |done| done,
         .member_boundary => return error.UnexpectedVortZlibMemberBoundary,
     };
+    try checkWrappedCompletion(result, output, last);
     const snapshot = decoder.snapshot();
-    if (result.input_read != last.input_read or result.next_input_offset != input_offset + last.input_read or
-        result.output_written != last.output_written or result.next_output_offset != output_offset + last.output_written or
-        output.written != last.output_written or snapshot.input_read != last.input_read + 1 or !snapshot.done)
+    if (snapshot.input_read != last.input_read + 1 or !snapshot.done)
         return error.VortZlibCheckpointCompletionMismatch;
 }
 

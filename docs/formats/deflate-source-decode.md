@@ -191,6 +191,39 @@ member's DICTID, and a trailing CMF byte with bytewise and wider reads. It
 also exercises in-place continuation and both ways to reconstruct the decoder.
 [zlib-ng footer handling](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L1120)
 
+### Delivering zlib plaintext after member verification
+
+`ZlibVerifiedSourceDecoder` stages one member in caller-owned scratch. The
+sink first sees its plaintext after the Adler-32 check succeeds. Initialization
+rejects `ignore_adler`. Single-member mode also checks the configured suffix
+policy before publication. In concatenated mode, a later invalid member
+leaves earlier acknowledged members committed.
+
+```zig
+var decoder = try vort.ZlibVerifiedSourceDecoder.init(.{
+    .input_len = zlib_size,
+    .decode = .{ .allow_concatenated = true },
+}, &history, &input_scratch, member_scratch);
+const result = try decoder.pump(source, sink);
+try sink.finish(result.next_output_offset);
+```
+
+Size the stage for the largest decoded member. When `pump` returns
+`OutputTooSmall`, read `snapshot().required_member_scratch_len`, grow the
+stage with `replaceMemberScratch`, and retry the same decoder. Each hint is
+the capacity needed for the next decoded span. A read failure keeps staged
+bytes. A sink failure keeps the checksum-verified member and resumes at the
+first unacknowledged byte before the next input read. `checkpoint()` advances
+only after the entire verified member is acknowledged in concatenated mode.
+
+Handle `NeedDictionary` with `requiredDictionaryId` and `provideDictionary`.
+For an existing preset, prepared preset, or dictionary set, use
+`initFromDecoder` or `initFromDecoderAtCheckpoint` with a fresh configured
+`ZlibIncrementalDecoder`. Restore a trusted checkpoint for the same input
+range, output base and acknowledged sink prefix. Keep retained dictionary
+bytes and set descriptors disjoint from stage, history, input scratch and
+decoder state.
+
 ### Resuming concatenated gzip at a member boundary
 
 With `decode.allow_concatenated`, `pumpToMemberBoundary(source, sink, observer)`
@@ -277,6 +310,7 @@ zig build -j2 test-deflate-auto-source-decode test-deflate-auto-source-decode-wa
 zig build -j2 test-deflate-source-header-events test-deflate-source-header-events-wasm
 zig build -j2 test-deflate-source-member-checkpoint test-deflate-source-member-checkpoint-wasm
 zig build -j2 test-deflate-source-verified test-deflate-source-verified-wasm
+zig build -j2 test-deflate-zlib-source-verified test-deflate-zlib-source-verified-wasm
 zig build -j2 run-deflate-wrapped-source-decode-diff
 zig build -j2 -Dzlib-ng-root="$HOME/Work/zlib-ng" run-deflate-wrapped-source-decode-diff
 ```
