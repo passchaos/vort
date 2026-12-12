@@ -227,6 +227,14 @@ continue to run the ordinary smoke. `--only=raw-deflate`, `--only=zlib` or
 [dictionary conformance receipt](performance/codec-upstream-raw-dictionary-20261125.md)
 records the built-in and full-file runs.
 
+For Brotli, the same RAW dictionary mode also attaches that prefix through
+both callback history providers. It replays the complete stream, the final-byte
+cut and the selected flush cuts with one-byte and uneven reads. Progressive
+writes are checked against the original plaintext prefix. The verified adapter
+must make zero sink calls on each incomplete stream. The
+`upstream_brotli_source_json` record binds the wire hash, history capacity,
+dictionary length, and publication counts.
+
 ### Wide standard Brotli streams
 
 `--real-brotli-wide` selects only Brotli and uses libbrotli's one-shot
@@ -247,6 +255,13 @@ plus 1 KiB of bookkeeping space as its heap cap and compares the complete
 result with the caller-history oracle. `upstream_brotli_preflight_json`
 records the observed window, maximum distance, fixed-history outcome,
 zero-heap preflight and allocating-summary budget and peak.
+
+The same wide lane replays the callback decoders with history sized to the
+observed maximum backward distance. Each provider runs with progressive and
+verified publication under both read schedules. It also replays a final-byte
+cut and reduces the history by one byte to exercise the history-limit
+classification. Both failures leave the verified sink untouched. See the
+`upstream_brotli_source_json` record for the exact history size and counts.
 
 ```sh
 # Deterministic long-copy input, no corpus download (included in ci-smoke).
@@ -513,6 +528,18 @@ VORT_DEFLATE_UPSTREAM_CORPUS="$deflate_corpus" \
   zig build -j2 -Dzlib-ng-root="$zlib_ng_repo" run-deflate-wrapped-source-decode-diff
 ```
 
+The long-preset mode generates two zlib streams with the linked reference.
+Both require a 32,500-byte history match from a 65,536-byte preset. It checks
+all nonempty proper prefixes, dictionary rejection with the same retained
+tail, verified publication, and recovery after a truncated concatenated member.
+
+```sh
+VORT_DEFLATE_SOURCE_PRESET=1 zig build -Doptimize=ReleaseSafe \
+  run-deflate-wrapped-source-decode-diff
+VORT_DEFLATE_SOURCE_PRESET=1 zig build -Doptimize=ReleaseSafe \
+  -Dzlib-ng-root="$zlib_ng_repo" run-deflate-wrapped-source-decode-diff
+```
+
 ### Zstd
 
 Replay the upstream `golden-decompression` and `golden-decompression-errors`
@@ -527,6 +554,24 @@ zstd_repo="$HOME/Work/zstd"
 zig build -Doptimize=ReleaseSafe run-zstd-source-sink-diff -- \
   --libzstd "$zstd_repo/lib/libzstd.so.1.6.0" \
   --upstream-golden "$zstd_repo/tests"
+```
+
+For the 128 MiB window differential, generate the two checksummed fixtures
+using the command in the C generator. Both have an actual 67,108,872-byte
+match distance. The second also uses a standard dictionary from a catalog.
+The replay exercises truncation, early EOF, checksum and window refusal, and
+admission retry with the exact history workspace. [Fixture generator](../tools/zstd/source_long_history_fixture.c)
+
+```sh
+ZSTD="$HOME/Work/zstd"
+fixtures=$(mktemp -d)
+xxd -r -p src/zstd/testdata/libzstd-trained-repeat.dict.hex "$fixtures/catalog.dict"
+cc -std=c99 -O2 -Wall -Wextra -Werror -I"$ZSTD/lib" \
+  tools/zstd/source_long_history_fixture.c "$ZSTD/lib/libzstd.a" -pthread \
+  -o "$fixtures/generate"
+"$fixtures/generate" "$fixtures/far.zst" "$fixtures/catalog.zst" "$fixtures/catalog.dict"
+zig build -Doptimize=ReleaseSafe run-zstd-source-sink-diff -- \
+  --libzstd "$ZSTD/lib/libzstd.so.1.6.0" --long-history "$fixtures"
 ```
 
 ### Brotli

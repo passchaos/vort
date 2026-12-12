@@ -222,3 +222,39 @@ the driver's iteration order. The Zstd driver prints each wire SHA-256.
 The libzstd shared library used here has SHA-256
 `c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e`.
 [Replay commands](../fuzzing.md#upstream-callback-decoder-corpora)
+
+## Long history and dictionary-backed Source replay
+
+- Deflate uses a 65,536-byte preset with DICTID `5831efc9` and an
+  independently checked first match distance of 32,500 bytes. The verified
+  zlib and auto-detect decoders refuse both a changed leading byte and a
+  shortened preset with the same retained 32 KiB tail. System zlib 1.2.11 and
+  zlib-ng reporting 1.3.2.zlib-ng each pass eight complete runs and eight each
+  of checksum refusal, strict suffix refusal, I/O recovery and concatenated
+  cut restoration. The linked producers generate 22/501-byte and 22/507-byte
+  wires respectively, giving 2,084 and 2,108 truncated runs. Each truncation
+  leaves the verified sink untouched.
+  [Deflate replay](../fuzzing.md#deflate)
+- The 4,250- and 4,133-byte Zstd wires use a 128 MiB window and a final
+  128-byte match at distance 67,108,872. The second wire also begins with a
+  128-byte standard dictionary match. libzstd 1.6.0 and 1.4.8 each confirm
+  all 67,109,000 plaintext bytes. Direct and verified Source replay covers
+  14 successful decodes, 60 truncation and early-EOF checks, four checksum
+  rejections and four window rejections per reference. Both catalog
+  recoveries proceed from a missing dictionary and a one-byte-short history
+  buffer to the exact 134,217,870-byte history workspace. The already accepted
+  frame header remains cached during recovery. The verified sink receives
+  zero calls on truncation and checksum failure. At the cut one byte before
+  the end of the first uncompressed block, libzstd has exposed 127 bytes.
+  Vort publishes ordinary output at complete block boundaries.
+  [Zstd replay](../fuzzing.md#zstd)
+- Brotli tests both callback history providers at the exact observed
+  backward distance and one byte below it. With libbrotli 1.2.0, the built-in
+  case and Silesia `xml`, `reymont`, `x-ray` and `nci` pass 40 complete,
+  40 final-byte cut and 40 short-history runs. The longest observed match
+  distance is 4,194,249 bytes on `nci`. The RAW dictionary smoke and the full
+  `xml` file also pass 16 complete and 64 truncated callback replays using
+  a 32 KiB preset. The verified mode makes zero sink calls for each cut and
+  history refusal. Both lanes bind their exact input wires in
+  `upstream_brotli_source_json`.
+  [Brotli real-file replay](../fuzzing.md#wide-standard-brotli-streams)
