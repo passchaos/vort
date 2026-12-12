@@ -5,15 +5,11 @@ const byte_source = @import("../../io/source.zig");
 const byte_sink = @import("../../io/sink.zig");
 const overlaps = @import("../decoder/output_alias.zig").overlaps;
 const Count = core.StreamCount;
-const count = core.stream_count;
-const PumpError = core.Error || byte_source.Error || byte_sink.Error;
+const source_decode = @import("../../io/decode_source.zig");
+const absolute = source_decode.absolute;
+const rangeOptions = source_decode.rangeOptions;
 
-/// Compressed source range and destination position for one decode operation.
-pub const RangeOptions = struct {
-    input_offset: u64 = 0,
-    input_len: ?u64 = null,
-    output_offset: u64 = 0,
-};
+pub const RangeOptions = source_decode.RangeOptions;
 
 const SourceOptions = struct {
     input_offset: u64 = 0,
@@ -26,35 +22,18 @@ const SourceOptions = struct {
     max_distance: ?usize = null,
 };
 
-const SourceResult = struct {
-    input_read: Count,
-    output_written: Count,
-    next_input_offset: u64,
-    next_output_offset: u64,
-};
-
-const SourceSnapshot = struct {
-    /// Bytes accepted by Inflate, including any whole-byte lookahead.
-    input_read: Count,
-    decoded_output: Count,
-    output_written: Count,
-    buffered_input: usize,
-    pending_output: usize,
-    done: bool,
-};
-
 pub fn Decoder(comptime Raw: type) type {
     return struct {
         const Self = @This();
         pub const Error = Raw.Error || byte_source.Error || byte_sink.Error;
         pub const Options = SourceOptions;
-        pub const Result = SourceResult;
-        pub const Snapshot = SourceSnapshot;
+        pub const Result = source_decode.Result;
+        pub const Snapshot = source_decode.Snapshot;
 
         options: Options,
         raw: Raw,
         input_scratch: []u8,
-        transport: Transport = .{},
+        transport: source_decode.Transport(Driver(Raw, false)) = .{},
 
         pub fn init(options: Options, history: []u8, input_scratch: []u8) Error!Self {
             return initWithDictionary(options, history, input_scratch, "");
@@ -82,7 +61,7 @@ pub fn Decoder(comptime Raw: type) type {
         /// same stable input and destination offsets. The returned offsets
         /// delimit the stream and its delivered output for the caller.
         pub fn pump(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!Result {
-            return self.transport.pump(false, &self.raw, std.mem.asBytes(self), rangeOptions(self.options), self.input_scratch, self.raw.history, source, sink);
+            return self.transport.pump(&self.raw, std.mem.asBytes(self), rangeOptions(self.options), self.input_scratch, true, source, sink);
         }
     };
 }
@@ -98,13 +77,13 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
         const Self = @This();
         pub const Error = Wrapped.Error || byte_source.Error || byte_sink.Error;
         pub const Options = WrappedOptions;
-        pub const Result = SourceResult;
-        pub const Snapshot = SourceSnapshot;
+        pub const Result = source_decode.Result;
+        pub const Snapshot = source_decode.Snapshot;
 
         decoder: Wrapped,
         range: RangeOptions,
         input_scratch: []u8,
-        transport: Transport = .{},
+        transport: source_decode.Transport(Driver(Wrapped, true)) = .{},
 
         pub fn init(options: Options, history: []u8, input_scratch: []u8) Error!Self {
             const decoder = try Wrapped.init(options.decode, history);
@@ -140,138 +119,54 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
         }
 
         pub fn pump(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!Result {
-            return self.transport.pump(true, &self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.decoder.raw.history, source, sink);
+            return self.transport.pump(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.decoder.options.allow_trailing_data, source, sink);
         }
     };
 }
 
-const Transport = struct {
-    input_start: usize = 0,
-    input_end: usize = 0,
-    source_end: ?u64 = null,
-    pending: []const u8 = &.{},
-    written: Count = 0,
-    need_input: bool = true,
-    frame_bytes: ?Count = null,
-    completed: ?SourceResult = null,
-    failure: ?PumpError = null,
+fn Driver(comptime Codec: type, comptime wrapped: bool) type {
+    return struct {
+        pub const Decoder = Codec;
 
-    fn snapshot(self: *const Transport, decoder: anytype) SourceSnapshot {
-        return .{
-            .input_read = decoder.total_input,
-            .decoded_output = decoder.total_output,
-            .output_written = self.written,
-            .buffered_input = self.input_end - self.input_start,
-            .pending_output = self.pending.len,
-            .done = self.completed != null,
-        };
-    }
-
-    fn pump(self: *Transport, comptime wrapped: bool, decoder: anytype, receiver: []const u8, range: RangeOptions, scratch: []u8, history: []u8, source: byte_source.Source, sink: byte_sink.Sink) PumpError!SourceResult {
-        if (self.completed) |result| return result;
-        if (self.failure) |err| return err;
-        if (overlaps(receiver, scratch) or overlaps(receiver, history)) return error.InvalidBlockPlan;
-        if (@hasDecl(@TypeOf(decoder.*), "validateSourceBorrows")) try decoder.validateSourceBorrows(receiver, scratch);
-        if (sink.max_write_size == 0) return error.SinkWriteFailed;
-        if (self.source_end == null) {
-            const end = if (range.input_len) |len| try absolute(range.input_offset, len) else source.len;
-            if (end < range.input_offset or end > source.len) return error.TruncatedFrame;
-            if (source.max_read_size == 0) return error.SourceReadFailed;
-            self.source_end = end;
+        fn history(decoder: *const Codec) []u8 {
+            return if (wrapped) decoder.raw.history else decoder.history;
         }
-        const end = self.source_end.?;
-        while (true) {
-            if (self.pending.len != 0) try self.drain(sink, range.output_offset);
-            if (self.frame_bytes) |input_read| {
-                const result: SourceResult = .{
-                    .input_read = input_read,
-                    .output_written = self.written,
-                    .next_input_offset = try absolute(range.input_offset, input_read),
-                    .next_output_offset = try absolute(range.output_offset, self.written),
-                };
-                self.completed = result;
-                return result;
-            }
-            if (self.need_input and self.input_start == self.input_end) {
-                const offset = try absolute(range.input_offset, decoder.total_input);
-                if (offset == end) {
-                    if (comptime !wrapped) return self.reject(error.TruncatedFrame);
-                    decoder.finish() catch |err| return self.rejectDecode(err);
-                    try self.finishFrame(wrapped, decoder, range.input_offset);
-                    continue;
-                }
-                try self.read(source, scratch, offset, end);
-            }
 
-            const prior_input = decoder.total_input;
-            const stepped = decoder.stepBorrowed(scratch[self.input_start..self.input_end], history.len) catch |err| {
-                self.input_start += @intCast(decoder.total_input - prior_input);
-                return self.rejectDecode(err);
-            };
-            self.input_start += stepped.progress.input_read;
-            self.need_input = stepped.status == .need_input;
-            if (stepped.status == .done) {
-                try self.finishFrame(wrapped, decoder, range.input_offset);
-            } else if (stepped.progress.input_read == 0 and stepped.progress.output_written == 0 and
-                (!self.need_input or self.input_start != self.input_end))
-            {
-                return self.reject(error.InvalidStreamState);
-            }
-            self.pending = stepped.output;
+        pub fn admit(decoder: *const Codec, receiver: []const u8, scratch: []u8) Codec.Error!void {
+            if (overlaps(receiver, scratch) or overlaps(receiver, history(decoder))) return error.InvalidBlockPlan;
+            if (@hasDecl(Codec, "validateSourceBorrows")) try decoder.validateSourceBorrows(receiver, scratch);
         }
-    }
 
-    fn finishFrame(self: *Transport, comptime wrapped: bool, decoder: anytype, input_offset: u64) PumpError!void {
-        var suffix: [8]u8 = undefined;
-        const trailing = if (wrapped) decoder.trailingPrefix() else decoder.copyTrailingInput(&suffix) catch |err| return self.reject(err);
-        const frame_bytes = decoder.total_input - count.fromLocal(trailing.len);
-        if (wrapped and !decoder.options.allow_trailing_data and
-            try absolute(input_offset, frame_bytes) != self.source_end.?)
-            return self.reject(error.TrailingData);
-        self.frame_bytes = frame_bytes;
-    }
-
-    fn read(self: *Transport, source: byte_source.Source, scratch: []u8, offset: u64, end: u64) PumpError!void {
-        if (source.max_read_size == 0) return error.SourceReadFailed;
-        const limit = @min(source.len, end);
-        if (offset >= limit) return self.reject(error.TruncatedFrame);
-        const size = count.bounded(limit - offset, @min(scratch.len, source.max_read_size));
-        const n = try source.read_at(source.context, offset, scratch[0..size]);
-        if (n == 0) return self.reject(error.TruncatedFrame);
-        if (n > size) return error.SourceReadFailed;
-        self.input_start = 0;
-        self.input_end = n;
-        self.need_input = false;
-    }
-
-    fn drain(self: *Transport, sink: byte_sink.Sink, output_offset: u64) PumpError!void {
-        while (self.pending.len != 0) {
-            const offset = try absolute(output_offset, self.written);
-            const size = count.bounded(std.math.maxInt(u64) - offset, @min(self.pending.len, sink.max_write_size));
-            if (size == 0) return self.reject(error.IntegerOverflow);
-            const n = try sink.write_at(sink.context, offset, self.pending[0..size]);
-            if (n == 0 or n > size) return error.SinkWriteFailed;
-            self.written = try count.addLocal(self.written, n);
-            self.pending = self.pending[n..];
+        pub fn inputRead(decoder: *const Codec) Count {
+            return decoder.total_input;
         }
-    }
 
-    fn rejectDecode(self: *Transport, err: PumpError) PumpError {
-        if (err == error.NeedDictionary) return err;
-        return self.reject(err);
-    }
+        pub fn decodedOutput(decoder: *const Codec) Count {
+            return decoder.total_output;
+        }
 
-    fn reject(self: *Transport, err: PumpError) PumpError {
-        self.failure = err;
-        return err;
-    }
-};
+        pub fn step(decoder: *Codec, input: []const u8) @typeInfo(@TypeOf(Codec.stepBorrowed)).@"fn".return_type.? {
+            return decoder.stepBorrowed(input, history(decoder).len);
+        }
 
-fn rangeOptions(options: anytype) RangeOptions {
-    return .{ .input_offset = options.input_offset, .input_len = options.input_len, .output_offset = options.output_offset };
+        pub fn finishAtEnd(decoder: *Codec) Codec.Error!void {
+            if (wrapped) return decoder.finish();
+            return error.TruncatedFrame;
+        }
+
+        pub fn trailingLen(decoder: *const Codec) Codec.Error!usize {
+            if (wrapped) return decoder.trailingPrefix().len;
+            var suffix: [8]u8 = undefined;
+            return (try decoder.copyTrailingInput(&suffix)).len;
+        }
+
+        pub fn canRetry(_: *const Codec, err: Codec.Error) bool {
+            return err == error.NeedDictionary;
+        }
+    };
 }
 
-fn validateStorage(options: RangeOptions, history: []u8, input_scratch: []u8, expected_output_len: ?Count, max_output_len: Count) PumpError!void {
+fn validateStorage(options: RangeOptions, history: []u8, input_scratch: []u8, expected_output_len: ?Count, max_output_len: Count) core.Error!void {
     if (input_scratch.len == 0) return error.OutputTooSmall;
     if (overlaps(history, input_scratch)) return error.InvalidBlockPlan;
     if (options.input_len) |len| _ = try absolute(options.input_offset, len);
@@ -279,8 +174,4 @@ fn validateStorage(options: RangeOptions, history: []u8, input_scratch: []u8, ex
         if (len > max_output_len) return error.InvalidBlockPlan;
         _ = try absolute(options.output_offset, len);
     }
-}
-
-fn absolute(base: u64, relative: u64) error{IntegerOverflow}!u64 {
-    return std.math.add(u64, base, relative) catch error.IntegerOverflow;
 }

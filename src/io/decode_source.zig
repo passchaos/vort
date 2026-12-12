@@ -1,0 +1,163 @@
+//! Drive one incremental decoder that publishes borrowed output spans.
+const std = @import("std");
+const core = @import("../core.zig");
+const byte_source = @import("source.zig");
+const byte_sink = @import("sink.zig");
+const Count = core.StreamCount;
+const count = core.stream_count;
+
+pub const RangeOptions = struct {
+    input_offset: u64 = 0,
+    input_len: ?u64 = null,
+    output_offset: u64 = 0,
+};
+
+pub const Result = struct {
+    /// Compressed bytes belonging to the completed stream or member sequence.
+    input_read: Count,
+    output_written: Count,
+    next_input_offset: u64,
+    next_output_offset: u64,
+};
+
+pub const Snapshot = struct {
+    /// Bytes accepted by the codec, including any whole-byte lookahead.
+    input_read: Count,
+    decoded_output: Count,
+    output_written: Count,
+    buffered_input: usize,
+    pending_output: usize,
+    done: bool,
+};
+
+pub fn Transport(comptime Driver: type) type {
+    return struct {
+        const Self = @This();
+        pub const Error = Driver.Decoder.Error || byte_source.Error || byte_sink.Error;
+
+        input_start: usize = 0,
+        input_end: usize = 0,
+        source_end: ?u64 = null,
+        pending: []const u8 = &.{},
+        written: Count = 0,
+        need_input: bool = true,
+        frame_bytes: ?Count = null,
+        completed: ?Result = null,
+        failure: ?Error = null,
+
+        pub fn snapshot(self: *const Self, decoder: *const Driver.Decoder) Snapshot {
+            return .{
+                .input_read = Driver.inputRead(decoder),
+                .decoded_output = Driver.decodedOutput(decoder),
+                .output_written = self.written,
+                .buffered_input = self.input_end - self.input_start,
+                .pending_output = self.pending.len,
+                .done = self.completed != null,
+            };
+        }
+
+        /// Pending output is always drained before the codec or input changes.
+        pub fn pump(self: *Self, decoder: *Driver.Decoder, receiver: []const u8, range: RangeOptions, scratch: []u8, allow_trailing_data: bool, source: byte_source.Source, sink: byte_sink.Sink) Error!Result {
+            if (self.completed) |result| return result;
+            if (self.failure) |err| return err;
+            try Driver.admit(decoder, receiver, scratch);
+            if (sink.max_write_size == 0) return error.SinkWriteFailed;
+            if (self.source_end == null) {
+                const end = if (range.input_len) |len| try absolute(range.input_offset, len) else source.len;
+                if (end < range.input_offset or end > source.len) return error.TruncatedFrame;
+                if (source.max_read_size == 0) return error.SourceReadFailed;
+                self.source_end = end;
+            }
+            const end = self.source_end.?;
+            while (true) {
+                if (self.pending.len != 0) try self.drain(sink, range.output_offset);
+                if (self.frame_bytes) |input_read| {
+                    const next_input_offset = try absolute(range.input_offset, input_read);
+                    if (!allow_trailing_data and next_input_offset != end) return self.reject(error.TrailingData);
+                    const result: Result = .{
+                        .input_read = input_read,
+                        .output_written = self.written,
+                        .next_input_offset = next_input_offset,
+                        .next_output_offset = try absolute(range.output_offset, self.written),
+                    };
+                    self.completed = result;
+                    return result;
+                }
+                const prior_input = Driver.inputRead(decoder);
+                if (self.need_input and self.input_start == self.input_end) {
+                    const offset = try absolute(range.input_offset, prior_input);
+                    if (offset == end) {
+                        Driver.finishAtEnd(decoder) catch |err| return self.rejectDecode(decoder, err);
+                        try self.finishFrame(decoder);
+                        continue;
+                    }
+                    try self.read(source, scratch, offset, end);
+                }
+
+                const stepped = Driver.step(decoder, scratch[self.input_start..self.input_end]) catch |err| {
+                    self.input_start += @intCast(Driver.inputRead(decoder) - prior_input);
+                    return self.rejectDecode(decoder, err);
+                };
+                self.input_start += stepped.progress.input_read;
+                self.pending = stepped.output;
+                self.need_input = stepped.status == .need_input;
+                if (stepped.status == .done) {
+                    try self.finishFrame(decoder);
+                } else if (stepped.progress.input_read == 0 and stepped.progress.output_written == 0 and
+                    (!self.need_input or self.input_start != self.input_end))
+                {
+                    return self.reject(error.InvalidStreamState);
+                }
+            }
+        }
+
+        fn finishFrame(self: *Self, decoder: *const Driver.Decoder) Error!void {
+            const trailing = Driver.trailingLen(decoder) catch |err| return self.reject(err);
+            self.frame_bytes = std.math.sub(Count, Driver.inputRead(decoder), count.fromLocal(trailing)) catch
+                return self.reject(error.InvalidStreamState);
+        }
+
+        fn read(self: *Self, source: byte_source.Source, scratch: []u8, offset: u64, end: u64) Error!void {
+            if (source.max_read_size == 0) return error.SourceReadFailed;
+            const limit = @min(source.len, end);
+            if (offset >= limit) return self.reject(error.TruncatedFrame);
+            const size = count.bounded(limit - offset, @min(scratch.len, source.max_read_size));
+            const n = try source.read_at(source.context, offset, scratch[0..size]);
+            if (n == 0) return self.reject(error.TruncatedFrame);
+            if (n > size) return error.SourceReadFailed;
+            self.input_start = 0;
+            self.input_end = n;
+            self.need_input = false;
+        }
+
+        fn drain(self: *Self, sink: byte_sink.Sink, output_offset: u64) Error!void {
+            while (self.pending.len != 0) {
+                const offset = try absolute(output_offset, self.written);
+                const size = count.bounded(std.math.maxInt(u64) - offset, @min(self.pending.len, sink.max_write_size));
+                if (size == 0) return self.reject(error.IntegerOverflow);
+                const n = try sink.write_at(sink.context, offset, self.pending[0..size]);
+                if (n == 0 or n > size) return error.SinkWriteFailed;
+                self.written = try count.addLocal(self.written, n);
+                self.pending = self.pending[n..];
+            }
+        }
+
+        fn rejectDecode(self: *Self, decoder: *const Driver.Decoder, err: Driver.Decoder.Error) Error {
+            if (Driver.canRetry(decoder, err)) return err;
+            return self.reject(err);
+        }
+
+        fn reject(self: *Self, err: Error) Error {
+            self.failure = err;
+            return err;
+        }
+    };
+}
+
+pub fn rangeOptions(options: anytype) RangeOptions {
+    return .{ .input_offset = options.input_offset, .input_len = options.input_len, .output_offset = options.output_offset };
+}
+
+pub fn absolute(base: u64, relative: u64) error{IntegerOverflow}!u64 {
+    return std.math.add(u64, base, relative) catch error.IntegerOverflow;
+}
