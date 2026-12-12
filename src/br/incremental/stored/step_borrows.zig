@@ -19,24 +19,26 @@ pub fn validateMetadata(self: anytype, metadata: []const u8) Error!void {
 /// New readers replace the completed stream's readers. Cleanup can still free
 /// old owned storage, and activation reports to the actual old budget profile
 /// before replacing it. Old dictionary and HQ observer borrows are not inherited.
-pub fn validateNextStream(self: anytype, options: anytype) Error!void {
+pub fn validateNextStream(self: anytype, options: anytype, transport_storage: []const []const u8) Error!void {
     try validateProfiles(self, &options);
     try validateProfiles(self, &self.memory_binding);
     try validateAllocatorProfile(self);
+    for (transport_storage) |bytes|
+        if (ownedOverlap(&options, bytes, true, false)) return error.InvalidBlockPlan;
     if (@hasField(@TypeOf(options.stream), "metadata"))
-        try protectNextStream(self, options, options.stream.metadata);
+        try protectNextStream(self, options, options.stream.metadata, transport_storage);
     if (@hasField(@TypeOf(options.stream), "shared_dictionary")) {
         const dictionary = options.stream.shared_dictionary;
-        try protectNextStream(self, options, try dictionaryDescriptorBytes(dictionary));
+        try protectNextStream(self, options, try dictionaryDescriptorBytes(dictionary), transport_storage);
         if (dictionary.prepared) |prepared| {
-            try protectNextStream(self, options, prepared);
+            try protectNextStream(self, options, prepared, transport_storage);
             if (prepared.matches(dictionary)) return;
         }
-        for (dictionary.raw_prefixes) |prefix| try protectNextStream(self, options, prefix);
+        for (dictionary.raw_prefixes) |prefix| try protectNextStream(self, options, prefix, transport_storage);
         if (dictionary.serialized) |view| {
             const view_bytes: []const u8 = std.mem.asBytes(view);
-            try protectNextStream(self, options, view_bytes);
-            try protectNextStream(self, options, view.encoded);
+            try protectNextStream(self, options, view_bytes, transport_storage);
+            try protectNextStream(self, options, view.encoded, transport_storage);
         }
     }
 }
@@ -47,9 +49,11 @@ fn validateAllocatorProfile(self: anytype) Error!void {
     }
 }
 
-fn protectNextStream(self: anytype, options: anytype, reader: anytype) Error!void {
+fn protectNextStream(self: anytype, options: anytype, reader: anytype, transport_storage: []const []const u8) Error!void {
     if (borrowOverlaps(reader, std.mem.asBytes(self)) or ownedOverlap(self, reader, false, false) or
         ownedOverlap(&options, reader, true, false)) return error.InvalidBlockPlan;
+    for (transport_storage) |bytes|
+        if (borrowOverlaps(reader, bytes)) return error.InvalidBlockPlan;
     if (self.memory_binding.lease) |lease| {
         if (lease.state) |state| {
             if (state.profile) |profile|

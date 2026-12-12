@@ -66,6 +66,22 @@ the acknowledged prefix and pending bytes. `input_read` counts plaintext,
 wire already returned by the encoder that may still be waiting for delivery.
 Offsets and those cumulative counts are 64-bit on all targets.
 
+## Reuse the encoder for another stream
+
+After `finish` succeeds, pass the next stream's incremental options to
+`nextStream`. The encoder retains its workspace and scratch, replaces the
+codec options and applies the new plaintext pledge. With the default zero
+`stream_offset`, each stream has its own header and final marker. Save each
+`finish` result's `next_output_offset` to identify the separate streams in
+the destination. The output base and `max_output_len` remain cumulative.
+
+`snapshot().stream_input` and `stream_output_written` describe the current
+stream. `stream_count` advances only after the sink accepts all final bytes.
+A short final write must complete through `finish` before `nextStream` can
+advance. Rejected options leave the completed stream available through
+`finish`. New metadata, dictionary storage and profiles must be disjoint
+from input scratch and the encoder state.
+
 The adapter drives the same logical operations as `BrotliEncoderCompressStream`.
 The reference CLI uses `PROCESS` for successive input, `EMIT_METADATA` for
 its comment block and `FINISH` when input ends.
@@ -74,6 +90,7 @@ its comment block and `FINISH` when input ends.
 ```sh
 zig build -j2 test-br-source-encode test-br-source-encode-wasm
 zig build -j2 test-br-input-pledge test-br-input-pledge-wasm
+zig build -j2 test-br-source-next-stream test-br-source-next-stream-wasm
 zig build -j2 -Dtarget=x86-linux test-br-source-encode
 zig build -j2 run-br-encoder-take-output-diff
 ```

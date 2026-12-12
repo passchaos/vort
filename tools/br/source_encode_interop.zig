@@ -98,7 +98,7 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer, reference: *con
         };
     }
     try out.print(
-        "br_source_encode_interop=ok encoders=3 input_pledge_cases=3 libbrotli_metadata_callbacks={} plaintext={d} metadata={d}\n",
+        "br_source_encode_interop=ok encoders=3 input_pledge_cases=3 next_stream_cases=3 libbrotli_metadata_callbacks={} plaintext={d} metadata={d}\n",
         .{ set_metadata != null, plaintext.len, metadata.len },
     );
 }
@@ -174,6 +174,7 @@ fn verifyEncoder(
     try expectFailure(encoder.finish(sink), error.SinkWriteFailed);
     if (output.fail_at != null or output.written != finish_failure or encoder.snapshot().output_written != finish_failure)
         return error.FinishRetryProgressMismatch;
+    try expectFailure(encoder.nextStream(.{}), error.InvalidStreamState);
     const result = try encoder.finish(sink);
     const finished = encoder.snapshot();
     if (!finished.done or finished.input_read != plaintext.len or finished.metadata_read != metadata.len or
@@ -187,6 +188,22 @@ fn verifyEncoder(
         return error.CallbackScheduleMismatch;
 
     try decodeReference(reference, set_metadata, output.bytes[0..output.written], flush_end, metadata_end);
+
+    const first_wire_len = output.written;
+    try encoder.nextStream(.{ .block_len = 31, .expected_input_len = suffix.len });
+    var next_input: Input = .{ .bytes = suffix };
+    try encoder.writeSource(next_input.source(), .{ .offset = source_offset, .len = suffix.len }, sink);
+    const next = try encoder.finish(sink);
+    const state = encoder.snapshot();
+    const wire = output.bytes[first_wire_len..output.written];
+    if (state.stream_count != 2 or state.stream_input != suffix.len or state.stream_output_written != wire.len or
+        next.input_read != plaintext.len + suffix.len or next.metadata_read != metadata.len or
+        next.output_written != output.written or next.next_output_offset != output_offset + output.written)
+        return error.NextStreamProgressMismatch;
+    var decoded: [suffix.len]u8 = undefined;
+    var decoded_len: usize = decoded.len;
+    if (reference.decompress(wire.len, wire.ptr, &decoded_len, &decoded) != 1 or decoded_len != suffix.len or
+        !std.mem.eql(u8, &decoded, suffix)) return error.NextStreamReferenceMismatch;
 }
 
 fn expectFailure(outcome: anytype, expected: anyerror) !void {

@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Brotli callback encoders can reuse workspace for independent streams with
+  separate codec options and plaintext pledges. Sink offsets and limits are
+  cumulative. [Brotli source reuse](formats/brotli-source-encode.md#reuse-the-encoder-for-another-stream)
 - Brotli incremental and callback encoders accept an exact plaintext length
   across multiple ranges. Oversized offers are rejected before I/O and an
   early finish can be retried after supplying the missing bytes.

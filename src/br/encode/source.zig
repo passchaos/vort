@@ -22,6 +22,12 @@ const SourceSnapshot = struct {
     encoded_output: u64,
     /// Bytes acknowledged by the sink.
     output_written: u64,
+    /// Plaintext accepted in the current stream.
+    stream_input: u64 = 0,
+    /// Bytes of the current stream acknowledged by the sink.
+    stream_output_written: u64 = 0,
+    /// Streams whose final wire bytes have been acknowledged by the sink.
+    stream_count: u64 = 0,
     buffered_input: usize,
     pending_output: usize,
     done: bool,
@@ -84,6 +90,9 @@ pub fn Encoder(comptime Incremental: type) type {
                 .metadata_read = self.metadata_read,
                 .encoded_output = encoded.output_written,
                 .output_written = self.output_written,
+                .stream_input = encoded.stream_input,
+                .stream_output_written = encoded.stream_output - self.pending.len,
+                .stream_count = if (encoded.done and self.state != .done) encoded.stream_index else encoded.stream_count,
                 .buffered_input = self.input_end - self.input_start,
                 .pending_output = self.pending.len + encoded.pending_output,
                 .done = self.state == .done,
@@ -131,6 +140,19 @@ pub fn Encoder(comptime Incremental: type) type {
                 .output_written = self.output_written,
                 .next_output_offset = try count.add(self.output_offset, self.output_written),
             };
+        }
+
+        /// Start another stream with retained buffers after the sink has
+        /// acknowledged all of the preceding stream's final wire bytes.
+        /// Plaintext pledges and codec options are scoped to the new stream.
+        pub fn nextStream(self: *Self, options: Incremental.Options) Error!void {
+            if (self.state != .done) return error.InvalidStreamState;
+            const receiver = std.mem.asBytes(self);
+            if (overlaps(receiver, self.scratch)) return error.InvalidBlockPlan;
+            try self.encoder.nextStreamWithStorage(options, &.{ receiver, self.scratch });
+            self.input_start = 0;
+            self.input_end = 0;
+            self.state = .ready;
         }
 
         fn writeInput(self: *Self, kind: InputKind, source: byte_source.Source, range: InputRange, sink: byte_sink.Sink) Error!void {

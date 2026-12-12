@@ -2635,6 +2635,10 @@ test "Brotli source input pledge contracts" {
     try @import("br/encode/source_input_pledge_tests.zig").contracts(@This());
 }
 
+test "Brotli source next stream contracts" {
+    try @import("br/encode/source_next_stream_tests.zig").contracts(@This());
+}
+
 test "Brotli incremental input pledge contracts" {
     try @import("br/incremental/stored/input_pledge_tests.zig").contracts(@This());
 }

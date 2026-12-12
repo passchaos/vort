@@ -129,9 +129,15 @@ pub fn Encoder(comptime Codec: type) type {
             self.total_output = 0;
         }
         pub fn nextStream(self: *Self, options: Options) Error!void {
+            return self.nextStreamWithStorage(options, &.{});
+        }
+
+        /// Internal transport entry that admits the next borrow set before
+        /// activation can write to profiles or release retained workspace.
+        pub fn nextStreamWithStorage(self: *Self, options: Options, transport_storage: []const []const u8) Error!void {
             if (!self.done or self.pending_offset != self.pending.items.len) return error.InvalidBlockPlan;
             _ = try resolveBlockLen(options);
-            try step_borrows.validateNextStream(self, options);
+            try step_borrows.validateNextStream(self, options, transport_storage);
             _ = self.memory_binding.activate(Codec, self.allocator, &self.codec_state, options.stream, self.plain.capacity, self.pending.capacity) catch |err|
                 return @errorCast(self.memory_binding.mapError(err));
             self.resetStream(options);
