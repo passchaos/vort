@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zstd serial incremental encoding can borrow a stable input allocation
+  for both current blocks and retained matching history.
+  [Stable input](formats/zstd-stable-input.md)
 - Zstd serial, parallel and callback encoders can verify an input length
   pledge while omitting the frame content-size field.
   [Source encoding pledges](formats/zstd-source-encode.md#pledges-limits-and-retry)

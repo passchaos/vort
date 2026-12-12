@@ -428,6 +428,7 @@ pub fn main(init: std.process.Init) !void {
     try out.flush();
     try @import("source_encode_interop.zig").verify(allocator, out, &runtime);
     try @import("hidden_pledge_interop.zig").verify(allocator, out, &runtime);
+    try @import("stable_input_interop.zig").verify(allocator, out, &runtime);
     try @import("source_skippable_encode_interop.zig").verify(allocator, out, &runtime);
     try out.flush();
 

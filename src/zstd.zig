@@ -2665,6 +2665,10 @@ test "Zstd hidden input pledge contracts" {
     try @import("zstd/incremental/encoder/hidden_pledge_tests.zig").contracts(@This());
 }
 
+test "Zstd stable input contracts" {
+    try @import("zstd/incremental/encoder/stable_input_tests.zig").contracts(@This());
+}
+
 test "Zstd source encode skippable contracts" {
     try @import("zstd/source/encode_skippable_tests.zig").contracts(@This());
 }
