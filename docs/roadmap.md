@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Native Zstd data frames can encode source ranges through a retryable byte
+  sink, with borrowed wire, exact size pledges and workspace reuse.
+  [Callback encoding](formats/zstd-source-encode.md)
 - Stored, planned and static-dictionary Brotli encoders support resumable
   source-to-sink data and metadata, with explicit flush and finish.
   [Callback encoding](formats/brotli-source-encode.md)

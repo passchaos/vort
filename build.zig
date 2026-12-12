@@ -945,6 +945,9 @@ pub fn build(b: *std.Build) void {
     const zstd_sequence_literals_wasm = b.step("check-zstd-sequence-literals-wasm", "Compile Zstd sequence and literal input contracts for WASI");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_sequence_literals_wasm, "zstd", "zstd-sequence-literals", "Zstd sequence literals encoding", "Validate Zstd encoding from sequences and packed literals");
     wasm_check_step.dependOn(zstd_sequence_literals_wasm);
+    const zstd_source_encode_wasm = b.step("check-zstd-source-encode-wasm", "Compile Zstd callback encoding contracts for WASI");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_source_encode_wasm, "zstd", "zstd-source-encode", "Zstd source encode contracts", "Validate resumable Zstd source-to-sink encoding");
+    wasm_check_step.dependOn(zstd_source_encode_wasm);
     wasm_check_step.dependOn(@import("build/puffin_dynamic_bounds.zig").register(b, target, optimize));
     const zstd_test_filter = b.option(
         []const u8,

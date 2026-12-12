@@ -2937,6 +2937,7 @@ pub const ZstdNativeFrameEncodeScratchResult = zstd.NativeFrameEncodeScratchResu
 pub const ZstdNativeFrameEncoder = zstd.NativeFrameEncoder;
 pub const ZstdLevelFrameEncoder = zstd.LevelFrameEncoder;
 pub const ZstdNativeIncrementalFrameEncoder = zstd.NativeIncrementalFrameEncoder;
+pub const ZstdSourceEncoder = zstd.SourceEncoder;
 pub const ZstdNativeIncrementalParallelFrameEncoder = zstd.NativeIncrementalParallelFrameEncoder;
 pub const ZstdIncrementalParallelOptions = zstd.IncrementalParallelOptions;
 pub const ZstdIncrementalParallelProfile = zstd.IncrementalParallelProfile;

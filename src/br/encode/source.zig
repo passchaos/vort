@@ -3,14 +3,9 @@ const std = @import("std");
 const count = @import("../../core.zig").stream_count;
 const byte_source = @import("../../io/source.zig");
 const byte_sink = @import("../../io/sink.zig");
+const transport = @import("../../io/encode_source.zig");
 const step_borrows = @import("../incremental/stored/step_borrows.zig");
 const overlaps = @import("../encoder/hq_codec/alias.zig").overlaps;
-
-const SourceRange = struct {
-    offset: u64 = 0,
-    /// Null admits the remaining bytes in the source.
-    len: ?u64 = null,
-};
 
 const SourceResult = struct {
     input_read: u64,
@@ -34,10 +29,7 @@ const SourceSnapshot = struct {
 const InputKind = enum { plaintext, metadata };
 const ActiveInput = struct {
     kind: InputKind,
-    source: byte_source.Source,
-    start: u64,
-    end: u64,
-    next: u64,
+    cursor: transport.Input,
 };
 
 pub fn Encoder(comptime Incremental: type) type {
@@ -49,7 +41,7 @@ pub fn Encoder(comptime Incremental: type) type {
             output_offset: u64 = 0,
             max_output_len: u64 = std.math.maxInt(u64),
         };
-        pub const InputRange = SourceRange;
+        pub const InputRange = transport.InputRange;
         pub const Snapshot = SourceSnapshot;
         pub const Result = SourceResult;
 
@@ -141,11 +133,10 @@ pub fn Encoder(comptime Incremental: type) type {
 
         fn writeInput(self: *Self, kind: InputKind, source: byte_source.Source, range: InputRange, sink: byte_sink.Sink) Error!void {
             if (self.state != .ready and self.state != .input) return error.InvalidStreamState;
-            const end = if (range.len) |len| try count.add(range.offset, len) else source.len;
-            if (end < range.offset or end > source.len) return error.TruncatedFrame;
+            const input = try transport.Input.init(source, range);
             try self.admit(sink);
             if (self.state == .ready) {
-                const len = end - range.offset;
+                const len = input.end - input.start;
                 switch (kind) {
                     .plaintext => {
                         const total = try count.add(self.encoder.snapshot().input_read, len);
@@ -157,12 +148,10 @@ pub fn Encoder(comptime Incremental: type) type {
                         try self.encoder.beginMetadata(std.math.cast(usize, len) orelse return error.InvalidBlockPlan);
                     },
                 }
-                self.state = .{ .input = .{ .kind = kind, .source = source, .start = range.offset, .end = end, .next = range.offset } };
+                self.state = .{ .input = .{ .kind = kind, .cursor = input } };
             } else {
                 const active = &self.state.input;
-                if (active.kind != kind or active.start != range.offset or active.end != end or
-                    active.source.len != source.len or active.source.context != source.context or
-                    active.source.read_at != source.read_at) return error.InvalidStreamState;
+                if (active.kind != kind or !active.cursor.matches(input)) return error.InvalidStreamState;
             }
 
             try self.driveInput(kind, source, sink);
@@ -173,8 +162,11 @@ pub fn Encoder(comptime Incremental: type) type {
             while (true) {
                 try self.publish(sink);
                 if (kind == .metadata and !self.encoder.snapshot().metadata_pending) return;
-                const active = &self.state.input;
-                if (self.input_start == self.input_end and active.next != active.end) try self.read(source, active);
+                const cursor = &self.state.input.cursor;
+                if (self.input_start == self.input_end and cursor.next != cursor.end) {
+                    self.input_end = try cursor.read(source, self.scratch);
+                    self.input_start = 0;
+                }
                 const input = self.scratch[self.input_start..self.input_end];
                 switch (kind) {
                     .plaintext => {
@@ -186,7 +178,7 @@ pub fn Encoder(comptime Incremental: type) type {
                             .result => |stepped| {
                                 self.input_start += stepped.progress.input_read;
                                 if (stepped.status == .need_input and self.input_start == self.input_end) {
-                                    if (active.next == active.end) return;
+                                    if (cursor.next == cursor.end) return;
                                     continue;
                                 }
                                 if (stepped.status != .need_output or self.encoder.pendingOutputLen() == 0)
@@ -217,17 +209,6 @@ pub fn Encoder(comptime Incremental: type) type {
             }
         }
 
-        fn read(self: *Self, source: byte_source.Source, active: *ActiveInput) Error!void {
-            if (source.max_read_size == 0) return error.SourceReadFailed;
-            const size = count.bounded(active.end - active.next, @min(self.scratch.len, source.max_read_size));
-            const n = try source.read_at(source.context, active.next, self.scratch[0..size]);
-            if (n == 0) return error.TruncatedFrame;
-            if (n > size) return error.SourceReadFailed;
-            active.next += n;
-            self.input_start = 0;
-            self.input_end = n;
-        }
-
         fn publish(self: *Self, sink: byte_sink.Sink) Error!void {
             // A metadata span may point into input scratch. Keep it live and
             // unchanged until delivery, just like a span from the codec.
@@ -237,17 +218,7 @@ pub fn Encoder(comptime Incremental: type) type {
         }
 
         fn drain(self: *Self, sink: byte_sink.Sink) Error!void {
-            while (self.pending.len != 0) {
-                const left = self.max_output_len - self.output_written;
-                if (left == 0) return error.OutputLimitExceeded;
-                const offset = try count.add(self.output_offset, self.output_written);
-                const size = count.bounded(@min(left, std.math.maxInt(u64) - offset), @min(sink.max_write_size, self.pending.len));
-                if (size == 0) return error.IntegerOverflow;
-                const n = try sink.write_at(sink.context, offset, self.pending[0..size]);
-                if (n == 0 or n > size) return error.SinkWriteFailed;
-                self.output_written += n;
-                self.pending = self.pending[n..];
-            }
+            try transport.drain(sink, self.output_offset, self.max_output_len, &self.output_written, &self.pending);
         }
 
         fn validateScratch(self: *const Self) Error!void {

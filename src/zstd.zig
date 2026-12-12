@@ -2658,6 +2658,11 @@ test "Zstd magicless public contracts" {
     try @import("zstd_magicless_tests.zig").contracts(@This());
 }
 pub const NativeIncrementalFrameEncoder = incremental_encoder.Encoder(IncrementalEncoderCodec, IncrementalBlockEmitter);
+pub const SourceEncoder = @import("zstd/source/encode.zig").Encoder(NativeIncrementalFrameEncoder, NativeFrameOptions, NativeDictionary);
+
+test "Zstd source encode contracts" {
+    try @import("zstd/source/encode_tests.zig").contracts(@This());
+}
 pub const IncrementalParallelOptions = @import("zstd/incremental_parallel/types.zig").ParallelOptions;
 pub const IncrementalParallelProfile = @import("zstd/incremental_parallel/types.zig").Profile;
 pub const IncrementalParallelSnapshot = @import("zstd/incremental_parallel/types.zig").Snapshot;

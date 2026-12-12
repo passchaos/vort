@@ -426,6 +426,8 @@ pub fn main(init: std.process.Init) !void {
     const out = &stdout.interface;
     try out.print("libzstd={s} path={s}\n", .{ runtime.version(), path });
     try out.flush();
+    try @import("source_encode_interop.zig").verify(allocator, out, &runtime);
+    try out.flush();
 
     const main_plain = try allocator.alloc(u8, 2 * block_len + 1933);
     var random = std.Random.DefaultPrng.init(0x9c3aebc93d);

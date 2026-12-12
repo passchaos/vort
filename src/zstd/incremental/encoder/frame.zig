@@ -311,7 +311,7 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
             const id = if (retained) self.dictionary_id else null;
             const dictionary = if (retained) self.dictionary else null;
             const configured = if (retained) withPrefix(options, id orelse 0) else options;
-            try self.validateNextFrameBorrows(configured, dictionary);
+            try self.validateNextFrameBorrows(configured, dictionary, &.{});
             try Codec.validate(configured, expected, id);
             try self.bindAllocator(configured);
             self.resetFrame(configured, expected, id, dictionary);
@@ -330,7 +330,7 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
                 const selected = if (prefix.hasBytes(dictionary)) @as(?Codec.Dictionary, dictionary) else null;
                 const id: ?u32 = if (selected) |dict| dict.id else null;
                 const configured = withPrefix(options, id orelse 0);
-                try self.validateNextFrameBorrows(configured, selected);
+                try self.validateNextFrameBorrows(configured, selected, &.{});
                 try Codec.validate(configured, expected_input_len, id);
                 try self.bindAllocator(configured);
                 self.resetFrame(configured, expected_input_len, id, selected);
@@ -338,7 +338,7 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
                 return;
             }
             if (dictionary.id == 0 and !allow_zero_dictionary_id) return error.NeedDictionary;
-            try self.validateNextFrameBorrows(options, dictionary);
+            try self.validateNextFrameBorrows(options, dictionary, &.{});
             try Codec.validate(options, expected_input_len, dictionary.id);
             try self.bindAllocator(options);
             self.resetFrame(options, expected_input_len, dictionary.id, dictionary);
@@ -359,6 +359,38 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
                 .finishing = self.finishing,
                 .done = self.done,
             };
+        }
+
+        /// Wire queued by the normal frame step. Streamed skippable frames
+        /// use their own inline header and `stepSkippable`.
+        pub fn pendingOutputLen(self: *const Self) usize {
+            return self.pending.items.len - self.pending_offset;
+        }
+
+        /// Lend ready bytes until the next mutating call. Zero takes all ready
+        /// bytes. Step again after draining to acknowledge a flush or finish.
+        pub fn takeOutput(self: *Self, limit: usize) Error![]const u8 {
+            if (self.prefix_failure) |err| return err;
+            const available = self.pendingOutputLen();
+            const n = if (limit == 0) available else @min(limit, available);
+            if (n == 0) return &.{};
+            if (self.finishing and !self.skippable_only) _ = try count.addLocal(self.frame_count, 1);
+            return self.consumePending(n);
+        }
+
+        fn consumePending(self: *Self, n: usize) Error![]const u8 {
+            const next_output = try count.addLocal(self.total_output, n);
+            const next_stream_output = try count.addLocal(self.stream_output, n);
+            const bytes = self.pending.items[self.pending_offset..][0..n];
+            self.pending_offset += n;
+            self.total_output = next_output;
+            self.stream_output = next_stream_output;
+            if (self.pending_offset == self.pending.items.len) {
+                // Keep the borrowed bytes live even after emptying the list.
+                self.pending.items.len = 0;
+                self.pending_offset = 0;
+            }
+            return bytes;
         }
         pub fn finish(self: *Self) void {
             if (self.streamed_skippable != null) return;
@@ -488,8 +520,18 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
             if (self.dictionary) |dictionary| try admission.dictionary(dictionary);
             try self.validateOwnedBorrows(&admission);
         }
-        fn validateNextFrameBorrows(self: *const Self, options: Codec.Options, dictionary: ?Codec.Dictionary) Error!void {
-            var admission = try step_borrows.Admission.init("", &.{}, options);
+
+        /// Admit scratch as writable before a callback fills it with input.
+        pub fn validateSourceScratch(self: *const Self, scratch: []u8) Error!void {
+            try self.validateStepBorrows(&.{}, scratch);
+        }
+
+        pub fn validateNextFrameSourceScratch(self: *const Self, options: Codec.Options, dictionary: ?Codec.Dictionary, scratch: []u8) Error!void {
+            try self.validateNextFrameBorrows(options, dictionary, scratch);
+        }
+
+        fn validateNextFrameBorrows(self: *const Self, options: Codec.Options, dictionary: ?Codec.Dictionary, output: []u8) Error!void {
+            var admission = try step_borrows.Admission.init("", output, options);
             // An exclusive lease replaces its profile before configure reports.
             // A shared lease retains its external owner's profile binding.
             if (self.allocation.shared) if (self.allocation.lease) |lease| if (lease.state) |state| {
@@ -535,19 +577,13 @@ pub fn Encoder(comptime Codec: type, comptime BlockEmitter: type) type {
             var output_written: usize = 0;
             defer progress.* = .{ .input_read = input_read, .output_written = output_written };
             while (true) {
-                if (self.pending_offset != self.pending.items.len) {
-                    const remaining = self.pending.items[self.pending_offset..];
-                    const n = @min(output.len - output_written, remaining.len);
-                    const next_output = try count.addLocal(self.total_output, n);
-                    const next_stream_output = try count.addLocal(self.stream_output, n);
-                    @memcpy(output[output_written..][0..n], remaining[0..n]);
-                    self.pending_offset += n;
+                const available = self.pendingOutputLen();
+                if (available != 0) {
+                    const n = @min(output.len - output_written, available);
+                    const bytes = try self.consumePending(n);
+                    @memcpy(output[output_written..][0..n], bytes);
                     output_written += n;
-                    self.total_output = next_output;
-                    self.stream_output = next_stream_output;
-                    if (self.pending_offset != self.pending.items.len) return result(input_read, output_written, .need_output);
-                    self.pending.clearRetainingCapacity();
-                    self.pending_offset = 0;
+                    if (n != available) return result(input_read, output_written, .need_output);
                     if (output_written == output.len and output.len != 0) return result(input_read, output_written, .need_output);
                 }
                 if (self.skippable_only) {
