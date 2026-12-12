@@ -4411,3 +4411,14 @@ controls clear 0.98x. Vort reaches 25.32% of libzstd 1.6.0 on the
 64 KiB matrix. Both earlier CPU 15 trials exceeded the sibling busy
 limit. All samples are retained alongside the CPU 3 trial.
 [Paired samples, profiles and replay](decode/zstd-source-sequence-20261213/README.md)
+
+## Zstd Source resident single literals (2026-12-13)
+
+`689153a` consumes single-byte literals from the already initialized
+page and reuses the executor's workspace disjointness proof for staged
+copies. The matched 64 KiB Source matrix gains 1.06799x and reaches
+27.10% of libzstd 1.6.0. The 4 KiB group gains 1.05449x.
+Full-file `x-ray` L19 improves 1.25420x. The initial `dickens`
+point estimate of 0.95740x and independent 1.03301x repeat are
+both retained. All eight caller-buffer controls pass 0.98x.
+[Paired samples, isolation and replay](decode/zstd-source-single-literal-20261213/README.md)
