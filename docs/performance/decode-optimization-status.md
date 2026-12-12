@@ -4,7 +4,18 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
-## Latest complete three-codec baseline, 2026-12-10
+## Latest complete three-codec baseline, 2026-12-12
+
+The [frozen ed61961 matrix](decode/current-baseline-20261212/README.md)
+reuses the inputs and libraries from December 10. Its 360 rows retain
+1,080 timed child reports and 362 isolation checkpoints. Single-thread
+matched cold throughput is 87.53% of libdeflate 1.26, 83.74% of libzstd 1.6.0,
+and 84.23% of libbrotli 1.2.0. The matched prepared Zstd result is 85.67%.
+The weakest measured cold conditions are Deflate `mr` 64 KiB L6,
+Zstd `nci` 64 KiB L19, and full Brotli `samba` q11. These are the public
+caller-buffer APIs on the pinned i7-10700K development host.
+
+## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
 contains 72 cold rows per codec, plus separately labeled lifecycle comparisons.
