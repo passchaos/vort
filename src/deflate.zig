@@ -538,6 +538,10 @@ test "Deflate encoder history export contracts" {
     try @import("deflate/incremental/tests/encoder_history_export.zig").contracts(@This());
 }
 
+test "Deflate encoder append dictionary contracts" {
+    try @import("deflate/incremental/tests/encoder_append_dictionary.zig").contracts(@This());
+}
+
 pub const RawDeflateIncrementalStoredDecoder = incremental_stored_decoder.Decoder;
 pub const RawDeflateIncrementalFixedLiteralDecoder = incremental_fixed_literal_decoder.Decoder;
 pub const RawDeflateSourceDecoder = @import("deflate/decode/source.zig").Decoder(RawDeflateIncrementalFixedLiteralDecoder);
@@ -547,6 +551,10 @@ pub const BlockRestartPoint = @import("deflate/incremental/block_restart.zig").P
 
 test "Deflate source decode contracts" {
     try @import("deflate/decode/source_tests.zig").contracts(@This());
+}
+
+test "Deflate source block boundary contracts" {
+    try @import("deflate/decode/source_block_tests.zig").contracts(@This());
 }
 
 const IncrementalZlibDecoderCodec = struct {

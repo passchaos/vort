@@ -58,6 +58,23 @@ switch between copied and borrowed output. If a semantic block is already
 active, use `drainSemanticToCompact` to return to the compact decoder before
 requesting a borrow.
 
+### Pause at a raw block boundary
+
+`pumpToBlockBoundary(source, sink)` on Raw Deflate and Deflate64 delivers plaintext through the next
+nonfinal block. It returns `.block_boundary` with the exact compressed
+bit position and decoded offset relative to this raw stream. A final
+block produces `.done` with the usual stream result. Accepted lookahead
+and unread scratch bytes stay with the decoder.
+
+Retry the boundary operation with the same source range and sink after a
+short-write failure. The decoder reports the paused position once its
+preceding plaintext has been acknowledged. An ordinary `pump` returns
+`InvalidStreamState` while that boundary is pending. Call `appendDictionary(bytes)`
+before decoding any following block to extend history at that position.
+You can also append before the first pump. The source and sink offsets
+keep counting compressed bytes and decoded plaintext.
+[Encoding the matching boundary](deflate-dictionary-borrows.md#encoding-a-dictionary-insertion)
+
 ### Continue a raw stream with history
 
 After a successful `pump`, call

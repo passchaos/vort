@@ -76,6 +76,8 @@ pub fn main(init: std.process.Init) !void {
             try @import("encoder_retry_schedule.zig").verify(init.gpa, &stdout.interface);
         } else if (std.mem.eql(u8, arg, "--encoder-history")) {
             try @import("encoder_history_interop.zig").verify(init.gpa, &stdout.interface);
+        } else if (std.mem.eql(u8, arg, "--stream-dictionary")) {
+            try @import("stream_dictionary_interop.zig").verify(init.gpa, &stdout.interface);
         } else if (std.mem.eql(u8, arg, "--source-decode")) {
             try @import("source_decode_interop.zig").verify(init.gpa, &stdout.interface);
         } else if (std.mem.eql(u8, arg, "--wrapped-source-decode")) {

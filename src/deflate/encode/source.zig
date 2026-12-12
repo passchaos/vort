@@ -128,6 +128,17 @@ pub fn Encoder(comptime Incremental: type) type {
             return self.encoder.copyHistory(destination);
         }
 
+        /// Append out-of-band history at a delivered Raw Deflate block boundary.
+        /// Finish the previous flush, including all short sink writes, first.
+        pub fn appendDictionary(self: *Self, dictionary: []const u8) (Error || error{InvalidEncoderState})!void {
+            if (comptime wrapped) return error.InvalidStreamState;
+            if (dictionary.len == 0) return;
+            if (self.state != .ready or self.pending.len != 0) return error.InvalidStreamState;
+            if (overlaps(std.mem.asBytes(self), dictionary)) return error.InvalidBlockPlan;
+            try self.validateScratch();
+            try self.encoder.appendDictionary(dictionary);
+        }
+
         /// Feed a source range into the open stream. Retry a callback error
         /// with the same source and range, retaining both scratch and sink.
         pub fn writeSource(self: *Self, source: byte_source.Source, range: InputRange, sink: byte_sink.Sink) Error!void {

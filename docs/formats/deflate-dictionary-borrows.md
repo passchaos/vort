@@ -72,6 +72,45 @@ checks the decoded bytes and unchanged checkpoint on a raw stream whose second
 block requires both prior output and an appended byte. The same fixture is
 accepted by libz and zlib-ng using `inflateSetDictionary`.
 
+### Encoding a dictionary insertion
+
+The fixed and best Raw Deflate incremental encoders expose
+`appendDictionary(dictionary)` before input or at a drained block
+boundary. End the current block with `blockFlush`, `partialFlush`,
+`flush` or `fullFlush` and complete the flush before appending.
+`blockFlush` can leave an incomplete wire byte and the following block
+continues in that byte. The method copies the newest 32 KiB of the
+old history followed by the supplied dictionary. It updates the
+matcher's history while leaving plaintext and wire positions at the
+insertion boundary. An empty append is a no-op.
+
+Use the same bytes on the decoder at the matching block boundary.
+Carry the dictionary and insertion point out of band in the surrounding
+protocol. A partial append can combine the old plaintext, an initial
+preset and the injected bytes in one match. A dictionary of at least
+32 KiB supplies the entire window. An ordinary reset restores the
+initial preset, and a history-preserving reset carries the appended
+window forward.
+
+The encoder copies the dictionary through its tracked allocator and
+rejects aliases with encoder-owned mutable storage. It reports
+`InvalidEncoderState` when plaintext, pending wire, a flush or another
+control boundary still needs to complete. Capacity or allocation
+refusals preserve the current history and the bit writer.
+[zlib-ng encoder dictionary update](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/deflate.c#L431)
+
+For callback encoding, complete
+`RawDeflateSourceEncoder.flushWithMode(.block, sink)` before calling
+`appendDictionary`. The callback decoder can pause at the corresponding
+boundary and deliver its output before requesting a dictionary insertion.
+[Pausing callback decoding at a block](deflate-source-decode.md#pause-at-a-raw-block-boundary)
+
+```sh
+zig build -j2 test-deflate-encoder-append-dictionary test-deflate-source-block-boundary
+zig build -j2 test-deflate-encoder-append-dictionary-wasm test-deflate-source-block-boundary-wasm
+zig build -j2 run-deflate-stream-dictionary-diff
+```
+
 ### Handing off inside a semantic block
 
 Call `drainSemanticToCompact(output)` to stop at the end of the current

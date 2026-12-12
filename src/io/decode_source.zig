@@ -41,6 +41,7 @@ pub fn Transport(comptime Driver: type) type {
         pending: []const u8 = &.{},
         written: Count = 0,
         need_input: bool = true,
+        boundary_pending: bool = false,
         frame_bytes: ?Count = null,
         completed: ?Result = null,
         failure: ?Error = null,
@@ -61,11 +62,13 @@ pub fn Transport(comptime Driver: type) type {
             return (try self.pumpUntil(decoder, receiver, range, scratch, allow_trailing_data, source, sink, step_context, null)).?;
         }
 
-        /// Return null at a codec boundary and keep lookahead for the next
-        /// pump. The boundary step must return no pending output.
-        pub fn pumpUntil(self: *Self, decoder: *Driver.Decoder, receiver: []const u8, range: RangeOptions, scratch: []u8, allow_trailing_data: bool, source: byte_source.Source, sink: byte_sink.Sink, step_context: anytype, comptime reached_boundary: ?*const fn (*const Driver.Decoder, Count) bool) Error!?Result {
+        /// Return null after delivering output through a codec boundary. A sink
+        /// failure keeps the boundary pending for the next boundary-aware pump.
+        pub fn pumpUntil(self: *Self, decoder: *Driver.Decoder, receiver: []const u8, range: RangeOptions, scratch: []u8, allow_trailing_data: bool, source: byte_source.Source, sink: byte_sink.Sink, step_context: anytype, comptime reached_boundary: anytype) Error!?Result {
+            const pause_at_boundary = @TypeOf(reached_boundary) != @TypeOf(null);
             if (self.completed) |result| return result;
             if (self.failure) |err| return err;
+            if (!pause_at_boundary and self.boundary_pending) return error.InvalidStreamState;
             try Driver.admit(decoder, receiver, scratch);
             if (sink.max_write_size == 0) return error.SinkWriteFailed;
             if (self.source_end == null) {
@@ -78,6 +81,10 @@ pub fn Transport(comptime Driver: type) type {
             const end = self.source_end.?;
             while (true) {
                 if (self.pending.len != 0) try self.drain(sink, range.output_offset);
+                if (self.boundary_pending) {
+                    self.boundary_pending = false;
+                    return null;
+                }
                 if (self.frame_bytes) |input_read| {
                     const next_input_offset = try absolute(range.input_offset, input_read);
                     if (!allow_trailing_data and next_input_offset != end) return self.reject(error.TrailingData);
@@ -108,10 +115,10 @@ pub fn Transport(comptime Driver: type) type {
                 self.input_start += stepped.progress.input_read;
                 self.pending = stepped.output;
                 self.need_input = stepped.status == .need_input;
-                if (reached_boundary) |reached| {
-                    if (reached(decoder, prior_input)) {
-                        std.debug.assert(self.pending.len == 0);
-                        return null;
+                if (pause_at_boundary) {
+                    if (reached_boundary(decoder, prior_input, stepped)) {
+                        self.boundary_pending = true;
+                        continue;
                     }
                 }
                 if (stepped.status == .done) {

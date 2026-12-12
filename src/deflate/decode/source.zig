@@ -4,6 +4,7 @@ const core = @import("../../core.zig");
 const byte_source = @import("../../io/source.zig");
 const byte_sink = @import("../../io/sink.zig");
 const overlaps = @import("../decoder/output_alias.zig").overlaps;
+const block_position = @import("../incremental/block_boundary_position.zig");
 const header_events = @import("../incremental/decoder/gzip_header_events.zig");
 const GzipMemberCheckpoint = @import("../incremental/decoder/gzip.zig").MemberCheckpoint;
 const Count = core.StreamCount;
@@ -25,17 +26,20 @@ const SourceOptions = struct {
 };
 
 pub fn Decoder(comptime Raw: type) type {
+    const SourceDriver = Driver(Raw, false);
     return struct {
         const Self = @This();
         pub const Error = Raw.Error || byte_source.Error || byte_sink.Error;
         pub const Options = SourceOptions;
         pub const Result = source_decode.Result;
         pub const Snapshot = source_decode.Snapshot;
+        pub const BlockResult = union(enum) { block_boundary: block_position.Position, done: Result };
 
         options: Options,
         raw: Raw,
         input_scratch: []u8,
-        transport: source_decode.Transport(Driver(Raw, false)) = .{},
+        transport: source_decode.Transport(SourceDriver) = .{},
+        dictionary_position: block_position.Position = block_position.atByte(0, 0),
 
         pub fn init(options: Options, history: []u8, input_scratch: []u8) Error!Self {
             return initWithDictionary(options, history, input_scratch, "");
@@ -66,8 +70,37 @@ pub fn Decoder(comptime Raw: type) type {
         /// Decode a single raw stream. Retry source or sink failures with the
         /// same stable input and destination offsets. The returned offsets
         /// delimit the stream and its delivered output for the caller.
+        /// A pending block pause requires `pumpToBlockBoundary`.
         pub fn pump(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!Result {
             return self.transport.pump(&self.raw, std.mem.asBytes(self), rangeOptions(self.options), self.input_scratch, true, source, sink, {});
+        }
+
+        /// Pause at the next nonfinal Deflate block boundary after delivering
+        /// its output. The position is relative to this raw stream. Retry a
+        /// failed boundary delivery with this method and the same sink offsets.
+        pub fn pumpToBlockBoundary(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!BlockResult {
+            if (try self.transport.pumpUntil(&self.raw, std.mem.asBytes(self), rangeOptions(self.options), self.input_scratch, true, source, sink, BlockStep{}, SourceDriver.reachedBlockBoundary)) |done|
+                return .{ .done = done };
+            const at = self.raw.blockBoundaryPosition() orelse unreachable;
+            self.dictionary_position = at;
+            // The raw decoder may still hold bits from the following block.
+            self.transport.need_input = false;
+            return .{ .block_boundary = at };
+        }
+
+        /// Append out-of-band bytes to the retained window before the first
+        /// block or after a delivered block boundary. Progress is unchanged.
+        pub fn appendDictionary(self: *Self, dictionary: []const u8) Error!void {
+            if (dictionary.len == 0) return;
+            if (self.transport.failure) |err| return err;
+            if (self.transport.pending.len != 0 or self.transport.boundary_pending or self.raw.phase != .block_header)
+                return error.InvalidStreamState;
+            const at = self.raw.blockBoundaryPosition() orelse return error.InvalidStreamState;
+            if (!std.meta.eql(at, self.dictionary_position)) return error.InvalidStreamState;
+            const receiver = std.mem.asBytes(self);
+            try SourceDriver.admit(&self.raw, receiver, self.input_scratch);
+            if (overlaps(receiver, dictionary)) return error.InvalidBlockPlan;
+            try self.raw.appendDictionary(dictionary);
         }
 
         /// Keep the delivered sliding window and start a new source range.
@@ -75,10 +108,11 @@ pub fn Decoder(comptime Raw: type) type {
         pub fn nextStreamKeepHistory(self: *Self, options: Options) Error!void {
             if (self.transport.completed == null) return error.InvalidStreamState;
             try validateStorage(rangeOptions(options), self.raw.history, self.input_scratch, options.expected_output_len, options.max_output_len);
-            try Driver(Raw, false).admit(&self.raw, std.mem.asBytes(self), self.input_scratch);
+            try SourceDriver.admit(&self.raw, std.mem.asBytes(self), self.input_scratch);
             self.raw.resetKeepHistoryWithOptions(try rawOptions(options));
             self.options = options;
             self.transport = .{};
+            self.dictionary_position = block_position.atByte(0, 0);
         }
     };
 }
@@ -170,7 +204,7 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
         /// Available at a gzip member boundary with its plaintext delivered.
         pub fn memberCheckpoint(self: *const Self) ?MemberCheckpoint {
             if (comptime !@hasDecl(Wrapped, "sourceGzipMemberCheckpoint")) return null;
-            if (self.transport.failure != null or self.transport.pending.len != 0) return null;
+            if (self.transport.failure != null or self.transport.pending.len != 0 or self.transport.boundary_pending) return null;
             const checkpoint = self.decoder.sourceGzipMemberCheckpoint() orelse return null;
             if (self.transport.written != checkpoint.output_written) return null;
             return checkpoint;
@@ -188,11 +222,14 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
     };
 }
 
+const BlockStep = struct {};
 const MemberStep = struct { observer: ?header_events.Observer };
 
 fn Driver(comptime Codec: type, comptime wrapped: bool) type {
     return struct {
+        const StepError = @typeInfo(@TypeOf(Codec.stepBorrowed)).@"fn".return_type.?;
         pub const Decoder = Codec;
+        pub const Step = @typeInfo(StepError).error_union.payload;
 
         fn isFresh(decoder: *const Codec) bool {
             if (@hasDecl(Codec, "isFreshForSource")) return decoder.isFreshForSource();
@@ -205,7 +242,9 @@ fn Driver(comptime Codec: type, comptime wrapped: bool) type {
         }
 
         pub fn admit(decoder: *const Codec, receiver: []const u8, scratch: []u8) Codec.Error!void {
-            if (overlaps(receiver, scratch) or overlaps(receiver, history(decoder))) return error.InvalidBlockPlan;
+            const storage = history(decoder);
+            if (overlaps(receiver, scratch) or overlaps(receiver, storage) or overlaps(scratch, storage))
+                return error.InvalidBlockPlan;
             if (@hasDecl(Codec, "validateSourceBorrows")) try decoder.validateSourceBorrows(receiver, scratch);
         }
 
@@ -219,8 +258,10 @@ fn Driver(comptime Codec: type, comptime wrapped: bool) type {
             return decoder.total_output;
         }
 
-        pub fn step(decoder: *Codec, input: []const u8, observer: anytype) @typeInfo(@TypeOf(Codec.stepBorrowed)).@"fn".return_type.? {
+        pub fn step(decoder: *Codec, input: []const u8, observer: anytype) StepError {
             const limit = history(decoder).len;
+            if (@TypeOf(observer) == BlockStep)
+                return decoder.stepBorrowedToBlockBoundary(input, limit);
             if (@TypeOf(observer) == MemberStep)
                 return decoder.stepBorrowedToMemberBoundary(input, limit, observer.observer);
             if (@TypeOf(observer) != void and @hasDecl(Codec, "stepBorrowedWithHeaderEvents"))
@@ -228,7 +269,11 @@ fn Driver(comptime Codec: type, comptime wrapped: bool) type {
             return decoder.stepBorrowed(input, limit);
         }
 
-        fn reachedMemberBoundary(decoder: *const Codec, prior_input: Count) bool {
+        fn reachedBlockBoundary(_: *const Codec, _: Count, stepped: Step) bool {
+            return stepped.block_boundary;
+        }
+
+        fn reachedMemberBoundary(decoder: *const Codec, prior_input: Count, _: Step) bool {
             const checkpoint = decoder.sourceGzipMemberCheckpoint() orelse return false;
             return checkpoint.input_read > prior_input;
         }

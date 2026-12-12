@@ -9,6 +9,10 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Raw Deflate encoders can append out-of-band dictionary bytes at a
+  drained block boundary. Callback decoders can pause and deliver the
+  block before installing the matching dictionary.
+  [In-stream dictionaries](formats/deflate-dictionary-borrows.md#encoding-a-dictionary-insertion)
 - Brotli q4–q11 one-shot and reusable encoders apply explicit meta-block
   lengths and carry ordinary entropy search controls into each block.
   [Explicit block length](formats/brotli-block-length.md)

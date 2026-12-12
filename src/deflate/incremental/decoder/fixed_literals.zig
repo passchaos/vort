@@ -127,6 +127,8 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
             status: core.StepResult.Status,
             /// Read-only until the decoder's next mutating call.
             output: []const u8,
+            /// Set at a nonfinal block end, even without byte progress.
+            block_boundary: bool = false,
         };
         pub const CloneError = clone_storage.Error;
         pub const CloneStorage = struct {
@@ -568,17 +570,28 @@ pub fn DecoderWithMode(comptime format: Format, comptime mode: SemanticMode, com
         /// semantic block with `drainSemanticToCompact` before switching from
         /// `step` to borrowed output.
         pub fn stepBorrowed(self: *Self, input: []const u8, limit: usize) Error!BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, .none);
+        }
+
+        /// Borrow one contiguous output span and stop at the next block boundary,
+        /// an input/output wait, or completion. `block_boundary` marks the pause.
+        pub fn stepBorrowedToBlockBoundary(self: *Self, input: []const u8, limit: usize) Error!BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, .block);
+        }
+
+        fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, comptime stop: block_position.StepStop) Error!BorrowedStepResult {
             if (self.phase == .fast_dynamic_block) return error.InvalidStreamState;
             if (self.history.len == 0) return error.OutputTooSmall;
             try step_borrows.validate(std.mem.asBytes(self), input, &.{}, self.history);
 
             const tail = self.history[self.history_pos..];
             const output = tail[0..@min(limit, tail.len)];
-            const stepped = try self.stepInternal(true, input, output, .none);
+            const stepped = try self.stepInternal(true, input, output, stop);
             return .{
                 .progress = stepped.progress,
                 .status = stepped.status,
                 .output = output[0..stepped.progress.output_written],
+                .block_boundary = stepped.block_boundary,
             };
         }
 
