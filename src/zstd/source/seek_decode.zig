@@ -337,7 +337,10 @@ pub fn Facade(comptime Decode: type) type {
                     if (dictionary_id) |id| id.* = layout.header.dictionary_id;
                     const parsed = try admit(part, layout, options);
                     var state: Decode.FrameState = undefined;
-                    var executor = try Decode.openFrame(parsed, workspace, options, part.entry.decompressed_size, &history, &state);
+                    var executor = try Decode.openFrame(parsed, workspace, options, .{
+                        .decoded_size = part.entry.decompressed_size,
+                        .collect_content_checksum = part.entry.checksum != null,
+                    }, &history, &state);
                     try drainSelection(part, scratch, &executor, try layout.available.end());
                 },
                 .legacy => |layout| {

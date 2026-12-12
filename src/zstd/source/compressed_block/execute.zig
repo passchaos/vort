@@ -98,14 +98,29 @@ fn copyPendingMatch(self: anytype) Error!void {
     if (self.written > self.staging.len or
         self.match_len > self.staging.len - self.written)
         return error.OutputTooSmall;
-    if (self.dictionary_history.len == 0 and self.match_offset != 0 and
-        self.match_offset <= @min(self.written, self.history.window))
-    {
-        // Growth admission bounds the frame position and match length.
-        // Workspace validation bounds window + match_len.
-        match_copy.append(self.staging, &self.written, self.written - self.match_offset, self.match_len);
-        self.phase = .sequence;
-        return;
+    const distance = self.match_offset;
+    if (self.dictionary_history.len == 0 and distance != 0) {
+        if (distance <= self.written) {
+            // Sequence admission bounds written by the block limit, which
+            // workspace validation bounds by the window.
+            std.debug.assert(self.written <= self.history.window);
+            match_copy.append(self.staging, &self.written, self.written - distance, self.match_len);
+            self.phase = .sequence;
+            return;
+        }
+        if (distance <= self.history.window) {
+            // While the distance reaches before staging, the ring's visible
+            // suffix starts distance - written bytes back. Admission and
+            // workspace checks already bound the frame and window arithmetic.
+            const back = distance - self.written;
+            const seed = @min(self.match_len, back);
+            try self.history.copyBack(back, self.staging[self.written..][0..seed]);
+            self.written += seed;
+            if (seed < self.match_len)
+                match_copy.append(self.staging, &self.written, 0, self.match_len - seed);
+            self.phase = .sequence;
+            return;
+        }
     }
     const available = try self.history.availableLenWithCurrent(
         self.dictionary_history.len,
@@ -126,6 +141,10 @@ fn copyPendingMatch(self: anytype) Error!void {
         self.match_len,
     );
     self.phase = .sequence;
+}
+
+test "Zstd source ring matches preserve staging and history" {
+    try @import("ring_match_tests.zig").contracts(copyPendingMatch);
 }
 
 fn copyTailAndCommit(self: anytype) Error!void {

@@ -317,6 +317,78 @@ fn checksumFailure(comptime Z: type) !void {
     try t.expect(!input.forbidden_read);
 }
 
+fn ignoredChecksumRetry(comptime Z: type) !void {
+    const plain = "ignored checksum";
+    var fixture: common.Fixture = .{};
+    common.appendDataHeader(&fixture, 0x24, null, plain.len);
+    common.appendRawBlock(&fixture, plain, true);
+    const footer = fixture.len;
+    common.appendChecksum(&fixture, plain);
+    fixture.storage[fixture.len - 1] ^= 1;
+
+    var storage: Storage(plain.len) = .{};
+    var output: [plain.len + 1]u8 = @splat(canary);
+    var target: TrackingSink = .{ .bytes = &output };
+    const sink = target.sink();
+    var input: common.TrackingSource = .{ .bytes = fixture.bytes(), .forbidden = &.{span(footer, fixture.len)} };
+    var source = input.source();
+    source.max_read_size = 1;
+    const options: Z.SourceSinkDecoder.Options = .{ .decode = .{ .ignore_checksum = true } };
+    var decoder: Z.SourceSinkDecoder = undefined;
+    try decoder.init(source, storage.workspace(Z), options);
+    const checkpoint = decoder.checkpoint();
+    try expectEvent(Z, &decoder, sink, .{ .block = .{
+        .frame_input_offset = 0,
+        .next_input_offset = footer,
+        .frame_output_written = plain.len,
+        .next_output_offset = plain.len,
+        .block_output_written = plain.len,
+        .block_count = 1,
+        .last_block = true,
+    } });
+    try t.expect(!input.forbidden_read);
+
+    // The final footer byte can fail after the other three have been read.
+    // Both errors leave the published block in place without completing the frame.
+    input.forbidden = &.{span(0, footer)};
+    const pending = decoder.snapshot();
+    try t.expectEqualDeep(Z.SourceSinkDecoder.Snapshot{
+        .next_input_offset = 0,
+        .next_output_offset = plain.len,
+        .output_written = plain.len,
+        .complete_output_written = 0,
+        .pending_output = 0,
+        .data_frames = 0,
+        .skippable_frames = 0,
+        .skippable_bytes = 0,
+        .done = false,
+    }, pending);
+    const writes = target.calls;
+    for ([_]common.Mode{ .fail, .zero }, [_]anyerror{ error.SourceReadFailed, error.TruncatedFrame }) |mode, err| {
+        const read = input.bytes_returned;
+        input.mode = mode;
+        input.fault_call = input.calls + 4;
+        try t.expectError(err, decoder.pumpNextBlock(sink));
+        try t.expectEqual(read + 3, input.bytes_returned);
+        try t.expectEqualDeep(pending, decoder.snapshot());
+        try t.expectEqualDeep(checkpoint, decoder.checkpoint());
+        try t.expectEqual(writes, target.calls);
+        try t.expect(!input.forbidden_read);
+    }
+
+    input.clearFault();
+    const read = input.bytes_returned;
+    const completed: Z.SourceStreamCheckpoint = .{ .compressed_offset = fixture.len, .decoded_len = plain.len, .data_frames = 1 };
+    try expectEvent(Z, &decoder, sink, .{ .element = resultAt(Z, options, completed) });
+    try t.expectEqual(read + 4, input.bytes_returned);
+    try t.expectEqualDeep(completed, decoder.checkpoint());
+    try t.expectEqual(@as(u64, plain.len), decoder.snapshot().complete_output_written);
+    try t.expectEqual(writes, target.calls);
+    try t.expect(!input.forbidden_read);
+    try t.expectEqualStrings(plain, output[0..plain.len]);
+    try t.expectEqual(canary, output[plain.len]);
+}
+
 fn verifiedModeRejection(comptime Z: type) !void {
     const plain = "verified";
     var fixture: common.Fixture = .{};
@@ -408,6 +480,7 @@ fn legacyBlock(comptime Z: type) !void {
 pub fn contracts(comptime Z: type) !void {
     try blocksAndElements(Z);
     try checksumFailure(Z);
+    try ignoredChecksumRetry(Z);
     try verifiedModeRejection(Z);
     try legacyBlock(Z);
 }

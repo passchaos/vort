@@ -497,7 +497,10 @@ pub fn Facade(comptime Support: type) type {
             parsed: Parsed,
             workspace: Workspace,
             options: Options,
-            container_decoded_size: ?Count,
+            container: ?struct {
+                decoded_size: Count,
+                collect_content_checksum: bool,
+            },
             history: *history_workspace.Binding,
             state: *Support.State,
         ) Error!FrameExecutor {
@@ -524,8 +527,9 @@ pub fn Facade(comptime Support: type) type {
                 workspace.sequence_page,
                 .{
                     .frame_decoded_max = options.frame_decoded_max,
-                    .container_decoded_size = container_decoded_size,
+                    .container_decoded_size = if (container) |entry| entry.decoded_size else null,
                     .ignore_checksum = options.ignore_checksum,
+                    .collect_content_checksum = if (container) |entry| entry.collect_content_checksum else false,
                     .max_block_size = options.max_block_size,
                 },
             );

@@ -48,6 +48,8 @@ pub const Limits = struct {
     container_decoded_size: ?Count = null,
     /// Consume the footer without comparing it to the decoded content hash.
     ignore_checksum: bool = false,
+    /// Retain the frame's decoded checksum for a container index.
+    collect_content_checksum: bool = false,
 };
 
 pub const Phase = enum {
@@ -99,6 +101,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
         staged_len: usize = 0,
         drain_offset: usize = 0,
         last_block: bool = false,
+        hash_content: bool,
         frame_end_offset: u64 = 0,
         failure: ?Error = null,
 
@@ -177,6 +180,8 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 .sequence_page = sequence_page,
                 .limits = limits,
                 .hasher = StreamingXxHash64.init(0),
+                .hash_content = limits.collect_content_checksum or
+                    (frame.header.has_checksum and !limits.ignore_checksum),
                 .next_header_offset = frame.first_block_offset,
             };
         }
@@ -250,7 +255,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
         /// The seek table and the normal frame footer use the same hash, but
         /// a seek table can carry a checksum even when the frame does not.
         pub fn frameContentChecksum(self: *Self) Error!u32 {
-            if (self.phase != .done) return error.InvalidStreamState;
+            if (self.phase != .done or !self.hash_content) return error.InvalidStreamState;
             return @truncate(self.hasher.final());
         }
 
@@ -348,7 +353,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             );
             try executor.execute();
             const committed = try executor.committedBytes();
-            self.hasher.update(committed);
+            if (self.hash_content) self.hasher.update(committed);
             self.staged_len = committed.len;
         }
 
@@ -359,7 +364,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 self.state.frame_decoded,
                 len,
             );
-            self.hasher.update(self.staging[0..len]);
+            if (self.hash_content) self.hasher.update(self.staging[0..len]);
             self.staged_len = len;
         }
 
@@ -401,13 +406,12 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 ) catch return error.IntegerOverflow;
                 var footer: [4]u8 = undefined;
                 try self.frame.available.readExact(relative, &footer);
-                const expected = std.mem.readInt(u32, &footer, .little);
-                const actual: u32 = @truncate(self.hasher.final());
-                try frame_checksum.validate(
-                    expected,
-                    actual,
-                    self.limits.ignore_checksum,
-                );
+                if (!self.limits.ignore_checksum) {
+                    std.debug.assert(self.hash_content);
+                    const expected = std.mem.readInt(u32, &footer, .little);
+                    const actual: u32 = @truncate(self.hasher.final());
+                    try frame_checksum.validate(expected, actual, false);
+                }
                 end = std.math.add(u64, end, footer.len) catch
                     return error.IntegerOverflow;
             }

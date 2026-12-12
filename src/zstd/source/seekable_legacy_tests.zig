@@ -18,18 +18,18 @@ const sentinel = 0xa5;
 fn archive(
     comptime Z: type,
     storage: []u8,
-    legacy: []const u8,
-    legacy_len: usize,
-    legacy_hash: u64,
+    middle: []const u8,
+    middle_len: usize,
+    middle_hash: u64,
 ) ![]u8 {
     var end: usize = 0;
-    for ([_][]const u8{ prefix_frame, legacy, suffix_frame }) |frame| {
+    for ([_][]const u8{ prefix_frame, middle, suffix_frame }) |frame| {
         @memcpy(storage[end..][0..frame.len], frame);
         end += frame.len;
     }
     const table_len = try Z.encodeNativeSeekTableInto(&.{
         .{ .compressed_size = prefix_frame.len, .decompressed_size = prefix.len, .checksum = @truncate(std.hash.XxHash64.hash(0, prefix)) },
-        .{ .compressed_size = @intCast(legacy.len), .decompressed_size = @intCast(legacy_len), .checksum = @truncate(legacy_hash) },
+        .{ .compressed_size = @intCast(middle.len), .decompressed_size = @intCast(middle_len), .checksum = @truncate(middle_hash) },
         .{ .compressed_size = suffix_frame.len, .decompressed_size = suffix.len, .checksum = @truncate(std.hash.XxHash64.hash(0, suffix)) },
     }, true, storage[end..]);
     return storage[0 .. end + table_len];
@@ -189,6 +189,44 @@ fn expectFrameFailure(
     try std.testing.expect(std.mem.allEqual(u8, output[published.len..], sentinel));
 }
 
+fn currentTableChecksum(comptime Z: type) !void {
+    const raw = "source";
+    const rle = "zzzz";
+    const plain = raw ++ rle;
+    const checksum = std.hash.XxHash64.hash(0, plain);
+    var frame: tracking.Fixture = .{};
+    tracking.appendDataHeader(&frame, 0x20, null, plain.len);
+    tracking.appendRawBlock(&frame, raw, false);
+    tracking.appendRleBlock(&frame, rle[0], rle.len, true);
+
+    var storage: [256]u8 = undefined;
+    var source: tracking.TrackingSource = .{ .bytes = try archive(Z, &storage, frame.bytes(), plain.len, checksum) };
+    var entries: [3]Z.NativeSeekTableEntry = undefined;
+    const index = try (try Z.openSourceSeekTable(source.source())).buildIndex(&entries);
+    const needed = try Z.sourceSeekableRangeRequirements(index, failure_offset, failure_len, .{});
+    try std.testing.expectEqual(@as(usize, raw.len), needed.range_scratch);
+    var arena = std.heap.ArenaAllocator.init(allocator);
+    defer arena.deinit();
+    const workspace = try workspaceFor(Z, arena.allocator(), needed);
+    var scratch: [raw.len]u8 = undefined;
+    var output: [failure_len + 1]u8 = @splat(sentinel);
+
+    // The seek-table checksum covers both blocks, although the requested
+    // intersection contains only the first block and the frame has no footer.
+    const outcome = Z.decodeSourceSeekableRangeIntoWithProgress(index, failure_offset, output[0..failure_len], workspace, &scratch, .{});
+    try std.testing.expectEqualDeep(Z.SourceSeekableRangeOutcome{ .complete = .{
+        .output_written = failure_len,
+        .next_decoded_offset = failure_offset + failure_len,
+        .frames_committed = 2,
+    } }, outcome);
+    try std.testing.expectEqualStrings(published ++ raw, output[0..failure_len]);
+    try std.testing.expectEqual(@as(u8, sentinel), output[failure_len]);
+
+    source.bytes = try archive(Z, &storage, frame.bytes(), plain.len, checksum ^ 1);
+    const bad_index = try (try Z.openSourceSeekTable(source.source())).buildIndex(&entries);
+    try expectFrameFailure(Z, bad_index, workspace, &scratch, .{}, error.ChecksumMismatch);
+}
+
 fn failures(comptime Z: type) !void {
     const fixture = v07.fixtures[0];
     const wire = try support.decodeHex(fixture.name ++ ".frame.hex");
@@ -258,5 +296,6 @@ pub fn contracts(comptime Z: type) !void {
     try unknownWindow(Z, early.fixtures_v01[0]);
     try unknownWindow(Z, early.fixtures_v02[2]);
     try unknownWindow(Z, early.fixtures_v03[0]);
+    try currentTableChecksum(Z);
     try failures(Z);
 }
