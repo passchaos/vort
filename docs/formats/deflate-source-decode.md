@@ -91,11 +91,19 @@ request pending. To use a registered raw or prepared dictionary or a dictionary
 set, configure a fresh `ZlibIncrementalDecoder` and adopt it with
 `ZlibSourceDecoder.initFromDecoder`.
 
+`ZlibOrGzipSourceDecoder` selects the wrapper from the first two bytes,
+including when they arrive in separate reads. Its `decodeSnapshot().format`
+reports the selected format. With concatenation enabled, subsequent members
+use the selected wrapper. A different wrapper remains available at
+`next_input_offset` when trailing data is allowed. Zlib dictionary requests
+can be resolved on the same decoder. A fresh `ZlibOrGzipIncrementalDecoder`
+with a configured dictionary or dictionary set can also be adopted.
+
 `ZlibIncrementalDecoder.stepBorrowed` and `GzipIncrementalDecoder.stepBorrowed`
 return the first nonempty output span with `.need_output`. Use the slice before
 the next decoder call, which can advance through the footer and begin a new
-member. Gzip's `stepBorrowedWithHeaderEvents` also supplies the existing header
-events.
+member. The automatic incremental decoder offers the same borrowed step.
+Gzip and automatic detection also expose `stepBorrowedWithHeaderEvents`.
 
 ```sh
 zig build -j2 test-deflate-source-decode test-deflate-borrowed-output
@@ -103,6 +111,7 @@ zig build -j2 test-deflate-source-decode-wasm test-deflate-borrowed-output-wasm
 zig build -j2 run-deflate-source-decode-diff
 zig build -j2 -Dzlib-ng-root="$HOME/Work/zlib-ng" run-deflate-source-decode-diff
 zig build -j2 test-deflate-wrapped-source-decode test-deflate-wrapped-source-decode-wasm
+zig build -j2 test-deflate-auto-source-decode test-deflate-auto-source-decode-wasm
 zig build -j2 run-deflate-wrapped-source-decode-diff
 zig build -j2 -Dzlib-ng-root="$HOME/Work/zlib-ng" run-deflate-wrapped-source-decode-diff
 ```

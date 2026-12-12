@@ -11,6 +11,7 @@ const step_borrows = @import("step_borrows.zig");
 const dictionary_borrows = @import("dictionary_borrows.zig");
 const history_export = @import("history_export.zig");
 const sync_recovery = @import("sync_recovery.zig");
+const wrapper_count = @import("wrapper_count.zig");
 const PreparedDictionary = @import("../../zlib/prepared_dictionary.zig").PreparedDictionary;
 
 pub fn Decoder(comptime Codec: type) type {
@@ -27,7 +28,9 @@ pub fn Decoder(comptime Codec: type) type {
         last_step_progress: core.Progress = .{},
 
         const Self = @This();
+        const RawDecoder = @FieldType(Codec.ZlibDecoder, "raw");
         pub const Error = Codec.Error;
+        pub const BorrowedStepResult = RawDecoder.BorrowedStepResult;
         pub const CloneError = Codec.ZlibDecoder.CloneError;
         pub const CloneStorage = Codec.ZlibDecoder.CloneStorage;
         pub const DictionarySet = Codec.DictionarySet;
@@ -189,6 +192,44 @@ pub fn Decoder(comptime Codec: type) type {
                 .zlib => .zlib,
                 .gzip => .gzip,
             };
+        }
+
+        pub fn isFreshForSource(self: *const Self) bool {
+            return self.active == .detecting and self.prefix_received == 0 and !self.detection_input_finished;
+        }
+
+        /// Detection accepts the prefix before replaying it into a wrapper.
+        pub fn sourceInputRead(self: *const Self) Count {
+            return switch (self.active) {
+                .detecting => self.prefix_received,
+                .zlib => |*decoder| @max(self.prefix_received, decoder.total_input),
+                .gzip => |*decoder| @max(self.prefix_received, decoder.total_input),
+            };
+        }
+
+        pub fn sourceOutputWritten(self: *const Self) Count {
+            return switch (self.active) {
+                .detecting => 0,
+                .zlib => |*decoder| decoder.total_output,
+                .gzip => |*decoder| decoder.total_output,
+            };
+        }
+
+        /// Borrowed output writes to the compact ring of the selected wrapper.
+        pub fn sourceHistory(self: *const Self) []u8 {
+            return switch (self.active) {
+                .detecting => self.history[0..RawDecoder.required_history_len],
+                .zlib => |*decoder| decoder.raw.history,
+                .gzip => |*decoder| decoder.raw.history,
+            };
+        }
+
+        /// Protect retained dictionary bytes and descriptor tables before a
+        /// source callback can write to scratch.
+        pub fn validateSourceBorrows(self: *const Self, receiver: []const u8, input_scratch: []u8) Error!void {
+            try self.configured_dictionary.validate(receiver, self.sourceHistory(), input_scratch);
+            if (self.active == .zlib)
+                try self.active.zlib.validateSourceBorrows(receiver, input_scratch);
         }
 
         pub fn requiredDictionaryId(self: *const Self) ?u32 {
@@ -356,6 +397,21 @@ pub fn Decoder(comptime Codec: type) type {
             return self.stepInternal(input, output, .none, observer);
         }
 
+        /// Decode at most `limit` bytes into one contiguous history span.
+        /// A nonempty span returns `.need_output`. Consume it before the next
+        /// mutating call. A zero limit permits input-only progress.
+        /// Input, decoder storage, and history must be disjoint. Drain an
+        /// active semantic raw block before switching to borrowed output.
+        pub fn stepBorrowed(self: *Self, input: []const u8, limit: usize) Error!BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, null);
+        }
+
+        /// Observe gzip headers during this step. The observer follows the
+        /// same lifetime and borrowing rules as `stepWithHeaderEvents`.
+        pub fn stepBorrowedWithHeaderEvents(self: *Self, input: []const u8, limit: usize, observer: HeaderObserver) Error!BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, observer);
+        }
+
         pub fn stepToBlockBoundary(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
             return self.stepInternal(input, output, .block, null);
         }
@@ -385,11 +441,48 @@ pub fn Decoder(comptime Codec: type) type {
             return self.stepInternal(input, output, .sync_point, observer);
         }
 
-        fn stepInternal(self: *Self, input: []const u8, output: []u8, stop: block_position.StepStop, observer: ?HeaderObserver) Error!core.StepResult {
+        fn checkDetectionInput(self: *Self, input: []const u8) Error!void {
             if (self.detection_input_finished) {
                 self.last_step_progress = .{};
                 return self.failDetection(if (input.len == 0) error.TruncatedFrame else error.TrailingData);
             }
+        }
+
+        fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
+            try self.checkDetectionInput(input);
+            switch (self.active) {
+                .detecting => {},
+                .zlib => |*decoder| if (decoder.raw.phase == .fast_dynamic_block) return error.InvalidStreamState,
+                .gzip => |*decoder| if (decoder.raw.phase == .fast_dynamic_block) return error.InvalidStreamState,
+            }
+            const history = self.sourceHistory();
+            if (history.len == 0) return error.OutputTooSmall;
+            const receiver = std.mem.asBytes(self);
+            try step_borrows.validate(receiver, input, &.{}, history);
+            try self.validateSourceBorrows(receiver, &.{});
+
+            const detected_input = try self.detectPrefix(input);
+            const remaining = input[detected_input..];
+            const before = wrapper_count.Before.init(self.sourceInputRead(), self.sourceOutputWritten());
+            var stepped = switch (self.active) {
+                .detecting => return .{ .progress = self.last_step_progress, .status = .need_input, .output = &.{} },
+                .zlib => |*decoder| decoder.stepBorrowed(remaining, limit),
+                .gzip => |*decoder| if (observer) |sink|
+                    decoder.stepBorrowedWithHeaderEvents(remaining, limit, sink)
+                else
+                    decoder.stepBorrowed(remaining, limit),
+            } catch |err| {
+                const partial = try before.progress(self.sourceInputRead(), self.sourceOutputWritten());
+                try self.recordChildProgress(detected_input, partial);
+                return err;
+            };
+            try self.recordChildProgress(detected_input, stepped.progress);
+            stepped.progress = self.last_step_progress;
+            return stepped;
+        }
+
+        fn stepInternal(self: *Self, input: []const u8, output: []u8, stop: block_position.StepStop, observer: ?HeaderObserver) Error!core.StepResult {
+            try self.checkDetectionInput(input);
             const semantic_admitted = try self.admitStep(input, output);
             const workspace = switch (self.active) {
                 .detecting => null,
@@ -406,33 +499,10 @@ pub fn Decoder(comptime Codec: type) type {
                 .zlib => |*decoder| decoder.raw.semantic_decoder = workspace,
                 .gzip => |*decoder| decoder.raw.semantic_decoder = workspace,
             };
-            self.last_step_progress = .{};
-            var detected_input: usize = 0;
-            if (self.active == .detecting) {
-                const needed: usize = 2 - self.prefix_received;
-                const accepted = @min(needed, input.len);
-                if (accepted != 0) {
-                    @memcpy(self.prefix[self.prefix_received..][0..accepted], input[0..accepted]);
-                    self.prefix_received += @intCast(accepted);
-                    detected_input = accepted;
-                }
-                if (self.prefix_received != 2) {
-                    self.last_step_progress = .{ .input_read = detected_input };
-                    return .{ .progress = self.last_step_progress, .status = .need_input };
-                }
-                self.select() catch |err| {
-                    self.last_step_progress = .{ .input_read = detected_input };
-                    return self.failDetection(err);
-                };
-                self.bootstrapSelected() catch |err| {
-                    self.last_step_progress = .{ .input_read = detected_input };
-                    return err;
-                };
-            }
-
+            const detected_input = try self.detectPrefix(input);
             const remaining = input[detected_input..];
             const child_result = switch (self.active) {
-                .detecting => unreachable,
+                .detecting => return .{ .progress = self.last_step_progress, .status = .need_input },
                 .zlib => |*decoder| switch (stop) {
                     .none => decoder.step(remaining, output),
                     .block => decoder.stepToBlockBoundary(remaining, output),
@@ -446,21 +516,34 @@ pub fn Decoder(comptime Codec: type) type {
                     .sync_point => if (observer) |sink| decoder.stepToSyncPointWithHeaderEvents(remaining, output, sink) else decoder.stepToSyncPoint(remaining, output),
                 },
             };
-            const stepped = child_result catch |err| {
-                const child_progress = self.childLastProgress();
-                self.last_step_progress = .{
-                    .input_read = std.math.add(usize, detected_input, child_progress.input_read) catch return error.IntegerOverflow,
-                    .output_written = child_progress.output_written,
-                };
+            var stepped = child_result catch |err| {
+                try self.recordChildProgress(detected_input, self.childLastProgress());
                 return err;
             };
+            try self.recordChildProgress(detected_input, stepped.progress);
+            stepped.progress = self.last_step_progress;
+            return stepped;
+        }
+
+        fn recordChildProgress(self: *Self, detected_input: usize, progress: core.Progress) Error!void {
             self.last_step_progress = .{
-                .input_read = std.math.add(usize, detected_input, stepped.progress.input_read) catch return error.IntegerOverflow,
-                .output_written = stepped.progress.output_written,
+                .input_read = std.math.add(usize, detected_input, progress.input_read) catch return error.IntegerOverflow,
+                .output_written = progress.output_written,
             };
-            var result = stepped;
-            result.progress = self.last_step_progress;
-            return result;
+        }
+
+        fn detectPrefix(self: *Self, input: []const u8) Error!usize {
+            self.last_step_progress = .{};
+            if (self.active != .detecting) return 0;
+            const accepted = @min(self.prefix.len - self.prefix_received, input.len);
+            @memcpy(self.prefix[self.prefix_received..][0..accepted], input[0..accepted]);
+            self.prefix_received += @intCast(accepted);
+            self.last_step_progress.input_read = accepted;
+            if (self.prefix_received == self.prefix.len) {
+                self.select() catch |err| return self.failDetection(err);
+                try self.bootstrapSelected();
+            }
+            return accepted;
         }
 
         fn admitStep(self: *const Self, input: []const u8, output: []u8) Error!bool {
@@ -468,7 +551,7 @@ pub fn Decoder(comptime Codec: type) type {
             switch (self.active) {
                 .detecting => {
                     const writers = step_borrows.outputPrefix(self.options, 0, output);
-                    const history = self.history[0..@TypeOf(@as(Codec.ZlibDecoder, undefined).raw).required_history_len];
+                    const history = self.sourceHistory();
                     try step_borrows.validate(receiver, input, writers, history);
                     try self.configured_dictionary.validate(receiver, history, writers);
                     return true;
@@ -587,8 +670,8 @@ pub fn Decoder(comptime Codec: type) type {
         fn childLastProgress(self: *const Self) core.Progress {
             return switch (self.active) {
                 .detecting => .{},
-                .zlib => |*decoder| decoder.snapshot().last_step_progress,
-                .gzip => |*decoder| decoder.snapshot().last_step_progress,
+                .zlib => |*decoder| decoder.last_step_progress,
+                .gzip => |*decoder| decoder.last_step_progress,
             };
         }
 

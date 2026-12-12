@@ -385,7 +385,8 @@ The library is under active development. Its current capabilities include:
 - [callback decoding for raw Deflate, Deflate64, zlib and gzip](docs/formats/deflate-source-decode.md)
   through `ByteSource` and `ByteSink` with direct history-ring output,
   resumable short transfers and exact next-input offsets. Zlib and gzip
-  also validate wrapper checksums and track member boundaries;
+  also validate wrapper checksums and track member boundaries, with an
+  optional automatic wrapper detector;
 - incremental gzip supports [rsync-friendly boundaries](docs/formats/gzip-rsyncable.md),
   also available as `encode-gzip-best-file <in> <out> [level] --rsyncable`;
   `decode-gzip-file - -` and `encode-gzip-best-file - -` provide

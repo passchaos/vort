@@ -22,6 +22,7 @@ pub fn contracts(comptime D: type) !void {
     try t.expect(Auto.HeaderField == Gzip.HeaderField);
     try t.expect(Auto.MemberHeader == Gzip.MemberHeader);
     try fragmented(Auto);
+    try borrowed(Auto);
     try concatenatedGzip(Auto);
     try rejected(Auto);
     try blockBoundaries(Auto);
@@ -119,6 +120,29 @@ fn Log(comptime Auto: type) type {
 fn expectStep(step: core.StepResult, status: core.StepResult.Status, read: usize, written: usize) !void {
     try t.expectEqual(status, step.status);
     try t.expectEqualDeep(core.Progress{ .input_read = read, .output_written = written }, step.progress);
+}
+
+fn borrowed(comptime Auto: type) !void {
+    const expected = richEvents(Auto);
+    var history: [32 * 1024]u8 = undefined;
+    history[0] = sentinel;
+    var decoder = try Auto.init(.{}, &history);
+    var log: Log(Auto) = .{ .expected = &expected, .unwritten = history[0..1] };
+    const observer = log.observer();
+    const prefix = try decoder.stepBorrowedWithHeaderEvents(rich[0..1], 0, observer);
+    try expectStep(.{ .status = prefix.status, .progress = prefix.progress }, .need_input, 1, 0);
+    try log.position(0, 0);
+    const payload = try decoder.stepBorrowedWithHeaderEvents(rich[1..], 1, observer);
+    try t.expectEqual(core.StepResult.Status.need_output, payload.status);
+    try t.expectEqual(@as(usize, 1), payload.progress.output_written);
+    try t.expect(payload.output.ptr == history[0..1].ptr);
+    try t.expectEqualStrings("A", payload.output);
+    try log.done();
+    const remaining = rich[1 + payload.progress.input_read ..];
+    const footer = try decoder.stepBorrowedWithHeaderEvents(remaining, 0, observer);
+    try expectStep(.{ .status = footer.status, .progress = footer.progress }, .done, remaining.len, 0);
+    try t.expectEqual(@as(?core.StreamCount, rich.len), decoder.memberEndOffset());
+    try log.done();
 }
 
 fn expectFailedProgress(decoder: anytype, local: usize, total: core.StreamCount) !void {

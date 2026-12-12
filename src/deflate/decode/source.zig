@@ -67,6 +67,7 @@ pub fn Decoder(comptime Raw: type) type {
 }
 
 pub fn WrappedDecoder(comptime Wrapped: type) type {
+    const SourceDriver = Driver(Wrapped, true);
     const WrappedOptions = struct {
         input_offset: u64 = 0,
         input_len: ?u64 = null,
@@ -83,7 +84,7 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
         decoder: Wrapped,
         range: RangeOptions,
         input_scratch: []u8,
-        transport: source_decode.Transport(Driver(Wrapped, true)) = .{},
+        transport: source_decode.Transport(SourceDriver) = .{},
 
         pub fn init(options: Options, history: []u8, input_scratch: []u8) Error!Self {
             const decoder = try Wrapped.init(options.decode, history);
@@ -92,16 +93,20 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
 
         /// Adopt a fresh wrapper, including its borrowed dictionary settings.
         pub fn initFromDecoder(options: RangeOptions, decoder: Wrapped, input_scratch: []u8) Error!Self {
-            if (decoder.phase != .header or decoder.total_input != 0 or decoder.total_output != 0 or decoder.input_finished)
-                return error.InvalidStreamState;
-            if (decoder.raw.history.len == 0) return error.OutputTooSmall;
-            try validateStorage(options, decoder.raw.history, input_scratch, decoder.options.expected_output_len, decoder.options.max_output_len);
+            if (!SourceDriver.isFresh(&decoder)) return error.InvalidStreamState;
+            const history = SourceDriver.history(&decoder);
+            if (history.len == 0) return error.OutputTooSmall;
+            try validateStorage(options, history, input_scratch, decoder.options.expected_output_len, decoder.options.max_output_len);
             if (@hasDecl(Wrapped, "validateSourceBorrows")) try decoder.validateSourceBorrows("", input_scratch);
             return .{ .decoder = decoder, .range = options, .input_scratch = input_scratch };
         }
 
         pub fn snapshot(self: *const Self) Snapshot {
             return self.transport.snapshot(&self.decoder);
+        }
+
+        pub fn decodeSnapshot(self: *const Self) Wrapped.Snapshot {
+            return self.decoder.snapshot();
         }
 
         pub fn requiredDictionaryId(self: *const Self) ?u32 {
@@ -128,7 +133,13 @@ fn Driver(comptime Codec: type, comptime wrapped: bool) type {
     return struct {
         pub const Decoder = Codec;
 
+        fn isFresh(decoder: *const Codec) bool {
+            if (@hasDecl(Codec, "isFreshForSource")) return decoder.isFreshForSource();
+            return decoder.phase == .header and decoder.total_input == 0 and decoder.total_output == 0 and !decoder.input_finished;
+        }
+
         fn history(decoder: *const Codec) []u8 {
+            if (@hasDecl(Codec, "sourceHistory")) return decoder.sourceHistory();
             return if (wrapped) decoder.raw.history else decoder.history;
         }
 
@@ -138,10 +149,12 @@ fn Driver(comptime Codec: type, comptime wrapped: bool) type {
         }
 
         pub fn inputRead(decoder: *const Codec) Count {
+            if (@hasDecl(Codec, "sourceInputRead")) return decoder.sourceInputRead();
             return decoder.total_input;
         }
 
         pub fn decodedOutput(decoder: *const Codec) Count {
+            if (@hasDecl(Codec, "sourceOutputWritten")) return decoder.sourceOutputWritten();
             return decoder.total_output;
         }
 

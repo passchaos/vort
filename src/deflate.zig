@@ -601,6 +601,11 @@ const ZlibOrGzipIncrementalDecoderCodec = struct {
 };
 
 pub const ZlibOrGzipIncrementalDecoder = incremental_auto_wrapper_decoder.Decoder(ZlibOrGzipIncrementalDecoderCodec);
+pub const ZlibOrGzipSourceDecoder = @import("deflate/decode/source.zig").WrappedDecoder(ZlibOrGzipIncrementalDecoder);
+
+test "Deflate auto source decode contracts" {
+    try @import("deflate/decode/auto_source_tests.zig").contracts(@This());
+}
 
 test "zlib incremental relaxed footer and member boundary contracts" {
     try @import("deflate/incremental/tests/relaxed/zlib_contracts.zig").contracts(@This());

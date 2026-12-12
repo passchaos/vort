@@ -11,6 +11,7 @@ const input_offset: u64 = (1 << 32) + 17;
 const output_offset: u64 = (1 << 33) + 19;
 const source_max = 97;
 const sink_max = 79;
+const auto_window_bits: c_int = 47;
 const suffix = "unconsumed zlib/gzip suffix beyond the validated footer";
 
 const Schedule = struct { read_chunk: usize, write_chunk: usize };
@@ -39,29 +40,37 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
     for (plain, 0..) |*byte, i| byte.* = if (i % 4093 == 0) @truncate(i / 3) else pattern[i % pattern.len];
 
     var counts: Counts = .{};
-    try checkWrapper(.zlib, allocator, plain, &counts);
-    try checkWrapper(.gzip, allocator, plain, &counts);
-    try checkDictionary(allocator, &counts);
+    var auto_counts: Counts = .{};
+    try checkWrapper(.zlib, allocator, plain, &counts, &auto_counts);
+    try checkWrapper(.gzip, allocator, plain, &counts, &auto_counts);
+    try checkDictionary(allocator, &counts, &auto_counts);
     if (counts.libz_suffixes == 0 or counts.vort_suffixes == 0 or
         counts.short_reads == 0 or counts.short_writes == 0 or counts.large_streams == 0 or
         counts.concatenated != 2 or counts.dictionary_requests != 1 or counts.footer_failures != 5 or
         counts.source_retries != 2 or counts.sink_retries != 2)
         return error.MissingWrappedSourceDecodeCoverage;
+    if (auto_counts.libz_members != 11 or auto_counts.vort_streams != 11 or
+        auto_counts.libz_suffixes == 0 or auto_counts.vort_suffixes == 0 or
+        auto_counts.dictionary_requests != 1 or auto_counts.source_retries != 2 or auto_counts.sink_retries != 2)
+        return error.MissingAutoWrappedSourceDecodeCoverage;
 
     try out.print(
         "deflate_wrapped_source_decode_interop_ok zlib={s} libz_members={d} vort_streams={d} " ++
             "large_streams={d} libz_suffixes={d} vort_suffixes={d} short_reads={d} short_writes={d} " ++
-            "concatenated={d} dictionary_requests={d} footer_failures={d} source_retries={d} sink_retries={d}\n",
+            "concatenated={d} dictionary_requests={d} footer_failures={d} source_retries={d} sink_retries={d} " ++
+            "auto_libz_members={d} auto_vort_streams={d} auto_libz_suffixes={d} auto_vort_suffixes={d} " ++
+            "auto_dictionary_requests={d} auto_source_retries={d} auto_sink_retries={d}\n",
         .{
-            std.mem.span(C.zlibVersion()), counts.libz_members,        counts.vort_streams,    counts.large_streams,
-            counts.libz_suffixes,          counts.vort_suffixes,       counts.short_reads,     counts.short_writes,
-            counts.concatenated,           counts.dictionary_requests, counts.footer_failures, counts.source_retries,
-            counts.sink_retries,
+            std.mem.span(C.zlibVersion()), counts.libz_members,             counts.vort_streams,        counts.large_streams,
+            counts.libz_suffixes,          counts.vort_suffixes,            counts.short_reads,         counts.short_writes,
+            counts.concatenated,           counts.dictionary_requests,      counts.footer_failures,     counts.source_retries,
+            counts.sink_retries,           auto_counts.libz_members,        auto_counts.vort_streams,   auto_counts.libz_suffixes,
+            auto_counts.vort_suffixes,     auto_counts.dictionary_requests, auto_counts.source_retries, auto_counts.sink_retries,
         },
     );
 }
 
-fn checkWrapper(comptime wrapper: Wrapper, allocator: std.mem.Allocator, plain: []const u8, counts: *Counts) !void {
+fn checkWrapper(comptime wrapper: Wrapper, allocator: std.mem.Allocator, plain: []const u8, counts: *Counts, auto_counts: *Counts) !void {
     errdefer std.log.err("wrapped source differential failed wrapper={s}", .{@tagName(wrapper)});
     const primary = plain[0..large_len];
     const reference_wire = try reference.deflate(allocator, wrapper, primary, null);
@@ -85,13 +94,15 @@ fn checkWrapper(comptime wrapper: Wrapper, allocator: std.mem.Allocator, plain: 
         defer allocator.free(source_bytes);
         for ([_]Schedule{ tiny, uneven }) |schedule| {
             errdefer std.log.err("wrapped source schedule read={d} write={d}", .{ schedule.read_chunk, schedule.write_chunk });
-            try checkLibzMember(wrapper, source_bytes, wire.len, primary, null, schedule, counts);
-            try checkVort(wrapper, .{
+            const case: DecodeCase = .{
                 .bytes = source_bytes,
                 .wire_len = wire.len,
                 .plain = primary,
                 .retry_io = encoder == 0 and schedule.read_chunk == uneven.read_chunk,
-            }, schedule, counts);
+            };
+            try checkLibzMember(wrapper, false, case, schedule, counts);
+            try checkVort(wrapper, false, case, schedule, counts);
+            try checkAuto(wrapper, case, schedule, auto_counts);
         }
     }
 
@@ -102,9 +113,15 @@ fn checkWrapper(comptime wrapper: Wrapper, allocator: std.mem.Allocator, plain: 
     const tail: [1]u8 = .{if (wrapper == .zlib) 0x78 else 0x1f};
     const two_members = try std.mem.concat(allocator, u8, &.{ reference_wire, second_wire, &tail });
     defer allocator.free(two_members);
-    try checkLibzMember(wrapper, two_members, reference_wire.len, primary, null, tiny, counts);
-    try checkLibzMember(wrapper, two_members[reference_wire.len..], second_wire.len, second_plain, null, tiny, counts);
-    try checkVort(wrapper, .{
+    const first: DecodeCase = .{ .bytes = two_members, .wire_len = reference_wire.len, .plain = primary };
+    try checkLibzMember(wrapper, false, first, tiny, counts);
+    try checkLibzMember(wrapper, false, .{
+        .bytes = two_members[reference_wire.len..],
+        .wire_len = second_wire.len,
+        .plain = second_plain,
+    }, tiny, counts);
+    try checkAuto(wrapper, first, uneven, auto_counts);
+    try checkVort(wrapper, false, .{
         .bytes = two_members,
         .wire_len = reference_wire.len + second_wire.len,
         .plain = plain,
@@ -115,7 +132,7 @@ fn checkWrapper(comptime wrapper: Wrapper, allocator: std.mem.Allocator, plain: 
     try checkFooterFailures(wrapper, allocator, reference_wire, primary, counts);
 }
 
-fn checkDictionary(allocator: std.mem.Allocator, counts: *Counts) !void {
+fn checkDictionary(allocator: std.mem.Allocator, counts: *Counts, auto_counts: *Counts) !void {
     errdefer std.log.err("wrapped source differential failed on dynamic zlib FDICT", .{});
     var prng = std.Random.DefaultPrng.init(0x6fbe_21a7_8dce_3ce1);
     var dictionary: [2048]u8 = undefined;
@@ -129,13 +146,21 @@ fn checkDictionary(allocator: std.mem.Allocator, counts: *Counts) !void {
     try checkFooter(.zlib, wire, plain);
     const source_bytes = try std.mem.concat(allocator, u8, &.{ wire, suffix });
     defer allocator.free(source_bytes);
-    try checkLibzMember(.zlib, source_bytes, wire.len, plain, &dictionary, uneven, counts);
-    try checkVort(.zlib, .{
+    const case: DecodeCase = .{
         .bytes = source_bytes,
         .wire_len = wire.len,
         .plain = plain,
         .dictionary = &dictionary,
-    }, uneven, counts);
+    };
+    try checkLibzMember(.zlib, false, case, uneven, counts);
+    try checkVort(.zlib, false, case, uneven, counts);
+    try checkAuto(.zlib, case, uneven, auto_counts);
+}
+
+fn checkAuto(comptime wrapper: Wrapper, case: DecodeCase, schedule: Schedule, counts: *Counts) !void {
+    errdefer std.log.err("wrapped source automatic detection failed wrapper={s}", .{@tagName(wrapper)});
+    try checkLibzMember(wrapper, true, case, schedule, counts);
+    try checkVort(wrapper, true, case, schedule, counts);
 }
 
 fn checkFooter(wrapper: Wrapper, wire: []const u8, plain: []const u8) !void {
@@ -171,10 +196,10 @@ fn checkFooterFailures(comptime wrapper: Wrapper, allocator: std.mem.Allocator, 
 fn checkFooterFailure(comptime wrapper: Wrapper, bytes: []const u8, plain: []const u8, verdict: Verdict, expected_error: anyerror, counts: *Counts) !void {
     errdefer std.log.err("wrapped source differential footer error={s}", .{@errorName(expected_error)});
     const expected_read = if (wrapper == .gzip and expected_error == error.ChecksumMismatch) bytes.len - 4 else bytes.len;
-    const reply = try inflateReference(wrapper, bytes, plain, null, uneven);
+    const reply = try inflateReference(reference.bits(wrapper), bytes, plain, null, uneven);
     if (reply.verdict != verdict or reply.input_read != expected_read or reply.output_written != plain.len)
         return error.LibzFooterFailureMismatch;
-    try checkVort(wrapper, .{
+    try checkVort(wrapper, false, .{
         .bytes = bytes,
         .wire_len = bytes.len,
         .plain = plain,
@@ -186,26 +211,31 @@ fn checkFooterFailure(comptime wrapper: Wrapper, bytes: []const u8, plain: []con
 const Verdict = enum { complete, corrupt, truncated };
 const ReferenceResult = struct {
     verdict: Verdict,
+    format: ?Wrapper,
     input_read: usize,
     output_written: usize,
     overread: bool,
     requested_dictionary: bool,
 };
 
-fn checkLibzMember(wrapper: Wrapper, bytes: []const u8, wire_len: usize, plain: []const u8, dictionary: ?[]const u8, schedule: Schedule, counts: *Counts) !void {
-    const reply = try inflateReference(wrapper, bytes, plain, dictionary, schedule);
-    if (reply.verdict != .complete or reply.input_read != wire_len or reply.output_written != plain.len or
-        reply.requested_dictionary != (dictionary != null))
+fn checkLibzMember(wrapper: Wrapper, auto_detect: bool, case: DecodeCase, schedule: Schedule, counts: *Counts) !void {
+    const bits = if (auto_detect) auto_window_bits else reference.bits(wrapper);
+    const reply = try inflateReference(bits, case.bytes, case.plain, case.dictionary, schedule);
+    if (reply.verdict != .complete or reply.input_read != case.wire_len or reply.output_written != case.plain.len or
+        reply.requested_dictionary != (case.dictionary != null) or (auto_detect and reply.format != wrapper))
         return error.LibzWrappedDecodeMismatch;
     counts.libz_members += 1;
     counts.libz_suffixes += @intFromBool(reply.overread);
 }
 
-fn inflateReference(wrapper: Wrapper, bytes: []const u8, plain: []const u8, dictionary: ?[]const u8, schedule: Schedule) !ReferenceResult {
+fn inflateReference(bits: c_int, bytes: []const u8, plain: []const u8, dictionary: ?[]const u8, schedule: Schedule) !ReferenceResult {
     var stream: C.z_stream = std.mem.zeroes(C.z_stream);
-    if (C.inflateInit2_(&stream, reference.bits(wrapper), C.ZLIB_VERSION, @sizeOf(C.z_stream)) != C.Z_OK)
+    if (C.inflateInit2_(&stream, bits, C.ZLIB_VERSION, @sizeOf(C.z_stream)) != C.Z_OK)
         return error.LibzInflateInit;
     defer _ = C.inflateEnd(&stream);
+    var header: C.gz_header = std.mem.zeroes(C.gz_header);
+    if (bits == auto_window_bits and C.inflateGetHeader(&stream, &header) != C.Z_OK)
+        return error.LibzInflateGetHeader;
     var delivered: usize = 0;
     var written: usize = 0;
     var requested_dictionary = false;
@@ -250,6 +280,11 @@ fn inflateReference(wrapper: Wrapper, bytes: []const u8, plain: []const u8, dict
     if (delivered != 0 and stream.next_in != bytes.ptr + input_read) return error.LibzWrappedDecodeUnusedInput;
     return .{
         .verdict = verdict,
+        .format = switch (header.done) {
+            -1 => .zlib,
+            1 => .gzip,
+            else => null,
+        },
         .input_read = input_read,
         .output_written = written,
         .overread = delivered > input_read,
@@ -317,7 +352,7 @@ const Output = struct {
     }
 };
 
-const VortCase = struct {
+const DecodeCase = struct {
     bytes: []const u8,
     wire_len: usize,
     plain: []const u8,
@@ -327,8 +362,8 @@ const VortCase = struct {
     expected_error: ?anyerror = null,
 };
 
-fn checkVort(comptime wrapper: Wrapper, case: VortCase, schedule: Schedule, counts: *Counts) !void {
-    const Decoder = switch (wrapper) {
+fn checkVort(comptime wrapper: Wrapper, comptime auto_detect: bool, case: DecodeCase, schedule: Schedule, counts: *Counts) !void {
+    const Decoder = if (auto_detect) codec.ZlibOrGzipSourceDecoder else switch (wrapper) {
         .zlib => codec.ZlibSourceDecoder,
         .gzip => codec.GzipSourceDecoder,
         .raw => unreachable,
@@ -399,6 +434,10 @@ fn checkVort(comptime wrapper: Wrapper, case: VortCase, schedule: Schedule, coun
 
     const done = try result;
     const snapshot = decoder.snapshot();
+    if (comptime auto_detect) {
+        const format: codec.ZlibOrGzipFormat = if (wrapper == .zlib) .zlib else .gzip;
+        if (decoder.decodeSnapshot().format != format) return error.VortAutoWrappedDecodeFormat;
+    }
     const accepted = case.wire_len + @as(usize, @intFromBool(case.concatenated));
     if (done.input_read != case.wire_len or done.next_input_offset != input_offset + case.wire_len or
         done.output_written != case.plain.len or done.next_output_offset != output_offset + case.plain.len or
