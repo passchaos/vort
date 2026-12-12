@@ -133,6 +133,28 @@ after a request. The tests verify that a temporary dictionary is released
 after its frame and subsequent frames use the persistent binding.
 [Source dictionary catalog contract](../formats/zstd-source-output.md#switch-a-source-dictionary-catalog)
 
+## Block-header pauses, structural skips and Brotli Source dictionaries
+
+- Deflate Source now pauses at the end of stored, fixed and dynamic
+  headers, after the sink acknowledges preceding blocks. The system
+  zlib 1.2.11 and zlib-ng 1.3.2 comparisons each match 960 `Z_TREES`
+  stops in 200 Source runs. The Source cases include raw, zlib, gzip and
+  both automatic wrapper choices. [Block-header contract](../formats/deflate-source-decode.md#pause-after-a-payload-block-header)
+- Zstd Source can structurally skip an admitted frame before it opens.
+  Counts distinguish the skipped frame from decoded frames and charge a
+  frame credit across checkpoint restore. In the libzstd 1.6.0 dictionary
+  rotation, ordinary and verified Source skip four frames in total.
+  The test source allows only block-header reads during each skip and
+  subsequent frames match the reference plaintext.
+  [Structural skip contract](../formats/zstd-source-output.md#skip-an-unopened-data-frame)
+- The Brotli Source reference driver now exercises q5 prepared RAW
+  dictionaries followed by q11 RAW dictionaries in reversed order. The
+  libbrotli v1.2.0 decoder validates both streams' flush, metadata and
+  final output. The source uses wide offsets and retries a short metadata
+  write. Dictionary-free and reversed-order controls exercise the
+  dependency on the bound history.
+  [Source encode reference driver](../../tools/br/source_encode_interop.zig)
+
 The [three-codec decode matrix](decode/current-baseline-20261212/README.md)
 and [callback baseline](decode/zstd-source-sink-20261212/README.md) describe
 their own measured revisions. The functionality checks above contain no
