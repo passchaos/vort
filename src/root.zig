@@ -3632,6 +3632,7 @@ pub const GzipSourceMemberCheckpoint = deflate.GzipSourceMemberCheckpoint;
 pub const GzipVerifiedSourceDecoder = deflate.GzipVerifiedSourceDecoder;
 pub const ZlibOrGzipIncrementalDecoder = deflate.ZlibOrGzipIncrementalDecoder;
 pub const ZlibOrGzipSourceDecoder = deflate.ZlibOrGzipSourceDecoder;
+pub const ZlibOrGzipSourceMemberCheckpoint = deflate.ZlibOrGzipSourceMemberCheckpoint;
 pub const ZlibOrGzipVerifiedSourceDecoder = deflate.ZlibOrGzipVerifiedSourceDecoder;
 pub const ZlibOrGzipIncrementalDecoderOptions = deflate.ZlibOrGzipIncrementalDecoder.Options;
 pub const ZlibOrGzipIncrementalDecoderPhase = deflate.ZlibOrGzipIncrementalDecoder.Phase;

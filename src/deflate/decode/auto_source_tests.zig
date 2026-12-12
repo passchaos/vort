@@ -3,6 +3,7 @@ const t = std.testing;
 const Count = @import("../../core.zig").StreamCount;
 const Source = @import("../../io/source.zig").Source;
 const Sink = @import("../../io/sink.zig").Sink;
+const Header = @import("../incremental/decoder/gzip_header_events.zig");
 const fixtures = @import("../incremental/tests/dictionary_borrows/fixtures.zig");
 
 const input_base: u64 = (1 << 32) + 137;
@@ -13,6 +14,8 @@ const zlib_literal = "\x78\x01" ++ fixtures.literal ++ "\x00\x42\x00\x42";
 const gzip_literal = gzip_header ++ fixtures.literal ++ "\x8b\x9e\xd9\xd3\x01\x00\x00\x00";
 const zlib_stored = "\x78\x01" ++ fixtures.stored ++ "\x02\x4d\x01\x27";
 const gzip_stored = gzip_header ++ fixtures.stored ++ "\xc2\x41\x24\x35\x03\x00\x00\x00";
+const zlib_empty = "\x78\x01\x03\x00\x00\x00\x00\x01";
+const gzip_empty = gzip_header ++ "\x03\x00" ++ "\x00" ** 8;
 const dictionary_frame = fixtures.frame(fixtures.dictionary, &fixtures.tail_match, fixtures.dictionary);
 
 const Io = struct {
@@ -79,6 +82,160 @@ pub fn contracts(comptime D: type) !void {
     try checksumFailure(D, .zlib, zlib_stored, 4, error.ChecksumMismatch);
     try checksumFailure(D, .gzip, gzip_stored, 8, error.ChecksumMismatch);
     try checksumFailure(D, .gzip, gzip_stored, 4, error.SizeMismatch);
+}
+
+pub fn detectedMemberContracts(comptime D: type) !void {
+    try detectedMembers(D, .zlib, zlib_stored, zlib_empty, zlib_literal, gzip_literal);
+    try detectedMembers(D, .gzip, gzip_stored, gzip_empty, gzip_literal, zlib_literal);
+    try detectedDictionary(D);
+}
+
+const MemberHeaders = struct {
+    indices: [3]Count = undefined,
+    len: usize = 0,
+
+    fn observe(context: ?*anyopaque, event: Header.Event) void {
+        const self: *MemberHeaders = @ptrCast(@alignCast(context.?));
+        if (event == .complete) {
+            self.indices[self.len] = event.complete.member_index;
+            self.len += 1;
+        }
+    }
+};
+
+fn detectedMembers(
+    comptime D: type,
+    comptime format: D.ZlibOrGzipFormat,
+    comptime first: []const u8,
+    comptime empty: []const u8,
+    comptime last: []const u8,
+    comptime tail: []const u8,
+) !void {
+    const Decoder = D.ZlibOrGzipSourceDecoder;
+    const Checkpoint = D.ZlibOrGzipSourceMemberCheckpoint;
+    const member_len = first.len + empty.len + last.len;
+    const wire = first ++ empty ++ last ++ tail;
+    const opts: Decoder.Options = .{
+        .input_offset = input_base,
+        .input_len = wire.len,
+        .output_offset = output_base,
+        .decode = .{ .allow_concatenated = true, .allow_trailing_data = true },
+    };
+    const first_point: Checkpoint = .{
+        .format = format,
+        .input_read = first.len,
+        .output_written = 3,
+        .member_offset = 0,
+        .member_output = 3,
+        .member_count = 1,
+    };
+    var history: [window_len]u8 = undefined;
+    var scratch: [wire.len]u8 = undefined;
+    var output: [4]u8 = @splat(0xa5);
+    var io = Io{ .input = wire, .output = &output, .fail_read_at = 1, .fail_write_at = 1 };
+    var headers = MemberHeaders{};
+    const observer: Header.Observer = .{ .context = &headers, .on_event = MemberHeaders.observe };
+    var decoder = try Decoder.init(opts, &history, &scratch);
+    const sink = io.sink();
+    try t.expectEqual(@as(?Checkpoint, null), decoder.detectedMemberCheckpoint());
+    try t.expectError(error.SourceReadFailed, decoder.pumpToDetectedMemberBoundary(io.source(1), sink, observer));
+    const source = io.source(scratch.len);
+    try t.expectError(error.SinkWriteFailed, decoder.pumpToDetectedMemberBoundary(source, sink, observer));
+    try t.expectEqual(@as(?Checkpoint, null), decoder.detectedMemberCheckpoint());
+    try t.expectEqualStrings("a", output[0..io.write_pos]);
+
+    const reads = io.reads;
+    try t.expectEqual(Decoder.DetectedMemberResult{ .member_boundary = first_point }, try decoder.pumpToDetectedMemberBoundary(source, sink, observer));
+    try t.expectEqual(@as(?Checkpoint, first_point), decoder.detectedMemberCheckpoint());
+    try t.expectEqual(format == .gzip, decoder.memberCheckpoint() != null);
+    try t.expectEqual(reads, io.reads);
+
+    const empty_point: Checkpoint = .{
+        .format = format,
+        .input_read = first.len + empty.len,
+        .output_written = 3,
+        .member_offset = first.len,
+        .member_output = 0,
+        .member_count = 2,
+    };
+    const last_point: Checkpoint = .{
+        .format = format,
+        .input_read = member_len,
+        .output_written = output.len,
+        .member_offset = first.len + empty.len,
+        .member_output = 1,
+        .member_count = 3,
+    };
+    try t.expectEqual(Decoder.DetectedMemberResult{ .member_boundary = empty_point }, try decoder.pumpToDetectedMemberBoundary(source, sink, observer));
+    try t.expectEqual(Decoder.DetectedMemberResult{ .member_boundary = last_point }, try decoder.pumpToDetectedMemberBoundary(source, sink, observer));
+    const done = try decoder.pumpToDetectedMemberBoundary(source, sink, observer);
+    try t.expect(done == .done);
+    try expectComplete(&decoder, done.done, &io, @as(?D.ZlibOrGzipFormat, format), member_len, "abcA");
+    const expected_headers: []const Count = if (format == .gzip) &.{ 0, 1, 2 } else &.{};
+    try t.expectEqualSlices(Count, expected_headers, headers.indices[0..headers.len]);
+
+    var restart_opts = opts;
+    restart_opts.input_len = first.len - 1;
+    try t.expectError(error.TruncatedFrame, Decoder.initAtDetectedMemberCheckpoint(restart_opts, &history, &scratch, first_point));
+    restart_opts = opts;
+    restart_opts.output_offset = std.math.maxInt(u64) - 2;
+    try t.expectError(error.IntegerOverflow, Decoder.initAtDetectedMemberCheckpoint(restart_opts, &history, &scratch, first_point));
+    restart_opts = opts;
+    restart_opts.decode.max_members = 0;
+    try t.expectError(error.OutputLimitExceeded, Decoder.initAtDetectedMemberCheckpoint(restart_opts, &history, &scratch, first_point));
+
+    // This source rejects requests before the saved position and this sink
+    // rejects writes into the already acknowledged prefix.
+    io = .{ .input = wire, .output = &output, .read_pos = first.len, .write_pos = first_point.output_written };
+    output[3] = 0xa5;
+    headers = .{};
+    var restarted = try Decoder.initAtDetectedMemberCheckpoint(opts, &history, &scratch, first_point);
+    try t.expectEqual(@as(?Checkpoint, first_point), restarted.detectedMemberCheckpoint());
+    try t.expectEqual(Decoder.DetectedMemberResult{ .member_boundary = empty_point }, try restarted.pumpToDetectedMemberBoundary(source, sink, observer));
+    try t.expectEqual(Decoder.DetectedMemberResult{ .member_boundary = last_point }, try restarted.pumpToDetectedMemberBoundary(source, sink, observer));
+    const resumed_done = try restarted.pumpToDetectedMemberBoundary(source, sink, observer);
+    try t.expect(resumed_done == .done);
+    try expectComplete(&restarted, resumed_done.done, &io, @as(?D.ZlibOrGzipFormat, format), member_len, "abcA");
+    try t.expectEqualSlices(Count, if (format == .gzip) &.{ 1, 2 } else &.{}, headers.indices[0..headers.len]);
+
+    // A later invalid footer cannot produce a new checkpoint even though
+    // ordinary streaming delivery may already have emitted its plaintext.
+    var damaged = (first ++ last).*;
+    damaged[first.len + last.len - (if (format == .gzip) 8 else 4)] ^= 1;
+    io = .{ .input = &damaged, .output = &output, .read_pos = first.len, .write_pos = first_point.output_written };
+    restart_opts = opts;
+    restart_opts.input_len = damaged.len;
+    var invalid = try Decoder.initAtDetectedMemberCheckpoint(restart_opts, &history, &scratch, first_point);
+    try t.expectError(error.ChecksumMismatch, invalid.pumpToDetectedMemberBoundary(io.source(scratch.len), sink, null));
+    try t.expectEqual(@as(?Checkpoint, null), invalid.detectedMemberCheckpoint());
+    try t.expectEqualStrings("abcA", &output);
+}
+
+fn detectedDictionary(comptime D: type) !void {
+    const Decoder = D.ZlibOrGzipSourceDecoder;
+    const Child = D.ZlibOrGzipIncrementalDecoder;
+    const wire = zlib_stored ++ dictionary_frame.bytes[0..dictionary_frame.len];
+    var history: [window_len]u8 = undefined;
+    var scratch: [wire.len]u8 = undefined;
+    var output: [3 + fixtures.dictionary.len]u8 = undefined;
+    @memcpy(output[0..3], "abc");
+    const first_point: Decoder.DetectedMemberCheckpoint = .{
+        .format = .zlib,
+        .input_read = zlib_stored.len,
+        .output_written = 3,
+        .member_offset = 0,
+        .member_output = 3,
+        .member_count = 1,
+    };
+    const range: D.SourceRangeOptions = .{ .input_offset = input_base, .input_len = wire.len, .output_offset = output_base };
+    const child = try Child.initWithDictionary(.{ .allow_concatenated = true }, &history, fixtures.dictionary);
+    var decoder = try Decoder.initFromDecoderAtDetectedMemberCheckpoint(range, child, &scratch, first_point);
+    var io = Io{ .input = wire, .output = &output, .read_pos = zlib_stored.len, .write_pos = 3 };
+    const result = try decoder.pumpToDetectedMemberBoundary(io.source(scratch.len), io.sink(), null);
+    try t.expect(result == .member_boundary);
+    try t.expectEqual(@as(Count, wire.len), result.member_boundary.input_read);
+    try t.expectEqual(@as(Count, 2), result.member_boundary.member_count);
+    try t.expectEqualStrings("abc" ++ fixtures.dictionary, &output);
 }
 
 fn rejectedWindowAfterDetection(comptime D: type) !void {

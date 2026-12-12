@@ -330,6 +330,32 @@ start. A malformed or truncated member publishes no plaintext of its own.
 Earlier members remain committed if the stream later fails an overall size
 or suffix check. Header observers see provisional events while decoding.
 
+### Resume an automatically detected member
+
+`ZlibOrGzipSourceDecoder.pumpToDetectedMemberBoundary(source, sink, observer)`
+reports the next zlib or gzip footer with `decode.allow_concatenated = true`.
+It delivers this member's output before reporting the boundary. Empty members
+also produce a result. The optional observer handles gzip headers while the
+method reads the member. Buffered input stays with the decoder for the next
+call. Retry interrupted reads or writes with the same callback backing.
+
+The `.member_boundary` result and `detectedMemberCheckpoint()` expose a
+`ZlibOrGzipSourceMemberCheckpoint` with the detected format, relative input
+and output counts, member offset, member size and cumulative member count.
+The checkpoint corresponds to a delivered footer under the configured
+checksum policy. As with ordinary streaming output, the sink may receive
+plaintext before a later footer check fails.
+
+To resume with new scratch and history, call
+`initAtDetectedMemberCheckpoint(options, history, input_scratch, checkpoint)`
+with the original input range and destination base. Leave the gzip checkpoint
+field in `options` empty. To adopt a fresh incremental decoder with configured
+zlib dictionaries, use `initFromDecoderAtDetectedMemberCheckpoint` with
+the same range. Both resume at the saved offsets and count the saved prefix
+against the cumulative output and member limits. The saved format governs
+later members and the configured trailing data rules. The gzip checkpoint API
+`pumpToMemberBoundary` and its checkpoint type remain available.
+
 ### Delivering automatically detected zlib or gzip members after verification
 
 Use `ZlibOrGzipVerifiedSourceDecoder` when the wrapper is unknown. It selects
