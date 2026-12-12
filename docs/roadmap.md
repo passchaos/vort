@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Gzip callback decoding can stage a member until its CRC and ISIZE pass,
+  resume short writes, and restart from the last fully delivered member.
+  [Verified gzip delivery](formats/deflate-source-decode.md#delivering-gzip-plaintext-after-member-verification)
 - Brotli planned encoders can share caller-owned RAW and serialized matching
   indices across independent instances. [Prepared dictionaries](formats/brotli-prepared-dictionary.md)
 - Deflate incremental decoders can report exact compressed and decoded

@@ -553,6 +553,7 @@ pub const GzipIncrementalDecoder = incremental_gzip_decoder.Decoder(IncrementalG
 pub const ZlibSourceDecoder = @import("deflate/decode/source.zig").WrappedDecoder(ZlibIncrementalDecoder);
 pub const GzipSourceDecoder = @import("deflate/decode/source.zig").WrappedDecoder(GzipIncrementalDecoder);
 pub const GzipSourceMemberCheckpoint = GzipSourceDecoder.MemberCheckpoint;
+pub const GzipVerifiedSourceDecoder = @import("deflate/decode/verified_gzip_source.zig").Decoder(GzipSourceDecoder);
 pub const SourceRangeOptions = @import("deflate/decode/source.zig").RangeOptions;
 
 test "Deflate wrapped source decode contracts" {
@@ -614,6 +615,10 @@ test "Deflate source header events contracts" {
 
 test "Deflate source member checkpoint contracts" {
     try @import("deflate/decode/gzip_source_checkpoint_tests.zig").contracts(@This());
+}
+
+test "Deflate verified source contracts" {
+    try @import("deflate/decode/gzip_verified_source_tests.zig").contracts(@This());
 }
 
 test "zlib incremental relaxed footer and member boundary contracts" {

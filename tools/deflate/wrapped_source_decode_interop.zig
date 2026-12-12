@@ -38,6 +38,7 @@ const Counts = struct {
     source_retries: usize = 0,
     sink_retries: usize = 0,
     gzip_checkpoint_cases: usize = 0,
+    gzip_verified_cases: usize = 0,
 };
 
 pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
@@ -54,7 +55,8 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
     if (counts.libz_suffixes == 0 or counts.vort_suffixes == 0 or
         counts.short_reads == 0 or counts.short_writes == 0 or counts.large_streams == 0 or
         counts.concatenated != 2 or counts.dictionary_requests != 1 or counts.footer_failures != 5 or
-        counts.source_retries != 2 or counts.sink_retries != 2 or counts.gzip_checkpoint_cases != 4)
+        counts.source_retries != 2 or counts.sink_retries != 2 or counts.gzip_checkpoint_cases != 4 or
+        counts.gzip_verified_cases != 3)
         return error.MissingWrappedSourceDecodeCoverage;
     if (auto_counts.libz_members != 11 or auto_counts.vort_streams != 11 or
         auto_counts.libz_suffixes == 0 or auto_counts.vort_suffixes == 0 or
@@ -66,14 +68,15 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
             "large_streams={d} libz_suffixes={d} vort_suffixes={d} short_reads={d} short_writes={d} " ++
             "concatenated={d} dictionary_requests={d} footer_failures={d} source_retries={d} sink_retries={d} " ++
             "auto_libz_members={d} auto_vort_streams={d} auto_libz_suffixes={d} auto_vort_suffixes={d} " ++
-            "auto_dictionary_requests={d} auto_source_retries={d} auto_sink_retries={d} gzip_checkpoint_cases={d}\n",
+            "auto_dictionary_requests={d} auto_source_retries={d} auto_sink_retries={d} " ++
+            "gzip_checkpoint_cases={d} gzip_verified_cases={d}\n",
         .{
             std.mem.span(C.zlibVersion()), counts.libz_members,             counts.vort_streams,        counts.large_streams,
             counts.libz_suffixes,          counts.vort_suffixes,            counts.short_reads,         counts.short_writes,
             counts.concatenated,           counts.dictionary_requests,      counts.footer_failures,     counts.source_retries,
             counts.sink_retries,           auto_counts.libz_members,        auto_counts.vort_streams,   auto_counts.libz_suffixes,
             auto_counts.vort_suffixes,     auto_counts.dictionary_requests, auto_counts.source_retries, auto_counts.sink_retries,
-            counts.gzip_checkpoint_cases,
+            counts.gzip_checkpoint_cases,  counts.gzip_verified_cases,
         },
     );
 }
@@ -122,12 +125,13 @@ fn checkWrapper(comptime wrapper: Wrapper, allocator: std.mem.Allocator, plain: 
     const two_members = try std.mem.concat(allocator, u8, &.{ reference_wire, second_wire, &tail });
     defer allocator.free(two_members);
     const first: DecodeCase = .{ .bytes = two_members, .wire_len = reference_wire.len, .plain = primary };
-    try checkLibzMember(wrapper, false, first, tiny, counts);
-    try checkLibzMember(wrapper, false, .{
+    const second: DecodeCase = .{
         .bytes = two_members[reference_wire.len..],
         .wire_len = second_wire.len,
         .plain = second_plain,
-    }, tiny, counts);
+    };
+    try checkLibzMember(wrapper, false, first, tiny, counts);
+    try checkLibzMember(wrapper, false, second, tiny, counts);
     try checkAuto(wrapper, first, uneven, auto_counts);
     try checkVort(wrapper, false, .{
         .bytes = two_members,
@@ -137,8 +141,109 @@ fn checkWrapper(comptime wrapper: Wrapper, allocator: std.mem.Allocator, plain: 
     }, tiny, counts);
     counts.concatenated += 1;
 
-    if (wrapper == .gzip) try checkGzipMemberCheckpoints(allocator, plain, reference_wire, second_wire, counts);
+    if (wrapper == .gzip) {
+        try checkGzipMemberCheckpoints(allocator, plain, reference_wire, second_wire, counts);
+        try checkGzipVerifiedSource(allocator, first, second, plain, counts);
+    }
     try checkFooterFailures(wrapper, allocator, reference_wire, primary, counts);
+}
+
+fn checkGzipVerifiedSource(allocator: std.mem.Allocator, first: DecodeCase, second: DecodeCase, plain: []const u8, counts: *Counts) !void {
+    errdefer std.log.err("verified gzip source differential failed", .{});
+    const Verified = codec.GzipVerifiedSourceDecoder;
+    const member_end = first.wire_len + second.wire_len;
+    const first_boundary: MemberCheckpoint = .{
+        .input_read = first.wire_len,
+        .output_written = first.plain.len,
+        .member_count = 1,
+        .member_offset = 0,
+        .member_output = first.plain.len,
+    };
+    const second_boundary: MemberCheckpoint = .{
+        .input_read = member_end,
+        .output_written = plain.len,
+        .member_count = 2,
+        .member_offset = first.wire_len,
+        .member_output = second.plain.len,
+    };
+    const options: Gzip.Options = .{
+        .input_offset = input_offset,
+        .input_len = first.bytes.len,
+        .output_offset = output_offset,
+        .decode = .{ .allow_concatenated = true, .allow_trailing_data = true, .expected_output_len = plain.len, .max_output_len = plain.len },
+    };
+    var history: [window_len]u8 = undefined;
+    var input_scratch: [127]u8 = undefined;
+    const member_scratch = try allocator.alloc(u8, @max(first.plain.len, second.plain.len));
+    defer allocator.free(member_scratch);
+
+    var input: Input = .{ .bytes = first.bytes, .chunk_size = uneven.read_chunk, .fail_at = first.wire_len - 2 };
+    var output: Output = .{ .expected = plain, .chunk_size = uneven.write_chunk, .fail_at = window_len + 17 };
+    var decoder = try Verified.init(options, &history, &input_scratch, member_scratch);
+    try expectError(error.SourceReadFailed, decoder.pumpToMemberBoundary(input.source(), output.sink(), null));
+    const at_footer = decoder.snapshot();
+    if (input.failures != 1 or input.delivered != input.fail_at.? or at_footer.input_read != input.delivered or
+        at_footer.decoded_output != first.plain.len or output.write_calls != 0 or decoder.checkpoint() != null)
+        return error.VortVerifiedGzipUnverifiedOutput;
+
+    input.fail_at = null;
+    try expectError(error.SinkWriteFailed, decoder.pumpToMemberBoundary(input.source(), output.sink(), null));
+    const blocked = decoder.snapshot();
+    if (output.failures != 1 or output.short_writes == 0 or output.written != output.fail_at.? or
+        blocked.input_read != first.wire_len or blocked.output_written != output.written or blocked.complete_output_written != 0 or
+        blocked.pending_output != first.plain.len - output.written or decoder.checkpoint() != null)
+        return error.VortVerifiedGzipSinkRetryProgress;
+
+    output.fail_at = null;
+    const delivered = input.delivered;
+    try checkVerifiedGzipBoundary(&decoder, &input, &output, first_boundary);
+    if (input.delivered != delivered) return error.VortVerifiedGzipRetryReadAhead;
+    try checkVerifiedGzipBoundary(&decoder, &input, &output, second_boundary);
+    try checkGzipCompletion(try decoder.pump(input.source(), output.sink()), &output, second_boundary);
+    counts.gzip_verified_cases += 1;
+
+    const corrupted = try allocator.dupe(u8, first.bytes);
+    defer allocator.free(corrupted);
+    const failures = [_]struct { footer_offset: usize, err: Verified.Error }{
+        .{ .footer_offset = 8, .err = error.ChecksumMismatch },
+        .{ .footer_offset = 4, .err = error.SizeMismatch },
+    };
+    for (failures) |failure| {
+        errdefer std.log.err("verified gzip source footer error={s}", .{@errorName(failure.err)});
+        const corrupt_byte = &corrupted[member_end - failure.footer_offset];
+        corrupt_byte.* ^= 1;
+        defer corrupt_byte.* ^= 1;
+        const reply = try inflateReference(reference.bits(.gzip), corrupted[first.wire_len..], second.plain, null, uneven, null);
+        if (reply.verdict != .corrupt or reply.input_read != second.wire_len - failure.footer_offset + 4 or
+            reply.output_written != second.plain.len)
+            return error.LibzVerifiedGzipFooterFailureMismatch;
+
+        input = .{ .bytes = corrupted, .chunk_size = uneven.read_chunk, .fail_at = null };
+        output = .{ .expected = plain, .chunk_size = uneven.write_chunk, .fail_at = null };
+        decoder = try Verified.init(options, &history, &input_scratch, member_scratch);
+        try checkVerifiedGzipBoundary(&decoder, &input, &output, first_boundary);
+        const write_calls = output.write_calls;
+        try expectError(failure.err, decoder.pump(input.source(), output.sink()));
+        try expectError(failure.err, decoder.pump(input.source(), output.sink()));
+        if (output.write_calls != write_calls or output.written != first_boundary.output_written or
+            decoder.snapshot().complete_output_written != first_boundary.output_written)
+            return error.VortVerifiedGzipCorruptOutput;
+        counts.gzip_verified_cases += 1;
+    }
+}
+
+fn checkVerifiedGzipBoundary(decoder: *codec.GzipVerifiedSourceDecoder, input: *Input, output: *Output, expected: MemberCheckpoint) !void {
+    const boundary = switch (try decoder.pumpToMemberBoundary(input.source(), output.sink(), null)) {
+        .member_boundary => |boundary| boundary,
+        .done => return error.MissingVortVerifiedGzipBoundary,
+    };
+    const checkpoint = decoder.checkpoint() orelse return error.MissingVortVerifiedGzipCheckpoint;
+    const snapshot = decoder.snapshot();
+    if (!std.meta.eql(boundary, expected) or !std.meta.eql(checkpoint, expected) or
+        snapshot.input_read != expected.input_read or snapshot.output_written != expected.output_written or
+        snapshot.complete_output_written != expected.output_written or snapshot.pending_output != 0 or
+        output.written != expected.output_written)
+        return error.VortVerifiedGzipBoundaryMismatch;
 }
 
 const GzipMember = struct {
@@ -503,6 +608,7 @@ const Output = struct {
     chunk_size: usize,
     fail_at: ?usize,
     written: usize = 0,
+    write_calls: usize = 0,
     short_writes: usize = 0,
     failures: usize = 0,
 
@@ -512,6 +618,7 @@ const Output = struct {
 
     fn writeAt(raw: *anyopaque, offset: u64, bytes: []const u8) error{SinkWriteFailed}!usize {
         const self: *Output = @ptrCast(@alignCast(raw));
+        self.write_calls += 1;
         if (offset != output_offset + self.written or bytes.len == 0 or bytes.len > sink_max or
             bytes.len > self.expected.len - self.written)
             return error.SinkWriteFailed;

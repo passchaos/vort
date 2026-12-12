@@ -160,6 +160,43 @@ ISIZE validation in zlib and zlib-ng, using direct and auto-detected gzip
 with bytewise and wider reads. Each member starts with independent DEFLATE
 history, matching `inflateReset`. [zlib-ng footer handling](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L1120) · [zlib-ng reset](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L95)
 
+### Delivering gzip plaintext after member verification
+
+`GzipVerifiedSourceDecoder` stages a member in caller-owned scratch and
+begins writing it only after its CRC-32 and ISIZE checks pass. It uses the
+same source range, offset and output limit options as `GzipSourceDecoder`.
+Both footer checks must be enabled. In concatenated mode, each member is
+delivered after its own footer. In single-member mode, delivery also waits
+for the configured trailing-data policy to be satisfied.
+
+```zig
+var decoder = try vort.GzipVerifiedSourceDecoder.init(.{
+    .input_offset = gzip_offset,
+    .input_len = gzip_available,
+    .decode = .{ .allow_concatenated = true },
+}, &history, &input_scratch, member_scratch);
+const result = try decoder.pump(source, sink);
+try sink.finish(result.next_output_offset);
+```
+
+Size scratch for the largest decoded member. Gzip declares ISIZE in the
+footer, modulo 2^32, so decoding can encounter scratch exhaustion before
+that size is known. `OutputTooSmall` is retryable. The snapshot's
+`required_member_scratch_len` is the capacity needed for the next decoded
+span. `replaceMemberScratch` copies the already staged prefix into live
+replacement storage. Retry on the same decoder with the same source and
+sink. An empty member needs no staging space. Keep stage, history, input
+scratch, decoder and callback storage disjoint.
+
+A source failure preserves staged plaintext. A sink failure preserves the
+verified span and resumes at the first unacknowledged sink byte before any
+further reads. `checkpoint()` advances after the sink acknowledges an entire
+verified member in concatenated mode. Pass that checkpoint to a fresh decoder
+using the original ranges to replay a partially delivered member from its
+start. A malformed or truncated member publishes no plaintext of its own.
+Earlier members remain committed if the stream later fails an overall size
+or suffix check. Header observers see provisional events while decoding.
+
 `ZlibIncrementalDecoder.stepBorrowed` and `GzipIncrementalDecoder.stepBorrowed`
 return the first nonempty output span with `.need_output`. Use the slice before
 the next decoder call, which can advance through the footer and begin a new
@@ -175,6 +212,7 @@ zig build -j2 test-deflate-wrapped-source-decode test-deflate-wrapped-source-dec
 zig build -j2 test-deflate-auto-source-decode test-deflate-auto-source-decode-wasm
 zig build -j2 test-deflate-source-header-events test-deflate-source-header-events-wasm
 zig build -j2 test-deflate-source-member-checkpoint test-deflate-source-member-checkpoint-wasm
+zig build -j2 test-deflate-source-verified test-deflate-source-verified-wasm
 zig build -j2 run-deflate-wrapped-source-decode-diff
 zig build -j2 -Dzlib-ng-root="$HOME/Work/zlib-ng" run-deflate-wrapped-source-decode-diff
 ```

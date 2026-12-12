@@ -930,6 +930,7 @@ pub fn build(b: *std.Build) void {
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-auto-source-decode", "Deflate auto source decode", "Validate automatic wrapper detection through callbacks");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-source-header-events", "Deflate source header events", "Validate gzip header observation through callbacks");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-source-member-checkpoint", "Deflate source member checkpoint", "Validate gzip callback member checkpoint resume");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-source-verified", "Deflate verified source", "Validate gzip callback output after member verification");
     wasm_check_step.dependOn(deflate_source_decode_wasm);
     wasm_check_step.dependOn(@import("build/zstd_huffman_fallback.zig").register(b, target, optimize));
     const zstd_external_sequence_wasm = b.step("check-zstd-external-sequence-wasm", "Compile Zstd external sequence encoding for WASI");
