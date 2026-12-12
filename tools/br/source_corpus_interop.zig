@@ -1,8 +1,8 @@
 //! Replay Brotli's checked-in compatibility inputs through the callback decoders.
 const std = @import("std");
-const vort = @import("vort");
 const fixture = @import("source_decode_fixture.zig");
 const libbrotli = @import("libbrotli_runtime.zig");
+const source_replay = @import("source_replay.zig");
 const Sha256 = std.crypto.hash.sha2.Sha256;
 
 const file_limit: std.Io.Limit = .limited(1024 * 1024);
@@ -12,11 +12,7 @@ const Coverage = struct {
     cuts: usize = 0,
     reference_full: usize = 0,
     reference_truncated: usize = 0,
-    progressive_full: usize = 0,
-    progressive_truncated: usize = 0,
-    verified_full: usize = 0,
-    verified_truncated: usize = 0,
-    short_reads: usize = 0,
+    source: source_replay.Coverage = .{},
 };
 
 pub fn verify(
@@ -62,9 +58,9 @@ pub fn verify(
         "br_source_upstream_testdata=ok libbrotli={x} files={d} cuts={d} reference_full={d} reference_truncated={d} " ++
             "progressive_full={d} progressive_truncated={d} verified_full={d} verified_truncated={d} short_reads={d} corpus_sha256={s}\n",
         .{
-            reference.decoder_version(),  coverage.files,            coverage.cuts,                  coverage.reference_full,
-            coverage.reference_truncated, coverage.progressive_full, coverage.progressive_truncated, coverage.verified_full,
-            coverage.verified_truncated,  coverage.short_reads,      &hexadecimal,
+            reference.decoder_version(),        coverage.files,                   coverage.cuts,                         coverage.reference_full,
+            coverage.reference_truncated,       coverage.source.progressive_full, coverage.source.progressive_truncated, coverage.source.verified_full,
+            coverage.source.verified_truncated, coverage.source.short_reads,      &hexadecimal,
         },
     );
 }
@@ -114,7 +110,7 @@ fn checkFixture(
         const result = try fixture.decodeReference(reference, take_output, wire, plain, schedule);
         if (result.input_read != wire.len) return error.ReferenceDecodeBoundary;
         coverage.reference_full += 1;
-        try checkDecoders(allocator, history, stage, wire, wire.len, plain, schedule, coverage);
+        try source_replay.check(allocator, history, stage, .{ .wire = wire, .plain = plain }, schedule, &coverage.source);
 
         var previous: ?usize = null;
         for ([_]usize{ 0, wire.len / 2, wire.len - 1 }) |cut| {
@@ -128,77 +124,7 @@ fn checkFixture(
             }
             coverage.reference_truncated += 1;
             coverage.cuts += @intFromBool(schedule == .bytewise);
-            try checkDecoders(allocator, history, stage, wire, cut, plain, schedule, coverage);
-        }
-    }
-}
-
-fn checkDecoders(
-    allocator: std.mem.Allocator,
-    history: []u8,
-    stage: []u8,
-    wire: []const u8,
-    offered: usize,
-    plain: []const u8,
-    schedule: fixture.Schedule,
-    coverage: *Coverage,
-) !void {
-    inline for (.{ vort.BrotliSourceDecoder, vort.BrotliCopySourceDecoder }) |Decoder| {
-        const owned = Decoder == vort.BrotliSourceDecoder;
-        inline for (.{ false, true }) |verified| {
-            errdefer std.log.err("Brotli upstream owned_history={} verified={}", .{ owned, verified });
-            const storage = if (owned) allocator else history;
-            var scratch: [257]u8 = undefined;
-            var input: fixture.Input = .{ .bytes = wire[0..offered], .schedule = schedule, .fail_at = null };
-            var source = input.source();
-            // The logical source still has the suffix. Reads past the declared
-            // range fail even when the decoder would only take a short read.
-            source.len = fixture.input_offset + wire.len;
-            var output: fixture.Output = .{ .expected = plain, .schedule = schedule, .fail_at = null };
-            if (verified) output.input_boundary = .{ .source = &input, .len = wire.len };
-            const options: Decoder.Options = .{
-                .input_offset = fixture.input_offset,
-                .input_len = offered,
-                .output_offset = fixture.output_offset,
-                .decode = .{ .max_output_len = plain.len },
-            };
-            var decoder = if (verified)
-                try Decoder.initVerified(options, storage, &scratch, stage)
-            else
-                try Decoder.init(options, storage, &scratch);
-            defer decoder.deinit();
-
-            const result = decoder.pump(source, output.sink());
-            const snapshot = decoder.snapshot();
-            if (input.delivered != offered or snapshot.input_read != offered or snapshot.output_written != output.written)
-                return error.SourceCorpusProgress;
-            if (offered == wire.len) {
-                const done = try result;
-                if (done.input_read != wire.len or done.next_input_offset != fixture.input_offset + wire.len or
-                    done.output_written != plain.len or done.next_output_offset != fixture.output_offset + plain.len or
-                    output.written != plain.len or !snapshot.done or snapshot.pending_output != 0)
-                    return error.SourceCorpusBoundary;
-                if (verified) coverage.verified_full += 1 else coverage.progressive_full += 1;
-            } else {
-                if (result) |_| {
-                    return error.SourceAcceptedTruncation;
-                } else |err| {
-                    if (err != error.TruncatedFrame) return err;
-                }
-                if (snapshot.done or (verified and (output.attempts != 0 or snapshot.pending_output != 0)))
-                    return error.SourceCorpusTruncatedOutput;
-                const reads = input.attempts;
-                const writes = output.attempts;
-                if (decoder.pump(source, output.sink())) |_| {
-                    return error.SourceAcceptedTruncation;
-                } else |err| {
-                    if (err != error.TruncatedFrame) return err;
-                }
-                if (input.attempts != reads or output.attempts != writes or !std.meta.eql(snapshot, decoder.snapshot()))
-                    return error.SourceCorpusTruncatedProgress;
-                if (verified) coverage.verified_truncated += 1 else coverage.progressive_truncated += 1;
-            }
-            coverage.short_reads += input.short_reads;
+            try source_replay.check(allocator, history, stage, .{ .wire = wire, .plain = plain, .end = .{ .truncated = cut } }, schedule, &coverage.source);
         }
     }
 }

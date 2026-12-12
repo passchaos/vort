@@ -2,6 +2,8 @@
 //! history, using wire bytes emitted and independently decoded by libbrotli.
 const std = @import("std");
 const vort = @import("vort");
+const source_fixture = @import("../br/source_decode_fixture.zig");
+const source_replay = @import("../br/source_replay.zig");
 
 pub const window_bits = 22;
 pub const quality = 6;
@@ -11,6 +13,11 @@ const full_history = (1 << window_bits) - 16;
 const sentinel: u8 = 0xa5;
 
 pub const Receipt = struct {
+    preflight: PreflightReceipt,
+    source: source_replay.Coverage,
+};
+
+const PreflightReceipt = struct {
     window_bits: u5,
     max_lz77_distance: usize,
     compressed_meta_blocks: vort.StreamCount,
@@ -45,6 +52,7 @@ pub fn verify(a: std.mem.Allocator, wire: []const u8, plain: []const u8) !Receip
     if (summary.large_window or summary.window_bits > window_bits or summary.decoded_bytes != plain.len)
         return error.UnexpectedBrotliSummary;
     if (summary.max_lz77_distance <= fixed_history) return error.MissingWideBrotliCopy;
+    if (summary.max_lz77_distance > history.len) return error.UnexpectedBrotliSummary;
 
     // Bound history by a distance observed independently with caller scratch.
     // Allow 1 KiB for allocator accounting in this public-API comparison.
@@ -58,7 +66,7 @@ pub fn verify(a: std.mem.Allocator, wire: []const u8, plain: []const u8) !Receip
         summary_profile.peak_requested_bytes > summary_budget or summary_profile.live_requested_bytes != 0)
         return error.UnexpectedBrotliSummary;
 
-    const fixed_preflight: @FieldType(Receipt, "fixed_preflight") = if (vort.brDecodedStreamSize(wire)) |size| result: {
+    const fixed_preflight: @FieldType(PreflightReceipt, "fixed_preflight") = if (vort.brDecodedStreamSize(wire)) |size| result: {
         if (size != plain.len) return error.PreflightSizeMismatch;
         break :result .ok;
     } else |err| switch (err) {
@@ -102,14 +110,32 @@ pub fn verify(a: std.mem.Allocator, wire: []const u8, plain: []const u8) !Receip
     try verifyDirectChunks(a, wire, plain, guarded, options);
     if (!profile.available or profile.peak_requested_bytes != 0 or profile.live_requested_bytes != 0)
         return error.UnexpectedPreflightAllocation;
+    var source: source_replay.Coverage = .{};
+    const required_history = summary.max_lz77_distance;
+    for (std.enums.values(source_fixture.Schedule)) |schedule| {
+        try source_replay.check(a, history[0..required_history], output, .{ .wire = wire, .plain = plain }, schedule, &source);
+        try source_replay.check(a, history[0..required_history], output, .{
+            .wire = wire,
+            .plain = plain,
+            .end = .{ .truncated = wire.len - 1 },
+        }, schedule, &source);
+        try source_replay.check(a, history[0 .. required_history - 1], output, .{
+            .wire = wire,
+            .plain = plain,
+            .end = .history_exhausted,
+        }, schedule, &source);
+    }
     return .{
-        .window_bits = summary.window_bits,
-        .max_lz77_distance = summary.max_lz77_distance,
-        .compressed_meta_blocks = summary.compressed_meta_block_count,
-        .fixed_preflight = fixed_preflight,
-        .peak_requested_bytes = profile.peak_requested_bytes,
-        .allocating_summary_budget = summary_budget,
-        .allocating_summary_peak = summary_profile.peak_requested_bytes,
+        .preflight = .{
+            .window_bits = summary.window_bits,
+            .max_lz77_distance = summary.max_lz77_distance,
+            .compressed_meta_blocks = summary.compressed_meta_block_count,
+            .fixed_preflight = fixed_preflight,
+            .peak_requested_bytes = profile.peak_requested_bytes,
+            .allocating_summary_budget = summary_budget,
+            .allocating_summary_peak = summary_profile.peak_requested_bytes,
+        },
+        .source = source,
     };
 }
 

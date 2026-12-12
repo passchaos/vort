@@ -37,6 +37,8 @@ const reporting = @import("codec_differential/reporting.zig");
 const incremental_valid = @import("codec_differential/incremental_valid.zig");
 const upstream_real = @import("codec_differential/upstream_real.zig");
 const wide_brotli = @import("codec_differential/wide_brotli.zig");
+const brotli_dictionary_source = @import("codec_differential/brotli_dictionary_source.zig");
+const brotli_source_replay = @import("br/source_replay.zig");
 const zlib_admission = @import("codec_differential/zlib_dictionary_admission.zig");
 const zstd_rotation = @import("codec_differential/zstd_dictionary_rotation.zig");
 const BrotliRuntime = @import("br/libbrotli_runtime.zig").Runtime;
@@ -2177,6 +2179,18 @@ fn runRealInput(harness: *Harness, stdout: *std.Io.Writer, path: []const u8, inp
                 .wire_sha256 = &wire_hash,
             }, .{}, stdout);
             try stdout.writeByte('\n');
+            if (codec == .br) {
+                const checkpoints = wire.checkpoints.slice();
+                var cuts: [4]usize = undefined;
+                for (checkpoints, 0..) |checkpoint, index| cuts[index] = checkpoint.wire_bytes;
+                cuts[checkpoints.len] = wire.bytes.len - 1;
+                const receipt = brotli_dictionary_source.verify(a, wire.bytes, input, dictionary, cuts[0 .. checkpoints.len + 1]) catch |err| {
+                    if (err == error.OutOfMemory) return err;
+                    try harness.fail(codec, .real_file, path, input.len, wire.bytes.len, "brotli-source-dictionary", "{s}", .{@errorName(err)});
+                    continue;
+                };
+                try writeBrotliSourceReceipt(stdout, path, "raw_dictionary", &wire_hash, receipt.history_bytes, dictionary.len, receipt.coverage);
+            }
         }
         for (wire.checkpoints.slice()) |checkpoint| {
             var cut = full;
@@ -2204,12 +2218,35 @@ fn runRealInput(harness: *Harness, stdout: *std.Io.Writer, path: []const u8, inp
                 .schema = "vort.codec-differential.brotli-wide-preflight.v1",
                 .path = path,
                 .wire_sha256 = &wire_hash,
-                .verification = receipt,
+                .verification = receipt.preflight,
             }, .{}, stdout);
             try stdout.writeByte('\n');
+            try writeBrotliSourceReceipt(stdout, path, "wide", &wire_hash, receipt.preflight.max_lz77_distance, 0, receipt.source);
         }
     }
     if (mode.vort_encode) try harness.runVortEncodeReal(stdout, path, input, mode.vort_limit);
+}
+
+fn writeBrotliSourceReceipt(
+    stdout: *std.Io.Writer,
+    path: []const u8,
+    mode: []const u8,
+    wire_hash: []const u8,
+    history_bytes: usize,
+    dictionary_bytes: usize,
+    coverage: brotli_source_replay.Coverage,
+) !void {
+    try stdout.writeAll("upstream_brotli_source_json: ");
+    try std.json.Stringify.value(.{
+        .schema = "vort.codec-differential.brotli-source.v1",
+        .path = path,
+        .mode = mode,
+        .wire_sha256 = wire_hash,
+        .history_bytes = history_bytes,
+        .dictionary_bytes = dictionary_bytes,
+        .verification = coverage,
+    }, .{}, stdout);
+    try stdout.writeByte('\n');
 }
 
 const DictionaryFault = enum { missing, wrong };
