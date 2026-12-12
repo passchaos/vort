@@ -80,3 +80,6 @@ xz -dc "$archive/raw.jsonl.xz" > "$replay_dir/raw.jsonl"
 python3 tools/zstd/stable_input_matrix.py replay --out-dir "$replay_dir"
 xz -dc "$archive/summary.json.xz" | cmp - "$replay_dir/summary.json"
 ```
+
+The follow-up profile and paired test of the rolling-history index are in
+[Zstd fast incremental encoding without the unused history index](../fast-history-index-20261212/README.md).

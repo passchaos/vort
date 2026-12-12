@@ -1,0 +1,58 @@
+[
+  {
+    "mode": "copy",
+    "original_ab": 0.9727738223607336,
+    "repeat_aa": 1.009060471698287,
+    "repeat_ab": 0.9949804632801438,
+    "row": "ooffice/65536/65536/fast/reused"
+  },
+  {
+    "mode": "stable",
+    "original_ab": 0.9757193388494424,
+    "repeat_aa": 0.9856945400147903,
+    "repeat_ab": 1.0096949628504106,
+    "row": "ooffice/65536/65536/raw/cold"
+  },
+  {
+    "mode": "stable",
+    "original_ab": 0.9717136341610357,
+    "repeat_aa": 1.0157828383674141,
+    "repeat_ab": 0.9915844275209621,
+    "row": "mozilla/65536/65536/fast/cold"
+  },
+  {
+    "mode": "copy",
+    "original_ab": 0.9763811041104857,
+    "repeat_aa": 1.0036972194777232,
+    "repeat_ab": 1.012799547421101,
+    "row": "samba/65536/4096/fast/cold"
+  },
+  {
+    "mode": "stable",
+    "original_ab": 0.9757919294064492,
+    "repeat_aa": 1.0211920660660647,
+    "repeat_ab": 1.0103983389478497,
+    "row": "ooffice/65536/65536/raw/reused"
+  },
+  {
+    "mode": "copy",
+    "original_ab": 0.9439577731654571,
+    "repeat_aa": 1.0029387928098892,
+    "repeat_ab": 1.0079767530145372,
+    "row": "x-ray/1048576/65536/raw/cold"
+  },
+  {
+    "mode": "stable",
+    "original_ab": 0.9590666890209677,
+    "repeat_aa": 1.0044932176695136,
+    "repeat_ab": 1.0065487113924154,
+    "row": "x-ray/1048576/65536/raw/cold"
+  },
+  {
+    "mode": "copy",
+    "original_ab": 0.9513983396671934,
+    "repeat_aa": 1.020798843820101,
+    "repeat_ab": 0.9980895100735068,
+    "row": "nci/65536/65536/raw/reused"
+  }
+]
