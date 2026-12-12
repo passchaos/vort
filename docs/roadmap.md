@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- The current three-codec audit closes a Brotli serialized dictionary
+  validation difference and adds legacy Zstd frames to Source seekable
+  range decoding. [Verified gates and remaining recovery work](performance/codec-functionality-20261212.md)
 - Automatic zlib/gzip callback decoding can stage one member until its footer
   passes and resume from a checkpoint that records the selected wrapper.
   [Verified automatic decoding](formats/deflate-source-decode.md#delivering-automatically-detected-zlib-or-gzip-members-after-verification)

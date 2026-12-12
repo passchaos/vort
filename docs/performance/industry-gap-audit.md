@@ -800,10 +800,10 @@ memory comparison.
 
 ## Next work, functionality first
 
-The latest read-only audit did not identify another reproducible gap in the
-common general decoders after these increments. This is not a proof of complete
-format parity. It does mean that more configuration fields are not a substitute
-for the missing current competitor measurements.
+The [December 12 functionality review](codec-functionality-20261212.md)
+records current three-codec gates, the repaired Brotli dictionary validation
+and legacy Zstd seekable ranges. Its remaining recovery items have concrete
+fixtures and precede the next performance comparison.
 
 1. Measure current public APIs against versioned competitors on shared
    text/JSON/source/log/binary/small/already-compressed corpora, beginning with
