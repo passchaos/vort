@@ -4445,3 +4445,17 @@ same retained workspace capacities. The 1 MiB group gains 1.17491x
 with opt-in. Rejected layouts and full-file fallback repeats remain
 in the archive.
 [Paired samples, layout investigation and replay](decode/zstd-source-output-history-20261213/README.md)
+
+## Zstd Source output history wrapping (2026-12-13)
+
+`b42546c` borrows history-backed output for long and unknown-size
+dictionary-free frames when their caller workspace can hold the window
+and two maximum blocks. It retains the previous suffix across wrap and
+can seed a match before continuing in the new output prefix. On the
+24 full-file L3/L19 rows the Source path gains 1.08757x and reaches
+38.19% of libzstd 1.6.0. The 20 arena-admitted rows gain 1.10764x.
+The measured reservations add 256 KiB of history per primary row.
+Three 24-row control groups range from 1.00073x to 1.00502x. The
+archive retains initial weak rows, independent repeats and rejected
+isolation windows.
+[Paired results, held leases and offline replay](decode/zstd-source-wrap-20261213/README.md)
