@@ -880,6 +880,7 @@ pub fn build(b: *std.Build) void {
     wasm_check_step.dependOn(br_prefix_decode_gates.compile_wasm);
     const br_source_decode_wasm = b.step("check-br-source-decode-wasm", "Compile Brotli callback decoding contracts for WASI");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, br_source_decode_wasm, "br", "br-source-decode", "Brotli source decode contracts", "Validate resumable Brotli callbacks and exact stream boundaries");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, br_source_decode_wasm, "br", "br-source-meta-block", "Brotli source meta-block contracts", "Validate meta-block level Brotli decode progress and retry");
     wasm_check_step.dependOn(br_source_decode_wasm);
     const br_source_encode_wasm = b.step("check-br-source-encode-wasm", "Compile Brotli callback encoding contracts for WASI");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, br_source_encode_wasm, "br", "br-base64", "Brotli Base64", "Validate Base64 literal grouping, continuation, and encoder budgets");

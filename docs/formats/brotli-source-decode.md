@@ -59,6 +59,41 @@ reached the sink. `decodeSnapshot()` exposes the underlying codec counters,
 including owned working memory or caller entropy-header capacity. A completed
 `pump` returns the same result on subsequent calls without invoking callbacks.
 
+## Pause at a meta-block
+
+Both source decoders expose `pumpNextMetaBlock(source, sink)`. A
+`.meta_block` result is returned after the sink acknowledges all plaintext
+through that block. The report gives the block kind, its final flag, and
+the compressed byte and bit offsets and decoded byte offset relative to
+the current stream. Other source APIs continue to report absolute offsets
+and count accepted bytes, including prefetched input.
+
+Compressed, uncompressed and metadata meta-blocks each produce one report.
+Metadata observers and capture buffers receive the metadata body before
+its report. Empty metadata has no sink writes and still produces a report.
+The empty final marker and final padding are consumed as part of stream
+completion. A final data or metadata block's report gives the location
+before padding. Resume until `.done` to validate padding and trailing
+data and obtain the usual final result.
+
+When a sink write fails, retry `pumpNextMetaBlock` with the same source and
+sink. The decoder finishes the pending span before reporting the block.
+An ordinary `pump` during a pending boundary returns `InvalidStreamState`.
+After a report, either pump can resume using prefetched scratch bytes or
+bits already held by the decoder. The callback may fetch beyond the
+reported position. The codec stops before parsing any following meta-block
+or invoking its metadata observer.
+
+The underlying progressive and owned incremental decoders also expose
+`stepBorrowedToMetaBlock`. Its `block_boundary` flag distinguishes the
+pause from a request for more input. `metaBlockBoundary()` retrieves the
+position from that step.
+
+The libbrotli differential checks its flush-prefix output, complete
+plaintext and metadata. libbrotli's streaming API advances from its internal
+meta-block end state without returning that position to the caller.
+[libbrotli meta-block completion](https://github.com/google/brotli/blob/558fc647cdaf391228d614ca85f711e02e4e583b/c/dec/decode.c#L2895)
+
 The differential uses `BrotliDecoderDecompressStream` with
 `BrotliDecoderTakeOutput`. libbrotli 1.0.9 and 1.2.0 each decoded streams
 produced by both encoders. The 131,385-byte fixture crosses two 64 KiB
@@ -69,6 +104,7 @@ prefetched suffix bytes.
 
 ```sh
 zig build -j2 test-br-source-decode test-br-source-decode-wasm
+zig build -j2 test-br-source-meta-block test-br-source-meta-block-wasm
 zig build -j2 -Dtarget=x86-linux test-br-source-decode
 zig build -j2 run-br-source-decode-diff
 ```

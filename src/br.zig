@@ -1688,12 +1688,14 @@ const DecodeBudgetCodec = struct {
 
 pub const IncrementalLiteralStreamDecoder = incremental_literal.Decoder(IncrementalLiteralCodec);
 pub const IncrementalCopyStreamDecoder = incremental_copy.Decoder(IncrementalCopyCodec);
+pub const MetaBlockBoundary = @import("br/decode/meta_block_boundary.zig").Position;
 const IncrementalOwnedCodec = struct {
     pub const Error = br.Error;
     pub const DecodeOptions = br.DecodeOptions;
     pub const ProgressiveDecoder = br.IncrementalCopyStreamDecoder;
     pub const stepWithHistory = incremental_copy.stepOwned;
     pub const stepBorrowedWithHistory = incremental_copy.stepBorrowedOwned;
+    pub const stepBorrowedWithHistoryToMetaBlock = incremental_copy.stepBorrowedOwnedToMetaBlock;
     pub const HistoryPlan = struct { allocation_len: usize, capped: bool };
 
     pub fn validateDecodeOptions(options: br.DecodeOptions) br.Error!void {
@@ -1725,6 +1727,10 @@ pub const CopySourceDecoder = source_decoder.Decoder(IncrementalCopyStreamDecode
 
 test "Brotli source decode contracts" {
     try @import("br/decode/source_tests.zig").contracts(@This());
+}
+
+test "Brotli source meta-block contracts" {
+    try @import("br/decode/source_meta_block_tests.zig").contracts(@This());
 }
 
 pub const IncrementalRleStreamDecoder = incremental_rle.Decoder(IncrementalRleCodec);

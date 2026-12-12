@@ -1023,6 +1023,7 @@ pub const BrotliIncrementalLiteralStreamDecoder = br.IncrementalLiteralStreamDec
 pub const BrotliIncrementalCopyStreamDecoder = br.IncrementalCopyStreamDecoder;
 pub const BrotliSourceDecoder = br.SourceDecoder;
 pub const BrotliCopySourceDecoder = br.CopySourceDecoder;
+pub const BrotliMetaBlockBoundary = br.MetaBlockBoundary;
 pub const BrotliSourceEncoder = br.SourceEncoder;
 pub const BrotliStoredSourceEncoder = br.StoredSourceEncoder;
 pub const BrotliStaticDictionarySourceEncoder = br.StaticDictionarySourceEncoder;

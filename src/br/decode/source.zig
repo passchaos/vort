@@ -7,16 +7,19 @@ const source_decode = @import("../../io/decode_source.zig");
 const alias = @import("alias.zig");
 const borrowed_output = @import("../incremental/borrowed_output.zig");
 const decode_memory = @import("../incremental/decode_memory.zig");
+const meta_block_boundary = @import("meta_block_boundary.zig");
 const SerializedDictionary = @import("../serialized_dictionary.zig").Dictionary;
 
 pub fn Decoder(comptime Codec: type, comptime owned: bool) type {
-    const Transport = source_decode.Transport(Driver(Codec, owned));
+    const SourceDriver = Driver(Codec, owned);
+    const Transport = source_decode.Transport(SourceDriver);
     const Storage = if (owned) std.mem.Allocator else []u8;
     return struct {
         const Self = @This();
         pub const Error = Transport.Error;
         pub const Result = source_decode.Result;
         pub const Snapshot = source_decode.Snapshot;
+        pub const MetaBlockResult = union(enum) { meta_block: meta_block_boundary.Position, done: Result };
         pub const Options = struct {
             input_offset: u64 = 0,
             /// Available bytes at input_offset. Null uses the end of the source.
@@ -78,6 +81,17 @@ pub fn Decoder(comptime Codec: type, comptime owned: bool) type {
             return self.transport.pump(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.allow_trailing_data, source, sink, {});
         }
 
+        /// Deliver plaintext and metadata through one meta-block. Retry a
+        /// sink refusal with this call and the same source and sink offsets.
+        pub fn pumpNextMetaBlock(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!MetaBlockResult {
+            if (try self.transport.pumpUntil(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.allow_trailing_data, source, sink, MetaBlockStep{}, SourceDriver.reachedMetaBlock)) |done|
+                return .{ .done = done };
+            const position = self.decoder.metaBlockBoundary() orelse unreachable;
+            // The codec may advance with sub-byte lookahead already staged.
+            self.transport.need_input = false;
+            return .{ .meta_block = position };
+        }
+
         pub fn snapshot(self: *const Self) Snapshot {
             return self.transport.snapshot(&self.decoder);
         }
@@ -114,6 +128,8 @@ pub fn Decoder(comptime Codec: type, comptime owned: bool) type {
     };
 }
 
+const MetaBlockStep = struct {};
+
 fn Driver(comptime Codec: type, comptime owned: bool) type {
     return struct {
         pub const Decoder = Codec;
@@ -130,8 +146,14 @@ fn Driver(comptime Codec: type, comptime owned: bool) type {
             return if (owned) decoder.frame_output_written else decoder.total_output;
         }
 
-        pub fn step(decoder: *Codec, input: []const u8, _: void) Codec.Error!Codec.BorrowedStepResult {
+        pub fn step(decoder: *Codec, input: []const u8, context: anytype) Codec.Error!Codec.BorrowedStepResult {
+            if (@TypeOf(context) == MetaBlockStep)
+                return decoder.stepBorrowedToMetaBlock(input, std.math.maxInt(usize));
             return decoder.stepBorrowed(input, std.math.maxInt(usize));
+        }
+
+        fn reachedMetaBlock(_: *const Codec, _: core.StreamCount, stepped: Codec.BorrowedStepResult) bool {
+            return stepped.block_boundary;
         }
 
         pub fn trailingLen(decoder: *const Codec) Codec.Error!usize {

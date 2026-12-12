@@ -9,6 +9,7 @@ pub const Result = struct {
     status: core.StepResult.Status,
     /// Read-only. The producing method defines the backing storage and lifetime.
     output: []const u8,
+    block_boundary: bool = false,
 };
 
 pub fn writable(history: []u8, start: core.StreamCount, limit: usize) []u8 {
@@ -24,6 +25,7 @@ pub fn result(step: core.StepResult, history: []u8, start: core.StreamCount) Res
         .progress = step.progress,
         .status = step.status,
         .output = output,
+        .block_boundary = step.block_boundary,
     };
 }
 

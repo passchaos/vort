@@ -367,6 +367,7 @@ pub fn main(init: std.process.Init) !void {
 
     var buffer: [512]u8 = undefined;
     var stdout = std.Io.File.stdout().writerStreaming(init.io, &buffer);
+    try @import("source_meta_block_interop.zig").verify(allocator, &stdout.interface, &reference);
     try stdout.interface.print(
         "br_source_decode_interop=ok libbrotli={x} reference_decodes={d} vort_decodes={d} plaintext={d} " ++
             "reference_wire={d} vort_wire={d} reference_output_spans={d} reference_suffixes={d} vort_suffixes={d} " ++

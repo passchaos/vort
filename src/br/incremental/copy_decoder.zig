@@ -3,6 +3,7 @@ const core = @import("../../core.zig");
 const stream_count = core.stream_count;
 const progressive_bits = @import("bit_reader.zig");
 const decode_window = @import("../decode/window.zig");
+const boundary = @import("../decode/meta_block_boundary.zig");
 const shared_dictionary = @import("../shared_dictionary.zig");
 const dictionary_attachments = @import("dictionary_attachments.zig");
 const SerializedDictionary = @import("../serialized_dictionary.zig").Dictionary;
@@ -16,13 +17,18 @@ const decode_memory = @import("decode_memory.zig");
 /// Internal bridge used by the allocator-owning facade. Do not retain the
 /// reservation, which borrows the owner for this call only.
 pub fn stepOwned(decoder: anytype, input: []const u8, output: []u8, reservation: history_growth.Reservation) @TypeOf(decoder.*).Error!core.StepResult {
-    return decoder.stepInternal(false, input, output, 0, reservation);
+    return decoder.stepInternal(false, false, input, output, 0, reservation);
 }
 
 /// The owner admits external borrows before the inner decoder replays its
 /// private window prefix or writes into the history allocation.
 pub fn stepBorrowedOwned(decoder: anytype, input: []const u8, limit: usize, reservation: ?history_growth.Reservation) @TypeOf(decoder.*).Error!core.StepResult {
-    return decoder.stepInternal(true, input, &.{}, limit, reservation);
+    return decoder.stepInternal(true, false, input, &.{}, limit, reservation);
+}
+
+/// Borrowed owner bridge with an intentional pause at the next meta-block end.
+pub fn stepBorrowedOwnedToMetaBlock(decoder: anytype, input: []const u8, limit: usize, reservation: ?history_growth.Reservation) @TypeOf(decoder.*).Error!core.StepResult {
+    return decoder.stepInternal(true, true, input, &.{}, limit, reservation);
 }
 
 /// Progressive decoder for compressed Brotli streams with explicit distances.
@@ -62,6 +68,7 @@ pub fn Decoder(comptime Codec: type) type {
         stream_bits: usize = 0,
         decoded_len: Counter = 0,
         final_meta_block: bool = true,
+        last_meta_block: ?boundary.Kind = null,
         next_header_state: NextHeaderState = .is_last,
         next_length_width: u6 = 0,
         stored_remaining: usize = 0,
@@ -366,31 +373,50 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         pub fn step(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
-            return self.stepInternal(false, input, output, 0, null);
+            return self.stepInternal(false, false, input, output, 0, null);
         }
 
         /// Decode up to limit bytes directly into history and return the
         /// contiguous bytes produced by this call. A zero limit polls without
         /// producing plaintext. Use the view before the next mutating call.
         pub fn stepBorrowed(self: *Self, input: []const u8, limit: usize) Error!BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, false);
+        }
+
+        /// Borrow a contiguous history span and stop after the next completed
+        /// meta-block, or when decoding needs input or output space.
+        /// `block_boundary` marks the pause before the next header or padding.
+        pub fn stepBorrowedToMetaBlock(self: *Self, input: []const u8, limit: usize) Error!BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, true);
+        }
+
+        /// Position of the meta-block end reported by the last admitted step.
+        /// Coordinates are relative to the current Brotli stream.
+        pub fn metaBlockBoundary(self: *const Self) ?boundary.Position {
+            const kind = self.last_meta_block orelse return null;
+            return boundary.fromReservoir(self.total_input, self.staged_bit_count, self.total_output, kind, self.final_meta_block);
+        }
+
+        fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, comptime stop_at_meta_block: bool) Error!BorrowedStepResult {
             if (self.fatal_error == null) {
                 const descriptors = if (self.attachments.len == 0) self.options.decode.shared_dictionary.raw_prefixes else &.{};
                 try borrowed_output.validate(input, self.history, &self.otherWriters(), self.effectiveDictionary(), descriptors);
             }
             const start = self.total_output;
-            const step_result = try self.stepInternal(true, input, &.{}, limit, null);
+            const step_result = try self.stepInternal(true, stop_at_meta_block, input, &.{}, limit, null);
             return borrowed_output.result(step_result, self.history, start);
         }
 
-        fn stepInternal(self: *Self, comptime borrow_output: bool, input: []const u8, output: []u8, limit: usize, reservation: Reservation) Error!core.StepResult {
+        fn stepInternal(self: *Self, comptime borrow_output: bool, comptime stop_at_meta_block: bool, input: []const u8, output: []u8, limit: usize, reservation: Reservation) Error!core.StepResult {
             if (self.fatal_error == null) try self.validateMemoryProfile(self.options, &self.attachments, input, output);
             self.last_step_progress = .{};
+            self.last_meta_block = null;
             if (self.fatal_error) |err| return err;
             self.header_storage_exhausted = false;
             const before_input = self.total_input;
             const before_output = self.total_output;
             var accepted_input: usize = 0;
-            const outcome = self.stepImpl(borrow_output, input, output, limit, &accepted_input, reservation);
+            const outcome = self.stepImpl(borrow_output, stop_at_meta_block, input, output, limit, &accepted_input, reservation);
             // stepImpl preflights the full offered input before parsing. Its
             // accepted prefix therefore fits, including when parsing failed.
             self.total_input = stream_count.addLocal(self.total_input, accepted_input) catch unreachable;
@@ -433,7 +459,7 @@ pub fn Decoder(comptime Codec: type) type {
             decode_memory.observeNoHeap(self.options.decode);
         }
 
-        fn stepImpl(self: *Self, comptime borrow_output: bool, input: []const u8, destination: []u8, limit: usize, accepted_input: *usize, reservation: Reservation) Error!core.StepResult {
+        fn stepImpl(self: *Self, comptime borrow_output: bool, comptime stop_at_meta_block: bool, input: []const u8, destination: []u8, limit: usize, accepted_input: *usize, reservation: Reservation) Error!core.StepResult {
             if (self.options.expected_output_len) |expected| {
                 if (expected > self.outputLimit()) return self.fail(self.phase, error.OutputLimitExceeded);
             }
@@ -546,6 +572,7 @@ pub fn Decoder(comptime Codec: type) type {
                 .command => {
                     if (self.total_output == self.decoded_len) {
                         self.phase = if (self.final_meta_block) .padding else .trailer;
+                        if (comptime stop_at_meta_block) return self.boundaryResult(.compressed, input_read, output_written);
                         continue;
                     }
                     var reader = progressive_bits.Reader.init(input, &input_read, &self.staged_bits, &self.staged_bit_count, &self.stream_bits);
@@ -617,6 +644,7 @@ pub fn Decoder(comptime Codec: type) type {
                     if (self.total_output == self.decoded_len) {
                         self.pending_copy = 0;
                         self.phase = if (self.final_meta_block) .padding else .trailer;
+                        if (comptime stop_at_meta_block) return self.boundaryResult(.compressed, input_read, output_written);
                     } else {
                         self.phase = .distance;
                     }
@@ -782,6 +810,10 @@ pub fn Decoder(comptime Codec: type) type {
                                     observer.emitStart(self.metadata_block_count, self.metadata_remaining, self.final_meta_block);
                                 if (next_count) |count| {
                                     try self.finishMetadataBlock(count);
+                                    if (comptime stop_at_meta_block) {
+                                        self.next_header_state = .is_last;
+                                        return self.boundaryResult(.metadata, input_read, output_written);
+                                    }
                                 } else self.phase = .metadata;
                             } else {
                                 try self.admitHistory(reservation);
@@ -808,6 +840,7 @@ pub fn Decoder(comptime Codec: type) type {
                     if (self.stored_remaining != 0) return result(input_read, output_written, if (output_written == output.len) .need_output else .need_input);
                     if (self.options.expected_output_len) |expected| if (self.total_output > expected) return self.fail(.stored, error.SizeMismatch);
                     self.phase = .trailer;
+                    if (comptime stop_at_meta_block) return self.boundaryResult(.uncompressed, input_read, output_written);
                 },
                 .metadata => {
                     const retained = @min(self.metadata_remaining, self.staged_bit_count / 8);
@@ -819,6 +852,7 @@ pub fn Decoder(comptime Codec: type) type {
                         self.dropAlignedBytes(retained);
                         if (next_count) |count| {
                             try self.finishMetadataBlock(count);
+                            if (comptime stop_at_meta_block) return self.boundaryResult(.metadata, input_read, output_written);
                             continue;
                         }
                     }
@@ -829,6 +863,7 @@ pub fn Decoder(comptime Codec: type) type {
                         if (next_count) |count| try self.finishMetadataBlock(count);
                     }
                     if (self.phase == .metadata) return result(input_read, output_written, .need_input);
+                    if (comptime stop_at_meta_block) return self.boundaryResult(.metadata, input_read, output_written);
                 },
                 .dictionary => {
                     if (self.dictionary_source == .compound) {
@@ -1245,6 +1280,15 @@ pub fn Decoder(comptime Codec: type) type {
         }
         fn result(input_read: usize, output_written: usize, status: core.StepResult.Status) core.StepResult {
             return .{ .progress = .{ .input_read = input_read, .output_written = output_written }, .status = status };
+        }
+
+        fn boundaryResult(self: *Self, kind: boundary.Kind, input_read: usize, output_written: usize) core.StepResult {
+            self.last_meta_block = kind;
+            return .{
+                .progress = .{ .input_read = input_read, .output_written = output_written },
+                .status = .need_input,
+                .block_boundary = true,
+            };
         }
     };
 }

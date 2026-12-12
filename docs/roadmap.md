@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Brotli callback decoders can pause after a data or metadata meta-block
+  and report its ending bit position after sink acknowledgment.
+  [Meta-block progress](formats/brotli-source-decode.md#pause-at-a-meta-block)
 - Zstd source-to-sink decoding can pause after delivering each data block.
   Frame completion and checkpoint advance still follow the checksum.
   [Block-level sink progress](formats/zstd-source-output.md#pause-after-a-delivered-block)
