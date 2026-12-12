@@ -9,6 +9,8 @@ pub const Checkpoint = struct {
     compressed_offset: u64 = 0,
     decoded_len: Count = 0,
     data_frames: Count = 0,
+    /// Data frames explicitly skipped by structural extent, without output.
+    skipped_data_frames: Count = 0,
     skippable_frames: Count = 0,
     /// Cumulative payload bytes of complete skippable frames.
     skippable_bytes: Count = 0,
@@ -25,8 +27,13 @@ pub const Progress = struct {
 };
 
 pub fn remainingFrames(checkpoint: Checkpoint, maximum: Count) core.Error!Count {
-    const completed = try core.stream_count.add(checkpoint.data_frames, checkpoint.skippable_frames);
+    const completed = try completedFrames(checkpoint);
     if (maximum == frame_limit.unlimited) return frame_limit.unlimited;
     if (completed > maximum) return error.OutputLimitExceeded;
     return maximum - completed;
+}
+
+pub fn completedFrames(checkpoint: Checkpoint) core.Error!Count {
+    const data = try core.stream_count.add(checkpoint.data_frames, checkpoint.skipped_data_frames);
+    return core.stream_count.add(data, checkpoint.skippable_frames);
 }

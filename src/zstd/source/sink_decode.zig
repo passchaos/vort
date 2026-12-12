@@ -34,6 +34,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
             next_input_offset: u64,
             next_output_offset: u64,
             data_frames: Count,
+            skipped_data_frames: Count = 0,
             skippable_frames: Count,
             skippable_bytes: Count,
         };
@@ -107,6 +108,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
             complete_output_written: Count,
             pending_output: usize,
             data_frames: Count,
+            skipped_data_frames: Count = 0,
             skippable_frames: Count,
             skippable_bytes: Count,
             /// Payload bytes observed in an incomplete skippable frame.
@@ -177,6 +179,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
         written: Count = 0,
         complete_written: Count = 0,
         data_frames: Count = 0,
+        skipped_data_frames: Count = 0,
         skippable_frames: Count = 0,
         failure: ?Error = null,
         done: bool = false,
@@ -238,6 +241,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
                 .written = start.decoded_len,
                 .complete_written = start.decoded_len,
                 .data_frames = start.data_frames,
+                .skipped_data_frames = start.skipped_data_frames,
                 .skippable_frames = start.skippable_frames,
             };
         }
@@ -247,7 +251,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
                 return error.OutputLimitExceeded;
             const frames_left = try stream_progress.remainingFrames(start, options.max_frames);
             // Keep frame counters representable even when no explicit cap is set.
-            const count_room = std.math.maxInt(Count) - start.data_frames - start.skippable_frames;
+            const count_room = std.math.maxInt(Count) - try stream_progress.completedFrames(start);
             const available = @min(frames_left, count_room);
             if (reserved_frame and available == 0) return error.OutputLimitExceeded;
             return .{
@@ -381,6 +385,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
                 .complete_output_written = self.complete_written,
                 .pending_output = self.pending_output.len,
                 .data_frames = self.data_frames,
+                .skipped_data_frames = self.skipped_data_frames,
                 .skippable_frames = self.skippable_frames,
                 .skippable_bytes = self.cursor.skippable_bytes,
                 .skippable_payload_read = if (self.active == .skippable) self.active.skippable.read else null,
@@ -395,10 +400,37 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
                 .compressed_offset = self.cursor.offset(),
                 .decoded_len = self.complete_written,
                 .data_frames = self.data_frames,
+                .skipped_data_frames = self.skipped_data_frames,
                 .skippable_frames = self.skippable_frames,
                 .skippable_bytes = self.cursor.skippable_bytes,
                 .format = self.options.format,
             };
+        }
+
+        /// Advance past an admitted, unopened data frame using its cached
+        /// header. Only block headers and extents are checked. Failed scans
+        /// preserve the pending frame and the last complete checkpoint.
+        pub fn skipPendingData(self: *Self) Error!Api.FrameInfo {
+            try self.admitBinding();
+            if (!self.cursor.pending()) return error.InvalidStreamState;
+            const header = self.pending_header orelse return error.InvalidStreamState;
+            const frame: source_frame.DataHeader = switch (header) {
+                .data => |layout| .{ .data = layout },
+                .legacy => |layout| .{ .legacy = layout },
+                .skippable => return error.InvalidStreamState,
+            };
+            const skipped = try count.add(self.skipped_data_frames, 1);
+            const info = try Api.inspectFrameExtent(frame);
+            try self.cursor.finishData(info.frame_end_offset);
+            self.skipped_data_frames = skipped;
+            self.pending_header = null;
+            self.admission_error = null;
+            self.dictionary_wait = null;
+            self.frame_dictionary = null;
+            if (self.verification) |*verification| verification.required_len = null;
+            _ = self.prefix_state.activate(.frame);
+            self.completePrefix();
+            return info;
         }
 
         pub fn requiredDictionaryId(self: *const Self) ?u32 {
@@ -823,6 +855,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
                 .next_input_offset = self.cursor.offset(),
                 .next_output_offset = self.output_offset + self.written,
                 .data_frames = self.data_frames,
+                .skipped_data_frames = self.skipped_data_frames,
                 .skippable_frames = self.skippable_frames,
                 .skippable_bytes = self.cursor.skippable_bytes,
             };

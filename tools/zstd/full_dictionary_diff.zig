@@ -394,8 +394,8 @@ pub fn main(init: std.process.Init) !void {
         try stdout.interface.print("rotation_frames={d} rotation_blocks={d} rotation_requests={d} rotation_plaintext={d} rotation_admission_retries={d} rotation_reference_boundaries={d} rotation_source_budget_replays={d}\n", .{
             receipt.frames, receipt.blocks, receipt.requests, receipt.plaintext, receipt.admission_retries, receipt.reference_boundaries, receipt.source_budget_replays,
         });
-        try stdout.interface.print("rotation_source_binding_boundaries={d} rotation_source_dictionary_requests={d}\n", .{
-            receipt.source_binding_boundaries, receipt.source_dictionary_requests,
+        try stdout.interface.print("rotation_source_binding_boundaries={d} rotation_source_dictionary_requests={d} rotation_source_skips={d}\n", .{
+            receipt.source_binding_boundaries, receipt.source_dictionary_requests, receipt.source_skips,
         });
     }
     try stdout.interface.flush();

@@ -25,11 +25,17 @@ pub const Receipt = struct {
     source_budget_replays: usize,
     source_binding_boundaries: usize,
     source_dictionary_requests: usize,
+    source_skips: usize,
 };
 const Member = struct { start: usize, header_end: usize, end: usize, output_end: usize };
 const Progress = struct { read: usize = 0, written: usize = 0 };
 const Mode = enum { catalog, stopped_recovery, rolling_recovery, admission_recovery };
-const SourceReceipt = struct { budget_replays: usize, binding_boundaries: usize = 0, dictionary_requests: usize = 0 };
+const SourceReceipt = struct {
+    budget_replays: usize,
+    binding_boundaries: usize = 0,
+    dictionary_requests: usize = 0,
+    skips: usize = 0,
+};
 const SourceBindingMode = enum { replace, provide };
 const SourceRecovery = enum { none, replace_catalog, provide_catalog, provide_dictionary };
 
@@ -131,6 +137,7 @@ pub fn verify(a: std.mem.Allocator, ref: Runtime, serialized: [2][]const u8) !Re
         .source_budget_replays = source_receipt.budget_replays,
         .source_binding_boundaries = source_receipt.binding_boundaries,
         .source_dictionary_requests = source_receipt.dictionary_requests,
+        .source_skips = source_receipt.skips,
     };
 }
 
@@ -295,6 +302,7 @@ fn source(a: std.mem.Allocator, wire: []const u8, plain: []const u8, members: []
     for ([_]?[]u8{ null, frame_scratch }) |scratch| {
         try verifySourceBindings(a, wire, plain, members, boundaries, dictionaries, workspace, scratch, .replace, &receipt);
         try verifySourceBindings(a, wire, plain, members, boundaries, dictionaries, workspace, scratch, .provide, &receipt);
+        receipt.skips += try verifySourceSkips(a, wire, plain, members, boundaries, dictionaries[1].id, partial, workspace, scratch);
     }
     return receipt;
 }
@@ -302,10 +310,13 @@ fn source(a: std.mem.Allocator, wire: []const u8, plain: []const u8, members: []
 // libzstd's multi-DDict trace verifies the bytes and boundaries shared by both
 // modes. The guarded random-access Source separately checks Vort's retry contract.
 const GuardedSource = struct {
+    const HeaderScan = struct { start: usize, next: usize };
+
     bytes: []const u8,
     first_readable: usize = 0,
     end_readable: usize = 0,
     reads: usize = 0,
+    header_scan: ?HeaderScan = null,
 
     fn source(self: *GuardedSource) Z.ByteSource {
         return .{ .context = self, .len = self.bytes.len, .read_at = readAt, .max_read_size = 23 };
@@ -316,10 +327,87 @@ const GuardedSource = struct {
         self.reads += 1;
         if (offset < self.first_readable or offset > self.end_readable or output.len > self.end_readable - offset)
             return error.SourceReadFailed;
+        if (self.header_scan) |*scan| {
+            if (offset != scan.next or output.len != 3) return error.SourceReadFailed;
+            const frame = self.bytes[scan.start..self.end_readable];
+            const block = Z.inspectNativeFrameBlockAt(frame, scan.next - scan.start) catch return error.SourceReadFailed;
+            scan.next = scan.start + block.next_header_offset;
+        }
         @memcpy(output, self.bytes[@intCast(offset)..][0..output.len]);
         return output.len;
     }
 };
+
+fn verifySourceSkips(
+    a: std.mem.Allocator,
+    wire: []const u8,
+    plain: []const u8,
+    members: []const Member,
+    boundaries: []const reference_stream.Boundary,
+    missing_id: u32,
+    catalog: Set,
+    workspace: Z.SourceFrameWorkspace,
+    scratch: ?[]u8,
+) !usize {
+    errdefer std.debug.print("Source dictionary rotation skips failed, verified={}\n", .{scratch != null});
+    var reader: GuardedSource = .{ .bytes = wire };
+    var sink = vort.BufferByteSink.init(a);
+    defer sink.deinit();
+    var decoder: SourceDecoder = undefined;
+    const options: SourceDecoder.Options = .{ .decode = .{
+        .dictionary_set = catalog,
+        .max_frames = boundaries.len,
+        .max_window_size = window,
+    } };
+    if (scratch) |frame_scratch| {
+        try decoder.initVerified(reader.source(), workspace, frame_scratch, options);
+    } else {
+        try decoder.init(reader.source(), workspace, options);
+    }
+
+    var member: usize = 0;
+    var decoded: usize = 0;
+    var skipped: usize = 0;
+    var skippable: usize = 0;
+    var written: usize = 0;
+    for (boundaries) |boundary| {
+        reader.end_readable = boundary.input_end;
+        if (member < members.len and boundary.input_end == members[member].end) {
+            const frame = members[member];
+            if (rotation[member] == 1) {
+                reader.end_readable = frame.header_end;
+                try std.testing.expectError(error.NeedDictionary, decoder.pumpNext(sink.sink()));
+                try require(decoder.requiredDictionaryId() == missing_id);
+                reader.first_readable = frame.header_end;
+                reader.end_readable = frame.end;
+                reader.header_scan = .{ .start = frame.start, .next = frame.header_end };
+                const info = try decoder.skipPendingData();
+                try require(info.frame_end_offset == frame.end and info.has_checksum and
+                    info.dictionary_id == missing_id and reader.header_scan.?.next == frame.end - 4);
+                reader.header_scan = null;
+                skipped += 1;
+            } else {
+                const start = if (member == 0) 0 else members[member - 1].output_end;
+                const expected = plain[start..frame.output_end];
+                _ = (try decoder.pumpNext(sink.sink())) orelse return error.DictionaryRotationMismatch;
+                try std.testing.expectEqualSlices(u8, expected, sink.bytes.items[written..]);
+                written += expected.len;
+                decoded += 1;
+            }
+            member += 1;
+        } else {
+            _ = (try decoder.pumpNext(sink.sink())) orelse return error.DictionaryRotationMismatch;
+            skippable += 1;
+        }
+        const checkpoint = decoder.checkpoint();
+        try require(checkpoint.compressed_offset == boundary.input_end and checkpoint.decoded_len == written and
+            checkpoint.data_frames == decoded and checkpoint.skipped_data_frames == skipped and checkpoint.skippable_frames == skippable and
+            sink.bytes.items.len == written and decoder.requiredDictionaryId() == null);
+        reader.first_readable = boundary.input_end;
+    }
+    try require(member == members.len and skipped == 2 and (try decoder.pumpNext(sink.sink())) == null);
+    return skipped;
+}
 
 fn verifySourceBindings(
     a: std.mem.Allocator,

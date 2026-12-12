@@ -235,6 +235,29 @@ and frame checks still run before the first sink write.
 zig build -j2 test-zstd-source-sink-quota-retry test-zstd-source-sink-quota-retry-wasm
 ```
 
+## Skip an unopened data frame
+
+Call `ZstdSourceSinkDecoder.skipPendingData()` after a data frame has been
+admitted by the stream cursor but its decode has not started. This includes
+a cached `NeedDictionary` request and a frame waiting for a retryable window,
+workspace or verified-scratch admission. The returned `FrameInfo` describes
+the frame and its exact compressed end. Decoding can then continue in the
+same Source and sink range.
+
+The operation uses the cached frame header. It walks block headers, checks
+the encoded extents and includes the range of any footer. It reads no
+block payload or checksum value. The skipped frame publishes no plaintext,
+even in verified mode. If the scan fails, the previous checkpoint, output
+offset and pending frame stay available. A scan retry can revisit block
+headers within that frame.
+
+`skipped_data_frames` in results, snapshots and checkpoints counts these
+advances. `data_frames` counts decoded frames. Both use frame credits,
+including after restart, and the output counters measure only delivered
+bytes. An unadmitted frame cannot be skipped past the frame-count limit.
+Skipping consumes a pending single-use prefix for the element and releases
+any temporary dictionary supplied for it.
+
 ## Switch a Source dictionary catalog
 
 Use `setDictionarySet(catalog)` between elements to replace the persistent

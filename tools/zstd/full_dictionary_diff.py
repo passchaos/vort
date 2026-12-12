@@ -64,6 +64,8 @@ def main() -> int:
         if (int(fields.get("rotation_source_binding_boundaries", 0)) != 24
                 or int(fields.get("rotation_source_dictionary_requests", 0)) != 8):
             raise SystemExit(f"Source dictionary binding coverage was not exercised: {output!r}")
+        if int(fields.get("rotation_source_skips", 0)) != 4:
+            raise SystemExit(f"Source dictionary frame skip coverage was not exercised: {output!r}")
 
         def sizes(name: str) -> tuple[int, int]:
             trained, baseline = fields.get(name, "0/0").split("/", 1)

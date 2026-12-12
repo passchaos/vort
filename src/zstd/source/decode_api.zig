@@ -437,6 +437,16 @@ pub fn Facade(comptime Support: type) type {
             };
         }
 
+        /// Find the exact end from the admitted header and block extents.
+        /// Dictionary resolution and payload verification belong to decoding.
+        pub fn inspectFrameExtent(frame: source_frame.DataHeader) Error!FrameInfo {
+            const inspected = switch (frame) {
+                .data => |data| try inspectFrameLayout(data, std.math.maxInt(Count), block_limit.maximum),
+                .legacy => |legacy| try inspectLegacyFrameLayout(legacy, std.math.maxInt(Count), block_limit.maximum),
+            };
+            return inspected.info;
+        }
+
         fn inspectFrameLayout(
             frame: source_frame.DataFrameLayout,
             frame_decoded_max: Count,
@@ -1142,14 +1152,11 @@ pub fn Facade(comptime Support: type) type {
                 _: StreamOptions,
             ) Error!FrameInfo {
                 const frame: PendingFrame = self.pendingFrame() orelse return error.InvalidStreamState;
-                const inspected = switch (frame) {
-                    .data => |data| try inspectFrameLayout(data, std.math.maxInt(Count), block_limit.maximum),
-                    .legacy => |legacy| try inspectLegacyFrameLayout(legacy, std.math.maxInt(Count), block_limit.maximum),
-                };
-                try self.inner.finishData(inspected.info.frame_end_offset);
+                const info = try inspectFrameExtent(frame);
+                try self.inner.finishData(info.frame_end_offset);
                 self.pending_frame = null;
                 self.pending_legacy = null;
-                return inspected.info;
+                return info;
             }
 
             /// Cumulative bytes published by successful `decodeInto` calls.
