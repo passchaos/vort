@@ -188,6 +188,53 @@ zig build -j2 -Dtarget=x86-linux test-zstd-source-sink
 zig build -j2 run-zstd-source-sink-diff -- --libzstd /path/to/libzstd.so.1.6.0
 ```
 
+### Retry an output cap within a frame
+
+Set `Options.retry_frame_output_limits` on `init` or `initVerified` to
+pause if a decoded block would exceed `decode.frame_decoded_max` or
+`decode.total_decoded_max`. The decoder can decode one block into its
+existing workspace to determine the actual plaintext length, including
+for compressed blocks. It retains that block and stops before handing
+its bytes to the sink or verified frame scratch. Subsequent pumps return
+`OutputLimitExceeded` without invoking the source or sink. The
+`frameOutputFailure()` result gives the absolute frame and block offsets,
+the retained block's decoded length, and the frame and stream decoded
+lengths needed to admit it. The stream length includes any completed
+prefix restored from a checkpoint.
+
+Call `retryFrameOutput` with enough room for the whole retained block.
+Omitted limits retain their current values. If either limit is too small,
+the decoder returns `OutputLimitExceeded` and retains both current limits
+and the pause. An accepted update applies to the current and subsequent
+frames. The next pump can publish or stage the retained block without
+rereading any compressed bytes. The decoder keeps its history, entropy
+tables and checksum state, and the sink continues at its next acknowledged
+offset. Keep the same decoder, workspaces and source and sink backing.
+
+```zig
+try decoder.retryFrameOutput(.{
+    .frame_decoded_max = raised_frame_cap,
+    .total_decoded_max = raised_stream_cap,
+});
+const result = try decoder.pump(sink);
+```
+
+The in-frame pause applies to standard and magicless modern frames with
+no content size and to legacy v0.1 through v0.7 frames without an enforced
+content size. Modern and v0.7 headers with an enforced content size use the
+frame admission limits. Enable `retry_frame_admission_limits` to resume a
+refused header. Size hints in v0.6 leave the body subject to the actual
+decoded lengths. A serialized or regenerated block-size cap remains a block
+error. The suspended block has no bytes ready for delivery, so
+`snapshot().pending_output` is zero until the output cap is lifted.
+`checkpoint()` still reports the last complete element. In verified mode,
+a later scratch-capacity refusal can be resumed with `replaceFrameScratch`,
+and frame checks still run before the first sink write.
+
+```sh
+zig build -j2 test-zstd-source-sink-quota-retry test-zstd-source-sink-quota-retry-wasm
+```
+
 ## Observe skippable metadata
 
 Set `Options.skippable_observer` on `init` or `initVerified` to consume

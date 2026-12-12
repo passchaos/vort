@@ -237,6 +237,10 @@ test "Zstd source sink quota retry contracts" {
     try @import("zstd/source/sink_quota_retry_tests.zig").contracts(@This());
 }
 
+test "Zstd source sink quota retry within a frame" {
+    try @import("zstd/source/sink_output_retry_tests.zig").contracts(@This());
+}
+
 test "Zstd source sink skippable observer contracts" {
     try @import("zstd/source/sink_skippable_observer_tests.zig").contracts(@This());
 }

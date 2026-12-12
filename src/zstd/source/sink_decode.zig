@@ -77,6 +77,24 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             max_skippable_bytes: ?Count = null,
         };
 
+        /// Decoded lengths needed to deliver the retained block in full.
+        pub const FrameOutputFailure = struct {
+            /// Absolute source offset of the frame header.
+            frame_input_offset: u64,
+            /// Absolute source offset of the retained block header.
+            block_input_offset: u64,
+            block_output_len: usize,
+            frame_decoded_len: Count,
+            /// Includes the decoded prefix recorded by `checkpoint()`.
+            total_decoded_len: Count,
+        };
+
+        /// Null keeps the corresponding cap of the active decoder.
+        pub const FrameOutputLimits = struct {
+            frame_decoded_max: ?Count = null,
+            total_decoded_max: ?Count = null,
+        };
+
         pub const Snapshot = struct {
             /// End of the last completed element, or the beginning of a pending frame.
             next_input_offset: u64,
@@ -105,6 +123,8 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             checkpoint: ?Checkpoint = null,
             /// Retain a frame header refused by limits or workspace size.
             retry_frame_admission_limits: bool = false,
+            /// Retain a decoded block refused by the frame or stream output cap.
+            retry_frame_output_limits: bool = false,
             /// Deliver admitted skippable payloads synchronously in bounded chunks.
             skippable_observer: ?SkippableObserver = null,
         };
@@ -139,6 +159,8 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         pending_header: ?stream_cursor.Header = null,
         admission_error: ?FrameAdmissionError = null,
         retry_frame_admission_limits: bool,
+        retry_frame_output_limits: bool,
+        output_failure: ?FrameOutputFailure = null,
         skippable_observer: ?SkippableObserver,
         dictionary_wait: ?u32 = null,
         active: Active = .none,
@@ -191,6 +213,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                 .workspace = workspace,
                 .options = options.decode,
                 .retry_frame_admission_limits = options.retry_frame_admission_limits,
+                .retry_frame_output_limits = options.retry_frame_output_limits,
                 .skippable_observer = options.skippable_observer,
                 .verification = if (frame_scratch) |scratch| .{ .scratch = scratch } else null,
                 .written = start.decoded_len,
@@ -273,6 +296,32 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             self.options = options;
             self.cursor.remaining_limits = remaining;
             self.admission_error = null;
+        }
+
+        /// Inspect the retained block and its cumulative decoded size.
+        pub fn frameOutputFailure(self: *const Self) ?FrameOutputFailure {
+            return self.output_failure;
+        }
+
+        /// Admit the retained block without rereading its source or changing
+        /// its workspaces. The new limits also apply to subsequent frames.
+        /// If the block exceeds either proposed cap, the current caps and pause remain in effect.
+        pub fn retryFrameOutput(self: *Self, limits: FrameOutputLimits) Error!void {
+            if (self.location != self) return error.InvalidStreamState;
+            const required = self.output_failure orelse return error.InvalidStreamState;
+            const frame_max = limits.frame_decoded_max orelse self.options.frame_decoded_max;
+            const total_max = limits.total_decoded_max orelse self.options.total_decoded_max;
+            if (required.frame_decoded_len > frame_max or required.total_decoded_len > total_max)
+                return error.OutputLimitExceeded;
+            if (self.verification == null) {
+                self.pending_output = switch (self.active) {
+                    inline .current, .legacy => |*executor| try executor.committedBytes(),
+                    else => unreachable,
+                };
+            }
+            self.options.frame_decoded_max = frame_max;
+            self.options.total_decoded_max = total_max;
+            self.output_failure = null;
         }
 
         /// Exact capacity for a pledged frame or the lower bound required by
@@ -384,6 +433,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             if (self.location != self) return error.InvalidStreamState;
             if (self.failure) |err| return err;
             if (self.admission_error) |err| return err;
+            if (self.output_failure != null) return error.OutputLimitExceeded;
             if (!self.done and sink.max_write_size == 0) return error.SinkWriteFailed;
         }
 
@@ -496,16 +546,22 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
 
         fn openFrame(self: *Self, header: source_frame.DataHeader) Error!Active {
             const remaining = self.options.total_decoded_max - self.complete_written;
-            const options = Api.frameOptions(self.options, @min(self.options.frame_decoded_max, remaining));
+            var options = Api.frameOptions(self.options, @min(self.options.frame_decoded_max, remaining));
+            // With output retry, the sink checks the size of each retained
+            // block before delivery. Enforced sizes still use header admission.
             return switch (header) {
                 .data => |frame| blk: {
                     const admitted = try Api.admitFrame(frame, options);
                     try self.admitKnownFrameSize(frame.header.content_size, options.frame_decoded_max);
+                    if (self.retry_frame_output_limits and frame.header.content_size == null)
+                        options.frame_decoded_max = std.math.maxInt(Count);
                     break :blk .{ .current = try Api.openFrame(admitted, self.workspace, options, null, &self.history, &self.frame_state) };
                 },
                 .legacy => |frame| blk: {
                     if (frame.version == .v07)
                         try self.admitKnownFrameSize(frame.header.content_size, options.frame_decoded_max);
+                    if (self.retry_frame_output_limits and (frame.version != .v07 or frame.header.content_size == null))
+                        options.frame_decoded_max = std.math.maxInt(Count);
                     break :blk .{ .legacy = try Api.openLegacyFrame(frame, self.workspace, options, &self.history) };
                 },
             };
@@ -556,11 +612,18 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                         return;
                     }
                 } else {
+                    const block_offset = executor.next_header_offset;
                     executor.execute() catch |err| {
                         return if (executor.failure == null and source_input.isRetryable(err)) err else self.reject(err);
                     };
-                    if (executor.phase == .drain and self.verification == null)
-                        self.pending_output = executor.committedBytes() catch |err| return self.reject(err);
+                    if (executor.phase == .drain) {
+                        if (self.retry_frame_output_limits) {
+                            const frame_decoded = if (legacy_frame) executor.frame_decoded else executor.state.frame_decoded;
+                            try self.admitBlockOutput(block_offset, executor.staged_len, frame_decoded);
+                        }
+                        if (self.verification == null)
+                            self.pending_output = executor.committedBytes() catch |err| return self.reject(err);
+                    }
                     if (stop_at_block and legacy_frame and executor.phase == .next_block) {
                         // The legacy executor keeps no lease for an empty block.
                         boundary.* = self.blockBoundary(executor, 0);
@@ -575,6 +638,20 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                 return;
             }
             try self.finishPublication(end);
+        }
+
+        fn admitBlockOutput(self: *Self, block_offset: u64, block_len: usize, frame_decoded: Count) Error!void {
+            const total = count.add(self.complete_written, frame_decoded) catch |err| return self.reject(err);
+            if (frame_decoded > self.options.frame_decoded_max or total > self.options.total_decoded_max) {
+                self.output_failure = .{
+                    .frame_input_offset = self.cursor.offset(),
+                    .block_input_offset = block_offset,
+                    .block_output_len = block_len,
+                    .frame_decoded_len = frame_decoded,
+                    .total_decoded_len = total,
+                };
+                return error.OutputLimitExceeded;
+            }
         }
 
         fn blockBoundary(self: *const Self, executor: anytype, len: usize) Block {
