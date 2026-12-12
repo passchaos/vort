@@ -702,6 +702,10 @@ pub fn main(init: std.process.Init) !void {
     const flag = args.next() orelse return error.MissingReferenceLibrary;
     if (!std.mem.eql(u8, flag, "--libzstd")) return error.UnknownArgument;
     const path = args.next() orelse return error.MissingReferenceLibrary;
+    const golden_directory = if (args.next()) |mode| directory: {
+        if (!std.mem.eql(u8, mode, "--upstream-golden")) return error.UnknownArgument;
+        break :directory args.next() orelse return error.MissingGoldenDirectory;
+    } else null;
     if (args.next() != null) return error.UnknownArgument;
 
     var runtime = try Runtime.openPath(path);
@@ -710,12 +714,16 @@ pub fn main(init: std.process.Init) !void {
         std.debug.print("Expected libzstd {s}, loaded {s} from {s}\n", .{ reference_version, runtime.version(), path });
         return error.ReferenceVersionMismatch;
     }
-    const reference = try Reference.init(&runtime);
     var stdout_buffer: [1024]u8 = undefined;
     var stdout = std.Io.File.stdout().writerStreaming(init.io, &stdout_buffer);
     const out = &stdout.interface;
     try out.print("libzstd={s} path={s}\n", .{ runtime.version(), path });
     try out.flush();
+    if (golden_directory) |directory| {
+        try @import("source_golden_interop.zig").verify(init.io, init.gpa, out, &runtime, directory);
+        return out.flush();
+    }
+    const reference = try Reference.init(&runtime);
     try @import("source_encode_interop.zig").verify(allocator, out, &runtime);
     try @import("hidden_pledge_interop.zig").verify(allocator, out, &runtime);
     try @import("stable_input_interop.zig").verify(allocator, out, &runtime);
