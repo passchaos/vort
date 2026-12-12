@@ -241,6 +241,10 @@ pub const Binding = struct {
     }
 };
 
+test "Zstd source history workspace matches the bytewise model" {
+    try @import("history_workspace_tests.zig").contracts(Binding);
+}
+
 test "Zstd history workspace ring preserves wraps and overlapping matches" {
     var storage: [7]u8 = undefined;
     var ring = try Binding.init(&storage);
