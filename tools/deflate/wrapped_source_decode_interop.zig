@@ -98,7 +98,23 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
         },
     );
     try upstream_corpus.verifyIfRequested(allocator, out, checkUpstreamFixture);
+    try @import("source_preset_interop.zig").verifyIfRequested(PresetHarness, allocator, out);
 }
+
+const PresetHarness = struct {
+    pub const InputState = Input;
+    pub const OutputState = Output;
+    pub const schedules = [_]Schedule{ tiny, uneven };
+    pub const source_offset = input_offset;
+    pub const sink_offset = output_offset;
+    pub const detect_window_bits = auto_window_bits;
+    pub const history_len = window_len;
+
+    pub const inflate = inflateReference;
+    pub const expectVortError = expectError;
+    pub const expectVerifiedBoundary = checkVerifiedBoundary;
+    pub const expectCompletion = checkWrappedCompletion;
+};
 
 fn checkUpstreamFixture(fixture: upstream_corpus.Fixture, counts: *upstream_corpus.Counts) !void {
     for ([_]Schedule{ tiny, uneven }) |schedule| {
@@ -1120,8 +1136,9 @@ fn inflateReferenceMember(stream: *C.z_stream, delivered: *usize, bits: c_int, b
                 if (dictionary_request_offset != null or written != 0 or request_offset != 6 or
                     stream.adler != reference.adler(dict))
                     return error.LibzDictionaryProgress;
-                const wrong = "wrong preset dictionary";
-                if (C.inflateSetDictionary(stream, wrong.ptr, wrong.len) != C.Z_DATA_ERROR or
+                // A long preset's DICTID includes the prefix outside the retained window.
+                const wrong = if (dict.len > window_len) dict[1..] else "wrong preset dictionary";
+                if (C.inflateSetDictionary(stream, wrong.ptr, @intCast(wrong.len)) != C.Z_DATA_ERROR or
                     C.inflateSetDictionary(stream, dict.ptr, @intCast(dict.len)) != C.Z_OK)
                     return error.LibzDictionary;
                 dictionary_request_offset = request_offset;
@@ -1158,7 +1175,7 @@ const Input = struct {
     short_reads: usize = 0,
     failures: usize = 0,
 
-    fn source(self: *Input) Source {
+    pub fn source(self: *Input) Source {
         return .{ .context = self, .len = input_offset + self.bytes.len + 11, .read_at = readAt, .max_read_size = source_max };
     }
 
@@ -1192,7 +1209,7 @@ const Output = struct {
     short_writes: usize = 0,
     failures: usize = 0,
 
-    fn sink(self: *Output) Sink {
+    pub fn sink(self: *Output) Sink {
         return .{ .context = self, .write_at = writeAt, .set_len = setLen, .max_write_size = sink_max };
     }
 
