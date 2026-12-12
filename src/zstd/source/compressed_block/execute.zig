@@ -2,6 +2,7 @@
 const std = @import("std");
 const core = @import("../../../core.zig");
 const block_limit = @import("../../frame/block_limit.zig");
+const match_copy = @import("../../sequence/match_copy.zig");
 const source_input = @import("../input.zig");
 
 const count = core.stream_count;
@@ -9,43 +10,33 @@ const count = core.stream_count;
 pub const Error = core.Error || source_input.Error;
 
 pub fn drive(self: anytype) Error!void {
-    while (true) switch (self.phase) {
-        .sequence => try beginSequence(self),
-        .sequence_literals => try copyLiteralRun(self, .sequence_match),
-        .sequence_match => {
+    // Dispatch once to resume the interrupted operation. Each sequence then
+    // records the same phases as it reads fields, copies literals, and matches.
+    switch (self.phase) {
+        .sequence => {},
+        .sequence_literals => {
+            try copyLiteralRun(self, .sequence_match);
             try copyPendingMatch(self);
-            self.phase = .sequence;
         },
-        .tail_literals => {
-            if (self.literal_run_remaining == 0) {
-                const tail = self.literals.remaining();
-                try validateGrowth(self, tail);
-                self.literal_run_remaining = tail;
-                if (tail == 0) {
-                    self.phase = .finalize;
-                    continue;
-                }
-            }
-            try copyLiteralRun(self, .finalize);
-        },
-        .finalize => {
-            try finishAndCommit(self);
-            return;
-        },
+        .sequence_match => try copyPendingMatch(self),
+        .tail_literals => return copyTailAndCommit(self),
+        .finalize => return finishAndCommit(self),
         .committed, .drained => return error.InvalidStreamState,
-    };
+    }
+
+    if (self.sequences) |*cursor| {
+        while (try cursor.next()) |sequence| {
+            try beginSequence(self, sequence);
+            if (sequence.literal_len != 0)
+                try copyLiteralRun(self, .sequence_match);
+            try copyPendingMatch(self);
+        }
+    }
+    self.phase = .tail_literals;
+    return copyTailAndCommit(self);
 }
 
-fn beginSequence(self: anytype) Error!void {
-    const cursor = if (self.sequences) |*cursor| cursor else {
-        self.phase = .tail_literals;
-        return;
-    };
-    const next = try cursor.next();
-    const sequence = next orelse {
-        self.phase = .tail_literals;
-        return;
-    };
+fn beginSequence(self: anytype, sequence: anytype) Error!void {
     if (sequence.literal_len > self.literals.remaining())
         return error.CorruptFrame;
     const sequence_len = std.math.add(
@@ -92,11 +83,18 @@ fn copyLiteralRun(self: anytype, next_phase: anytype) Error!void {
 }
 
 fn copyPendingMatch(self: anytype) Error!void {
-    // Keep the executor's physical-capacity and visible-span arithmetic
-    // explicit before entering the shared history copier.
     if (self.written > self.staging.len or
         self.match_len > self.staging.len - self.written)
         return error.OutputTooSmall;
+    if (self.dictionary_history.len == 0 and self.match_offset != 0 and
+        self.match_offset <= @min(self.written, self.history.window))
+    {
+        // Growth admission bounds the frame position and match length.
+        // Workspace validation bounds window + match_len.
+        match_copy.append(self.staging, &self.written, self.written - self.match_offset, self.match_len);
+        self.phase = .sequence;
+        return;
+    }
     const available = try self.history.availableLenWithCurrent(
         self.dictionary_history.len,
         self.initial_frame_decoded,
@@ -115,6 +113,17 @@ fn copyPendingMatch(self: anytype) Error!void {
         self.match_offset,
         self.match_len,
     );
+    self.phase = .sequence;
+}
+
+fn copyTailAndCommit(self: anytype) Error!void {
+    if (self.literal_run_remaining == 0) {
+        const tail = self.literals.remaining();
+        try validateGrowth(self, tail);
+        self.literal_run_remaining = tail;
+    }
+    try copyLiteralRun(self, .finalize);
+    return finishAndCommit(self);
 }
 
 fn validateGrowth(self: anytype, additional: usize) Error!void {

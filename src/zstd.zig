@@ -433,6 +433,8 @@ const SourceSequenceCodec = struct {
         const ll_symbol = try symbol(tables, .literal_length, state.ll_state);
         const of_symbol = try symbol(tables, .offset, state.of_state);
         const ml_symbol = try symbol(tables, .match_length, state.ml_state);
+        if (try readResidentSequence(reader, tables, state, last, ll_symbol, of_symbol, ml_symbol)) |sequence|
+            return sequence;
         const offset_extra = try reader.read(of_symbol.additional_bits);
         const match_len = std.math.add(
             usize,
@@ -464,6 +466,51 @@ const SourceSequenceCodec = struct {
             .match_len = match_len,
             .match_offset = match_offset,
         };
+    }
+
+    inline fn readResidentSequence(
+        reader: *source_reverse_bit_reader.Reader,
+        tables: *const Tables,
+        state: *State,
+        last: bool,
+        ll: SequenceSymbol,
+        of: SequenceSymbol,
+        ml: SequenceSymbol,
+    ) core.Error!?Sequence {
+        if (comptime @bitSizeOf(usize) < 32) return null;
+        if (tables.ll_mode == .rle or tables.of_mode == .rle or tables.ml_mode == .rle)
+            return null;
+        if (@max(ll.additional_bits, of.additional_bits, ml.additional_bits) > 32 or
+            (!last and @max(ll.state_bits, of.state_bits, ml.state_bits) > 9))
+            return null;
+        const extra_bits = @as(usize, of.additional_bits) + ml.additional_bits + ll.additional_bits;
+        const transition_bits = if (last) 0 else @as(usize, ll.state_bits) + ml.state_bits + of.state_bits;
+        const total_bits = extra_bits + transition_bits;
+        var group = reader.residentGroup(total_bits) orelse return null;
+
+        const offset_extra = group.read(of.additional_bits);
+        const match_len = std.math.add(usize, ml.base, group.read(ml.additional_bits)) catch
+            return error.IntegerOverflow;
+        const literal_len = std.math.add(usize, ll.base, group.read(ll.additional_bits)) catch
+            return error.IntegerOverflow;
+        const match_offset = try resolveSequenceOffset(
+            of.base,
+            of.additional_bits,
+            offset_extra,
+            literal_len,
+            &state.repeated_offsets,
+        );
+        const next_bits = reader.remaining_bits - total_bits;
+        if (last) {
+            if (next_bits != 0) return error.CorruptFrame;
+        } else {
+            const deltas = sequence_transition_group.read(&group, ll.state_bits, ml.state_bits, of.state_bits);
+            state.ll_state = ll.next_state + deltas[0];
+            state.ml_state = ml.next_state + deltas[1];
+            state.of_state = of.next_state + deltas[2];
+        }
+        reader.remaining_bits = next_bits;
+        return .{ .literal_len = literal_len, .match_len = match_len, .match_offset = match_offset };
     }
 
     pub fn repeatedOffsets(state: *const State) [3]usize {

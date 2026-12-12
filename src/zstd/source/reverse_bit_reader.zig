@@ -5,6 +5,7 @@
 //! caller-owned page and never materializes the complete reverse payload.
 const std = @import("std");
 const core = @import("../../core.zig");
+const field_group = @import("../sequence/field_group.zig");
 const source_input = @import("input.zig");
 
 pub const minimum_page_len: usize = 9;
@@ -73,6 +74,20 @@ pub const Reader = struct {
         if (bit_count > self.remaining_bits) return error.TruncatedFrame;
         const start = self.remaining_bits - bit_count;
         return self.gather(start, self.remaining_bits, bit_count);
+    }
+
+    /// Borrow the cached suffix for a complete field group. The caller
+    /// commits the logical bits once the sequence has validated.
+    pub inline fn residentGroup(self: *const Reader, total_bits: usize) ?field_group.ShiftingGroup {
+        if (total_bits > 56 or self.remaining_bits < 64) return null;
+        const end_byte = ((self.remaining_bits - 1) >> 3) + 1;
+        const first = end_byte - @sizeOf(u64);
+        if (first < self.page_start) return null;
+        const offset = first - self.page_start;
+        if (offset > self.page_len or self.page_len - offset < @sizeOf(u64)) return null;
+        const padding = @as(u3, 0) -% @as(u3, @truncate(self.remaining_bits));
+        const bits = std.mem.readInt(u64, self.page[offset..][0..8], .little);
+        return .{ .bits = bits << padding };
     }
 
     pub fn peekSmall(self: *Reader, bit_count: u4) Error!usize {
@@ -218,6 +233,31 @@ test "Zstd source reverse reader matches slice reads across page boundaries" {
     try actual.expectEnd();
     try std.testing.expect(actual.snapshot().descending_loads != 0);
     try std.testing.expect(actual.snapshot().page_capacity < bytes.len);
+}
+
+test "Zstd source reverse groups use initialized bytes without advancing the cursor" {
+    const byte_source = @import("../../io/source.zig");
+    const slice_reader = @import("../sequence/bit_reader.zig");
+    const t = std.testing;
+    var bytes: [17]u8 = undefined;
+    for (&bytes, 0..) |*byte, i| byte.* = @truncate(i * 73 + 19);
+    var context = byte_source.SliceSource{ .bytes = &bytes };
+    const range = try source_input.Range.init(context.source(), 0, bytes.len);
+    var page: [minimum_page_len]u8 = undefined;
+    for (0..8) |marker| {
+        bytes[bytes.len - 1] = @as(u8, 1) << @intCast(marker);
+        var reader = try Reader.init(range, &page);
+        var expected = try slice_reader.Reader.init(&bytes);
+        const before = reader.snapshot();
+        var group = reader.residentGroup(56) orelse return error.TestUnexpectedResult;
+        for ([_]u8{ 9, 0, 13, 16, 18 }) |width|
+            try t.expectEqual(try expected.read(width), group.read(width));
+        try t.expectEqual(expected.remaining_bits + 56, reader.remaining_bits);
+        try t.expect(reader.residentGroup(57) == null);
+        try reader.skip(16);
+        try t.expect(reader.residentGroup(16) == null);
+        try t.expectEqualDeep(before, reader.snapshot());
+    }
 }
 
 test "Zstd source reverse reader matches slice widths at every byte alignment" {
