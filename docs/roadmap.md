@@ -9,6 +9,10 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Brotli incremental and callback encoders accept an exact plaintext length
+  across multiple ranges. Oversized offers are rejected before I/O and an
+  early finish can be retried after supplying the missing bytes.
+  [Brotli source encoding](formats/brotli-source-encode.md)
 - Zlib callback decoders can stage a member until its Adler-32 check passes,
   resume short writes and restore the last fully delivered checkpoint.
   [Verified zlib publication](formats/deflate-source-decode.md#delivering-zlib-plaintext-after-member-verification)

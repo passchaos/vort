@@ -1,5 +1,7 @@
 const std = @import("std");
 const core = @import("../../../core.zig");
+const count = core.stream_count;
+const input_pledge = @import("../../encoder/input_pledge.zig");
 const memory = @import("allocator_adapter.zig");
 const PendingCheckpoint = @import("pending_checkpoint.zig").Checkpoint;
 const step_borrows = @import("step_borrows.zig");
@@ -51,6 +53,9 @@ pub fn Encoder(comptime Codec: type) type {
             /// header. Drain the preceding part's flush before joining the wires.
             stream_offset: Counter = 0,
             max_input_len: Counter = std.math.maxInt(Counter),
+            /// Exact plaintext size for this stream part, excluding metadata
+            /// and preceding bytes represented by `stream_offset`.
+            expected_input_len: ?Counter = null,
             block_len: usize = if (@hasDecl(Codec, "default_block_len")) Codec.default_block_len else 64 * 1024,
         };
         pub const Snapshot = struct {
@@ -227,6 +232,8 @@ pub fn Encoder(comptime Codec: type) type {
         }
         pub fn finish(self: *Self) Error!void {
             if (self.metadata_stream != null) return error.InvalidStreamState;
+            try input_pledge.validateOptions(self.options);
+            try input_pledge.checkComplete(self.options, self.total_input);
             self.finishing = true;
             // Accepted metadata follows any buffered plaintext before the
             // final marker. A plain flush alone still uses the final block.
@@ -252,6 +259,7 @@ pub fn Encoder(comptime Codec: type) type {
         /// otherwise continue in the same Brotli stream.
         pub fn writeMetadata(self: *Self, metadata: []const u8) Error!void {
             if (self.finishing or self.done or self.metadata_requested or self.metadata_stream != null) return error.InvalidBlockPlan;
+            try input_pledge.validateOptions(self.options);
             if (@hasDecl(Codec, "validateMetadata")) try Codec.validateMetadata(metadata.len);
             try step_borrows.validateMetadata(self, metadata);
             self.pending_metadata = metadata;
@@ -265,6 +273,7 @@ pub fn Encoder(comptime Codec: type) type {
             if (comptime !@hasDecl(Codec, "writeMetadataHeader")) return error.InvalidStreamState;
             if (self.finishing or self.done or self.metadata_requested or self.metadata_stream != null)
                 return error.InvalidStreamState;
+            try input_pledge.validateOptions(self.options);
             try Codec.validateMetadata(len);
             self.metadata_stream = .{ .remaining = len };
             self.flush_requested = true;
@@ -314,6 +323,14 @@ pub fn Encoder(comptime Codec: type) type {
             return self.stepDetailed(input, output).unwrap();
         }
 
+        /// Preflight a whole plaintext offer before an adapter fetches bytes.
+        pub fn admitInputOffer(self: *const Self, len: Counter) Error!void {
+            const offered = try count.add(self.total_input, len);
+            try input_pledge.admit(self.options, offered);
+            _ = try count.add(self.stream_input, len);
+            _ = try count.add(self.options.stream_offset, offered);
+        }
+
         /// Report delivered wire and accepted plaintext on failure so callers
         /// can retain those bytes and retry the unconsumed input suffix.
         pub fn stepDetailed(self: *Self, input: []const u8, output: []u8) StepOutcome {
@@ -343,11 +360,7 @@ pub fn Encoder(comptime Codec: type) type {
                 if ((self.finishing or self.flush_requested) and plaintext.len != 0) return error.TrailingData;
                 // Validate the whole offer before draining prefix/pending
                 // output so backpressure cannot conceal an input-limit error.
-                const offered_total = std.math.add(Counter, self.total_input, @as(Counter, plaintext.len)) catch return error.IntegerOverflow;
-                if (offered_total > self.options.max_input_len) return error.OutputLimitExceeded;
-                _ = std.math.add(Counter, self.stream_input, @as(Counter, plaintext.len)) catch return error.IntegerOverflow;
-                if (self.options.stream_offset != 0)
-                    _ = try core.stream_count.add(self.options.stream_offset, offered_total);
+                try self.admitInputOffer(plaintext.len);
             }
             const allocator = try self.memory_binding.activate(Codec, self.allocator, &self.codec_state, self.options.stream, self.plain.capacity, self.pending.capacity);
             var input_read: usize = 0;
@@ -461,6 +474,7 @@ pub fn Encoder(comptime Codec: type) type {
             return .{ .progress = .{ .input_read = input_read, .output_written = output_written }, .status = status };
         }
         fn resolveBlockLen(options: Options) Error!usize {
+            try input_pledge.validateOptions(options);
             if (options.stream_offset != 0 and !@hasDecl(Codec, "writePrefixAtStreamOffset"))
                 return error.InvalidBlockPlan;
             if (@hasDecl(Codec, "validateStreamOptions")) try Codec.validateStreamOptions(options.stream);

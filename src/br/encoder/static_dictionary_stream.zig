@@ -3,6 +3,7 @@ const core = @import("../../core.zig");
 const allocator_dispatch = @import("../allocator_dispatch.zig");
 const window_format = @import("window_format.zig");
 const metadata_header = @import("metadata_header.zig");
+const input_pledge = @import("input_pledge.zig");
 
 const ChunksInfo = struct {
     input_len: core.StreamCount,
@@ -118,12 +119,14 @@ fn preflightChunks(
         return error.InvalidBlockPlan;
     try window_format.validate(options.stream.window_bits, options.stream.large_window);
     _ = try metadata_header.plan(options.stream.metadata.len);
+    try input_pledge.validateOptions(options);
     var info: ChunksInfo = .{ .input_len = 0, .last_non_empty = null };
     for (chunks, 0..) |chunk, index| {
         info.input_len = try core.stream_count.addLocal(info.input_len, chunk.len);
         if (chunk.len != 0) info.last_non_empty = index;
     }
-    if (info.input_len > options.max_input_len) return error.OutputLimitExceeded;
+    try input_pledge.admit(options, info.input_len);
+    try input_pledge.checkComplete(options, info.input_len);
     return info;
 }
 

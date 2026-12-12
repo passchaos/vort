@@ -4,6 +4,7 @@ const count = @import("../../core.zig").stream_count;
 const byte_source = @import("../../io/source.zig");
 const byte_sink = @import("../../io/sink.zig");
 const transport = @import("../../io/encode_source.zig");
+const input_pledge = @import("../encoder/input_pledge.zig");
 const step_borrows = @import("../incremental/stored/step_borrows.zig");
 const overlaps = @import("../encoder/hq_codec/alias.zig").overlaps;
 
@@ -60,6 +61,7 @@ pub fn Encoder(comptime Incremental: type) type {
 
         pub fn init(allocator: std.mem.Allocator, options: Options, input_scratch: []u8) Error!Self {
             if (input_scratch.len == 0) return error.OutputTooSmall;
+            try input_pledge.validateOptions(options.encode);
             const self: Self = .{
                 .encoder = Incremental.initWithOptions(allocator, options.encode),
                 .scratch = input_scratch,
@@ -138,11 +140,7 @@ pub fn Encoder(comptime Incremental: type) type {
             if (self.state == .ready) {
                 const len = input.end - input.start;
                 switch (kind) {
-                    .plaintext => {
-                        const total = try count.add(self.encoder.snapshot().input_read, len);
-                        if (total > self.encoder.options.max_input_len) return error.OutputLimitExceeded;
-                        _ = try count.add(self.encoder.options.stream_offset, total);
-                    },
+                    .plaintext => try self.encoder.admitInputOffer(len),
                     .metadata => {
                         _ = try count.add(self.metadata_read, len);
                         try self.encoder.beginMetadata(std.math.cast(usize, len) orelse return error.InvalidBlockPlan);

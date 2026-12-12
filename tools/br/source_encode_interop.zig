@@ -98,7 +98,7 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer, reference: *con
         };
     }
     try out.print(
-        "br_source_encode_interop=ok encoders=3 libbrotli_metadata_callbacks={} plaintext={d} metadata={d}\n",
+        "br_source_encode_interop=ok encoders=3 input_pledge_cases=3 libbrotli_metadata_callbacks={} plaintext={d} metadata={d}\n",
         .{ set_metadata != null, plaintext.len, metadata.len },
     );
 }
@@ -113,7 +113,7 @@ fn verifyEncoder(
     var output: Output = .{};
     const sink = output.sink();
     var encoder = try Encoder.init(allocator, .{
-        .encode = .{ .block_len = 96 },
+        .encode = .{ .block_len = 96, .expected_input_len = plaintext.len },
         .output_offset = output_offset,
         .max_output_len = output.bytes.len,
     }, &scratch);
@@ -163,6 +163,11 @@ fn verifyEncoder(
     const metadata_end = output.written;
 
     var last: Input = .{ .bytes = suffix };
+    const before_last = encoder.snapshot();
+    try expectFailure(encoder.finish(sink), error.SizeMismatch);
+    try expectFailure(encoder.writeSource(last.source(), .{ .offset = source_offset, .len = suffix.len + 1 }, sink), error.SizeMismatch);
+    if (!std.meta.eql(before_last, encoder.snapshot()) or last.delivered != 0 or output.written != metadata_end)
+        return error.InputPledgeRejectionProgressMismatch;
     try encoder.writeSource(last.source(), .{ .offset = source_offset, .len = suffix.len }, sink);
     const finish_failure = output.written + 1;
     output.fail_at = finish_failure;

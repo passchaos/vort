@@ -2631,6 +2631,14 @@ test "Brotli source encode contracts" {
     try @import("br/encode/source_tests.zig").contracts(@This());
 }
 
+test "Brotli source input pledge contracts" {
+    try @import("br/encode/source_input_pledge_tests.zig").contracts(@This());
+}
+
+test "Brotli incremental input pledge contracts" {
+    try @import("br/incremental/stored/input_pledge_tests.zig").contracts(@This());
+}
+
 /// Reusable complete static-dictionary encoder. Scratch results are borrowed
 /// until the next method call; allocating results are independent.
 pub const StaticDictionaryStreamEncoder = struct {

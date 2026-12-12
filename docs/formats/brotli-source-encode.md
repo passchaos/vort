@@ -11,7 +11,7 @@ to the caller.
 ```zig
 var scratch: [4096]u8 = undefined;
 var encoder = try vort.BrotliSourceEncoder.init(allocator, .{
-    .encode = .{ .stream = .{ .quality = 5 } },
+    .encode = .{ .stream = .{ .quality = 5 }, .expected_input_len = plain_source.len },
     .output_offset = destination_offset,
 }, &scratch);
 defer encoder.deinit();
@@ -41,7 +41,24 @@ input and pending output until retried or the encoder is deinitialized.
 
 The plaintext limit in `Options.encode.max_input_len` applies cumulatively.
 The adapter checks a new plaintext range against the remaining quota before
-reading it. `Options.max_output_len` bounds delivered wire bytes, independent
+reading it. Set `Options.encode.expected_input_len` to require an exact count
+of plaintext bytes across `writeSource` calls. A range exceeding the pledge
+returns `SizeMismatch` before any reads or writes. A range exceeding the hard
+limit returns `OutputLimitExceeded`. An early `finish` returns `SizeMismatch`
+and leaves the stream open for the missing plaintext. A pledge above the hard
+limit returns `InvalidBlockPlan`. If `stream_offset` plus the pledge exceeds
+the counter range, admission returns `IntegerOverflow`. A zero pledge permits
+an empty plaintext stream with or without metadata.
+
+The same option applies to the three incremental encoders and their current
+stream part. Input offered to `step` is checked as a whole. Metadata and
+plaintext preceding `stream_offset` are excluded. `reset` retains the pledge,
+and `nextStream` uses the new options. Static-dictionary chunk APIs check the
+complete input before writing or clearing reusable output. For valid input the
+pledge leaves the Brotli wire identical. Upstream `BROTLI_PARAM_SIZE_HINT` is
+an encoder estimate. [libbrotli size hint](https://github.com/google/brotli/blob/558fc647cdaf391228d614ca85f711e02e4e583b/c/include/brotli/encode.h#L208)
+
+`Options.max_output_len` bounds delivered wire bytes, independent
 of the absolute destination offset. On output exhaustion, the snapshot shows
 the acknowledged prefix and pending bytes. `input_read` counts plaintext,
 `metadata_read` counts bytes from explicit metadata source ranges, and
@@ -56,6 +73,7 @@ its comment block and `FINISH` when input ends.
 
 ```sh
 zig build -j2 test-br-source-encode test-br-source-encode-wasm
+zig build -j2 test-br-input-pledge test-br-input-pledge-wasm
 zig build -j2 -Dtarget=x86-linux test-br-source-encode
 zig build -j2 run-br-encoder-take-output-diff
 ```
