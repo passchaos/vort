@@ -13,6 +13,20 @@ const sync_recovery = @import("sync_recovery.zig");
 const step_borrows = @import("step_borrows.zig");
 const header_events = @import("gzip_header_events.zig");
 
+/// Trusted progress at a complete member in the original source and sink ranges.
+pub const MemberCheckpoint = struct {
+    /// End of the last complete footer, relative to the original source range.
+    input_read: Count,
+    /// Confirmed plaintext bytes, relative to the original destination offset.
+    output_written: Count,
+    /// Number of complete members, including empty ones.
+    member_count: Count,
+    /// Start of the last complete member, relative to the original source range.
+    member_offset: Count,
+    /// Plaintext length of the last complete member.
+    member_output: Count,
+};
+
 /// Incremental gzip decoder with opt-in concatenated-member support. The raw
 /// decoder stops at the final DEFLATE block and leaves the footer unconsumed.
 /// Each member gets independent header, history, CRC-32, and ISIZE state while
@@ -230,6 +244,42 @@ pub fn Decoder(comptime Codec: type) type {
             return self.member_end_offset;
         }
 
+        pub fn sourceGzipMemberCheckpoint(self: *const Self) ?MemberCheckpoint {
+            if (!self.options.allow_concatenated or self.phase != .between_members or self.member_end_offset != self.total_input)
+                return null;
+            return .{
+                .input_read = self.total_input,
+                .output_written = self.total_output,
+                .member_count = self.member_count,
+                .member_offset = self.member_offset,
+                .member_output = self.member_output,
+            };
+        }
+
+        pub fn restoreGzipMemberCheckpoint(self: *Self, checkpoint: MemberCheckpoint) Error!void {
+            // Even an empty member needs a fixed header, a final DEFLATE
+            // block of at least two bytes, and the footer.
+            const min_member_len = self.header.len + 2 + self.footer.len;
+            if (!self.options.allow_concatenated or self.phase != .header or self.total_input != 0 or self.input_finished or
+                checkpoint.member_count == 0 or checkpoint.member_output > checkpoint.output_written or
+                checkpoint.member_offset > checkpoint.input_read or checkpoint.input_read - checkpoint.member_offset < min_member_len or
+                (checkpoint.member_count == 1 and (checkpoint.member_offset != 0 or checkpoint.member_output != checkpoint.output_written)) or
+                checkpoint.member_count - 1 > checkpoint.member_offset / min_member_len)
+                return error.InvalidStreamState;
+            if (checkpoint.member_count > self.options.max_members) return error.OutputLimitExceeded;
+            if (checkpoint.output_written > self.remainingRawLimit()) return self.cumulativeLimitError();
+
+            self.phase = .between_members;
+            self.total_input = checkpoint.input_read;
+            self.total_output = checkpoint.output_written;
+            self.member_count = checkpoint.member_count;
+            self.member_offset = checkpoint.member_offset;
+            self.member_output = checkpoint.member_output;
+            self.member_end_offset = checkpoint.input_read;
+            self.header_received = self.header.len;
+            self.footer_received = self.footer.len;
+        }
+
         /// Advance through wrapper header/footer phases until the next
         /// compressed-block boundary, an input/output wait, or completion.
         /// `block_boundary` reports a stop between blocks with remaining input.
@@ -376,25 +426,32 @@ pub fn Decoder(comptime Codec: type) type {
         /// Input, decoder storage, and history must be disjoint. An active
         /// semantic raw block returns `InvalidStreamState`.
         pub fn stepBorrowed(self: *Self, input: []const u8, limit: usize) Error!BorrowedStepResult {
-            return self.stepBorrowedInternal(input, limit, null);
+            return self.stepBorrowedInternal(input, limit, null, false);
         }
 
         /// Observe headers while stepping with borrowed output. Header events
         /// follow the same rules as `stepWithHeaderEvents`.
         pub fn stepBorrowedWithHeaderEvents(self: *Self, input: []const u8, limit: usize, observer: HeaderObserver) Error!BorrowedStepResult {
-            return self.stepBorrowedInternal(input, limit, observer);
+            return self.stepBorrowedInternal(input, limit, observer, false);
+        }
+
+        /// Stop after the next complete footer in concatenated mode, before
+        /// accepting the next member's header. A pause returns `.need_input`.
+        pub fn stepBorrowedToMemberBoundary(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, observer, true);
         }
 
         const BorrowedOutput = struct {
             limit: usize,
+            stop_at_member: bool,
             span: []const u8 = &.{},
         };
 
-        fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
+        fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver, stop_at_member: bool) Error!BorrowedStepResult {
             if (self.raw.phase == .fast_dynamic_block) return error.InvalidStreamState;
             if (self.raw.history.len == 0) return error.OutputTooSmall;
             try step_borrows.validate(std.mem.asBytes(self), input, &.{}, self.raw.history);
-            var output: BorrowedOutput = .{ .limit = limit };
+            var output: BorrowedOutput = .{ .limit = limit, .stop_at_member = stop_at_member };
             const stepped = try self.stepAdmitted(input, &output, .none, observer);
             return .{ .progress = stepped.progress, .status = stepped.status, .output = output.span };
         }
@@ -605,6 +662,8 @@ pub fn Decoder(comptime Codec: type) type {
                     self.member_end_offset = self.total_input;
                     self.prefix.reset();
                     self.phase = if (self.options.allow_concatenated or self.options.allow_trailing_zero_padding) .between_members else .done;
+                    if (borrow_output and output.stop_at_member and self.options.allow_concatenated)
+                        return result(input_read, output_written, .need_input);
                 },
                 .between_members => {
                     if (input_read == input.len) return result(input_read, output_written, .need_input);

@@ -3617,6 +3617,7 @@ pub const ZlibPreparedDictionary = deflate.ZlibPreparedDictionary;
 pub const ZlibDictionarySet = deflate.ZlibDictionarySet;
 pub const GzipIncrementalDecoder = deflate.GzipIncrementalDecoder;
 pub const GzipSourceDecoder = deflate.GzipSourceDecoder;
+pub const GzipSourceMemberCheckpoint = deflate.GzipSourceMemberCheckpoint;
 pub const ZlibOrGzipIncrementalDecoder = deflate.ZlibOrGzipIncrementalDecoder;
 pub const ZlibOrGzipSourceDecoder = deflate.ZlibOrGzipSourceDecoder;
 pub const ZlibOrGzipIncrementalDecoderOptions = deflate.ZlibOrGzipIncrementalDecoder.Options;

@@ -4,6 +4,12 @@ const codec = @import("codec");
 const reference = @import("incremental_relaxed/reference.zig");
 const C = reference.C;
 const Wrapper = reference.Wrapper;
+const Gzip = codec.GzipSourceDecoder;
+const Auto = codec.ZlibOrGzipSourceDecoder;
+const MemberCheckpoint = Gzip.MemberCheckpoint;
+const HeaderEvent = codec.GzipIncrementalDecoder.HeaderEvent;
+const Source = @typeInfo(@TypeOf(Gzip.pump)).@"fn".params[1].type.?;
+const Sink = @typeInfo(@TypeOf(Gzip.pump)).@"fn".params[2].type.?;
 
 const window_len = 32 * 1024;
 const large_len = 2 * window_len + 257;
@@ -31,6 +37,7 @@ const Counts = struct {
     footer_failures: usize = 0,
     source_retries: usize = 0,
     sink_retries: usize = 0,
+    gzip_checkpoint_cases: usize = 0,
 };
 
 pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
@@ -47,7 +54,7 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
     if (counts.libz_suffixes == 0 or counts.vort_suffixes == 0 or
         counts.short_reads == 0 or counts.short_writes == 0 or counts.large_streams == 0 or
         counts.concatenated != 2 or counts.dictionary_requests != 1 or counts.footer_failures != 5 or
-        counts.source_retries != 2 or counts.sink_retries != 2)
+        counts.source_retries != 2 or counts.sink_retries != 2 or counts.gzip_checkpoint_cases != 4)
         return error.MissingWrappedSourceDecodeCoverage;
     if (auto_counts.libz_members != 11 or auto_counts.vort_streams != 11 or
         auto_counts.libz_suffixes == 0 or auto_counts.vort_suffixes == 0 or
@@ -59,13 +66,14 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
             "large_streams={d} libz_suffixes={d} vort_suffixes={d} short_reads={d} short_writes={d} " ++
             "concatenated={d} dictionary_requests={d} footer_failures={d} source_retries={d} sink_retries={d} " ++
             "auto_libz_members={d} auto_vort_streams={d} auto_libz_suffixes={d} auto_vort_suffixes={d} " ++
-            "auto_dictionary_requests={d} auto_source_retries={d} auto_sink_retries={d}\n",
+            "auto_dictionary_requests={d} auto_source_retries={d} auto_sink_retries={d} gzip_checkpoint_cases={d}\n",
         .{
             std.mem.span(C.zlibVersion()), counts.libz_members,             counts.vort_streams,        counts.large_streams,
             counts.libz_suffixes,          counts.vort_suffixes,            counts.short_reads,         counts.short_writes,
             counts.concatenated,           counts.dictionary_requests,      counts.footer_failures,     counts.source_retries,
             counts.sink_retries,           auto_counts.libz_members,        auto_counts.vort_streams,   auto_counts.libz_suffixes,
             auto_counts.vort_suffixes,     auto_counts.dictionary_requests, auto_counts.source_retries, auto_counts.sink_retries,
+            counts.gzip_checkpoint_cases,
         },
     );
 }
@@ -129,7 +137,172 @@ fn checkWrapper(comptime wrapper: Wrapper, allocator: std.mem.Allocator, plain: 
     }, tiny, counts);
     counts.concatenated += 1;
 
+    if (wrapper == .gzip) try checkGzipMemberCheckpoints(allocator, plain, reference_wire, second_wire, counts);
     try checkFooterFailures(wrapper, allocator, reference_wire, primary, counts);
+}
+
+const GzipMember = struct {
+    checkpoint: MemberCheckpoint,
+    header: codec.GzipIncrementalDecoder.MemberHeader,
+    filename: []const u8,
+    header_end: u64,
+};
+
+fn checkGzipMemberCheckpoints(allocator: std.mem.Allocator, plain: []const u8, first: []const u8, last: []const u8, counts: *Counts) !void {
+    const empty_filename = "empty-member";
+    const empty = try codec.encodeGzipStoredWithHeaderAlloc(allocator, "", .{ .filename = empty_filename, .header_crc = true });
+    defer allocator.free(empty);
+    const bytes = try std.mem.concat(allocator, u8, &.{ first, empty, last, "\x1f" });
+    defer allocator.free(bytes);
+
+    // The wider read can deliver the empty member and bytes from the next header.
+    for ([_]Schedule{ tiny, .{ .read_chunk = source_max, .write_chunk = uneven.write_chunk } }) |schedule| {
+        inline for (.{ .{ Gzip, reference.bits(.gzip) }, .{ Auto, auto_window_bits } }) |mode| {
+            errdefer std.log.err("gzip source checkpoint differential window_bits={d} read_chunk={d}", .{ mode[1], schedule.read_chunk });
+            var filenames: [3][32]u8 = @splat(@splat(0xa5));
+            var members: [3]GzipMember = undefined;
+            var input_read: usize = 0;
+            var output_written: usize = 0;
+            for ([_][]const u8{ first, empty, last }, [_][]const u8{ plain[0..large_len], "", plain[large_len..] }, 0..) |wire, member_plain, i| {
+                var header: C.gz_header = std.mem.zeroes(C.gz_header);
+                header.name = &filenames[i];
+                header.name_max = filenames[i].len;
+                const reply = try inflateReference(mode[1], bytes[input_read..], member_plain, null, schedule, &header);
+                if (reply.verdict != .complete or reply.format != .gzip or
+                    reply.input_read != wire.len or reply.output_written != member_plain.len)
+                    return error.LibzGzipMemberCheckpointMismatch;
+                const named = header.name != null;
+                const hcrc = header.hcrc != 0;
+                const filename = if (named)
+                    filenames[i][0 .. std.mem.indexOfScalar(u8, &filenames[i], 0) orelse return error.LibzGzipMemberFilename]
+                else
+                    "";
+                if (named != (i == 1) or hcrc != (i == 1) or (named and !std.mem.eql(u8, filename, empty_filename)))
+                    return error.LibzGzipMemberMetadata;
+                const filename_bytes = if (named) filename.len + 1 else 0;
+                const crc_bytes: usize = if (hcrc) 2 else 0;
+                members[i] = .{
+                    .checkpoint = .{
+                        .input_read = input_read + reply.input_read,
+                        .output_written = output_written + reply.output_written,
+                        .member_count = i + 1,
+                        .member_offset = input_read,
+                        .member_output = reply.output_written,
+                    },
+                    .header = .{
+                        .member_index = i,
+                        .member_offset = input_read,
+                        .text = header.text != 0,
+                        .mtime = @intCast(header.time),
+                        .extra_flags = @intCast(header.xflags),
+                        .os = @intCast(header.os),
+                        .has_extra = false,
+                        .has_filename = named,
+                        .has_comment = false,
+                        .has_header_crc = hcrc,
+                    },
+                    .filename = filename,
+                    .header_end = input_read + 10 + filename_bytes + crc_bytes,
+                };
+                input_read += reply.input_read;
+                output_written += reply.output_written;
+            }
+            try checkVortGzipCheckpoints(mode[0], bytes, plain, schedule, &members);
+            counts.gzip_checkpoint_cases += 1;
+        }
+    }
+}
+
+fn checkVortGzipCheckpoints(comptime Decoder: type, bytes: []const u8, plain: []const u8, schedule: Schedule, members: *const [3]GzipMember) !void {
+    var input: Input = .{ .bytes = bytes, .chunk_size = schedule.read_chunk, .fail_at = null };
+    var output: Output = .{ .expected = plain, .chunk_size = schedule.write_chunk, .fail_at = null };
+    var history: [window_len]u8 = undefined;
+    var scratch: [127]u8 = undefined;
+    var options: Decoder.Options = .{
+        .input_offset = input_offset,
+        .input_len = bytes.len,
+        .output_offset = output_offset,
+        .decode = .{ .allow_concatenated = true, .allow_trailing_data = true, .expected_output_len = plain.len, .max_output_len = plain.len },
+    };
+    var decoder = try Decoder.init(options, &history, &scratch);
+    const checkpoint = try checkMemberPause(&decoder, &input, &output, &members[0]);
+    const last = members[2].checkpoint;
+    try checkGzipCompletion(try decoder.pump(input.source(), output.sink()), &output, last);
+
+    // A fresh reader starts at the footer end, even if the old reader prefetched beyond it.
+    input.delivered = @intCast(members[0].checkpoint.input_read);
+    output.written = @intCast(members[0].checkpoint.output_written);
+    @memset(&history, 0xa5);
+    @memset(&scratch, 0xa5);
+    options.checkpoint = checkpoint;
+    var resumed = try Decoder.init(options, &history, &scratch);
+    const empty = try checkMemberPause(&resumed, &input, &output, &members[1]);
+    if (schedule.read_chunk == source_max and input.delivered <= empty.input_read)
+        return error.MissingVortGzipCheckpointLookahead;
+    _ = try checkMemberPause(&resumed, &input, &output, &members[2]);
+    switch (try resumed.pumpToMemberBoundary(input.source(), output.sink(), null)) {
+        .done => |done| try checkGzipCompletion(done, &output, last),
+        .member_boundary => return error.UnexpectedVortGzipMemberBoundary,
+    }
+}
+
+fn checkMemberPause(decoder: anytype, input: *Input, output: *Output, member: *const GzipMember) !MemberCheckpoint {
+    errdefer std.log.err("gzip source checkpoint member={d}", .{member.header.member_index});
+    var events: MemberEvents = .{ .member = member };
+    const checkpoint = switch (try decoder.pumpToMemberBoundary(input.source(), output.sink(), .{ .context = &events, .on_event = MemberEvents.observe })) {
+        .member_boundary => |checkpoint| checkpoint,
+        .done => return error.MissingVortGzipMemberBoundary,
+    };
+    const snapshot = decoder.snapshot();
+    if (!std.meta.eql(checkpoint, member.checkpoint) or output.written != checkpoint.output_written or
+        snapshot.input_read != checkpoint.input_read or input.delivered < checkpoint.input_read or
+        snapshot.buffered_input != input.delivered - checkpoint.input_read or snapshot.decoded_output != checkpoint.output_written or
+        snapshot.output_written != checkpoint.output_written or snapshot.pending_output != 0 or snapshot.done)
+        return error.VortGzipMemberCheckpointMismatch;
+    if (events.invalid or !events.completed) return error.VortGzipMemberHeaderEvents;
+    return checkpoint;
+}
+
+const MemberEvents = struct {
+    member: *const GzipMember,
+    started: bool = false,
+    completed: bool = false,
+    invalid: bool = false,
+    filename_read: usize = 0,
+
+    fn observe(context: ?*anyopaque, event: HeaderEvent) void {
+        const self: *MemberEvents = @ptrCast(@alignCast(context.?));
+        if (!self.invalid) self.invalid = !self.match(event);
+    }
+
+    fn match(self: *MemberEvents, event: HeaderEvent) bool {
+        if (self.completed) return false;
+        switch (event) {
+            .start => |start| {
+                if (self.started or !std.meta.eql(start, self.member.header)) return false;
+                self.started = true;
+            },
+            .field => |field| {
+                const remaining = self.member.filename[self.filename_read..];
+                if (!self.started or field.member_index != self.member.header.member_index or field.field != .filename or
+                    field.offset != self.filename_read or field.bytes.len == 0 or !std.mem.startsWith(u8, remaining, field.bytes)) return false;
+                self.filename_read += field.bytes.len;
+            },
+            .complete => |complete| {
+                if (!self.started or self.filename_read != self.member.filename.len or
+                    complete.member_index != self.member.header.member_index or complete.header_end_offset != self.member.header_end) return false;
+                self.completed = true;
+            },
+        }
+        return true;
+    }
+};
+
+fn checkGzipCompletion(result: Gzip.Result, output: *const Output, last: MemberCheckpoint) !void {
+    if (result.input_read != last.input_read or result.next_input_offset != input_offset + last.input_read or
+        result.output_written != last.output_written or result.next_output_offset != output_offset + last.output_written or
+        output.written != last.output_written)
+        return error.VortGzipCheckpointCompletionMismatch;
 }
 
 fn checkDictionary(allocator: std.mem.Allocator, counts: *Counts, auto_counts: *Counts) !void {
@@ -196,7 +369,7 @@ fn checkFooterFailures(comptime wrapper: Wrapper, allocator: std.mem.Allocator, 
 fn checkFooterFailure(comptime wrapper: Wrapper, bytes: []const u8, plain: []const u8, verdict: Verdict, expected_error: anyerror, counts: *Counts) !void {
     errdefer std.log.err("wrapped source differential footer error={s}", .{@errorName(expected_error)});
     const expected_read = if (wrapper == .gzip and expected_error == error.ChecksumMismatch) bytes.len - 4 else bytes.len;
-    const reply = try inflateReference(reference.bits(wrapper), bytes, plain, null, uneven);
+    const reply = try inflateReference(reference.bits(wrapper), bytes, plain, null, uneven, null);
     if (reply.verdict != verdict or reply.input_read != expected_read or reply.output_written != plain.len)
         return error.LibzFooterFailureMismatch;
     try checkVort(wrapper, false, .{
@@ -220,7 +393,7 @@ const ReferenceResult = struct {
 
 fn checkLibzMember(wrapper: Wrapper, auto_detect: bool, case: DecodeCase, schedule: Schedule, counts: *Counts) !void {
     const bits = if (auto_detect) auto_window_bits else reference.bits(wrapper);
-    const reply = try inflateReference(bits, case.bytes, case.plain, case.dictionary, schedule);
+    const reply = try inflateReference(bits, case.bytes, case.plain, case.dictionary, schedule, null);
     if (reply.verdict != .complete or reply.input_read != case.wire_len or reply.output_written != case.plain.len or
         reply.requested_dictionary != (case.dictionary != null) or (auto_detect and reply.format != wrapper))
         return error.LibzWrappedDecodeMismatch;
@@ -228,13 +401,14 @@ fn checkLibzMember(wrapper: Wrapper, auto_detect: bool, case: DecodeCase, schedu
     counts.libz_suffixes += @intFromBool(reply.overread);
 }
 
-fn inflateReference(bits: c_int, bytes: []const u8, plain: []const u8, dictionary: ?[]const u8, schedule: Schedule) !ReferenceResult {
+fn inflateReference(bits: c_int, bytes: []const u8, plain: []const u8, dictionary: ?[]const u8, schedule: Schedule, header_capture: ?*C.gz_header) !ReferenceResult {
     var stream: C.z_stream = std.mem.zeroes(C.z_stream);
     if (C.inflateInit2_(&stream, bits, C.ZLIB_VERSION, @sizeOf(C.z_stream)) != C.Z_OK)
         return error.LibzInflateInit;
     defer _ = C.inflateEnd(&stream);
-    var header: C.gz_header = std.mem.zeroes(C.gz_header);
-    if (bits == auto_window_bits and C.inflateGetHeader(&stream, &header) != C.Z_OK)
+    var detected_header: C.gz_header = std.mem.zeroes(C.gz_header);
+    const header = header_capture orelse &detected_header;
+    if ((bits == auto_window_bits or header_capture != null) and C.inflateGetHeader(&stream, header) != C.Z_OK)
         return error.LibzInflateGetHeader;
     var delivered: usize = 0;
     var written: usize = 0;
@@ -300,6 +474,10 @@ const Input = struct {
     short_reads: usize = 0,
     failures: usize = 0,
 
+    fn source(self: *Input) Source {
+        return .{ .context = self, .len = input_offset + self.bytes.len + 11, .read_at = readAt, .max_read_size = source_max };
+    }
+
     fn readAt(raw: *anyopaque, offset: u64, output: []u8) error{SourceReadFailed}!usize {
         const self: *Input = @ptrCast(@alignCast(raw));
         if (offset != input_offset + self.delivered or output.len == 0 or
@@ -327,6 +505,10 @@ const Output = struct {
     written: usize = 0,
     short_writes: usize = 0,
     failures: usize = 0,
+
+    fn sink(self: *Output) Sink {
+        return .{ .context = self, .write_at = writeAt, .set_len = setLen, .max_write_size = sink_max };
+    }
 
     fn writeAt(raw: *anyopaque, offset: u64, bytes: []const u8) error{SinkWriteFailed}!usize {
         const self: *Output = @ptrCast(@alignCast(raw));
@@ -462,15 +644,5 @@ fn expectError(expected: anyerror, result: anytype) !void {
 }
 
 fn pump(decoder: anytype, input: *Input, output: *Output) @TypeOf(decoder.*).Error!codec.RawDeflateSourceDecoder.Result {
-    return decoder.pump(.{
-        .context = input,
-        .len = input_offset + input.bytes.len + 11,
-        .read_at = Input.readAt,
-        .max_read_size = source_max,
-    }, .{
-        .context = output,
-        .write_at = Output.writeAt,
-        .set_len = Output.setLen,
-        .max_write_size = sink_max,
-    });
+    return decoder.pump(input.source(), output.sink());
 }

@@ -5,6 +5,7 @@ const byte_source = @import("../../io/source.zig");
 const byte_sink = @import("../../io/sink.zig");
 const overlaps = @import("../decoder/output_alias.zig").overlaps;
 const header_events = @import("../incremental/decoder/gzip_header_events.zig");
+const GzipMemberCheckpoint = @import("../incremental/decoder/gzip.zig").MemberCheckpoint;
 const Count = core.StreamCount;
 const source_decode = @import("../../io/decode_source.zig");
 const absolute = source_decode.absolute;
@@ -74,6 +75,8 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
         input_len: ?u64 = null,
         output_offset: u64 = 0,
         decode: Wrapped.Options = .{ .allow_trailing_data = true },
+        /// Trusted gzip boundary in this same source and destination range.
+        checkpoint: ?GzipMemberCheckpoint = null,
     };
     return struct {
         const Self = @This();
@@ -82,6 +85,8 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
         pub const Result = source_decode.Result;
         pub const Snapshot = source_decode.Snapshot;
         pub const HeaderObserver = header_events.Observer;
+        pub const MemberCheckpoint = GzipMemberCheckpoint;
+        pub const MemberResult = union(enum) { member_boundary: MemberCheckpoint, done: Result };
 
         decoder: Wrapped,
         range: RangeOptions,
@@ -90,7 +95,18 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
 
         pub fn init(options: Options, history: []u8, input_scratch: []u8) Error!Self {
             const decoder = try Wrapped.init(options.decode, history);
-            return initFromDecoder(rangeOptions(options), decoder, input_scratch);
+            var self = try initFromDecoder(rangeOptions(options), decoder, input_scratch);
+            if (options.checkpoint) |checkpoint| {
+                if (comptime !@hasDecl(Wrapped, "restoreGzipMemberCheckpoint")) return error.InvalidStreamState;
+                try self.decoder.restoreGzipMemberCheckpoint(checkpoint);
+                if (self.range.input_len) |len| {
+                    if (checkpoint.input_read > len) return error.TruncatedFrame;
+                }
+                _ = try absolute(self.range.input_offset, checkpoint.input_read);
+                _ = try absolute(self.range.output_offset, checkpoint.output_written);
+                self.transport.written = checkpoint.output_written;
+            }
+            return self;
         }
 
         /// Adopt a fresh wrapper, including its borrowed dictionary settings.
@@ -135,8 +151,29 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
         pub fn pumpWithHeaderEvents(self: *Self, source: byte_source.Source, sink: byte_sink.Sink, observer: HeaderObserver) Error!Result {
             return self.transport.pump(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.decoder.options.allow_trailing_data, source, sink, observer);
         }
+
+        /// Available at a gzip member boundary with its plaintext delivered.
+        pub fn memberCheckpoint(self: *const Self) ?MemberCheckpoint {
+            if (comptime !@hasDecl(Wrapped, "sourceGzipMemberCheckpoint")) return null;
+            if (self.transport.failure != null or self.transport.pending.len != 0) return null;
+            const checkpoint = self.decoder.sourceGzipMemberCheckpoint() orelse return null;
+            if (self.transport.written != checkpoint.output_written) return null;
+            return checkpoint;
+        }
+
+        /// Pause after the next footer in concatenated gzip, once that member's
+        /// plaintext is delivered. Prefetched input stays buffered. Other
+        /// detected streams return the normal final result.
+        pub fn pumpToMemberBoundary(self: *Self, source: byte_source.Source, sink: byte_sink.Sink, observer: ?HeaderObserver) Error!MemberResult {
+            if (comptime !@hasDecl(Wrapped, "stepBorrowedToMemberBoundary")) return error.InvalidStreamState;
+            if (try self.transport.pumpUntil(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.decoder.options.allow_trailing_data, source, sink, MemberStep{ .observer = observer }, SourceDriver.reachedMemberBoundary)) |done|
+                return .{ .done = done };
+            return .{ .member_boundary = self.memberCheckpoint() orelse unreachable };
+        }
     };
 }
+
+const MemberStep = struct { observer: ?header_events.Observer };
 
 fn Driver(comptime Codec: type, comptime wrapped: bool) type {
     return struct {
@@ -169,9 +206,16 @@ fn Driver(comptime Codec: type, comptime wrapped: bool) type {
 
         pub fn step(decoder: *Codec, input: []const u8, observer: anytype) @typeInfo(@TypeOf(Codec.stepBorrowed)).@"fn".return_type.? {
             const limit = history(decoder).len;
+            if (@TypeOf(observer) == MemberStep)
+                return decoder.stepBorrowedToMemberBoundary(input, limit, observer.observer);
             if (@TypeOf(observer) != void and @hasDecl(Codec, "stepBorrowedWithHeaderEvents"))
                 return decoder.stepBorrowedWithHeaderEvents(input, limit, observer);
             return decoder.stepBorrowed(input, limit);
+        }
+
+        fn reachedMemberBoundary(decoder: *const Codec, prior_input: Count) bool {
+            const checkpoint = decoder.sourceGzipMemberCheckpoint() orelse return false;
+            return checkpoint.input_read > prior_input;
         }
 
         pub fn finishAtEnd(decoder: *Codec) Codec.Error!void {

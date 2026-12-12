@@ -127,6 +127,39 @@ The source differential checks 1-byte and 7-byte reads against
 Both confirm the optional-field fixture at byte 29. A flipped FHCRC byte
 produces a header error before completion or plaintext publication.
 
+### Resuming concatenated gzip at a member boundary
+
+With `decode.allow_concatenated`, `pumpToMemberBoundary(source, sink, observer)`
+returns `.member_boundary` as soon as the decoder checks a gzip member footer
+under the selected checksum policy and the sink has accepted all of that
+member's plaintext. Pass `null` to omit header events. This call leaves any
+prefetched bytes in scratch and emits the next header's events only when the
+caller continues. It returns `.done` with the ordinary result after checking
+EOF or the configured suffix policy. Auto detection only pauses for gzip.
+
+Save the `GzipSourceMemberCheckpoint` carried by `.member_boundary` and pass it
+as `.checkpoint` when initializing a fresh gzip or automatic decoder. Reuse
+the original source range (`input_offset`, `input_len`), destination mapping
+(`output_offset`), decode policies and already-committed sink prefix. The
+first read starts at `input_offset + checkpoint.input_read`. The first new
+write starts at `output_offset + checkpoint.output_written`. Member and output
+limits include the saved prefix, and subsequent header events use the
+original member indices and relative offsets. The checkpoint contains only
+counters, so scratch and history can be replaced. Use checkpoints obtained
+from a trusted decoder for the same stream.
+
+Keep the previous checkpoint until a later call returns another one. A sink
+can accept bytes from a member before its footer fails. When retrying that
+member with a fresh decoder, make its destination suffix writable again so
+decoding can commit those bytes from the saved output offset. Existing
+`pump` and `pumpWithHeaderEvents` can also continue from a paused or restored
+decoder.
+
+The differential compares each boundary with `Z_STREAM_END` after CRC and
+ISIZE validation in zlib and zlib-ng, using direct and auto-detected gzip
+with bytewise and wider reads. Each member starts with independent DEFLATE
+history, matching `inflateReset`. [zlib-ng footer handling](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L1120) · [zlib-ng reset](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L95)
+
 `ZlibIncrementalDecoder.stepBorrowed` and `GzipIncrementalDecoder.stepBorrowed`
 return the first nonempty output span with `.need_output`. Use the slice before
 the next decoder call, which can advance through the footer and begin a new
@@ -141,6 +174,7 @@ zig build -j2 -Dzlib-ng-root="$HOME/Work/zlib-ng" run-deflate-source-decode-diff
 zig build -j2 test-deflate-wrapped-source-decode test-deflate-wrapped-source-decode-wasm
 zig build -j2 test-deflate-auto-source-decode test-deflate-auto-source-decode-wasm
 zig build -j2 test-deflate-source-header-events test-deflate-source-header-events-wasm
+zig build -j2 test-deflate-source-member-checkpoint test-deflate-source-member-checkpoint-wasm
 zig build -j2 run-deflate-wrapped-source-decode-diff
 zig build -j2 -Dzlib-ng-root="$HOME/Work/zlib-ng" run-deflate-wrapped-source-decode-diff
 ```

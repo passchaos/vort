@@ -12,6 +12,7 @@ const dictionary_borrows = @import("dictionary_borrows.zig");
 const history_export = @import("history_export.zig");
 const sync_recovery = @import("sync_recovery.zig");
 const wrapper_count = @import("wrapper_count.zig");
+const GzipMemberCheckpoint = @import("gzip.zig").MemberCheckpoint;
 const PreparedDictionary = @import("../../zlib/prepared_dictionary.zig").PreparedDictionary;
 
 pub fn Decoder(comptime Codec: type) type {
@@ -266,6 +267,20 @@ pub fn Decoder(comptime Codec: type) type {
             };
         }
 
+        pub fn sourceGzipMemberCheckpoint(self: *const Self) ?GzipMemberCheckpoint {
+            return switch (self.active) {
+                .gzip => |*decoder| decoder.sourceGzipMemberCheckpoint(),
+                else => null,
+            };
+        }
+
+        pub fn restoreGzipMemberCheckpoint(self: *Self, checkpoint: GzipMemberCheckpoint) Error!void {
+            if (!self.isFreshForSource()) return error.InvalidStreamState;
+            var decoder = try Codec.GzipDecoder.init(gzipOptions(self.options), self.history);
+            try decoder.restoreGzipMemberCheckpoint(checkpoint);
+            self.active = .{ .gzip = decoder };
+        }
+
         pub fn trailingPrefix(self: *const Self) []const u8 {
             return switch (self.active) {
                 .detecting => &.{},
@@ -403,13 +418,17 @@ pub fn Decoder(comptime Codec: type) type {
         /// Input, decoder storage, and history must be disjoint. Drain an
         /// active semantic raw block before switching to borrowed output.
         pub fn stepBorrowed(self: *Self, input: []const u8, limit: usize) Error!BorrowedStepResult {
-            return self.stepBorrowedInternal(input, limit, null);
+            return self.stepBorrowedInternal(input, limit, null, false);
         }
 
         /// Observe gzip headers during this step. The observer follows the
         /// same lifetime and borrowing rules as `stepWithHeaderEvents`.
         pub fn stepBorrowedWithHeaderEvents(self: *Self, input: []const u8, limit: usize, observer: HeaderObserver) Error!BorrowedStepResult {
-            return self.stepBorrowedInternal(input, limit, observer);
+            return self.stepBorrowedInternal(input, limit, observer, false);
+        }
+
+        pub fn stepBorrowedToMemberBoundary(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, observer, true);
         }
 
         pub fn stepToBlockBoundary(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
@@ -448,7 +467,7 @@ pub fn Decoder(comptime Codec: type) type {
             }
         }
 
-        fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
+        fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver, comptime stop_at_member: bool) Error!BorrowedStepResult {
             try self.checkDetectionInput(input);
             switch (self.active) {
                 .detecting => {},
@@ -467,7 +486,9 @@ pub fn Decoder(comptime Codec: type) type {
             var stepped = switch (self.active) {
                 .detecting => return .{ .progress = self.last_step_progress, .status = .need_input, .output = &.{} },
                 .zlib => |*decoder| decoder.stepBorrowed(remaining, limit),
-                .gzip => |*decoder| if (observer) |sink|
+                .gzip => |*decoder| if (stop_at_member)
+                    decoder.stepBorrowedToMemberBoundary(remaining, limit, observer)
+                else if (observer) |sink|
                     decoder.stepBorrowedWithHeaderEvents(remaining, limit, sink)
                 else
                     decoder.stepBorrowed(remaining, limit),

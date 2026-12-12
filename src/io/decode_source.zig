@@ -58,6 +58,12 @@ pub fn Transport(comptime Driver: type) type {
 
         /// Pending output is always drained before the codec or input changes.
         pub fn pump(self: *Self, decoder: *Driver.Decoder, receiver: []const u8, range: RangeOptions, scratch: []u8, allow_trailing_data: bool, source: byte_source.Source, sink: byte_sink.Sink, step_context: anytype) Error!Result {
+            return (try self.pumpUntil(decoder, receiver, range, scratch, allow_trailing_data, source, sink, step_context, null)).?;
+        }
+
+        /// Return null at a codec boundary and keep lookahead for the next
+        /// pump. The boundary step must return no pending output.
+        pub fn pumpUntil(self: *Self, decoder: *Driver.Decoder, receiver: []const u8, range: RangeOptions, scratch: []u8, allow_trailing_data: bool, source: byte_source.Source, sink: byte_sink.Sink, step_context: anytype, comptime reached_boundary: ?*const fn (*const Driver.Decoder, Count) bool) Error!?Result {
             if (self.completed) |result| return result;
             if (self.failure) |err| return err;
             try Driver.admit(decoder, receiver, scratch);
@@ -65,6 +71,7 @@ pub fn Transport(comptime Driver: type) type {
             if (self.source_end == null) {
                 const end = if (range.input_len) |len| try absolute(range.input_offset, len) else source.len;
                 if (end < range.input_offset or end > source.len) return error.TruncatedFrame;
+                if (Driver.inputRead(decoder) > end - range.input_offset) return error.TruncatedFrame;
                 if (source.max_read_size == 0) return error.SourceReadFailed;
                 self.source_end = end;
             }
@@ -101,6 +108,12 @@ pub fn Transport(comptime Driver: type) type {
                 self.input_start += stepped.progress.input_read;
                 self.pending = stepped.output;
                 self.need_input = stepped.status == .need_input;
+                if (reached_boundary) |reached| {
+                    if (reached(decoder, prior_input)) {
+                        std.debug.assert(self.pending.len == 0);
+                        return null;
+                    }
+                }
                 if (stepped.status == .done) {
                     try self.finishFrame(decoder);
                 } else if (stepped.progress.input_read == 0 and stepped.progress.output_written == 0 and
