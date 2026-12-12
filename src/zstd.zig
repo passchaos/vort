@@ -221,6 +221,10 @@ test "Zstd source sink contracts for a single-use prefix" {
     try @import("zstd/source/sink_prefix_tests.zig").contracts(@This());
 }
 
+test "Zstd source sink contracts for dictionary catalog updates" {
+    try @import("zstd/source/sink_dictionary_set_tests.zig").contracts(@This());
+}
+
 test "Zstd source verified sink publication contracts" {
     try @import("zstd/source/verified_sink_tests.zig").contracts(@This());
 }

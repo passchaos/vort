@@ -235,6 +235,29 @@ and frame checks still run before the first sink write.
 zig build -j2 test-zstd-source-sink-quota-retry test-zstd-source-sink-quota-retry-wasm
 ```
 
+## Switch a Source dictionary catalog
+
+Use `setDictionarySet(catalog)` between elements to replace the persistent
+catalog and any existing fallback or prefix. The decoder borrows the
+descriptors and their dictionary storage until the next binding change.
+An empty catalog clears the binding. If the current header has requested a
+dictionary ID, the new catalog must include it. The next pump resumes from
+the cached header and uses the new catalog for subsequent frames.
+
+Use `provideDictionary(dictionary)` or `provideDictionarySet(catalog)` when
+`requiredDictionaryId()` reports a request. These calls bind the matching
+dictionary for that frame alone. The selected dictionary stays borrowed
+through admission retries, block delivery and verified publication. For
+`provideDictionarySet`, the catalog descriptors and unselected dictionaries
+are needed only for the call. Later frames use the original persistent
+binding.
+
+Binding errors preserve the request, cached header and sink progress.
+Persistent replacements check every entry and its borrows. Temporary
+selection checks catalog IDs and the selected dictionary. Keep active
+dictionary storage separate from replacement workspace and frame scratch.
+The decoder checks these borrows when either buffer is replaced.
+
 ## Bind a prefix for one Source element
 
 `ZstdSourceSinkDecoder.setPrefix(bytes)` borrows RAW history for the next

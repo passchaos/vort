@@ -19,6 +19,7 @@ const Count = core.StreamCount;
 const count = core.stream_count;
 
 pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validatePrefixDictionary: anytype) type {
+    const DictionarySet = @typeInfo(@FieldType(Api.StreamOptions, "dictionary_set")).optional.child;
     return struct {
         const Self = @This();
         pub const Error = frame_api.Error || byte_sink.Error;
@@ -168,6 +169,8 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
         output_failure: ?FrameOutputFailure = null,
         skippable_observer: ?SkippableObserver,
         dictionary_wait: ?u32 = null,
+        /// A supplied dictionary stays borrowed through this frame's delivery.
+        frame_dictionary: ?Dictionary = null,
         active: Active = .none,
         verification: ?Verification = null,
         pending_output: []const u8 = &.{},
@@ -308,6 +311,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
             try self.validateWorkspace(workspace, options);
             if (self.verification) |verification|
                 try self.validateFrameScratch(verification.scratch, workspace, options);
+            if (self.frame_dictionary) |dictionary| try self.validateBindings(workspace, .{ .dictionary = dictionary });
             self.workspace = workspace;
             self.options = options;
             self.cursor.remaining_limits = remaining;
@@ -353,6 +357,8 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
             if (self.failure) |err| return err;
             const verification = if (self.verification) |*value| value else return error.InvalidStreamState;
             try validateFrameScratch(self, scratch, self.workspace, self.options);
+            if (self.frame_dictionary) |dictionary|
+                try output_alias.validateOptions(scratch, Api.StreamOptions{ .dictionary = dictionary });
             if (scratch.len < verification.staged_len) return error.OutputTooSmall;
             @memmove(scratch[0..verification.staged_len], verification.scratch[0..verification.staged_len]);
             verification.scratch = scratch;
@@ -405,6 +411,50 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
             try self.bindDictionary(dictionary, .persistent);
         }
 
+        /// Replace the persistent catalog and any fallback or single-use prefix.
+        /// An empty catalog clears the binding. If a header is waiting for a
+        /// dictionary, the replacement must contain its ID.
+        pub fn setDictionarySet(self: *Self, dictionary_set: DictionarySet) Error!void {
+            try self.admitBinding();
+            var options = self.options;
+            options.dictionary = null;
+            options.dictionary_set = if (dictionary_set.dictionaries.len == 0) null else dictionary_set;
+            try self.validateBindings(self.workspace, options);
+            try dictionary_set.validate();
+            if (self.dictionary_wait) |id|
+                if (dictionary_set.find(id) == null) return error.NeedDictionary;
+            for (dictionary_set.dictionaries) |dictionary| try validatePrefixDictionary(dictionary);
+            self.options = options;
+            self.prefix_state = .{};
+            self.frame_dictionary = null;
+            self.dictionary_wait = null;
+        }
+
+        /// Supply the dictionary requested by the cached header. This override
+        /// applies to the pending frame and leaves persistent bindings intact.
+        pub fn provideDictionary(self: *Self, dictionary: Dictionary) Error!void {
+            try self.admitBinding();
+            const required = self.dictionary_wait orelse return error.InvalidStreamState;
+            if (dictionary.id != required) return error.DictionaryMismatch;
+            try self.provideFrameDictionary(dictionary);
+        }
+
+        /// Select the requested ID for one frame. Only the selected dictionary
+        /// remains borrowed after this call.
+        pub fn provideDictionarySet(self: *Self, dictionary_set: DictionarySet) Error!void {
+            try self.admitBinding();
+            const required = self.dictionary_wait orelse return error.InvalidStreamState;
+            try dictionary_set.validate();
+            try self.provideFrameDictionary(dictionary_set.find(required) orelse return error.NeedDictionary);
+        }
+
+        fn provideFrameDictionary(self: *Self, dictionary: Dictionary) Error!void {
+            try self.validateBindings(self.workspace, .{ .dictionary = dictionary });
+            try validatePrefixDictionary(dictionary);
+            self.frame_dictionary = dictionary;
+            self.dictionary_wait = null;
+        }
+
         /// Borrow a raw prefix for the next admitted data or skippable frame.
         /// Replaces the current dictionary or catalog. Empty bytes clear it.
         pub fn setPrefix(self: *Self, bytes: []const u8) Error!void {
@@ -432,9 +482,19 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
             return self.location == self and !self.done and self.active == .none;
         }
 
-        fn bindDictionary(self: *Self, dictionary: ?Dictionary, usage: prefix.Usage) Error!void {
+        fn admitBinding(self: *const Self) Error!void {
             if (!self.atBindingBoundary()) return error.InvalidStreamState;
             if (self.failure) |err| return err;
+        }
+
+        fn validateBindings(self: *const Self, workspace: Api.Workspace, options: Api.StreamOptions) Error!void {
+            try output_alias.validateOperation(std.mem.asBytes(self), workspace, options);
+            if (self.verification) |verification|
+                try validateFrameScratch(self, verification.scratch, workspace, options);
+        }
+
+        fn bindDictionary(self: *Self, dictionary: ?Dictionary, usage: prefix.Usage) Error!void {
+            try self.admitBinding();
             if (self.dictionary_wait) |id| {
                 const proposed = dictionary orelse return error.NeedDictionary;
                 if (proposed.id != id) return error.DictionaryMismatch;
@@ -442,9 +502,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
             var options = self.options;
             options.dictionary = dictionary;
             if (usage == .prefix) options.dictionary_set = null;
-            try output_alias.validateOperation(std.mem.asBytes(self), self.workspace, options);
-            if (self.verification) |verification|
-                try validateFrameScratch(self, verification.scratch, self.workspace, options);
+            try self.validateBindings(self.workspace, options);
             var prefix_state: prefix.State = .{};
             if (usage == .prefix) {
                 if (dictionary) |value| {
@@ -454,6 +512,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
             }
             self.options = options;
             self.prefix_state = prefix_state;
+            self.frame_dictionary = null;
             self.dictionary_wait = null;
         }
 
@@ -607,6 +666,10 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
         fn openFrame(self: *Self, header: source_frame.DataHeader) Error!Active {
             const remaining = self.options.total_decoded_max - self.complete_written;
             var options = Api.frameOptions(self.options, @min(self.options.frame_decoded_max, remaining));
+            if (self.frame_dictionary) |dictionary| {
+                options.dictionary = dictionary;
+                options.dictionary_set = null;
+            }
             // With output retry, the sink checks the size of each retained
             // block before delivery. Enforced sizes still use header admission.
             return switch (header) {
@@ -733,6 +796,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
             if (self.verification) |*verification| verification.staged_len = 0;
             self.pending_output = &.{};
             self.completePrefix();
+            self.frame_dictionary = null;
             self.active = .none;
         }
 
@@ -766,6 +830,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type, comptime validateP
 
         fn reject(self: *Self, err: Error) Error {
             self.completePrefix();
+            self.frame_dictionary = null;
             self.failure = err;
             return err;
         }
