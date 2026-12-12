@@ -44,6 +44,14 @@ exceed 0.98x. The weakest is full `samba` q11 at 0.98830x, with a
 95% interval of [0.96874, 1.00709]. This remains a development-host
 screen with dedicated-host validation pending.
 
+The [cached-word reverse reader experiment](decode/zstd-source-bit-reader-20261212/README.md)
+adds 1.23948x throughput on top of the segmented history-copy
+candidate for the same 72 callback rows. Vort reaches 167.60 MiB/s
+against 1,238.39 MiB/s for libzstd 1.6.0 with the 64 KiB callback
+caps. All eight A/B caller-buffer point estimates exceed 0.98x.
+The weakest, `mozilla` 1 MiB L3 cold, has an interval crossing the
+floor. The change remains a development-host candidate.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)

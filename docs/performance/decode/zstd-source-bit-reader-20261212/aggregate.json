@@ -1,0 +1,462 @@
+{
+  "schema": "vort.zstd.source-bit-reader-experiment.v1",
+  "build": {
+    "revision": "7922137859405014d216e9d47eac8317b59fb5b1",
+    "vail_revision": "43fb07b44d5b517cafc4f574c333fda9aafbe36d",
+    "baseline_patch_sha256": "5b8ad5f05aa9da6daf183a2cd594c549581ad2a0bb532be36257993f587fa19a",
+    "word_load_patch_sha256": "418ec2bad45270aad09fac911e69f60e205639e7f74e283ececd613f57704ba2",
+    "build_flags": [
+      "-Dtarget=x86_64-linux-gnu",
+      "-Dcpu=skylake+pku+sgx",
+      "-Doptimize=ReleaseFast"
+    ],
+    "pilot_rows": 24,
+    "pilot_primary_floor": 1.03,
+    "pilot_primary_ci_floor": 1,
+    "pilot_control_floor": 0.98
+  },
+  "environment": {
+    "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+    "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+    "zig_version": "0.16.0",
+    "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+    "logical_cpu": 15,
+    "governor": "powersave",
+    "driver": "intel_pstate",
+    "turbo_disabled": "0",
+    "host_policy": "development-host observational baseline; no dedicated-host acceptance claim"
+  },
+  "pilot": {
+    "primary": {
+      "rows": 18,
+      "candidate_over_baseline": 1.2188002695136635,
+      "candidate_over_baseline_ci95": [
+        1.2139450480439407,
+        1.2238584712757339
+      ],
+      "weakest_ratio": 1.1540953835872765
+    },
+    "control": {
+      "rows": 6,
+      "candidate_over_baseline": 1.2191463156346194,
+      "candidate_over_baseline_ci95": [
+        1.2132800660224123,
+        1.2250033145754804
+      ],
+      "weakest_ratio": 1.1919543772879206
+    }
+  },
+  "callback": {
+    "primary": {
+      "rows": 72,
+      "baseline_mib_s": 135.21853389407863,
+      "candidate_mib_s": 167.60010222557645,
+      "candidate_over_baseline": 1.2394758129596604,
+      "candidate_over_baseline_ci95": [
+        1.2365271879453958,
+        1.2423610225532178
+      ],
+      "weakest_row": "65536/zstd/nci/65536/3",
+      "weakest_ratio": 1.1343130668189778,
+      "additional_rows": 54,
+      "additional_rows_ratio": 1.2464453105230053,
+      "libzstd_mib_s_in_candidate_children": 1238.3944238785057,
+      "candidate_over_libzstd": 0.13533660923687998
+    },
+    "control": {
+      "rows": 12,
+      "baseline_mib_s": 152.81695512536007,
+      "candidate_mib_s": 189.14417311611578,
+      "candidate_over_baseline": 1.2377171954575035,
+      "candidate_over_baseline_ci95": [
+        1.233650081633981,
+        1.2416315059431045
+      ],
+      "weakest_row": "4096/zstd/mozilla/full/19",
+      "weakest_ratio": 1.1919543772879206,
+      "additional_rows": 6,
+      "additional_rows_ratio": 1.2565709597651888
+    }
+  },
+  "caller_buffer": {
+    "schema": "vort.one-shot-control-summary.v1",
+    "rows": {
+      "deflate_mr_65536_6_cold": {
+        "floor": 0.98,
+        "ab": {
+          "throughput_ratio": 1.0015131578551535,
+          "ci95": [
+            0.9976242221891645,
+            1.007581995408537
+          ],
+          "outer_pairs": 6,
+          "order_counts": {
+            "AB": 3,
+            "BA": 3
+          },
+          "seed": 539365907,
+          "point_at_or_above_floor": true
+        },
+        "aa": {
+          "throughput_ratio": 1.000945069955024,
+          "ci95": [
+            0.9890963370723983,
+            1.012935742975998
+          ],
+          "outer_pairs": 6,
+          "order_counts": {
+            "AB": 3,
+            "BA": 3
+          },
+          "seed": 539365909,
+          "point_at_or_above_floor": true
+        }
+      },
+      "deflate_dickens_full_6_cold": {
+        "floor": 0.98,
+        "ab": {
+          "throughput_ratio": 0.9938526093088798,
+          "ci95": [
+            0.9902189152861304,
+            0.9982558931416954
+          ],
+          "outer_pairs": 6,
+          "order_counts": {
+            "AB": 3,
+            "BA": 3
+          },
+          "seed": 539365911,
+          "point_at_or_above_floor": true
+        },
+        "aa": {
+          "throughput_ratio": 0.9924514162004358,
+          "ci95": [
+            0.9790569329657005,
+            1.0073094540087968
+          ],
+          "outer_pairs": 6,
+          "order_counts": {
+            "AB": 3,
+            "BA": 3
+          },
+          "seed": 539365913,
+          "point_at_or_above_floor": true
+        }
+      },
+      "zstd_nci_65536_19_cold": {
+        "floor": 0.98,
+        "ab": {
+          "throughput_ratio": 0.9971574584437012,
+          "ci95": [
+            0.9938644132481815,
+            1.000461414731836
+          ],
+          "outer_pairs": 6,
+          "order_counts": {
+            "AB": 3,
+            "BA": 3
+          },
+          "seed": 539365915,
+          "point_at_or_above_floor": true,
+          "libzstd_diagnostic": {
+            "throughput_ratio": 0.998204566219551,
+            "ci95": [
+              0.9918968074321007,
+              1.0045524378701767
+            ],
+            "outer_pairs": 6,
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "seed": 539365916
+          }
+        },
+        "aa": {
+          "throughput_ratio": 0.9982969527257249,
+          "ci95": [
+            0.9957138260572468,
+            1.00058243269267
+          ],
+          "outer_pairs": 6,
+          "order_counts": {
+            "AB": 3,
+            "BA": 3
+          },
+          "seed": 539365917,
+          "point_at_or_above_floor": true,
+          "libzstd_diagnostic": {
+            "throughput_ratio": 0.9987077298114738,
+            "ci95": [
+              0.9959134468284111,
+              1.0015098528507325
+            ],
+            "outer_pairs": 6,
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "seed": 539365918
+          }
+        }
+      },
+      "zstd_nci_65536_19_prepared": {
+        "floor": 0.98,
+        "ab": {
+          "throughput_ratio": 1.0041626463884945,
+          "ci95": [
+            0.999565765672572,
+            1.0087806675966609
+          ],
+          "outer_pairs": 6,
+          "order_counts": {
+            "AB": 3,
+            "BA": 3
+          },
+          "seed": 539365919,
+          "point_at_or_above_floor": true,
+          "libzstd_diagnostic": {
+            "throughput_ratio": 1.0004318804186452,
+            "ci95": [
+              0.9961464547155543,
+              1.0039950929032047
+            ],
+            "outer_pairs": 6,
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "seed": 539365920
+          }
+        },
+        "aa": {
+          "throughput_ratio": 0.985963645747841,
+          "ci95": [
+            0.9644175224497143,
+            0.9990560467689327
+          ],
+          "outer_pairs": 6,
+          "order_counts": {
+            "AB": 3,
+            "BA": 3
+          },
+          "seed": 539365921,
+          "point_at_or_above_floor": true,
+          "libzstd_diagnostic": {
+            "throughput_ratio": 0.9817123920020503,
+            "ci95": [
+              0.9536656542815408,
+              0.999816741003433
+            ],
+            "outer_pairs": 6,
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "seed": 539365922
+          }
+        }
+      },
+      "zstd_mozilla_1048576_3_cold": {
+        "floor": 0.98,
+        "ab": {
+          "throughput_ratio": 0.9915809125479099,
+          "ci95": [
+            0.9741841527935741,
+            1.008229428867742
+          ],
+          "outer_pairs": 12,
+          "order_counts": {
+            "AB": 6,
+            "BA": 6
+          },
+          "seed": 539365923,
+          "point_at_or_above_floor": true,
+          "libzstd_diagnostic": {
+            "throughput_ratio": 1.0022014909802912,
+            "ci95": [
+              0.9808197353088491,
+              1.0258136261264623
+            ],
+            "outer_pairs": 12,
+            "order_counts": {
+              "AB": 6,
+              "BA": 6
+            },
+            "seed": 539365924
+          }
+        },
+        "aa": {
+          "throughput_ratio": 0.9993280666395896,
+          "ci95": [
+            0.9866391515075916,
+            1.0106627614114407
+          ],
+          "outer_pairs": 12,
+          "order_counts": {
+            "AB": 6,
+            "BA": 6
+          },
+          "seed": 539365925,
+          "point_at_or_above_floor": true,
+          "libzstd_diagnostic": {
+            "throughput_ratio": 0.9959055553307645,
+            "ci95": [
+              0.9820817162096271,
+              1.008012872580007
+            ],
+            "outer_pairs": 12,
+            "order_counts": {
+              "AB": 6,
+              "BA": 6
+            },
+            "seed": 539365926
+          }
+        }
+      },
+      "zstd_mozilla_1048576_3_prepared": {
+        "floor": 0.98,
+        "ab": {
+          "throughput_ratio": 0.9958360899972909,
+          "ci95": [
+            0.9908729098954068,
+            1.0008241301558765
+          ],
+          "outer_pairs": 6,
+          "order_counts": {
+            "AB": 3,
+            "BA": 3
+          },
+          "seed": 539365927,
+          "point_at_or_above_floor": true,
+          "libzstd_diagnostic": {
+            "throughput_ratio": 0.9892696439866924,
+            "ci95": [
+              0.9829836367868765,
+              0.9946954569876107
+            ],
+            "outer_pairs": 6,
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "seed": 539365928
+          }
+        },
+        "aa": {
+          "throughput_ratio": 1.0098423542280643,
+          "ci95": [
+            0.9963695880142269,
+            1.0308616558754484
+          ],
+          "outer_pairs": 6,
+          "order_counts": {
+            "AB": 3,
+            "BA": 3
+          },
+          "seed": 539365929,
+          "point_at_or_above_floor": true,
+          "libzstd_diagnostic": {
+            "throughput_ratio": 1.0086069457490643,
+            "ci95": [
+              0.9925021903550241,
+              1.0286509519506672
+            ],
+            "outer_pairs": 6,
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "seed": 539365930
+          }
+        }
+      },
+      "brotli_x-ray_65536_6_cold": {
+        "floor": 0.98,
+        "ab": {
+          "throughput_ratio": 1.0166904729096118,
+          "ci95": [
+            1.0058712914595187,
+            1.0309685154181543
+          ],
+          "outer_pairs": 6,
+          "order_counts": {
+            "AB": 3,
+            "BA": 3
+          },
+          "seed": 539365931,
+          "point_at_or_above_floor": true
+        },
+        "aa": {
+          "throughput_ratio": 1.003524323084483,
+          "ci95": [
+            0.9887907750653212,
+            1.0196863240105463
+          ],
+          "outer_pairs": 6,
+          "order_counts": {
+            "AB": 3,
+            "BA": 3
+          },
+          "seed": 539365933,
+          "point_at_or_above_floor": true
+        }
+      },
+      "brotli_samba_full_11_cold": {
+        "floor": 0.98,
+        "ab": {
+          "throughput_ratio": 1.0011167641138556,
+          "ci95": [
+            0.9894753564045741,
+            1.013244662732183
+          ],
+          "outer_pairs": 6,
+          "order_counts": {
+            "AB": 3,
+            "BA": 3
+          },
+          "seed": 539365935,
+          "point_at_or_above_floor": true
+        },
+        "aa": {
+          "throughput_ratio": 0.9872986241505867,
+          "ci95": [
+            0.9594416464321914,
+            1.0088217429198623
+          ],
+          "outer_pairs": 6,
+          "order_counts": {
+            "AB": 3,
+            "BA": 3
+          },
+          "seed": 539365937,
+          "point_at_or_above_floor": true
+        }
+      }
+    },
+    "minimum": 0.9915809125479099,
+    "floor": 0.98,
+    "pass": true,
+    "ratio_definition": "A duration / B duration; B is candidate in ab and baseline in aa",
+    "bootstrap_method": "percentile bootstrap of independent outer pairs, stratified by order",
+    "bootstrap_resamples": 10000
+  },
+  "caller_buffer_elf": {
+    "allocated_sections": 49,
+    "different_allocated_sections": [],
+    "program_headers_equal": true
+  },
+  "isolation": {
+    "pilot": {
+      "stage_count": 26,
+      "smt_sibling_cpu": 7,
+      "sibling_busy_fraction": 0.004402129402129402
+    },
+    "full": {
+      "stage_count": 72,
+      "smt_sibling_cpu": 7,
+      "sibling_busy_fraction": 0.008949243098842386
+    }
+  },
+  "dedicated_host_validation": "pending"
+}
