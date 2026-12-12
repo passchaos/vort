@@ -9,6 +9,8 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Raw Deflate callback encoding and decoding can continue with the sliding
+  history of a fully delivered stream. [Callback continuation](formats/deflate-dictionary-borrows.md#keeping-history-across-raw-streams)
 - Deflate callback encoding can change level and strategy inside a stream,
   with retryable delivery of the preceding block.
   [Parameter switching](formats/deflate-source-encode.md#change-compression-parameters-in-an-open-stream)

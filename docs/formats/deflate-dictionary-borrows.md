@@ -159,6 +159,10 @@ pledge and limits. The encoder's
 options and set or clear the input pledge. Ordinary `reset()` empties decoder
 history and restarts encoder history from its configured preset, if present.
 
+The Raw Deflate callback encoder and decoder expose this transition through
+`nextStreamKeepHistory` after successful delivery of a complete stream.
+[Source encoding](deflate-source-encode.md#reuse-limits-and-retry) · [Source decoding](deflate-source-decode.md#continue-a-raw-stream-with-history)
+
 `run-deflate-reset-keep-interop` tests dictionary-dependent streams in both
 directions using the reference library's `inflateResetKeep` and
 `deflateResetKeep`. [zlib-ng inflate](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L63) · [zlib-ng deflate](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/deflate.c#L516)

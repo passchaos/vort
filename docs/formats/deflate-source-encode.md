@@ -52,6 +52,12 @@ the workspace for an independent stream or gzip member. Pass a null pledge
 for the next stream when its plaintext length is open. Each successful
 `finish` returns the cumulative output offset where the next stream begins.
 
+For a protocol that carries its Raw Deflate window across streams, use
+`RawDeflateSourceEncoder.nextStreamKeepHistory(options, expected_input_len)`
+after `finish`. Cumulative callback offsets continue across the transition.
+The peer must keep its delivered history at the same boundary.
+[Paired source decoding](deflate-source-decode.md#continue-a-raw-stream-with-history)
+
 Retry a read or write failure with the same operation, source identity,
 selected range and destination mapping. Pending wire is acknowledged before
 the next source read or codec step. Keep scratch, dictionary and header
@@ -69,6 +75,7 @@ acknowledge a flush or finish. [zlib-ng flush and finish contract](https://githu
 ```sh
 zig build -j2 test-deflate-source-encode test-deflate-source-encode-wasm
 zig build -j2 test-deflate-source-params test-deflate-source-params-wasm
+zig build -j2 test-deflate-source-keep-history test-deflate-source-keep-history-wasm
 zig build -j2 -Dtarget=x86-linux test-deflate-source-encode
 zig build -j2 run-deflate-wrapped-source-decode-diff
 ```

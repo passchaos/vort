@@ -266,6 +266,22 @@ pub fn Encoder(comptime Incremental: type) type {
             self.state = .ready;
         }
 
+        /// Start a Raw Deflate continuation with the retained match window.
+        /// The previous stream must have been fully delivered to the sink.
+        pub fn nextStreamKeepHistory(self: *Self, options: Incremental.Options, expected_input_len: ?u64) Error!void {
+            if (comptime wrapped) return error.InvalidStreamState;
+            if (self.state != .done) return error.InvalidStreamState;
+            try validateOptions(options, expected_input_len);
+            try self.validateScratch();
+            const profile = options.compression.memory_profile;
+            if (profile) |value| {
+                if (overlaps(std.mem.asBytes(self), std.mem.asBytes(value))) return error.InvalidBlockPlan;
+                try borrows.validateProfile(&self.encoder, value, &.{}, self.scratch);
+            }
+            self.encoder.resetKeepHistoryWithOptions(options, expected_input_len);
+            self.state = .ready;
+        }
+
         fn driveControl(self: *Self, sink: byte_sink.Sink) Error!void {
             while (true) {
                 try self.publish(sink);

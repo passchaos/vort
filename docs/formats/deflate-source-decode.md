@@ -58,6 +58,17 @@ switch between copied and borrowed output. If a semantic block is already
 active, use `drainSemanticToCompact` to return to the compact decoder before
 requesting a borrow.
 
+### Continue a raw stream with history
+
+After a successful `pump`, call
+`RawDeflateSourceDecoder.nextStreamKeepHistory(options)` to start another
+range with the delivered sliding window. Use the previous result's
+`next_input_offset` and `next_output_offset` for adjacent streams. The next
+`pump` reads its declared range at that offset, including any bytes the
+previous call prefetched past its logical end. Per-range counts and output
+limits start fresh. The encoder and decoder must agree to carry history.
+[Paired source encoding](deflate-source-encode.md#reuse-limits-and-retry)
+
 ## Zlib and gzip streams
 
 `ZlibSourceDecoder` and `GzipSourceDecoder` use the same caller history,

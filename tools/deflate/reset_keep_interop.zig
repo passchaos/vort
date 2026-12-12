@@ -24,6 +24,7 @@ pub fn main(init: std.process.Init) !void {
 
     var buffer: [1024]u8 = undefined;
     var stdout = std.Io.File.stdout().writerStreaming(init.io, &buffer);
+    try @import("source_reset_keep_interop.zig").verify(init.gpa, &stdout.interface);
     try stdout.interface.print(
         "deflate_reset_keep_interop_ok zlib={s} retained={d} next_plain={d} input_chunk={d} output_chunk={d} libz_wire={d}/{d} fixed_wire={d}/{d} best_wire={d}/{d} reset_controls=3\n",
         .{ std.mem.span(C.zlibVersion()), first.len, next.len, decode_input_chunk, output_chunk, libz.first, libz.next, fixed.first, fixed.next, best.first, best.next },

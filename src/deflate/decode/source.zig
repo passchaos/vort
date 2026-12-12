@@ -44,15 +44,19 @@ pub fn Decoder(comptime Raw: type) type {
         pub fn initWithDictionary(options: Options, history: []u8, input_scratch: []u8, dictionary: []const u8) Error!Self {
             if (history.len < Raw.required_history_len) return error.OutputTooSmall;
             try validateStorage(rangeOptions(options), history, input_scratch, options.expected_output_len, options.max_output_len);
+            const raw = try Raw.initWithDictionary(try rawOptions(options), history, dictionary);
+            return .{ .options = options, .raw = raw, .input_scratch = input_scratch };
+        }
+
+        fn rawOptions(options: Options) Error!Raw.Options {
             const max_distance = options.max_distance orelse Raw.required_history_len;
             if (max_distance > Raw.required_history_len) return error.InvalidBlockPlan;
-            const raw = try Raw.initWithDictionary(.{
+            return .{
                 .allow_trailing_data = true,
                 .max_output_len = options.max_output_len,
                 .expected_output_len = options.expected_output_len,
                 .max_distance = max_distance,
-            }, history, dictionary);
-            return .{ .options = options, .raw = raw, .input_scratch = input_scratch };
+            };
         }
 
         pub fn snapshot(self: *const Self) Snapshot {
@@ -64,6 +68,17 @@ pub fn Decoder(comptime Raw: type) type {
         /// delimit the stream and its delivered output for the caller.
         pub fn pump(self: *Self, source: byte_source.Source, sink: byte_sink.Sink) Error!Result {
             return self.transport.pump(&self.raw, std.mem.asBytes(self), rangeOptions(self.options), self.input_scratch, true, source, sink, {});
+        }
+
+        /// Keep the delivered sliding window and start a new source range.
+        /// Use the preceding result's offsets when streams are adjacent.
+        pub fn nextStreamKeepHistory(self: *Self, options: Options) Error!void {
+            if (self.transport.completed == null) return error.InvalidStreamState;
+            try validateStorage(rangeOptions(options), self.raw.history, self.input_scratch, options.expected_output_len, options.max_output_len);
+            try Driver(Raw, false).admit(&self.raw, std.mem.asBytes(self), self.input_scratch);
+            self.raw.resetKeepHistoryWithOptions(try rawOptions(options));
+            self.options = options;
+            self.transport = .{};
         }
     };
 }
