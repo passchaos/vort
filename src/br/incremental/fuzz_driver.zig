@@ -212,8 +212,10 @@ fn checkProgress(
     totals.written += progress.output_written;
     const snap = decoder.snapshot();
     try std.testing.expectEqual(progress, snap.last_step_progress);
-    // Cumulative accounting never regresses and covers every consumed byte.
-    try std.testing.expect(@as(usize, @intCast(snap.total_compressed)) >= totals.read);
+    // A completed frame excludes lookahead that the decoder returns as tail.
+    try std.testing.expectEqual(@as(Counter, @intCast(totals.read)), snap.compressed_bytes);
+    const tail = if (snap.phase == .done) snap.trailing_input_bytes else 0;
+    try std.testing.expectEqual(snap.compressed_bytes - tail, snap.total_compressed);
     try std.testing.expect(@as(usize, @intCast(snap.total_output)) >= totals.written);
 }
 
