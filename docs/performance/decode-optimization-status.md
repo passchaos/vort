@@ -4400,3 +4400,14 @@ reach 1.14250x, with a minimum control of 0.99536x. All eight
 caller-buffer controls clear 0.98x. The primary `dickens` L19 estimate
 of 0.97950x and its independent 1.02356x repeat are retained.
 [Paired samples, profiles and replay](decode/zstd-source-huffman-20261213/README.md)
+
+## Zstd Source sequence table binding (2026-12-13)
+
+`b14750e` binds FSE table views once at cursor initialization and
+commits validated resident sequence state directly. The isolated
+72-row 64 KiB matrix rises from 261.65 to 316.68 MiB/s (1.21031x).
+The 12 small-I/O rows reach 1.19181x, and all eight caller-buffer
+controls clear 0.98x. Vort reaches 25.32% of libzstd 1.6.0 on the
+64 KiB matrix. Both earlier CPU 15 trials exceeded the sibling busy
+limit. All samples are retained alongside the CPU 3 trial.
+[Paired samples, profiles and replay](decode/zstd-source-sequence-20261213/README.md)
