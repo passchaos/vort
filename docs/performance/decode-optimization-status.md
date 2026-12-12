@@ -4390,3 +4390,13 @@ small-I/O lane reaches 1.34799x, with minimum caller-buffer control
 0.99154x. The first trial's 0.97861x Brotli control and the complete
 recheck remain available in the same evidence package.
 [Paired samples and replay](decode/zstd-source-grouped-20261213/README.md)
+
+## Zstd Source resident Huffman runs (2026-12-13)
+
+`4acde14` reuses the contiguous Huffman reservoir inside Source input
+pages. The 72 matched 64 KiB cap rows rise from 232.67 to 260.13 MiB/s
+(1.11802x), reaching 21.04% of libzstd 1.6.0. The 12 small-I/O rows
+reach 1.14250x, with a minimum control of 0.99536x. All eight
+caller-buffer controls clear 0.98x. The primary `dickens` L19 estimate
+of 0.97950x and its independent 1.02356x repeat are retained.
+[Paired samples, profiles and replay](decode/zstd-source-huffman-20261213/README.md)
