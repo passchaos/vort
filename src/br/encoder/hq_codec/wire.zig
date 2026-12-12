@@ -1,6 +1,7 @@
 const std = @import("std");
 const options = @import("../hq_options.zig");
 const distance = @import("../distance.zig");
+const base64_literals = @import("../base64_literals.zig");
 const Model = @import("../hq_parser/prices.zig").Model;
 
 pub const Context = struct {
@@ -10,7 +11,8 @@ pub const Context = struct {
     format: distance.Format = .standard,
     literal_mode: u2,
     disable_literal_context_modeling: bool = false,
-    base64: ?@import("../base64_literals.zig").Options = null,
+    base64: ?base64_literals.Options = null,
+    base64_regions: ?*const base64_literals.Regions = null,
     previous: [2]u8 = .{ 0, 0 },
     distance_parameters: distance.Parameters,
     compound_dictionary_size: usize = 0,

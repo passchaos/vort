@@ -18,9 +18,23 @@ followed by contiguous characters from `A–Z`, `a–z`, `0–9`, `+` and
 `/`. A delimiter or `=` ends the region. `min_region_len` ranges from
 1 to 16 MiB and defaults to 2,048. `max_regions` caps the qualifying
 input regions per meta-block and defaults to 16. Zero disables the
-proposal. Call fragmentation has the same effect as it does for the
-ordinary encoder. A marker or payload interrupted by a meta-block
-boundary is considered only within the current block.
+proposal. The default detection scope is one meta-block.
+
+## Tracking across meta-blocks
+
+Set `.base64 = .{ .cross_meta_blocks = true }` to recognize a marker split
+across meta-blocks and continue classifying a payload in later blocks.
+The encoder counts the length of the contiguous payload through the current
+block. Once that total reaches `min_region_len`, the part in the current
+block can use the Base64 model. A qualifying continuation counts as one
+region in that block. Earlier fragments have already been encoded.
+
+The encoder updates its lexical state after publishing a block. It carries
+that state through flush and metadata operations and starts fresh for a new
+stream or an independently encoded continuation. The state records a marker
+prefix or a saturated payload length. The chunked and incremental options
+let callers set meta-block boundaries with quality presets.
+[Public HTML and CSS validation](../performance/br/base64-cross-meta-block-20261212.md)
 
 The encoder maps each marked region through the command plan's literal
 inserts. It can use one literal tree for those symbols and one for the

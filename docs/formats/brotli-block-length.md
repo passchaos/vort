@@ -9,11 +9,11 @@ meta-block target. Zero keeps the quality/level default: 16 KiB for q0,
 
 - A non-zero value must be at least 16 KiB. Non-HQ encoding is limited to
   64 KiB; HQ may select up to its own 16 MiB target.
-- The value applies to the quality-scheduled one-shot planned API and its
-  append/into forms. A non-zero value on a legacy one-shot level routes
-  through the chunked meta-block core; zero keeps the historical wire. The
-  chunked `PlannedStreamChunksOptions.block_len` exposes the same control
-  directly.
+- The one-shot and reusable APIs apply an explicit target to legacy
+  levels, q0–q3, and the explicit HQ parser. Legacy levels route through
+  the chunked meta-block core for a nonzero target. Use the chunked
+  `PlannedStreamChunksOptions.block_len` for an explicit target at any
+  quality.
 - q0/q1 matching remains fragment-local. A larger fragment lets the fixed-hash
   parser see more of the input, at the cost of fragment latency and a less
   homogeneous one-pass entropy model.
