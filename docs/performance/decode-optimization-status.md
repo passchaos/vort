@@ -4369,3 +4369,14 @@ preserved in [the portable package](br/assignment-round-20261127/README.md).
 This candidate contributes no production speedup. Historical q8 recovery and
 three-codec industry leadership remain unresolved; the next priority is a
 measured reduction in repeated search/planning and losing-wire work.
+
+## Zstd Source segmented copy and cached word reads (2026-12-13)
+
+`68bbd82` adopts both Source decode changes after a paired current-source
+comparison against `815f410`. The 72 matched 64 KiB I/O rows rise from
+95.69 to 169.98 MiB/s, a 1.77629x gain. The 12 small-I/O controls gain
+1.77112x and all eight caller-buffer controls pass 0.98x. The measured
+Source path reaches 13.72% of libzstd 1.6.0 on the 64 KiB matrix.
+The next structural target is reuse of grouped FSE reads over the resident
+sequence page.
+[Raw paired samples, verification and replay](decode/zstd-source-combined-20261213/README.md)
