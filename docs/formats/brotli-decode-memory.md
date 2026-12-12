@@ -172,6 +172,16 @@ undersized ring as before. Both decoders preserve actual failed-call progress
 and sticky errors; reset and next-frame initialization clear the internal
 history-capacity failure cause.
 
+`BrotliIncrementalCopyStreamDecoder.nextFrameWithHistory(options, history)`
+binds an empty caller-owned ring for the next independent frame and retains
+the operation's cumulative counters and output cap.
+
+If a valid backward copy exceeds the caller ring, the decoder returns
+`InvalidMatch` with the `grow_history` diagnostic hint. If an owned ring
+hits the configured history cap on a valid match, the decoder returns
+`OutputLimitExceeded` with the `raise_history_limit` hint. Plaintext quota
+refusals use `raise_output_limit`.
+
 ### Attaching RAW prefixes before input
 
 `IncrementalCopyStreamDecoder` and the owned `IncrementalStreamDecoder`

@@ -134,6 +134,16 @@ pub fn Decoder(comptime Codec: type, comptime owned: bool) type {
         /// range and destination mapping. Preserve prefetched suffix bytes.
         /// The previous result must have been fully delivered to the sink.
         pub fn nextStream(self: *Self, options: Codec.Options) Error!void {
+            try self.advanceStream(options, null);
+        }
+
+        /// Use a new caller-owned history ring for the next stream.
+        pub fn nextStreamWithHistory(self: *Self, options: Codec.Options, history: []u8) Error!void {
+            if (comptime owned) @compileError("SourceDecoder manages its own history");
+            try self.advanceStream(options, history);
+        }
+
+        fn advanceStream(self: *Self, options: Codec.Options, replacement: ?[]u8) Error!void {
             const completed = self.transport.completed orelse return error.InvalidStreamState;
             if (self.verification) |verification| {
                 if (verification.published_len != verification.staged_len) return error.InvalidStreamState;
@@ -144,12 +154,18 @@ pub fn Decoder(comptime Codec: type, comptime owned: bool) type {
             var decode = options;
             decode.decode = decode_memory.nextDecodeOptions(self.decoder.options.decode, options.decode);
             decode.allow_trailing_data = true;
-            const history = if (owned) self.decoder.history.allocatedSlice() else self.decoder.history;
+            const history = if (owned) self.decoder.history.allocatedSlice() else replacement orelse self.decoder.history;
             const retained_header = if (owned) self.decoder.compressed_header.allocatedSlice() else &.{};
             const active_profile = if (owned) self.decoder.active_memory_profile else null;
             try validateBorrows(std.mem.asBytes(self), decode, history, self.input_scratch, retained_header, self.streamScratch(), active_profile);
             const next_transport = try self.transport.continueInput(self.decoder.trailingInput());
-            try self.decoder.nextFrame(decode);
+            if (owned) {
+                try self.decoder.nextFrame(decode);
+            } else if (replacement != null) {
+                try self.decoder.nextFrameWithHistory(decode, history);
+            } else {
+                try self.decoder.nextFrame(decode);
+            }
             self.range = .{
                 .input_offset = completed.next_input_offset,
                 .input_len = end - completed.next_input_offset,

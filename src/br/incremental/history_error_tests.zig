@@ -226,7 +226,7 @@ noinline fn checkOwnedHistoryCopies(decode: br.DecodeOptions, fragmented: bool) 
 
     decoder.reset();
     try std.testing.expectEqualDeep(history_copy_progress, try expectFailure(&decoder, valid_history_copy, "aa", error.OutputLimitExceeded, fragmented));
-    try std.testing.expectEqualStrings("raise_output_limit", decoder.diagnostics().recoverability_hint_name);
+    try std.testing.expectEqualStrings("raise_history_limit", decoder.diagnostics().recoverability_hint_name);
 
     try decoder.resetWithOptions(.{ .max_history_len = 4, .decode = decode });
     try drain(&decoder, valid_history_copy, "aaaa");
@@ -237,9 +237,11 @@ noinline fn checkCallerHistoryCopies(decode: br.DecodeOptions, fragmented: bool)
     var decoder = br.IncrementalCopyStreamDecoder.initWithOptions(history[0..1], .{ .decode = decode });
     try std.testing.expectEqualDeep(history_copy_progress, try expectFailure(&decoder, overlong_history_copy, "aa", error.CorruptFrame, fragmented));
     try std.testing.expectEqualStrings("copy", decoder.diagnostics().last_error_phase_name);
+    try std.testing.expectEqualStrings("payload_corrupt", decoder.diagnostics().recoverability_hint_name);
 
     decoder.reset();
     try std.testing.expectEqualDeep(history_copy_progress, try expectFailure(&decoder, valid_history_copy, "aa", error.InvalidMatch, fragmented));
+    try std.testing.expectEqualStrings("grow_history", decoder.diagnostics().recoverability_hint_name);
 
     decoder = br.IncrementalCopyStreamDecoder.initWithOptions(&history, .{ .decode = decode });
     try drain(&decoder, valid_history_copy, "aaaa");

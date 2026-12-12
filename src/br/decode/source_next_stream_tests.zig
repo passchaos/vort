@@ -63,6 +63,9 @@ pub fn contracts(comptime B: type) !void {
         try cumulativeLimit(Decoder);
     }
     try ownedWorkingLimit(B.SourceDecoder);
+    try replaceHistory(B.CopySourceDecoder, false);
+    try replaceHistory(B.CopySourceDecoder, true);
+    try replaceIncrementalHistory(B.IncrementalCopyStreamDecoder);
 }
 
 fn init(comptime Decoder: type, options: @FieldType(Decoder.Options, "decode"), input_len: ?u64, history: []u8, scratch: []u8) Decoder.Error!Decoder {
@@ -82,6 +85,78 @@ fn expectResult(result: anytype, input_done: usize, output_done: usize, input_le
         .next_input_offset = input_base + input_done + input_len,
         .next_output_offset = output_base + output_done + output_len,
     }, result);
+}
+
+noinline fn replaceHistory(comptime Decoder: type, comptime verified: bool) !void {
+    const wire = "\x06" ++ fixtures.external ++ "\x06";
+    var scratch: [wire.len]u8 = undefined;
+    var history: [fixtures.external_plain.len]u8 = undefined;
+    var stage: [fixtures.external_plain.len]u8 = undefined;
+    var decoded: [fixtures.external_plain.len]u8 = undefined;
+    var input: Input = .{ .bytes = wire };
+    var output: Output = .{ .bytes = &decoded };
+    const source = input.source();
+    const sink = output.sink();
+    const options: Decoder.Options = .{ .input_offset = input_base, .output_offset = output_base };
+    var decoder = if (verified)
+        try Decoder.initVerified(options, &.{}, &scratch, &stage)
+    else
+        try Decoder.init(options, &.{}, &scratch);
+    defer decoder.deinit();
+
+    try t.expectError(error.InvalidStreamState, decoder.nextStreamWithHistory(.{}, &history));
+    const first = try decoder.pump(source, sink);
+    try expectResult(first, 0, 0, 1, 0);
+    const completed = decoder.snapshot();
+    try t.expectEqual(@as(usize, 1), input.calls);
+    try t.expectError(error.InvalidBlockPlan, decoder.nextStreamWithHistory(.{}, scratch[0..1]));
+    if (verified) try t.expectError(error.InvalidBlockPlan, decoder.nextStreamWithHistory(.{}, stage[0..1]));
+    try t.expectError(error.IntegerOverflow, decoder.nextStreamWithHistory(.{ .expected_output_len = std.math.maxInt(u64) }, &history));
+    try t.expectEqualDeep(completed, decoder.snapshot());
+    try t.expectEqual(first, try decoder.pump(source, sink));
+    try t.expectEqual(@as(usize, 1), input.calls);
+    try t.expectEqual(@as(usize, 0), output.calls);
+
+    try decoder.nextStreamWithHistory(.{ .allow_trailing_data = true }, &history);
+    try expectStart(&decoder, wire.len - 1, 1, 0, 1);
+    output.writable_prefix = 2;
+    try t.expectError(error.SinkWriteFailed, decoder.pump(source, sink));
+    const paused = decoder.snapshot();
+    try t.expectError(error.InvalidStreamState, decoder.nextStreamWithHistory(.{}, history[0..1]));
+    try t.expectEqualDeep(paused, decoder.snapshot());
+    output.writable_prefix = null;
+    const second = try decoder.pump(source, sink);
+    try expectResult(second, 1, 0, fixtures.external.len, decoded.len);
+    try t.expectEqualStrings(fixtures.external_plain, &decoded);
+    const second_completed = decoder.snapshot();
+    try t.expectError(error.OutputLimitExceeded, decoder.nextStreamWithHistory(.{ .max_total_output_len = decoded.len - 1 }, history[0..1]));
+    try t.expectEqualDeep(second_completed, decoder.snapshot());
+    try t.expectEqual(second, try decoder.pump(source, sink));
+
+    try decoder.nextStreamWithHistory(.{}, history[0..1]);
+    try expectStart(&decoder, 1, wire.len - 1, decoded.len, 2);
+    try expectResult(try decoder.pump(source, sink), wire.len - 1, decoded.len, 1, 0);
+    try t.expectEqual(@as(usize, 1), input.calls);
+}
+
+noinline fn replaceIncrementalHistory(comptime Decoder: type) !void {
+    var decoder = Decoder.init(&.{});
+    var history: [fixtures.external_plain.len]u8 = undefined;
+    var decoded: [fixtures.external_plain.len]u8 = undefined;
+    try t.expectError(error.InvalidBlockPlan, decoder.nextFrameWithHistory(.{}, &history));
+    try t.expectEqual(.done, (try decoder.step("\x06", &.{})).status);
+    const completed = decoder.snapshot();
+    try t.expectError(error.InvalidBlockPlan, decoder.nextFrameWithHistory(.{ .metadata_output = history[0..1] }, &history));
+    try t.expectEqualDeep(completed, decoder.snapshot());
+
+    try decoder.nextFrameWithHistory(.{}, &history);
+    const stepped = try decoder.step(&fixtures.external, &decoded);
+    try t.expectEqual(.done, stepped.status);
+    try t.expectEqual(fixtures.external.len, stepped.progress.input_read);
+    try t.expectEqual(decoded.len, stepped.progress.output_written);
+    try t.expectEqualStrings(fixtures.external_plain, &decoded);
+    try t.expectEqual(@as(u64, 1 + fixtures.external.len), decoder.snapshot().total_compressed);
+    try t.expectEqual(@as(u64, decoded.len), decoder.snapshot().total_output);
 }
 
 fn expectStart(decoder: anytype, buffered: usize, total_compressed: u64, total_output: u64, completed_streams: u64) !void {

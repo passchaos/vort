@@ -385,7 +385,19 @@ pub fn Decoder(comptime Codec: type) type {
                 .payload_remaining = snap.payload_remaining,
                 .last_error_name = snap.last_error_name,
                 .last_error_phase_name = if (snap.last_error_name.len == 0) "" else @tagName(snap.last_error_phase),
-                .recoverability_hint_name = if (self.window_limit_exceeded) "raise_window_limit" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.TruncatedFrame))) "truncated_input" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.UnsupportedBrotliFeature))) "unsupported_feature" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.WorkingMemoryLimitExceeded))) "raise_working_memory_limit" else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.OutputLimitExceeded))) "raise_output_limit" else if (snap.last_error_name.len == 0) "none" else "payload_corrupt",
+                .recoverability_hint_name = if (self.window_limit_exceeded)
+                    "raise_window_limit"
+                else if (self.historyCapacityExceeded())
+                    "raise_history_limit"
+                else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.TruncatedFrame)))
+                    "truncated_input"
+                else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.UnsupportedBrotliFeature)))
+                    "unsupported_feature"
+                else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.WorkingMemoryLimitExceeded)))
+                    "raise_working_memory_limit"
+                else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.OutputLimitExceeded)))
+                    "raise_output_limit"
+                else if (snap.last_error_name.len == 0) "none" else "payload_corrupt",
             };
         }
 
@@ -807,9 +819,13 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         fn mapHistoryError(self: *const Self, err: Error) Error {
-            if (err != error.InvalidMatch or !self.history_capped) return err;
-            const decoder = if (self.progressive) |*value| value else return err;
-            return if (decoder.history_capacity_exceeded) error.OutputLimitExceeded else err;
+            return if (err == error.InvalidMatch and self.historyCapacityExceeded()) error.OutputLimitExceeded else err;
+        }
+
+        fn historyCapacityExceeded(self: *const Self) bool {
+            if (!self.history_capped) return false;
+            const decoder = if (self.progressive) |*value| value else return false;
+            return decoder.history_capacity_exceeded;
         }
 
         fn completeBoundary(self: *Self, input_read: usize, output_written: usize) Error!core.StepResult {

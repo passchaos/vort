@@ -119,6 +119,16 @@ operation-wide output and owned working-memory limits can only tighten in
 `nextStream`.
 An invalid transition leaves the previous completed result available.
 
+`BrotliCopySourceDecoder.nextStreamWithHistory(decode_options, history)`
+binds a caller-owned ring for the next stream in either publication mode.
+The new ring starts with empty history and may overlap the retired ring.
+The decoder carries forward prefetched input and cumulative offsets. Use
+this transition to grow the ring for a stream with a larger window, or to
+release that capacity for later streams. The replacement must be disjoint
+from input scratch, verified staging scratch and the next stream's other
+borrows. A refused replacement keeps the previous completed result and
+the buffered input available.
+
 Both history modes take a per-stream `max_compressed_len` and
 `expected_compressed_len` in their decode options. These bound the bytes the
 codec accepts. Any additional source bytes already in scratch remain

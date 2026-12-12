@@ -282,19 +282,39 @@ pub fn Decoder(comptime Codec: type) type {
         }
         /// Continue an operation without relaxing its total output cap.
         pub fn nextFrame(self: *Self, options: Options) Error!void {
+            try self.advanceFrame(options, null);
+        }
+
+        /// Bind history for the next independent frame after completion.
+        /// The replacement history starts empty and may overlap the old ring.
+        pub fn nextFrameWithHistory(self: *Self, options: Options, history: []u8) Error!void {
+            try self.advanceFrame(options, history);
+        }
+
+        fn advanceFrame(self: *Self, options: Options, replacement: ?[]u8) Error!void {
             if (self.fatal_error) |err| return err;
             if (self.phase != .done) return error.InvalidBlockPlan;
             if (@hasDecl(Codec, "validateDecodeOptions"))
                 try Codec.validateDecodeOptions(options.decode);
             var next = options;
             next.decode = decode_memory.nextDecodeOptions(self.options.decode, next.decode);
-            try self.validateMemoryProfile(next, null, &.{}, &.{});
+            const history = replacement orelse self.history;
+            if (replacement != null) {
+                const dictionary = next.decode.shared_dictionary;
+                try borrowed_output.validate(&.{}, history, &.{
+                    std.mem.asBytes(self),
+                    next.compressed_header_scratch,
+                    next.metadata_output,
+                    std.mem.sliceAsBytes(next.metadata_block_lengths),
+                }, dictionary, dictionary.raw_prefixes);
+            }
+            try self.validateMemoryProfile(next, null, &.{}, &.{}, history);
             next.max_total_output_len = @min(self.options.max_total_output_len, next.max_total_output_len);
             const read = try stream_count.add(self.operation_input, self.frameCompressedLen());
             const written = try stream_count.add(self.operation_output, self.total_output);
             if (written > next.max_total_output_len) return error.OutputLimitExceeded;
             const count = try stream_count.add(self.frame_count, 1);
-            self.resetWithOptions(next);
+            self.* = initWithOptions(history, next);
             self.operation_input = read;
             self.operation_output = written;
             self.frame_count = count;
@@ -364,6 +384,8 @@ pub fn Decoder(comptime Codec: type) type {
                     "raise_compressed_limit"
                 else if (self.output_failure != null)
                     "raise_output_limit"
+                else if (self.history_capacity_exceeded)
+                    "grow_history"
                 else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.TruncatedFrame)))
                     "truncated_input"
                 else if (std.mem.eql(u8, snap.last_error_name, @errorName(error.UnsupportedBrotliFeature)))
@@ -374,7 +396,7 @@ pub fn Decoder(comptime Codec: type) type {
             };
         }
         pub fn finish(self: *Self) Error!void {
-            if (self.fatal_error == null) try self.validateMemoryProfile(self.options, &self.attachments, &.{}, &.{});
+            if (self.fatal_error == null) try self.validateMemoryProfile(self.options, &self.attachments, &.{}, &.{}, self.history);
             self.last_step_progress = .{};
             if (self.fatal_error) |err| return err;
             if (self.output_failure != null) return error.OutputLimitExceeded;
@@ -475,7 +497,7 @@ pub fn Decoder(comptime Codec: type) type {
         }
 
         fn stepInternal(self: *Self, comptime borrow_output: bool, comptime stop_at_meta_block: bool, comptime input_limits: InputLimits, input: []const u8, output: []u8, limit: usize, reservation: Reservation) Error!core.StepResult {
-            if (self.fatal_error == null) try self.validateMemoryProfile(self.options, &self.attachments, input, output);
+            if (self.fatal_error == null) try self.validateMemoryProfile(self.options, &self.attachments, input, output, self.history);
             self.last_step_progress = .{};
             self.last_meta_block = null;
             if (self.fatal_error) |err| return err;
@@ -521,11 +543,11 @@ pub fn Decoder(comptime Codec: type) type {
             return self.fail(self.phase, err);
         }
 
-        fn validateMemoryProfile(self: *const Self, options: Options, attachments: ?*const dictionary_attachments.State, input: []const u8, output: []const u8) Error!void {
+        fn validateMemoryProfile(self: *const Self, options: Options, attachments: ?*const dictionary_attachments.State, input: []const u8, output: []const u8, history: []u8) Error!void {
             const observer = decode_memory.profile(options.decode) orelse return;
             try decode_memory.validateProfile(observer, options.decode, attachments, &.{
                 std.mem.asBytes(self),
-                self.history,
+                history,
                 input,
                 output,
                 options.compressed_header_scratch,
