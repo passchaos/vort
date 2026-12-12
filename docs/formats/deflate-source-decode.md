@@ -294,6 +294,28 @@ start. A malformed or truncated member publishes no plaintext of its own.
 Earlier members remain committed if the stream later fails an overall size
 or suffix check. Header observers see provisional events while decoding.
 
+### Delivering automatically detected zlib or gzip members after verification
+
+Use `ZlibOrGzipVerifiedSourceDecoder` when the wrapper is unknown. It selects
+the wrapper from the first two bytes and uses caller-owned member scratch
+to stage plaintext. It waits for Adler-32 on zlib or CRC-32 and ISIZE on gzip
+before delivering a member. Initialization rejects any checksum bypass.
+`decodeSnapshot().format` exposes the selected wrapper.
+
+With `decode.allow_concatenated = true`, each `pumpToMemberBoundary` result
+reports a checkpoint that includes the wrapper format and the acknowledged
+input and output counters. Restore it with `Options.checkpoint` in the
+original source range and destination mapping, or use
+`initFromDecoderAtCheckpoint` with a fresh `ZlibOrGzipIncrementalDecoder`
+carrying the dictionary configuration. The resumed decoder uses the saved
+format and begins at the following member. A different wrapper at that
+position is handled by the configured trailing-data policy.
+
+Use `replaceMemberScratch` to grow the stage and `provideDictionary` for
+pending zlib DICTIDs. Retry sink failures with the same decoder to
+continue publishing from the first unacknowledged byte. Optional gzip
+header events are emitted while decoding, ahead of footer validation.
+
 `ZlibIncrementalDecoder.stepBorrowed` and `GzipIncrementalDecoder.stepBorrowed`
 return the first nonempty output span with `.need_output`. Use the slice before
 the next decoder call, which can advance through the footer and begin a new
@@ -311,6 +333,7 @@ zig build -j2 test-deflate-source-header-events test-deflate-source-header-event
 zig build -j2 test-deflate-source-member-checkpoint test-deflate-source-member-checkpoint-wasm
 zig build -j2 test-deflate-source-verified test-deflate-source-verified-wasm
 zig build -j2 test-deflate-zlib-source-verified test-deflate-zlib-source-verified-wasm
+zig build -j2 test-deflate-auto-source-verified test-deflate-auto-source-verified-wasm
 zig build -j2 run-deflate-wrapped-source-decode-diff
 zig build -j2 -Dzlib-ng-root="$HOME/Work/zlib-ng" run-deflate-wrapped-source-decode-diff
 ```

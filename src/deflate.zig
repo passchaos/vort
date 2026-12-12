@@ -636,9 +636,16 @@ const ZlibOrGzipIncrementalDecoderCodec = struct {
 
 pub const ZlibOrGzipIncrementalDecoder = incremental_auto_wrapper_decoder.Decoder(ZlibOrGzipIncrementalDecoderCodec);
 pub const ZlibOrGzipSourceDecoder = @import("deflate/decode/source.zig").WrappedDecoder(ZlibOrGzipIncrementalDecoder);
+pub const ZlibOrGzipVerifiedSourceDecoder = verified_member_source.Decoder(
+    @import("deflate/decode/source.zig").DetectedMemberDecoder(ZlibOrGzipIncrementalDecoder),
+);
 
 test "Deflate auto source decode contracts" {
     try @import("deflate/decode/auto_source_tests.zig").contracts(@This());
+}
+
+test "Deflate auto verified source contracts" {
+    try @import("deflate/decode/auto_verified_source_tests.zig").contracts(@This());
 }
 
 test "Deflate source header events contracts" {

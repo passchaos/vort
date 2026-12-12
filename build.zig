@@ -947,6 +947,7 @@ pub fn build(b: *std.Build) void {
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-zlib-source-member-checkpoint", "Deflate zlib source member checkpoint", "Validate zlib callback member checkpoint resume");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-source-verified", "Deflate verified source", "Validate gzip callback output after member verification");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-zlib-source-verified", "Deflate zlib verified source", "Validate zlib callback output after member verification");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-auto-source-verified", "Deflate auto verified source", "Validate verified callback output with zlib or gzip autodetection");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, deflate_source_decode_wasm, "deflate", "deflate-source-block-boundary", "Deflate source block boundary contracts", "Validate resumable raw block pauses and dictionary appends");
     wasm_check_step.dependOn(deflate_source_decode_wasm);
     const deflate_source_encode_wasm = b.step("check-deflate-source-encode-wasm", "Compile Deflate callback encoding contracts for WASI");

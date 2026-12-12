@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Automatic zlib/gzip callback decoding can stage one member until its footer
+  passes and resume from a checkpoint that records the selected wrapper.
+  [Verified automatic decoding](formats/deflate-source-decode.md#delivering-automatically-detected-zlib-or-gzip-members-after-verification)
 - Zstd callback decoders can observe skippable payloads in bounded chunks,
   resume at the first undelivered byte and checkpoint complete observations.
   [Skippable observation](formats/zstd-source-output.md#observe-skippable-metadata)

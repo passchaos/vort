@@ -86,7 +86,9 @@ pub fn Decoder(comptime MemberSource: type) type {
         }
 
         fn requireChecksums(options: Incremental.Options) Error!void {
-            const ignored = if (@hasField(Incremental.Options, "ignore_adler"))
+            const ignored = if (@hasField(Incremental.Options, "ignore_zlib_adler"))
+                options.ignore_zlib_adler or options.ignore_gzip_crc32 or options.ignore_gzip_isize
+            else if (@hasField(Incremental.Options, "ignore_adler"))
                 options.ignore_adler
             else
                 options.ignore_crc32 or options.ignore_isize;
@@ -133,6 +135,10 @@ pub fn Decoder(comptime MemberSource: type) type {
                 .required_member_scratch_len = self.required_scratch_len,
                 .done = self.state == .done,
             };
+        }
+
+        pub fn decodeSnapshot(self: *const Self) Incremental.Snapshot {
+            return self.decoder.decodeSnapshot();
         }
 
         pub fn pump(self: *Self, source: Source, sink: Sink) Error!Result {
@@ -218,7 +224,10 @@ pub fn Decoder(comptime MemberSource: type) type {
 
         fn admitScratch(self: *const Self, scratch: []u8) Error!void {
             const receiver = std.mem.asBytes(self);
-            const history = self.decoder.decoder.raw.history;
+            const history = if (@hasDecl(Incremental, "sourceHistory"))
+                self.decoder.decoder.sourceHistory()
+            else
+                self.decoder.decoder.raw.history;
             const input_scratch = self.decoder.input_scratch;
             if (overlaps(receiver, scratch) or overlaps(receiver, history) or overlaps(receiver, input_scratch))
                 return error.InvalidBlockPlan;

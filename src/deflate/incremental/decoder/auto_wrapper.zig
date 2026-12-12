@@ -13,6 +13,7 @@ const history_export = @import("history_export.zig");
 const sync_recovery = @import("sync_recovery.zig");
 const wrapper_count = @import("wrapper_count.zig");
 const GzipMemberCheckpoint = @import("gzip.zig").MemberCheckpoint;
+const ZlibMemberCheckpoint = @import("zlib.zig").MemberCheckpoint;
 const PreparedDictionary = @import("../../zlib/prepared_dictionary.zig").PreparedDictionary;
 
 pub fn Decoder(comptime Codec: type) type {
@@ -41,6 +42,37 @@ pub fn Decoder(comptime Codec: type) type {
         pub const MemberHeader = Codec.GzipDecoder.MemberHeader;
         pub const Format = Codec.Format;
         pub const Phase = enum { detecting, zlib, gzip };
+
+        /// A trusted boundary together with the wrapper selected for the stream.
+        pub const DetectedMemberCheckpoint = struct {
+            format: Format,
+            input_read: Count,
+            output_written: Count,
+            member_count: Count,
+            member_offset: Count,
+            member_output: Count,
+
+            fn fromMember(format: Format, saved: anytype) DetectedMemberCheckpoint {
+                return .{
+                    .format = format,
+                    .input_read = saved.input_read,
+                    .output_written = saved.output_written,
+                    .member_count = saved.member_count,
+                    .member_offset = saved.member_offset,
+                    .member_output = saved.member_output,
+                };
+            }
+
+            fn asMember(self: DetectedMemberCheckpoint, comptime Checkpoint: type) Checkpoint {
+                return .{
+                    .input_read = self.input_read,
+                    .output_written = self.output_written,
+                    .member_count = self.member_count,
+                    .member_offset = self.member_offset,
+                    .member_output = self.member_output,
+                };
+            }
+        };
         pub const Options = struct {
             max_output_len: Count = std.math.maxInt(Count),
             /// Maximum members of the detected wrapper, including empty ones.
@@ -99,6 +131,7 @@ pub fn Decoder(comptime Codec: type) type {
             zlib: Codec.ZlibDecoder,
             gzip: Codec.GzipDecoder,
         };
+        const MemberStop = enum { none, gzip, detected };
 
         pub fn init(options: Options, history: []u8) Error!Self {
             _ = try Codec.ZlibDecoder.init(zlibOptions(options), history);
@@ -281,6 +314,26 @@ pub fn Decoder(comptime Codec: type) type {
             self.active = .{ .gzip = decoder };
         }
 
+        pub fn sourceDetectedMemberCheckpoint(self: *const Self) ?DetectedMemberCheckpoint {
+            return switch (self.active) {
+                .detecting => null,
+                .zlib => |*decoder| DetectedMemberCheckpoint.fromMember(.zlib, decoder.sourceZlibMemberCheckpoint() orelse return null),
+                .gzip => |*decoder| DetectedMemberCheckpoint.fromMember(.gzip, decoder.sourceGzipMemberCheckpoint() orelse return null),
+            };
+        }
+
+        pub fn restoreDetectedMemberCheckpoint(self: *Self, checkpoint: DetectedMemberCheckpoint) Error!void {
+            switch (checkpoint.format) {
+                .gzip => try self.restoreGzipMemberCheckpoint(checkpoint.asMember(GzipMemberCheckpoint)),
+                .zlib => {
+                    if (!self.isFreshForSource()) return error.InvalidStreamState;
+                    var decoder = try self.createZlib();
+                    try decoder.restoreZlibMemberCheckpoint(checkpoint.asMember(ZlibMemberCheckpoint));
+                    self.active = .{ .zlib = decoder };
+                },
+            }
+        }
+
         pub fn trailingPrefix(self: *const Self) []const u8 {
             return switch (self.active) {
                 .detecting => &.{},
@@ -418,17 +471,21 @@ pub fn Decoder(comptime Codec: type) type {
         /// Input, decoder storage, and history must be disjoint. Drain an
         /// active semantic raw block before switching to borrowed output.
         pub fn stepBorrowed(self: *Self, input: []const u8, limit: usize) Error!BorrowedStepResult {
-            return self.stepBorrowedInternal(input, limit, null, false);
+            return self.stepBorrowedInternal(input, limit, null, .none);
         }
 
         /// Observe gzip headers during this step. The observer follows the
         /// same lifetime and borrowing rules as `stepWithHeaderEvents`.
         pub fn stepBorrowedWithHeaderEvents(self: *Self, input: []const u8, limit: usize, observer: HeaderObserver) Error!BorrowedStepResult {
-            return self.stepBorrowedInternal(input, limit, observer, false);
+            return self.stepBorrowedInternal(input, limit, observer, .none);
         }
 
         pub fn stepBorrowedToMemberBoundary(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
-            return self.stepBorrowedInternal(input, limit, observer, true);
+            return self.stepBorrowedInternal(input, limit, observer, .gzip);
+        }
+
+        pub fn stepBorrowedToDetectedMemberBoundary(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver) Error!BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, observer, .detected);
         }
 
         pub fn stepToBlockBoundary(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
@@ -467,7 +524,7 @@ pub fn Decoder(comptime Codec: type) type {
             }
         }
 
-        fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver, comptime stop_at_member: bool) Error!BorrowedStepResult {
+        fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, observer: ?HeaderObserver, comptime stop: MemberStop) Error!BorrowedStepResult {
             try self.checkDetectionInput(input);
             switch (self.active) {
                 .detecting => {},
@@ -485,8 +542,11 @@ pub fn Decoder(comptime Codec: type) type {
             const before = wrapper_count.Before.init(self.sourceInputRead(), self.sourceOutputWritten());
             var stepped = switch (self.active) {
                 .detecting => return .{ .progress = self.last_step_progress, .status = .need_input, .output = &.{} },
-                .zlib => |*decoder| decoder.stepBorrowed(remaining, limit),
-                .gzip => |*decoder| if (stop_at_member)
+                .zlib => |*decoder| if (stop == .detected)
+                    decoder.stepBorrowedToMemberBoundary(remaining, limit)
+                else
+                    decoder.stepBorrowed(remaining, limit),
+                .gzip => |*decoder| if (stop != .none)
                     decoder.stepBorrowedToMemberBoundary(remaining, limit, observer)
                 else if (observer) |sink|
                     decoder.stepBorrowedWithHeaderEvents(remaining, limit, sink)
@@ -608,13 +668,17 @@ pub fn Decoder(comptime Codec: type) type {
             const combined = (@as(u16, cmf) << 8) | flg;
             if (cmf & 0x0f != 8 or cmf >> 4 > 7 or combined % 31 != 0)
                 return error.InvalidMagic;
-            const decoder = switch (self.configured_dictionary) {
-                .none => try Codec.ZlibDecoder.init(zlibOptions(self.options), self.history),
-                .single => |dictionary| try Codec.ZlibDecoder.initWithDictionary(zlibOptions(self.options), self.history, dictionary),
-                .prepared => |dictionary| try Codec.ZlibDecoder.initWithPreparedDictionary(zlibOptions(self.options), self.history, dictionary),
-                .set => |dictionaries| try Codec.ZlibDecoder.initWithDictionarySet(zlibOptions(self.options), self.history, dictionaries),
+            self.active = .{ .zlib = try self.createZlib() };
+        }
+
+        fn createZlib(self: *const Self) Error!Codec.ZlibDecoder {
+            const options = zlibOptions(self.options);
+            return switch (self.configured_dictionary) {
+                .none => Codec.ZlibDecoder.init(options, self.history),
+                .single => |dictionary| Codec.ZlibDecoder.initWithDictionary(options, self.history, dictionary),
+                .prepared => |dictionary| Codec.ZlibDecoder.initWithPreparedDictionary(options, self.history, dictionary),
+                .set => |dictionaries| Codec.ZlibDecoder.initWithDictionarySet(options, self.history, dictionaries),
             };
-            self.active = .{ .zlib = decoder };
         }
 
         fn bootstrapSelected(self: *Self) Error!void {

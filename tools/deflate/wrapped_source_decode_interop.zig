@@ -8,6 +8,7 @@ const Zlib = codec.ZlibSourceDecoder;
 const ZlibVerified = codec.ZlibVerifiedSourceDecoder;
 const Gzip = codec.GzipSourceDecoder;
 const Auto = codec.ZlibOrGzipSourceDecoder;
+const AutoVerified = codec.ZlibOrGzipVerifiedSourceDecoder;
 const MemberCheckpoint = Gzip.MemberCheckpoint;
 const HeaderEvent = codec.GzipIncrementalDecoder.HeaderEvent;
 const Source = @typeInfo(@TypeOf(Gzip.pump)).@"fn".params[1].type.?;
@@ -67,7 +68,8 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
         return error.MissingWrappedSourceDecodeCoverage;
     if (auto_counts.libz_members != 11 or auto_counts.vort_streams != 11 or
         auto_counts.libz_suffixes == 0 or auto_counts.vort_suffixes == 0 or
-        auto_counts.dictionary_requests != 1 or auto_counts.source_retries != 2 or auto_counts.sink_retries != 2)
+        auto_counts.dictionary_requests != 1 or auto_counts.source_retries != 2 or auto_counts.sink_retries != 2 or
+        auto_counts.zlib_verified_cases != 1 or auto_counts.gzip_verified_cases != 1 or auto_counts.footer_failures != 2)
         return error.MissingAutoWrappedSourceDecodeCoverage;
 
     try out.print(
@@ -76,14 +78,16 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
             "concatenated={d} dictionary_requests={d} footer_failures={d} source_retries={d} sink_retries={d} " ++
             "auto_libz_members={d} auto_vort_streams={d} auto_libz_suffixes={d} auto_vort_suffixes={d} " ++
             "auto_dictionary_requests={d} auto_source_retries={d} auto_sink_retries={d} " ++
-            "gzip_checkpoint_cases={d} gzip_verified_cases={d} zlib_checkpoint_cases={d} zlib_verified_cases={d}\n",
+            "gzip_checkpoint_cases={d} gzip_verified_cases={d} zlib_checkpoint_cases={d} zlib_verified_cases={d} " ++
+            "auto_verified_zlib_cases={d} auto_verified_gzip_cases={d} auto_verified_footer_failures={d}\n",
         .{
-            std.mem.span(C.zlibVersion()), counts.libz_members,             counts.vort_streams,          counts.large_streams,
-            counts.libz_suffixes,          counts.vort_suffixes,            counts.short_reads,           counts.short_writes,
-            counts.concatenated,           counts.dictionary_requests,      counts.footer_failures,       counts.source_retries,
-            counts.sink_retries,           auto_counts.libz_members,        auto_counts.vort_streams,     auto_counts.libz_suffixes,
-            auto_counts.vort_suffixes,     auto_counts.dictionary_requests, auto_counts.source_retries,   auto_counts.sink_retries,
-            counts.gzip_checkpoint_cases,  counts.gzip_verified_cases,      counts.zlib_checkpoint_cases, counts.zlib_verified_cases,
+            std.mem.span(C.zlibVersion()),   counts.libz_members,             counts.vort_streams,          counts.large_streams,
+            counts.libz_suffixes,            counts.vort_suffixes,            counts.short_reads,           counts.short_writes,
+            counts.concatenated,             counts.dictionary_requests,      counts.footer_failures,       counts.source_retries,
+            counts.sink_retries,             auto_counts.libz_members,        auto_counts.vort_streams,     auto_counts.libz_suffixes,
+            auto_counts.vort_suffixes,       auto_counts.dictionary_requests, auto_counts.source_retries,   auto_counts.sink_retries,
+            counts.gzip_checkpoint_cases,    counts.gzip_verified_cases,      counts.zlib_checkpoint_cases, counts.zlib_verified_cases,
+            auto_counts.zlib_verified_cases, auto_counts.gzip_verified_cases, auto_counts.footer_failures,
         },
     );
 }
@@ -153,6 +157,7 @@ fn checkWrapper(comptime wrapper: Wrapper, allocator: std.mem.Allocator, plain: 
         try checkGzipVerifiedSource(allocator, first, second, plain, counts);
     }
     try checkFooterFailures(wrapper, allocator, reference_wire, primary, counts);
+    try checkAutoVerifiedSource(wrapper, allocator, first, second, plain, auto_counts);
 }
 
 fn checkGzipVerifiedSource(allocator: std.mem.Allocator, first: DecodeCase, second: DecodeCase, plain: []const u8, counts: *Counts) !void {
@@ -237,6 +242,80 @@ fn checkGzipVerifiedSource(allocator: std.mem.Allocator, first: DecodeCase, seco
             return error.VortVerifiedGzipCorruptOutput;
         counts.gzip_verified_cases += 1;
     }
+}
+
+fn checkAutoVerifiedSource(comptime wrapper: Wrapper, allocator: std.mem.Allocator, first: DecodeCase, second: DecodeCase, plain: []const u8, counts: *Counts) !void {
+    errdefer std.log.err("verified auto source differential wrapper={s}", .{@tagName(wrapper)});
+    const format: codec.ZlibOrGzipFormat = if (wrapper == .zlib) .zlib else .gzip;
+    var checkpoints: [2]AutoVerified.MemberCheckpoint = undefined;
+    var input_read: usize = 0;
+    var output_written: usize = 0;
+    for ([_]DecodeCase{ first, second }, &checkpoints, 1..) |member, *checkpoint, index| {
+        const reply = try inflateReference(auto_window_bits, member.bytes, member.plain, null, uneven, null);
+        if (reply.verdict != .complete or reply.format != wrapper or
+            reply.input_read != member.wire_len or reply.output_written != member.plain.len)
+            return error.LibzAutoVerifiedBoundaryMismatch;
+        checkpoint.* = .{
+            .format = format,
+            .input_read = input_read + reply.input_read,
+            .output_written = output_written + reply.output_written,
+            .member_count = index,
+            .member_offset = input_read,
+            .member_output = reply.output_written,
+        };
+        input_read += reply.input_read;
+        output_written += reply.output_written;
+    }
+    const options: AutoVerified.Options = .{
+        .input_offset = input_offset,
+        .input_len = first.bytes.len,
+        .output_offset = output_offset,
+        .decode = .{ .allow_concatenated = true, .allow_trailing_data = true, .expected_output_len = plain.len, .max_output_len = plain.len },
+    };
+    var history: [window_len]u8 = undefined;
+    var input_scratch: [127]u8 = undefined;
+    const member_scratch = try allocator.alloc(u8, @max(first.plain.len, second.plain.len));
+    defer allocator.free(member_scratch);
+
+    var input: Input = .{ .bytes = first.bytes, .chunk_size = uneven.read_chunk, .fail_at = null };
+    var output: Output = .{ .expected = plain, .chunk_size = uneven.write_chunk, .fail_at = null };
+    var decoder = try AutoVerified.init(options, &history, &input_scratch, member_scratch);
+    for (checkpoints) |checkpoint| try checkVerifiedBoundary(&decoder, &input, &output, checkpoint);
+    try checkWrappedCompletion(try decoder.pump(input.source(), output.sink()), &output, checkpoints[1]);
+    if (wrapper == .zlib) counts.zlib_verified_cases += 1 else counts.gzip_verified_cases += 1;
+
+    const corrupted = try allocator.dupe(u8, first.bytes);
+    defer allocator.free(corrupted);
+    const footer_len: usize = if (wrapper == .zlib) 4 else 8;
+    corrupted[input_read - footer_len] ^= 1;
+    const reply = try inflateReference(auto_window_bits, corrupted[first.wire_len..], second.plain, null, uneven, null);
+    if (reply.verdict != .corrupt or reply.format != wrapper or
+        reply.input_read != second.wire_len - footer_len + 4 or reply.output_written != second.plain.len)
+        return error.LibzAutoVerifiedFooterMismatch;
+
+    // Recreate the caller at the trusted first footer, discarding any lookahead.
+    const saved = checkpoints[0];
+    input = .{ .bytes = corrupted, .chunk_size = uneven.read_chunk, .fail_at = null, .delivered = @intCast(saved.input_read) };
+    output = .{ .expected = plain, .chunk_size = uneven.write_chunk, .fail_at = null, .written = @intCast(saved.output_written) };
+    @memset(&history, 0xa5);
+    @memset(&input_scratch, 0xa5);
+    @memset(member_scratch, 0xa5);
+    const incremental = try codec.ZlibOrGzipIncrementalDecoder.init(options.decode, &history);
+    decoder = try AutoVerified.initFromDecoderAtCheckpoint(.{
+        .input_offset = options.input_offset,
+        .input_len = options.input_len,
+        .output_offset = options.output_offset,
+    }, incremental, &input_scratch, member_scratch, saved);
+    try expectError(error.ChecksumMismatch, decoder.pump(input.source(), output.sink()));
+    const delivered = input.delivered;
+    try expectError(error.ChecksumMismatch, decoder.pump(input.source(), output.sink()));
+    const rejected = decoder.snapshot();
+    if (input.delivered != delivered or output.write_calls != 0 or output.written != saved.output_written or
+        rejected.decoded_output != plain.len or rejected.output_written != saved.output_written or
+        rejected.complete_output_written != saved.output_written or rejected.pending_output != 0 or rejected.done or
+        !std.meta.eql(decoder.checkpoint(), @as(?AutoVerified.MemberCheckpoint, saved)))
+        return error.VortAutoVerifiedCorruptOutput;
+    counts.footer_failures += 1;
 }
 
 fn checkVerifiedBoundary(decoder: anytype, input: *Input, output: *Output, expected: @TypeOf(decoder.*).MemberCheckpoint) !void {

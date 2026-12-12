@@ -12,6 +12,7 @@ const Count = core.StreamCount;
 const source_decode = @import("../../io/decode_source.zig");
 const absolute = source_decode.absolute;
 const rangeOptions = source_decode.rangeOptions;
+const SourceMode = enum { raw, wrapped, detected_members };
 
 pub const RangeOptions = source_decode.RangeOptions;
 
@@ -27,7 +28,7 @@ const SourceOptions = struct {
 };
 
 pub fn Decoder(comptime Raw: type) type {
-    const SourceDriver = Driver(Raw, false);
+    const SourceDriver = Driver(Raw, .raw);
     return struct {
         const Self = @This();
         pub const Error = Raw.Error || byte_source.Error || byte_sink.Error;
@@ -119,7 +120,16 @@ pub fn Decoder(comptime Raw: type) type {
 }
 
 pub fn WrappedDecoder(comptime Wrapped: type) type {
-    const SourceDriver = Driver(Wrapped, true);
+    return wrappedDecoder(Wrapped, .wrapped);
+}
+
+/// Member publication for either detected wrapper with a format-tagged checkpoint.
+pub fn DetectedMemberDecoder(comptime Wrapped: type) type {
+    return wrappedDecoder(Wrapped, .detected_members);
+}
+
+fn wrappedDecoder(comptime Wrapped: type, comptime mode: SourceMode) type {
+    const SourceDriver = Driver(Wrapped, mode);
     const WrappedOptions = struct {
         input_offset: u64 = 0,
         input_len: ?u64 = null,
@@ -217,8 +227,8 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
         }
 
         /// Pause after the next footer in concatenated mode, once that member's
-        /// plaintext is delivered. Prefetched input stays buffered. The auto
-        /// decoder reports gzip boundaries, and observers only receive gzip events.
+        /// plaintext is delivered. Prefetched input stays buffered. Header
+        /// observers receive gzip events.
         pub fn pumpToMemberBoundary(self: *Self, source: byte_source.Source, sink: byte_sink.Sink, observer: ?HeaderObserver) Error!MemberResult {
             if (comptime !@hasDecl(Wrapped, "stepBorrowedToMemberBoundary")) return error.InvalidStreamState;
             if (try self.transport.pumpUntil(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.decoder.options.allow_trailing_data, source, sink, MemberStep{ .observer = observer }, SourceDriver.reachedMemberBoundary)) |done|
@@ -231,13 +241,19 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
 const BlockStep = struct {};
 const MemberStep = struct { observer: ?header_events.Observer };
 
-fn Driver(comptime Codec: type, comptime wrapped: bool) type {
+fn Driver(comptime Codec: type, comptime mode: SourceMode) type {
+    const wrapped = mode != .raw;
     return struct {
         const StepError = @typeInfo(@TypeOf(Codec.stepBorrowed)).@"fn".return_type.?;
         pub const Decoder = Codec;
         pub const Step = @typeInfo(StepError).error_union.payload;
         const zlib_checkpoint = @hasDecl(Codec, "sourceZlibMemberCheckpoint");
-        const Checkpoint = if (zlib_checkpoint) ZlibMemberCheckpoint else GzipMemberCheckpoint;
+        const Checkpoint = if (mode == .detected_members)
+            Codec.DetectedMemberCheckpoint
+        else if (zlib_checkpoint)
+            ZlibMemberCheckpoint
+        else
+            GzipMemberCheckpoint;
 
         fn isFresh(decoder: *const Codec) bool {
             if (@hasDecl(Codec, "isFreshForSource")) return decoder.isFreshForSource();
@@ -271,6 +287,7 @@ fn Driver(comptime Codec: type, comptime wrapped: bool) type {
             if (@TypeOf(observer) == BlockStep)
                 return decoder.stepBorrowedToBlockBoundary(input, limit);
             if (@TypeOf(observer) == MemberStep) {
+                if (mode == .detected_members) return decoder.stepBorrowedToDetectedMemberBoundary(input, limit, observer.observer);
                 if (zlib_checkpoint) return decoder.stepBorrowedToMemberBoundary(input, limit);
                 return decoder.stepBorrowedToMemberBoundary(input, limit, observer.observer);
             }
@@ -284,12 +301,14 @@ fn Driver(comptime Codec: type, comptime wrapped: bool) type {
         }
 
         fn memberCheckpoint(decoder: *const Codec) ?Checkpoint {
+            if (mode == .detected_members) return decoder.sourceDetectedMemberCheckpoint();
             if (zlib_checkpoint) return decoder.sourceZlibMemberCheckpoint();
             if (@hasDecl(Codec, "sourceGzipMemberCheckpoint")) return decoder.sourceGzipMemberCheckpoint();
             return null;
         }
 
         fn restoreMemberCheckpoint(decoder: *Codec, checkpoint: Checkpoint) Codec.Error!void {
+            if (mode == .detected_members) return decoder.restoreDetectedMemberCheckpoint(checkpoint);
             if (zlib_checkpoint) return decoder.restoreZlibMemberCheckpoint(checkpoint);
             if (@hasDecl(Codec, "restoreGzipMemberCheckpoint")) return decoder.restoreGzipMemberCheckpoint(checkpoint);
             return error.InvalidStreamState;
