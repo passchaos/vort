@@ -22,6 +22,8 @@ const suffix = "\xffbytes belonging to the next source consumer\x00";
 const source_failure_at = 131;
 const sink_failure_at = window_len + 17;
 
+const Replay = union(enum) { upstream_testdata: []const u8, large_window };
+
 const Coverage = struct {
     reference_decodes: usize = 0,
     vort_decodes: usize = 0,
@@ -367,8 +369,8 @@ pub fn main(init: std.process.Init) !void {
     var args = try std.process.Args.Iterator.initAllocator(init.minimal.args, allocator);
     defer args.deinit();
     _ = args.next();
-    var upstream_testdata: ?[]const u8 = null;
-    var reference = try openReference(&args, &upstream_testdata);
+    var replay: ?Replay = null;
+    var reference = try openReference(&args, &replay);
     defer reference.deinit();
     const take_output = reference.decoder.lookup(TakeOutput, "BrotliDecoderTakeOutput") orelse
         return error.ReferenceUnavailable;
@@ -376,8 +378,11 @@ pub fn main(init: std.process.Init) !void {
     if (version != reference.encoder_version()) return error.ReferenceVersionMismatch;
     var buffer: [512]u8 = undefined;
     var stdout = std.Io.File.stdout().writerStreaming(init.io, &buffer);
-    if (upstream_testdata) |path| {
-        try @import("source_corpus_interop.zig").verify(init.io, allocator, &stdout.interface, path, &reference, take_output);
+    if (replay) |mode| {
+        switch (mode) {
+            .upstream_testdata => |path| try @import("source_corpus_interop.zig").verify(init.io, allocator, &stdout.interface, path, &reference, take_output),
+            .large_window => try @import("source_large_window_interop.zig").verify(allocator, &stdout.interface, &reference),
+        }
         try stdout.interface.flush();
         return;
     }
@@ -433,13 +438,18 @@ pub fn main(init: std.process.Init) !void {
     try stdout.interface.flush();
 }
 
-fn openReference(args: *std.process.Args.Iterator, upstream_testdata: *?[]const u8) !libbrotli.Runtime {
+fn openReference(args: *std.process.Args.Iterator, replay: *?Replay) !libbrotli.Runtime {
     var paths: libbrotli.Paths = .{ .encoder = "", .decoder = "", .common = "" };
     var explicit = false;
     while (args.next()) |arg| {
         if (std.mem.eql(u8, arg, "--upstream-testdata")) {
-            if (upstream_testdata.* != null) return error.DuplicateUpstreamTestdata;
-            upstream_testdata.* = args.next() orelse return error.MissingUpstreamTestdata;
+            if (replay.* != null) return error.DuplicateReplayMode;
+            replay.* = .{ .upstream_testdata = args.next() orelse return error.MissingUpstreamTestdata };
+            continue;
+        }
+        if (std.mem.eql(u8, arg, "--large-window")) {
+            if (replay.* != null) return error.DuplicateReplayMode;
+            replay.* = .large_window;
             continue;
         }
         const path = if (std.mem.eql(u8, arg, "--libbrotli-encoder"))

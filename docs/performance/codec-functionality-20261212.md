@@ -258,3 +258,21 @@ The libzstd shared library used here has SHA-256
   history refusal. Both lanes bind their exact input wires in
   `upstream_brotli_source_json`.
   [Brotli real-file replay](../fuzzing.md#wide-standard-brotli-streams)
+
+## Brotli Large Window Source transition (December 13)
+
+libbrotli 1.2.0 generates a 300-byte generic quality-five stream with a
+25-bit window and 17,826,105 bytes of plaintext. An independent upstream
+decoder trace and the Vort summary both confirm that the second compressed
+meta-block copies 256 bytes from distance 17,825,849. The wire SHA-256 is
+`702a42497651704c7f61d53346ec636f11850ab4f4307b765f2a3f3f8b713254`.
+
+Both history providers and publication modes cover bytewise and uneven
+callbacks. The run passes eight complete decodes and 16 truncated decodes,
+with the latter split between the one-byte header cut and the final-byte
+cut. It checks eight refusals each for a history ring one byte short, a
+24-bit window cap, and disabled Large Window opt-in. Verified refusals
+produce zero sink calls. In the chained replay, both publication modes
+switch from a small caller ring to the exact far-history ring and back,
+retaining prefetched input and advancing absolute offsets.
+[Callback replay command](../fuzzing.md#upstream-callback-decoder-corpora)

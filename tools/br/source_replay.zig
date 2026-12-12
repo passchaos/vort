@@ -9,6 +9,8 @@ pub const Coverage = struct {
     verified_full: usize = 0,
     verified_truncated: usize = 0,
     history_refusals: usize = 0,
+    window_opt_in_refusals: usize = 0,
+    window_limit_refusals: usize = 0,
     short_reads: usize = 0,
 };
 
@@ -16,7 +18,8 @@ pub const Case = struct {
     wire: []const u8,
     plain: []const u8,
     raw_dictionary: ?[]const u8 = null,
-    end: union(enum) { complete, truncated: usize, history_exhausted } = .complete,
+    decode: vort.BrotliDecodeOptions = .{},
+    end: union(enum) { complete, truncated: usize, history_exhausted, window_opt_in, window_limit } = .complete,
 };
 
 pub fn check(
@@ -51,7 +54,8 @@ pub fn check(
                 .output_offset = fixture.output_offset,
                 .decode = .{
                     .max_output_len = plain.len,
-                    .retry_output_limits = input_case.end == .history_exhausted,
+                    .retry_output_limits = input_case.end == .history_exhausted or input_case.end == .window_limit,
+                    .decode = input_case.decode,
                 },
             };
             if (owned) options.decode.max_history_len = history.len;
@@ -66,7 +70,7 @@ pub fn check(
             const snapshot = decoder.snapshot();
             if (snapshot.input_read > input.delivered or snapshot.output_written != output.written)
                 return error.SourceCorpusProgress;
-            if (input_case.end != .history_exhausted and
+            if ((input_case.end == .complete or input_case.end == .truncated) and
                 (input.delivered != offered or snapshot.input_read != offered))
                 return error.SourceCorpusProgress;
 
@@ -74,6 +78,8 @@ pub fn check(
                 .complete => null,
                 .truncated => error.TruncatedFrame,
                 .history_exhausted => if (owned) error.OutputLimitExceeded else error.InvalidMatch,
+                .window_opt_in => error.CorruptFrame,
+                .window_limit => error.OutputLimitExceeded,
             };
             if (failure) |expected| {
                 try expectFailure(result, expected);
@@ -85,12 +91,18 @@ pub fn check(
                 try expectFailure(decoder.pump(source, output.sink()), expected);
                 if (input.attempts != reads or output.attempts != writes or !std.meta.eql(snapshot, decoder.snapshot()))
                     return error.SourceCorpusFailedProgress;
-                if (input_case.end == .history_exhausted) {
-                    coverage.history_refusals += 1;
-                } else if (verified) {
-                    coverage.verified_truncated += 1;
-                } else {
-                    coverage.progressive_truncated += 1;
+                switch (input_case.end) {
+                    .complete => unreachable,
+                    .truncated => {
+                        if (verified) coverage.verified_truncated += 1 else coverage.progressive_truncated += 1;
+                    },
+                    .history_exhausted => coverage.history_refusals += 1,
+                    .window_opt_in, .window_limit => {
+                        const header_len: vort.StreamCount = if (input_case.end == .window_opt_in) 1 else 2;
+                        if (snapshot.input_read != header_len or snapshot.decoded_output != 0 or output.attempts != 0)
+                            return error.SourceWindowRefusalProgress;
+                        if (input_case.end == .window_opt_in) coverage.window_opt_in_refusals += 1 else coverage.window_limit_refusals += 1;
+                    },
                 }
             } else {
                 const done = try result;

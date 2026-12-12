@@ -329,6 +329,7 @@ pub const Runtime = struct {
         quality: u32,
         lgwin: u32,
         lgblock: u32,
+        large_window: bool = false,
         /// BrotliEncoderMode: generic=0, text=1, font=2.
         mode: u32 = 0,
         disable_literal_context_modeling: bool = false,
@@ -572,6 +573,8 @@ pub const Runtime = struct {
     fn createConfiguredEncoder(self: Runtime, options: StreamingOptions) !*EncoderState {
         const state = self.create_encoder(null, null, null) orelse return error.ReferenceEncodeFailed;
         errdefer self.destroy_encoder(state);
+        if (options.large_window and self.set_encoder_parameter(state, 6, 1) == 0)
+            return error.ReferenceEncodeFailed;
         if (self.set_encoder_parameter(state, 0, options.mode) == 0 or
             self.set_encoder_parameter(state, 1, options.quality) == 0 or
             self.set_encoder_parameter(state, 2, options.lgwin) == 0 or

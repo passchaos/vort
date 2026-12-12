@@ -596,6 +596,18 @@ LD_LIBRARY_PATH="$brotli_repo/build-vort" \
   --upstream-testdata "$brotli_repo/tests/testdata"
 ```
 
+The `--large-window` mode generates a 25-bit stream with the linked
+libbrotli encoder. Its final match reaches 17,825,849 bytes back. The replay
+checks exact and one-byte-short history, truncated header and payload,
+window opt-in and the advertised window cap. It also chains a small stream,
+the extent witness and another small stream through the same caller-history
+decoder, replacing its ring at each boundary.
+
+```sh
+LD_LIBRARY_PATH="$brotli_repo/build-vort" \
+  zig build -Doptimize=ReleaseFast run-br-source-decode-diff -- --large-window
+```
+
 ## 2026-11-15: coverage-guided entry for the incremental drivers
 
 `tools/incremental_fuzz_libfuzzer.zig` exports
