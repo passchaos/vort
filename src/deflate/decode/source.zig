@@ -7,6 +7,7 @@ const overlaps = @import("../decoder/output_alias.zig").overlaps;
 const block_position = @import("../incremental/block_boundary_position.zig");
 const header_events = @import("../incremental/decoder/gzip_header_events.zig");
 const GzipMemberCheckpoint = @import("../incremental/decoder/gzip.zig").MemberCheckpoint;
+const ZlibMemberCheckpoint = @import("../incremental/decoder/zlib.zig").MemberCheckpoint;
 const Count = core.StreamCount;
 const source_decode = @import("../../io/decode_source.zig");
 const absolute = source_decode.absolute;
@@ -124,8 +125,8 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
         input_len: ?u64 = null,
         output_offset: u64 = 0,
         decode: Wrapped.Options = .{ .allow_trailing_data = true },
-        /// Trusted gzip boundary in this same source and destination range.
-        checkpoint: ?GzipMemberCheckpoint = null,
+        /// Trusted member boundary in the same source and destination range.
+        checkpoint: ?SourceDriver.Checkpoint = null,
     };
     return struct {
         const Self = @This();
@@ -134,7 +135,7 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
         pub const Result = source_decode.Result;
         pub const Snapshot = source_decode.Snapshot;
         pub const HeaderObserver = header_events.Observer;
-        pub const MemberCheckpoint = GzipMemberCheckpoint;
+        pub const MemberCheckpoint = SourceDriver.Checkpoint;
         pub const MemberResult = union(enum) { member_boundary: MemberCheckpoint, done: Result };
 
         decoder: Wrapped,
@@ -144,17 +145,23 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
 
         pub fn init(options: Options, history: []u8, input_scratch: []u8) Error!Self {
             const decoder = try Wrapped.init(options.decode, history);
-            var self = try initFromDecoder(rangeOptions(options), decoder, input_scratch);
-            if (options.checkpoint) |checkpoint| {
-                if (comptime !@hasDecl(Wrapped, "restoreGzipMemberCheckpoint")) return error.InvalidStreamState;
-                try self.decoder.restoreGzipMemberCheckpoint(checkpoint);
-                if (self.range.input_len) |len| {
-                    if (checkpoint.input_read > len) return error.TruncatedFrame;
-                }
-                _ = try absolute(self.range.input_offset, checkpoint.input_read);
-                _ = try absolute(self.range.output_offset, checkpoint.output_written);
-                self.transport.written = checkpoint.output_written;
+            if (options.checkpoint) |checkpoint|
+                return initFromDecoderAtCheckpoint(rangeOptions(options), decoder, input_scratch, checkpoint);
+            return initFromDecoder(rangeOptions(options), decoder, input_scratch);
+        }
+
+        /// Adopt a fresh wrapper and resume after a trusted member boundary.
+        /// Supply the original source range and destination base. The fresh
+        /// decoder can carry configured dictionaries for following members.
+        pub fn initFromDecoderAtCheckpoint(options: RangeOptions, decoder: Wrapped, input_scratch: []u8, checkpoint: MemberCheckpoint) Error!Self {
+            var self = try initFromDecoder(options, decoder, input_scratch);
+            try SourceDriver.restoreMemberCheckpoint(&self.decoder, checkpoint);
+            if (options.input_len) |len| {
+                if (checkpoint.input_read > len) return error.TruncatedFrame;
             }
+            _ = try absolute(options.input_offset, checkpoint.input_read);
+            _ = try absolute(options.output_offset, checkpoint.output_written);
+            self.transport.written = checkpoint.output_written;
             return self;
         }
 
@@ -201,18 +208,17 @@ pub fn WrappedDecoder(comptime Wrapped: type) type {
             return self.transport.pump(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.decoder.options.allow_trailing_data, source, sink, observer);
         }
 
-        /// Available at a gzip member boundary with its plaintext delivered.
+        /// Available at a member boundary once its plaintext is delivered.
         pub fn memberCheckpoint(self: *const Self) ?MemberCheckpoint {
-            if (comptime !@hasDecl(Wrapped, "sourceGzipMemberCheckpoint")) return null;
             if (self.transport.failure != null or self.transport.pending.len != 0 or self.transport.boundary_pending) return null;
-            const checkpoint = self.decoder.sourceGzipMemberCheckpoint() orelse return null;
+            const checkpoint = SourceDriver.memberCheckpoint(&self.decoder) orelse return null;
             if (self.transport.written != checkpoint.output_written) return null;
             return checkpoint;
         }
 
-        /// Pause after the next footer in concatenated gzip, once that member's
-        /// plaintext is delivered. Prefetched input stays buffered. Other
-        /// detected streams return the normal final result.
+        /// Pause after the next footer in concatenated mode, once that member's
+        /// plaintext is delivered. Prefetched input stays buffered. The auto
+        /// decoder reports gzip boundaries, and observers only receive gzip events.
         pub fn pumpToMemberBoundary(self: *Self, source: byte_source.Source, sink: byte_sink.Sink, observer: ?HeaderObserver) Error!MemberResult {
             if (comptime !@hasDecl(Wrapped, "stepBorrowedToMemberBoundary")) return error.InvalidStreamState;
             if (try self.transport.pumpUntil(&self.decoder, std.mem.asBytes(self), self.range, self.input_scratch, self.decoder.options.allow_trailing_data, source, sink, MemberStep{ .observer = observer }, SourceDriver.reachedMemberBoundary)) |done|
@@ -230,6 +236,8 @@ fn Driver(comptime Codec: type, comptime wrapped: bool) type {
         const StepError = @typeInfo(@TypeOf(Codec.stepBorrowed)).@"fn".return_type.?;
         pub const Decoder = Codec;
         pub const Step = @typeInfo(StepError).error_union.payload;
+        const zlib_checkpoint = @hasDecl(Codec, "sourceZlibMemberCheckpoint");
+        const Checkpoint = if (zlib_checkpoint) ZlibMemberCheckpoint else GzipMemberCheckpoint;
 
         fn isFresh(decoder: *const Codec) bool {
             if (@hasDecl(Codec, "isFreshForSource")) return decoder.isFreshForSource();
@@ -262,8 +270,10 @@ fn Driver(comptime Codec: type, comptime wrapped: bool) type {
             const limit = history(decoder).len;
             if (@TypeOf(observer) == BlockStep)
                 return decoder.stepBorrowedToBlockBoundary(input, limit);
-            if (@TypeOf(observer) == MemberStep)
+            if (@TypeOf(observer) == MemberStep) {
+                if (zlib_checkpoint) return decoder.stepBorrowedToMemberBoundary(input, limit);
                 return decoder.stepBorrowedToMemberBoundary(input, limit, observer.observer);
+            }
             if (@TypeOf(observer) != void and @hasDecl(Codec, "stepBorrowedWithHeaderEvents"))
                 return decoder.stepBorrowedWithHeaderEvents(input, limit, observer);
             return decoder.stepBorrowed(input, limit);
@@ -273,8 +283,20 @@ fn Driver(comptime Codec: type, comptime wrapped: bool) type {
             return stepped.block_boundary;
         }
 
+        fn memberCheckpoint(decoder: *const Codec) ?Checkpoint {
+            if (zlib_checkpoint) return decoder.sourceZlibMemberCheckpoint();
+            if (@hasDecl(Codec, "sourceGzipMemberCheckpoint")) return decoder.sourceGzipMemberCheckpoint();
+            return null;
+        }
+
+        fn restoreMemberCheckpoint(decoder: *Codec, checkpoint: Checkpoint) Codec.Error!void {
+            if (zlib_checkpoint) return decoder.restoreZlibMemberCheckpoint(checkpoint);
+            if (@hasDecl(Codec, "restoreGzipMemberCheckpoint")) return decoder.restoreGzipMemberCheckpoint(checkpoint);
+            return error.InvalidStreamState;
+        }
+
         fn reachedMemberBoundary(decoder: *const Codec, prior_input: Count, _: Step) bool {
-            const checkpoint = decoder.sourceGzipMemberCheckpoint() orelse return false;
+            const checkpoint = memberCheckpoint(decoder) orelse return false;
             return checkpoint.input_read > prior_input;
         }
 

@@ -3,6 +3,7 @@ const core = @import("../../../core.zig");
 const count = core.stream_count;
 const Count = core.StreamCount;
 const member_prefix = @import("member_prefix.zig");
+const member_checkpoint = @import("member_checkpoint.zig");
 const zlib_header = @import("../../zlib_header.zig");
 const wrapper_count = @import("wrapper_count.zig");
 const clone_storage = @import("../clone_storage.zig");
@@ -14,6 +15,20 @@ const dictionary_borrows = @import("dictionary_borrows.zig");
 const history_export = @import("history_export.zig");
 const sync_recovery = @import("sync_recovery.zig");
 const PreparedDictionary = @import("../../zlib/prepared_dictionary.zig").PreparedDictionary;
+
+/// Trusted progress after a zlib member in the original source and sink ranges.
+pub const MemberCheckpoint = struct {
+    /// End of the last complete Adler footer, relative to the source range.
+    input_read: Count,
+    /// Acknowledged plaintext relative to the destination offset.
+    output_written: Count,
+    /// Number of complete members, including empty ones.
+    member_count: Count,
+    /// Start of the last complete member, relative to the source range.
+    member_offset: Count,
+    /// Plaintext length of the last complete member.
+    member_output: Count,
+};
 
 /// Incremental zlib wrapper around the raw stored/fixed/dynamic decoder. The
 /// raw decoder stops at the final DEFLATE block and leaves the Adler footer
@@ -191,6 +206,38 @@ pub fn Decoder(comptime Codec: type) type {
             return self.member_end_offset;
         }
 
+        pub fn sourceZlibMemberCheckpoint(self: *const Self) ?MemberCheckpoint {
+            if (!self.options.allow_concatenated or self.phase != .between_streams or self.member_end_offset != self.total_input)
+                return null;
+            return .{
+                .input_read = self.total_input,
+                .output_written = self.total_output,
+                .member_count = self.stream_count,
+                .member_offset = self.stream_offset,
+                .member_output = self.stream_output,
+            };
+        }
+
+        pub fn restoreZlibMemberCheckpoint(self: *Self, checkpoint: MemberCheckpoint) Error!void {
+            if (!self.options.allow_concatenated or self.phase != .header or self.total_input != 0 or self.input_finished)
+                return error.InvalidStreamState;
+            // The shortest member holds CMF/FLG, a two-byte empty fixed block,
+            // and Adler-32. A preset dictionary adds four more bytes.
+            try member_checkpoint.validate(checkpoint, self.header.len + 2 + self.footer.len);
+            if (checkpoint.member_count > self.options.max_members) return error.OutputLimitExceeded;
+            if (checkpoint.output_written > self.remainingRawLimit()) return self.cumulativeLimitError();
+
+            self.phase = .between_streams;
+            self.total_input = checkpoint.input_read;
+            self.total_output = checkpoint.output_written;
+            self.stream_count = checkpoint.member_count;
+            self.stream_offset = checkpoint.member_offset;
+            self.stream_output = checkpoint.member_output;
+            self.member_end_offset = checkpoint.input_read;
+            self.header_received = self.header.len;
+            self.footer_received = self.footer.len;
+        }
+
         /// A possible next header accepted on an earlier step becomes trailing
         /// data only after the probe rejects the suffix or `finish` declares EOF.
         /// Prepend these borrowed bytes to the caller's unconsumed input suffix
@@ -287,13 +334,24 @@ pub fn Decoder(comptime Codec: type) type {
         /// `need_output`; consume or copy it before the next mutating call.
         /// Drain any active raw semantic block before switching to this API.
         pub fn stepBorrowed(self: *Self, input: []const u8, limit: usize) Error!Codec.RawDecoder.BorrowedStepResult {
-            var output: BorrowedOutput = .{ .limit = limit };
+            return self.stepBorrowedInternal(input, limit, false);
+        }
+
+        /// In concatenated mode, stop after the next complete Adler footer.
+        /// The pause returns `need_input` before accepting the next CMF/FLG.
+        pub fn stepBorrowedToMemberBoundary(self: *Self, input: []const u8, limit: usize) Error!Codec.RawDecoder.BorrowedStepResult {
+            return self.stepBorrowedInternal(input, limit, true);
+        }
+
+        fn stepBorrowedInternal(self: *Self, input: []const u8, limit: usize, stop_at_member: bool) Error!Codec.RawDecoder.BorrowedStepResult {
+            var output: BorrowedOutput = .{ .limit = limit, .stop_at_member = stop_at_member };
             const stepped = try self.stepAdmitted(input, &output, .none);
             return .{ .progress = stepped.progress, .status = stepped.status, .output = output.bytes };
         }
 
         const BorrowedOutput = struct {
             limit: usize,
+            stop_at_member: bool,
             bytes: []const u8 = &.{},
         };
 
@@ -558,6 +616,8 @@ pub fn Decoder(comptime Codec: type) type {
                     self.member_end_offset = self.total_input;
                     self.next_member_prefix.reset();
                     self.phase = if (self.options.allow_concatenated) .between_streams else .done;
+                    if (borrow_output and output.stop_at_member and self.phase == .between_streams)
+                        return result(input_read, output_written, .need_input);
                 },
                 .between_streams => {
                     if (input_read == input.len) return result(input_read, output_written, .need_input);

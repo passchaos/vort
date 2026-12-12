@@ -9,6 +9,10 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zlib callback decoders can pause after a complete member and restore the
+  acknowledged input and output counters with fresh history and scratch.
+  Later members can resolve DICTID or use a configured dictionary set.
+  [Zlib member checkpoints](formats/deflate-source-decode.md#resuming-concatenated-zlib-at-a-member-boundary)
 - Brotli callback decoders can pause after a data or metadata meta-block
   and report its ending bit position after sink acknowledgment.
   [Meta-block progress](formats/brotli-source-decode.md#pause-at-a-meta-block)

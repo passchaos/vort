@@ -155,6 +155,42 @@ The source differential checks 1-byte and 7-byte reads against
 Both confirm the optional-field fixture at byte 29. A flipped FHCRC byte
 produces a header error before completion or plaintext publication.
 
+### Resuming concatenated zlib at a member boundary
+
+On a `ZlibSourceDecoder` with `decode.allow_concatenated = true`, call
+`pumpToMemberBoundary(source, sink, null)` to stop after the next member's
+Adler-32 footer has passed the configured checksum policy and the sink has
+accepted that member's plaintext. Empty members also produce a boundary.
+Prefetched bytes remain in scratch for the next call. At the end of the
+sequence, the same method returns `.done` after applying the suffix policy.
+Retry source and sink failures with the same method to receive the boundary.
+
+Save the `ZlibSourceMemberCheckpoint` from `.member_boundary` and pass it as
+`.checkpoint` to a fresh `ZlibSourceDecoder`. Keep the original input range,
+destination base and decode policies. The first read and write start at the
+saved `input_read` and `output_written` relative to those bases. The member
+and output limits count the saved prefix. History and scratch can be replaced.
+Use a checkpoint from a trusted decoder for the same stream.
+
+Each new member starts with independent history. For subsequent DICTID
+requests, call `provideDictionary` and continue at the retained position.
+To reuse a preset, prepared preset or dictionary set, initialize a fresh
+`ZlibIncrementalDecoder` with that configuration and adopt it with
+`ZlibSourceDecoder.initFromDecoderAtCheckpoint(range, incremental, scratch,
+checkpoint)`. The checkpoint contains counters. The new decoder holds the
+dictionary configuration.
+
+Sink writes occur while the member is decoding. Keep the previous checkpoint
+if a later footer fails. Before restarting that member, make its destination
+suffix writable from the saved output offset. Automatic wrapper detection
+continues to report gzip member boundaries.
+
+The source differential compares three zlib members with upstream `inflate`
+at `Z_STREAM_END`. It checks exact input and output positions, the later
+member's DICTID, and a trailing CMF byte with bytewise and wider reads. It
+also exercises in-place continuation and both ways to reconstruct the decoder.
+[zlib-ng footer handling](https://github.com/zlib-ng/zlib-ng/blob/a04670521df1c4274a23b7fc78478509838f74a2/inflate.c#L1120)
+
 ### Resuming concatenated gzip at a member boundary
 
 With `decode.allow_concatenated`, `pumpToMemberBoundary(source, sink, observer)`

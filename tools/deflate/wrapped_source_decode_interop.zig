@@ -4,6 +4,7 @@ const codec = @import("codec");
 const reference = @import("incremental_relaxed/reference.zig");
 const C = reference.C;
 const Wrapper = reference.Wrapper;
+const Zlib = codec.ZlibSourceDecoder;
 const Gzip = codec.GzipSourceDecoder;
 const Auto = codec.ZlibOrGzipSourceDecoder;
 const MemberCheckpoint = Gzip.MemberCheckpoint;
@@ -37,6 +38,7 @@ const Counts = struct {
     footer_failures: usize = 0,
     source_retries: usize = 0,
     sink_retries: usize = 0,
+    zlib_checkpoint_cases: usize = 0,
     gzip_checkpoint_cases: usize = 0,
     gzip_verified_cases: usize = 0,
 };
@@ -57,8 +59,8 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
     if (counts.libz_suffixes == 0 or counts.vort_suffixes == 0 or
         counts.short_reads == 0 or counts.short_writes == 0 or counts.large_streams == 0 or
         counts.concatenated != 2 or counts.dictionary_requests != 1 or counts.footer_failures != 5 or
-        counts.source_retries != 2 or counts.sink_retries != 2 or counts.gzip_checkpoint_cases != 4 or
-        counts.gzip_verified_cases != 3)
+        counts.source_retries != 2 or counts.sink_retries != 2 or
+        counts.zlib_checkpoint_cases != 2 or counts.gzip_checkpoint_cases != 4 or counts.gzip_verified_cases != 3)
         return error.MissingWrappedSourceDecodeCoverage;
     if (auto_counts.libz_members != 11 or auto_counts.vort_streams != 11 or
         auto_counts.libz_suffixes == 0 or auto_counts.vort_suffixes == 0 or
@@ -71,14 +73,14 @@ pub fn verify(allocator: std.mem.Allocator, out: *std.Io.Writer) !void {
             "concatenated={d} dictionary_requests={d} footer_failures={d} source_retries={d} sink_retries={d} " ++
             "auto_libz_members={d} auto_vort_streams={d} auto_libz_suffixes={d} auto_vort_suffixes={d} " ++
             "auto_dictionary_requests={d} auto_source_retries={d} auto_sink_retries={d} " ++
-            "gzip_checkpoint_cases={d} gzip_verified_cases={d}\n",
+            "gzip_checkpoint_cases={d} gzip_verified_cases={d} zlib_checkpoint_cases={d}\n",
         .{
-            std.mem.span(C.zlibVersion()), counts.libz_members,             counts.vort_streams,        counts.large_streams,
-            counts.libz_suffixes,          counts.vort_suffixes,            counts.short_reads,         counts.short_writes,
-            counts.concatenated,           counts.dictionary_requests,      counts.footer_failures,     counts.source_retries,
-            counts.sink_retries,           auto_counts.libz_members,        auto_counts.vort_streams,   auto_counts.libz_suffixes,
-            auto_counts.vort_suffixes,     auto_counts.dictionary_requests, auto_counts.source_retries, auto_counts.sink_retries,
-            counts.gzip_checkpoint_cases,  counts.gzip_verified_cases,
+            std.mem.span(C.zlibVersion()), counts.libz_members,             counts.vort_streams,          counts.large_streams,
+            counts.libz_suffixes,          counts.vort_suffixes,            counts.short_reads,           counts.short_writes,
+            counts.concatenated,           counts.dictionary_requests,      counts.footer_failures,       counts.source_retries,
+            counts.sink_retries,           auto_counts.libz_members,        auto_counts.vort_streams,     auto_counts.libz_suffixes,
+            auto_counts.vort_suffixes,     auto_counts.dictionary_requests, auto_counts.source_retries,   auto_counts.sink_retries,
+            counts.gzip_checkpoint_cases,  counts.gzip_verified_cases,      counts.zlib_checkpoint_cases,
         },
     );
 }
@@ -435,6 +437,143 @@ fn checkDictionary(allocator: std.mem.Allocator, counts: *Counts, auto_counts: *
     try checkLibzMember(.zlib, false, case, uneven, counts);
     try checkVort(.zlib, false, case, uneven, counts);
     try checkAuto(.zlib, case, uneven, auto_counts);
+    try checkZlibMemberCheckpoints(allocator, wire, plain, &dictionary, counts);
+}
+
+fn checkZlibMemberCheckpoints(allocator: std.mem.Allocator, dict_wire: []const u8, dict_plain: []const u8, dictionary: []const u8, counts: *Counts) !void {
+    const first_plain = "source checkpoint before preset dictionary\n";
+    const last_plain = "source checkpoint after preset dictionary\n";
+    const first = try reference.deflate(allocator, .zlib, first_plain, null);
+    defer allocator.free(first);
+    const last = try reference.deflate(allocator, .zlib, last_plain, null);
+    defer allocator.free(last);
+    const bytes = try std.mem.concat(allocator, u8, &.{ first, dict_wire, last, "\x78" });
+    defer allocator.free(bytes);
+    const plain = try std.mem.concat(allocator, u8, &.{ first_plain, dict_plain, last_plain });
+    defer allocator.free(plain);
+
+    const Member = struct { wire: []const u8, plain: []const u8, dictionary: ?[]const u8 = null };
+    const members = [_]Member{
+        .{ .wire = first, .plain = first_plain },
+        .{ .wire = dict_wire, .plain = dict_plain, .dictionary = dictionary },
+        .{ .wire = last, .plain = last_plain },
+    };
+    for ([_]Schedule{ tiny, .{ .read_chunk = source_max, .write_chunk = uneven.write_chunk } }) |schedule| {
+        errdefer std.log.err("zlib source checkpoint differential read={d} write={d}", .{ schedule.read_chunk, schedule.write_chunk });
+        var checkpoints: [members.len]Zlib.MemberCheckpoint = undefined;
+        var input_read: usize = 0;
+        var output_written: usize = 0;
+        var dictionary_offset: ?u64 = null;
+        for (members, &checkpoints, 1..) |member, *checkpoint, index| {
+            errdefer std.log.err("libz zlib checkpoint member={d}", .{index});
+            const reply = try inflateReference(reference.bits(.zlib), bytes[input_read..], member.plain, member.dictionary, schedule, null);
+            if (reply.verdict != .complete or reply.input_read != member.wire.len or reply.output_written != member.plain.len or
+                (reply.dictionary_request_offset != null) != (member.dictionary != null) or
+                (index == 1 and reply.overread != (schedule.read_chunk == source_max)))
+                return error.LibzZlibMemberCheckpointMismatch;
+            if (reply.dictionary_request_offset) |at| dictionary_offset = input_read + at;
+            const member_offset = input_read;
+            input_read += reply.input_read;
+            output_written += reply.output_written;
+            checkpoint.* = .{
+                .input_read = input_read,
+                .output_written = output_written,
+                .member_count = index,
+                .member_offset = member_offset,
+                .member_output = reply.output_written,
+            };
+        }
+        try checkVortZlibCheckpoints(bytes, plain, dictionary, schedule, &checkpoints, dictionary_offset orelse return error.MissingLibzZlibCheckpointDictionary);
+        counts.zlib_checkpoint_cases += 1;
+    }
+}
+
+fn checkVortZlibCheckpoints(bytes: []const u8, plain: []const u8, dictionary: []const u8, schedule: Schedule, checkpoints: *const [3]Zlib.MemberCheckpoint, dictionary_offset: u64) !void {
+    var input: Input = .{ .bytes = bytes, .chunk_size = schedule.read_chunk, .fail_at = null };
+    var output: Output = .{ .expected = plain, .chunk_size = schedule.write_chunk, .fail_at = null };
+    var history: [window_len]u8 = undefined;
+    var scratch: [127]u8 = undefined;
+    var options: Zlib.Options = .{
+        .input_offset = input_offset,
+        .input_len = bytes.len,
+        .output_offset = output_offset,
+        .decode = .{
+            .allow_concatenated = true,
+            .allow_trailing_data = true,
+            .expected_output_len = plain.len,
+            .max_output_len = plain.len,
+            .max_members = checkpoints.len,
+        },
+    };
+    var decoder = try Zlib.init(options, &history, &scratch);
+    const first = try checkZlibMemberPause(&decoder, &input, &output, checkpoints[0]);
+    if ((input.delivered > first.input_read) != (schedule.read_chunk == source_max))
+        return error.VortZlibCheckpointLookahead;
+    try checkZlibCheckpointDictionary(&decoder, &input, &output, first, dictionary, dictionary_offset);
+    try checkRemainingZlibMembers(&decoder, &input, &output, checkpoints[1..]);
+
+    options.checkpoint = first;
+    for ([_]bool{ false, true }) |configured_dictionary| {
+        errdefer std.log.err("zlib source checkpoint restore configured_dictionary={}", .{configured_dictionary});
+        // Recreate caller state at the footer position and read ahead again.
+        input.delivered = @intCast(first.input_read);
+        output.written = @intCast(first.output_written);
+        @memset(&history, 0xa5);
+        @memset(&scratch, 0xa5);
+        decoder = if (configured_dictionary) blk: {
+            const incremental = try codec.ZlibIncrementalDecoder.initWithDictionary(options.decode, &history, dictionary);
+            break :blk try Zlib.initFromDecoderAtCheckpoint(.{
+                .input_offset = options.input_offset,
+                .input_len = options.input_len,
+                .output_offset = options.output_offset,
+            }, incremental, &scratch, first);
+        } else try Zlib.init(options, &history, &scratch);
+        const restored = decoder.memberCheckpoint() orelse return error.MissingVortZlibCheckpoint;
+        if (!std.meta.eql(restored, first)) return error.VortZlibMemberCheckpointMismatch;
+        if (!configured_dictionary)
+            try checkZlibCheckpointDictionary(&decoder, &input, &output, first, dictionary, dictionary_offset);
+        try checkRemainingZlibMembers(&decoder, &input, &output, checkpoints[1..]);
+    }
+}
+
+fn checkZlibMemberPause(decoder: *Zlib, input: *Input, output: *Output, expected: Zlib.MemberCheckpoint) !Zlib.MemberCheckpoint {
+    errdefer std.log.err("zlib source checkpoint member={d}", .{expected.member_count});
+    const checkpoint = switch (try decoder.pumpToMemberBoundary(input.source(), output.sink(), null)) {
+        .member_boundary => |checkpoint| checkpoint,
+        .done => return error.MissingVortZlibMemberBoundary,
+    };
+    const current = decoder.memberCheckpoint() orelse return error.MissingVortZlibCheckpoint;
+    const snapshot = decoder.snapshot();
+    if (!std.meta.eql(checkpoint, expected) or !std.meta.eql(current, expected) or output.written != expected.output_written or
+        snapshot.input_read != expected.input_read or input.delivered < expected.input_read or
+        snapshot.buffered_input != input.delivered - expected.input_read or snapshot.decoded_output != expected.output_written or
+        snapshot.output_written != expected.output_written or snapshot.pending_output != 0 or snapshot.done)
+        return error.VortZlibMemberCheckpointMismatch;
+    return checkpoint;
+}
+
+fn checkZlibCheckpointDictionary(decoder: *Zlib, input: *Input, output: *Output, first: Zlib.MemberCheckpoint, dictionary: []const u8, dictionary_offset: u64) !void {
+    try expectError(error.NeedDictionary, decoder.pumpToMemberBoundary(input.source(), output.sink(), null));
+    const snapshot = decoder.snapshot();
+    if (decoder.requiredDictionaryId() != reference.adler(dictionary) or decoder.memberCheckpoint() != null or
+        snapshot.input_read != dictionary_offset or input.delivered < dictionary_offset or snapshot.buffered_input != input.delivered - dictionary_offset or
+        snapshot.decoded_output != first.output_written or snapshot.output_written != first.output_written or output.written != first.output_written)
+        return error.VortZlibCheckpointDictionaryProgress;
+    try decoder.provideDictionary(dictionary);
+}
+
+fn checkRemainingZlibMembers(decoder: *Zlib, input: *Input, output: *Output, checkpoints: *const [2]Zlib.MemberCheckpoint) !void {
+    for (checkpoints) |checkpoint| _ = try checkZlibMemberPause(decoder, input, output, checkpoint);
+    const last = checkpoints[1];
+    const result = switch (try decoder.pumpToMemberBoundary(input.source(), output.sink(), null)) {
+        .done => |done| done,
+        .member_boundary => return error.UnexpectedVortZlibMemberBoundary,
+    };
+    const snapshot = decoder.snapshot();
+    if (result.input_read != last.input_read or result.next_input_offset != input_offset + last.input_read or
+        result.output_written != last.output_written or result.next_output_offset != output_offset + last.output_written or
+        output.written != last.output_written or snapshot.input_read != last.input_read + 1 or !snapshot.done)
+        return error.VortZlibCheckpointCompletionMismatch;
 }
 
 fn checkAuto(comptime wrapper: Wrapper, case: DecodeCase, schedule: Schedule, counts: *Counts) !void {
@@ -495,14 +634,14 @@ const ReferenceResult = struct {
     input_read: usize,
     output_written: usize,
     overread: bool,
-    requested_dictionary: bool,
+    dictionary_request_offset: ?usize,
 };
 
 fn checkLibzMember(wrapper: Wrapper, auto_detect: bool, case: DecodeCase, schedule: Schedule, counts: *Counts) !void {
     const bits = if (auto_detect) auto_window_bits else reference.bits(wrapper);
     const reply = try inflateReference(bits, case.bytes, case.plain, case.dictionary, schedule, null);
     if (reply.verdict != .complete or reply.input_read != case.wire_len or reply.output_written != case.plain.len or
-        reply.requested_dictionary != (case.dictionary != null) or (auto_detect and reply.format != wrapper))
+        (reply.dictionary_request_offset != null) != (case.dictionary != null) or (auto_detect and reply.format != wrapper))
         return error.LibzWrappedDecodeMismatch;
     counts.libz_members += 1;
     counts.libz_suffixes += @intFromBool(reply.overread);
@@ -519,7 +658,7 @@ fn inflateReference(bits: c_int, bytes: []const u8, plain: []const u8, dictionar
         return error.LibzInflateGetHeader;
     var delivered: usize = 0;
     var written: usize = 0;
-    var requested_dictionary = false;
+    var dictionary_request_offset: ?usize = null;
     var output: [sink_max]u8 = undefined;
     const verdict: Verdict = while (true) {
         if (stream.avail_in == 0 and delivered < bytes.len) {
@@ -541,14 +680,16 @@ fn inflateReference(bits: c_int, bytes: []const u8, plain: []const u8, dictionar
             C.Z_DATA_ERROR => break .corrupt,
             C.Z_NEED_DICT => {
                 const dict = dictionary orelse return error.UnexpectedLibzDictionary;
-                if (requested_dictionary or written != 0 or delivered - stream.avail_in != 6 or
+                // Z_NEED_DICT can return before inflate updates total_in.
+                const request_offset = delivered - stream.avail_in;
+                if (dictionary_request_offset != null or written != 0 or request_offset != 6 or
                     stream.adler != reference.adler(dict))
                     return error.LibzDictionaryProgress;
                 const wrong = "wrong preset dictionary";
                 if (C.inflateSetDictionary(&stream, wrong.ptr, wrong.len) != C.Z_DATA_ERROR or
                     C.inflateSetDictionary(&stream, dict.ptr, @intCast(dict.len)) != C.Z_OK)
                     return error.LibzDictionary;
-                requested_dictionary = true;
+                dictionary_request_offset = request_offset;
             },
             C.Z_OK, C.Z_BUF_ERROR => if (before == stream.avail_in and n == 0) {
                 if (stream.avail_in == 0 and delivered == bytes.len) break .truncated;
@@ -569,7 +710,7 @@ fn inflateReference(bits: c_int, bytes: []const u8, plain: []const u8, dictionar
         .input_read = input_read,
         .output_written = written,
         .overread = delivered > input_read,
-        .requested_dictionary = requested_dictionary,
+        .dictionary_request_offset = dictionary_request_offset,
     };
 }
 

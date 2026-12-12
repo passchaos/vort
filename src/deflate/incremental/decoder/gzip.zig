@@ -3,6 +3,7 @@ const core = @import("../../../core.zig");
 const count = core.stream_count;
 const Count = core.StreamCount;
 const member_prefix = @import("member_prefix.zig");
+const member_checkpoint = @import("member_checkpoint.zig");
 const wrapper_count = @import("wrapper_count.zig");
 const clone_storage = @import("../clone_storage.zig");
 const block_position = @import("../block_boundary_position.zig");
@@ -260,12 +261,9 @@ pub fn Decoder(comptime Codec: type) type {
             // Even an empty member needs a fixed header, a final DEFLATE
             // block of at least two bytes, and the footer.
             const min_member_len = self.header.len + 2 + self.footer.len;
-            if (!self.options.allow_concatenated or self.phase != .header or self.total_input != 0 or self.input_finished or
-                checkpoint.member_count == 0 or checkpoint.member_output > checkpoint.output_written or
-                checkpoint.member_offset > checkpoint.input_read or checkpoint.input_read - checkpoint.member_offset < min_member_len or
-                (checkpoint.member_count == 1 and (checkpoint.member_offset != 0 or checkpoint.member_output != checkpoint.output_written)) or
-                checkpoint.member_count - 1 > checkpoint.member_offset / min_member_len)
+            if (!self.options.allow_concatenated or self.phase != .header or self.total_input != 0 or self.input_finished)
                 return error.InvalidStreamState;
+            try member_checkpoint.validate(checkpoint, min_member_len);
             if (checkpoint.member_count > self.options.max_members) return error.OutputLimitExceeded;
             if (checkpoint.output_written > self.remainingRawLimit()) return self.cumulativeLimitError();
 
