@@ -13,8 +13,8 @@ borrowed attachment explicit rather than implying a stable wire contract.
 - the optional RAW prefix;
 - zero through 64 word lists, including every 4...31-byte size bucket and its
   complete power-of-two word data;
-- zero through 64 transform lists, prefix/suffix stringlets, transform
-  triplets, optional shift parameters, and exact termination;
+- zero through 64 transform lists, prefix/suffix stringlets ending in a
+  separate zero-length field, transform triplets and optional shift parameters;
 - one through 64 word/transform combinations;
 - the optional 64-entry contextual dictionary map; and
 - exact input consumption with no accepted trailing bytes.

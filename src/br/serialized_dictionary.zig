@@ -700,26 +700,30 @@ fn parseWordList(reader: *Reader) Error!WordList {
     return result;
 }
 
-fn parseTransformList(reader: *Reader) Error!TransformList {
-    var result: TransformList = undefined;
-    const prefix_suffix_len = try reader.readU16();
-    if (prefix_suffix_len == 0) return error.InvalidTransformList;
-    result.prefix_suffix = try reader.readSlice(prefix_suffix_len);
+/// Count the length-prefixed stringlets, including the final empty one.
+pub fn stringletCount(prefix_suffix: []const u8) error{InvalidTransformList}!u16 {
     var cursor: usize = 0;
     var string_count: usize = 0;
-    while (cursor < result.prefix_suffix.len) {
-        const len: usize = result.prefix_suffix[cursor];
+    while (cursor < prefix_suffix.len) {
+        const len: usize = prefix_suffix[cursor];
         cursor += 1;
         string_count += 1;
-        if (string_count > max_stringlets or len > result.prefix_suffix.len - cursor)
+        if (string_count > max_stringlets or len > prefix_suffix.len - cursor)
             return error.InvalidTransformList;
+        if (len == 0) {
+            if (cursor != prefix_suffix.len) return error.InvalidTransformList;
+            return @intCast(string_count);
+        }
         cursor += len;
-        if (len == 0 and cursor != result.prefix_suffix.len)
-            return error.InvalidTransformList;
     }
-    if (result.prefix_suffix[result.prefix_suffix.len - 1] != 0)
-        return error.InvalidTransformList;
-    result.string_count = @intCast(string_count);
+    return error.InvalidTransformList;
+}
+
+fn parseTransformList(reader: *Reader) Error!TransformList {
+    var result: TransformList = undefined;
+    result.prefix_suffix = try reader.readSlice(try reader.readU16());
+    const string_count = try stringletCount(result.prefix_suffix);
+    result.string_count = string_count;
     const transform_count = try reader.readByte();
     result.transforms = try reader.readSlice(@as(usize, transform_count) * 3);
     var has_shift = false;

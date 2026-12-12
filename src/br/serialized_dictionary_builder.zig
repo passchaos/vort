@@ -211,28 +211,9 @@ fn validate(spec: Spec) Error!Validated {
     var transform_has_params: [serialized_dictionary.max_contexts]bool =
         @splat(false);
     for (spec.transform_lists, 0..) |transforms, list_index| {
-        if (transforms.prefix_suffix.len == 0 or
-            transforms.prefix_suffix.len > std.math.maxInt(u16))
-        {
+        if (transforms.prefix_suffix.len > std.math.maxInt(u16))
             return error.InvalidTransformList;
-        }
-        var cursor: usize = 0;
-        var string_count: usize = 0;
-        while (cursor < transforms.prefix_suffix.len) {
-            const string_len: usize = transforms.prefix_suffix[cursor];
-            cursor += 1;
-            string_count += 1;
-            if (string_count > serialized_dictionary.max_stringlets or
-                string_len > transforms.prefix_suffix.len - cursor)
-            {
-                return error.InvalidTransformList;
-            }
-            cursor += string_len;
-            if (string_len == 0 and cursor != transforms.prefix_suffix.len)
-                return error.InvalidTransformList;
-        }
-        if (transforms.prefix_suffix[transforms.prefix_suffix.len - 1] != 0)
-            return error.InvalidTransformList;
+        const string_count = try serialized_dictionary.stringletCount(transforms.prefix_suffix);
         if (transforms.transforms.len % 3 != 0 or
             transforms.transforms.len / 3 > std.math.maxInt(u8))
         {
@@ -585,6 +566,29 @@ test "serialized builder rejects invalid specifications before mutation" {
             .context_map = &invalid_context_map,
         }),
     );
+}
+
+test "serialized dictionary stringlet terminator is a length field" {
+    const invalid = [_]u8{ 0x91, 0, 0, 0, 1, 2, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0 };
+    const valid = [_]u8{ 0x91, 0, 0, 0, 1, 3, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 };
+    try std.testing.expectError(error.InvalidTransformList, serialized_dictionary.parse(&invalid));
+
+    var lists = [_]TransformListSpec{.{ .prefix_suffix = &.{ 1, 0 }, .transforms = &.{ 0, 0, 0 } }};
+    const spec: Spec = .{
+        .transform_lists = &lists,
+        .dictionaries = &.{.{ .word_list_index = 0, .transform_list_index = 0 }},
+    };
+    var output: [valid.len]u8 = @splat(0xa5);
+    try std.testing.expectError(error.InvalidTransformList, encodedSize(spec));
+    try std.testing.expectError(error.InvalidTransformList, serializeInto(spec, &output));
+    try std.testing.expect(std.mem.allEqual(u8, &output, 0xa5));
+
+    lists[0].prefix_suffix = &.{ 1, 0, 0 };
+    try std.testing.expectEqual(valid.len, try serializeInto(spec, &output));
+    try std.testing.expectEqualSlices(u8, &valid, &output);
+    const dictionary = try serialized_dictionary.parse(&output);
+    try std.testing.expectEqualSlices(u8, "\x00", dictionary.transform_lists[0].string(0).?);
+    try std.testing.expectEqualSlices(u8, "", dictionary.transform_lists[0].string(1).?);
 }
 
 test "serialized builder allocation failures are clean" {
