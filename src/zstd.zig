@@ -2053,6 +2053,15 @@ const SourceHuffmanCodec = struct {
         return readCold(reader, &table.tree);
     }
 
+    pub inline fn takeResidentSymbol(reader: *source_reverse_bit_reader.Reader, table: *const Table) ?u8 {
+        if (table.tree.max_bit_count == 0) return null;
+        var group = reader.residentGroup(CompleteHuffmanLiteralLookup.bit_width) orelse return null;
+        const entry = table.lookup.lookupAssumeComplete(group.read(CompleteHuffmanLiteralLookup.bit_width));
+        std.debug.assert(entry.bit_count != 0 and entry.bit_count <= table.tree.max_bit_count);
+        reader.remaining_bits -= entry.bit_count;
+        return entry.symbol;
+    }
+
     pub fn copySymbols(
         reader: *source_reverse_bit_reader.Reader,
         table: *const Table,

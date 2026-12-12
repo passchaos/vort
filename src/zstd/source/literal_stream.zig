@@ -45,9 +45,9 @@ const Raw = struct {
         return self.regenerated_size - self.decoded;
     }
 
-    fn copyNext(self: *Raw, dest: []u8) Error!void {
+    fn copyNext(self: *Raw, dest: []u8, comptime check_aliases: bool) Error!void {
         if (dest.len > self.remaining()) return error.CorruptFrame;
-        if (slicesOverlap(dest, self.page)) return error.InvalidStreamState;
+        if (check_aliases and slicesOverlap(dest, self.page)) return error.InvalidStreamState;
 
         var written: usize = 0;
         while (written < dest.len) {
@@ -92,9 +92,9 @@ const Rle = struct {
         return self.regenerated_size - self.decoded;
     }
 
-    fn copyNext(self: *Rle, dest: []u8, page: []u8) Error!void {
+    fn copyNext(self: *Rle, dest: []u8, page: []u8, comptime check_aliases: bool) Error!void {
         if (dest.len > self.remaining()) return error.CorruptFrame;
-        if (slicesOverlap(dest, page)) return error.InvalidStreamState;
+        if (check_aliases and slicesOverlap(dest, page)) return error.InvalidStreamState;
         @memset(dest, self.value);
         self.decoded += dest.len;
         if (self.decoded == self.regenerated_size) self.finished = true;
@@ -155,6 +155,23 @@ pub fn Stream(comptime Codec: type) type {
             };
         }
 
+        /// Consume one byte from the initialized page. Null leaves the
+        /// cursor ready for the checked copy, including refills and stream ends.
+        pub inline fn takeResidentByte(self: *Self) ?u8 {
+            return switch (self.*) {
+                .raw => |*raw| blk: {
+                    if (raw.page_position == raw.page_len) break :blk null;
+                    const byte = raw.page[raw.page_position];
+                    raw.page_position += 1;
+                    raw.decoded += 1;
+                    raw.finished = raw.decoded == raw.regenerated_size;
+                    break :blk byte;
+                },
+                .rle => null,
+                .huffman => |*huffman| huffman.takeResidentByte(),
+            };
+        }
+
         /// Copy exactly `dest.len` next literals. `committed` is always the
         /// exact prefix written by this call, including on source or terminal
         /// validation errors. The progress pointer must not alias `dest`, the
@@ -170,14 +187,32 @@ pub fn Stream(comptime Codec: type) type {
             committed.* = 0;
             if (slicesOverlap(dest, stream_storage))
                 return error.InvalidStreamState;
-            const decoded_before = self.snapshot().decoded;
-            defer committed.* = self.snapshot().decoded - decoded_before;
+            return self.copy(dest, committed, true);
+        }
 
-            switch (self.*) {
-                .raw => |*raw| try raw.copyNext(dest),
-                .rle => |*rle| try rle.state.copyNext(dest, rle.page),
-                .huffman => |*huffman| try huffman.copyNext(dest),
-            }
+        /// The destination, progress counter, stream and caller page are
+        /// pairwise disjoint. Report the exact committed prefix even on error.
+        pub fn copyNextDisjoint(self: *Self, dest: []u8, committed: *usize) Error!void {
+            return self.copy(dest, committed, false);
+        }
+
+        fn copy(self: *Self, dest: []u8, committed: *usize, comptime check_aliases: bool) Error!void {
+            const decoded = switch (self.*) {
+                .raw => |*raw| &raw.decoded,
+                .rle => |*rle| &rle.state.decoded,
+                .huffman => |*huffman| &huffman.decoded,
+            };
+            const decoded_before = decoded.*;
+            defer committed.* = decoded.* - decoded_before;
+
+            return switch (self.*) {
+                .raw => |*raw| raw.copyNext(dest, check_aliases),
+                .rle => |*rle| rle.state.copyNext(dest, rle.page, check_aliases),
+                .huffman => |*huffman| if (check_aliases)
+                    huffman.copyNext(dest)
+                else
+                    huffman.copyNextDisjoint(dest),
+            };
         }
 
         pub fn expectEnd(self: *Self) Error!void {

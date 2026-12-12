@@ -61,6 +61,62 @@ fn happyTagsPagesAndCanaries(comptime Support: type) !void {
     }
 }
 
+fn residentSymbolsFollowCheckedCopies(comptime Support: type) !void {
+    inline for (.{ huffman_common.numbered_hex, huffman_common.repeat_hex }, .{ 1, 4 }) |hex, segments| {
+        const bytes = try huffman_common.decodeHex(hex);
+        defer std.testing.allocator.free(bytes);
+        var source = huffman_common.TrackingSource{ .bytes = bytes };
+        const block = try huffman_common.blockAt(&source, 0);
+        const decoded = try huffman_common.prepareBlock(Support, block, null);
+        var page: [9]u8 = @splat(0xa5);
+        var stream = try literal_stream.init(Support.Codec, decoded.layout, &decoded.prepared, &page);
+        var checked_page: [9]u8 = undefined;
+        var checked = try literal_stream.init(Support.Codec, decoded.layout, &decoded.prepared, &checked_page);
+
+        var hits: usize = 0;
+        var page_misses: usize = 0;
+        var segment_ends: usize = 0;
+        for (0..decoded.layout.regenerated_size) |offset| {
+            const before = stream.snapshot();
+            const bits_before = stream.huffman.reader.checkpoint();
+            const page_before = page;
+            const calls_before = source.calls;
+            const cached = stream.takeResidentByte();
+            try std.testing.expectEqual(calls_before, source.calls);
+            if (offset + 1 == before.huffman.?.segment_end) {
+                try std.testing.expectEqual(@as(?u8, null), cached);
+                segment_ends += 1;
+            } else if (cached == null and bits_before.remaining_bits >= 64) {
+                page_misses += 1;
+            }
+
+            var byte: [1]u8 = undefined;
+            var committed: usize = 99;
+            if (cached) |symbol| {
+                byte[0] = symbol;
+                hits += 1;
+            } else {
+                try std.testing.expectEqualDeep(before, stream.snapshot());
+                try std.testing.expectEqualDeep(bits_before, stream.huffman.reader.checkpoint());
+                try std.testing.expectEqualSlices(u8, &page_before, &page);
+                try stream.copyNextDisjoint(&byte, &committed);
+                try std.testing.expectEqual(@as(usize, 1), committed);
+            }
+            var expected: [1]u8 = undefined;
+            try checked.copyNext(&expected, &committed);
+            try std.testing.expectEqual(@as(usize, 1), committed);
+            try std.testing.expectEqual(expected[0], byte[0]);
+            try std.testing.expectEqualDeep(checked.snapshot(), stream.snapshot());
+            try std.testing.expectEqualDeep(checked.huffman.reader.checkpoint(), stream.huffman.reader.checkpoint());
+        }
+        try std.testing.expect(hits != 0);
+        try std.testing.expect(page_misses != 0);
+        try std.testing.expectEqual(@as(usize, segments), segment_ends);
+        try std.testing.expect(stream.isFinished());
+        try stream.expectEnd();
+    }
+}
+
 fn refillFailuresReportExactPrefixAndRetry(comptime Support: type) !void {
     inline for (.{ huffman_common.Mode.zero, .excessive, .fail }) |mode| {
         const bytes = try huffman_common.decodeHex(huffman_common.numbered_hex);
@@ -104,6 +160,13 @@ fn refillFailuresReportExactPrefixAndRetry(comptime Support: type) !void {
         try std.testing.expectEqualSlices(u8, expected[0..committed], output[1..][0..committed]);
         for (output[1 + committed .. output.len - 1]) |byte|
             try std.testing.expectEqual(@as(u8, 0xcc), byte);
+        const before = stream.snapshot();
+        const bits_before = stream.huffman.reader.checkpoint();
+        const calls_before = source.calls;
+        try std.testing.expectEqual(@as(?u8, null), stream.takeResidentByte());
+        try std.testing.expectEqualDeep(before, stream.snapshot());
+        try std.testing.expectEqualDeep(bits_before, stream.huffman.reader.checkpoint());
+        try std.testing.expectEqual(calls_before, source.calls);
 
         const prefix = committed;
         source.mode = .normal;
@@ -151,6 +214,34 @@ fn terminalErrorCommitsCompleteOutput(comptime Support: type) !void {
     try std.testing.expectError(error.CorruptFrame, stream.expectEnd());
 }
 
+fn lastDeclaredSymbolDefersTerminalValidation(comptime Support: type) !void {
+    const bytes = try huffman_common.decodeHex(huffman_common.numbered_hex);
+    defer std.testing.allocator.free(bytes);
+    var source = huffman_common.TrackingSource{ .bytes = bytes };
+    const block = try huffman_common.blockAt(&source, 0);
+    var decoded = try huffman_common.prepareBlock(Support, block, null);
+    decoded.layout.regenerated_size = 1;
+    var page: [9]u8 = undefined;
+    var stream = try literal_stream.init(Support.Codec, decoded.layout, &decoded.prepared, &page);
+    try std.testing.expect(stream.huffman.reader.residentGroup(11) != null);
+
+    const before = stream.snapshot();
+    const bits_before = stream.huffman.reader.checkpoint();
+    const calls_before = source.calls;
+    try std.testing.expectEqual(@as(?u8, null), stream.takeResidentByte());
+    try std.testing.expectEqualDeep(before, stream.snapshot());
+    try std.testing.expectEqualDeep(bits_before, stream.huffman.reader.checkpoint());
+    try std.testing.expectEqual(calls_before, source.calls);
+
+    // A complete lookup exists, but the remaining encoded symbols make this
+    // declared end invalid. The checked copy commits the byte and reports it.
+    var output: [1]u8 = undefined;
+    var committed: usize = 99;
+    try std.testing.expectError(error.CorruptFrame, stream.copyNext(&output, &committed));
+    try std.testing.expectEqual(@as(usize, 1), committed);
+    try std.testing.expect(!stream.isFinished());
+}
+
 fn aliasAndInitPriority(comptime Support: type) !void {
     const bytes = try huffman_common.decodeHex(huffman_common.numbered_hex);
     defer std.testing.allocator.free(bytes);
@@ -184,7 +275,9 @@ fn aliasAndInitPriority(comptime Support: type) !void {
 
 pub fn contracts(comptime Support: type) !void {
     try happyTagsPagesAndCanaries(Support);
+    try residentSymbolsFollowCheckedCopies(Support);
     try refillFailuresReportExactPrefixAndRetry(Support);
     try terminalErrorCommitsCompleteOutput(Support);
+    try lastDeclaredSymbolDefersTerminalValidation(Support);
     try aliasAndInitPriority(Support);
 }

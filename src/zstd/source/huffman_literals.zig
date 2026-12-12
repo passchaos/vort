@@ -44,6 +44,15 @@ pub fn Cursor(comptime Codec: type) type {
             return self.finished;
         }
 
+        pub inline fn takeResidentByte(self: *Self) ?u8 {
+            // Completing a segment can validate its end and read the next
+            // stream marker. The checked copy path owns that boundary.
+            if (self.segment_end -| self.decoded <= 1) return null;
+            const symbol = Codec.takeResidentSymbol(&self.reader, self.table) orelse return null;
+            self.decoded += 1;
+            return symbol;
+        }
+
         /// Decode exactly `dest.len` next literals. On error, `snapshot()`
         /// reports the committed output prefix, including symbols written by
         /// this call before a later source refill or stream-boundary failure.
@@ -51,6 +60,15 @@ pub fn Cursor(comptime Codec: type) type {
             if (dest.len > self.remaining()) return error.CorruptFrame;
             if (try slicesOverlap(dest, self.reader.page))
                 return error.InvalidStreamState;
+            return self.copyBounded(dest);
+        }
+
+        pub fn copyNextDisjoint(self: *Self, dest: []u8) Error!void {
+            if (dest.len > self.remaining()) return error.CorruptFrame;
+            return self.copyBounded(dest);
+        }
+
+        fn copyBounded(self: *Self, dest: []u8) Error!void {
             var written: usize = 0;
             while (written < dest.len) {
                 try self.prepareStreamForSymbol();

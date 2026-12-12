@@ -63,10 +63,22 @@ fn copyLiteralRun(self: anytype, next_phase: anytype) Error!void {
         self.literal_run_remaining > self.staging.len - self.written)
         return error.OutputTooSmall;
     const requested = self.literal_run_remaining;
+    if (requested == 1) {
+        if (self.literals.takeResidentByte()) |byte| {
+            // Executor initialization validated staging against the literal
+            // page and other workspaces.
+            self.staging[self.written] = byte;
+            self.written += 1;
+            self.literal_run_remaining = 0;
+            self.phase = next_phase;
+            return;
+        }
+    }
     const end = self.written + requested;
     var literal_error: ?Error = null;
     var committed_prefix: usize = 0;
-    self.literals.copyNext(
+    // Executor initialization proved staging and the caller page disjoint.
+    self.literals.copyNextDisjoint(
         self.staging[self.written..end],
         &committed_prefix,
     ) catch |err| {

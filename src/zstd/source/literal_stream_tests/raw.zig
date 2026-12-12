@@ -53,6 +53,47 @@ fn happyPagesAndShortReads() !void {
     }
 }
 
+fn residentBytesFollowCheckedPageCopies() !void {
+    const bytes = "0123456789abc";
+    var source = common.TrackingSource{ .bytes = bytes, .max_chunk = 3 };
+    const decoded = try common.layout(&source, .raw, bytes.len);
+    var page: [9]u8 = @splat(0xa5);
+    var stream = try literal_stream.init(common.DummyCodec, decoded, null, &page);
+    var checked_page: [9]u8 = undefined;
+    var checked = try literal_stream.init(common.DummyCodec, decoded, null, &checked_page);
+
+    for (0..bytes.len) |offset| {
+        const before = stream.snapshot();
+        const calls_before = source.calls;
+        const cached = stream.takeResidentByte();
+        try std.testing.expectEqual(calls_before, source.calls);
+
+        var byte: [1]u8 = undefined;
+        var committed: usize = 99;
+        if (offset % page.len == 0) {
+            try std.testing.expectEqual(@as(?u8, null), cached);
+            try std.testing.expectEqualDeep(before, stream.snapshot());
+            try stream.copyNextDisjoint(&byte, &committed);
+            try std.testing.expectEqual(@as(usize, 1), committed);
+        } else {
+            byte[0] = cached orelse return error.TestUnexpectedResult;
+        }
+        var expected: [1]u8 = undefined;
+        try checked.copyNext(&expected, &committed);
+        try std.testing.expectEqual(@as(usize, 1), committed);
+        try std.testing.expectEqual(expected[0], byte[0]);
+        try std.testing.expectEqualDeep(checked.snapshot(), stream.snapshot());
+    }
+
+    try std.testing.expect(stream.isFinished());
+    const finished = stream.snapshot();
+    const calls_before = source.calls;
+    try std.testing.expectEqual(@as(?u8, null), stream.takeResidentByte());
+    try std.testing.expectEqualDeep(finished, stream.snapshot());
+    try std.testing.expectEqual(calls_before, source.calls);
+    try stream.expectEnd();
+}
+
 fn refillFailuresPublishOnlyCompletePages() !void {
     var bytes: [29]u8 = undefined;
     for (&bytes, 0..) |*byte, index| byte.* = @truncate(index * 17 + 3);
@@ -88,6 +129,11 @@ fn refillFailuresPublishOnlyCompletePages() !void {
         try std.testing.expectEqual(@as(usize, 9), stream.snapshot().decoded);
         try std.testing.expectEqualSlices(u8, bytes[0..9], output[0..9]);
         for (output[9..]) |byte| try std.testing.expectEqual(@as(u8, 0xcc), byte);
+        const before = stream.snapshot();
+        const calls_before = source.calls;
+        try std.testing.expectEqual(@as(?u8, null), stream.takeResidentByte());
+        try std.testing.expectEqualDeep(before, stream.snapshot());
+        try std.testing.expectEqual(calls_before, source.calls);
         try common.expectPageCanaries(&page_storage, 9);
         try common.expectOutputCanaries(&output_storage);
 
@@ -255,6 +301,7 @@ fn emptyAndProgressAliasContracts() !void {
 
 pub fn contracts() !void {
     try happyPagesAndShortReads();
+    try residentBytesFollowCheckedPageCopies();
     try refillFailuresPublishOnlyCompletePages();
     try cachedTailCommitsBeforeNextPageFailure();
     try wideOffsetsAliasAndTerminalCalls();

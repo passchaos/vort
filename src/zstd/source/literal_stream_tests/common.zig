@@ -68,6 +68,10 @@ pub const TrackingSource = struct {
 pub const DummyCodec = struct {
     pub const Table = u8;
 
+    pub fn takeResidentSymbol(_: *reverse.Reader, _: *const Table) ?u8 {
+        return null;
+    }
+
     pub fn readSymbol(_: *reverse.Reader, _: *const Table) !u8 {
         return error.CorruptFrame;
     }
