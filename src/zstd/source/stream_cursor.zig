@@ -20,6 +20,7 @@ pub const Error = core.Error || source_input.Error;
 pub const FrameFormat = frame_format.FrameFormat;
 
 pub const Element = source_frame.StreamElement;
+pub const Header = source_frame.StreamElementHeader;
 pub const Limits = source_frame.StreamLimits;
 const Count = core.StreamCount;
 
@@ -49,6 +50,12 @@ pub const Cursor = struct {
     /// pending until `finishData` publishes its exact end. Admission consumes
     /// one slot per element; a refusal leaves the cursor unchanged.
     pub fn next(self: *Cursor) Error!?Element {
+        const header = (try self.readNextHeader()) orelse return null;
+        return try self.admitHeader(header);
+    }
+
+    /// Retain a validated wire header for a later quota check.
+    pub fn readNextHeader(self: *const Cursor) Error!?Header {
         if (self.pending_data_start != null) return error.InvalidStreamState;
         const end = try self.stream.end();
         if (self.next_offset == end) return null;
@@ -58,26 +65,23 @@ pub const Cursor = struct {
         const relative = self.next_offset - self.stream.offset;
         const remaining = end - self.next_offset;
         const element_range = try self.stream.subrange(relative, remaining);
-        const element = try source_frame.parseStreamElementHeaderWithLimits(
-            element_range,
-            self.format,
-            self.remaining_limits,
-        );
+        return try source_frame.readStreamElementHeader(element_range, self.format);
+    }
+
+    /// Consume a slot only after quota and layout checks succeed.
+    pub fn admitHeader(self: *Cursor, header: Header) Error!Element {
+        if (self.pending_data_start != null) return error.InvalidStreamState;
+        const element = try source_frame.admitStreamElementHeader(header, self.remaining_limits);
         switch (element) {
-            .data => |frame| {
-                if (frame.available.offset != self.next_offset)
-                    return error.CorruptFrame;
-                self.pending_data_start = self.next_offset;
-            },
             .skippable => |skippable| {
-                if (skippable.next_element_offset <= self.next_offset)
+                if (skippable.header_range.offset != self.next_offset or skippable.next_element_offset <= self.next_offset)
                     return error.CorruptFrame;
                 const len: Count = @intCast(skippable.payload.len);
                 self.remaining_limits.max_skippable_bytes -= len;
                 self.skippable_bytes += len;
                 self.next_offset = skippable.next_element_offset;
             },
-            .legacy => |frame| {
+            inline else => |frame| {
                 if (frame.available.offset != self.next_offset)
                     return error.CorruptFrame;
                 self.pending_data_start = self.next_offset;

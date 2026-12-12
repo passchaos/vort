@@ -910,6 +910,7 @@ pub fn build(b: *std.Build) void {
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_source_sink_wasm, "zstd", "zstd-source-sink-checkpoint", "Zstd source sink checkpoint", "Validate source-to-sink checkpoint restoration and cumulative quotas");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_source_sink_wasm, "zstd", "zstd-source-sink-block", "Zstd source sink block", "Validate block-level callback decode progress and retry");
     @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_source_sink_wasm, "zstd", "zstd-source-sink-admission", "Zstd source sink admission", "Validate Zstd data header admission retry with caller workspaces");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_source_sink_wasm, "zstd", "zstd-source-sink-quota-retry", "Zstd source sink quota retry", "Validate Zstd source stream quota admission without replay");
     wasm_check_step.dependOn(zstd_source_sink_wasm);
     const zstd_source_seekable_encode_probe = b.addExecutable(.{
         .name = "vort-zstd-source-seekable-encode-probe",

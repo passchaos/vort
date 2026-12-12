@@ -227,11 +227,11 @@ fn stickyLimits(comptime Z: type) !void {
 
     var storage: Storage(first.len + second.len) = .{};
     var decoder: Z.SourceSinkDecoder = undefined;
-    // The default uses a sticky header limit. Stream and block limits stay
-    // sticky with retry enabled, including after partial frame delivery.
+    // Header limits are sticky by default. The block limit stays sticky
+    // with retry enabled, including after partial frame delivery.
     for ([_]Z.SourceSinkDecoder.Options{
         .{ .decode = .{ .max_window_size = first.len } },
-        .{ .retry_frame_admission_limits = true, .decode = .{ .max_frames = 0 } },
+        .{ .decode = .{ .max_frames = 0 } },
         .{ .retry_frame_admission_limits = true, .decode = .{ .max_block_size = first.len } },
     }, [_]usize{ 0, 0, first.len }) |options, written| {
         var output: [first.len + second.len]u8 = @splat(canary);

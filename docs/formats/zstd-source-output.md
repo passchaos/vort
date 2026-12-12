@@ -187,30 +187,44 @@ zig build -j2 -Dtarget=x86-linux test-zstd-source-sink
 zig build -j2 run-zstd-source-sink-diff -- --libzstd /path/to/libzstd.so.1.6.0
 ```
 
-## Retry a refused data frame header
+## Retry a refused frame header
 
-Set `Options.retry_frame_admission_limits` to retain a data frame header
-when opening it returns `OutputLimitExceeded` or the caller workspace is
-too small. `frameAdmissionFailure()` reports the reason, absolute frame
-start, advertised window and content size when known, and dictionary ID.
+Set `Options.retry_frame_admission_limits` to retain a header refused by
+the total frame count or skippable payload quota. It also retains data
+headers refused by a window or output limit or by an undersized workspace.
+`frameAdmissionFailure()` reports the reason and absolute frame start.
+Data headers report the advertised window and content size when known,
+and the dictionary ID. A quota refusal reports `.quota`. Skippable
+headers also report their ID and declared payload length.
 While paused, pumps return the saved error without reading or writing.
 The completed sink checkpoint remains available.
 
-Call `retryFrameAdmission` with the window, per-frame output, total output
-or block limits that need to change. Use `retryFrameAdmissionWithWorkspace`
+Call `retryFrameAdmission` with the limits that need to change. It accepts
+window, per-frame output, total output and block limits, plus `max_frames`
+and `max_skippable_bytes`. Use `retryFrameAdmissionWithWorkspace`
 to replace the caller workspace at the same boundary. The replacement
 can share parts of the previous workspace and must keep the new regions
 disjoint from each other and all active borrows. Invalid replacement
 options leave the pause intact. The completed output prefix still counts
-against the total limit. The next pump attempts the retained header with
-the new settings and can report a dictionary request or another refusal.
+against the total limit. Frame and skippable quotas include completed
+elements and any restored checkpoint prefix. A data header that already
+received a slot retains it through later window, dictionary and workspace
+retries. The next pump attempts the retained header with the new settings
+and can report a dictionary request or another refusal.
+
+The total frame quota is checked before the skippable payload quota. When
+both permit the element, the decoder validates the skippable range and
+advances past it without reading the payload. An out-of-range cached
+payload produces a terminal error. A callback failure while reading the
+header itself retains the usual source retry behavior.
 
 Verified mode uses `replaceFrameScratch` for its publication scratch.
-Corruption, errors while decoding the frame body, frame-count quota and
-skippable-byte quota keep their usual behavior. [Incremental admission retry](zstd-frame-window-limit.md#incremental-admission-retry)
+Corruption and errors while decoding the body keep their usual behavior.
+[Incremental admission retry](zstd-frame-window-limit.md#incremental-admission-retry)
 
 ```sh
 zig build -j2 test-zstd-source-sink-admission test-zstd-source-sink-admission-wasm
+zig build -j2 test-zstd-source-sink-quota-retry test-zstd-source-sink-quota-retry-wasm
 ```
 
 ## Pause after a delivered block

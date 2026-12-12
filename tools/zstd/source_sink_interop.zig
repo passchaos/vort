@@ -402,40 +402,63 @@ fn verifyCheckpointResume(
     }
 }
 
-fn verifyFrameAdmissionRetry(
-    fixture: Fixture,
-    reference_output: []const u8,
-    workspace: zstd.SourceFrameWorkspace,
-    frame_scratch: ?[]u8,
-    output: []u8,
+fn retrySkippableAdmission(
+    decoder: *vort.ZstdSourceSinkDecoder,
+    source: *Source,
+    sink: *Sink,
+    element_count: usize,
 ) !void {
     const Decoder = vort.ZstdSourceSinkDecoder;
-    const start = fixture.boundaries[long_frame_index - 1];
-    const end = fixture.boundaries[long_frame_index];
-    const header = try zstd.inspectNativeFrameHeader(fixture.wire[start.input_end..end.input_end]);
-    const first_block = start.input_end + header.payload_offset;
-    var source: Source = .{ .wire = fixture.wire, .skip_start = fixture.boundaries[0].input_end };
-    var sink: Sink = .{ .bytes = output };
-    var decoder: Decoder = undefined;
-    const options: Decoder.Options = .{
-        .input_offset = input_base,
-        .input_len = fixture.wire.len,
-        .output_offset = output_base,
-        .decode = .{ .max_window_size = 1024 },
-        .retry_frame_admission_limits = true,
-    };
-    if (frame_scratch) |scratch| {
-        try decoder.initVerified(source.view(), workspace, scratch, options);
-    } else {
-        try decoder.init(source.view(), workspace, options);
-    }
-    @memset(output, 0);
+    const snapshot = decoder.snapshot();
+    const checkpoint = decoder.checkpoint();
+    const header_end = source.skip_start + skip.len - skip_payload.len;
+    source.read_window = .{ .start = source.skip_start, .end = header_end };
+    var header_reads = source.reads;
 
-    for (fixture.boundaries[0..long_frame_index]) |prefix| {
-        const result = (try decoder.pumpNext(sink.view())) orelse return error.MissingElement;
-        try expectEqual(input_base + prefix.input_end, result.next_input_offset);
-        try expectEqual(output_base + prefix.output_end, result.next_output_offset);
+    const retries = [_]Decoder.FrameAdmissionLimits{
+        .{ .max_frames = element_count },
+        .{ .max_skippable_bytes = skip_payload.len },
+    };
+    for (retries, 0..) |limits, index| {
+        try expectError(error.OutputLimitExceeded, decoder.pumpNext(sink.view()));
+        if (index == 0) {
+            try expect(source.reads > header_reads);
+            header_reads = source.reads;
+            // The header is now retained. Even skipping the frame needs no callback.
+            source.read_window = .{ .start = header_end, .end = header_end };
+        }
+        const failure = decoder.frameAdmissionFailure() orelse return error.MissingFrameAdmissionFailure;
+        try expectEqual(Decoder.FrameAdmissionFailure{
+            .reason = error.OutputLimitExceeded,
+            .frame_input_offset = input_base + source.skip_start,
+            .window_size = null,
+            .content_size = null,
+            .dictionary_id = 0,
+            .quota = if (index == 0) .frames else .skippable_bytes,
+            .skippable_id = 5,
+            .skippable_payload_len = skip_payload.len,
+        }, failure);
+        try expectEqual(snapshot, decoder.snapshot());
+        try expectEqual(checkpoint, decoder.checkpoint());
+        try expectEqual(snapshot.output_written, sink.written);
+        try expectError(error.OutputLimitExceeded, decoder.pumpNext(sink.view()));
+        try decoder.retryFrameAdmission(limits);
+        try expectEqual(header_reads, source.reads);
+        try expect(decoder.frameAdmissionFailure() == null);
+        try expectEqual(snapshot, decoder.snapshot());
+        try expectEqual(checkpoint, decoder.checkpoint());
     }
+}
+
+fn retryWindowAdmission(
+    decoder: *vort.ZstdSourceSinkDecoder,
+    source: *Source,
+    sink: *Sink,
+    start: Boundary,
+    end: Boundary,
+) !void {
+    const header = try zstd.inspectNativeFrameHeader(source.wire[start.input_end..end.input_end]);
+    const first_block = start.input_end + header.payload_offset;
     const snapshot = decoder.snapshot();
     const checkpoint = decoder.checkpoint();
     const prefix_reads = source.reads;
@@ -453,36 +476,82 @@ fn verifyFrameAdmissionRetry(
     try expectEqual(@as(?u64, header.window_size), failure.window_size);
     try expectEqual(header.content_size, failure.content_size);
     try expectEqual(header.dictionary_id, failure.dictionary_id);
+    try expect(failure.quota == null);
+    try expect(failure.skippable_id == null);
+    try expect(failure.skippable_payload_len == null);
 
     // Guard the complete frame header for the rest of the decode.
-    source.read_window = .{ .start = first_block, .end = fixture.wire.len };
+    source.read_window = .{ .start = first_block, .end = end.input_end };
     const header_reads = source.reads;
     try expectError(error.OutputLimitExceeded, decoder.pumpNext(sink.view()));
     try decoder.retryFrameAdmission(.{ .max_window_size = header.window_size });
     try expectEqual(header_reads, source.reads);
     try expect(decoder.frameAdmissionFailure() == null);
     try expectEqual(snapshot, decoder.snapshot());
+}
 
-    const result = (try decoder.pumpNext(sink.view())) orelse return error.MissingElement;
-    try expectEqual(Decoder.Result{
-        .input_read = end.input_end,
-        .output_written = end.output_end,
-        .next_input_offset = input_base + end.input_end,
-        .next_output_offset = output_base + end.output_end,
-        .data_frames = 2,
-        .skippable_frames = 1,
-        .skippable_bytes = skip_payload.len,
-    }, result);
-    try expectEqual(end.output_end, sink.written);
-    try expectEqualSlices(u8, reference_output[0..end.output_end], output[0..sink.written]);
+fn verifyFrameAdmissionRetry(
+    fixture: Fixture,
+    reference_output: []const u8,
+    workspace: zstd.SourceFrameWorkspace,
+    frame_scratch: ?[]u8,
+    output: []u8,
+) !void {
+    const Decoder = vort.ZstdSourceSinkDecoder;
+    var source: Source = .{ .wire = fixture.wire, .skip_start = fixture.boundaries[0].input_end };
+    var sink: Sink = .{ .bytes = output };
+    var decoder: Decoder = undefined;
+    const options: Decoder.Options = .{
+        .input_offset = input_base,
+        .input_len = fixture.wire.len,
+        .output_offset = output_base,
+        .decode = .{
+            .max_frames = 1,
+            .max_skippable_bytes = skip_payload.len - 1,
+            .max_window_size = 1024,
+            .total_decoded_max = fixture.plain.len,
+        },
+        .retry_frame_admission_limits = true,
+    };
+    if (frame_scratch) |scratch| {
+        try decoder.initVerified(source.view(), workspace, scratch, options);
+    } else {
+        try decoder.init(source.view(), workspace, options);
+    }
+    @memset(output, 0);
 
-    const final = try decoder.pump(sink.view());
-    try expectEqual(input_base + fixture.wire.len, final.next_input_offset);
-    try expectEqual(output_base + reference_output.len, final.next_output_offset);
-    try expectEqual(reference_output.len, sink.written);
+    for (fixture.boundaries, 0..) |end, index| {
+        const start = if (index == 0) 0 else fixture.boundaries[index - 1].input_end;
+        source.read_window = .{ .start = start, .end = end.input_end };
+        switch (index) {
+            1 => try retrySkippableAdmission(&decoder, &source, &sink, fixture.boundaries.len),
+            long_frame_index => try retryWindowAdmission(&decoder, &source, &sink, fixture.boundaries[index - 1], end),
+            else => {},
+        }
+
+        const reads = source.reads;
+        const checkpoint = decoder.checkpoint();
+        const skippable = end.skippable_payload_len != null;
+        const result = (try decoder.pumpNext(sink.view())) orelse return error.MissingElement;
+        try expectEqual(Decoder.Result{
+            .input_read = end.input_end,
+            .output_written = end.output_end,
+            .next_input_offset = input_base + end.input_end,
+            .next_output_offset = output_base + end.output_end,
+            .data_frames = checkpoint.data_frames + @intFromBool(!skippable),
+            .skippable_frames = checkpoint.skippable_frames + @intFromBool(skippable),
+            .skippable_bytes = checkpoint.skippable_bytes + (end.skippable_payload_len orelse 0),
+        }, result);
+        if (index == 1) try expectEqual(reads, source.reads);
+        try expectEqual(end.output_end, sink.written);
+        try expectEqualSlices(u8, reference_output[0..end.output_end], output[0..sink.written]);
+    }
+
+    source.read_window = .{ .start = fixture.wire.len, .end = fixture.wire.len };
+    try expectEqual(@as(?Decoder.Result, null), try decoder.pumpNext(sink.view()));
+    try expect(decoder.snapshot().done);
     try expectEqual(0, source.rejected_reads);
     try expectEqual(0, sink.finish_calls);
-    try expectEqualSlices(u8, reference_output, output);
 }
 
 pub fn main(init: std.process.Init) !void {
@@ -546,7 +615,7 @@ pub fn main(init: std.process.Init) !void {
         if (producer == .libzstd) {
             try verifyFrameAdmissionRetry(fixture, reference_output, workspace, null, output);
             try verifyFrameAdmissionRetry(fixture, reference_output, workspace, frame_scratch, output);
-            try out.print("producer=libzstd frame_admission_retry_modes=2 frame_admission_header_replays=0 status=ok\n", .{});
+            try out.print("producer=libzstd frame_admission_retry_modes=2 frame_admission_quota_rejections_per_mode=2 frame_admission_header_replays=0 frame_admission_skippable_payload_reads=0 status=ok\n", .{});
         }
 
         const damaged = try allocator.dupe(u8, fixture.wire);

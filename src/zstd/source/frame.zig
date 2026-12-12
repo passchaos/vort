@@ -86,6 +86,18 @@ pub const StreamElement = union(enum) {
     legacy: LegacyFrameLayout,
 };
 
+pub const SkippableHeader = struct {
+    available: source_input.Range,
+    header: frame_skippable.Header,
+};
+
+/// Retains the checked wire header before any stream quota is committed.
+pub const StreamElementHeader = union(enum) {
+    data: DataFrameLayout,
+    skippable: SkippableHeader,
+    legacy: LegacyFrameLayout,
+};
+
 pub const DataHeader = union(enum) {
     data: DataFrameLayout,
     legacy: LegacyFrameLayout,
@@ -122,7 +134,6 @@ fn parseDataAfterPrefix(
     available: source_input.Range,
     format: FrameFormat,
     prefix_range: source_input.Range,
-    remaining_frames: Count,
 ) Error!DataFrameLayout {
     const descriptor_offset = prefix_range.len;
     const descriptor = try available.byte(descriptor_offset);
@@ -135,7 +146,6 @@ fn parseDataAfterPrefix(
     if (encoded_len > 1)
         try wire_header_range.readExact(1, bytes[1..encoded_len]);
     const header = try frame_header.parse(bytes[0..encoded_len]);
-    try frame_count_limit.requireSlot(remaining_frames);
 
     const header_len = std.math.add(u64, descriptor_offset, encoded_len_u64) catch
         return error.IntegerOverflow;
@@ -161,7 +171,7 @@ pub fn parseDataFrameHeader(
 ) Error!DataFrameLayout {
     const prefix = try parsePrefix(available, format);
     if (prefix.kind != .data) return error.InvalidMagic;
-    return parseDataAfterPrefix(available, format, prefix.range, frame_count_limit.unlimited);
+    return parseDataAfterPrefix(available, format, prefix.range);
 }
 
 /// Parse a single data frame of any supported version. Reject a skippable
@@ -169,35 +179,32 @@ pub fn parseDataFrameHeader(
 pub fn parseSingleFrameHeader(available: source_input.Range, format: FrameFormat) Error!DataHeader {
     const prefix = try parsePrefix(available, format);
     return switch (prefix.kind) {
-        .data => .{ .data = try parseDataAfterPrefix(available, format, prefix.range, frame_count_limit.unlimited) },
-        .legacy => .{ .legacy = try parseLegacyAfterPrefix(available, prefix, frame_count_limit.unlimited) },
+        .data => .{ .data = try parseDataAfterPrefix(available, format, prefix.range) },
+        .legacy => .{ .legacy = try parseLegacyAfterPrefix(available, prefix) },
         .skippable => error.InvalidMagic,
     };
 }
 
-fn parseSkippableAfterPrefix(
-    available: source_input.Range,
-    magic: u32,
-    limits: StreamLimits,
-) Error!SkippableFrameLayout {
+fn readSkippableHeader(available: source_input.Range, magic: u32) Error!SkippableHeader {
     var length_bytes: [4]u8 = undefined;
     try available.readExact(4, &length_bytes);
     var bytes: [frame_skippable.encoded_len]u8 = undefined;
     std.mem.writeInt(u32, bytes[0..4], magic, .little);
     @memcpy(bytes[4..], &length_bytes);
-    const header = try frame_skippable.parse(&bytes);
-    try frame_count_limit.requireSlot(limits.max_frames);
-    try frame_skippable.requirePayload(limits.max_skippable_bytes, header.payload_len);
+    return .{ .available = available, .header = try frame_skippable.parse(&bytes) };
+}
 
-    const payload_len: u64 = header.payload_len;
+fn skippableLayout(skippable: SkippableHeader) Error!SkippableFrameLayout {
+    const available = skippable.available;
+    const payload_len: u64 = skippable.header.payload_len;
     const header_range = try available.subrange(0, frame_skippable.encoded_len);
     const payload = try available.subrange(8, payload_len);
     const frame_len = std.math.add(u64, 8, payload_len) catch
         return error.IntegerOverflow;
     const frame_range = try available.subrange(0, frame_len);
     return .{
-        .magic = magic,
-        .skippable_id = header.id,
+        .magic = skippable.header.magic,
+        .skippable_id = skippable.header.id,
         .frame_range = frame_range,
         .header_range = header_range,
         .payload = payload,
@@ -219,6 +226,15 @@ pub const StreamLimits = struct {
     max_skippable_bytes: Count = std.math.maxInt(Count),
 };
 
+pub const StreamQuota = enum { frames, skippable_bytes };
+
+pub fn refusedQuota(header: StreamElementHeader, limits: StreamLimits) ?StreamQuota {
+    frame_count_limit.requireSlot(limits.max_frames) catch return .frames;
+    if (header == .skippable)
+        frame_skippable.requirePayload(limits.max_skippable_bytes, header.skippable.header.payload_len) catch return .skippable_bytes;
+    return null;
+}
+
 /// Validate the next wire header before enforcing the remaining stream
 /// limits. Admission precedes block parsing and skippable payload bounds.
 pub fn parseStreamElementHeaderWithLimits(
@@ -226,18 +242,30 @@ pub fn parseStreamElementHeaderWithLimits(
     format: FrameFormat,
     limits: StreamLimits,
 ) Error!StreamElement {
+    return admitStreamElementHeader(try readStreamElementHeader(available, format), limits);
+}
+
+pub fn readStreamElementHeader(available: source_input.Range, format: FrameFormat) Error!StreamElementHeader {
     const prefix = try parsePrefix(available, format);
     return switch (prefix.kind) {
-        .data => .{ .data = try parseDataAfterPrefix(available, format, prefix.range, limits.max_frames) },
-        .skippable => |magic| .{ .skippable = try parseSkippableAfterPrefix(available, magic, limits) },
-        .legacy => .{ .legacy = try parseLegacyAfterPrefix(available, prefix, limits.max_frames) },
+        .data => .{ .data = try parseDataAfterPrefix(available, format, prefix.range) },
+        .skippable => |magic| .{ .skippable = try readSkippableHeader(available, magic) },
+        .legacy => .{ .legacy = try parseLegacyAfterPrefix(available, prefix) },
+    };
+}
+
+pub fn admitStreamElementHeader(header: StreamElementHeader, limits: StreamLimits) Error!StreamElement {
+    if (refusedQuota(header, limits) != null) return error.OutputLimitExceeded;
+    return switch (header) {
+        .data => |frame| .{ .data = frame },
+        .legacy => |frame| .{ .legacy = frame },
+        .skippable => |skippable| .{ .skippable = try skippableLayout(skippable) },
     };
 }
 
 fn parseLegacyAfterPrefix(
     available: source_input.Range,
     prefix: Prefix,
-    remaining_frames: Count,
 ) Error!LegacyFrameLayout {
     // The prefix parser already read the magic number. Continue with the
     // descriptor and the rest of the header so a forward-only source adapter
@@ -254,7 +282,6 @@ fn parseLegacyAfterPrefix(
         break :blk size;
     };
     const header = try legacy_frames.frameHeaderOf(version, bytes[0..header_size]);
-    try frame_count_limit.requireSlot(remaining_frames);
 
     const header_range = try available.subrange(0, header_size);
     const blocks = try available.subrange(header_size, available.len - header_size);

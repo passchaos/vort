@@ -51,6 +51,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         pub const BlockResult = union(enum) { block: Block, element: Result };
 
         const FrameAdmissionError = error{ OutputLimitExceeded, OutputTooSmall };
+        pub const FrameAdmissionQuota = source_frame.StreamQuota;
 
         pub const FrameAdmissionFailure = struct {
             reason: FrameAdmissionError,
@@ -58,14 +59,19 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             window_size: ?u64,
             content_size: ?u64,
             dictionary_id: u32,
+            quota: ?FrameAdmissionQuota = null,
+            skippable_id: ?u4 = null,
+            skippable_payload_len: ?u32 = null,
         };
 
-        /// Limits that can change while a data frame header is paused.
+        /// Limits that can change while a frame header is paused.
         pub const FrameAdmissionLimits = struct {
             max_window_size: ?Count = null,
             frame_decoded_max: ?Count = null,
             total_decoded_max: ?Count = null,
             max_block_size: ?usize = null,
+            max_frames: ?Count = null,
+            max_skippable_bytes: ?Count = null,
         };
 
         pub const Snapshot = struct {
@@ -92,7 +98,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             /// Resume from a complete element in the same source range and
             /// destination mapping. Limits include this completed prefix.
             checkpoint: ?Checkpoint = null,
-            /// Retain a data frame header refused by limits or workspace size.
+            /// Retain a frame header refused by limits or workspace size.
             retry_frame_admission_limits: bool = false,
         };
 
@@ -117,7 +123,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         options: Api.StreamOptions,
         frame_state: Api.FrameState = undefined,
         history: history_workspace.Binding = undefined,
-        pending_header: ?source_frame.DataHeader = null,
+        pending_header: ?stream_cursor.Header = null,
         admission_error: ?FrameAdmissionError = null,
         retry_frame_admission_limits: bool,
         dictionary_wait: ?u32 = null,
@@ -159,16 +165,9 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             if (start.format != options.decode.format) return error.InvalidBlockPlan;
             if (start.compressed_offset < range.offset or start.compressed_offset > try range.end())
                 return error.RangeOutOfBounds;
-            if (start.decoded_len > options.decode.total_decoded_max or start.skippable_bytes > options.decode.max_skippable_bytes)
-                return error.OutputLimitExceeded;
+            const limits = try remainingLimits(start, options.decode, false);
             _ = try count.add(options.output_offset, start.decoded_len);
-            const frames_left = try stream_progress.remainingFrames(start, options.decode.max_frames);
-            // Keep cumulative frame counts representable even with no frame cap.
-            const count_room = std.math.maxInt(Count) - start.data_frames - start.skippable_frames;
-            var cursor = stream_cursor.Cursor.initWithLimits(range, start.format, .{
-                .max_frames = @min(frames_left, count_room),
-                .max_skippable_bytes = options.decode.max_skippable_bytes - start.skippable_bytes,
-            });
+            var cursor = stream_cursor.Cursor.initWithLimits(range, start.format, limits);
             cursor.next_offset = start.compressed_offset;
             cursor.skippable_bytes = start.skippable_bytes;
             self.* = .{
@@ -186,22 +185,49 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             };
         }
 
+        fn remainingLimits(start: Checkpoint, options: Api.StreamOptions, reserved_frame: bool) Error!stream_cursor.Limits {
+            if (start.decoded_len > options.total_decoded_max or start.skippable_bytes > options.max_skippable_bytes)
+                return error.OutputLimitExceeded;
+            const frames_left = try stream_progress.remainingFrames(start, options.max_frames);
+            // Keep frame counters representable even when no explicit cap is set.
+            const count_room = std.math.maxInt(Count) - start.data_frames - start.skippable_frames;
+            const available = @min(frames_left, count_room);
+            if (reserved_frame and available == 0) return error.OutputLimitExceeded;
+            return .{
+                .max_frames = available - @intFromBool(reserved_frame),
+                .max_skippable_bytes = options.max_skippable_bytes - start.skippable_bytes,
+            };
+        }
+
         fn validateWorkspace(self: *const Self, workspace: Api.Workspace, options: Api.StreamOptions) Error!void {
             try output_alias.validateOperation(std.mem.asBytes(self), workspace, options);
             const buffers = [_][]const u8{ workspace.history, workspace.staging, workspace.literal_page, workspace.sequence_page, workspace.legacy };
             for (buffers, 0..) |buffer, i| try output_alias.validateRegions(buffer, buffers[i + 1 ..]);
         }
 
-        /// Inspect the refused data frame without reading its header again.
+        /// Inspect the refused frame without reading its header again.
         pub fn frameAdmissionFailure(self: *const Self) ?FrameAdmissionFailure {
             const reason = self.admission_error orelse return null;
-            return switch (self.pending_header.?) {
+            const header = self.pending_header.?;
+            const quota = if (self.cursor.pending()) null else source_frame.refusedQuota(header, self.cursor.remaining_limits);
+            return switch (header) {
+                .skippable => |skippable| .{
+                    .reason = reason,
+                    .frame_input_offset = self.cursor.offset(),
+                    .window_size = null,
+                    .content_size = null,
+                    .dictionary_id = 0,
+                    .quota = quota,
+                    .skippable_id = skippable.header.id,
+                    .skippable_payload_len = skippable.header.payload_len,
+                },
                 inline else => |frame| .{
                     .reason = reason,
                     .frame_input_offset = self.cursor.offset(),
                     .window_size = frame.header.window_size,
                     .content_size = frame.header.content_size,
                     .dictionary_id = frame.header.dictionary_id,
+                    .quota = quota,
                 },
             };
         }
@@ -221,13 +247,16 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             options.frame_decoded_max = limits.frame_decoded_max orelse options.frame_decoded_max;
             options.total_decoded_max = limits.total_decoded_max orelse options.total_decoded_max;
             options.max_block_size = limits.max_block_size orelse options.max_block_size;
+            options.max_frames = limits.max_frames orelse options.max_frames;
+            options.max_skippable_bytes = limits.max_skippable_bytes orelse options.max_skippable_bytes;
             try block_limit.validate(options.max_block_size);
-            if (options.total_decoded_max < self.complete_written) return error.OutputLimitExceeded;
+            const remaining = try remainingLimits(self.checkpoint(), options, self.cursor.pending());
             try self.validateWorkspace(workspace, options);
             if (self.verification) |verification|
                 try self.validateFrameScratch(verification.scratch, workspace, options);
             self.workspace = workspace;
             self.options = options;
+            self.cursor.remaining_limits = remaining;
             self.admission_error = null;
         }
 
@@ -359,39 +388,42 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                     },
                     .none => {
                         if (self.pending_header == null) {
-                            const element = self.cursor.next() catch |err| {
+                            self.pending_header = (self.cursor.readNextHeader() catch |err| {
                                 return if (source_input.isRetryable(err)) err else self.reject(err);
-                            } orelse {
+                            }) orelse {
                                 self.done = true;
                                 return false;
                             };
-                            switch (element) {
-                                .data => |frame| self.pending_header = .{ .data = frame },
-                                .legacy => |frame| self.pending_header = .{ .legacy = frame },
-                                .skippable => {
-                                    count.advance(&self.skippable_frames, 1) catch |err| return self.reject(err);
-                                    return true;
-                                },
-                            }
                         }
                         const header = self.pending_header.?;
-                        self.active = self.openFrame(header) catch |err| {
+                        if (!self.cursor.pending()) {
+                            const element = self.cursor.admitHeader(header) catch |err| {
+                                if (!self.retry_frame_admission_limits and source_input.isRetryable(err)) {
+                                    self.pending_header = null;
+                                    return err;
+                                }
+                                return self.rejectAdmission(err);
+                            };
+                            if (element == .skippable) {
+                                self.pending_header = null;
+                                count.advance(&self.skippable_frames, 1) catch |err| return self.reject(err);
+                                return true;
+                            }
+                        }
+                        const data_header: source_frame.DataHeader = switch (header) {
+                            .data => |frame| .{ .data = frame },
+                            .legacy => |frame| .{ .legacy = frame },
+                            .skippable => unreachable,
+                        };
+                        self.active = self.openFrame(data_header) catch |err| {
                             if (err == error.NeedDictionary or err == error.DictionaryMismatch) {
-                                self.dictionary_wait = switch (header) {
-                                    .data => |frame| frame.header.dictionary_id,
-                                    .legacy => |frame| frame.header.dictionary_id,
+                                self.dictionary_wait = switch (data_header) {
+                                    inline else => |frame| frame.header.dictionary_id,
                                 };
                                 return err;
                             }
                             if (err == error.OutputTooSmall and self.requiredFrameScratchLen() != null) return err;
-                            if (self.retry_frame_admission_limits) switch (err) {
-                                error.OutputLimitExceeded, error.OutputTooSmall => |reason| {
-                                    self.admission_error = reason;
-                                    return reason;
-                                },
-                                else => {},
-                            };
-                            return self.reject(err);
+                            return self.rejectAdmission(err);
                         };
                         self.pending_header = null;
                         self.dictionary_wait = null;
@@ -533,6 +565,17 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         fn reject(self: *Self, err: Error) Error {
             self.failure = err;
             return err;
+        }
+
+        fn rejectAdmission(self: *Self, err: Error) Error {
+            if (self.retry_frame_admission_limits) switch (err) {
+                error.OutputLimitExceeded, error.OutputTooSmall => |reason| {
+                    self.admission_error = reason;
+                    return reason;
+                },
+                else => {},
+            };
+            return self.reject(err);
         }
     };
 }
