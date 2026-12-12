@@ -4422,3 +4422,14 @@ Full-file `x-ray` L19 improves 1.25420x. The initial `dickens`
 point estimate of 0.95740x and independent 1.03301x repeat are
 both retained. All eight caller-buffer controls pass 0.98x.
 [Paired samples, isolation and replay](decode/zstd-source-single-literal-20261213/README.md)
+
+## Zstd Source checksum demand and ring matches (2026-12-13)
+
+`0434c0c` computes a decoded XXH64 on demand and seeds
+dictionary-free cross-block matches directly from the history ring.
+The isolated 64 KiB and 4 KiB Source groups gain 1.11063x and 1.11090x
+with identical retained sizes. They reach 30.62% and 30.76% of
+libzstd 1.6.0. Full-file `x-ray` L19 reaches 1.26418x and
+`ooffice` 1 MiB L19 reaches 1.14722x. The independent caller-buffer
+controls use byte-identical executables and all pass 0.98x.
+[Paired samples and upstream source comparison](decode/zstd-source-hash-ring-20261213/README.md)
