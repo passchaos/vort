@@ -1,4 +1,4 @@
-//! Expose one contiguous segment of newly decoded Brotli history.
+//! Borrowed Brotli output and the decoder's history helpers.
 const std = @import("std");
 const core = @import("../../core.zig");
 const shared = @import("../shared_dictionary.zig");
@@ -7,7 +7,7 @@ const alias = @import("../decode/alias.zig");
 pub const Result = struct {
     progress: core.Progress,
     status: core.StepResult.Status,
-    /// Read-only until the decoder's next mutating call.
+    /// Read-only. The producing method defines the backing storage and lifetime.
     output: []const u8,
 };
 

@@ -101,10 +101,19 @@ For a flush or finish, drive `step("", &.{})` and take the ready bytes.
 Consuming the last ready bytes can acknowledge a fully produced flush or finish.
 If a header, padding, or final marker still needs to be generated, drive
 `step` again. Inspect `snapshot().flush_requested` or `snapshot().done` to
-observe completion. A streamed metadata header can also be taken. Its body
-continues through `stepMetadata`, which copies the supplied metadata
-directly to caller output.
+observe completion. For streamed metadata, call `beginMetadata(len)` and
+drive `stepMetadataBorrowed(body, limit)`. It returns one read-only wire span
+at a time. Preceding data and header spans borrow encoder storage and consume
+no body input. A body span borrows the original input and consumes its length.
+Deliver every returned `output`, including on `need_input`. Keep the input
+unchanged while using the span and consume it before the next mutating call.
+`limit = 0` prepares wire without delivering bytes. Continue until
+`snapshot().metadata_pending` clears. The same request can alternate with
+`stepMetadata` and `takeOutput`.
 
 `run-br-encoder-take-output-diff` checks flush prefixes and complete streams
 against libbrotli's `BrotliEncoderTakeOutput`, with small takes and an
-unrestricted take. [libbrotli encoder output cursor](https://github.com/google/brotli/blob/558fc647cdaf391228d614ca85f711e02e4e583b/c/enc/encode.c#L1745)
+unrestricted take. Its mixed-operation cases also cross-decode plaintext and
+metadata at the emitted boundaries. When the reference library exports
+metadata callbacks, it independently checks the metadata lengths and bodies.
+[libbrotli metadata workflow](https://github.com/google/brotli/blob/558fc647cdaf391228d614ca85f711e02e4e583b/c/enc/encode.c#L1561) · [libbrotli encoder output cursor](https://github.com/google/brotli/blob/558fc647cdaf391228d614ca85f711e02e4e583b/c/enc/encode.c#L1745)

@@ -39,6 +39,7 @@ pub fn Encoder(comptime Codec: type) type {
         pub const Counter = core.StreamCount;
         pub const Error = Codec.Error || memory.Error || error{ InvalidStreamState, SizeMismatch };
         pub const StepOutcome = core.StepOutcome(Error);
+        pub const BorrowedStepResult = @import("../borrowed_output.zig").Result;
         const MetadataStream = struct {
             remaining: usize,
             header_written: bool = false,
@@ -278,6 +279,27 @@ pub fn Encoder(comptime Codec: type) type {
             return self.stepMetadataDetailed(input, output).unwrap();
         }
 
+        /// Drive an active metadata request and deliver one read-only wire
+        /// span. It first borrows preceding wire or the header from the
+        /// encoder, then body bytes directly from `input`. Keep both live and
+        /// unchanged while reading the span, before the next mutating call.
+        /// A zero limit prepares wire without accepting body or delivering bytes.
+        pub fn stepMetadataBorrowed(self: *Self, input: []const u8, limit: usize) Error!BorrowedStepResult {
+            // With no caller output the shared step can prepare wire, but
+            // neither consume metadata nor advance the output counters.
+            const prepared = try self.stepMetadata(input, &.{});
+            if (limit == 0 or prepared.status != .need_output)
+                return .{ .progress = prepared.progress, .status = prepared.status, .output = &.{} };
+
+            const wire = try self.takeOutput(limit);
+            if (wire.len != 0)
+                return .{ .progress = .{ .output_written = wire.len }, .status = .need_output, .output = wire };
+
+            const n = @min(input.len, limit);
+            const delivered = try self.consumeMetadataBody(input.len, n);
+            return .{ .progress = delivered.progress, .status = delivered.status, .output = input[0..n] };
+        }
+
         /// Report delivered wire and consumed metadata body bytes on failure.
         pub fn stepMetadataDetailed(self: *Self, input: []const u8, output: []u8) StepOutcome {
             if (comptime !@hasDecl(Codec, "writeMetadataHeader"))
@@ -479,11 +501,16 @@ pub fn Encoder(comptime Codec: type) type {
         }
 
         fn copyMetadataBody(self: *Self, input: []const u8, output: []u8) Error!core.StepResult {
-            const active = &self.metadata_stream.?;
             const n = @min(input.len, output.len);
-            const total = std.math.add(Counter, self.total_output, @as(Counter, n)) catch return error.IntegerOverflow;
-            const cumulative = std.math.add(Counter, self.stream_output, @as(Counter, n)) catch return error.IntegerOverflow;
+            const delivered = try self.consumeMetadataBody(input.len, n);
             @memcpy(output[0..n], input[0..n]);
+            return delivered;
+        }
+
+        fn consumeMetadataBody(self: *Self, offered: usize, n: usize) Error!core.StepResult {
+            const active = &self.metadata_stream.?;
+            const total = try core.stream_count.addLocal(self.total_output, n);
+            const cumulative = try core.stream_count.addLocal(self.stream_output, n);
             self.total_output = total;
             self.stream_output = cumulative;
             active.remaining -= n;
@@ -492,7 +519,7 @@ pub fn Encoder(comptime Codec: type) type {
                 self.flush_requested = false;
                 self.seal_flush_tail = false;
             }
-            return result(n, n, if (n != input.len) .need_output else .need_input);
+            return result(n, n, if (n != offered) .need_output else .need_input);
         }
 
         fn writeFinal(self: *Self, allocator: std.mem.Allocator) Error!void {
@@ -525,6 +552,7 @@ test {
     _ = @import("lifecycle_borrows_tests.zig");
     _ = @import("finish_metadata_tests.zig");
     _ = @import("metadata_stream_tests.zig");
+    _ = @import("metadata_borrowed_tests.zig");
     _ = @import("step_borrows_tests.zig");
     _ = @import("encoder_take_output_tests.zig");
     _ = @import("encoder_failure_progress_tests.zig");

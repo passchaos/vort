@@ -75,16 +75,17 @@ plaintext or delivered output is not rolled back by an entire-call guarantee.
 ## Streamed body encoding
 
 Stored, planned and static-dictionary incremental encoders also support
-`beginMetadata(len)` followed by `stepMetadata(body, output)`. Use this for
+`beginMetadata(len)` followed by `stepMetadata(body, output)` or
+`stepMetadataBorrowed(body, limit)`. Use this for
 known-length metadata that is produced or delivered in pieces. The request
 first emits any earlier plaintext and the same aligned metadata header as
-`writeMetadata`. Then the encoder copies each consumed body prefix directly
-into caller output. It borrows nothing across calls and does not allocate or
-stage a metadata-sized body. Ordinary block and header workspace may still
-be allocated under the existing encoder policy.
+`writeMetadata`. The copied step writes each consumed body prefix directly
+to caller output. The borrowed step hands back a view of the supplied body
+prefix. Both drive the same request and require only ordinary block and
+header workspace. [Borrow lifetime and progress](brotli-borrowed-output.md#encoder-wire-bytes)
 
-- Admit one block of 0 to 16 MiB. `beginMetadata` only declares the length;
-  even an empty block must be driven through `stepMetadata` to emit its wire.
+- Admit one block of 0 to 16 MiB. `beginMetadata` declares the length.
+  Drive either step to emit its wire, including for an empty block.
 - Use `progress.input_read` to release or reoffer the body prefix, and
   `progress.output_written` to deliver wire bytes. A call may report
   `need_output` after draining preceding wire or the header, even with spare

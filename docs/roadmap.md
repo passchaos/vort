@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Brotli incremental encoders can return streamed metadata bodies directly
+  from caller input, with the same wire and counters as copied steps.
+  [Borrowed metadata output](formats/brotli-borrowed-output.md#encoder-wire-bytes)
 - Gzip callback decoding can stage a member until its CRC and ISIZE pass,
   resume short writes, and restart from the last fully delivered member.
   [Verified gzip delivery](formats/deflate-source-decode.md#delivering-gzip-plaintext-after-member-verification)

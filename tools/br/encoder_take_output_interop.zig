@@ -57,6 +57,7 @@ pub fn main(init: std.process.Init) !void {
             return err;
         };
     }
+    try @import("metadata_take_output_interop.zig").verify(allocator, &stdout.interface, &reference);
     try stdout.interface.print(
         "br_encoder_take_output_interop=ok encoder_version={x} decoder_version={x} quality={d} lgwin={d} prefix={d} plaintext={d}\n",
         .{ encoder_version, decoder_version, quality, window_bits, prefix_size, plaintext.len },
