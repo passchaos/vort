@@ -20,6 +20,7 @@ const legacy_decoder = @import("../legacy/decoder.zig");
 const legacy_stream = @import("../legacy/stream.zig");
 const block_limit = @import("../frame/block_limit.zig");
 const source_frame = @import("frame.zig");
+const source_input = @import("input.zig");
 
 const Count = core.StreamCount;
 const count = core.stream_count;
@@ -133,18 +134,27 @@ pub const LegacyExecutor = struct {
     /// Read and decode the next block. Its output waits for `drain`.
     pub fn execute(self: *LegacyExecutor) Error!void {
         if (self.failure) |err| return err;
-        self.executeBlock() catch |err| {
+        const block = self.loadBlock() catch |err| {
+            if (!source_input.isRetryable(err)) self.failure = err;
+            return err;
+        };
+        self.executeBlock(block) catch |err| {
             self.failure = err;
             return err;
         };
     }
 
-    fn executeBlock(self: *LegacyExecutor) Error!void {
+    fn loadBlock(self: *LegacyExecutor) Error!source_frame.LegacyBlockLayout {
         if (self.phase != .next_block) return error.InvalidStreamState;
         const block = try source_frame.parseLegacyBlockWithLimit(self.frame, self.next_header_offset, self.limits.max_block_size);
         const wire_len = 3 + @as(usize, @intCast(block.payload.len));
         try block.header_range.readExact(0, self.staging[0..3]);
         if (block.payload.len != 0) try block.payload.readExact(0, self.staging[3..wire_len]);
+        return block;
+    }
+
+    fn executeBlock(self: *LegacyExecutor, block: source_frame.LegacyBlockLayout) Error!void {
+        const wire_len = 3 + @as(usize, @intCast(block.payload.len));
         self.next_header_offset = block.next_header_offset;
 
         const history = legacy_stream.History{
@@ -196,8 +206,21 @@ pub const LegacyExecutor = struct {
         @memcpy(output[0..n], block_output[self.drain_offset..][0..n]);
         self.drain_offset += n;
         if (self.drain_offset != self.staged_len) return .{ .written = n, .status = .need_output };
-        self.phase = .next_block;
+        try self.discardCommittedBlock();
         return .{ .written = n, .status = .block_drained };
+    }
+
+    /// Borrow the decoded block until it is released.
+    pub fn committedBytes(self: *const LegacyExecutor) Error![]const u8 {
+        if (self.failure) |err| return err;
+        if (self.phase != .drain) return error.InvalidStreamState;
+        return self.buffers[0..self.staged_len];
+    }
+
+    pub fn discardCommittedBlock(self: *LegacyExecutor) Error!void {
+        if (self.failure) |err| return err;
+        if (self.phase != .drain) return error.InvalidStreamState;
+        self.phase = .next_block;
     }
 
     /// Source offset of the byte after the end mark.

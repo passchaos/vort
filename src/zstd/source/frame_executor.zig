@@ -275,7 +275,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
         }
 
         fn poison(self: *Self, err: Error) void {
-            if (!isRetryableSourceError(err)) self.failure = err;
+            if (!source_input.isRetryable(err)) self.failure = err;
         }
 
         fn executeBlock(self: *Self) Error!void {
@@ -415,10 +415,6 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             self.phase = .done;
         }
     };
-}
-
-fn isRetryableSourceError(err: Error) bool {
-    return err == error.SourceReadFailed or err == error.TruncatedFrame;
 }
 
 fn validateAliases(

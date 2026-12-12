@@ -2519,6 +2519,7 @@ pub const ZstdSourceStreamElement = zstd.SourceStreamElement;
 pub const ZstdSourceStreamDataFrameInfo = zstd.SourceStreamDataFrameInfo;
 pub const ZstdSourceStreamSkippableFrameInfo = zstd.SourceStreamSkippableFrameInfo;
 pub const ZstdSourceStreamCursor = zstd.SourceStreamCursor;
+pub const ZstdSourceSinkDecoder = zstd.SourceSinkDecoder;
 
 test "root Zstd source decode consumer contracts" {
     try @import("tests/zstd_source_decode/root.zig").contracts(@This());

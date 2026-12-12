@@ -1,0 +1,369 @@
+//! Compare the source-to-sink Zstd decoder with libzstd's buffered stream decoder.
+const std = @import("std");
+const vort = @import("vort");
+const zstd = vort.zstd;
+const Runtime = @import("libzstd_runtime.zig").Runtime;
+
+const expect = std.testing.expect;
+const expectEqual = std.testing.expectEqual;
+const expectEqualSlices = std.testing.expectEqualSlices;
+const expectError = std.testing.expectError;
+const reference_version = "1.6.0";
+const block_len = 128 * 1024;
+const input_base: u64 = 0x1_0000_0042;
+const output_base: u64 = 0x2_0000_0031;
+const head_plain = "first checksummed frame\n";
+const tail_plain = "last checksummed frame\n";
+const skip_payload = "side metadata";
+const skip = "\x55\x2a\x4d\x18\x0d\x00\x00\x00" ++ skip_payload;
+const skip_empty = "\x5f\x2a\x4d\x18\x00\x00\x00\x00";
+const long_frame_index = 2;
+const fault_offsets = [_]usize{ head_plain.len + block_len + 2051, head_plain.len + block_len + 2234 };
+const second_block_output_end = head_plain.len + 2 * block_len;
+
+const Producer = enum {
+    libzstd,
+    vort,
+
+    fn encode(self: Producer, runtime: Runtime, allocator: std.mem.Allocator, plain: []const u8, long_frame: bool) ![]const u8 {
+        return switch (self) {
+            .libzstd => runtime.encodeAdvancedAlloc(allocator, plain, .{
+                .content_size = !long_frame,
+                .checksum = true,
+                .window_log = if (long_frame) 17 else null,
+            }),
+            .vort => zstd.encodeFrameWithLevelAndOptionsAlloc(allocator, plain, 3, .{
+                .include_content_size = !long_frame,
+                .content_checksum = true,
+                .window_log = if (long_frame) 17 else null,
+            }),
+        };
+    }
+};
+
+const Boundary = struct { input_end: usize, output_end: usize };
+
+const Fixture = struct {
+    wire: []const u8,
+    plain: []const u8,
+    boundaries: [5]Boundary,
+    second_block_input_end: usize,
+
+    fn init(allocator: std.mem.Allocator, runtime: Runtime, producer: Producer, main_plain: []const u8) !Fixture {
+        const head = try producer.encode(runtime, allocator, head_plain, false);
+        const body = try producer.encode(runtime, allocator, main_plain, true);
+        const tail = try producer.encode(runtime, allocator, tail_plain, false);
+        const wire = try std.mem.concat(allocator, u8, &.{ head, skip, body, skip_empty, tail });
+        const plain = try std.mem.concat(allocator, u8, &.{ head_plain, main_plain, tail_plain });
+        var blocks = try zstd.NativeFrameBlockIterator.init(body);
+        try expectEqual(@as(?u64, null), blocks.header.content_size);
+        try expect(blocks.header.has_checksum);
+        const first = (try blocks.next()) orelse return error.MissingFirstBlock;
+        const second = (try blocks.next()) orelse return error.MissingSecondBlock;
+        const third = (try blocks.next()) orelse return error.MissingFinalBlock;
+        try expect(first.block_type == .compressed and second.block_type == .compressed and third.last);
+        try expectEqual(body.len, blocks.next_header_offset);
+        const body_start = head.len + skip.len;
+        const body_end = body_start + body.len;
+        const body_output_end = head_plain.len + main_plain.len;
+        return .{
+            .wire = wire,
+            .plain = plain,
+            .boundaries = .{
+                .{ .input_end = head.len, .output_end = head_plain.len },
+                .{ .input_end = body_start, .output_end = head_plain.len },
+                .{ .input_end = body_end, .output_end = body_output_end },
+                .{ .input_end = body_end + skip_empty.len, .output_end = body_output_end },
+                .{ .input_end = wire.len, .output_end = plain.len },
+            },
+            .second_block_input_end = body_start + second.next_header_offset,
+        };
+    }
+};
+
+const Reference = struct {
+    const In = extern struct { src: [*]const u8, size: usize, pos: usize = 0 };
+    const Out = extern struct { dst: [*]u8, size: usize, pos: usize = 0 };
+    const DecompressStream = *const fn (*anyopaque, *Out, *In) callconv(.c) usize;
+    const GetErrorCode = *const fn (usize) callconv(.c) c_uint;
+    const checksum_wrong = 22; // ZSTD_error_checksum_wrong in zstd_errors.h.
+
+    runtime: *Runtime,
+    decompress: DecompressStream,
+    get_error_code: GetErrorCode,
+
+    fn init(runtime: *Runtime) !Reference {
+        return .{
+            .runtime = runtime,
+            .decompress = runtime.library.lookup(DecompressStream, "ZSTD_decompressStream") orelse return error.ReferenceUnavailable,
+            .get_error_code = runtime.library.lookup(GetErrorCode, "ZSTD_getErrorCode") orelse return error.ReferenceUnavailable,
+        };
+    }
+
+    const Stream = struct {
+        reference: Reference,
+        context: *anyopaque,
+        input: In,
+        written: usize = 0,
+
+        fn init(reference: Reference, wire: []const u8) !Stream {
+            return .{
+                .reference = reference,
+                .context = reference.runtime.create_dctx() orelse return error.ReferenceUnavailable,
+                .input = .{ .src = wire.ptr, .size = wire.len },
+            };
+        }
+
+        fn deinit(self: Stream) void {
+            _ = self.reference.runtime.free_dctx(self.context);
+        }
+
+        fn step(self: *Stream, output: []u8, limit: usize) !usize {
+            const room = output[self.written..][0..@min(limit, output.len - self.written)];
+            const before = self.input.pos;
+            var out: Out = .{ .dst = room.ptr, .size = room.len };
+            const status = self.reference.decompress(self.context, &out, &self.input);
+            if (self.reference.runtime.is_error(status) != 0) {
+                return if (self.reference.get_error_code(status) == checksum_wrong)
+                    error.ChecksumMismatch
+                else
+                    error.ReferenceDecodeFailed;
+            }
+            if (status != 0 and before == self.input.pos and out.pos == 0) return error.ReferenceDecodeStalled;
+            self.written += out.pos;
+            return status;
+        }
+
+        fn element(self: *Stream, output: []u8, boundary: Boundary) !void {
+            while (try self.step(output, 1021) != 0) {}
+            try expectEqual(boundary.input_end, self.input.pos);
+            try expectEqual(boundary.output_end, self.written);
+        }
+    };
+
+    fn verify(self: Reference, fixture: Fixture, output: []u8) !void {
+        var stream = try Stream.init(self, fixture.wire);
+        defer stream.deinit();
+        for (fixture.boundaries, 0..) |boundary, index| {
+            if (index == long_frame_index) {
+                for (fault_offsets) |offset| {
+                    while (stream.written < offset) {
+                        try expect(try stream.step(output, @min(offset - stream.written, 1021)) != 0);
+                    }
+                    // zdss_flush keeps its input position while draining a partially flushed block.
+                    try expectEqual(fixture.second_block_input_end, stream.input.pos);
+                    try expectEqualSlices(u8, fixture.plain[0..offset], output[0..stream.written]);
+                }
+                // Offer no new input and drain exactly the rest of that block.
+                const available = stream.input.size;
+                stream.input.size = stream.input.pos;
+                const pending = second_block_output_end - stream.written;
+                try expect(try stream.step(output, pending + 1) != 0);
+                try expectEqual(second_block_output_end, stream.written);
+                try expectEqual(fixture.second_block_input_end, stream.input.pos);
+                stream.input.size = available;
+            }
+            try stream.element(output, boundary);
+        }
+        try expectEqualSlices(u8, fixture.plain, output);
+    }
+
+    fn verifyChecksumFailure(self: Reference, fixture: Fixture, wire: []const u8, output: []u8) !void {
+        var stream = try Stream.init(self, wire);
+        defer stream.deinit();
+        for (fixture.boundaries[0..long_frame_index]) |boundary| try stream.element(output, boundary);
+        try expectError(error.ChecksumMismatch, stream.element(output, fixture.boundaries[long_frame_index]));
+        try expect(stream.written >= second_block_output_end);
+        try expectEqualSlices(u8, fixture.plain[0..stream.written], output[0..stream.written]);
+    }
+};
+
+const Source = struct {
+    wire: []const u8,
+    skip_start: usize,
+    reads: usize = 0,
+
+    fn view(self: *Source) vort.ByteSource {
+        // A suffix exists outside the selected span. Any attempt to read it fails.
+        return .{ .context = self, .len = input_base + self.wire.len + 8, .read_at = readAt, .max_read_size = 11 };
+    }
+
+    fn readAt(raw: *anyopaque, absolute: u64, output: []u8) error{SourceReadFailed}!usize {
+        const self: *Source = @ptrCast(@alignCast(raw));
+        self.reads += 1;
+        if (absolute < input_base or absolute - input_base >= self.wire.len) return error.SourceReadFailed;
+        const offset: usize = @intCast(absolute - input_base);
+        const amount = @min(output.len, self.wire.len - offset, 7);
+        const end = offset + amount;
+        if (offset < self.skip_start + skip.len and end > self.skip_start + skip.len - skip_payload.len)
+            return error.SourceReadFailed;
+        @memcpy(output[0..amount], self.wire[offset..end]);
+        return amount;
+    }
+};
+
+const Sink = struct {
+    bytes: []u8,
+    written: usize = 0,
+    fail_at: ?usize = null,
+    failures: usize = 0,
+    finish_calls: usize = 0,
+
+    fn view(self: *Sink) vort.ByteSink {
+        return .{ .context = self, .write_at = writeAt, .set_len = setLen, .max_write_size = 251 };
+    }
+
+    fn writeAt(raw: *anyopaque, offset: u64, input: []const u8) error{SinkWriteFailed}!usize {
+        const self: *Sink = @ptrCast(@alignCast(raw));
+        if (offset != output_base + self.written or input.len > 251) return error.SinkWriteFailed;
+        var amount = @min(input.len, 113);
+        if (self.fail_at) |stop| {
+            if (self.written == stop) {
+                self.failures += 1;
+                return error.SinkWriteFailed;
+            }
+            amount = @min(amount, stop - self.written);
+        }
+        const end = self.written + amount;
+        if (end > self.bytes.len) return error.SinkWriteFailed;
+        @memcpy(self.bytes[self.written..end], input[0..amount]);
+        self.written = end;
+        return amount;
+    }
+
+    fn setLen(raw: *anyopaque, _: u64) error{SinkWriteFailed}!void {
+        const self: *Sink = @ptrCast(@alignCast(raw));
+        self.finish_calls += 1;
+    }
+};
+
+fn verifyVort(fixture: Fixture, wire: []const u8, workspace: zstd.SourceFrameWorkspace, output: []u8, corrupt: bool) !void {
+    var source: Source = .{ .wire = wire, .skip_start = fixture.boundaries[0].input_end };
+    var sink: Sink = .{ .bytes = output };
+    var decoder: vort.ZstdSourceSinkDecoder = undefined;
+    try decoder.init(source.view(), workspace, .{
+        .input_offset = input_base,
+        .input_len = wire.len,
+        .output_offset = output_base,
+    });
+    try expectEqual(input_base, decoder.snapshot().next_input_offset);
+    try expectEqual(output_base, decoder.snapshot().next_output_offset);
+
+    const frame_start = input_base + fixture.boundaries[long_frame_index - 1].input_end;
+    if (corrupt) {
+        try expectError(error.ChecksumMismatch, decoder.pump(sink.view()));
+        const snapshot = decoder.snapshot();
+        try expectEqual(frame_start, snapshot.next_input_offset);
+        try expectEqual(head_plain.len, snapshot.complete_output_written);
+        try expectEqual(fixture.boundaries[long_frame_index].output_end, sink.written);
+        try expectEqual(sink.written, snapshot.output_written);
+        try expectEqual(output_base + sink.written, snapshot.next_output_offset);
+        try expectEqual(0, snapshot.pending_output);
+        try expectEqual(1, snapshot.data_frames);
+        try expectEqual(1, snapshot.skippable_frames);
+        try expectEqual(skip_payload.len, snapshot.skippable_bytes);
+        try expect(!snapshot.done);
+        try expectEqual(0, sink.finish_calls);
+        try expectEqualSlices(u8, fixture.plain[0..sink.written], output[0..sink.written]);
+        return;
+    }
+
+    var reads_at_failure: usize = 0;
+    for (fault_offsets, 1..) |offset, failure| {
+        sink.fail_at = offset;
+        try expectError(error.SinkWriteFailed, decoder.pump(sink.view()));
+        try expectEqual(failure, sink.failures);
+        if (failure == 2) try expectEqual(reads_at_failure, source.reads);
+        reads_at_failure = source.reads;
+
+        const snapshot = decoder.snapshot();
+        try expectEqual(frame_start, snapshot.next_input_offset);
+        try expectEqual(output_base + offset, snapshot.next_output_offset);
+        try expectEqual(offset, snapshot.output_written);
+        try expectEqual(head_plain.len, snapshot.complete_output_written);
+        try expectEqual(second_block_output_end - offset, snapshot.pending_output);
+        try expectEqual(1, snapshot.data_frames);
+        try expectEqual(1, snapshot.skippable_frames);
+        try expectEqual(skip_payload.len, snapshot.skippable_bytes);
+        try expect(!snapshot.done);
+        try expectEqual(offset, sink.written);
+        try expectEqualSlices(u8, fixture.plain[0..offset], output[0..offset]);
+    }
+
+    sink.fail_at = null;
+    const result = try decoder.pump(sink.view());
+    try expectEqual(wire.len, result.input_read);
+    try expectEqual(input_base + wire.len, result.next_input_offset);
+    try expectEqual(output_base + fixture.plain.len, result.next_output_offset);
+    try expectEqual(fixture.plain.len, result.output_written);
+    try expectEqual(3, result.data_frames);
+    try expectEqual(2, result.skippable_frames);
+    try expectEqual(skip_payload.len, result.skippable_bytes);
+    const snapshot = decoder.snapshot();
+    try expect(snapshot.done);
+    try expectEqual(0, snapshot.pending_output);
+    try expectEqual(result.output_written, snapshot.complete_output_written);
+    try expectEqual(fixture.plain.len, sink.written);
+    try expectEqual(0, sink.finish_calls);
+    try expectEqualSlices(u8, fixture.plain, output);
+}
+
+pub fn main(init: std.process.Init) !void {
+    var arena = std.heap.ArenaAllocator.init(init.gpa);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    var args = try std.process.Args.Iterator.initAllocator(init.minimal.args, allocator);
+    defer args.deinit();
+    _ = args.next();
+    const flag = args.next() orelse return error.MissingReferenceLibrary;
+    if (!std.mem.eql(u8, flag, "--libzstd")) return error.UnknownArgument;
+    const path = args.next() orelse return error.MissingReferenceLibrary;
+    if (args.next() != null) return error.UnknownArgument;
+
+    var runtime = try Runtime.openPath(path);
+    defer runtime.deinit();
+    if (!std.mem.eql(u8, runtime.version(), reference_version)) {
+        std.debug.print("Expected libzstd {s}, loaded {s} from {s}\n", .{ reference_version, runtime.version(), path });
+        return error.ReferenceVersionMismatch;
+    }
+    const reference = try Reference.init(&runtime);
+    var stdout_buffer: [1024]u8 = undefined;
+    var stdout = std.Io.File.stdout().writerStreaming(init.io, &stdout_buffer);
+    const out = &stdout.interface;
+    try out.print("libzstd={s} path={s}\n", .{ runtime.version(), path });
+    try out.flush();
+
+    const main_plain = try allocator.alloc(u8, 2 * block_len + 1933);
+    var random = std.Random.DefaultPrng.init(0x9c3aebc93d);
+    const pattern = "service=vort stage=source-sink status=ready\n";
+    for (main_plain, 0..) |*byte, i| {
+        byte.* = if (i % 256 < 16) random.random().int(u8) else pattern[i % pattern.len];
+    }
+    const reference_output = try allocator.alloc(u8, head_plain.len + main_plain.len + tail_plain.len);
+    const output = try allocator.alloc(u8, reference_output.len);
+    var literal_page: [17]u8 = undefined;
+    var sequence_page: [31]u8 = undefined;
+    const workspace: zstd.SourceFrameWorkspace = .{
+        .history = try allocator.alloc(u8, block_len),
+        .staging = try allocator.alloc(u8, block_len),
+        .literal_page = &literal_page,
+        .sequence_page = &sequence_page,
+    };
+
+    for ([_]Producer{ .libzstd, .vort }) |producer| {
+        errdefer std.debug.print("Source-to-sink differential failed for {s} wire\n", .{@tagName(producer)});
+        const fixture = try Fixture.init(allocator, runtime, producer, main_plain);
+        try reference.verify(fixture, reference_output);
+        try verifyVort(fixture, fixture.wire, workspace, output, false);
+        try expectEqualSlices(u8, reference_output, output);
+
+        const damaged = try allocator.dupe(u8, fixture.wire);
+        damaged[fixture.boundaries[long_frame_index].input_end - 1] ^= 0x80;
+        try reference.verifyChecksumFailure(fixture, damaged, reference_output);
+        try verifyVort(fixture, damaged, workspace, output, true);
+        try out.print("producer={s} wire={d} decoded={d} blocks_in_long_frame=3 sink_retries=2 checksum_rejected=true status=ok\n", .{
+            @tagName(producer), fixture.wire.len, fixture.plain.len,
+        });
+        try out.flush();
+    }
+}

@@ -220,6 +220,7 @@ pub fn Facade(comptime Support: type) type {
         // Shared with the seekable source adapter; public facades export only
         // the caller-facing options and operations, not this prepared state.
         pub const FrameState = Support.State;
+        pub const FrameExecutor = frame_executor.Executor(Support.HuffmanCodec, Support.SequenceCodec);
         pub const Parsed = struct {
             frame: source_frame.DataFrameLayout,
             dictionary: ?Support.DecodeDictionary,
@@ -320,7 +321,7 @@ pub fn Facade(comptime Support: type) type {
         /// Start the history ring for a frame of an earlier format and its
         /// executor. A frame that states no window uses the whole history
         /// workspace, and its matches may then fail when they reach further.
-        fn openLegacyFrame(
+        pub fn openLegacyFrame(
             frame: source_frame.LegacyFrameLayout,
             workspace: Workspace,
             options: Options,
@@ -489,10 +490,7 @@ pub fn Facade(comptime Support: type) type {
             container_decoded_size: ?Count,
             history: *history_workspace.Binding,
             state: *Support.State,
-        ) Error!frame_executor.Executor(
-            Support.HuffmanCodec,
-            Support.SequenceCodec,
-        ) {
+        ) Error!FrameExecutor {
             const required_history = try history_workspace.requiredLen(
                 parsed.frame.header.window_size,
                 parsed.dictionary_content.len,
@@ -505,10 +503,7 @@ pub fn Facade(comptime Support: type) type {
                 parsed.dictionary_content.len,
             );
             state.* = try Support.initialState(parsed.dictionary);
-            return frame_executor.Executor(
-                Support.HuffmanCodec,
-                Support.SequenceCodec,
-            ).init(
+            return FrameExecutor.init(
                 parsed.frame,
                 state,
                 history,
@@ -701,7 +696,7 @@ pub fn Facade(comptime Support: type) type {
             return source_input.Range.init(source, 0, source.len);
         }
 
-        fn frameOptions(
+        pub fn frameOptions(
             options: StreamOptions,
             frame_decoded_max: Count,
         ) Options {

@@ -1,0 +1,246 @@
+//! Source-to-sink stream decoding with a retained decoded block across writes.
+const std = @import("std");
+const core = @import("../../core.zig");
+const byte_source = @import("../../io/source.zig");
+const byte_sink = @import("../../io/sink.zig");
+const history_workspace = @import("../decode/history_workspace.zig");
+const block_limit = @import("../frame/block_limit.zig");
+const frame_api = @import("decode_api.zig");
+const legacy = @import("legacy_frame_executor.zig");
+const output_alias = @import("output_alias.zig");
+const source_frame = @import("frame.zig");
+const source_input = @import("input.zig");
+const stream_cursor = @import("stream_cursor.zig");
+
+const Count = core.StreamCount;
+const count = core.stream_count;
+
+pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
+    return struct {
+        const Self = @This();
+        pub const Error = frame_api.Error || byte_sink.Error;
+        pub const Result = struct {
+            input_read: Count,
+            output_written: Count,
+            next_input_offset: u64,
+            next_output_offset: u64,
+            data_frames: Count,
+            skippable_frames: Count,
+            skippable_bytes: Count,
+        };
+
+        pub const Snapshot = struct {
+            /// End of the last completed element, or the beginning of a pending frame.
+            next_input_offset: u64,
+            next_output_offset: u64,
+            /// Bytes acknowledged by the sink, including output of an incomplete frame.
+            output_written: Count,
+            /// Acknowledged output through the last successfully completed data frame.
+            complete_output_written: Count,
+            pending_output: usize,
+            data_frames: Count,
+            skippable_frames: Count,
+            skippable_bytes: Count,
+            done: bool,
+        };
+
+        pub const Options = struct {
+            input_offset: u64 = 0,
+            /// Available bytes at input_offset. Null uses the rest of the source.
+            input_len: ?u64 = null,
+            output_offset: u64 = 0,
+            decode: Api.StreamOptions = .{},
+        };
+
+        const Active = union(enum) {
+            none,
+            current: Api.FrameExecutor,
+            legacy: legacy.LegacyExecutor,
+        };
+
+        location: *const Self,
+        cursor: stream_cursor.Cursor,
+        output_offset: u64,
+        workspace: Api.Workspace,
+        options: Api.StreamOptions,
+        frame_state: Api.FrameState = undefined,
+        history: history_workspace.Binding = undefined,
+        pending_header: ?source_frame.DataHeader = null,
+        dictionary_wait: ?u32 = null,
+        active: Active = .none,
+        pending_output: []const u8 = &.{},
+        written: Count = 0,
+        complete_written: Count = 0,
+        data_frames: Count = 0,
+        skippable_frames: Count = 0,
+        failure: ?Error = null,
+        done: bool = false,
+
+        /// Bind the source and workspaces. Keep this decoder at the same
+        /// address through every pump because an active frame borrows its state.
+        pub fn init(self: *Self, source: byte_source.Source, workspace: Api.Workspace, options: Options) Error!void {
+            try block_limit.validate(options.decode.max_block_size);
+            try output_alias.validateOperation(std.mem.asBytes(self), workspace, options.decode);
+            const buffers = [_][]const u8{ workspace.history, workspace.staging, workspace.literal_page, workspace.sequence_page, workspace.legacy };
+            for (buffers, 0..) |buffer, i| try output_alias.validateRegions(buffer, buffers[i + 1 ..]);
+            if (options.input_offset > source.len) return error.TruncatedFrame;
+            const range = try source_input.Range.init(source, options.input_offset, options.input_len orelse (source.len - options.input_offset));
+            self.* = .{
+                .location = self,
+                .cursor = stream_cursor.Cursor.initWithLimits(range, options.decode.format, .{
+                    .max_frames = options.decode.max_frames,
+                    .max_skippable_bytes = options.decode.max_skippable_bytes,
+                }),
+                .output_offset = options.output_offset,
+                .workspace = workspace,
+                .options = options.decode,
+            };
+        }
+
+        pub fn snapshot(self: *const Self) Snapshot {
+            return .{
+                .next_input_offset = self.cursor.offset(),
+                .next_output_offset = self.output_offset + self.written,
+                .output_written = self.written,
+                .complete_output_written = self.complete_written,
+                .pending_output = self.pending_output.len,
+                .data_frames = self.data_frames,
+                .skippable_frames = self.skippable_frames,
+                .skippable_bytes = self.cursor.skippable_bytes,
+                .done = self.done,
+            };
+        }
+
+        pub fn requiredDictionaryId(self: *const Self) ?u32 {
+            return self.dictionary_wait;
+        }
+
+        /// Bind a fallback for the next frame or resolve a pending ID.
+        /// The configured dictionary set still takes precedence for nonzero IDs.
+        pub fn setDictionary(self: *Self, dictionary: ?Dictionary) Error!void {
+            if (self.location != self or self.done or self.active != .none) return error.InvalidStreamState;
+            if (self.failure) |err| return err;
+            if (self.dictionary_wait) |id| {
+                const proposed = dictionary orelse return error.NeedDictionary;
+                if (proposed.id != id) return error.DictionaryMismatch;
+            }
+            var options = self.options;
+            options.dictionary = dictionary;
+            try output_alias.validateOperation(std.mem.asBytes(self), self.workspace, options);
+            self.options = options;
+            self.dictionary_wait = null;
+        }
+
+        /// Decode the bound range and publish each block through short writes.
+        /// After a callback fails, call again with the same stable sink.
+        pub fn pump(self: *Self, sink: byte_sink.Sink) Error!Result {
+            if (self.location != self) return error.InvalidStreamState;
+            if (self.failure) |err| return err;
+            if (self.done) return self.result();
+            if (sink.max_write_size == 0) return error.SinkWriteFailed;
+
+            while (true) {
+                switch (self.active) {
+                    .current => |*executor| try self.driveFrame(executor, sink),
+                    .legacy => |*executor| try self.driveFrame(executor, sink),
+                    .none => {
+                        if (self.pending_header == null) {
+                            const element = self.cursor.next() catch |err| {
+                                return if (source_input.isRetryable(err)) err else self.reject(err);
+                            } orelse {
+                                self.done = true;
+                                return self.result();
+                            };
+                            switch (element) {
+                                .data => |frame| self.pending_header = .{ .data = frame },
+                                .legacy => |frame| self.pending_header = .{ .legacy = frame },
+                                .skippable => {
+                                    count.advance(&self.skippable_frames, 1) catch |err| return self.reject(err);
+                                    continue;
+                                },
+                            }
+                        }
+                        const header = self.pending_header.?;
+                        self.active = self.openFrame(header) catch |err| {
+                            if (err == error.NeedDictionary or err == error.DictionaryMismatch) {
+                                self.dictionary_wait = switch (header) {
+                                    .data => |frame| frame.header.dictionary_id,
+                                    .legacy => |frame| frame.header.dictionary_id,
+                                };
+                                return err;
+                            }
+                            return self.reject(err);
+                        };
+                        self.pending_header = null;
+                        self.dictionary_wait = null;
+                    },
+                }
+            }
+        }
+
+        fn openFrame(self: *Self, header: source_frame.DataHeader) Error!Active {
+            const remaining = self.options.total_decoded_max - self.complete_written;
+            const options = Api.frameOptions(self.options, @min(self.options.frame_decoded_max, remaining));
+            return switch (header) {
+                .data => |frame| .{ .current = try Api.openFrame(
+                    try Api.admitFrame(frame, options),
+                    self.workspace,
+                    options,
+                    null,
+                    &self.history,
+                    &self.frame_state,
+                ) },
+                .legacy => |frame| .{ .legacy = try Api.openLegacyFrame(frame, self.workspace, options, &self.history) },
+            };
+        }
+
+        fn driveFrame(self: *Self, executor: anytype, sink: byte_sink.Sink) Error!void {
+            while (executor.phase != .done) {
+                if (executor.phase == .drain) {
+                    try self.flushPending(sink);
+                    executor.discardCommittedBlock() catch |err| return self.reject(err);
+                } else {
+                    executor.execute() catch |err| {
+                        return if (executor.failure == null and source_input.isRetryable(err)) err else self.reject(err);
+                    };
+                    if (executor.phase == .drain)
+                        self.pending_output = executor.committedBytes() catch |err| return self.reject(err);
+                }
+            }
+            const end = executor.frameEndOffset() catch |err| return self.reject(err);
+            self.cursor.finishData(end) catch |err| return self.reject(err);
+            count.advance(&self.data_frames, 1) catch |err| return self.reject(err);
+            self.complete_written = self.written;
+            self.active = .none;
+        }
+
+        fn flushPending(self: *Self, sink: byte_sink.Sink) Error!void {
+            while (self.pending_output.len != 0) {
+                const offset = self.output_offset + self.written;
+                const size = count.bounded(std.math.maxInt(u64) - offset, @min(self.pending_output.len, sink.max_write_size));
+                if (size == 0) return self.reject(error.IntegerOverflow);
+                const n = try sink.write_at(sink.context, offset, self.pending_output[0..size]);
+                if (n == 0 or n > size) return error.SinkWriteFailed;
+                self.pending_output = self.pending_output[n..];
+                self.written += count.fromLocal(n);
+            }
+        }
+
+        fn result(self: *const Self) Result {
+            return .{
+                .input_read = self.cursor.offset() - self.cursor.stream.offset,
+                .output_written = self.written,
+                .next_input_offset = self.cursor.offset(),
+                .next_output_offset = self.output_offset + self.written,
+                .data_frames = self.data_frames,
+                .skippable_frames = self.skippable_frames,
+                .skippable_bytes = self.cursor.skippable_bytes,
+            };
+        }
+
+        fn reject(self: *Self, err: Error) Error {
+            self.failure = err;
+            return err;
+        }
+    };
+}

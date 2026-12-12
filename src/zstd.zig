@@ -209,6 +209,10 @@ test "Zstd source stream progress contracts" {
     try @import("zstd/source/decode_progress_tests.zig").contracts(@This());
 }
 
+test "Zstd source sink contracts" {
+    try @import("zstd/source/sink_decode_tests.zig").contracts(@This());
+}
+
 test "Zstd source skippable payload quota contracts" {
     try @import("zstd/source/skippable_limit_tests.zig").contracts(@This());
 }
@@ -5782,6 +5786,7 @@ pub const SourceStreamElement = source_decode_facade.StreamElement;
 pub const SourceStreamDataFrameInfo = source_decode_facade.DataFrameInfo;
 pub const SourceStreamSkippableFrameInfo = source_decode_facade.SkippableFrameInfo;
 pub const SourceStreamCursor = source_decode_facade.Cursor;
+pub const SourceSinkDecoder = @import("zstd/source/sink_decode.zig").Decoder(source_decode_facade, NativeDictionary);
 pub const inspectSourceStream = source_decode_facade.inspectStream;
 pub const decodeSourceStreamInto = source_decode_facade.decodeStreamInto;
 pub const decodeSourceStreamIntoWithProgress = source_decode_facade.decodeStreamIntoWithProgress;

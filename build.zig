@@ -894,6 +894,9 @@ pub fn build(b: *std.Build) void {
     wasm_check_step.dependOn(zstd_history_workspace_gates.compile_wasm);
     const zstd_source_reverse_gates = @import("build/zstd_source_reverse.zig").register(b, target, optimize);
     wasm_check_step.dependOn(zstd_source_reverse_gates.compile_wasm);
+    const zstd_source_sink_wasm = b.step("check-zstd-source-sink-wasm", "Compile Zstd source-to-sink contracts for WASI");
+    @import("build/codec_test_gate.zig").registerGate(b, target, optimize, zstd_source_sink_wasm, "zstd", "zstd-source-sink", "Zstd source sink contracts", "Validate Zstd frame-local source and sink retry");
+    wasm_check_step.dependOn(zstd_source_sink_wasm);
     const zstd_source_seekable_encode_probe = b.addExecutable(.{
         .name = "vort-zstd-source-seekable-encode-probe",
         .root_module = b.createModule(.{
@@ -7519,6 +7522,21 @@ pub fn build(b: *std.Build) void {
     b.step("run-zstd-sequence-literals-diff", "Cross-decode frames encoded from sequences and packed literals")
         .dependOn(&zstd_sequence_literals_diff.step);
 
+    const zstd_source_sink_diff_exe = b.addExecutable(.{
+        .name = "vort-zstd-source-sink-interop",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/zstd/source_sink_interop.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+            .imports = &.{.{ .name = "vort", .module = vort_mod }},
+        }),
+    });
+    const zstd_source_sink_diff = b.addRunArtifact(zstd_source_sink_diff_exe);
+    if (b.args) |args| zstd_source_sink_diff.addArgs(args);
+    b.step("run-zstd-source-sink-diff", "Compare Zstd source-to-sink progress with pinned libzstd")
+        .dependOn(&zstd_source_sink_diff.step);
+
     const zstd_dictionary_trainer_compare_exe = b.addExecutable(.{
         .name = "vort-zstd-dictionary-trainer-compare",
         .root_module = b.createModule(.{
@@ -8629,6 +8647,7 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(&zstd_external_sequence_diff_exe.step);
     check_step.dependOn(&zstd_sequence_producer_diff_exe.step);
     check_step.dependOn(&zstd_sequence_literals_diff_exe.step);
+    check_step.dependOn(&zstd_source_sink_diff_exe.step);
     check_step.dependOn(&zstd_dictionary_trainer_compare_exe.step);
     check_step.dependOn(&zstd_cover_trainer_compare_exe.step);
     check_step.dependOn(&dictionary_train_bench_exe.step);

@@ -4,6 +4,10 @@ const byte_source = @import("../../io/source.zig");
 
 pub const Error = byte_source.Error;
 
+pub fn isRetryable(err: anyerror) bool {
+    return err == error.SourceReadFailed or err == error.TruncatedFrame;
+}
+
 pub const Range = struct {
     source: byte_source.Source,
     offset: u64,

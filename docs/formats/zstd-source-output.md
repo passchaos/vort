@@ -133,6 +133,60 @@ preceding bytes or authenticate the checkpoint. Validation follows the decode
 options including `ignore_checksum`. The existing error-union and append
 interfaces retain their block-publication semantics.
 
+## Resume writes within a frame
+
+`ZstdSourceSinkDecoder` decodes a configured source range to a `ByteSink`.
+It uses the caller-owned `ZstdSourceFrameWorkspace` and retains the current
+frame state in the decoder object. Each sink write borrows the decoded block
+directly from its workspace. The decoder keeps the unwritten span until the
+sink acknowledges it. Keep the decoder at its initialized address, with
+stable source and sink backing, for the duration of the operation.
+
+```zig
+var decoder: vort.ZstdSourceSinkDecoder = undefined;
+try decoder.init(source, workspace, .{
+    .input_offset = stream_offset,
+    .input_len = available_bytes,
+    .output_offset = destination_offset,
+    .decode = .{ .total_decoded_max = output_limit },
+});
+const result = try decoder.pump(sink);
+try sink.finish(result.next_output_offset);
+```
+
+Call `pump` again after `SinkWriteFailed` with the same destination. It will
+finish the retained block before reading another block or its footer. If the
+source returns `SourceReadFailed` or reports EOF inside the range, a retry begins
+with the pending header, block or footer. Earlier committed blocks keep their
+decoded history and acknowledged output. Read and write requests honor the
+callback size limits, and `pump` leaves final sink length to the caller.
+
+`snapshot().output_written` counts all acknowledged bytes. The
+`complete_output_written` counter advances after the corresponding footer
+passes the configured checks. Output from a checksum-failed frame remains in
+the sink and its frame start remains in `snapshot().next_input_offset`.
+Checksum and budget failures are sticky. A pending dictionary request can
+be inspected with `requiredDictionaryId()` and resumed with `setDictionary`
+and `pump`. Configured dictionary-set entries take precedence over the
+fallback for nonzero IDs.
+
+The range can contain standard current and legacy data frames and skippable
+frames. Skippable payload ranges count toward the returned input span and
+quota without being read. Magicless decoding uses the existing stream
+format option. On success the result reports both absolute end offsets,
+and re-polling returns it without invoking callbacks.
+
+The differential uses libzstd 1.6.0's `ZSTD_decompressStream`. Both encoders
+produce three-block checksummed data frames. The comparison exercises
+two interruptions in the second block, concatenation, skippable payloads,
+and a corrupted checksum. [libzstd flush stage](https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress.c#L2320)
+
+```sh
+zig build -j2 test-zstd-source-sink test-zstd-source-sink-wasm
+zig build -j2 -Dtarget=x86-linux test-zstd-source-sink
+zig build -j2 run-zstd-source-sink-diff -- --libzstd /path/to/libzstd.so.1.6.0
+```
+
 ## Publish only complete, verified frames
 
 `zstdDecodeVerifiedSourceStreamIntoWithProgress` adds a separate
