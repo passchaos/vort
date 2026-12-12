@@ -9,6 +9,9 @@ substitute for competitive throughput, ratio, latency or memory evidence.
 
 ## Codec functionality, 2026-12-12
 
+- Zstd callback decoders can retain a refused data frame header and retry
+  with adjusted limits or caller workspaces without replaying the header.
+  [Source frame admission](formats/zstd-source-output.md#retry-a-refused-data-frame-header)
 - Caller-history Brotli incremental and callback decoders accept the same
   compressed length cap and exact size pledge as the owned decoder.
   [Bounded prefix handoff](formats/brotli-prefix-decode.md#bound-the-incremental-prefix)

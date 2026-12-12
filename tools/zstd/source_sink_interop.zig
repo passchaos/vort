@@ -402,6 +402,89 @@ fn verifyCheckpointResume(
     }
 }
 
+fn verifyFrameAdmissionRetry(
+    fixture: Fixture,
+    reference_output: []const u8,
+    workspace: zstd.SourceFrameWorkspace,
+    frame_scratch: ?[]u8,
+    output: []u8,
+) !void {
+    const Decoder = vort.ZstdSourceSinkDecoder;
+    const start = fixture.boundaries[long_frame_index - 1];
+    const end = fixture.boundaries[long_frame_index];
+    const header = try zstd.inspectNativeFrameHeader(fixture.wire[start.input_end..end.input_end]);
+    const first_block = start.input_end + header.payload_offset;
+    var source: Source = .{ .wire = fixture.wire, .skip_start = fixture.boundaries[0].input_end };
+    var sink: Sink = .{ .bytes = output };
+    var decoder: Decoder = undefined;
+    const options: Decoder.Options = .{
+        .input_offset = input_base,
+        .input_len = fixture.wire.len,
+        .output_offset = output_base,
+        .decode = .{ .max_window_size = 1024 },
+        .retry_frame_admission_limits = true,
+    };
+    if (frame_scratch) |scratch| {
+        try decoder.initVerified(source.view(), workspace, scratch, options);
+    } else {
+        try decoder.init(source.view(), workspace, options);
+    }
+    @memset(output, 0);
+
+    for (fixture.boundaries[0..long_frame_index]) |prefix| {
+        const result = (try decoder.pumpNext(sink.view())) orelse return error.MissingElement;
+        try expectEqual(input_base + prefix.input_end, result.next_input_offset);
+        try expectEqual(output_base + prefix.output_end, result.next_output_offset);
+    }
+    const snapshot = decoder.snapshot();
+    const checkpoint = decoder.checkpoint();
+    const prefix_reads = source.reads;
+
+    // Permit only the frame header during the first attempt.
+    source.read_window = .{ .start = start.input_end, .end = first_block };
+    try expectError(error.OutputLimitExceeded, decoder.pumpNext(sink.view()));
+    try expect(source.reads > prefix_reads);
+    try expectEqual(snapshot, decoder.snapshot());
+    try expectEqual(checkpoint, decoder.checkpoint());
+    try expectEqual(start.output_end, sink.written);
+    const failure = decoder.frameAdmissionFailure() orelse return error.MissingFrameAdmissionFailure;
+    try expectEqual(error.OutputLimitExceeded, failure.reason);
+    try expectEqual(input_base + start.input_end, failure.frame_input_offset);
+    try expectEqual(@as(?u64, header.window_size), failure.window_size);
+    try expectEqual(header.content_size, failure.content_size);
+    try expectEqual(header.dictionary_id, failure.dictionary_id);
+
+    // Guard the complete frame header for the rest of the decode.
+    source.read_window = .{ .start = first_block, .end = fixture.wire.len };
+    const header_reads = source.reads;
+    try expectError(error.OutputLimitExceeded, decoder.pumpNext(sink.view()));
+    try decoder.retryFrameAdmission(.{ .max_window_size = header.window_size });
+    try expectEqual(header_reads, source.reads);
+    try expect(decoder.frameAdmissionFailure() == null);
+    try expectEqual(snapshot, decoder.snapshot());
+
+    const result = (try decoder.pumpNext(sink.view())) orelse return error.MissingElement;
+    try expectEqual(Decoder.Result{
+        .input_read = end.input_end,
+        .output_written = end.output_end,
+        .next_input_offset = input_base + end.input_end,
+        .next_output_offset = output_base + end.output_end,
+        .data_frames = 2,
+        .skippable_frames = 1,
+        .skippable_bytes = skip_payload.len,
+    }, result);
+    try expectEqual(end.output_end, sink.written);
+    try expectEqualSlices(u8, reference_output[0..end.output_end], output[0..sink.written]);
+
+    const final = try decoder.pump(sink.view());
+    try expectEqual(input_base + fixture.wire.len, final.next_input_offset);
+    try expectEqual(output_base + reference_output.len, final.next_output_offset);
+    try expectEqual(reference_output.len, sink.written);
+    try expectEqual(0, source.rejected_reads);
+    try expectEqual(0, sink.finish_calls);
+    try expectEqualSlices(u8, reference_output, output);
+}
+
 pub fn main(init: std.process.Init) !void {
     var arena = std.heap.ArenaAllocator.init(init.gpa);
     defer arena.deinit();
@@ -460,6 +543,11 @@ pub fn main(init: std.process.Init) !void {
         try expectEqualSlices(u8, reference_output, output);
         try verifyCheckpointResume(fixture, reference_output, workspace, null, output);
         try verifyCheckpointResume(fixture, reference_output, workspace, frame_scratch, output);
+        if (producer == .libzstd) {
+            try verifyFrameAdmissionRetry(fixture, reference_output, workspace, null, output);
+            try verifyFrameAdmissionRetry(fixture, reference_output, workspace, frame_scratch, output);
+            try out.print("producer=libzstd frame_admission_retry_modes=2 frame_admission_header_replays=0 status=ok\n", .{});
+        }
 
         const damaged = try allocator.dupe(u8, fixture.wire);
         damaged[fixture.boundaries[long_frame_index].input_end - 1] ^= 0x80;

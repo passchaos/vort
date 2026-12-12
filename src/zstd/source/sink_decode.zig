@@ -50,6 +50,24 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
 
         pub const BlockResult = union(enum) { block: Block, element: Result };
 
+        const FrameAdmissionError = error{ OutputLimitExceeded, OutputTooSmall };
+
+        pub const FrameAdmissionFailure = struct {
+            reason: FrameAdmissionError,
+            frame_input_offset: u64,
+            window_size: ?u64,
+            content_size: ?u64,
+            dictionary_id: u32,
+        };
+
+        /// Limits that can change while a data frame header is paused.
+        pub const FrameAdmissionLimits = struct {
+            max_window_size: ?Count = null,
+            frame_decoded_max: ?Count = null,
+            total_decoded_max: ?Count = null,
+            max_block_size: ?usize = null,
+        };
+
         pub const Snapshot = struct {
             /// End of the last completed element, or the beginning of a pending frame.
             next_input_offset: u64,
@@ -74,6 +92,8 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             /// Resume from a complete element in the same source range and
             /// destination mapping. Limits include this completed prefix.
             checkpoint: ?Checkpoint = null,
+            /// Retain a data frame header refused by limits or workspace size.
+            retry_frame_admission_limits: bool = false,
         };
 
         const Active = union(enum) {
@@ -98,6 +118,8 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         frame_state: Api.FrameState = undefined,
         history: history_workspace.Binding = undefined,
         pending_header: ?source_frame.DataHeader = null,
+        admission_error: ?FrameAdmissionError = null,
+        retry_frame_admission_limits: bool,
         dictionary_wait: ?u32 = null,
         active: Active = .none,
         verification: ?Verification = null,
@@ -123,13 +145,11 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
 
         fn initMode(self: *Self, source: byte_source.Source, workspace: Api.Workspace, frame_scratch: ?[]u8, options: Options) Error!void {
             try block_limit.validate(options.decode.max_block_size);
-            try output_alias.validateOperation(std.mem.asBytes(self), workspace, options.decode);
+            try self.validateWorkspace(workspace, options.decode);
             if (frame_scratch) |scratch| {
                 if (options.decode.ignore_checksum) return error.InvalidBlockPlan;
                 try validateFrameScratch(self, scratch, workspace, options.decode);
             }
-            const buffers = [_][]const u8{ workspace.history, workspace.staging, workspace.literal_page, workspace.sequence_page, workspace.legacy };
-            for (buffers, 0..) |buffer, i| try output_alias.validateRegions(buffer, buffers[i + 1 ..]);
             if (options.input_offset > source.len) return error.TruncatedFrame;
             const range = try source_input.Range.init(source, options.input_offset, options.input_len orelse (source.len - options.input_offset));
             const start = options.checkpoint orelse Checkpoint{
@@ -157,12 +177,58 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                 .output_offset = options.output_offset,
                 .workspace = workspace,
                 .options = options.decode,
+                .retry_frame_admission_limits = options.retry_frame_admission_limits,
                 .verification = if (frame_scratch) |scratch| .{ .scratch = scratch } else null,
                 .written = start.decoded_len,
                 .complete_written = start.decoded_len,
                 .data_frames = start.data_frames,
                 .skippable_frames = start.skippable_frames,
             };
+        }
+
+        fn validateWorkspace(self: *const Self, workspace: Api.Workspace, options: Api.StreamOptions) Error!void {
+            try output_alias.validateOperation(std.mem.asBytes(self), workspace, options);
+            const buffers = [_][]const u8{ workspace.history, workspace.staging, workspace.literal_page, workspace.sequence_page, workspace.legacy };
+            for (buffers, 0..) |buffer, i| try output_alias.validateRegions(buffer, buffers[i + 1 ..]);
+        }
+
+        /// Inspect the refused data frame without reading its header again.
+        pub fn frameAdmissionFailure(self: *const Self) ?FrameAdmissionFailure {
+            const reason = self.admission_error orelse return null;
+            return switch (self.pending_header.?) {
+                inline else => |frame| .{
+                    .reason = reason,
+                    .frame_input_offset = self.cursor.offset(),
+                    .window_size = frame.header.window_size,
+                    .content_size = frame.header.content_size,
+                    .dictionary_id = frame.header.dictionary_id,
+                },
+            };
+        }
+
+        /// Rearm a paused header. The next pump retries admission before any
+        /// block reads. The completed prefix still counts against the limits.
+        pub fn retryFrameAdmission(self: *Self, limits: FrameAdmissionLimits) Error!void {
+            return self.retryFrameAdmissionWithWorkspace(limits, self.workspace);
+        }
+
+        /// Rearm the header and change caller workspaces before opening the
+        /// frame. The replacement may reuse parts of the previous workspace.
+        pub fn retryFrameAdmissionWithWorkspace(self: *Self, limits: FrameAdmissionLimits, workspace: Api.Workspace) Error!void {
+            if (self.location != self or self.admission_error == null) return error.InvalidStreamState;
+            var options = self.options;
+            options.max_window_size = limits.max_window_size orelse options.max_window_size;
+            options.frame_decoded_max = limits.frame_decoded_max orelse options.frame_decoded_max;
+            options.total_decoded_max = limits.total_decoded_max orelse options.total_decoded_max;
+            options.max_block_size = limits.max_block_size orelse options.max_block_size;
+            try block_limit.validate(options.max_block_size);
+            if (options.total_decoded_max < self.complete_written) return error.OutputLimitExceeded;
+            try self.validateWorkspace(workspace, options);
+            if (self.verification) |verification|
+                try self.validateFrameScratch(verification.scratch, workspace, options);
+            self.workspace = workspace;
+            self.options = options;
+            self.admission_error = null;
         }
 
         /// Exact capacity for a pledged frame or the lower bound required by
@@ -272,6 +338,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         fn admitPump(self: *const Self, sink: byte_sink.Sink) Error!void {
             if (self.location != self) return error.InvalidStreamState;
             if (self.failure) |err| return err;
+            if (self.admission_error) |err| return err;
             if (!self.done and sink.max_write_size == 0) return error.SinkWriteFailed;
         }
 
@@ -317,6 +384,13 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                                 return err;
                             }
                             if (err == error.OutputTooSmall and self.requiredFrameScratchLen() != null) return err;
+                            if (self.retry_frame_admission_limits) switch (err) {
+                                error.OutputLimitExceeded, error.OutputTooSmall => |reason| {
+                                    self.admission_error = reason;
+                                    return reason;
+                                },
+                                else => {},
+                            };
                             return self.reject(err);
                         };
                         self.pending_header = null;
@@ -334,22 +408,22 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             return switch (header) {
                 .data => |frame| blk: {
                     const admitted = try Api.admitFrame(frame, options);
-                    try self.admitFrameScratch(frame.header.content_size, options.frame_decoded_max);
+                    try self.admitKnownFrameSize(frame.header.content_size, options.frame_decoded_max);
                     break :blk .{ .current = try Api.openFrame(admitted, self.workspace, options, null, &self.history, &self.frame_state) };
                 },
                 .legacy => |frame| blk: {
                     if (frame.version == .v07)
-                        try self.admitFrameScratch(frame.header.content_size, options.frame_decoded_max);
+                        try self.admitKnownFrameSize(frame.header.content_size, options.frame_decoded_max);
                     break :blk .{ .legacy = try Api.openLegacyFrame(frame, self.workspace, options, &self.history) };
                 },
             };
         }
 
-        fn admitFrameScratch(self: *Self, declared: ?Count, limit: Count) Error!void {
-            if (self.verification == null) return;
+        fn admitKnownFrameSize(self: *Self, declared: ?Count, limit: Count) Error!void {
+            if (self.verification == null and !self.retry_frame_admission_limits) return;
             const size = declared orelse return;
             if (size > limit) return error.OutputLimitExceeded;
-            try self.requireFrameScratch(size);
+            if (self.verification != null) try self.requireFrameScratch(size);
         }
 
         fn requireFrameScratch(self: *Self, size: Count) Error!void {

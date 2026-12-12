@@ -165,7 +165,7 @@ callback size limits, and `pump` leaves final sink length to the caller.
 `complete_output_written` counter advances after the corresponding footer
 passes the configured checks. Output from a checksum-failed frame remains in
 the sink and its frame start remains in `snapshot().next_input_offset`.
-Checksum and budget failures are sticky. A pending dictionary request can
+Checksum and budget failures are sticky by default. A pending dictionary request can
 be inspected with `requiredDictionaryId()` and resumed with `setDictionary`
 and `pump`. Configured dictionary-set entries take precedence over the
 fallback for nonzero IDs.
@@ -185,6 +185,32 @@ and a corrupted checksum. [libzstd flush stage](https://github.com/facebook/zstd
 zig build -j2 test-zstd-source-sink test-zstd-source-sink-wasm
 zig build -j2 -Dtarget=x86-linux test-zstd-source-sink
 zig build -j2 run-zstd-source-sink-diff -- --libzstd /path/to/libzstd.so.1.6.0
+```
+
+## Retry a refused data frame header
+
+Set `Options.retry_frame_admission_limits` to retain a data frame header
+when opening it returns `OutputLimitExceeded` or the caller workspace is
+too small. `frameAdmissionFailure()` reports the reason, absolute frame
+start, advertised window and content size when known, and dictionary ID.
+While paused, pumps return the saved error without reading or writing.
+The completed sink checkpoint remains available.
+
+Call `retryFrameAdmission` with the window, per-frame output, total output
+or block limits that need to change. Use `retryFrameAdmissionWithWorkspace`
+to replace the caller workspace at the same boundary. The replacement
+can share parts of the previous workspace and must keep the new regions
+disjoint from each other and all active borrows. Invalid replacement
+options leave the pause intact. The completed output prefix still counts
+against the total limit. The next pump attempts the retained header with
+the new settings and can report a dictionary request or another refusal.
+
+Verified mode uses `replaceFrameScratch` for its publication scratch.
+Corruption, errors while decoding the frame body, frame-count quota and
+skippable-byte quota keep their usual behavior. [Incremental admission retry](zstd-frame-window-limit.md#incremental-admission-retry)
+
+```sh
+zig build -j2 test-zstd-source-sink-admission test-zstd-source-sink-admission-wasm
 ```
 
 ## Pause after a delivered block
