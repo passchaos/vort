@@ -41,6 +41,11 @@ pub const Phase = enum {
     done,
 };
 
+pub const Snapshot = struct {
+    phase: Phase,
+    frame_decoded: Count,
+};
+
 pub const DrainResult = struct {
     written: usize,
     status: Status,
@@ -225,9 +230,19 @@ pub const LegacyExecutor = struct {
         self.phase = .next_block;
     }
 
+    /// The seek table stores the low 32 bits of the full decoded XXH64.
+    pub fn frameContentChecksum(self: *LegacyExecutor) Error!u32 {
+        if (self.phase != .done) return error.InvalidStreamState;
+        return @truncate(self.hasher.final());
+    }
+
     /// Source offset of the byte after the end mark.
     pub fn frameEndOffset(self: *const LegacyExecutor) Error!u64 {
         if (self.phase != .done) return error.InvalidStreamState;
         return self.frame_end_offset;
+    }
+
+    pub fn snapshot(self: *const LegacyExecutor) Snapshot {
+        return .{ .phase = self.phase, .frame_decoded = self.frame_decoded };
     }
 };

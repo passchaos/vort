@@ -197,6 +197,10 @@ test "Zstd source seekable range contracts" {
     try @import("tests/zstd_source_decode/seekable.zig").contracts(SourceSeekableTestSupport);
 }
 
+test "Zstd source seekable legacy range contracts" {
+    try @import("zstd/source/seekable_legacy_tests.zig").contracts(@This());
+}
+
 test "Zstd source seekable dictionary rotation" {
     try @import("tests/zstd_source_decode/seekable_dictionary.zig").contracts(SourceSeekableTestSupport);
 }

@@ -54,13 +54,13 @@ const Selection = struct {
         return std.math.cast(usize, self.end - self.start) orelse error.IntegerOverflow;
     }
 
-    fn frameLayout(self: Selection, table: seek_table.Table) frame.Error!frame.DataFrameLayout {
+    fn frameLayout(self: Selection, table: seek_table.Table) frame.Error!frame.DataHeader {
         const entry = self.entry;
         if (entry.compressed_offset > table.frame_offset or
             entry.compressed_size > table.frame_offset - entry.compressed_offset)
             return error.CorruptFrame;
         const input = try Range.init(table.source, entry.compressed_offset, entry.compressed_size);
-        return frame.parseDataFrameHeader(input, .standard);
+        return frame.parseSingleFrameHeader(input, .standard);
     }
 };
 
@@ -116,6 +116,8 @@ pub const Requirements = struct {
     staging: usize = 0,
     literal_page: usize = 0,
     sequence_page: usize = 0,
+    /// Legacy executor storage aligned to `SourceFrameLegacyWorkspaceAlignment`.
+    legacy: usize = 0,
     /// Largest selected intersection, not the largest full decoded frame.
     range_scratch: usize = 0,
 };
@@ -128,7 +130,7 @@ pub fn Facade(comptime Decode: type) type {
             dictionary_set: @FieldType(Decode.Options, "dictionary_set") = null,
             /// Caps each complete selected frame, even for a one-byte range.
             frame_decoded_max: u64 = std.math.maxInt(u64),
-            /// Reject each selected frame whose advertised window exceeds this limit.
+            /// Caps the advertised window, or the indexed size for legacy frames without a window.
             max_window_size: u64 = std.math.maxInt(u64),
             /// Maximum serialized or regenerated block bytes (1 through 128 KiB).
             max_block_size: usize = block_limit.maximum,
@@ -148,18 +150,30 @@ pub fn Facade(comptime Decode: type) type {
             const scratch_len = try selections.scratchLen(options.frame_decoded_max);
             if (length == 0) return .{};
             const frame_options = frameOptions(options);
-            var needed: Requirements = .{
-                .literal_page = minimum_page_len,
-                .sequence_page = minimum_page_len,
-                .range_scratch = scratch_len,
-            };
+            var needed: Requirements = .{ .range_scratch = scratch_len };
             while (try selections.next()) |part| {
-                const parsed = try admit(part, try part.frameLayout(index.table), frame_options);
-                needed.staging = @max(needed.staging, @min(parsed.frame.header.block_size_max, options.max_block_size));
-                needed.history = @max(needed.history, try history_workspace.requiredLen(
-                    parsed.frame.header.window_size,
-                    parsed.dictionary_content.len,
-                ));
+                switch (try part.frameLayout(index.table)) {
+                    .data => |layout| {
+                        const parsed = try admit(part, layout, frame_options);
+                        needed.staging = @max(needed.staging, @min(layout.header.block_size_max, options.max_block_size));
+                        needed.history = @max(needed.history, try history_workspace.requiredLen(
+                            layout.header.window_size,
+                            parsed.dictionary_content.len,
+                        ));
+                        needed.literal_page = minimum_page_len;
+                        needed.sequence_page = minimum_page_len;
+                    },
+                    .legacy => |layout| {
+                        const window = try legacyWindow(part, layout, frame_options);
+                        const dictionary = try Decode.admitLegacyFrame(layout, frame_options);
+                        needed.staging = @max(needed.staging, options.max_block_size + 3);
+                        needed.history = @max(needed.history, try history_workspace.requiredLen(
+                            window,
+                            if (dictionary) |value| value.content.len else 0,
+                        ));
+                        needed.legacy = Decode.legacyWorkspaceLen();
+                    },
+                }
             }
             return needed;
         }
@@ -297,6 +311,18 @@ pub fn Facade(comptime Decode: type) type {
             return Decode.admitFrame(layout, options);
         }
 
+        fn legacyWindow(part: Selection, layout: frame.LegacyFrameLayout, options: Decode.Options) Error!u64 {
+            const window = layout.header.window_size orelse part.entry.decompressed_size;
+            if (window > options.max_window_size) return error.OutputLimitExceeded;
+            // The v0.6 content size is a hint. Only v0.7 requires equality.
+            if (layout.version == .v07) {
+                if (layout.header.content_size) |size| {
+                    if (size != part.entry.decompressed_size) return error.SizeMismatch;
+                }
+            }
+            return window;
+        }
+
         fn decodeSelection(
             table: seek_table.Table,
             part: Selection,
@@ -305,17 +331,37 @@ pub fn Facade(comptime Decode: type) type {
             options: Decode.Options,
             dictionary_id: ?*?u32,
         ) Error!void {
-            const layout = try part.frameLayout(table);
-            if (dictionary_id) |id| id.* = layout.header.dictionary_id;
-            const parsed = try admit(part, layout, options);
             var history: history_workspace.Binding = undefined;
-            var state: Decode.FrameState = undefined;
-            var executor = try Decode.openFrame(parsed, workspace, options, part.entry.decompressed_size, &history, &state);
+            switch (try part.frameLayout(table)) {
+                .data => |layout| {
+                    if (dictionary_id) |id| id.* = layout.header.dictionary_id;
+                    const parsed = try admit(part, layout, options);
+                    var state: Decode.FrameState = undefined;
+                    var executor = try Decode.openFrame(parsed, workspace, options, part.entry.decompressed_size, &history, &state);
+                    try drainSelection(part, scratch, &executor, try layout.available.end());
+                },
+                .legacy => |layout| {
+                    if (dictionary_id) |id| id.* = layout.header.dictionary_id;
+                    const window = try legacyWindow(part, layout, options);
+                    var frame_workspace = workspace;
+                    if (layout.header.window_size == null) {
+                        const len = try history_workspace.requiredLen(window, 0);
+                        if (workspace.history.len < len) return error.OutputTooSmall;
+                        frame_workspace.history = workspace.history[0..len];
+                    }
+                    var executor = try Decode.openLegacyFrame(layout, frame_workspace, options, &history);
+                    try drainSelection(part, scratch, &executor, try layout.available.end());
+                },
+            }
+        }
+
+        fn drainSelection(part: Selection, scratch: []u8, executor: anytype, expected_end: u64) Error!void {
             var copied: usize = 0;
-            while (true) {
+            const frame_decoded = while (true) {
                 const snapshot = executor.snapshot();
+                if (snapshot.frame_decoded > part.entry.decompressed_size) return error.SizeMismatch;
                 switch (snapshot.phase) {
-                    .done => break,
+                    .done => break snapshot.frame_decoded,
                     .drain => {
                         const bytes = try executor.committedBytes();
                         const block_start = snapshot.frame_decoded - bytes.len;
@@ -331,9 +377,9 @@ pub fn Facade(comptime Decode: type) type {
                     },
                     else => try executor.execute(),
                 }
-            }
-            if (state.frame_decoded != part.entry.decompressed_size or copied != scratch.len or
-                try executor.frameEndOffset() != try parsed.frame.available.end())
+            };
+            if (frame_decoded != part.entry.decompressed_size or copied != scratch.len or
+                try executor.frameEndOffset() != expected_end)
                 return error.SizeMismatch;
             if (part.entry.checksum) |expected| {
                 if (try executor.frameContentChecksum() != expected) return error.ChecksumMismatch;

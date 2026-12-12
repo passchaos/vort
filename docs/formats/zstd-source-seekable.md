@@ -16,8 +16,8 @@ without buffering the full input or output, use the [source-backed writer](zstd-
    type `ZstdNativeSeekTableEntry`; a failed build can leave tentative entries
    in that storage, but does not return an index.
 3. `zstdSourceSeekableRangeRequirements(index, offset, length, options)` reads
-   only the selected data-frame headers and reports the exact minimum sizes of
-   the four `ZstdSourceFrameWorkspace` slices and the separate range scratch.
+   only the selected data-frame headers and reports the sizes of the required
+   `ZstdSourceFrameWorkspace` slices and the separate range scratch.
    Callers that already have appropriately sized buffers can skip this step.
 4. `zstdDecodeSourceSeekableRangeInto(index, offset, output, workspace,
    range_scratch, options)` writes exactly `output.len` plaintext bytes on
@@ -42,7 +42,8 @@ Only entries intersecting the requested plaintext range are decoded. An empty
 range, including one at the end of the stream, needs no workspace and reads no
 frames. Out-of-bounds ranges return `RangeOutOfBounds`; zero-output entries
 (including skippable or empty frames) and unselected entries are not inspected.
-Each selected entry must contain exactly one standard Zstd data frame, and its
+Each selected entry must contain exactly one current Zstd data frame or a
+supported legacy frame (v0.1 through v0.7), and its
 actual compressed end and decoded length must match the seek table. Both the
 frame checksum and seek-table checksum are verified when present, including if
 the requested range ends well before the frame ends. There is no verification
@@ -60,9 +61,11 @@ partial write of a frame that did pass verification.
 
 All intermediate storage is caller-owned. Only the largest **selected
 intersection** is required in `range_scratch`, not the full decoded frame.
-The workspace retains the declared frame history (plus selected dictionary
-history), one decoded block and two bounded entropy pages. There is no
-full compressed-frame buffer. The library publishes an intersection after
+The workspace retains frame history including any selected dictionary, staging
+for one block, and bounded entropy pages for current-format frames. A legacy
+selection uses the returned `legacy` size for the aligned `workspace.legacy`
+slice. Use `vort.zstd.SourceFrameLegacyWorkspaceAlignment` when allocating it.
+The library publishes an intersection after
 verifying its complete frame; if a later frame fails, earlier verified ranges
 remain written, and the failing frame's output stays untouched. Scratch and
 workspace contents are unspecified after a failure.
@@ -96,7 +99,9 @@ unchanged for callers that do not need this information.
 
 `frame_decoded_max` applies to each full selected frame and is checked against
 the index before frame reads; `max_window_size` is checked at each selected
-frame's header before dictionary lookup or block reads. Supply a dictionary
+frame's header before dictionary lookup or block reads. For v0.1 through
+v0.3, which lack a declared window, use the indexed decoded size as the
+conservative history bound subject to `max_window_size`. Supply a dictionary
 catalog for declared IDs and/or a fallback dictionary for ID-less frames (or
 IDs absent from the catalog). Keep the source and index storage stable.
 The output, range scratch and workspace slices must be disjoint from each
@@ -112,7 +117,10 @@ passed 2,662 range comparisons against known plaintext through the upstream
 check read isolation, exact-range sizing, and publication after checksum and
 size verification. The contiguous seekable APIs and wire format are unchanged.
 
-The same gate exercises rotation between two full dictionaries trained by
+The same gate exercises mixed current and legacy frames, including a
+range crossing both boundaries and checksum and size failure without
+publication of the failed frame. It also exercises rotation between two
+full dictionaries trained by
 upstream libzstd 1.6.0, with independently verified checksummed data frames.
 The [fixture oracle](../../tools/zstd/source_seekable_dictionary_fixture.c)
 also verifies refusal when the dictionary is missing or its ID is correct but

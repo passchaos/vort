@@ -87,6 +87,8 @@ pub fn decodeFile(init: std.process.Init, args: *std.process.Args.Iterator, stdo
     defer init.gpa.free(literal_page);
     const sequence_page = try init.gpa.alloc(u8, needed.sequence_page);
     defer init.gpa.free(sequence_page);
+    const legacy_workspace = try init.gpa.alignedAlloc(u8, vort.zstd.SourceFrameLegacyWorkspaceAlignment, needed.legacy);
+    defer init.gpa.free(legacy_workspace);
     const range_scratch = try init.gpa.alloc(u8, needed.range_scratch);
     defer init.gpa.free(range_scratch);
     const workspace: vort.ZstdSourceFrameWorkspace = .{
@@ -94,6 +96,7 @@ pub fn decodeFile(init: std.process.Init, args: *std.process.Args.Iterator, stdo
         .staging = staging,
         .literal_page = literal_page,
         .sequence_page = sequence_page,
+        .legacy = legacy_workspace,
     };
 
     if (stream_files.isStdio(output_path)) {

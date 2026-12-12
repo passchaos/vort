@@ -392,7 +392,7 @@ pub fn Facade(comptime Support: type) type {
             return fallback;
         }
 
-        fn admitLegacyFrame(frame: source_frame.LegacyFrameLayout, options: anytype) Error!?Support.DecodeDictionary {
+        pub fn admitLegacyFrame(frame: source_frame.LegacyFrameLayout, options: anytype) Error!?Support.DecodeDictionary {
             // v0.1 to v0.3 support neither a dictionary nor a declared window.
             const window = frame.header.window_size orelse return null;
             if (window > options.max_window_size) return error.OutputLimitExceeded;
