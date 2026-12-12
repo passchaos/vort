@@ -4380,3 +4380,13 @@ Source path reaches 13.72% of libzstd 1.6.0 on the 64 KiB matrix.
 The next structural target is reuse of grouped FSE reads over the resident
 sequence page.
 [Raw paired samples, verification and replay](decode/zstd-source-combined-20261213/README.md)
+
+## Zstd Source resident groups and sequence loop (2026-12-13)
+
+`81e1071` adopts cached field groups, steady sequence execution and
+the exact current-block match path. Relative to `68bbd82`, the accepted
+64 KiB matrix rises from 169.66 to 233.52 MiB/s, a 1.37635x gain. The
+small-I/O lane reaches 1.34799x, with minimum caller-buffer control
+0.99154x. The first trial's 0.97861x Brotli control and the complete
+recheck remain available in the same evidence package.
+[Paired samples and replay](decode/zstd-source-grouped-20261213/README.md)
