@@ -41,7 +41,11 @@ const Producer = enum {
     }
 };
 
-const Boundary = struct { input_end: usize, output_end: usize };
+const Boundary = struct {
+    input_end: usize,
+    output_end: usize,
+    skippable_payload_len: ?usize = null,
+};
 
 const Fixture = struct {
     wire: []const u8,
@@ -71,9 +75,9 @@ const Fixture = struct {
             .plain = plain,
             .boundaries = .{
                 .{ .input_end = head.len, .output_end = head_plain.len },
-                .{ .input_end = body_start, .output_end = head_plain.len },
+                .{ .input_end = body_start, .output_end = head_plain.len, .skippable_payload_len = skip_payload.len },
                 .{ .input_end = body_end, .output_end = body_output_end },
-                .{ .input_end = body_end + skip_empty.len, .output_end = body_output_end },
+                .{ .input_end = body_end + skip_empty.len, .output_end = body_output_end, .skippable_payload_len = 0 },
                 .{ .input_end = wire.len, .output_end = plain.len },
             },
             .second_block_input_end = body_start + second.next_header_offset,
@@ -181,7 +185,9 @@ const Reference = struct {
 const Source = struct {
     wire: []const u8,
     skip_start: usize,
+    read_window: ?struct { start: usize, end: usize } = null,
     reads: usize = 0,
+    rejected_reads: usize = 0,
 
     fn view(self: *Source) vort.ByteSource {
         // A suffix exists outside the selected span. Any attempt to read it fails.
@@ -191,12 +197,23 @@ const Source = struct {
     fn readAt(raw: *anyopaque, absolute: u64, output: []u8) error{SourceReadFailed}!usize {
         const self: *Source = @ptrCast(@alignCast(raw));
         self.reads += 1;
-        if (absolute < input_base or absolute - input_base >= self.wire.len) return error.SourceReadFailed;
+        if (absolute < input_base or absolute - input_base >= self.wire.len) {
+            self.rejected_reads += 1;
+            return error.SourceReadFailed;
+        }
         const offset: usize = @intCast(absolute - input_base);
+        if (self.read_window) |window| {
+            if (offset < window.start or offset >= window.end or output.len > window.end - offset) {
+                self.rejected_reads += 1;
+                return error.SourceReadFailed;
+            }
+        }
         const amount = @min(output.len, self.wire.len - offset, 7);
         const end = offset + amount;
-        if (offset < self.skip_start + skip.len and end > self.skip_start + skip.len - skip_payload.len)
+        if (offset < self.skip_start + skip.len and end > self.skip_start + skip.len - skip_payload.len) {
+            self.rejected_reads += 1;
             return error.SourceReadFailed;
+        }
         @memcpy(output[0..amount], self.wire[offset..end]);
         return amount;
     }
@@ -308,6 +325,83 @@ fn verifyVort(fixture: Fixture, wire: []const u8, workspace: zstd.SourceFrameWor
     try expectEqualSlices(u8, fixture.plain, output);
 }
 
+fn verifyCheckpointResume(
+    fixture: Fixture,
+    reference_output: []const u8,
+    workspace: zstd.SourceFrameWorkspace,
+    frame_scratch: ?[]u8,
+    output: []u8,
+) !void {
+    const Decoder = vort.ZstdSourceSinkDecoder;
+    var source: Source = .{ .wire = fixture.wire, .skip_start = fixture.boundaries[0].input_end };
+    var sink: Sink = .{ .bytes = output };
+    @memset(output, 0);
+    var decoders: [2]Decoder = undefined;
+    var options: Decoder.Options = .{
+        .input_offset = input_base,
+        .input_len = fixture.wire.len,
+        .output_offset = output_base,
+        .decode = .{
+            .max_frames = fixture.boundaries.len,
+            .max_skippable_bytes = skip_payload.len,
+            .total_decoded_max = fixture.plain.len,
+        },
+    };
+
+    for (0..fixture.boundaries.len + 1) |index| {
+        const start = options.checkpoint orelse zstd.SourceStreamCheckpoint{ .compressed_offset = input_base };
+        const boundary = if (index < fixture.boundaries.len) fixture.boundaries[index] else null;
+        // Only this element is readable. At EOF the window is empty.
+        source.read_window = .{
+            .start = @intCast(start.compressed_offset - input_base),
+            .end = if (boundary) |end| end.input_end else fixture.wire.len,
+        };
+        const previous_reads = source.reads;
+        const decoder = &decoders[index % decoders.len];
+        if (frame_scratch) |scratch| {
+            try decoder.initVerified(source.view(), workspace, scratch, options);
+        } else {
+            try decoder.init(source.view(), workspace, options);
+        }
+        try expectEqual(previous_reads, source.reads);
+        try expectEqual(start, decoder.checkpoint());
+        try expectEqual(output_base + start.decoded_len, decoder.snapshot().next_output_offset);
+
+        const end = boundary orelse {
+            try expectEqual(@as(?Decoder.Result, null), try decoder.pumpNext(sink.view()));
+            try expect(decoder.snapshot().done);
+            try expectEqual(previous_reads, source.reads);
+            try expectEqual(start, decoder.checkpoint());
+            try expectEqual(fixture.plain.len, sink.written);
+            try expectEqual(0, sink.finish_calls);
+            break;
+        };
+        const expected: zstd.SourceStreamCheckpoint = .{
+            .compressed_offset = input_base + end.input_end,
+            .decoded_len = end.output_end,
+            .data_frames = start.data_frames + @intFromBool(end.skippable_payload_len == null),
+            .skippable_frames = start.skippable_frames + @intFromBool(end.skippable_payload_len != null),
+            .skippable_bytes = start.skippable_bytes + (end.skippable_payload_len orelse 0),
+        };
+        const result = (try decoder.pumpNext(sink.view())) orelse return error.MissingElement;
+        try expectEqual(Decoder.Result{
+            .input_read = end.input_end,
+            .output_written = expected.decoded_len,
+            .next_input_offset = expected.compressed_offset,
+            .next_output_offset = output_base + expected.decoded_len,
+            .data_frames = expected.data_frames,
+            .skippable_frames = expected.skippable_frames,
+            .skippable_bytes = expected.skippable_bytes,
+        }, result);
+        try expectEqual(0, source.rejected_reads);
+        try expectEqual(end.output_end, sink.written);
+        try expectEqualSlices(u8, reference_output[0..end.output_end], output[0..sink.written]);
+        const checkpoint = decoder.checkpoint();
+        try expectEqual(expected, checkpoint);
+        options.checkpoint = checkpoint;
+    }
+}
+
 pub fn main(init: std.process.Init) !void {
     var arena = std.heap.ArenaAllocator.init(init.gpa);
     defer arena.deinit();
@@ -341,6 +435,7 @@ pub fn main(init: std.process.Init) !void {
     }
     const reference_output = try allocator.alloc(u8, head_plain.len + main_plain.len + tail_plain.len);
     const output = try allocator.alloc(u8, reference_output.len);
+    const frame_scratch = try allocator.alloc(u8, main_plain.len);
     var literal_page: [17]u8 = undefined;
     var sequence_page: [31]u8 = undefined;
     const workspace: zstd.SourceFrameWorkspace = .{
@@ -356,13 +451,15 @@ pub fn main(init: std.process.Init) !void {
         try reference.verify(fixture, reference_output);
         try verifyVort(fixture, fixture.wire, workspace, output, false);
         try expectEqualSlices(u8, reference_output, output);
+        try verifyCheckpointResume(fixture, reference_output, workspace, null, output);
+        try verifyCheckpointResume(fixture, reference_output, workspace, frame_scratch, output);
 
         const damaged = try allocator.dupe(u8, fixture.wire);
         damaged[fixture.boundaries[long_frame_index].input_end - 1] ^= 0x80;
         try reference.verifyChecksumFailure(fixture, damaged, reference_output);
         try verifyVort(fixture, damaged, workspace, output, true);
-        try out.print("producer={s} wire={d} decoded={d} blocks_in_long_frame=3 sink_retries=2 checksum_rejected=true status=ok\n", .{
-            @tagName(producer), fixture.wire.len, fixture.plain.len,
+        try out.print("producer={s} wire={d} decoded={d} blocks_in_long_frame=3 sink_retries=2 checksum_rejected=true checkpoint_elements={d} checkpoint_modes=2 status=ok\n", .{
+            @tagName(producer), fixture.wire.len, fixture.plain.len, fixture.boundaries.len,
         });
         try out.flush();
     }

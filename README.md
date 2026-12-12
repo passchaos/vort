@@ -131,7 +131,7 @@ The library is under active development. Its current capabilities include:
   compressed input buffer,
   [source-to-sink decode](docs/formats/zstd-source-output.md#resume-writes-within-a-frame)
   with resumable short writes, frame-local source retry, and optional verified
-  frame publication,
+  frame publication, plus saved element-boundary checkpoints,
   caller-owned encode/decode-into/append, incremental raw/RLE frame encode with optional pledged content size and Dictionary_ID metadata, reusable native scratch encoder/decoder APIs, a persistent bounded single-frame parallel encoder with owned caller input, flush/finish, dictionaries, skippables, exact failed progress and explicit ZIP integration, plus a reusable level-aware frame encoder that preserves adaptive selection policy while retaining primary scratch,
   used by downstream
   projects such as `../mcap` so compression algorithms stay centralized in

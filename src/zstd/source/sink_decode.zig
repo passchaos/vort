@@ -11,6 +11,7 @@ const output_alias = @import("output_alias.zig");
 const source_frame = @import("frame.zig");
 const source_input = @import("input.zig");
 const stream_cursor = @import("stream_cursor.zig");
+const stream_progress = @import("stream_progress.zig");
 
 const Count = core.StreamCount;
 const count = core.stream_count;
@@ -19,8 +20,11 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
     return struct {
         const Self = @This();
         pub const Error = frame_api.Error || byte_sink.Error;
+        pub const Checkpoint = Api.StreamCheckpoint;
         pub const Result = struct {
+            /// Compressed span since the original range start.
             input_read: Count,
+            /// Acknowledged bytes since output_offset, including the checkpoint.
             output_written: Count,
             next_input_offset: u64,
             next_output_offset: u64,
@@ -50,6 +54,9 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             input_len: ?u64 = null,
             output_offset: u64 = 0,
             decode: Api.StreamOptions = .{},
+            /// Resume from a complete element in the same source range and
+            /// destination mapping. Limits include this completed prefix.
+            checkpoint: ?Checkpoint = null,
         };
 
         const Active = union(enum) {
@@ -108,16 +115,36 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             for (buffers, 0..) |buffer, i| try output_alias.validateRegions(buffer, buffers[i + 1 ..]);
             if (options.input_offset > source.len) return error.TruncatedFrame;
             const range = try source_input.Range.init(source, options.input_offset, options.input_len orelse (source.len - options.input_offset));
+            const start = options.checkpoint orelse Checkpoint{
+                .compressed_offset = range.offset,
+                .format = options.decode.format,
+            };
+            if (start.format != options.decode.format) return error.InvalidBlockPlan;
+            if (start.compressed_offset < range.offset or start.compressed_offset > try range.end())
+                return error.RangeOutOfBounds;
+            if (start.decoded_len > options.decode.total_decoded_max or start.skippable_bytes > options.decode.max_skippable_bytes)
+                return error.OutputLimitExceeded;
+            _ = try count.add(options.output_offset, start.decoded_len);
+            const frames_left = try stream_progress.remainingFrames(start, options.decode.max_frames);
+            // Keep cumulative frame counts representable even with no frame cap.
+            const count_room = std.math.maxInt(Count) - start.data_frames - start.skippable_frames;
+            var cursor = stream_cursor.Cursor.initWithLimits(range, start.format, .{
+                .max_frames = @min(frames_left, count_room),
+                .max_skippable_bytes = options.decode.max_skippable_bytes - start.skippable_bytes,
+            });
+            cursor.next_offset = start.compressed_offset;
+            cursor.skippable_bytes = start.skippable_bytes;
             self.* = .{
                 .location = self,
-                .cursor = stream_cursor.Cursor.initWithLimits(range, options.decode.format, .{
-                    .max_frames = options.decode.max_frames,
-                    .max_skippable_bytes = options.decode.max_skippable_bytes,
-                }),
+                .cursor = cursor,
                 .output_offset = options.output_offset,
                 .workspace = workspace,
                 .options = options.decode,
                 .verification = if (frame_scratch) |scratch| .{ .scratch = scratch } else null,
+                .written = start.decoded_len,
+                .complete_written = start.decoded_len,
+                .data_frames = start.data_frames,
+                .skippable_frames = start.skippable_frames,
             };
         }
 
@@ -162,6 +189,19 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
             };
         }
 
+        /// Capture the last completely acknowledged element boundary.
+        /// Resuming at this boundary replays any partially written frame.
+        pub fn checkpoint(self: *const Self) Checkpoint {
+            return .{
+                .compressed_offset = self.cursor.offset(),
+                .decoded_len = self.complete_written,
+                .data_frames = self.data_frames,
+                .skippable_frames = self.skippable_frames,
+                .skippable_bytes = self.cursor.skippable_bytes,
+                .format = self.options.format,
+            };
+        }
+
         pub fn requiredDictionaryId(self: *const Self) ?u32 {
             return self.dictionary_wait;
         }
@@ -187,11 +227,26 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
         /// Decode the bound range and publish each block through short writes.
         /// After a callback fails, call again with the same stable sink.
         pub fn pump(self: *Self, sink: byte_sink.Sink) Error!Result {
+            try self.admitPump(sink);
+            while (try self.driveElement(sink)) {}
+            return self.result();
+        }
+
+        /// Complete one data frame or skippable element and report cumulative
+        /// progress. Null indicates that the bound range has ended.
+        pub fn pumpNext(self: *Self, sink: byte_sink.Sink) Error!?Result {
+            try self.admitPump(sink);
+            return if (try self.driveElement(sink)) self.result() else null;
+        }
+
+        fn admitPump(self: *const Self, sink: byte_sink.Sink) Error!void {
             if (self.location != self) return error.InvalidStreamState;
             if (self.failure) |err| return err;
-            if (self.done) return self.result();
-            if (sink.max_write_size == 0) return error.SinkWriteFailed;
+            if (!self.done and sink.max_write_size == 0) return error.SinkWriteFailed;
+        }
 
+        fn driveElement(self: *Self, sink: byte_sink.Sink) Error!bool {
+            if (self.done) return false;
             while (true) {
                 switch (self.active) {
                     .current => |*executor| try self.driveFrame(executor, sink),
@@ -206,14 +261,14 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                                 return if (source_input.isRetryable(err)) err else self.reject(err);
                             } orelse {
                                 self.done = true;
-                                return self.result();
+                                return false;
                             };
                             switch (element) {
                                 .data => |frame| self.pending_header = .{ .data = frame },
                                 .legacy => |frame| self.pending_header = .{ .legacy = frame },
                                 .skippable => {
                                     count.advance(&self.skippable_frames, 1) catch |err| return self.reject(err);
-                                    continue;
+                                    return true;
                                 },
                             }
                         }
@@ -233,6 +288,7 @@ pub fn Decoder(comptime Api: type, comptime Dictionary: type) type {
                         self.dictionary_wait = null;
                     },
                 }
+                if (self.active == .none) return true;
             }
         }
 

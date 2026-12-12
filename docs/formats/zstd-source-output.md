@@ -187,6 +187,45 @@ zig build -j2 -Dtarget=x86-linux test-zstd-source-sink
 zig build -j2 run-zstd-source-sink-diff -- --libzstd /path/to/libzstd.so.1.6.0
 ```
 
+## Resume from a saved sink checkpoint
+
+`ZstdSourceSinkDecoder.pumpNext` advances through one complete data frame or
+skippable element. It returns the cumulative result at that boundary or
+`null` when the range ends. After the sink makes the completed plaintext
+durable, persist the fields returned by `checkpoint()`, together with the
+source identity and original source range and sink mapping.
+
+Restore the checkpoint in `Options.checkpoint` with the same stable source,
+`input_offset`, `input_len`, format and `output_offset`. Both `init` and
+`initVerified` accept this option. Supply fresh workspaces and any required
+dictionaries. The resumed decoder starts reading at the checkpoint's
+compressed offset and writing at `output_offset + checkpoint.decoded_len`.
+Results and snapshots include the restored prefix in their cumulative counts.
+
+```zig
+var options = original_options;
+options.checkpoint = saved_checkpoint;
+var resumed: vort.ZstdSourceSinkDecoder = undefined;
+try resumed.initVerified(source, workspace, frame_scratch, options);
+const result = try resumed.pump(sink);
+```
+
+Use a checkpoint from the same trusted source. A partially written frame
+remains outside the checkpoint, so a new decoder replays that frame and
+overwrites any uncommitted suffix in the sink. The resumed budget includes
+completed decoded bytes, data and skippable frame counts and the skippable
+payload total. Initialization validates the checkpoint's range, format,
+limits and output address before invoking callbacks. The checkpoint
+retains offsets and counts, so earlier frames rely on the application's
+persisted source, publication and verification policy.
+
+The libzstd 1.6.0 differential restores a new decoder at three data-frame
+boundaries, two skippable boundaries and EOF in both publication modes.
+
+```sh
+zig build -j2 test-zstd-source-sink-checkpoint test-zstd-source-sink-checkpoint-wasm
+```
+
 ## Publish only complete, verified frames
 
 `ZstdSourceSinkDecoder.initVerified` stages one decoded frame in
