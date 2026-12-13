@@ -433,6 +433,17 @@ cohort, with history output enabled, measures 0.81684x over
 adds 78 sink calls while Source callback counts match. Match-helper
 and memcpy samples grow in the diagnostic profile.
 
+## Zstd Source bounded matches in segmented history, 2026-12-14
+
+The [bounded-copy variant](decode/zstd-source-segmented-history-fast-20261214/README.md)
+reaches 1.02522x across all 24 staged-history-option rows with
+zero additional history blocks. The 20 compact-admitted rows
+reach 1.02811x. The decoder state adds 72 bytes and the sink
+has 78 additional calls from the seams. The Source probes verify
+all bytes and the same read counts, and Debug passes 103 tests.
+The weakest row is `x-ray` L19 at 0.97728x with its co-timed
+reference at 0.97053x.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
