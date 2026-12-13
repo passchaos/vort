@@ -4573,3 +4573,15 @@ independent repeat, which then stops at the isolation limit. The probe
 and replay are archived. The follow-up keeps the generic Source value
 at its original size and gives libzstd the same resident input.
 [Resident and ordinary callback evidence](decode/zstd-source-resident-block-20261213/README.md)
+
+### Resident Source adapter and same-residency libzstd comparison
+
+The resident adapter preserves the original Source value and decoder
+state size. With resident input on both sides, Vort reaches
+513.88 MiB/s against 1,132.90 MiB/s for pinned libzstd 1.6.0 on 24
+full-file conditions. The separate Vort A/B measures 1.17379x on the
+resident matrix and 0.90410x on the ordinary callback matrix. The
+ordinary staged text section shrinks from 7,243 to 399 bytes when the
+compiler outlines its sequence loop. The next variant restores the
+loop to that section and tests whether the callback throughput recovers.
+[Same-residency results and ordinary Source controls](decode/zstd-source-resident-wrapper-20261213/README.md)
