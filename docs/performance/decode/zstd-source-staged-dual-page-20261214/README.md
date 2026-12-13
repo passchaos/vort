@@ -40,8 +40,25 @@ capacity and Vort output callback counts.
 The 132-test Debug Source gate and ReleaseFast probe build
 pass. Tests cover bounded short-read retry, insufficient
 sequence-page capacity, a corrupt Huffman stream and a
-surplus byte before the reverse sequence stream. The
-full-file matrix and cross-lifecycle controls are pending.
+surplus byte before the reverse sequence stream.
+
+## Full-file matrix
+
+All 24 frozen Silesia L3/L19 wires qualify on CPU 10
+with the same workspace, callback caps and compressed
+bytes. The buffered staged geometric mean rises from
+635.42 to 672.65 MiB/s, or 1.05859x [1.05442, 1.06290],
+and reaches 59.57% of libzstd. The full `x-ray` L3 and
+L19 rows are 1.87763x and 1.25136x versus the baseline,
+at 72.32% and 52.42% of libzstd.
+
+`nci` L19 is the only initial point below 0.98x at
+0.94171x, with co-timed libzstd at 0.97878x. The
+normalized fused sequence loop matches the baseline.
+The buffered staged entry has changed register allocation
+and branch layout at the same instruction-section size.
+The isolated low-row retime and cross-lifecycle controls
+are in progress. [Full estimates](full/aggregate.json) · [Disassembly](full/disassembly.json)
 
 ```sh
 epoch=docs/performance/decode/zstd-source-staged-dual-page-20261214
@@ -50,4 +67,9 @@ copy=$(mktemp -d)
 tar -xJf "$epoch/raw.tar.xz" -C "$copy"
 bash "$copy/replay-pilot.sh"
 cmp "$copy/pilot-review.json" "$epoch/aggregate.json"
+(cd "$epoch/full" && sha256sum -c SHA256SUMS)
+full=$(mktemp -d)
+tar -xJf "$epoch/full/raw.tar.xz" -C "$full"
+bash "$full/replay.sh"
+cmp "$full/aggregate.json" "$epoch/full/aggregate.json"
 ```
