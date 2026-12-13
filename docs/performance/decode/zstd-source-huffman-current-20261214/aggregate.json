@@ -1,0 +1,1185 @@
+{
+  "segment": {
+    "baseline_executable_sha256": "fb7f6fd34aada80b773736223c5fd9df906da08a640dc2f4cdb50e929e5ebf58",
+    "candidate_executable_sha256": "6f98bd69a7379f28491439b7c48d2741b8fb6cf22c8a882a988928735cb6c4cc",
+    "cpu": 2,
+    "geomean": 0.9844386000000678,
+    "scenarios": {
+      "default-1m/65536/zstd/x-ray/1048576/3": {
+        "candidate_over_baseline": 0.9991603579834368,
+        "candidate_over_libzstd": 0.4171041609913843,
+        "ci95": [
+          0.9941328867889676,
+          1.004207923290418
+        ],
+        "retained": 1329856
+      },
+      "default-64k/65536/zstd/sao/65536/3": {
+        "candidate_over_baseline": 0.964853468442905,
+        "candidate_over_libzstd": 0.36941494090380106,
+        "ci95": [
+          0.9630229898759753,
+          0.9668202761689593
+        ],
+        "retained": 281280
+      },
+      "default-64k/65536/zstd/x-ray/65536/3": {
+        "candidate_over_baseline": 0.9895713615915466,
+        "candidate_over_libzstd": 0.3723515975035854,
+        "ci95": [
+          0.9867092748940682,
+          0.9924483448899911
+        ],
+        "retained": 281280
+      },
+      "default-full/65536/zstd/ooffice/full/19": {
+        "candidate_over_baseline": 0.9765496667229999,
+        "candidate_over_libzstd": 0.4497153443835387,
+        "ci95": [
+          0.9729889736339481,
+          0.9798064344179127
+        ],
+        "retained": 6433472
+      },
+      "default-full/65536/zstd/ooffice/full/3": {
+        "candidate_over_baseline": 0.9985087351310988,
+        "candidate_over_libzstd": 0.42865177543153893,
+        "ci95": [
+          0.991422067892715,
+          1.0053339732929802
+        ],
+        "retained": 2378432
+      },
+      "default-full/65536/zstd/sao/full/3": {
+        "candidate_over_baseline": 0.972490753820992,
+        "candidate_over_libzstd": 0.38764516489209194,
+        "ci95": [
+          0.9640819685051487,
+          0.9812501990061657
+        ],
+        "retained": 2378432
+      },
+      "default-full/65536/zstd/x-ray/full/19": {
+        "candidate_over_baseline": 0.9780412841236781,
+        "candidate_over_libzstd": 0.5260647485207967,
+        "ci95": [
+          0.9667450691721815,
+          0.9891496402011967
+        ],
+        "retained": 8669888
+      },
+      "default-full/65536/zstd/x-ray/full/3": {
+        "candidate_over_baseline": 0.9954310092783878,
+        "candidate_over_libzstd": 0.4346506935973127,
+        "ci95": [
+          0.9883195011595484,
+          1.0035048901509038
+        ],
+        "retained": 2378432
+      },
+      "default-full/65536/zstd/xml/full/19": {
+        "candidate_over_baseline": 0.9859479611974186,
+        "candidate_over_libzstd": 0.5302471153642337,
+        "ci95": [
+          0.9807989692349935,
+          0.9911202546587448
+        ],
+        "retained": 5626560
+      }
+    },
+    "sibling_cpu": 10,
+    "source": "f0d1da3ce8d59d8f2ee0cededdcd870be6a8aa15"
+  },
+  "expanded": {
+    "baseline_executable_sha256": "fb7f6fd34aada80b773736223c5fd9df906da08a640dc2f4cdb50e929e5ebf58",
+    "candidate_executable_sha256": "c825af0638ac96ab7ad5ffd5b3828f04553bb5546afe00c52bb6c4518f37010f",
+    "cpu": 7,
+    "geomean": 1.1297040831783056,
+    "scenarios": {
+      "default-1m/65536/zstd/x-ray/1048576/3": {
+        "candidate_over_baseline": 1.4172793797045302,
+        "candidate_over_libzstd": 0.6310875835564163,
+        "ci95": [
+          1.4071694446152792,
+          1.4273328373864316
+        ],
+        "retained": 1329856
+      },
+      "default-64k/65536/zstd/sao/65536/3": {
+        "candidate_over_baseline": 1.0233044053278242,
+        "candidate_over_libzstd": 0.6830619240958019,
+        "ci95": [
+          1.0205414294677428,
+          1.026217992705648
+        ],
+        "retained": 281280
+      },
+      "default-64k/65536/zstd/x-ray/65536/3": {
+        "candidate_over_baseline": 1.0003969840599995,
+        "candidate_over_libzstd": 0.8421725311505198,
+        "ci95": [
+          0.99679045132364,
+          1.0040584871491138
+        ],
+        "retained": 281280
+      },
+      "default-full/65536/zstd/mozilla/full/19": {
+        "candidate_over_baseline": 1.017461762450663,
+        "candidate_over_libzstd": 0.5610970777521825,
+        "ci95": [
+          1.0064927181887904,
+          1.0286529927047539
+        ],
+        "retained": 8669888
+      },
+      "default-full/65536/zstd/ooffice/full/19": {
+        "candidate_over_baseline": 1.0413136192254526,
+        "candidate_over_libzstd": 0.5688321374728836,
+        "ci95": [
+          1.0339191757133654,
+          1.048489150514039
+        ],
+        "retained": 6433472
+      },
+      "default-full/65536/zstd/ooffice/full/3": {
+        "candidate_over_baseline": 1.2032433491439565,
+        "candidate_over_libzstd": 0.5943470202583944,
+        "ci95": [
+          1.196442888006721,
+          1.2103152153753123
+        ],
+        "retained": 2378432
+      },
+      "default-full/65536/zstd/sao/full/3": {
+        "candidate_over_baseline": 1.0266286753536724,
+        "candidate_over_libzstd": 0.5996360264725707,
+        "ci95": [
+          1.0180962898799457,
+          1.035975128781994
+        ],
+        "retained": 2378432
+      },
+      "default-full/65536/zstd/x-ray/full/19": {
+        "candidate_over_baseline": 1.0924152456959162,
+        "candidate_over_libzstd": 0.5747295688219101,
+        "ci95": [
+          1.0840262830915546,
+          1.1019311817649522
+        ],
+        "retained": 8669888
+      },
+      "default-full/65536/zstd/x-ray/full/3": {
+        "candidate_over_baseline": 1.4447587779081135,
+        "candidate_over_libzstd": 0.6452667447438613,
+        "ci95": [
+          1.431344698668072,
+          1.4594203789345022
+        ],
+        "retained": 2378432
+      }
+    },
+    "sibling_cpu": 15,
+    "source": "407aec9af49797cbfb97e53e105bfb889e434a1d"
+  },
+  "expanded_full": {
+    "below_floor": [
+      "default-full/65536/zstd/dickens/full/19",
+      "default-full/65536/zstd/osdb/full/3"
+    ],
+    "geomean": 1.0423179368628233,
+    "missing": [],
+    "reference_geomean": 0.5956516209784618,
+    "rows": {
+      "default-full/65536/zstd/dickens/full/19": {
+        "candidate_over_baseline": 0.959904374023388,
+        "candidate_over_libzstd": 0.5982999187111592,
+        "ci95": [
+          0.92604769749576,
+          0.9859246929257606
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 0.9317186115999001,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/dickens/full/3": {
+        "candidate_over_baseline": 1.0126369216761317,
+        "candidate_over_libzstd": 0.5853143895872249,
+        "ci95": [
+          1.0079365445412956,
+          1.017114220335607
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.004053309285688,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/mozilla/full/19": {
+        "candidate_over_baseline": 1.0637751080913602,
+        "candidate_over_libzstd": 0.5671766152913535,
+        "ci95": [
+          1.0483795318967266,
+          1.080561867181196
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 0.9767820436581053,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/mozilla/full/3": {
+        "candidate_over_baseline": 1.074103937461948,
+        "candidate_over_libzstd": 0.6002867726380371,
+        "ci95": [
+          1.0576075673585694,
+          1.0917985702054425
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.0036714826587902,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/mr/full/19": {
+        "candidate_over_baseline": 1.0059836063966416,
+        "candidate_over_libzstd": 0.5815229227411868,
+        "ci95": [
+          0.9944678351048206,
+          1.019781846325599
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 0.9838952191880473,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/mr/full/3": {
+        "candidate_over_baseline": 1.0370376024753312,
+        "candidate_over_libzstd": 0.5662279824910944,
+        "ci95": [
+          1.0186410338276213,
+          1.0633195221847709
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.013729060316549,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/nci/full/19": {
+        "candidate_over_baseline": 1.0182753168346002,
+        "candidate_over_libzstd": 0.6541687254339378,
+        "ci95": [
+          0.9864941630435446,
+          1.044408868878765
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 0.9681724661563649,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/nci/full/3": {
+        "candidate_over_baseline": 1.0545792074155014,
+        "candidate_over_libzstd": 0.6535166777557683,
+        "ci95": [
+          1.0352470848241997,
+          1.077031764914848
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.0221264802573389,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/ooffice/full/19": {
+        "candidate_over_baseline": 1.0465172047297129,
+        "candidate_over_libzstd": 0.5446822935810472,
+        "ci95": [
+          1.0393647423272565,
+          1.0529700993403146
+        ],
+        "paired_workspace_bytes": 6433472,
+        "reference_drift": 1.01487213379068,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/ooffice/full/3": {
+        "candidate_over_baseline": 1.215676237084951,
+        "candidate_over_libzstd": 0.5980106039348209,
+        "ci95": [
+          1.2069147529387318,
+          1.226725222521335
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9974075093932082,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/osdb/full/19": {
+        "candidate_over_baseline": 0.9939653169917804,
+        "candidate_over_libzstd": 0.6235879268127051,
+        "ci95": [
+          0.9810325806813541,
+          1.0069403358848503
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 1.0027135029581589,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/osdb/full/3": {
+        "candidate_over_baseline": 0.9676417451572843,
+        "candidate_over_libzstd": 0.6474381791435391,
+        "ci95": [
+          0.9426850204034846,
+          0.9903477105811714
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9692076029453479,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/reymont/full/19": {
+        "candidate_over_baseline": 0.9932136446527816,
+        "candidate_over_libzstd": 0.5857802746390632,
+        "ci95": [
+          0.9900295606560823,
+          0.9963579872321173
+        ],
+        "paired_workspace_bytes": 6908482,
+        "reference_drift": 1.0062916805250957,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/reymont/full/3": {
+        "candidate_over_baseline": 1.0047339342617587,
+        "candidate_over_libzstd": 0.5866357536620279,
+        "ci95": [
+          0.9959241940624589,
+          1.0137587393324479
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9975970298238441,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/samba/full/19": {
+        "candidate_over_baseline": 1.0285935944941638,
+        "candidate_over_libzstd": 0.5735307248408003,
+        "ci95": [
+          1.0087392164774398,
+          1.0568921175582895
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 1.0178781065193834,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/samba/full/3": {
+        "candidate_over_baseline": 1.0393101282858708,
+        "candidate_over_libzstd": 0.616357896980523,
+        "ci95": [
+          1.028999510535639,
+          1.0537919520789296
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.0172062429869095,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/sao/full/19": {
+        "candidate_over_baseline": 1.0349697748332314,
+        "candidate_over_libzstd": 0.5579006273541102,
+        "ci95": [
+          0.999622080582265,
+          1.0610970011229726
+        ],
+        "paired_workspace_bytes": 7533224,
+        "reference_drift": 0.972967259698254,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/sao/full/3": {
+        "candidate_over_baseline": 1.0544813324627214,
+        "candidate_over_libzstd": 0.5959841504399839,
+        "ci95": [
+          1.0313217412863007,
+          1.0903859136520935
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9943168795192537,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/webster/full/19": {
+        "candidate_over_baseline": 0.9856979470044608,
+        "candidate_over_libzstd": 0.6099972462028675,
+        "ci95": [
+          0.9406718974848214,
+          1.0284892591232266
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 1.0009042210994585,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/webster/full/3": {
+        "candidate_over_baseline": 1.0051596661953615,
+        "candidate_over_libzstd": 0.599920599920485,
+        "ci95": [
+          0.992437877105979,
+          1.0145566475454035
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9986228587178501,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/x-ray/full/19": {
+        "candidate_over_baseline": 1.0307942377147967,
+        "candidate_over_libzstd": 0.5426251261930813,
+        "ci95": [
+          0.9874399429232276,
+          1.0688477846985283
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 0.9924291238344033,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/x-ray/full/3": {
+        "candidate_over_baseline": 1.4382163322944563,
+        "candidate_over_libzstd": 0.642631749582351,
+        "ci95": [
+          1.4269543450843252,
+          1.4482661836950668
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9845838010790341,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/xml/full/19": {
+        "candidate_over_baseline": 1.0132434128726495,
+        "candidate_over_libzstd": 0.5572944989721063,
+        "ci95": [
+          1.0037919241819562,
+          1.0227838947464103
+        ],
+        "paired_workspace_bytes": 5626560,
+        "reference_drift": 1.0069114961424175,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/xml/full/3": {
+        "candidate_over_baseline": 1.0249651049831905,
+        "candidate_over_libzstd": 0.6276606491329354,
+        "ci95": [
+          1.0101214241361827,
+          1.0385702213479326
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.014576386581063,
+        "stage": "buffered-full"
+      }
+    },
+    "stage": "buffered-full",
+    "windows": [
+      {
+        "cpu": 10,
+        "qualified_rows": 24,
+        "sibling_cpu": 2,
+        "stage": "buffered-full"
+      }
+    ]
+  },
+  "compact": {
+    "below_floor": [],
+    "geomean": 1.1200102661064468,
+    "missing": [],
+    "reference_geomean": 0.6167998217807542,
+    "rows": {
+      "default-1m/65536/zstd/x-ray/1048576/3": {
+        "candidate_over_baseline": 1.4235198802857034,
+        "candidate_over_libzstd": 0.6070013757980063,
+        "ci95": [
+          1.4163223923471207,
+          1.431051945456383
+        ],
+        "paired_workspace_bytes": 1329856,
+        "reference_drift": 1.004643172510403,
+        "stage": "staged-screen-remaining"
+      },
+      "default-64k/65536/zstd/sao/65536/3": {
+        "candidate_over_baseline": 0.9920488734544646,
+        "candidate_over_libzstd": 0.6691603761897309,
+        "ci95": [
+          0.9864227005467292,
+          0.9982594463822896
+        ],
+        "paired_workspace_bytes": 281280,
+        "reference_drift": 0.9932953210082411,
+        "stage": "staged-screen-remaining"
+      },
+      "default-64k/65536/zstd/x-ray/65536/3": {
+        "candidate_over_baseline": 0.9966940771539252,
+        "candidate_over_libzstd": 0.8474103167396166,
+        "ci95": [
+          0.9938721267641755,
+          0.9994405858733313
+        ],
+        "paired_workspace_bytes": 281280,
+        "reference_drift": 0.9931304350025123,
+        "stage": "staged-screen"
+      },
+      "default-full/65536/zstd/mozilla/full/19": {
+        "candidate_over_baseline": 1.0078234078423012,
+        "candidate_over_libzstd": 0.5420954976727158,
+        "ci95": [
+          0.9963007564917763,
+          1.0201329560701033
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 1.0008786452240013,
+        "stage": "staged-screen"
+      },
+      "default-full/65536/zstd/ooffice/full/19": {
+        "candidate_over_baseline": 1.0109896224600274,
+        "candidate_over_libzstd": 0.5428594378681886,
+        "ci95": [
+          1.0028437106344146,
+          1.0194398624691943
+        ],
+        "paired_workspace_bytes": 6433472,
+        "reference_drift": 0.9803379043969188,
+        "stage": "staged-screen"
+      },
+      "default-full/65536/zstd/ooffice/full/3": {
+        "candidate_over_baseline": 1.1686328762814955,
+        "candidate_over_libzstd": 0.5801006556353258,
+        "ci95": [
+          1.1620580257937374,
+          1.1742193730586177
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9927601130174815,
+        "stage": "staged-screen"
+      },
+      "default-full/65536/zstd/sao/full/3": {
+        "candidate_over_baseline": 1.0193140399645684,
+        "candidate_over_libzstd": 0.5913234084625654,
+        "ci95": [
+          1.0115556015332963,
+          1.0271410005015489
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.0030290694569657,
+        "stage": "staged-screen"
+      },
+      "default-full/65536/zstd/x-ray/full/19": {
+        "candidate_over_baseline": 1.0747233690830633,
+        "candidate_over_libzstd": 0.5568122507325038,
+        "ci95": [
+          1.0668972457368244,
+          1.0828896789232287
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 1.015738343552246,
+        "stage": "staged-screen"
+      },
+      "default-full/65536/zstd/x-ray/full/3": {
+        "candidate_over_baseline": 1.510516979629597,
+        "candidate_over_libzstd": 0.667857971858903,
+        "ci95": [
+          1.4975007261282804,
+          1.524035578885352
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.0050082589368108,
+        "stage": "staged-screen"
+      }
+    },
+    "stage": "staged-screen",
+    "windows": [
+      {
+        "cpu": 3,
+        "qualified_rows": 7,
+        "sibling_cpu": 11,
+        "stage": "staged-screen"
+      },
+      {
+        "cpu": 14,
+        "qualified_rows": 2,
+        "sibling_cpu": 6,
+        "stage": "staged-screen-remaining"
+      }
+    ]
+  },
+  "compact_full": {
+    "below_floor": [
+      "default-full/65536/zstd/mr/full/19",
+      "default-full/65536/zstd/nci/full/19",
+      "default-full/65536/zstd/ooffice/full/19"
+    ],
+    "geomean": 1.027243745352648,
+    "missing": [],
+    "reference_geomean": 0.5924046607527171,
+    "rows": {
+      "default-full/65536/zstd/dickens/full/19": {
+        "candidate_over_baseline": 1.0335721287077475,
+        "candidate_over_libzstd": 0.6006862022878384,
+        "ci95": [
+          1.006345300594266,
+          1.0813032751044251
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 1.0349796856291347,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/dickens/full/3": {
+        "candidate_over_baseline": 0.9989061352527024,
+        "candidate_over_libzstd": 0.585320529792228,
+        "ci95": [
+          0.9955847576245451,
+          1.0024944585749116
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9944598632549386,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/mozilla/full/19": {
+        "candidate_over_baseline": 0.9969381279340706,
+        "candidate_over_libzstd": 0.5397525437829628,
+        "ci95": [
+          0.9847761639653679,
+          1.005300839188336
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 0.9909200649616143,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/mozilla/full/3": {
+        "candidate_over_baseline": 1.018466296658565,
+        "candidate_over_libzstd": 0.5809608601393076,
+        "ci95": [
+          1.0048557884297833,
+          1.0317453125057503
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9988675763053502,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/mr/full/19": {
+        "candidate_over_baseline": 0.9771966058979713,
+        "candidate_over_libzstd": 0.5976318543129414,
+        "ci95": [
+          0.9588752877718147,
+          0.9915898961735542
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 0.9630882778863133,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/mr/full/3": {
+        "candidate_over_baseline": 0.9977808631404014,
+        "candidate_over_libzstd": 0.5586197422189765,
+        "ci95": [
+          0.9920187961782385,
+          1.0038421244717215
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.001829833318374,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/nci/full/19": {
+        "candidate_over_baseline": 0.9693512817825413,
+        "candidate_over_libzstd": 0.6268411546124045,
+        "ci95": [
+          0.9387356191804782,
+          1.0043051320271477
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 1.012931636824635,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/nci/full/3": {
+        "candidate_over_baseline": 1.0105385095283632,
+        "candidate_over_libzstd": 0.6406207101923725,
+        "ci95": [
+          1.0032027219705766,
+          1.0171887650400167
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.994011783702939,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/ooffice/full/19": {
+        "candidate_over_baseline": 0.9574502783462806,
+        "candidate_over_libzstd": 0.5299938900865503,
+        "ci95": [
+          0.9335062105025592,
+          0.9757602960084257
+        ],
+        "paired_workspace_bytes": 6433472,
+        "reference_drift": 0.9593766731886652,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/ooffice/full/3": {
+        "candidate_over_baseline": 1.1728149223598594,
+        "candidate_over_libzstd": 0.5818254105299554,
+        "ci95": [
+          1.1697403189338262,
+          1.1758028328521402
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9984570538074168,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/osdb/full/19": {
+        "candidate_over_baseline": 1.0157808422760193,
+        "candidate_over_libzstd": 0.623893080955454,
+        "ci95": [
+          0.9775274879337952,
+          1.0695745122222216
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 1.0042122711445143,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/osdb/full/3": {
+        "candidate_over_baseline": 1.0206980346186487,
+        "candidate_over_libzstd": 0.6532569267422047,
+        "ci95": [
+          1.0134202514722448,
+          1.0280817165433278
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.0154747541116165,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/reymont/full/19": {
+        "candidate_over_baseline": 0.9963642385486888,
+        "candidate_over_libzstd": 0.5906104504568787,
+        "ci95": [
+          0.9913305514837996,
+          1.0010500781052616
+        ],
+        "paired_workspace_bytes": 6908482,
+        "reference_drift": 1.003872631814189,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/reymont/full/3": {
+        "candidate_over_baseline": 0.9921332838712654,
+        "candidate_over_libzstd": 0.5873470513001017,
+        "ci95": [
+          0.9834514415737405,
+          1.0012668362190607
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9940565507206365,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/samba/full/19": {
+        "candidate_over_baseline": 0.9845427642113618,
+        "candidate_over_libzstd": 0.5600162839086487,
+        "ci95": [
+          0.957670077765059,
+          1.0096526133863957
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 0.9910085038349387,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/samba/full/3": {
+        "candidate_over_baseline": 1.0022786280884854,
+        "candidate_over_libzstd": 0.6001019945971036,
+        "ci95": [
+          0.9978063326594213,
+          1.006872655966566
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.000968997821663,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/sao/full/19": {
+        "candidate_over_baseline": 1.078701173231575,
+        "candidate_over_libzstd": 0.5550111274801333,
+        "ci95": [
+          1.0528179953076024,
+          1.1218694633845452
+        ],
+        "paired_workspace_bytes": 7533224,
+        "reference_drift": 1.0232254315056277,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/sao/full/3": {
+        "candidate_over_baseline": 0.996142258109287,
+        "candidate_over_libzstd": 0.59845123638791,
+        "ci95": [
+          0.9755590714992718,
+          1.013135967420035
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9687710304877011,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/webster/full/19": {
+        "candidate_over_baseline": 1.0580707875032547,
+        "candidate_over_libzstd": 0.6470964153010749,
+        "ci95": [
+          1.0140603128360661,
+          1.1021803501883212
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 1.0710800922914288,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/webster/full/3": {
+        "candidate_over_baseline": 0.9939482107645005,
+        "candidate_over_libzstd": 0.6034344105859389,
+        "ci95": [
+          0.9861834430103485,
+          1.0008510026834185
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9906848504523297,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/x-ray/full/19": {
+        "candidate_over_baseline": 1.029235700727304,
+        "candidate_over_libzstd": 0.5422937153831917,
+        "ci95": [
+          0.9922779131712041,
+          1.0637188945265665
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 1.0014334224853403,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/x-ray/full/3": {
+        "candidate_over_baseline": 1.4932591992372337,
+        "candidate_over_libzstd": 0.6642633919993659,
+        "ci95": [
+          1.485241802596395,
+          1.5020314429891726
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.0005353662535692,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/xml/full/19": {
+        "candidate_over_baseline": 0.9845029668428207,
+        "candidate_over_libzstd": 0.5545227137833101,
+        "ci95": [
+          0.9668675283399236,
+          1.0041403134856681
+        ],
+        "paired_workspace_bytes": 5626560,
+        "reference_drift": 0.9870984184387848,
+        "stage": "buffered-full"
+      },
+      "default-full/65536/zstd/xml/full/3": {
+        "candidate_over_baseline": 0.9804158860916694,
+        "candidate_over_libzstd": 0.622083352198687,
+        "ci95": [
+          0.9706739643840127,
+          0.9899775486215515
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9699418066011674,
+        "stage": "buffered-full"
+      }
+    },
+    "stage": "buffered-full",
+    "windows": [
+      {
+        "cpu": 1,
+        "qualified_rows": 24,
+        "sibling_cpu": 9,
+        "stage": "buffered-full"
+      }
+    ]
+  },
+  "compact_confirmation": {
+    "below_floor": [
+      "default-full/65536/zstd/mr/full/19",
+      "default-full/65536/zstd/osdb/full/19"
+    ],
+    "geomean": 1.020769670618467,
+    "missing": [],
+    "reference_geomean": 0.5908872229225834,
+    "rows": {
+      "default-full/65536/zstd/dickens/full/19": {
+        "candidate_over_baseline": 1.0115442780188653,
+        "candidate_over_libzstd": 0.5787934000036622,
+        "ci95": [
+          0.990483748569662,
+          1.0353614394670159
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 1.003548985245638,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/dickens/full/3": {
+        "candidate_over_baseline": 0.9968875124717629,
+        "candidate_over_libzstd": 0.5739969606253527,
+        "ci95": [
+          0.987235494823198,
+          1.0064991649767774
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.007722578888092,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/mozilla/full/19": {
+        "candidate_over_baseline": 0.9924540154949583,
+        "candidate_over_libzstd": 0.5350912403124267,
+        "ci95": [
+          0.9769729489956962,
+          1.0032796213555295
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 0.998658505472967,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/mozilla/full/3": {
+        "candidate_over_baseline": 1.0100441779475422,
+        "candidate_over_libzstd": 0.5711005850141944,
+        "ci95": [
+          1.0011408324618583,
+          1.01858840045257
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9973925063363004,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/mr/full/19": {
+        "candidate_over_baseline": 0.9627791624919031,
+        "candidate_over_libzstd": 0.5950447746678025,
+        "ci95": [
+          0.937476614546711,
+          0.9854526513952981
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 0.9549593497987573,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/mr/full/3": {
+        "candidate_over_baseline": 1.0008224668808994,
+        "candidate_over_libzstd": 0.5601398209036873,
+        "ci95": [
+          0.9950632027316388,
+          1.0065501552658915
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.0028817307254205,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/nci/full/19": {
+        "candidate_over_baseline": 0.9940874588328427,
+        "candidate_over_libzstd": 0.6304202426921729,
+        "ci95": [
+          0.9850647560110689,
+          1.0031928051211636
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 1.0067677774189476,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/nci/full/3": {
+        "candidate_over_baseline": 1.0101939785364473,
+        "candidate_over_libzstd": 0.6417872310911451,
+        "ci95": [
+          1.0061937564201868,
+          1.014233802808185
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9983025433053303,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/ooffice/full/19": {
+        "candidate_over_baseline": 1.0209563144108726,
+        "candidate_over_libzstd": 0.5311657115566149,
+        "ci95": [
+          1.013231067124842,
+          1.0284539378093591
+        ],
+        "paired_workspace_bytes": 6433472,
+        "reference_drift": 1.0083800857696807,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/ooffice/full/3": {
+        "candidate_over_baseline": 1.1757395477290535,
+        "candidate_over_libzstd": 0.5771119618727961,
+        "ci95": [
+          1.1611359025658634,
+          1.1857777725563987
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.0056502016351778,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/osdb/full/19": {
+        "candidate_over_baseline": 0.8682671735162836,
+        "candidate_over_libzstd": 0.6278636980063124,
+        "ci95": [
+          0.8151051617759223,
+          0.9301374773530682
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 0.8711501706993939,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/osdb/full/3": {
+        "candidate_over_baseline": 0.9872639873624839,
+        "candidate_over_libzstd": 0.6457464946521962,
+        "ci95": [
+          0.9844338893274237,
+          0.990048710701021
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.0003475501594556,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/reymont/full/19": {
+        "candidate_over_baseline": 1.0006491024622899,
+        "candidate_over_libzstd": 0.5856330711729794,
+        "ci95": [
+          0.9940900080938248,
+          1.0077467285442077
+        ],
+        "paired_workspace_bytes": 6908482,
+        "reference_drift": 0.9843739603815794,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/reymont/full/3": {
+        "candidate_over_baseline": 0.9975596571965473,
+        "candidate_over_libzstd": 0.5836288848709325,
+        "ci95": [
+          0.9912042130506682,
+          1.0034350883949301
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9925504753658877,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/samba/full/19": {
+        "candidate_over_baseline": 0.9987972750161463,
+        "candidate_over_libzstd": 0.5691248287815522,
+        "ci95": [
+          0.986637215712334,
+          1.0089012440884901
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 0.9965182022179387,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/samba/full/3": {
+        "candidate_over_baseline": 0.9862840395363256,
+        "candidate_over_libzstd": 0.6082597536876874,
+        "ci95": [
+          0.9809205975589065,
+          0.9909732353043237
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9733676457467372,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/sao/full/19": {
+        "candidate_over_baseline": 1.0544596361401548,
+        "candidate_over_libzstd": 0.5510838202445334,
+        "ci95": [
+          1.0476980111765852,
+          1.0623985911629876
+        ],
+        "paired_workspace_bytes": 7533224,
+        "reference_drift": 0.9933798127829238,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/sao/full/3": {
+        "candidate_over_baseline": 0.9925754115795581,
+        "candidate_over_libzstd": 0.5847433005373822,
+        "ci95": [
+          0.9709779339147975,
+          1.0130338417091331
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9886111521252383,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/webster/full/19": {
+        "candidate_over_baseline": 0.9985653049722352,
+        "candidate_over_libzstd": 0.6422304155185491,
+        "ci95": [
+          0.982284544280941,
+          1.0117744370454107
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 1.0321407442930741,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/webster/full/3": {
+        "candidate_over_baseline": 0.999363546870403,
+        "candidate_over_libzstd": 0.6012852587278423,
+        "ci95": [
+          0.9924839134628081,
+          1.0056024295164308
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 0.9902240754253347,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/x-ray/full/19": {
+        "candidate_over_baseline": 1.0489399070252936,
+        "candidate_over_libzstd": 0.5674999677253557,
+        "ci95": [
+          1.025656644237077,
+          1.067563983829258
+        ],
+        "paired_workspace_bytes": 8669888,
+        "reference_drift": 0.9591556366448585,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/x-ray/full/3": {
+        "candidate_over_baseline": 1.4948346981870897,
+        "candidate_over_libzstd": 0.6712305151979504,
+        "ci95": [
+          1.4887660895745012,
+          1.5000389930002083
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.08219519328881,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/xml/full/19": {
+        "candidate_over_baseline": 1.0070113684749777,
+        "candidate_over_libzstd": 0.5552447210724818,
+        "ci95": [
+          0.9998700045732601,
+          1.0140913437743737
+        ],
+        "paired_workspace_bytes": 5626560,
+        "reference_drift": 0.9999860511343328,
+        "stage": "buffered-full-confirmation"
+      },
+      "default-full/65536/zstd/xml/full/3": {
+        "candidate_over_baseline": 1.0034475190296464,
+        "candidate_over_libzstd": 0.6193221529992626,
+        "ci95": [
+          0.9898571277176468,
+          1.0173709181231987
+        ],
+        "paired_workspace_bytes": 2378432,
+        "reference_drift": 1.0047081410444145,
+        "stage": "buffered-full-confirmation"
+      }
+    },
+    "stage": "buffered-full-confirmation",
+    "windows": [
+      {
+        "cpu": 12,
+        "qualified_rows": 24,
+        "sibling_cpu": 4,
+        "stage": "buffered-full-confirmation"
+      }
+    ]
+  },
+  "code_size": {
+    "baseline": {
+      "binary": "/tmp/vort-zstd-current-stages.oegXGY/candidate-build/candidate/bin/vort-zstd-source-sink-compare",
+      "executable_sha256": "fb7f6fd34aada80b773736223c5fd9df906da08a640dc2f4cdb50e929e5ebf58",
+      "source": 125057,
+      "zstd": 245465
+    },
+    "compact": {
+      "binary": "/tmp/vort-zstd-huffman-compact.YPQqNq/candidate-build/candidate/bin/vort-zstd-source-sink-compare",
+      "executable_sha256": "4dbdf25c2df63b941b874fa8bd98b30b25854e7f5897225437011eef9ee019bd",
+      "oversize_sequences": 3115,
+      "source": 132156,
+      "source_growth": 0.05676611465171888,
+      "zstd": 257699,
+      "zstd_growth": 0.04984009940317358
+    },
+    "first": {
+      "binary": "/tmp/vort-zstd-huffman-oversize.qoPmF3/candidate-build/candidate/bin/vort-zstd-source-sink-compare",
+      "executable_sha256": "c825af0638ac96ab7ad5ffd5b3828f04553bb5546afe00c52bb6c4518f37010f",
+      "oversize_sequences": 5913,
+      "source": 135095,
+      "source_growth": 0.08026739806648164,
+      "zstd": 260638,
+      "zstd_growth": 0.0618132931375146
+    }
+  }
+}

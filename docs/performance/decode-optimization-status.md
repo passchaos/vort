@@ -292,6 +292,17 @@ retiming. ReleaseSafe native, i386 and WASI Source gates and the
 pinned libzstd differential pass. Full release validation is pending.
 [Profiles, exact matrices, and replay](decode/zstd-source-current-stages-20261213/README.md)
 
+## Zstd Source Huffman execution after whole-page sequences, 2026-12-14
+
+The [individual and oversized Huffman trials](decode/zstd-source-huffman-current-20261214/README.md)
+use the same whole-page sequence baseline. Individual resident segment
+materialization measures 0.98444x across nine ordinary staged conditions.
+The opt-in oversized four-stream trial improves 24 buffered full-file
+conditions by 4.23%, with a 6.18% increase in defined Zstd text. Reusing
+one sequence loop lowers text growth to 4.984%. The compact variant
+improves nine focused conditions by 12.00%. Two complete full-file
+matrices measure 2.72% and 2.08% gains. It remains experimental.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
