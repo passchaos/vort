@@ -1,0 +1,114 @@
+{
+  "callback-staged/zstd/dickens/65536/3": {
+    "baseline": {
+      "accepted_groups": 2,
+      "cycles": 10.316842138767242,
+      "instructions": 29.284175872802734,
+      "vort_read_calls": 69
+    },
+    "candidate": {
+      "accepted_groups": 2,
+      "cycles": 10.32192212343216,
+      "instructions": 29.28432846069336,
+      "vort_read_calls": 69
+    }
+  },
+  "callback-staged/zstd/ooffice/full/19": {
+    "baseline": {
+      "accepted_groups": 1,
+      "cycles": 12.411596915375853,
+      "instructions": 30.833017158762274,
+      "vort_read_calls": 6014
+    },
+    "candidate": {
+      "accepted_groups": 1,
+      "cycles": 12.415058405199318,
+      "instructions": 30.833145568278752,
+      "vort_read_calls": 6014
+    }
+  },
+  "callback-staged/zstd/sao/full/3": {
+    "baseline": {
+      "accepted_groups": 2,
+      "cycles": 12.60358007970001,
+      "instructions": 26.13543577935792,
+      "vort_read_calls": 16276
+    },
+    "candidate": {
+      "accepted_groups": 2,
+      "cycles": 12.570080441534023,
+      "instructions": 26.13573182928605,
+      "vort_read_calls": 16276
+    }
+  },
+  "callback-staged/zstd/x-ray/full/3": {
+    "baseline": {
+      "accepted_groups": 2,
+      "cycles": 12.507590968334624,
+      "instructions": 27.496458148459332,
+      "vort_read_calls": 3980
+    },
+    "candidate": {
+      "accepted_groups": 2,
+      "cycles": 12.506314511684824,
+      "instructions": 27.4965207056916,
+      "vort_read_calls": 3980
+    }
+  },
+  "resident-staged/zstd/dickens/65536/3": {
+    "baseline": {
+      "accepted_groups": 1,
+      "cycles": 10.331464886665344,
+      "instructions": 29.301159024238586,
+      "vort_read_calls": 69
+    },
+    "candidate": {
+      "accepted_groups": 2,
+      "cycles": 7.400182127952576,
+      "instructions": 21.49341905117035,
+      "vort_read_calls": 4
+    }
+  },
+  "resident-staged/zstd/ooffice/full/19": {
+    "baseline": {
+      "accepted_groups": 2,
+      "cycles": 12.419234376137807,
+      "instructions": 30.848659205531945,
+      "vort_read_calls": 6014
+    },
+    "candidate": {
+      "accepted_groups": 1,
+      "cycles": 11.985801666300402,
+      "instructions": 25.363316806432568,
+      "vort_read_calls": 232
+    }
+  },
+  "resident-staged/zstd/sao/full/3": {
+    "baseline": {
+      "accepted_groups": 2,
+      "cycles": 12.747453286318814,
+      "instructions": 26.171346900224272,
+      "vort_read_calls": 16276
+    },
+    "candidate": {
+      "accepted_groups": 2,
+      "cycles": 9.089329909331898,
+      "instructions": 21.716586821409543,
+      "vort_read_calls": 426
+    }
+  },
+  "resident-staged/zstd/x-ray/full/3": {
+    "baseline": {
+      "accepted_groups": 1,
+      "cycles": 12.569415221896005,
+      "instructions": 27.503973748678348,
+      "vort_read_calls": 3980
+    },
+    "candidate": {
+      "accepted_groups": 2,
+      "cycles": 12.201060788342081,
+      "instructions": 26.716035899679497,
+      "vort_read_calls": 3245
+    }
+  }
+}

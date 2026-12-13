@@ -325,6 +325,24 @@ point estimate is 0.98344x. Source portability and the pinned
 reference differential pass.
 [Isolated candidate controls and replay](decode/zstd-source-ring-isolated-20261214/README.md)
 
+## Zstd Source input residency and output history, 2026-12-14
+
+The four-wire PMU comparison on `f2b8c4d` keeps the exact binary
+and workspace sizes fixed. With ordinary staged input, Vort uses
+1.93–2.44x the cycles of libzstd 1.6.0. Changing either residency
+or output placement alone is nearly neutral. Combining both opens
+the fused path and leaves 1.31–1.82x the cycles when both inputs
+are resident. On full `x-ray` L3, 53 large Huffman blocks cause
+buffered history to need separate compressed and literal storage.
+[Raw counter campaigns and block census](decode/zstd-source-input-output-factors-20261214/README.md)
+
+The [resident staging trial](decode/zstd-source-resident-staging-20261214/README.md)
+borrows the immutable compressed payload in the staged executor.
+It saves about 28% of cycles on `dickens` and `sao`, with about
+3% on `x-ray` and `ooffice` in the four-wire screen. Ordinary
+callback staging controls vary by less than 0.3%. This trial
+remains experimental.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
