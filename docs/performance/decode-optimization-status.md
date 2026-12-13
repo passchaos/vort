@@ -380,6 +380,16 @@ across the independently resumed repeat. `sao` L3 gains 2.6–2.7%.
 pass exact output and callback comparison. The patch remains
 experimental.
 
+## Zstd resident literal scratch batches, 2026-12-14
+
+The [eight-sequence scratch trial](decode/zstd-source-resident-literal-batches-20261214/README.md)
+uses initialized Huffman pages and replays sequences in wire order.
+All 24 ordinary full-file rows fall below 0.98x, with a 0.73835x
+geometric mean. The trial reaches 41.77% of libzstd.
+Cycle sampling shows higher total samples in the combined sequence
+loop and checked literal copy on `dickens`, `sao` and `x-ray`.
+The trial remains experimental with exact output and callback checks.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
