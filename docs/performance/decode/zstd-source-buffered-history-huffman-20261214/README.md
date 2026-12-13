@@ -49,8 +49,9 @@ reference ratios are 0.96146x, 1.03318x and 0.96120x.
 All three independently retimed rows clear the 0.98x floor.
 The retry uses four AB and four BA pairs per wire on CPU 9 against
 the same compressed bytes, workspace sizes and reference build.
-The cross-lifecycle controls and whole-repository release gate
-remain outstanding. [Independent repeats](retime/aggregate.json)
+The [168 cross-lifecycle controls](controls/README.md) also clear
+the point-estimate floor after retiming. The whole-repository
+release gate remains outstanding. [Independent repeats](retime/aggregate.json)
 
 | Retimed full-file wire | Candidate / baseline, paired 95% interval | Co-timed reference |
 | --- | ---: | ---: |

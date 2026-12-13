@@ -474,8 +474,9 @@ keeps the buffered wire in staging and writes output to reserved
 history. It gains 69.04% and 72.81% on independent `x-ray` L3
 measurements at about 83% of the pinned reference. The 24-wire
 buffered-history matrix gains 2.38%. ReleaseSafe portability and
-pinned differential tests pass. The three independent low-row
-repeats clear 0.98x. The cross-lifecycle controls remain outstanding.
+pinned differential tests pass. The three independent primary
+repeats and 16 low-row [cross-lifecycle controls](decode/zstd-source-buffered-history-huffman-20261214/controls/README.md)
+clear the 0.98x point-estimate floor.
 
 ## Zstd Source FSE tables prepared in place, 2026-12-14
 
@@ -483,8 +484,26 @@ The [in-place FSE screen](decode/zstd-source-prepare-fse-20261214/README.md)
 reaches 0.98961x on ordinary `sao` and `ooffice` L3 and
 0.97658x on the buffered history pairing. The preparation
 symbol shrinks 2,086 bytes and 136 Debug Source tests pass.
-The candidate remains experimental. The independent
-confirmation retains both lifecycles.
+The [independent repeat](decode/zstd-source-prepare-fse-20261214/confirmation/README.md)
+lands at 0.98407x and 0.98258x. The candidate remains
+experimental.
+
+## Zstd bounded matches in fused history, 2026-12-14
+
+The [bounded match trial](decode/zstd-source-fused-bounded-match-20261214/README.md)
+gains 10.41% over the dual-page Huffman baseline on the
+six slow buffered-history cases. `x-ray` L3 reaches 90.62%
+of libzstd with a 7.36% gain over that baseline. The native
+Source gate passes 137 tests and full matrices are in progress.
+
+## Zstd dual-page Huffman on the production baseline, 2026-12-14
+
+The [standalone candidate](decode/zstd-source-dual-page-main-20261214/README.md)
+gains 94.95% on `x-ray` L3 against the current production
+decoder, and 12.23% on six slow buffered-history cases.
+Both probes verify the frozen plaintext. The candidate
+passes 129 Debug Source tests. The broader matrix and
+whole-repository release gate remain open.
 
 ## Frozen three-codec baseline, 2026-12-10
 

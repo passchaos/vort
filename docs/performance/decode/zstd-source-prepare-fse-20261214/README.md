@@ -26,8 +26,8 @@ The ordinary screen reaches 0.98961x on CPU 14. The
 buffered screen reaches 0.97658x on CPU 13. The first
 ordinary attempt on CPU 1 yields zero qualified rows
 after three windows over the 1% sibling activity limit.
-An independent confirmation of the four wire and lifecycle
-combinations is queued.
+The [independent repeat](confirmation/README.md) confirms
+both group slowdowns.
 
 The compiled compressed-block preparation symbol shrinks
 from 12,864 to 10,778 bytes. The paired decode results
