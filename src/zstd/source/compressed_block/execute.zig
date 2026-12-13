@@ -52,6 +52,7 @@ pub fn driveFresh(self: anytype, comptime mode: output_history.Mode, block: outp
     else
         self.staging.len;
     const ceiling = count.bounded(frame_cap - self.initial_frame_decoded, local_cap);
+    if (mode == .wrapping) return driveWrapped(self, block, ceiling);
     var written: usize = 0;
     var remaining_literals = self.literals.remaining();
     if (self.sequences) |*cursor| {
@@ -71,15 +72,51 @@ pub fn driveFresh(self: anytype, comptime mode: output_history.Mode, block: outp
             }
             if (mode == .staging)
                 try copyStagedMatch(self, &written, sequence.match_offset, sequence.match_len)
-            else if (mode == .linear)
-                try copyLinearMatch(self, &written, sequence.match_offset, sequence.match_len)
             else
-                try block.copyMatch(self.history.window, &written, sequence.match_offset, sequence.match_len);
+                try copyLinearMatch(self, &written, sequence.match_offset, sequence.match_len);
         }
     }
     self.written = written;
     self.phase = .tail_literals;
     return copyTailAndCommit(self, mode);
+}
+
+inline fn driveWrapped(self: anytype, block: output_history.Block, ceiling: usize) Error!void {
+    const start = block.start;
+    const destination_end = start + ceiling;
+    const window = self.history.window;
+    var position = start;
+    var remaining_literals = self.literals.remaining();
+    if (self.sequences) |*cursor| {
+        while (cursor.remaining_count != 0) {
+            const sequence = try cursor.nextNonEmpty();
+            if (sequence.literal_len > remaining_literals) return error.CorruptFrame;
+            // Both admitted length fields are bounded by the format to
+            // 131071 literals and 131074 match bytes, even on 32-bit.
+            const length = sequence.literal_len + sequence.match_len;
+            if (length > destination_end - position) {
+                self.written = position - start;
+                try validateGrowth(self, length);
+                return error.OutputTooSmall;
+            }
+            if (sequence.literal_len != 0) {
+                try copyFreshLiterals(self, position - start, sequence.literal_len);
+                position += sequence.literal_len;
+                remaining_literals -= sequence.literal_len;
+            }
+            const distance = sequence.match_offset;
+            if (distance -% 1 < @min(position, window)) {
+                match_copy.append(block.bytes, &position, position - distance, sequence.match_len);
+            } else {
+                var relative = position - start;
+                try block.copyMatch(window, &relative, distance, sequence.match_len);
+                position = start + relative;
+            }
+        }
+    }
+    self.written = position - start;
+    self.phase = .tail_literals;
+    return copyTailAndCommit(self, .wrapping);
 }
 
 inline fn copyFreshLiterals(self: anytype, written: usize, length: usize) Error!void {

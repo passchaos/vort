@@ -3,6 +3,7 @@
 //! One complete sequence is the minimum commit unit. Source failures or
 //! malformed fields restore the logical bit cursor and leave FSE states,
 //! repeated offsets, and the remaining count unchanged.
+const std = @import("std");
 const core = @import("../../core.zig");
 const source_input = @import("input.zig");
 const reverse = @import("reverse_bit_reader.zig");
@@ -38,6 +39,12 @@ pub fn Cursor(comptime Codec: type) type {
         /// leaves all semantic cursor state unchanged.
         pub inline fn next(self: *Self) Error!?Codec.Sequence {
             if (self.remaining_count == 0) return null;
+            return try self.nextNonEmpty();
+        }
+
+        /// Iterate when the loop already owns the remaining-count check.
+        pub inline fn nextNonEmpty(self: *Self) Error!Codec.Sequence {
+            std.debug.assert(self.remaining_count != 0);
             const last = self.remaining_count == 1;
             const resident = if (self.resident_tables) |*tables|
                 try Codec.readResidentSequence(&self.reader, tables, &self.state, last)

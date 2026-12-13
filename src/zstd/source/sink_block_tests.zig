@@ -758,6 +758,60 @@ fn wrappingLiteralAndLimitErrors(comptime Z: type) !void {
     }
 }
 
+fn wrappedContiguousMatchRespectsWindow(comptime Z: type) !void {
+    const window = 1024;
+    const block_max = 512;
+    const history_len = window + 2 * block_max;
+    const prefix = "A" ** block_max ++ "B" ** block_max ++ "C";
+    const distance_1024 = "\x00\x01\x54\x00\x0a\x09\x03\x04";
+    const distance_1025 = "\x00\x01\x54\x00\x0a\x09\x04\x04";
+    const plain = prefix ++ "A" ** 12;
+
+    for ([_][]const u8{ distance_1024, distance_1025 }) |sequence| {
+        var fixture: common.Fixture = .{};
+        common.appendDataHeader(&fixture, 0, 0, null);
+        common.appendRleBlock(&fixture, 'A', block_max, false);
+        common.appendRleBlock(&fixture, 'B', block_max, false);
+        common.appendRawBlock(&fixture, "C", false);
+        common.appendBlockHeader(&fixture, 2, sequence.len, true);
+        fixture.appendSlice(sequence);
+
+        var storage: Storage(history_len) = .{ .history = @splat(canary), .staging = @splat(canary) };
+        var workspace = storage.workspace(Z);
+        workspace.staging = workspace.staging[0..block_max];
+        var output: [plain.len + 1]u8 = @splat(canary);
+        var target: TrackingSink = .{ .bytes = output[0..plain.len] };
+        var input: common.TrackingSource = .{ .bytes = fixture.bytes() };
+        var source_view = input.source();
+        source_view.max_read_size = 1;
+        var decoder: Z.SourceSinkDecoder = undefined;
+        try decoder.init(source_view, workspace, .{
+            .decode = .{ .max_block_size = block_max },
+            .history_as_output = true,
+        });
+
+        for (0..3) |_| {
+            const event = (try decoder.pumpNextBlock(target.sink())) orelse return error.TestUnexpectedResult;
+            try t.expect(event == .block);
+        }
+        const before = decoder.snapshot();
+        try t.expectEqual(@as(usize, prefix.len), target.written);
+        try t.expectEqualStrings(prefix, storage.history[0..prefix.len]);
+        if (std.mem.eql(u8, sequence, distance_1024)) {
+            _ = try decoder.pump(target.sink());
+            try t.expectEqualStrings(plain, target.bytes);
+        } else {
+            try t.expectError(error.InvalidMatch, decoder.pumpNextBlock(target.sink()));
+            try t.expectEqualDeep(before, decoder.snapshot());
+            try t.expectEqual(@as(usize, prefix.len), target.written);
+            try t.expect(std.mem.allEqual(u8, storage.history[prefix.len..], canary));
+            try t.expect(std.mem.allEqual(u8, output[prefix.len..], canary));
+        }
+        try t.expectEqual(canary, output[plain.len]);
+        try t.expect(std.mem.allEqual(u8, storage.staging[0..], canary));
+    }
+}
+
 fn stagedBlockCapWithOversizedWorkspace(comptime Z: type) !void {
     const raw = RawLiteralSequenceBlock;
     const match_len = 493;
@@ -1150,6 +1204,7 @@ pub fn contracts(comptime Z: type) !void {
     try historyLeases(Z);
     try wrappingHistoryLeases(Z);
     try wrappingLiteralAndLimitErrors(Z);
+    try wrappedContiguousMatchRespectsWindow(Z);
     try stagedBlockCapWithOversizedWorkspace(Z);
     try linearHistoryLiteralRetry(Z);
     try checksumFailure(Z);
