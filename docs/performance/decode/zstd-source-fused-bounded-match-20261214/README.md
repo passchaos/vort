@@ -58,9 +58,20 @@ or 1.08144x [1.07962, 1.08334]. Its ratio to libzstd is
 98.10% in the candidate process. The co-timed reference
 ratio across candidate and baseline processes is 0.91426x.
 The separate CPU 12 focused run reached 90.62% of its
-co-timed reference. An independent reference-gap repeat is
-queued. The cross-lifecycle controls and ReleaseSafe
-verification remain in progress.
+co-timed reference.
+
+## Independent x-ray L3 repeat
+
+CPU 1 supplies an independent physical core for the same
+two Vort probes and pinned reference. Four AB and four BA
+pairs measure 644.15 to 694.10 MiB/s, or 1.07754x
+[1.07393, 1.08148]. The candidate reaches 90.35% of libzstd.
+The co-timed reference ratio is 0.99275x across candidate and
+baseline processes. This repeat supports the earlier CPU 12
+reference comparison. [Samples and reference drift](reference-repeat/aggregate.json)
+
+The cross-lifecycle controls and ReleaseSafe verification
+remain in progress.
 
 ```sh
 epoch=docs/performance/decode/zstd-source-fused-bounded-match-20261214
@@ -74,4 +85,9 @@ full=$(mktemp -d)
 tar -xJf "$epoch/full/raw.tar.xz" -C "$full"
 bash "$full/replay.sh"
 cmp "$full/aggregate.json" "$epoch/full/aggregate.json"
+(cd "$epoch/reference-repeat" && sha256sum -c SHA256SUMS)
+repeat=$(mktemp -d)
+tar -xJf "$epoch/reference-repeat/raw.tar.xz" -C "$repeat"
+bash "$repeat/replay.sh"
+cmp "$repeat/aggregate.json" "$epoch/reference-repeat/aggregate.json"
 ```
