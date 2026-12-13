@@ -4470,3 +4470,17 @@ Default full-file `dickens` L19 remains below the floor at 0.97190x,
 with its co-timed libzstd reference at 0.97201x. The source patch and
 regression tests remain available with the evidence for a layout comparison.
 [Prototype measurements and retained patch](decode/zstd-source-wrap-sequences-20261213/README.md)
+
+### Wrapped Source block layout and inline sequence execution
+
+`71cf043` places the wrapped compressed-block executor in its own text
+section and keeps the local-cursor sequence loop inline. The 24 full-file
+rows improve 1.10638x, from 438.63 to 485.29 MiB/s, reaching 42.58% of
+libzstd 1.6.0. The 20 wrapping rows improve 1.13439x. Three control groups
+average 1.00023x to 1.00210x. Ten independent repeats meet the 0.98x
+point-estimate floor. The separate sequence-loop layout measures 1.06807x
+and clears all six independent repeats. The archive preserves both layouts,
+original low rows, rejected isolation attempts, and executable identities.
+The captured block census identifies linear history as the route for the
+weakest rows and verifies sequence-page coverage for a later reader pilot.
+[Paired evidence, layout and coverage](decode/zstd-source-wrapped-block-layout-20261213/README.md)
