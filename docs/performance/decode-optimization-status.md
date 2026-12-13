@@ -62,6 +62,18 @@ ordinary callback rows initially below 0.98x clear that floor on
 retest by point estimate. The measured patch remains experimental
 pending late-failure workspace semantics and broader path controls.
 
+## Zstd Source literal capacity and fixed-width copy, 2026-12-13
+
+The [resident capacity and copy experiments](decode/zstd-source-capacity-copy-20261213/README.md)
+isolate two changes on the previous fused executor. Borrowing existing
+staging for large literal sections improves full `x-ray` L3 by 46.38%
+and by 47.59% on an independent core, with the same retained allocation.
+The 20-row gain is 2.11%. Fixed-width literal copies improve `nci` L19
+by 6.17% and reduce the full-matrix throughput by 2.45%. Both variants
+remain experimental. Per-side hardware counters on `x-ray` after the
+capacity change show 27.31 instructions per output byte for Vort and
+16.39 for libzstd.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
