@@ -47,8 +47,7 @@ or 1.03168x [1.02754, 1.03568]. All six wires improve.
 The candidate reaches 79.41% of libzstd. `x-ray` L3
 reaches 92.11% and gains 2.93% over the combined
 baseline. The two screen point estimates bracket the
-3% target. The full buffered and resident matrices
-and the cross-lifecycle controls are queued.
+3% target.
 [Independent measurements](confirmation/aggregate.json)
 
 The native Debug Source gate passes 131/131 tests.
@@ -58,6 +57,27 @@ before the reverse sequence stream in the dual-page
 path. The surplus is rejected before output publication
 in both linear and wrapping history. The ReleaseFast
 probe build completes. [Paired results](aggregate.json)
+
+## Full-file matrices
+
+The full-file matrices compare the same two builds and
+frozen wires. CPU 7 runs buffered history and CPU 6 runs
+resident history. The latter has four linear and 20
+wrapping conditions. Both sides use warmed workspaces,
+64 KiB I/O caps and identical input.
+
+| History lifecycle | Cases | Baseline MiB/s | Trial MiB/s | Trial / baseline, paired 95% interval | Trial / libzstd |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Buffered callback input | 24 | 867.23 | 894.24 | 1.03115x [1.02657, 1.03570] | 79.79% |
+| Resident input | 24 | 874.24 | 895.23 | 1.02401x [1.01876, 1.02935] | 78.49% |
+
+All buffered point estimates clear 0.98x. Two resident
+wrapping estimates need independent retiming. The
+`dickens` L3 row is 0.96931x [0.93223, 1.00337], with
+its co-timed libzstd at 0.97180x. The `mozilla` L19 row
+is 0.97764x [0.94908, 1.02815], with libzstd at 0.94221x.
+The cross-lifecycle controls and low-row retimes continue.
+[Complete paired results](full/aggregate.json)
 
 ```sh
 epoch=docs/performance/decode/zstd-source-terminal-history-20261214
@@ -71,4 +91,9 @@ repeat=$(mktemp -d)
 tar -xJf "$epoch/confirmation/raw.tar.xz" -C "$repeat"
 bash "$repeat/replay.sh"
 cmp "$repeat/aggregate.json" "$epoch/confirmation/aggregate.json"
+(cd "$epoch/full" && sha256sum -c SHA256SUMS)
+full=$(mktemp -d)
+tar -xJf "$epoch/full/raw.tar.xz" -C "$full"
+bash "$full/replay.sh"
+cmp "$full/aggregate.json" "$epoch/full/aggregate.json"
 ```
