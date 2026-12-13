@@ -507,9 +507,10 @@ gains 94.95% on `x-ray` L3 against the current production
 decoder, and 12.23% on six slow buffered-history cases.
 The independent full-file matrix gains 3.37% across
 24 rows and reproduces a 95.11% `x-ray` L3 gain.
-The candidate passes 129 Debug Source tests. Two
-low-row retimes, cross-lifecycle controls and the
-whole-repository release gate remain open.
+The candidate passes 129 Debug Source tests. Both target
+retimes and the [144 cross-lifecycle controls](decode/zstd-source-dual-page-main-20261214/controls/README.md)
+clear 0.98x after independent retiming. The whole-repository
+release gate remains open.
 
 ## Zstd combined buffered-history decoding on main's codec sources, 2026-12-14
 

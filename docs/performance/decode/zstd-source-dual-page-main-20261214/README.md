@@ -54,9 +54,10 @@ The first six rows qualify on CPU 6. The remaining 18
 qualify on CPU 11 after rejected isolation windows.
 The initial `dickens` L3 and `samba` L3 estimates are
 0.97632x and 0.97947x. The co-timed reference estimates
-are 0.97842x and 0.98670x. The independent low-row
-retimes, cross-lifecycle controls and whole-repository
-verification remain outstanding.
+are 0.97842x and 0.98670x. The independent retimes
+clear 0.98x, along with the 11 initially low rows in the
+[144 cross-lifecycle controls](controls/README.md).
+Whole-repository verification remains outstanding.
 
 ```sh
 epoch=docs/performance/decode/zstd-source-dual-page-main-20261214
