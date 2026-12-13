@@ -1,0 +1,3759 @@
+{
+  "baseline": {
+    "base_revision": "ee5f333430f6b38cc5dd95a0aeb47c74833b4df0",
+    "executable_sha256": "2b5075b371a58c7ada3495e161f04792afb27b2adedef9ce366b8f7e5c7bb0d3",
+    "patch_sha256": "d0ec6f6a6f9fae0e9592e23c02826d6e085f20319a4151c12a3d95311e35bcf0",
+    "source_digest": "6a8330c2935b73538905e038498c86387c405f07d1ba9ac28f81adc913fb1560"
+  },
+  "candidate": {
+    "base_revision": "663880aee479616f23b41a1155b5b870e7f38535",
+    "executable_sha256": "09fa7597150a46ebd29f6bb6317cf5d9741a4dee4b5038e6770a323da3d72e31",
+    "patch_sha256": "7bf04bbce373129653f8af8746857f90e63a91a3c0c0dc4498fbf92d2e1b4079",
+    "source_digest": "701eeb36c8190a2a15a39d8898693552af60173a2de3a257897d55938aa153a3"
+  },
+  "comparisons": {
+    "confirm": {
+      "cpu": 7,
+      "geometric_means": {
+        "baseline_mib_s": 266.2047312419388,
+        "candidate_libzstd_mib_s": 663.9722207311377,
+        "candidate_mib_s": 382.8393882245144,
+        "candidate_over_baseline": 1.438138933288052,
+        "candidate_over_libzstd": 0.5765894660516793
+      },
+      "manifest_sha256": "a9d1f54a35cf01d73654828a801133b704f22df28f53ab8db130c874d827b039",
+      "rejected_windows": 3,
+      "rows": {
+        "default-full/65536/zstd/x-ray/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 5129823,
+                "read_calls": 79,
+                "write_bytes": 8474240,
+                "write_calls": 135
+              },
+              "vort": {
+                "read_bytes": 5129977,
+                "read_calls": 2205,
+                "write_bytes": 8474240,
+                "write_calls": 138
+              }
+            },
+            "rss_kib": [
+              55416,
+              55416,
+              55544,
+              55416,
+              55416,
+              55416,
+              55416,
+              55416
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8701288,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 240.83895432166915,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 5129823,
+                "read_calls": 79,
+                "write_bytes": 8474240,
+                "write_calls": 135
+              },
+              "vort": {
+                "read_bytes": 6660214,
+                "read_calls": 762,
+                "write_bytes": 8474240,
+                "write_calls": 138
+              }
+            },
+            "rss_kib": [
+              55544,
+              55416,
+              55416,
+              55416,
+              55416,
+              55416,
+              55416,
+              55544
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8701288,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 575.0315394475689,
+          "candidate_mib_s": 295.33333259995203,
+          "candidate_over_baseline": 1.2262689540060814,
+          "candidate_over_libzstd": 0.5135950158206589,
+          "ci95": [
+            1.2123425054120727,
+            1.2389287921063123
+          ],
+          "encoded_sha256": "eaf891ca1c5b18a59d61659b434803f945f245cca430bd6c3fd49b665fb143be",
+          "input_sha256": "7de9fce1405dc44ae5e6813ed21cd5751e761bd4265655a005d39b9685d1c9ad",
+          "libzstd_candidate_process_over_baseline_process": 0.9886217540070217
+        },
+        "default-full/65536/zstd/x-ray/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 6085208,
+                "read_calls": 93,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              },
+              "vort": {
+                "read_bytes": 6085400,
+                "read_calls": 3868,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              }
+            },
+            "rss_kib": [
+              45304,
+              45304,
+              45304,
+              45304,
+              45304,
+              45304,
+              45304,
+              45304
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 294.2420969032455,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 6085208,
+                "read_calls": 93,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              },
+              "vort": {
+                "read_bytes": 6085208,
+                "read_calls": 199,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              }
+            },
+            "rss_kib": [
+              45304,
+              45304,
+              45304,
+              45304,
+              45304,
+              45304,
+              45304,
+              45304
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 766.6694427338206,
+          "candidate_mib_s": 496.2731293682096,
+          "candidate_over_baseline": 1.6866149833461734,
+          "candidate_over_libzstd": 0.6473104335534478,
+          "ci95": [
+            1.676626473421952,
+            1.6962383418823097
+          ],
+          "encoded_sha256": "efcfe6e3414d92b82170534bfedfedb928d3a90307abfc267380b66343ee572b",
+          "input_sha256": "7de9fce1405dc44ae5e6813ed21cd5751e761bd4265655a005d39b9685d1c9ad",
+          "libzstd_candidate_process_over_baseline_process": 1.0269004524392535
+        }
+      },
+      "sibling": 15
+    },
+    "control": {
+      "cpu": 11,
+      "geometric_means": {
+        "baseline_mib_s": 650.0528527845371,
+        "candidate_libzstd_mib_s": 1196.639444640172,
+        "candidate_mib_s": 656.3266509197097,
+        "candidate_over_baseline": 1.0096512123718835,
+        "candidate_over_libzstd": 0.5484748592062882
+      },
+      "manifest_sha256": "cc52249ce21b4859a74323d6aa328e462914cdf57f47481eb28edb5050f44591",
+      "rejected_windows": 6,
+      "rows": {
+        "default-full/65536/zstd/osdb/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3100173,
+                "read_calls": 48,
+                "write_bytes": 10085684,
+                "write_calls": 158
+              },
+              "vort": {
+                "read_bytes": 3100354,
+                "read_calls": 4347,
+                "write_bytes": 10085684,
+                "write_calls": 160
+              }
+            },
+            "rss_kib": [
+              56312,
+              56312,
+              56312,
+              56312,
+              56312,
+              56312,
+              56312,
+              56312
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 504.1619263069143,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3100173,
+                "read_calls": 48,
+                "write_bytes": 10085684,
+                "write_calls": 158
+              },
+              "vort": {
+                "read_bytes": 3100354,
+                "read_calls": 4347,
+                "write_bytes": 10085684,
+                "write_calls": 160
+              }
+            },
+            "rss_kib": [
+              56312,
+              56312,
+              56312,
+              56312,
+              56312,
+              56312,
+              56312,
+              56312
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1312.3449838029273,
+          "candidate_mib_s": 518.8007002502145,
+          "candidate_over_baseline": 1.029035857686702,
+          "candidate_over_libzstd": 0.3953234146914848,
+          "ci95": [
+            1.0080032829987629,
+            1.051255672718474
+          ],
+          "encoded_sha256": "85afd6b090b71854b422e9ec7b654a3549bf28c7ad12f3e06bfa2d14479c5046",
+          "input_sha256": "60f027179302ca3ad87c58ac90b6be72ec23588aaa7a3b7fe8ecc0f11def3fa3",
+          "libzstd_candidate_process_over_baseline_process": 1.0154169360689058
+        },
+        "default-full/65536/zstd/x-ray/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 6085208,
+                "read_calls": 93,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              },
+              "vort": {
+                "read_bytes": 6085406,
+                "read_calls": 3980,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              }
+            },
+            "rss_kib": [
+              45176,
+              45176,
+              45176,
+              45176,
+              45176,
+              45176,
+              45176,
+              45176
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 298.1875818612696,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 6085208,
+                "read_calls": 93,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              },
+              "vort": {
+                "read_bytes": 6085406,
+                "read_calls": 3980,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              }
+            },
+            "rss_kib": [
+              45176,
+              45176,
+              45176,
+              45176,
+              45176,
+              45176,
+              45176,
+              45176
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 770.8750266783208,
+          "candidate_mib_s": 293.48609249874613,
+          "candidate_over_baseline": 0.984233114829339,
+          "candidate_over_libzstd": 0.3807181220584737,
+          "ci95": [
+            0.9783233980960814,
+            0.9903130086838231
+          ],
+          "encoded_sha256": "efcfe6e3414d92b82170534bfedfedb928d3a90307abfc267380b66343ee572b",
+          "input_sha256": "7de9fce1405dc44ae5e6813ed21cd5751e761bd4265655a005d39b9685d1c9ad",
+          "libzstd_candidate_process_over_baseline_process": 0.9772860072555168
+        },
+        "wrapped-full/65536/zstd/nci/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 0,
+                "read_calls": 0,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              },
+              "vort": {
+                "read_bytes": 778,
+                "read_calls": 259,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              }
+            },
+            "rss_kib": [
+              122360,
+              122232,
+              122232,
+              122360,
+              122360,
+              122232,
+              122232,
+              122360
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8650752,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 1971.9617417139887,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 0,
+                "read_calls": 0,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              },
+              "vort": {
+                "read_bytes": 778,
+                "read_calls": 259,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              }
+            },
+            "rss_kib": [
+              122232,
+              122232,
+              122232,
+              122232,
+              122232,
+              122232,
+              122232,
+              122232
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8650752,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 2553.5575165354626,
+          "candidate_mib_s": 2011.8718285211567,
+          "candidate_over_baseline": 1.020238773381313,
+          "candidate_over_libzstd": 0.7878701832613358,
+          "ci95": [
+            1.0047642514879522,
+            1.0361150627253262
+          ],
+          "encoded_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe",
+          "input_sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+          "libzstd_candidate_process_over_baseline_process": 1.0189585543424933
+        },
+        "wrapped-full/65536/zstd/x-ray/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 0,
+                "read_calls": 0,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              },
+              "vort": {
+                "read_bytes": 208,
+                "read_calls": 69,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              }
+            },
+            "rss_kib": [
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2359296,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 602.3329077633191,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 0,
+                "read_calls": 0,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              },
+              "vort": {
+                "read_bytes": 208,
+                "read_calls": 69,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              }
+            },
+            "rss_kib": [
+              45304,
+              45432,
+              45304,
+              45432,
+              45432,
+              45432,
+              45432,
+              45304
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2359296,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 793.7351640902699,
+          "candidate_mib_s": 605.7476940676993,
+          "candidate_over_baseline": 1.0056692673775023,
+          "candidate_over_libzstd": 0.7631609653604925,
+          "ci95": [
+            1.0001230511776535,
+            1.0112304287168943
+          ],
+          "encoded_sha256": "efcfe6e3414d92b82170534bfedfedb928d3a90307abfc267380b66343ee572b",
+          "input_sha256": "7de9fce1405dc44ae5e6813ed21cd5751e761bd4265655a005d39b9685d1c9ad",
+          "libzstd_candidate_process_over_baseline_process": 0.995611616922687
+        }
+      },
+      "sibling": 3
+    },
+    "final-repeat": {
+      "cpu": 6,
+      "geometric_means": {
+        "baseline_mib_s": 751.1079305901401,
+        "candidate_libzstd_mib_s": 1266.048211960998,
+        "candidate_mib_s": 736.8725620338264,
+        "candidate_over_baseline": 0.9810475059887476,
+        "candidate_over_libzstd": 0.5820256725393376
+      },
+      "manifest_sha256": "dfe17f93ef76c231a0bc74f787e34c9d8c635dc89bba4b2b086d8ffd7ee970e3",
+      "rejected_windows": 8,
+      "rows": {
+        "default-full/65536/zstd/mozilla/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 15065760,
+                "read_calls": 230,
+                "write_bytes": 51220480,
+                "write_calls": 856
+              },
+              "vort": {
+                "read_bytes": 15065810,
+                "read_calls": 5796,
+                "write_bytes": 51220480,
+                "write_calls": 2324
+              }
+            },
+            "rss_kib": [
+              200432,
+              200312,
+              200312,
+              200312,
+              200312,
+              200440,
+              200312,
+              200440
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 509.59613802335195,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 15065760,
+                "read_calls": 230,
+                "write_bytes": 51220480,
+                "write_calls": 856
+              },
+              "vort": {
+                "read_bytes": 17815870,
+                "read_calls": 5846,
+                "write_bytes": 51220480,
+                "write_calls": 2324
+              }
+            },
+            "rss_kib": [
+              200312,
+              200312,
+              200312,
+              200312,
+              200312,
+              200440,
+              200440,
+              200312
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 903.2485246956129,
+          "candidate_mib_s": 484.73956880792707,
+          "candidate_over_baseline": 0.9512230031572849,
+          "candidate_over_libzstd": 0.536662452862882,
+          "ci95": [
+            0.9414130393299562,
+            0.961085999667777
+          ],
+          "encoded_sha256": "5ca6ddec0723bee3826757df77001744d948fdf4e2f15ebb5bf7dc1cd6b2c349",
+          "input_sha256": "657fc3764b0c75ac9de9623125705831ebbfbe08fed248df73bc2dc66e2a963b",
+          "libzstd_candidate_process_over_baseline_process": 0.99124982912012
+        },
+        "default-full/65536/zstd/nci/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 1664984,
+                "read_calls": 26,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              },
+              "vort": {
+                "read_bytes": 1664984,
+                "read_calls": 515,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              }
+            },
+            "rss_kib": [
+              122104,
+              122104,
+              122104,
+              122232,
+              122232,
+              122360,
+              122360,
+              122360
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 1608.212397072746,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 1664984,
+                "read_calls": 26,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              },
+              "vort": {
+                "read_bytes": 1664984,
+                "read_calls": 515,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              }
+            },
+            "rss_kib": [
+              122104,
+              122360,
+              122232,
+              122232,
+              122360,
+              122360,
+              122232,
+              122232
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 2562.9089133036005,
+          "candidate_mib_s": 1579.8052715085178,
+          "candidate_over_baseline": 0.9823362103065929,
+          "candidate_over_libzstd": 0.6164110098911562,
+          "ci95": [
+            0.9651929673696454,
+            0.9998628488338993
+          ],
+          "encoded_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe",
+          "input_sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+          "libzstd_candidate_process_over_baseline_process": 1.0386957276034763
+        },
+        "default-full/65536/zstd/nci/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 2833843,
+                "read_calls": 44,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              },
+              "vort": {
+                "read_bytes": 2833843,
+                "read_calls": 515,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              }
+            },
+            "rss_kib": [
+              112120,
+              112120,
+              112120,
+              112248,
+              112120,
+              112120,
+              112120,
+              112120
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 1222.55667280073,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 2833843,
+                "read_calls": 44,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              },
+              "vort": {
+                "read_bytes": 2833843,
+                "read_calls": 515,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              }
+            },
+            "rss_kib": [
+              112120,
+              112120,
+              112120,
+              112120,
+              112120,
+              112120,
+              112120,
+              112120
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1898.4519597277879,
+          "candidate_mib_s": 1203.2038683294031,
+          "candidate_over_baseline": 0.9841702189339052,
+          "candidate_over_libzstd": 0.6337815724881056,
+          "ci95": [
+            0.9780718022942316,
+            0.9910772770510796
+          ],
+          "encoded_sha256": "183c5f1b703ec2eaac76b4bc8c5c24647b0d5e4725f0cb9f49ccca9f4a228ede",
+          "input_sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+          "libzstd_candidate_process_over_baseline_process": 1.0039634230824475
+        },
+        "default-full/65536/zstd/ooffice/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 2595003,
+                "read_calls": 40,
+                "write_bytes": 6152192,
+                "write_calls": 101
+              },
+              "vort": {
+                "read_bytes": 2595006,
+                "read_calls": 281,
+                "write_bytes": 6152192,
+                "write_calls": 145
+              }
+            },
+            "rss_kib": [
+              39288,
+              39288,
+              39288,
+              39288,
+              39288,
+              39288,
+              39288,
+              39288
+            ],
+            "workspace": {
+              "reference": {
+                "context": 6379240,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 6152192,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 382.4499489682175,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 2595003,
+                "read_calls": 40,
+                "write_bytes": 6152192,
+                "write_calls": 101
+              },
+              "vort": {
+                "read_bytes": 2595003,
+                "read_calls": 218,
+                "write_bytes": 6152192,
+                "write_calls": 145
+              }
+            },
+            "rss_kib": [
+              39288,
+              39288,
+              39288,
+              39160,
+              39288,
+              39288,
+              39160,
+              39160
+            ],
+            "workspace": {
+              "reference": {
+                "context": 6379240,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 6152192,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 710.2774997822388,
+          "candidate_mib_s": 380.7189008757911,
+          "candidate_over_baseline": 0.9954737918070166,
+          "candidate_over_libzstd": 0.5360143056657634,
+          "ci95": [
+            0.9840291994864231,
+            1.0069114159957249
+          ],
+          "encoded_sha256": "0d6668e54010a3f6bee18692c441ae97636bfd1c2f246ab8d425428901db2bae",
+          "input_sha256": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb",
+          "libzstd_candidate_process_over_baseline_process": 1.0108174858720516
+        },
+        "default-full/65536/zstd/reymont/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 1348458,
+                "read_calls": 21,
+                "write_bytes": 6627202,
+                "write_calls": 102
+              },
+              "vort": {
+                "read_bytes": 1348458,
+                "read_calls": 125,
+                "write_bytes": 6627202,
+                "write_calls": 111
+              }
+            },
+            "rss_kib": [
+              39032,
+              39160,
+              39032,
+              39160,
+              39160,
+              39160,
+              39160,
+              39160
+            ],
+            "workspace": {
+              "reference": {
+                "context": 6854250,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 6627202,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 766.5573940704985,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 1348458,
+                "read_calls": 21,
+                "write_bytes": 6627202,
+                "write_calls": 102
+              },
+              "vort": {
+                "read_bytes": 1348458,
+                "read_calls": 125,
+                "write_bytes": 6627202,
+                "write_calls": 111
+              }
+            },
+            "rss_kib": [
+              39032,
+              39160,
+              39160,
+              39032,
+              39032,
+              39032,
+              39160,
+              39032
+            ],
+            "workspace": {
+              "reference": {
+                "context": 6854250,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 6627202,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1271.1378117836302,
+          "candidate_mib_s": 745.3602065811673,
+          "candidate_over_baseline": 0.9723475532904708,
+          "candidate_over_libzstd": 0.5863724606974721,
+          "ci95": [
+            0.9573037241219373,
+            0.9858271632140899
+          ],
+          "encoded_sha256": "b7dbf5ed3f645481dff32f3ede30db512af610cc3fdd7d04c2c82c344928b9b9",
+          "input_sha256": "0eac0114a3dfe6e2ee1f345a0f79d653cb26c3bc9f0ed79238af4933422b7578",
+          "libzstd_candidate_process_over_baseline_process": 0.9847399501221938
+        },
+        "default-full/65536/zstd/reymont/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 1937973,
+                "read_calls": 30,
+                "write_bytes": 6627202,
+                "write_calls": 102
+              },
+              "vort": {
+                "read_bytes": 1937973,
+                "read_calls": 105,
+                "write_bytes": 6627202,
+                "write_calls": 102
+              }
+            },
+            "rss_kib": [
+              31736,
+              31864,
+              31736,
+              31736,
+              31736,
+              31736,
+              31864,
+              31736
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 611.3026333103064,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 1937973,
+                "read_calls": 30,
+                "write_bytes": 6627202,
+                "write_calls": 102
+              },
+              "vort": {
+                "read_bytes": 1937973,
+                "read_calls": 105,
+                "write_bytes": 6627202,
+                "write_calls": 102
+              }
+            },
+            "rss_kib": [
+              31736,
+              31736,
+              31736,
+              31736,
+              31736,
+              31736,
+              31864,
+              31736
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1037.8646649448558,
+          "candidate_mib_s": 612.2551151615489,
+          "candidate_over_baseline": 1.001558118351435,
+          "candidate_over_libzstd": 0.5899180652749937,
+          "ci95": [
+            0.9938900096893787,
+            1.0097867349467249
+          ],
+          "encoded_sha256": "a3c21e6dac5ed39dcd27f08fda78067ee5dca81b2ae6c7d54c77e0fb37f48a8c",
+          "input_sha256": "0eac0114a3dfe6e2ee1f345a0f79d653cb26c3bc9f0ed79238af4933422b7578",
+          "libzstd_candidate_process_over_baseline_process": 1.0157213390556594
+        }
+      },
+      "sibling": 14
+    },
+    "matrix": {
+      "cpu": 2,
+      "geometric_means": {
+        "baseline_mib_s": 648.4656477096642,
+        "candidate_libzstd_mib_s": 1145.4396332437057,
+        "candidate_mib_s": 672.1301005311353,
+        "candidate_over_baseline": 1.0364929937384526,
+        "candidate_over_libzstd": 0.5867878856503052
+      },
+      "manifest_sha256": "fb68bf6f2ab55b6ee65ebf218df5171bdf11d9182034c963b6c229b20cc22480",
+      "rejected_windows": 11,
+      "rows": {
+        "default-full/65536/zstd/dickens/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 2849941,
+                "read_calls": 44,
+                "write_bytes": 10192446,
+                "write_calls": 156
+              },
+              "vort": {
+                "read_bytes": 2849941,
+                "read_calls": 167,
+                "write_bytes": 10192446,
+                "write_calls": 160
+              }
+            },
+            "rss_kib": [
+              56056,
+              56056,
+              56056,
+              56056,
+              56056,
+              56056,
+              56184,
+              56056
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 592.9584640765102,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 2849941,
+                "read_calls": 44,
+                "write_bytes": 10192446,
+                "write_calls": 156
+              },
+              "vort": {
+                "read_bytes": 2849941,
+                "read_calls": 167,
+                "write_bytes": 10192446,
+                "write_calls": 160
+              }
+            },
+            "rss_kib": [
+              56056,
+              56056,
+              56056,
+              56056,
+              56056,
+              56184,
+              56056,
+              56056
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1006.7205413329447,
+          "candidate_mib_s": 595.297127037759,
+          "candidate_over_baseline": 1.0039440586532309,
+          "candidate_over_libzstd": 0.5913231155982552,
+          "ci95": [
+            0.9873544991535814,
+            1.0204670812309178
+          ],
+          "encoded_sha256": "09f471cd51be114b3f069657a6fc5ef8184a9dd878d03ac921b7ac4bc2c88a96",
+          "input_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+          "libzstd_candidate_process_over_baseline_process": 0.9962175150398267
+        },
+        "default-full/65536/zstd/dickens/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3663504,
+                "read_calls": 56,
+                "write_bytes": 10192446,
+                "write_calls": 156
+              },
+              "vort": {
+                "read_bytes": 3663504,
+                "read_calls": 159,
+                "write_bytes": 10192446,
+                "write_calls": 156
+              }
+            },
+            "rss_kib": [
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 526.1220604758149,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3663504,
+                "read_calls": 56,
+                "write_bytes": 10192446,
+                "write_calls": 156
+              },
+              "vort": {
+                "read_bytes": 3663504,
+                "read_calls": 159,
+                "write_bytes": 10192446,
+                "write_calls": 156
+              }
+            },
+            "rss_kib": [
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 896.7021295962534,
+          "candidate_mib_s": 524.0060333736247,
+          "candidate_over_baseline": 0.9959780680926463,
+          "candidate_over_libzstd": 0.584370234081592,
+          "ci95": [
+            0.9885826243359751,
+            1.0037272298880797
+          ],
+          "encoded_sha256": "6a96d91aa7f23209b3497e97b22f23f3798cb295d84c4f6a1e7c1dcd27d30871",
+          "input_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+          "libzstd_candidate_process_over_baseline_process": 1.000017566118617
+        },
+        "default-full/65536/zstd/mozilla/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 15065760,
+                "read_calls": 230,
+                "write_bytes": 51220480,
+                "write_calls": 856
+              },
+              "vort": {
+                "read_bytes": 15065810,
+                "read_calls": 5796,
+                "write_bytes": 51220480,
+                "write_calls": 2324
+              }
+            },
+            "rss_kib": [
+              200312,
+              200312,
+              200440,
+              200312,
+              200312,
+              200440,
+              200312,
+              200312
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 508.0606490706616,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 15065760,
+                "read_calls": 230,
+                "write_bytes": 51220480,
+                "write_calls": 856
+              },
+              "vort": {
+                "read_bytes": 17815870,
+                "read_calls": 5846,
+                "write_bytes": 51220480,
+                "write_calls": 2324
+              }
+            },
+            "rss_kib": [
+              200312,
+              200312,
+              200312,
+              200440,
+              200312,
+              200440,
+              200312,
+              200312
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 898.4580183708068,
+          "candidate_mib_s": 486.71948285977453,
+          "candidate_over_baseline": 0.9579948452021944,
+          "candidate_over_libzstd": 0.5417275742525548,
+          "ci95": [
+            0.9497505470385371,
+            0.9664291795332958
+          ],
+          "encoded_sha256": "5ca6ddec0723bee3826757df77001744d948fdf4e2f15ebb5bf7dc1cd6b2c349",
+          "input_sha256": "657fc3764b0c75ac9de9623125705831ebbfbe08fed248df73bc2dc66e2a963b",
+          "libzstd_candidate_process_over_baseline_process": 0.9869428493846666
+        },
+        "default-full/65536/zstd/mozilla/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 18227296,
+                "read_calls": 279,
+                "write_bytes": 51220480,
+                "write_calls": 882
+              },
+              "vort": {
+                "read_bytes": 18227332,
+                "read_calls": 3869,
+                "write_bytes": 51220480,
+                "write_calls": 1730
+              }
+            },
+            "rss_kib": [
+              194168,
+              194168,
+              194296,
+              194168,
+              194168,
+              194168,
+              194168,
+              194168
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 636.5490522583372,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 18227296,
+                "read_calls": 279,
+                "write_bytes": 51220480,
+                "write_calls": 882
+              },
+              "vort": {
+                "read_bytes": 18227296,
+                "read_calls": 2979,
+                "write_bytes": 51220480,
+                "write_calls": 1730
+              }
+            },
+            "rss_kib": [
+              194168,
+              194168,
+              194168,
+              194168,
+              194296,
+              194296,
+              194168,
+              194296
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1110.194133496352,
+          "candidate_mib_s": 639.6055378822751,
+          "candidate_over_baseline": 1.0048016497913106,
+          "candidate_over_libzstd": 0.576120444690115,
+          "ci95": [
+            0.9993431906779444,
+            1.0104024162879868
+          ],
+          "encoded_sha256": "72c3b2ba97b1cebf03e197da161e958c86e85643b840726fabe249370969a076",
+          "input_sha256": "657fc3764b0c75ac9de9623125705831ebbfbe08fed248df73bc2dc66e2a963b",
+          "libzstd_candidate_process_over_baseline_process": 1.0072514018264003
+        },
+        "default-full/65536/zstd/mr/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3107144,
+                "read_calls": 48,
+                "write_bytes": 9970564,
+                "write_calls": 168
+              },
+              "vort": {
+                "read_bytes": 3107144,
+                "read_calls": 429,
+                "write_bytes": 9970564,
+                "write_calls": 257
+              }
+            },
+            "rss_kib": [
+              56056,
+              56056,
+              56056,
+              56056,
+              56056,
+              56056,
+              56056,
+              56056
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 579.1314813445666,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3107144,
+                "read_calls": 48,
+                "write_bytes": 9970564,
+                "write_calls": 168
+              },
+              "vort": {
+                "read_bytes": 3107144,
+                "read_calls": 429,
+                "write_bytes": 9970564,
+                "write_calls": 257
+              }
+            },
+            "rss_kib": [
+              56056,
+              56056,
+              56056,
+              56056,
+              56056,
+              56056,
+              56056,
+              56056
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 985.5638873901017,
+          "candidate_mib_s": 571.1360322881582,
+          "candidate_over_baseline": 0.9861940693711823,
+          "candidate_over_libzstd": 0.5795017853186554,
+          "ci95": [
+            0.9759727844970878,
+            0.9947654139384772
+          ],
+          "encoded_sha256": "a6a1e15d3271ae6d285eedbcd47a6d90a03f47decd29d6aff6e81cc2dca1a374",
+          "input_sha256": "68637ed52e3e4860174ed2dc0840ac77d5f1a60abbcb13770d5754e3774d53e6",
+          "libzstd_candidate_process_over_baseline_process": 0.9933092128730309
+        },
+        "default-full/65536/zstd/mr/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3547526,
+                "read_calls": 55,
+                "write_bytes": 9970564,
+                "write_calls": 153
+              },
+              "vort": {
+                "read_bytes": 3547526,
+                "read_calls": 157,
+                "write_bytes": 9970564,
+                "write_calls": 153
+              }
+            },
+            "rss_kib": [
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 585.6667117053661,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3547526,
+                "read_calls": 55,
+                "write_bytes": 9970564,
+                "write_calls": 153
+              },
+              "vort": {
+                "read_bytes": 3547526,
+                "read_calls": 157,
+                "write_bytes": 9970564,
+                "write_calls": 153
+              }
+            },
+            "rss_kib": [
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1032.1544859965322,
+          "candidate_mib_s": 578.5009847796998,
+          "candidate_over_baseline": 0.9877648382903641,
+          "candidate_over_libzstd": 0.5604790684227511,
+          "ci95": [
+            0.9816120645532806,
+            0.993465831172359
+          ],
+          "encoded_sha256": "8a0fc9c9684787b888d1dd0ad1f071a3001145e194898057fc03ba6e84725575",
+          "input_sha256": "68637ed52e3e4860174ed2dc0840ac77d5f1a60abbcb13770d5754e3774d53e6",
+          "libzstd_candidate_process_over_baseline_process": 0.9962654846014912
+        },
+        "default-full/65536/zstd/nci/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 1664984,
+                "read_calls": 26,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              },
+              "vort": {
+                "read_bytes": 1664984,
+                "read_calls": 515,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              }
+            },
+            "rss_kib": [
+              122232,
+              122360,
+              122232,
+              122232,
+              122360,
+              122232,
+              122232,
+              122232
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 1670.9130141051514,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 1664984,
+                "read_calls": 26,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              },
+              "vort": {
+                "read_bytes": 1664984,
+                "read_calls": 515,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              }
+            },
+            "rss_kib": [
+              122104,
+              122232,
+              122104,
+              122232,
+              122232,
+              122232,
+              122232,
+              122232
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 2503.394541783322,
+          "candidate_mib_s": 1557.4258875124176,
+          "candidate_over_baseline": 0.9320807692353088,
+          "candidate_over_libzstd": 0.622125622437032,
+          "ci95": [
+            0.9141888956642723,
+            0.9487895028789087
+          ],
+          "encoded_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe",
+          "input_sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+          "libzstd_candidate_process_over_baseline_process": 0.9713353925765854
+        },
+        "default-full/65536/zstd/nci/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 2833843,
+                "read_calls": 44,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              },
+              "vort": {
+                "read_bytes": 2833843,
+                "read_calls": 515,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              }
+            },
+            "rss_kib": [
+              112120,
+              112120,
+              112120,
+              112120,
+              112120,
+              112120,
+              112248,
+              112248
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 1238.7665540369992,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 2833843,
+                "read_calls": 44,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              },
+              "vort": {
+                "read_bytes": 2833843,
+                "read_calls": 515,
+                "write_bytes": 33553445,
+                "write_calls": 512
+              }
+            },
+            "rss_kib": [
+              112120,
+              112120,
+              112120,
+              112120,
+              112120,
+              112248,
+              112120,
+              112248
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1894.954046225657,
+          "candidate_mib_s": 1202.9571405156828,
+          "candidate_over_baseline": 0.9710926861848045,
+          "candidate_over_libzstd": 0.6348212733241294,
+          "ci95": [
+            0.9643474607419857,
+            0.9779659987007697
+          ],
+          "encoded_sha256": "183c5f1b703ec2eaac76b4bc8c5c24647b0d5e4725f0cb9f49ccca9f4a228ede",
+          "input_sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+          "libzstd_candidate_process_over_baseline_process": 0.9951706431834917
+        },
+        "default-full/65536/zstd/ooffice/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 2595003,
+                "read_calls": 40,
+                "write_bytes": 6152192,
+                "write_calls": 101
+              },
+              "vort": {
+                "read_bytes": 2595006,
+                "read_calls": 281,
+                "write_bytes": 6152192,
+                "write_calls": 145
+              }
+            },
+            "rss_kib": [
+              39160,
+              39288,
+              39160,
+              39160,
+              39288,
+              39288,
+              39288,
+              39288
+            ],
+            "workspace": {
+              "reference": {
+                "context": 6379240,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 6152192,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 392.99109295369817,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 2595003,
+                "read_calls": 40,
+                "write_bytes": 6152192,
+                "write_calls": 101
+              },
+              "vort": {
+                "read_bytes": 2595003,
+                "read_calls": 218,
+                "write_bytes": 6152192,
+                "write_calls": 145
+              }
+            },
+            "rss_kib": [
+              39288,
+              39160,
+              39288,
+              39288,
+              39288,
+              39160,
+              39160,
+              39288
+            ],
+            "workspace": {
+              "reference": {
+                "context": 6379240,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 6152192,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 719.8012967197402,
+          "candidate_mib_s": 380.5654600263059,
+          "candidate_over_baseline": 0.9683818968160273,
+          "candidate_over_libzstd": 0.528709050345712,
+          "ci95": [
+            0.9587212467454703,
+            0.9771947565278551
+          ],
+          "encoded_sha256": "0d6668e54010a3f6bee18692c441ae97636bfd1c2f246ab8d425428901db2bae",
+          "input_sha256": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb",
+          "libzstd_candidate_process_over_baseline_process": 0.9998220547959591
+        },
+        "default-full/65536/zstd/ooffice/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3126146,
+                "read_calls": 48,
+                "write_bytes": 6152192,
+                "write_calls": 108
+              },
+              "vort": {
+                "read_bytes": 3126203,
+                "read_calls": 1610,
+                "write_bytes": 6152192,
+                "write_calls": 139
+              }
+            },
+            "rss_kib": [
+              32632,
+              32632,
+              32632,
+              32632,
+              32632,
+              32760,
+              32632,
+              32632
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 411.95155492053476,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3126146,
+                "read_calls": 48,
+                "write_bytes": 6152192,
+                "write_calls": 108
+              },
+              "vort": {
+                "read_bytes": 3126146,
+                "read_calls": 226,
+                "write_bytes": 6152192,
+                "write_calls": 139
+              }
+            },
+            "rss_kib": [
+              32632,
+              32632,
+              32632,
+              32632,
+              32632,
+              32760,
+              32632,
+              32632
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 914.4910123526472,
+          "candidate_mib_s": 532.7013895230563,
+          "candidate_over_baseline": 1.293116588978075,
+          "candidate_over_libzstd": 0.5825113449202881,
+          "ci95": [
+            1.2874740177609902,
+            1.2989960660557234
+          ],
+          "encoded_sha256": "bb765ca404da9d739a068bc8009d29a6743d74ab564b4be07b7ea45bd173da32",
+          "input_sha256": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb",
+          "libzstd_candidate_process_over_baseline_process": 1.015713351650369
+        },
+        "default-full/65536/zstd/osdb/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3100173,
+                "read_calls": 48,
+                "write_bytes": 10085684,
+                "write_calls": 158
+              },
+              "vort": {
+                "read_bytes": 3100173,
+                "read_calls": 171,
+                "write_bytes": 10085684,
+                "write_calls": 160
+              }
+            },
+            "rss_kib": [
+              56312,
+              56312,
+              56312,
+              56312,
+              56312,
+              56312,
+              56312,
+              56312
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 803.2023662430066,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3100173,
+                "read_calls": 48,
+                "write_bytes": 10085684,
+                "write_calls": 158
+              },
+              "vort": {
+                "read_bytes": 3100173,
+                "read_calls": 171,
+                "write_bytes": 10085684,
+                "write_calls": 160
+              }
+            },
+            "rss_kib": [
+              56312,
+              56312,
+              56312,
+              56312,
+              56312,
+              56312,
+              56312,
+              56312
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1293.4787329029077,
+          "candidate_mib_s": 812.9196890693718,
+          "candidate_over_baseline": 1.0120982248493853,
+          "candidate_over_libzstd": 0.6284754966515494,
+          "ci95": [
+            0.9975513681549611,
+            1.0295593330419017
+          ],
+          "encoded_sha256": "85afd6b090b71854b422e9ec7b654a3549bf28c7ad12f3e06bfa2d14479c5046",
+          "input_sha256": "60f027179302ca3ad87c58ac90b6be72ec23588aaa7a3b7fe8ecc0f11def3fa3",
+          "libzstd_candidate_process_over_baseline_process": 1.0051749332587006
+        },
+        "default-full/65536/zstd/osdb/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3501457,
+                "read_calls": 54,
+                "write_bytes": 10085684,
+                "write_calls": 154
+              },
+              "vort": {
+                "read_bytes": 3501457,
+                "read_calls": 157,
+                "write_bytes": 10085684,
+                "write_calls": 154
+              }
+            },
+            "rss_kib": [
+              44792,
+              44792,
+              44920,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 868.6591310334778,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3501457,
+                "read_calls": 54,
+                "write_bytes": 10085684,
+                "write_calls": 154
+              },
+              "vort": {
+                "read_bytes": 3501457,
+                "read_calls": 157,
+                "write_bytes": 10085684,
+                "write_calls": 154
+              }
+            },
+            "rss_kib": [
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1344.1309594565364,
+          "candidate_mib_s": 868.1317622979268,
+          "candidate_over_baseline": 0.9993928933494035,
+          "candidate_over_libzstd": 0.6458684372904653,
+          "ci95": [
+            0.9960781151467085,
+            1.0025990566149565
+          ],
+          "encoded_sha256": "c15db38c188a2ed93ee185e09bce6ea2c0a89b0d370623bb52e4524c4fa58308",
+          "input_sha256": "60f027179302ca3ad87c58ac90b6be72ec23588aaa7a3b7fe8ecc0f11def3fa3",
+          "libzstd_candidate_process_over_baseline_process": 1.0062304441665129
+        },
+        "default-full/65536/zstd/reymont/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 1348458,
+                "read_calls": 21,
+                "write_bytes": 6627202,
+                "write_calls": 102
+              },
+              "vort": {
+                "read_bytes": 1348458,
+                "read_calls": 125,
+                "write_bytes": 6627202,
+                "write_calls": 111
+              }
+            },
+            "rss_kib": [
+              39032,
+              39160,
+              39032,
+              39032,
+              39160,
+              39032,
+              39160,
+              39032
+            ],
+            "workspace": {
+              "reference": {
+                "context": 6854250,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 6627202,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 776.1960367948076,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 1348458,
+                "read_calls": 21,
+                "write_bytes": 6627202,
+                "write_calls": 102
+              },
+              "vort": {
+                "read_bytes": 1348458,
+                "read_calls": 125,
+                "write_bytes": 6627202,
+                "write_calls": 111
+              }
+            },
+            "rss_kib": [
+              39032,
+              39032,
+              39032,
+              39032,
+              39032,
+              39160,
+              39156,
+              39032
+            ],
+            "workspace": {
+              "reference": {
+                "context": 6854250,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 6627202,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1293.268217772608,
+          "candidate_mib_s": 756.4357232501148,
+          "candidate_over_baseline": 0.9745421097145891,
+          "candidate_over_libzstd": 0.5849024300256306,
+          "ci95": [
+            0.9657643265716613,
+            0.9838914105691658
+          ],
+          "encoded_sha256": "b7dbf5ed3f645481dff32f3ede30db512af610cc3fdd7d04c2c82c344928b9b9",
+          "input_sha256": "0eac0114a3dfe6e2ee1f345a0f79d653cb26c3bc9f0ed79238af4933422b7578",
+          "libzstd_candidate_process_over_baseline_process": 0.9885030251158975
+        },
+        "default-full/65536/zstd/reymont/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 1937973,
+                "read_calls": 30,
+                "write_bytes": 6627202,
+                "write_calls": 102
+              },
+              "vort": {
+                "read_bytes": 1937973,
+                "read_calls": 105,
+                "write_bytes": 6627202,
+                "write_calls": 102
+              }
+            },
+            "rss_kib": [
+              31736,
+              31736,
+              31864,
+              31736,
+              31736,
+              31736,
+              31736,
+              31864
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 624.5808079321121,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 1937973,
+                "read_calls": 30,
+                "write_bytes": 6627202,
+                "write_calls": 102
+              },
+              "vort": {
+                "read_bytes": 1937973,
+                "read_calls": 105,
+                "write_bytes": 6627202,
+                "write_calls": 102
+              }
+            },
+            "rss_kib": [
+              31736,
+              31736,
+              31736,
+              31864,
+              31864,
+              31736,
+              31864,
+              31736
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1041.2964782945132,
+          "candidate_mib_s": 610.3601412598583,
+          "candidate_over_baseline": 0.9772316624339844,
+          "candidate_over_libzstd": 0.5861540435242193,
+          "ci95": [
+            0.9709587292447948,
+            0.983007744862468
+          ],
+          "encoded_sha256": "a3c21e6dac5ed39dcd27f08fda78067ee5dca81b2ae6c7d54c77e0fb37f48a8c",
+          "input_sha256": "0eac0114a3dfe6e2ee1f345a0f79d653cb26c3bc9f0ed79238af4933422b7578",
+          "libzstd_candidate_process_over_baseline_process": 0.9902468969156706
+        },
+        "default-full/65536/zstd/samba/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3897788,
+                "read_calls": 60,
+                "write_bytes": 21606400,
+                "write_calls": 350
+              },
+              "vort": {
+                "read_bytes": 3897806,
+                "read_calls": 1403,
+                "write_bytes": 21606400,
+                "write_calls": 546
+              }
+            },
+            "rss_kib": [
+              91768,
+              91768,
+              91768,
+              91896,
+              91896,
+              91896,
+              91768,
+              91896
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 858.6210758835623,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3897788,
+                "read_calls": 60,
+                "write_bytes": 21606400,
+                "write_calls": 350
+              },
+              "vort": {
+                "read_bytes": 4897461,
+                "read_calls": 1421,
+                "write_bytes": 21606400,
+                "write_calls": 546
+              }
+            },
+            "rss_kib": [
+              91896,
+              91896,
+              91768,
+              91768,
+              91896,
+              91896,
+              91768,
+              91768
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1494.5350632463285,
+          "candidate_mib_s": 858.931135837586,
+          "candidate_over_baseline": 1.0003611138402415,
+          "candidate_over_libzstd": 0.5747146098880234,
+          "ci95": [
+            0.9918194292948391,
+            1.0097767690745993
+          ],
+          "encoded_sha256": "39f4b595883f1c9b573fd1512e55c208b86909d1db97688c548f5cc6bff25fde",
+          "input_sha256": "93ba07bc44d8267789c1d911992f40b089ffa2140b4a160fac11ccae9a40e7b2",
+          "libzstd_candidate_process_over_baseline_process": 0.9775457484807377
+        },
+        "default-full/65536/zstd/samba/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 4955117,
+                "read_calls": 76,
+                "write_bytes": 21606400,
+                "write_calls": 355
+              },
+              "vort": {
+                "read_bytes": 4955117,
+                "read_calls": 773,
+                "write_bytes": 21606400,
+                "write_calls": 527
+              }
+            },
+            "rss_kib": [
+              81400,
+              81400,
+              81400,
+              81400,
+              81400,
+              81528,
+              81400,
+              81528
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 911.4314046707511,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 4955117,
+                "read_calls": 76,
+                "write_bytes": 21606400,
+                "write_calls": 355
+              },
+              "vort": {
+                "read_bytes": 4955117,
+                "read_calls": 773,
+                "write_bytes": 21606400,
+                "write_calls": 527
+              }
+            },
+            "rss_kib": [
+              81528,
+              81400,
+              81528,
+              81400,
+              81528,
+              81400,
+              81400,
+              81400
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1489.6278012309149,
+          "candidate_mib_s": 900.7334713960345,
+          "candidate_over_baseline": 0.9882624921416001,
+          "candidate_over_libzstd": 0.6046701536126924,
+          "ci95": [
+            0.9822981140348634,
+            0.9938028512813154
+          ],
+          "encoded_sha256": "5aa41100313f82c7f77f0bfdf4da145a93e9ab395e2f0eb05ce0362cfff2c1ec",
+          "input_sha256": "93ba07bc44d8267789c1d911992f40b089ffa2140b4a160fac11ccae9a40e7b2",
+          "libzstd_candidate_process_over_baseline_process": 0.9904250322643547
+        },
+        "default-full/65536/zstd/sao/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 5000572,
+                "read_calls": 77,
+                "write_bytes": 7251944,
+                "write_calls": 132
+              },
+              "vort": {
+                "read_bytes": 5000631,
+                "read_calls": 1501,
+                "write_bytes": 7251944,
+                "write_calls": 160
+              }
+            },
+            "rss_kib": [
+              49400,
+              49400,
+              49400,
+              49400,
+              49400,
+              49400,
+              49400,
+              49400
+            ],
+            "workspace": {
+              "reference": {
+                "context": 7478992,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 7251944,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 377.3181418362386,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 5000572,
+                "read_calls": 77,
+                "write_bytes": 7251944,
+                "write_calls": 132
+              },
+              "vort": {
+                "read_bytes": 6410676,
+                "read_calls": 1044,
+                "write_bytes": 7251944,
+                "write_calls": 160
+              }
+            },
+            "rss_kib": [
+              49400,
+              49400,
+              49400,
+              49400,
+              49400,
+              49400,
+              49400,
+              49400
+            ],
+            "workspace": {
+              "reference": {
+                "context": 7478992,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 7251944,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 825.2785712883863,
+          "candidate_mib_s": 411.15726873918425,
+          "candidate_over_baseline": 1.089683275599382,
+          "candidate_over_libzstd": 0.4982042222389281,
+          "ci95": [
+            1.07666794081603,
+            1.1038310035529246
+          ],
+          "encoded_sha256": "9b94cfeae241f14faa5e83a5001e07bd9e9a226cc234657cda9d677af08eb615",
+          "input_sha256": "c2d0ea2cc59d4c21b7fe43a71499342a00cbe530a1d5548770e91ecd6214adcc",
+          "libzstd_candidate_process_over_baseline_process": 1.00332187723182
+        },
+        "default-full/65536/zstd/sao/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 5527504,
+                "read_calls": 85,
+                "write_bytes": 7251944,
+                "write_calls": 158
+              },
+              "vort": {
+                "read_bytes": 5527510,
+                "read_calls": 730,
+                "write_bytes": 7251944,
+                "write_calls": 308
+              }
+            },
+            "rss_kib": [
+              40440,
+              40568,
+              40440,
+              40568,
+              40440,
+              40440,
+              40440,
+              40440
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 498.673053568712,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 5527504,
+                "read_calls": 85,
+                "write_bytes": 7251944,
+                "write_calls": 158
+              },
+              "vort": {
+                "read_bytes": 5527504,
+                "read_calls": 617,
+                "write_bytes": 7251944,
+                "write_calls": 308
+              }
+            },
+            "rss_kib": [
+              40440,
+              40568,
+              40440,
+              40440,
+              40440,
+              40440,
+              40440,
+              40440
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 863.3827510113481,
+          "candidate_mib_s": 510.7302572169245,
+          "candidate_over_baseline": 1.0241785746430954,
+          "candidate_over_libzstd": 0.5915455881168185,
+          "ci95": [
+            1.0184286466648873,
+            1.030042001934534
+          ],
+          "encoded_sha256": "ec78b8b8e9b0beb9c61083f508f10a193555e99fc77e87b137434892eb47d9f8",
+          "input_sha256": "c2d0ea2cc59d4c21b7fe43a71499342a00cbe530a1d5548770e91ecd6214adcc",
+          "libzstd_candidate_process_over_baseline_process": 1.0081100761555115
+        },
+        "default-full/65536/zstd/webster/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 8679359,
+                "read_calls": 133,
+                "write_bytes": 41458703,
+                "write_calls": 635
+              },
+              "vort": {
+                "read_bytes": 8679359,
+                "read_calls": 647,
+                "write_bytes": 41458703,
+                "write_calls": 638
+              }
+            },
+            "rss_kib": [
+              159224,
+              159096,
+              159096,
+              159096,
+              159096,
+              159224,
+              159096,
+              159096
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 717.5860142640724,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 8679359,
+                "read_calls": 133,
+                "write_bytes": 41458703,
+                "write_calls": 635
+              },
+              "vort": {
+                "read_bytes": 8679359,
+                "read_calls": 647,
+                "write_bytes": 41458703,
+                "write_calls": 638
+              }
+            },
+            "rss_kib": [
+              159096,
+              159208,
+              159096,
+              159096,
+              159096,
+              159096,
+              159096,
+              159096
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1156.9388411207328,
+          "candidate_mib_s": 736.72262778426,
+          "candidate_over_baseline": 1.0266680413773288,
+          "candidate_over_libzstd": 0.636786147719436,
+          "ci95": [
+            0.9977049955250159,
+            1.0568430738982344
+          ],
+          "encoded_sha256": "782968a9b16826fdf132ec6afede3f444791d56e94e81474b77e08eba949b036",
+          "input_sha256": "6a68f69b26daf09f9dd84f7470368553194a0b294fcfa80f1604efb11143a383",
+          "libzstd_candidate_process_over_baseline_process": 1.0176382734095255
+        },
+        "default-full/65536/zstd/webster/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 12096850,
+                "read_calls": 185,
+                "write_bytes": 41458703,
+                "write_calls": 633
+              },
+              "vort": {
+                "read_bytes": 12096850,
+                "read_calls": 637,
+                "write_bytes": 41458703,
+                "write_calls": 633
+              }
+            },
+            "rss_kib": [
+              153592,
+              153464,
+              153464,
+              153592,
+              153592,
+              153592,
+              153592,
+              153592
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 628.2106862105561,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 12096850,
+                "read_calls": 185,
+                "write_bytes": 41458703,
+                "write_calls": 633
+              },
+              "vort": {
+                "read_bytes": 12096850,
+                "read_calls": 637,
+                "write_bytes": 41458703,
+                "write_calls": 633
+              }
+            },
+            "rss_kib": [
+              153592,
+              153464,
+              153592,
+              153592,
+              153592,
+              153592,
+              153592,
+              153592
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1037.3277448578067,
+          "candidate_mib_s": 623.0966277099653,
+          "candidate_over_baseline": 0.9918593258394905,
+          "candidate_over_libzstd": 0.6006747923197381,
+          "ci95": [
+            0.9848688370403175,
+            0.9987510859993554
+          ],
+          "encoded_sha256": "e6dbbbb293d62e18f6a4accb89037f11edb5f31b67d28c688c98faa4fc3f4f86",
+          "input_sha256": "6a68f69b26daf09f9dd84f7470368553194a0b294fcfa80f1604efb11143a383",
+          "libzstd_candidate_process_over_baseline_process": 1.0005165757783645
+        },
+        "default-full/65536/zstd/x-ray/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 5129823,
+                "read_calls": 79,
+                "write_bytes": 8474240,
+                "write_calls": 135
+              },
+              "vort": {
+                "read_bytes": 5129977,
+                "read_calls": 2205,
+                "write_bytes": 8474240,
+                "write_calls": 138
+              }
+            },
+            "rss_kib": [
+              55416,
+              55416,
+              55544,
+              55416,
+              55416,
+              55416,
+              55416,
+              55416
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8701288,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 245.48574759116545,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 5129823,
+                "read_calls": 79,
+                "write_bytes": 8474240,
+                "write_calls": 135
+              },
+              "vort": {
+                "read_bytes": 6660214,
+                "read_calls": 762,
+                "write_bytes": 8474240,
+                "write_calls": 138
+              }
+            },
+            "rss_kib": [
+              55416,
+              55416,
+              55416,
+              55416,
+              55416,
+              55416,
+              55416,
+              55416
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8701288,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 583.0077848591469,
+          "candidate_mib_s": 304.5849784416152,
+          "candidate_over_baseline": 1.2407440408673938,
+          "candidate_over_libzstd": 0.5224372407226124,
+          "ci95": [
+            1.2347918423530135,
+            1.2460180642139431
+          ],
+          "encoded_sha256": "eaf891ca1c5b18a59d61659b434803f945f245cca430bd6c3fd49b665fb143be",
+          "input_sha256": "7de9fce1405dc44ae5e6813ed21cd5751e761bd4265655a005d39b9685d1c9ad",
+          "libzstd_candidate_process_over_baseline_process": 1.0014315111764933
+        },
+        "default-full/65536/zstd/x-ray/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 6085208,
+                "read_calls": 93,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              },
+              "vort": {
+                "read_bytes": 6085400,
+                "read_calls": 3868,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              }
+            },
+            "rss_kib": [
+              45304,
+              45304,
+              45304,
+              45304,
+              45304,
+              45304,
+              45304,
+              45304
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 297.94979422103427,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 6085208,
+                "read_calls": 93,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              },
+              "vort": {
+                "read_bytes": 6085208,
+                "read_calls": 199,
+                "write_bytes": 8474240,
+                "write_calls": 131
+              }
+            },
+            "rss_kib": [
+              45304,
+              45304,
+              45304,
+              45304,
+              45304,
+              45304,
+              45304,
+              45304
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 780.3434284195448,
+          "candidate_mib_s": 503.1763719901149,
+          "candidate_over_baseline": 1.6887958365792115,
+          "candidate_over_libzstd": 0.644814005814356,
+          "ci95": [
+            1.6777048341018819,
+            1.6998477104604481
+          ],
+          "encoded_sha256": "efcfe6e3414d92b82170534bfedfedb928d3a90307abfc267380b66343ee572b",
+          "input_sha256": "7de9fce1405dc44ae5e6813ed21cd5751e761bd4265655a005d39b9685d1c9ad",
+          "libzstd_candidate_process_over_baseline_process": 1.016381718061913
+        },
+        "default-full/65536/zstd/xml/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 452941,
+                "read_calls": 7,
+                "write_bytes": 5345280,
+                "write_calls": 85
+              },
+              "vort": {
+                "read_bytes": 452941,
+                "read_calls": 133,
+                "write_bytes": 5345280,
+                "write_calls": 104
+              }
+            },
+            "rss_kib": [
+              30968,
+              30968,
+              30968,
+              30968,
+              30968,
+              31096,
+              31096,
+              31096
+            ],
+            "workspace": {
+              "reference": {
+                "context": 5572328,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 5345280,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 1363.3688302497292,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 452941,
+                "read_calls": 7,
+                "write_bytes": 5345280,
+                "write_calls": 85
+              },
+              "vort": {
+                "read_bytes": 452941,
+                "read_calls": 133,
+                "write_bytes": 5345280,
+                "write_calls": 104
+              }
+            },
+            "rss_kib": [
+              30968,
+              30968,
+              30968,
+              30968,
+              30968,
+              31096,
+              31096,
+              31096
+            ],
+            "workspace": {
+              "reference": {
+                "context": 5572328,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 5345280,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 2363.2336100718185,
+          "candidate_mib_s": 1346.8330997434507,
+          "candidate_over_baseline": 0.9878714181082979,
+          "candidate_over_libzstd": 0.5699111141629881,
+          "ci95": [
+            0.9791098620010434,
+            0.9962513065986284
+          ],
+          "encoded_sha256": "975a5b16834c86dc20acb4a021ae9283cc19d36c32016e67ec3c032e66f9f18c",
+          "input_sha256": "0e82e54e695c1938e4193448022543845b33020c8be6bf3bf3ead2224903e08c",
+          "libzstd_candidate_process_over_baseline_process": 0.9934058096503616
+        },
+        "default-full/65536/zstd/xml/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 635299,
+                "read_calls": 10,
+                "write_bytes": 5345280,
+                "write_calls": 85
+              },
+              "vort": {
+                "read_bytes": 635299,
+                "read_calls": 97,
+                "write_bytes": 5345280,
+                "write_calls": 86
+              }
+            },
+            "rss_kib": [
+              25336,
+              25336,
+              25464,
+              25336,
+              25336,
+              25336,
+              25336,
+              25336
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 1190.6489154326027,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 635299,
+                "read_calls": 10,
+                "write_bytes": 5345280,
+                "write_calls": 85
+              },
+              "vort": {
+                "read_bytes": 635299,
+                "read_calls": 97,
+                "write_bytes": 5345280,
+                "write_calls": 86
+              }
+            },
+            "rss_kib": [
+              25336,
+              25336,
+              25464,
+              25336,
+              25336,
+              25336,
+              25336,
+              25464
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1898.3867030149302,
+          "candidate_mib_s": 1182.1082717507368,
+          "candidate_over_baseline": 0.9928269000448681,
+          "candidate_over_libzstd": 0.6226909774880781,
+          "ci95": [
+            0.9858150114180575,
+            0.999363741813236
+          ],
+          "encoded_sha256": "025e800f94e47b35fc49f53b7e9e19f60547dea7fe91ab0ae0bf9c6ab9289ad7",
+          "input_sha256": "0e82e54e695c1938e4193448022543845b33020c8be6bf3bf3ead2224903e08c",
+          "libzstd_candidate_process_over_baseline_process": 1.0064947041203924
+        }
+      },
+      "sibling": 10
+    },
+    "repeat-low": {
+      "cpu": 10,
+      "geometric_means": {
+        "baseline_mib_s": 567.60834816241,
+        "candidate_libzstd_mib_s": 969.6104741952217,
+        "candidate_mib_s": 564.307854041137,
+        "candidate_over_baseline": 0.994185261488914,
+        "candidate_over_libzstd": 0.5819943874982513
+      },
+      "manifest_sha256": "7cf7a73baa474d5fdfd29847ca6a33a08bb4fa3308d3183f4c4c2145d14df67c",
+      "rejected_windows": 0,
+      "rows": {
+        "default-full/65536/zstd/dickens/full/19": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 2849941,
+                "read_calls": 44,
+                "write_bytes": 10192446,
+                "write_calls": 156
+              },
+              "vort": {
+                "read_bytes": 2849941,
+                "read_calls": 167,
+                "write_bytes": 10192446,
+                "write_calls": 160
+              }
+            },
+            "rss_kib": [
+              56056,
+              56184,
+              56056,
+              56184,
+              56056,
+              56056,
+              56056,
+              56056
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 600.0749482776982,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 2849941,
+                "read_calls": 44,
+                "write_bytes": 10192446,
+                "write_calls": 156
+              },
+              "vort": {
+                "read_bytes": 2849941,
+                "read_calls": 167,
+                "write_bytes": 10192446,
+                "write_calls": 160
+              }
+            },
+            "rss_kib": [
+              56056,
+              56056,
+              56184,
+              56056,
+              56056,
+              56056,
+              56056,
+              56056
+            ],
+            "workspace": {
+              "reference": {
+                "context": 8877864,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 8388608,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 994.9689696660165,
+          "candidate_mib_s": 599.2792205488224,
+          "candidate_over_baseline": 0.9986739527601327,
+          "candidate_over_libzstd": 0.6023094577009611,
+          "ci95": [
+            0.9818026364433182,
+            1.0164504499989642
+          ],
+          "encoded_sha256": "09f471cd51be114b3f069657a6fc5ef8184a9dd878d03ac921b7ac4bc2c88a96",
+          "input_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+          "libzstd_candidate_process_over_baseline_process": 0.9743966648590868
+        },
+        "default-full/65536/zstd/dickens/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3663504,
+                "read_calls": 56,
+                "write_bytes": 10192446,
+                "write_calls": 156
+              },
+              "vort": {
+                "read_bytes": 3663504,
+                "read_calls": 159,
+                "write_bytes": 10192446,
+                "write_calls": 156
+              }
+            },
+            "rss_kib": [
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 523.1997478269554,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3663504,
+                "read_calls": 56,
+                "write_bytes": 10192446,
+                "write_calls": 156
+              },
+              "vort": {
+                "read_bytes": 3663504,
+                "read_calls": 159,
+                "write_bytes": 10192446,
+                "write_calls": 156
+              }
+            },
+            "rss_kib": [
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432,
+              45432
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 888.2673030607875,
+          "candidate_mib_s": 517.4473607765653,
+          "candidate_over_baseline": 0.9890053711335279,
+          "candidate_over_libzstd": 0.582535638758229,
+          "ci95": [
+            0.9799213897487459,
+            0.9982763306314882
+          ],
+          "encoded_sha256": "6a96d91aa7f23209b3497e97b22f23f3798cb295d84c4f6a1e7c1dcd27d30871",
+          "input_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+          "libzstd_candidate_process_over_baseline_process": 0.9861009963085973
+        },
+        "default-full/65536/zstd/mr/full/3": {
+          "baseline": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3547526,
+                "read_calls": 55,
+                "write_bytes": 9970564,
+                "write_calls": 153
+              },
+              "vort": {
+                "read_bytes": 3547526,
+                "read_calls": 157,
+                "write_bytes": 9970564,
+                "write_calls": 153
+              }
+            },
+            "rss_kib": [
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "baseline_mib_s": 582.4696491630009,
+          "candidate": {
+            "callbacks": {
+              "reference": {
+                "read_bytes": 3547526,
+                "read_calls": 55,
+                "write_bytes": 9970564,
+                "write_calls": 153
+              },
+              "vort": {
+                "read_bytes": 3547526,
+                "read_calls": 157,
+                "write_bytes": 9970564,
+                "write_calls": 153
+              }
+            },
+            "rss_kib": [
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792,
+              44792
+            ],
+            "workspace": {
+              "reference": {
+                "context": 2586408,
+                "input_page": 65536,
+                "output_page": 131072
+              },
+              "vort": {
+                "decoder": 19136,
+                "history": 2097152,
+                "literal_page": 65536,
+                "sequence_page": 65536,
+                "staging": 131072
+              }
+            }
+          },
+          "candidate_libzstd_mib_s": 1031.4274426933882,
+          "candidate_mib_s": 579.4992645032064,
+          "candidate_over_baseline": 0.9949003614796705,
+          "candidate_over_libzstd": 0.5618420070246994,
+          "ci95": [
+            0.988633594779529,
+            1.0012810317816405
+          ],
+          "encoded_sha256": "8a0fc9c9684787b888d1dd0ad1f071a3001145e194898057fc03ba6e84725575",
+          "input_sha256": "68637ed52e3e4860174ed2dc0840ac77d5f1a60abbcb13770d5754e3774d53e6",
+          "libzstd_candidate_process_over_baseline_process": 0.9974409135413218
+        }
+      },
+      "sibling": 2
+    }
+  },
+  "first_compile_log_sha256": "806923a4cc9ff8e852fa83f23d71b51b5d249473719b8a72381e6e1b1c417c16",
+  "focused_tests_sha256": "d51ed67fe57efe745bc7681250dee37d2707b1221635abda64de63f17b843e50"
+}

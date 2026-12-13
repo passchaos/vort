@@ -256,6 +256,15 @@ L19 by 26.59% on independent runs, and 24 full-file cases by 4.57%.
 Three ordinary-sized control cases remain below 0.98x in independent
 repeats. The archived candidate remains experimental.
 
+## Zstd Source oversized staged loop isolation, 2026-12-13
+
+The [separate oversized loop](decode/zstd-source-staged-large-isolation-20261213/README.md)
+keeps the released fused loop source and recovers the first candidate's
+three low cases. The 24-case staged matrix improves 3.65%; independent
+`x-ray` L3 and L19 runs gain 68.66% and 22.63%. The new `mozilla`
+L19 and `reymont` L19 controls independently remain below 0.98x.
+The archived candidate stays experimental.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
