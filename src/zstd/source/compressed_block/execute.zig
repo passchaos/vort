@@ -39,14 +39,14 @@ pub fn drive(self: anytype, comptime mode: output_history.Mode, block: output_hi
 
 /// The frame executor discards this temporary block executor on a read
 /// failure. Keep progress in this loop until the complete block can commit.
-pub fn driveWrappedFresh(self: anytype, block: output_history.Block) Error!void {
+pub fn driveFresh(self: anytype, comptime mode: output_history.Mode, block: output_history.BlockFor(mode)) Error!void {
     const unbounded = std.math.maxInt(core.StreamCount);
     const frame_cap = @min(
         self.limits.frame_decoded_max,
         self.limits.expected_frame_size orelse unbounded,
         self.limits.container_decoded_size orelse unbounded,
     );
-    if (self.initial_frame_decoded > frame_cap) return drive(self, .wrapping, block);
+    if (self.initial_frame_decoded > frame_cap) return drive(self, mode, block);
     const ceiling = count.bounded(frame_cap - self.initial_frame_decoded, self.staging.len);
     var written: usize = 0;
     var remaining_literals = self.literals.remaining();
@@ -65,12 +65,15 @@ pub fn driveWrappedFresh(self: anytype, block: output_history.Block) Error!void 
                 written += sequence.literal_len;
                 remaining_literals -= sequence.literal_len;
             }
-            try block.copyMatch(self.history.window, &written, sequence.match_offset, sequence.match_len);
+            if (mode == .linear)
+                try copyLinearMatch(self, &written, sequence.match_offset, sequence.match_len)
+            else
+                try block.copyMatch(self.history.window, &written, sequence.match_offset, sequence.match_len);
         }
     }
     self.written = written;
     self.phase = .tail_literals;
-    return copyTailAndCommit(self, .wrapping);
+    return copyTailAndCommit(self, mode);
 }
 
 inline fn copyFreshLiterals(self: anytype, written: usize, length: usize) Error!void {
@@ -156,13 +159,7 @@ fn copyPendingMatch(self: anytype, comptime mode: output_history.Mode, block: ou
         return;
     }
     if (mode == .linear) {
-        // Block initialization proved the prefix and staging are successive
-        // parts of the same arena, all within one frame window.
-        const prefix: usize = @intCast(self.initial_frame_decoded);
-        var written = prefix + self.written;
-        if (distance == 0 or distance > written) return error.InvalidMatch;
-        match_copy.append(self.history.storage[0..self.history.limit], &written, written - distance, self.match_len);
-        self.written = written - prefix;
+        try copyLinearMatch(self, &self.written, distance, self.match_len);
         self.phase = .sequence;
         return;
     }
@@ -208,6 +205,16 @@ fn copyPendingMatch(self: anytype, comptime mode: output_history.Mode, block: ou
         self.match_len,
     );
     self.phase = .sequence;
+}
+
+inline fn copyLinearMatch(self: anytype, written: *usize, distance: usize, len: usize) Error!void {
+    // Block initialization proved the prefix and staging are successive
+    // parts of the same arena, all within one frame window.
+    const prefix: usize = @intCast(self.initial_frame_decoded);
+    var absolute = prefix + written.*;
+    if (distance == 0 or distance > absolute) return error.InvalidMatch;
+    match_copy.append(self.history.storage[0..self.history.limit], &absolute, absolute - distance, len);
+    written.* = absolute - prefix;
 }
 
 test "Zstd source ring matches preserve staging and history" {

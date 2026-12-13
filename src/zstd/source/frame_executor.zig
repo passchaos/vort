@@ -45,6 +45,13 @@ const wrapped_compressed_text = switch (builtin.object_format) {
     else => ".text",
 };
 
+const linear_compressed_text = switch (builtin.object_format) {
+    .elf => ".vort_zstd_source_linear",
+    .macho => "__TEXT,__vort_zs_linear",
+    .coff => ".text$zzz_vort_zstd_source_linear",
+    else => ".text",
+};
+
 pub const Error = core.Error || source_input.Error;
 
 pub const Limits = struct {
@@ -378,10 +385,11 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             switch (block.header.kind) {
                 .raw => try self.executeRaw(block, mode, output),
                 .rle => try self.executeRle(block, mode, output),
-                .compressed => if (mode == .wrapping)
-                    try self.executeWrappedCompressed(block, output, reservation)
-                else
-                    try self.executeCompressed(block, mode, output),
+                .compressed => switch (mode) {
+                    .staging => try self.executeCompressed(block, output),
+                    .linear => try self.executeLinearCompressed(block, output),
+                    .wrapping => try self.executeWrappedCompressed(block, output, reservation),
+                },
             }
         }
 
@@ -416,10 +424,17 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
         noinline fn executeCompressed(
             self: *Self,
             block: source_frame.BlockLayout,
-            comptime mode: output_history.Mode,
             output: []u8,
         ) Error!void {
-            return self.executeCompressedCore(block, mode, output, {});
+            return self.executeCompressedCore(block, .staging, output, {});
+        }
+
+        noinline fn executeLinearCompressed(
+            self: *Self,
+            block: source_frame.BlockLayout,
+            output: []u8,
+        ) linksection(linear_compressed_text) Error!void {
+            return self.executeCompressedCore(block, .linear, output, {});
         }
 
         noinline fn executeWrappedCompressed(
@@ -458,11 +473,11 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                     .staging => if (!block.header.last or self.limits.retain_last_history) .retain else .retire,
                 },
             };
-            const committed = if (mode == .wrapping)
-                try BlockExecutor.executeWrappedBlock(&prepared, self.state, self.history, output, self.literal_page, self.sequence_page, limits, reservation)
+            const committed = if (mode != .staging)
+                try BlockExecutor.executeHistoryBlock(&prepared, self.state, self.history, output, self.literal_page, self.sequence_page, limits, mode, reservation)
             else blk: {
                 var executor = try BlockExecutor.init(&prepared, self.state, self.history, self.dictionary_history, output, self.literal_page, self.sequence_page, limits);
-                if (mode == .linear) try executor.executeInHistory() else try executor.execute();
+                try executor.execute();
                 break :blk try executor.committedBytes();
             };
             if (self.hash_content) self.hasher.update(committed);

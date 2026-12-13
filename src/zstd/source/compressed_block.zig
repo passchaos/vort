@@ -148,7 +148,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             return initImpl(prepared, committed, history, dictionary_history, staging, literal_page, sequence_page, limits, false, {});
         }
 
-        pub fn executeWrappedBlock(
+        pub fn executeHistoryBlock(
             prepared: *const BlockPrepared,
             committed: *State,
             history: *history_workspace.Binding,
@@ -156,10 +156,14 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             literal_page: []u8,
             sequence_page: []u8,
             limits: Limits,
-            block: output_history.Block,
+            comptime mode: output_history.Mode,
+            block: output_history.BlockFor(mode),
         ) Error![]const u8 {
-            var executor = try initImpl(prepared, committed, history, &.{}, staging, literal_page, sequence_page, limits, true, block);
-            try execution.driveWrappedFresh(&executor, block);
+            var executor = if (mode == .wrapping)
+                try initImpl(prepared, committed, history, &.{}, staging, literal_page, sequence_page, limits, true, block)
+            else
+                try init(prepared, committed, history, &.{}, staging, literal_page, sequence_page, limits);
+            try execution.driveFresh(&executor, mode, block);
             return try executor.committedBytes();
         }
 
