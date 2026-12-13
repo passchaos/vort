@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "command": [
+      "nm",
+      "-S",
+      "--defined-only",
+      "/tmp/vort-zstd-buffered-history-huffman.6GQJin/candidate-build/candidate/bin/vort-zstd-source-sink-compare"
+    ],
+    "executable_sha256": "b087e776fe395c0a1b894c73f453a8da2b4e1a1cdf10663774cfb4d6a62cf586",
+    "size": 12864,
+    "symbol": "zstd.source.compressed_block.prepare__anon_75022"
+  },
+  "candidate": {
+    "command": [
+      "nm",
+      "-S",
+      "--defined-only",
+      "/tmp/vort-zstd-source-prepare-fse.kDurmQ/candidate-build/candidate/bin/vort-zstd-source-sink-compare"
+    ],
+    "executable_sha256": "6adeed15f78b815ce1f93e46f1806ba17aab78f3aace220d33eefaf852360d39",
+    "size": 10778,
+    "symbol": "zstd.source.compressed_block.prepare__anon_75022"
+  }
+}

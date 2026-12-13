@@ -477,6 +477,15 @@ buffered-history matrix gains 2.38%. ReleaseSafe portability and
 pinned differential tests pass. The three independent low-row
 repeats clear 0.98x. The cross-lifecycle controls remain outstanding.
 
+## Zstd Source FSE tables prepared in place, 2026-12-14
+
+The [in-place FSE screen](decode/zstd-source-prepare-fse-20261214/README.md)
+reaches 0.98961x on ordinary `sao` and `ooffice` L3 and
+0.97658x on the buffered history pairing. The preparation
+symbol shrinks 2,086 bytes and 136 Debug Source tests pass.
+The candidate remains experimental. The independent
+confirmation retains both lifecycles.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
