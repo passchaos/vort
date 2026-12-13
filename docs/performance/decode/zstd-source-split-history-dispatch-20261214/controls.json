@@ -1,0 +1,280 @@
+{
+  "buffered-staging": {
+    "default-full": {
+      "below_0_98": {
+        "default-full/65536/zstd/dickens/full/19": {
+          "core": 7,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.936962111089807,
+          "throughput_ratio": 0.8986865393188862
+        },
+        "default-full/65536/zstd/nci/full/19": {
+          "core": 7,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.9796865167016229,
+          "throughput_ratio": 0.9670772986858325
+        },
+        "default-full/65536/zstd/ooffice/full/3": {
+          "core": 7,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.9996798600850834,
+          "throughput_ratio": 0.9732592639438353
+        },
+        "default-full/65536/zstd/osdb/full/19": {
+          "core": 7,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.98692356263713,
+          "throughput_ratio": 0.9172706044099943
+        },
+        "default-full/65536/zstd/reymont/full/19": {
+          "core": 7,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.958963312391694,
+          "throughput_ratio": 0.9472789057910554
+        },
+        "default-full/65536/zstd/samba/full/19": {
+          "core": 7,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.9617574938718011,
+          "throughput_ratio": 0.9699459817357742
+        },
+        "default-full/65536/zstd/sao/full/19": {
+          "core": 7,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.9971868986016571,
+          "throughput_ratio": 0.9744785517376546
+        },
+        "default-full/65536/zstd/webster/full/3": {
+          "core": 2,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.9799371324339108,
+          "throughput_ratio": 0.9567979809855316
+        },
+        "default-full/65536/zstd/x-ray/full/19": {
+          "core": 2,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.9981733536929602,
+          "throughput_ratio": 0.9629525656693995
+        }
+      },
+      "co_timed_reference_geomean": 0.9882432892534428,
+      "cpus": [
+        2,
+        7
+      ],
+      "geomean_ratio": 0.9798387897344891,
+      "lowest": {
+        "core": 7,
+        "group": "default-full",
+        "key": "default-full/65536/zstd/dickens/full/19",
+        "reference_same_binary_ratio": 0.936962111089807,
+        "throughput_ratio": 0.8986865393188862
+      },
+      "rows": 24
+    }
+  },
+  "ordinary": {
+    "default-full": {
+      "below_0_98": {
+        "default-full/65536/zstd/dickens/full/3": {
+          "core": 5,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.9825832174169535,
+          "throughput_ratio": 0.9782672990406522
+        },
+        "default-full/65536/zstd/mr/full/3": {
+          "core": 5,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.9802147499049029,
+          "throughput_ratio": 0.972051577969539
+        },
+        "default-full/65536/zstd/nci/full/19": {
+          "core": 5,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.8978235742118618,
+          "throughput_ratio": 0.9086586431283076
+        },
+        "default-full/65536/zstd/reymont/full/19": {
+          "core": 5,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.9729807813901495,
+          "throughput_ratio": 0.9702768270882018
+        },
+        "default-full/65536/zstd/samba/full/19": {
+          "core": 5,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.9198019179526223,
+          "throughput_ratio": 0.9462211060441407
+        },
+        "default-full/65536/zstd/x-ray/full/19": {
+          "core": 5,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.902995031424823,
+          "throughput_ratio": 0.9048250164063131
+        },
+        "default-full/65536/zstd/xml/full/19": {
+          "core": 5,
+          "group": "default-full",
+          "reference_same_binary_ratio": 0.8979657770336363,
+          "throughput_ratio": 0.9472299479878434
+        }
+      },
+      "co_timed_reference_geomean": 0.9828039367911866,
+      "cpus": [
+        5
+      ],
+      "geomean_ratio": 0.9880680733184097,
+      "lowest": {
+        "core": 5,
+        "group": "default-full",
+        "key": "default-full/65536/zstd/x-ray/full/19",
+        "reference_same_binary_ratio": 0.902995031424823,
+        "throughput_ratio": 0.9048250164063131
+      },
+      "rows": 24
+    },
+    "primary-full": {
+      "below_0_98": {
+        "primary-full/65536/zstd/mozilla/full/3": {
+          "core": 5,
+          "group": "primary-full",
+          "reference_same_binary_ratio": 0.9880890609986721,
+          "throughput_ratio": 0.9676360499776108
+        },
+        "primary-full/65536/zstd/nci/full/19": {
+          "core": 5,
+          "group": "primary-full",
+          "reference_same_binary_ratio": 0.9768671710612029,
+          "throughput_ratio": 0.9782336632352688
+        },
+        "primary-full/65536/zstd/osdb/full/3": {
+          "core": 5,
+          "group": "primary-full",
+          "reference_same_binary_ratio": 0.9690540343577826,
+          "throughput_ratio": 0.9706898683634674
+        },
+        "primary-full/65536/zstd/webster/full/19": {
+          "core": 5,
+          "group": "primary-full",
+          "reference_same_binary_ratio": 1.0361746247474966,
+          "throughput_ratio": 0.9680319255662455
+        },
+        "primary-full/65536/zstd/x-ray/full/19": {
+          "core": 5,
+          "group": "primary-full",
+          "reference_same_binary_ratio": 0.9744787324697896,
+          "throughput_ratio": 0.9736970665101288
+        }
+      },
+      "co_timed_reference_geomean": 1.0029671886938412,
+      "cpus": [
+        5
+      ],
+      "geomean_ratio": 1.001009659257563,
+      "lowest": {
+        "core": 5,
+        "group": "primary-full",
+        "key": "primary-full/65536/zstd/mozilla/full/3",
+        "reference_same_binary_ratio": 0.9880890609986721,
+        "throughput_ratio": 0.9676360499776108
+      },
+      "rows": 24
+    }
+  },
+  "prefixes": {
+    "opt-in-1m": {
+      "below_0_98": {
+        "opt-in-1m/65536/zstd/mozilla/1048576/19": {
+          "core": 4,
+          "group": "opt-in-1m",
+          "reference_same_binary_ratio": 0.9746932895158471,
+          "throughput_ratio": 0.9762378318380354
+        },
+        "opt-in-1m/65536/zstd/reymont/1048576/3": {
+          "core": 4,
+          "group": "opt-in-1m",
+          "reference_same_binary_ratio": 0.9735657215035238,
+          "throughput_ratio": 0.9683024476538515
+        }
+      },
+      "co_timed_reference_geomean": 0.9984027268251582,
+      "cpus": [
+        4,
+        6
+      ],
+      "geomean_ratio": 1.0044612681436922,
+      "lowest": {
+        "core": 4,
+        "group": "opt-in-1m",
+        "key": "opt-in-1m/65536/zstd/reymont/1048576/3",
+        "reference_same_binary_ratio": 0.9735657215035238,
+        "throughput_ratio": 0.9683024476538515
+      },
+      "rows": 24
+    },
+    "opt-in-64k": {
+      "below_0_98": {
+        "opt-in-64k/65536/zstd/ooffice/65536/19": {
+          "core": 4,
+          "group": "opt-in-64k",
+          "reference_same_binary_ratio": 0.9772954636909065,
+          "throughput_ratio": 0.9797990753373492
+        }
+      },
+      "co_timed_reference_geomean": 1.0016925018782905,
+      "cpus": [
+        4
+      ],
+      "geomean_ratio": 0.9976821190079843,
+      "lowest": {
+        "core": 4,
+        "group": "opt-in-64k",
+        "key": "opt-in-64k/65536/zstd/ooffice/65536/19",
+        "reference_same_binary_ratio": 0.9772954636909065,
+        "throughput_ratio": 0.9797990753373492
+      },
+      "rows": 24
+    }
+  },
+  "resident": {
+    "resident-linear": {
+      "below_0_98": {},
+      "co_timed_reference_geomean": 1.0044755212965364,
+      "cpus": [
+        11
+      ],
+      "geomean_ratio": 0.9995812755660238,
+      "lowest": {
+        "core": 11,
+        "group": "resident-linear",
+        "key": "resident-linear/65536/zstd/ooffice/full/19",
+        "reference_same_binary_ratio": 1.002085306069235,
+        "throughput_ratio": 0.9960451791352093
+      },
+      "rows": 4
+    },
+    "wrapped-full": {
+      "below_0_98": {
+        "wrapped-full/65536/zstd/mozilla/full/3": {
+          "core": 11,
+          "group": "wrapped-full",
+          "reference_same_binary_ratio": 0.9874390430998601,
+          "throughput_ratio": 0.9733410771206951
+        }
+      },
+      "co_timed_reference_geomean": 1.0039960096277696,
+      "cpus": [
+        11
+      ],
+      "geomean_ratio": 1.004614085497977,
+      "lowest": {
+        "core": 11,
+        "group": "wrapped-full",
+        "key": "wrapped-full/65536/zstd/mozilla/full/3",
+        "reference_same_binary_ratio": 0.9874390430998601,
+        "throughput_ratio": 0.9733410771206951
+      },
+      "rows": 20
+    }
+  }
+}

@@ -42,6 +42,28 @@ The archive includes all attempts before the first qualified window
 in each batch. Frame output, canaries, exact source progress and
 retained capacities are checked per paired probe.
 
+## Expanded controls
+
+All 144 additional cases complete, including the six missing
+buffered-staged rows and six missing 1 MiB rows on new cores.
+The original unqualified windows remain in the archive.
+
+| Control | Rows | Trial / baseline | Co-timed libzstd ratio | Estimates below 0.98x |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary staged, full file | 24 | 0.98807x | 0.98280x | 7 |
+| Ordinary history, full file | 24 | 1.00101x | 1.00297x | 5 |
+| Buffered staged, full file | 24 | 0.97984x | 0.98824x | 9 |
+| Buffered history, 64 KiB | 24 | 0.99768x | 1.00169x | 1 |
+| Buffered history, 1 MiB | 24 | 1.00446x | 0.99840x | 2 |
+| Resident linear | 4 | 0.99958x | 1.00448x | 0 |
+| Resident wrapped | 20 | 1.00461x | 1.00400x | 1 |
+
+The buffered staged control group is below 0.98x. Several
+point estimates in the ordinary lanes co-vary with the
+reference. The production decision uses the measured absolute
+controls and the full-matrix improvement of 1.78%.
+The candidate remains experimental. [Control estimates](controls.json)
+
 ## Ordinary callback profiling
 
 The hardware PC profiles monitor user cycles across each complete
@@ -65,9 +87,8 @@ The ReleaseSafe Source gate passes 17/17 steps with 260/260 native
 and i386 tests and the WASI runner. The differential with pinned
 libzstd passes 11/11 steps. The focused test checks both history
 geometries, failure/retry boundaries, both literal pages and the
-immutable compressed payload. The local candidate remains
-experimental pending expanded lifecycle controls and the
-whole-repository release gate.
+immutable compressed payload. The local candidate remains experimental with the completed
+controls above. The whole-repository release gate has not run on it.
 
 ```sh
 epoch=docs/performance/decode/zstd-source-split-history-dispatch-20261214
@@ -80,4 +101,20 @@ do
 done
 python3 "$copy/stability-ab.py" --out-dir "$copy/stability" --replay
 python3 "$copy/aggregate.py" primary confirmation retest stability | cmp - "$epoch/aggregate.json"
+```
+
+To replay the extended controls:
+
+```sh
+control=$(mktemp -d)
+tar -xJf "$epoch/controls-raw.tar.xz" -C "$control"
+for lane in ordinary buffered-staging-resume-1 resident prefixes-resume-1
+do
+    python3 "$control/control-ab.py" --out-dir "$control/$lane" --replay
+done
+for lane in buffered-staging prefixes
+do
+    python3 "$control/timing-prefix.py" "$lane" control-ab.py | cmp - "$control/$lane-prefix.json"
+done
+python3 "$control/summarize-extended.py" | cmp - "$epoch/controls.json"
 ```

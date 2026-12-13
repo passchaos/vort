@@ -355,8 +355,9 @@ gains 66–70% on the target and reaches 83.05–83.95% of libzstd.
 The 24 full-file buffered history rows improve 1.78% geomean and
 reach 71.65% of libzstd. The highest-sampled retiming of the three
 control rows reaches 0.99871–1.00876x. Native, i386, WASI and Source
-differential checks pass. Broader control sampling remains in
-progress for the experimental decoder.
+differential checks pass. All 144 additional controls complete,
+with buffered staged throughput at 0.97984x. The decoder
+remains experimental.
 
 ## Zstd short Huffman runs with whole sequence pages, 2026-12-14
 
