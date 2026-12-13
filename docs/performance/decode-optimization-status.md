@@ -115,6 +115,18 @@ wrapped rows clear 0.98x on independent repeat. This work remains
 experimental while the base dispatch candidate completes
 production verification.
 
+## Zstd Source resident raw literals, 2026-12-13
+
+The [raw-literal experiments](decode/zstd-source-resident-raw-20261213/README.md)
+borrow raw literal bytes inside resident compressed blocks. The
+first version improves linear `sao` L19 by 15.29%, with 11.55%
+on independent repeat, and reduces reads from 2,217 to 372.
+Two wrapped regressions repeat with identical callback counts.
+Separating raw and Huffman compilation restores those controls.
+The split matrix improves the four linear rows by 2.60% and still
+has three wrapped controls below 0.98x. Both variants remain
+experimental.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
