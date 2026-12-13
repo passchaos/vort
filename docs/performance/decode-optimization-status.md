@@ -422,6 +422,17 @@ A model using the existing history and staging buffers as one
 virtual ring reserves output without touching the live suffix,
 with 93 actual block outputs crossing a physical seam.
 
+## Zstd Source output retained across two backing slices, 2026-12-14
+
+The [compact history trial](decode/zstd-source-segmented-history-20261214/README.md)
+uses the existing history and staging buffers without extra ring space.
+It passes 102 Debug Source tests and captures read rollback, both
+physical seams and verified output. The first equal-buffer 24-row
+cohort, with history output enabled, measures 0.81684x over
+`f2b8c4d`. The decoder adds 72 object bytes and the measured corpus
+adds 78 sink calls while Source callback counts match. Match-helper
+and memcpy samples grow in the diagnostic profile.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
