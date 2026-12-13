@@ -4494,3 +4494,18 @@ at 64 KiB. The lowest ratio is 1.04199x. The source patch and partial
 isolation run are retained with the full rerun and its replay records.
 The default and wrapped path controls remain the next adoption gates.
 [Linear-path measurements and prototype](decode/zstd-source-linear-sequences-20261213/README.md)
+
+### Linear Source block execution with a shared initializer
+
+`795c142` extends the block-local loop to contiguous linear history
+and restores the ordinary initialization boundary for ordinary and
+linear output. It improves 1.12385x on the four full-file linear L19
+conditions, 1.14984x on the 1 MiB group, and 1.14353x at 64 KiB. The
+20 wrapped controls average 1.00976x. The three 24-row default
+groups average 0.99749x to 1.00362x. The two persistent lows from the
+first candidate clear 0.98x. The historical default `dickens` L19
+control reaches 0.99367x across all 26 outer pairs after two fixed
+confirmations, and 0.99149x across the independent pairs. The raw
+archive preserves both implementations, every control and the
+linear raw-literal retry fixture.
+[Matched throughput, controls and exact replay](decode/zstd-source-linear-init-20261213/README.md)

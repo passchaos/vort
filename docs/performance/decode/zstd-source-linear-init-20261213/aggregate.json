@@ -1,0 +1,1456 @@
+{
+  "adopted": "795c1420373f02ec5450294643bb90e0beeea009",
+  "original_controls": {
+    "groups": {
+      "wrapped-full": {
+        "time_ratio_geomean": 1.003705571415481,
+        "throughput_ratio_geomean": 0.9963081091497229,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366909,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.9911416811996799,
+          1.001019124937167
+        ],
+        "rows": 20,
+        "weakest_row": {
+          "key": "wrapped-full/65536/zstd/webster/full/19",
+          "group": "wrapped-full",
+          "name": "webster",
+          "size": "full",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": true,
+          "candidate_history_extra_blocks": 2,
+          "iterations": 1,
+          "input_bytes": 41458703,
+          "encoded_bytes": 8679359,
+          "input_sha256": "6a68f69b26daf09f9dd84f7470368553194a0b294fcfa80f1604efb11143a383",
+          "encoded_sha256": "782968a9b16826fdf132ec6afede3f444791d56e94e81474b77e08eba949b036",
+          "baseline_geomean_ns": 69941766.15441436,
+          "candidate_geomean_ns": 74452438.24788281,
+          "baseline_median_ns": 68240186.5,
+          "candidate_median_ns": 68093580.5,
+          "baseline_mib_s": 565.3002836005637,
+          "candidate_mib_s": 531.0517851809788,
+          "baseline_libzstd_mib_s": 1113.189931530638,
+          "candidate_libzstd_mib_s": 1075.9340695143762,
+          "baseline_over_libzstd": 0.507820155023568,
+          "candidate_over_libzstd": 0.493572794307619,
+          "libzstd_candidate_process_over_baseline_process": 0.9665323401146515,
+          "baseline_history_bytes": 8650752,
+          "candidate_history_bytes": 8650752,
+          "staging_bytes": 131072,
+          "baseline_retained_bytes": 8932032,
+          "candidate_retained_bytes": 8932032,
+          "libzstd_retained_bytes": 9074472,
+          "candidate_over_baseline": 0.9394153878688213,
+          "candidate_over_baseline_ci95": [
+            0.8961907276997654,
+            0.9880685499075552
+          ],
+          "ab_candidate_over_baseline": 1.0522440976442877,
+          "ba_candidate_over_baseline": 0.8386849334108202,
+          "ab_baseline_rss_kib": 159232,
+          "ab_candidate_rss_kib": 159352,
+          "ba_baseline_rss_kib": 159360,
+          "ba_candidate_rss_kib": 159224
+        },
+        "ab_candidate_over_baseline": 0.99692692640074,
+        "ba_candidate_over_baseline": 0.9956896760139103,
+        "baseline_over_libzstd": 0.43162098591654563,
+        "candidate_over_libzstd": 0.4303221961428505,
+        "libzstd_candidate_process_over_baseline_process": 0.9993151461912976,
+        "reference_over_baseline": 0.9993151461912976
+      },
+      "default-full": {
+        "time_ratio_geomean": 1.0107698753719185,
+        "throughput_ratio_geomean": 0.9893448789538215,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366908,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.985148952059535,
+          0.993541829045411
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "default-full/65536/zstd/dickens/full/19",
+          "group": "default-full",
+          "name": "dickens",
+          "size": "full",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": false,
+          "candidate_history_extra_blocks": 0,
+          "iterations": 1,
+          "input_bytes": 10192446,
+          "encoded_bytes": 2849941,
+          "input_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+          "encoded_sha256": "09f471cd51be114b3f069657a6fc5ef8184a9dd878d03ac921b7ac4bc2c88a96",
+          "baseline_geomean_ns": 26872777.380977515,
+          "candidate_geomean_ns": 28331178.64531326,
+          "baseline_median_ns": 26778739,
+          "candidate_median_ns": 27898670,
+          "baseline_mib_s": 361.71452744733136,
+          "candidate_mib_s": 343.0945847064366,
+          "baseline_libzstd_mib_s": 1025.2090344541307,
+          "candidate_libzstd_mib_s": 987.4259440476253,
+          "baseline_over_libzstd": 0.35282026912679826,
+          "candidate_over_libzstd": 0.3474636116001106,
+          "libzstd_candidate_process_over_baseline_process": 0.963145964250478,
+          "baseline_history_bytes": 8388608,
+          "candidate_history_bytes": 8388608,
+          "staging_bytes": 131072,
+          "baseline_retained_bytes": 8669888,
+          "candidate_retained_bytes": 8669888,
+          "libzstd_retained_bytes": 9074472,
+          "candidate_over_baseline": 0.9485230994942383,
+          "candidate_over_baseline_ci95": [
+            0.9111774034568921,
+            0.9744016565442389
+          ],
+          "ab_candidate_over_baseline": 0.9264997030628301,
+          "ba_candidate_over_baseline": 0.9710700039081872,
+          "ab_baseline_rss_kib": 56064,
+          "ab_candidate_rss_kib": 56056,
+          "ba_baseline_rss_kib": 56064,
+          "ba_candidate_rss_kib": 56056
+        },
+        "ab_candidate_over_baseline": 0.9910880206414064,
+        "ba_candidate_over_baseline": 0.9876048031321132,
+        "baseline_over_libzstd": 0.34348069874772275,
+        "candidate_over_libzstd": 0.3400365974409638,
+        "libzstd_candidate_process_over_baseline_process": 0.9993655767730664,
+        "reference_over_baseline": 0.9993655767730664
+      },
+      "default-1m": {
+        "time_ratio_geomean": 1.008936273110009,
+        "throughput_ratio_geomean": 0.9911428765639841,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366906,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.9883037120450168,
+          0.9938397891390086
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "default-1m/65536/zstd/ooffice/1048576/3",
+          "group": "default-1m",
+          "name": "ooffice",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": false,
+          "candidate_history_extra_blocks": 0,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 591896,
+          "input_sha256": "1ed1cfc6b104bb390188e22082608ac8a79b59e367cdbb82796d99b980a9e2bd",
+          "encoded_sha256": "78240d5038dbdf7225adbb9b9d1295edc6b307fe531ff6fe10fd8bbbe1d06fd7",
+          "baseline_geomean_ns": 29640730.064296335,
+          "candidate_geomean_ns": 31285803.30384481,
+          "baseline_median_ns": 29617289.5,
+          "candidate_median_ns": 30858385,
+          "baseline_mib_s": 269.8988851707259,
+          "candidate_mib_s": 255.70703498659583,
+          "baseline_libzstd_mib_s": 942.3672351365643,
+          "candidate_libzstd_mib_s": 920.6829338624779,
+          "baseline_over_libzstd": 0.2864052092511612,
+          "candidate_over_libzstd": 0.27773626031477056,
+          "libzstd_candidate_process_over_baseline_process": 0.9769895424357108,
+          "baseline_history_bytes": 1048576,
+          "candidate_history_bytes": 1048576,
+          "staging_bytes": 131072,
+          "baseline_retained_bytes": 1329856,
+          "candidate_retained_bytes": 1329856,
+          "libzstd_retained_bytes": 1472232,
+          "candidate_over_baseline": 0.9474178999474099,
+          "candidate_over_baseline_ci95": [
+            0.931644311301787,
+            0.9622749454081959
+          ],
+          "ab_candidate_over_baseline": 0.9337613933787128,
+          "ba_candidate_over_baseline": 0.9612741365252757,
+          "ab_baseline_rss_kib": 10368,
+          "ab_candidate_rss_kib": 10360,
+          "ba_baseline_rss_kib": 10496,
+          "ba_candidate_rss_kib": 10488
+        },
+        "ab_candidate_over_baseline": 0.9896261437013821,
+        "ba_candidate_over_baseline": 0.9926619340201626,
+        "baseline_over_libzstd": 0.3192061492095403,
+        "candidate_over_libzstd": 0.31561186062620017,
+        "libzstd_candidate_process_over_baseline_process": 1.00243032792473,
+        "reference_over_baseline": 1.00243032792473
+      },
+      "default-64k": {
+        "time_ratio_geomean": 0.999588945945556,
+        "throughput_ratio_geomean": 1.000411223089362,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366907,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.9985534696142759,
+          1.0022502890238085
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "default-64k/65536/zstd/mr/65536/3",
+          "group": "default-64k",
+          "name": "mr",
+          "size": "65536",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": false,
+          "candidate_history_extra_blocks": 0,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 17527,
+          "input_sha256": "cab7b6408934009a4bbfedb57beb4943bf5478cf8b3688d01f004e0422ebc651",
+          "encoded_sha256": "cce496a4b56e2d24d5761d376afb3c88d00b2bdde83284b18c0e919aee60ba56",
+          "baseline_geomean_ns": 5231883.992780386,
+          "candidate_geomean_ns": 5368248.531444055,
+          "baseline_median_ns": 5255425.5,
+          "candidate_median_ns": 5206106,
+          "baseline_mib_s": 382.27147290724577,
+          "candidate_mib_s": 372.56099233952597,
+          "baseline_libzstd_mib_s": 1276.6097647715542,
+          "candidate_libzstd_mib_s": 1257.169434605003,
+          "baseline_over_libzstd": 0.29944269850987093,
+          "candidate_over_libzstd": 0.2963490696515247,
+          "libzstd_candidate_process_over_baseline_process": 0.9847719086105926,
+          "baseline_history_bytes": 65536,
+          "candidate_history_bytes": 65536,
+          "staging_bytes": 65536,
+          "baseline_retained_bytes": 281280,
+          "candidate_retained_bytes": 281280,
+          "libzstd_retained_bytes": 292584,
+          "candidate_over_baseline": 0.974597946077771,
+          "candidate_over_baseline_ci95": [
+            0.9525232287978399,
+            0.996411646096179
+          ],
+          "ab_candidate_over_baseline": 0.9999323789574946,
+          "ba_candidate_over_baseline": 0.9499053900917691,
+          "ab_baseline_rss_kib": 4096,
+          "ab_candidate_rss_kib": 4088,
+          "ba_baseline_rss_kib": 4096,
+          "ba_candidate_rss_kib": 4088
+        },
+        "ab_candidate_over_baseline": 1.002274473986971,
+        "ba_candidate_over_baseline": 0.9985514360172798,
+        "baseline_over_libzstd": 0.2853439693865717,
+        "candidate_over_libzstd": 0.285239121149741,
+        "libzstd_candidate_process_over_baseline_process": 1.0007789543894166,
+        "reference_over_baseline": 1.0007789543894166
+      }
+    },
+    "initial_below_floor": [
+      "default-1m/65536/zstd/mr/1048576/19",
+      "default-1m/65536/zstd/ooffice/1048576/19",
+      "default-1m/65536/zstd/ooffice/1048576/3",
+      "default-1m/65536/zstd/osdb/1048576/19",
+      "default-1m/65536/zstd/reymont/1048576/19",
+      "default-1m/65536/zstd/samba/1048576/19",
+      "default-64k/65536/zstd/mr/65536/3",
+      "default-64k/65536/zstd/osdb/65536/3",
+      "default-full/65536/zstd/dickens/full/19",
+      "default-full/65536/zstd/dickens/full/3",
+      "default-full/65536/zstd/ooffice/full/19",
+      "default-full/65536/zstd/osdb/full/3",
+      "default-full/65536/zstd/reymont/full/19",
+      "default-full/65536/zstd/x-ray/full/3",
+      "wrapped-full/65536/zstd/dickens/full/19",
+      "wrapped-full/65536/zstd/mozilla/full/19",
+      "wrapped-full/65536/zstd/webster/full/19"
+    ],
+    "repeat_below_floor": [
+      "default-full/65536/zstd/dickens/full/3",
+      "default-full/65536/zstd/ooffice/full/19"
+    ],
+    "repeats": {
+      "wrapped-full/65536/zstd/dickens/full/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9523575428384888,
+          "reference_over_baseline": 0.9904676783446416,
+          "ci95": [
+            0.9011874122159719,
+            1.0006070285837658
+          ],
+          "ab": 0.9056125050180679,
+          "ba": 1.0015154211936028
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.99553500788431,
+          "reference_over_baseline": 0.9876020111730014,
+          "ci95": [
+            0.9832959631888123,
+            1.0061214277419965
+          ],
+          "ab": 0.9968609970726944,
+          "ba": 0.9942107824797761
+        }
+      },
+      "wrapped-full/65536/zstd/mozilla/full/19": {
+        "initial": {
+          "candidate_over_baseline": 0.976722864625448,
+          "reference_over_baseline": 0.9753014019041759,
+          "ci95": [
+            0.9469602804978786,
+            1.0066687838519044
+          ],
+          "ab": 0.9730092774492943,
+          "ba": 0.9804506250782953
+        },
+        "repeat": {
+          "candidate_over_baseline": 1.0003338960258328,
+          "reference_over_baseline": 0.997857167720024,
+          "ci95": [
+            0.9892430955747352,
+            1.0111678222836225
+          ],
+          "ab": 1.0056031515841846,
+          "ba": 0.9950922508166486
+        }
+      },
+      "wrapped-full/65536/zstd/webster/full/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9394153878688213,
+          "reference_over_baseline": 0.9665323401146515,
+          "ci95": [
+            0.8961907276997654,
+            0.9880685499075552
+          ],
+          "ab": 1.0522440976442877,
+          "ba": 0.8386849334108202
+        },
+        "repeat": {
+          "candidate_over_baseline": 1.0117313729399553,
+          "reference_over_baseline": 0.9938668472542963,
+          "ci95": [
+            0.9937593003683554,
+            1.0295747882986688
+          ],
+          "ab": 0.999278828390912,
+          "ba": 1.0243390952645506
+        }
+      },
+      "default-full/65536/zstd/dickens/full/3": {
+        "initial": {
+          "candidate_over_baseline": 0.9712519757836305,
+          "reference_over_baseline": 0.9877747508808047,
+          "ci95": [
+            0.9524215575697428,
+            0.9856946397719222
+          ],
+          "ab": 0.9561459412469931,
+          "ba": 0.986596668740053
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.976596097916996,
+          "reference_over_baseline": 0.989404806754429,
+          "ci95": [
+            0.9685475437044526,
+            0.9839564714549702
+          ],
+          "ab": 0.981844302010564,
+          "ba": 0.9713759467908398
+        }
+      },
+      "default-full/65536/zstd/dickens/full/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9485230994942383,
+          "reference_over_baseline": 0.963145964250478,
+          "ci95": [
+            0.9111774034568921,
+            0.9744016565442389
+          ],
+          "ab": 0.9264997030628301,
+          "ba": 0.9710700039081872
+        },
+        "repeat": {
+          "candidate_over_baseline": 1.009114004393161,
+          "reference_over_baseline": 1.0202358552734399,
+          "ci95": [
+            0.9955550087100242,
+            1.0243964711753564
+          ],
+          "ab": 0.9918227653394055,
+          "ba": 1.0267066954386057
+        }
+      },
+      "default-full/65536/zstd/ooffice/full/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9609469538903083,
+          "reference_over_baseline": 0.9851887473763835,
+          "ci95": [
+            0.9350660650060723,
+            0.9826346564709922
+          ],
+          "ab": 0.9352508514381974,
+          "ba": 0.9873490591011593
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.9744414959292472,
+          "reference_over_baseline": 0.9974912085963091,
+          "ci95": [
+            0.9643204779222444,
+            0.9836831752522843
+          ],
+          "ab": 0.9812417535305529,
+          "ba": 0.9676883658612713
+        }
+      },
+      "default-full/65536/zstd/osdb/full/3": {
+        "initial": {
+          "candidate_over_baseline": 0.9698734126418166,
+          "reference_over_baseline": 0.9927073930504926,
+          "ci95": [
+            0.9462885070729781,
+            0.9908184563773507
+          ],
+          "ab": 0.9841807339316053,
+          "ba": 0.9557740810387103
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.9892233014859337,
+          "reference_over_baseline": 1.0111044032348049,
+          "ci95": [
+            0.977294153707379,
+            1.0010068375640662
+          ],
+          "ab": 0.9809355725212745,
+          "ba": 0.9975810518192902
+        }
+      },
+      "default-full/65536/zstd/reymont/full/19": {
+        "initial": {
+          "candidate_over_baseline": 0.979157611877151,
+          "reference_over_baseline": 0.9976414071392319,
+          "ci95": [
+            0.9750571220801825,
+            0.9832520410533491
+          ],
+          "ab": 0.9687359450804967,
+          "ba": 0.9896913950243672
+        },
+        "repeat": {
+          "candidate_over_baseline": 1.0129922764729942,
+          "reference_over_baseline": 1.0106717928060325,
+          "ci95": [
+            0.998958340262947,
+            1.0296156554684261
+          ],
+          "ab": 1.0305399053256812,
+          "ba": 0.9957434417541009
+        }
+      },
+      "default-full/65536/zstd/x-ray/full/3": {
+        "initial": {
+          "candidate_over_baseline": 0.9556762176787609,
+          "reference_over_baseline": 0.9742791004308236,
+          "ci95": [
+            0.9445065577711818,
+            0.9682679282268325
+          ],
+          "ab": 0.963856714244217,
+          "ba": 0.9475651510639067
+        },
+        "repeat": {
+          "candidate_over_baseline": 1.000773354712174,
+          "reference_over_baseline": 0.9980931627121821,
+          "ci95": [
+            0.9973214641341936,
+            1.0043071960945085
+          ],
+          "ab": 1.0101387775853643,
+          "ba": 0.9914947626265349
+        }
+      },
+      "default-1m/65536/zstd/mr/1048576/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9778104815779588,
+          "reference_over_baseline": 1.0009267573206184,
+          "ci95": [
+            0.946075455785739,
+            0.9993465903526149
+          ],
+          "ab": 0.9881751750622908,
+          "ba": 0.9675545004694637
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.9881499381007869,
+          "reference_over_baseline": 1.0359038466054047,
+          "ci95": [
+            0.9797531833759239,
+            0.9968985723794648
+          ],
+          "ab": 0.9952403833690573,
+          "ba": 0.9811100076779171
+        }
+      },
+      "default-1m/65536/zstd/ooffice/1048576/3": {
+        "initial": {
+          "candidate_over_baseline": 0.9474178999474099,
+          "reference_over_baseline": 0.9769895424357108,
+          "ci95": [
+            0.931644311301787,
+            0.9622749454081959
+          ],
+          "ab": 0.9337613933787128,
+          "ba": 0.9612741365252757
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.9840561428920191,
+          "reference_over_baseline": 0.9974035182218793,
+          "ci95": [
+            0.977741336280602,
+            0.990084416921988
+          ],
+          "ab": 0.9876770733453274,
+          "ba": 0.9804484871594689
+        }
+      },
+      "default-1m/65536/zstd/ooffice/1048576/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9637145594334842,
+          "reference_over_baseline": 0.9856506205465142,
+          "ci95": [
+            0.9493565760313064,
+            0.977319497818767
+          ],
+          "ab": 0.9795104996739479,
+          "ba": 0.9481733502328239
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.9857126114513761,
+          "reference_over_baseline": 1.0074223810689182,
+          "ci95": [
+            0.9810486409840684,
+            0.9901764844351256
+          ],
+          "ab": 0.9884624191391287,
+          "ba": 0.9829704534649913
+        }
+      },
+      "default-1m/65536/zstd/osdb/1048576/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9678750886187203,
+          "reference_over_baseline": 1.071838727831079,
+          "ci95": [
+            0.9518807015672845,
+            0.9837728703298835
+          ],
+          "ab": 0.948453004215977,
+          "ba": 0.9876948915809183
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.992110582963571,
+          "reference_over_baseline": 1.0113253444796688,
+          "ci95": [
+            0.9858661379343178,
+            0.9982880134329565
+          ],
+          "ab": 0.9819392022047472,
+          "ba": 1.0023873235922407
+        }
+      },
+      "default-1m/65536/zstd/reymont/1048576/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9694336558647497,
+          "reference_over_baseline": 0.9788639935902808,
+          "ci95": [
+            0.9570643032409072,
+            0.9808896841001353
+          ],
+          "ab": 0.9483465317193299,
+          "ba": 0.9909896664244195
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.9948909971511877,
+          "reference_over_baseline": 1.0125050671177316,
+          "ci95": [
+            0.9873575935720075,
+            1.003127827299052
+          ],
+          "ab": 0.9875868290532192,
+          "ba": 1.002249186698242
+        }
+      },
+      "default-1m/65536/zstd/samba/1048576/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9713941270182411,
+          "reference_over_baseline": 0.9815329908913358,
+          "ci95": [
+            0.9592959560171641,
+            0.9840976178902883
+          ],
+          "ab": 0.9916456642499265,
+          "ba": 0.9515561697325302
+        },
+        "repeat": {
+          "candidate_over_baseline": 1.002354849254434,
+          "reference_over_baseline": 1.0050001296915705,
+          "ci95": [
+            0.9900222248581221,
+            1.0170581522394448
+          ],
+          "ab": 1.0157465680523325,
+          "ba": 0.9891396884071134
+        }
+      },
+      "default-64k/65536/zstd/mr/65536/3": {
+        "initial": {
+          "candidate_over_baseline": 0.974597946077771,
+          "reference_over_baseline": 0.9847719086105926,
+          "ci95": [
+            0.9525232287978399,
+            0.996411646096179
+          ],
+          "ab": 0.9999323789574946,
+          "ba": 0.9499053900917691
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.9982709082366484,
+          "reference_over_baseline": 0.998913945707854,
+          "ci95": [
+            0.9948675736894542,
+            1.0018661909781224
+          ],
+          "ab": 1.0016758674608606,
+          "ba": 0.9948775233626778
+        }
+      },
+      "default-64k/65536/zstd/osdb/65536/3": {
+        "initial": {
+          "candidate_over_baseline": 0.9747836669302002,
+          "reference_over_baseline": 0.9811261127018882,
+          "ci95": [
+            0.962946808652596,
+            0.9873550536254766
+          ],
+          "ab": 1.007480278666896,
+          "ba": 0.9431481860579963
+        },
+        "repeat": {
+          "candidate_over_baseline": 1.0060752770201096,
+          "reference_over_baseline": 0.9991083017783022,
+          "ci95": [
+            1.0015844138017485,
+            1.0101007654573306
+          ],
+          "ab": 1.0140167464631844,
+          "ba": 0.9981960027401178
+        }
+      }
+    },
+    "isolation": {
+      "controls": {
+        "cpu": 2,
+        "sibling_cpu": 10,
+        "qualified_batches": 16,
+        "rejected_batches": 1,
+        "accepted_busy_fractions": [
+          0.004495300367797303,
+          0.006227758007117438,
+          0.007172131147540984,
+          0.0058287795992714025,
+          0.007412898443291327,
+          0.004409171075837742,
+          0.0048833423765599565,
+          0.0048484848484848485,
+          0.008784773060029283,
+          0.005208333333333333,
+          0.007692307692307693,
+          0.007692307692307693,
+          0,
+          0.00904977375565611,
+          0.004784688995215311,
+          0
+        ]
+      },
+      "repeat": {
+        "cpu": 1,
+        "sibling_cpu": 9,
+        "qualified_batches": 17,
+        "rejected_batches": 9,
+        "accepted_busy_fractions": [
+          0.00741839762611276,
+          0.007090264521407145,
+          0.008802816901408451,
+          0.003424657534246575,
+          0.00390625,
+          0.002894356005788712,
+          0.006309148264984227,
+          0.0069605568445475635,
+          0.006031363088057901,
+          0.008298755186721992,
+          0.005235602094240838,
+          0.006765899864682003,
+          0.007575757575757576,
+          0.005,
+          0.008547008547008548,
+          0,
+          0.007936507936507936
+        ]
+      }
+    }
+  },
+  "target": {
+    "groups": {
+      "primary-full": {
+        "rows": 4,
+        "baseline_mib_s": 450.2935230489226,
+        "candidate_mib_s": 506.06275668445727,
+        "baseline_libzstd_mib_s": 1170.3178525890182,
+        "candidate_libzstd_mib_s": 1157.4968180680116,
+        "candidate_over_baseline": 1.1238508456837724,
+        "baseline_over_libzstd": 0.3847617312277752,
+        "candidate_over_libzstd": 0.4372044473773422,
+        "candidate_over_baseline_ci95": [
+          1.0990865321762073,
+          1.144724284859934
+        ]
+      },
+      "opt-in-1m": {
+        "rows": 24,
+        "baseline_mib_s": 465.4794310290897,
+        "candidate_mib_s": 535.2288607069424,
+        "baseline_libzstd_mib_s": 1288.8586539379726,
+        "candidate_libzstd_mib_s": 1291.9822460999517,
+        "candidate_over_baseline": 1.149844278883924,
+        "baseline_over_libzstd": 0.3611563064785,
+        "candidate_over_libzstd": 0.41426951672332474,
+        "candidate_over_baseline_ci95": [
+          1.146820448837162,
+          1.1529381156821996
+        ]
+      },
+      "opt-in-64k": {
+        "rows": 24,
+        "baseline_mib_s": 400.86708636505807,
+        "candidate_mib_s": 458.4042716770518,
+        "baseline_libzstd_mib_s": 1326.5017722605537,
+        "candidate_libzstd_mib_s": 1327.4956206564618,
+        "candidate_over_baseline": 1.143531827054507,
+        "baseline_over_libzstd": 0.3021986813345316,
+        "candidate_over_libzstd": 0.34531509147304434,
+        "candidate_over_baseline_ci95": [
+          1.1402689511097952,
+          1.1463371935508053
+        ]
+      }
+    },
+    "full_rows": {
+      "primary-full/65536/zstd/ooffice/full/19": {
+        "baseline_mib_s": 242.72780938613795,
+        "candidate_mib_s": 279.059578125979,
+        "baseline_libzstd_mib_s": 721.124433004916,
+        "candidate_libzstd_mib_s": 720.118756080516,
+        "candidate_over_baseline": 1.1496811133084597,
+        "baseline_over_libzstd": 0.3365962908435849,
+        "candidate_over_libzstd": 0.38751883042854324
+      },
+      "primary-full/65536/zstd/reymont/full/19": {
+        "baseline_mib_s": 564.5964738564297,
+        "candidate_mib_s": 597.4257528835494,
+        "baseline_libzstd_mib_s": 1302.6507347579734,
+        "candidate_libzstd_mib_s": 1244.775904690029,
+        "candidate_over_baseline": 1.058146447148141,
+        "baseline_over_libzstd": 0.43342122242868825,
+        "candidate_over_libzstd": 0.47994643102632917
+      },
+      "primary-full/65536/zstd/sao/full/19": {
+        "baseline_mib_s": 277.0199759226202,
+        "candidate_mib_s": 324.0601699560595,
+        "baseline_libzstd_mib_s": 819.3746941490689,
+        "candidate_libzstd_mib_s": 829.7374274064701,
+        "candidate_over_baseline": 1.1698079493248497,
+        "baseline_over_libzstd": 0.3380870533356037,
+        "candidate_over_libzstd": 0.3905574935542947
+      },
+      "primary-full/65536/zstd/xml/full/19": {
+        "baseline_mib_s": 1082.9639892004288,
+        "candidate_mib_s": 1213.978455244356,
+        "baseline_libzstd_mib_s": 2437.21910523706,
+        "candidate_libzstd_mib_s": 2413.4774598393806,
+        "candidate_over_baseline": 1.1209776754817655,
+        "baseline_over_libzstd": 0.44434412436426907,
+        "candidate_over_libzstd": 0.5029997070389659
+      }
+    },
+    "below_0_98": {},
+    "isolation": {
+      "cpu": 2,
+      "sibling_cpu": 10,
+      "qualified_batches": 9,
+      "rejected_batches": 1,
+      "accepted_busy_fractions": [
+        0.007320644216691069,
+        0,
+        0.003115264797507788,
+        0.006546644844517185,
+        0.003738317757009346,
+        0,
+        0.0045662100456621,
+        0,
+        0
+      ]
+    }
+  },
+  "controls": {
+    "groups": {
+      "wrapped-full": {
+        "time_ratio_geomean": 0.9903334583439811,
+        "throughput_ratio_geomean": 1.0097608957614974,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366909,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0040721464023254,
+          1.016130581619333
+        ],
+        "rows": 20,
+        "weakest_row": {
+          "key": "wrapped-full/65536/zstd/nci/full/19",
+          "group": "wrapped-full",
+          "name": "nci",
+          "size": "full",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": true,
+          "candidate_history_extra_blocks": 2,
+          "iterations": 1,
+          "input_bytes": 33553445,
+          "encoded_bytes": 1664984,
+          "input_sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+          "encoded_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe",
+          "baseline_geomean_ns": 21789306.659918353,
+          "candidate_geomean_ns": 22483048.049664907,
+          "baseline_median_ns": 21750188.5,
+          "candidate_median_ns": 22037166,
+          "baseline_mib_s": 1468.5670922385198,
+          "candidate_mib_s": 1423.25269477537,
+          "baseline_libzstd_mib_s": 2579.679143920719,
+          "candidate_libzstd_mib_s": 2554.335181154923,
+          "baseline_over_libzstd": 0.5692828488765164,
+          "candidate_over_libzstd": 0.5571910473126935,
+          "libzstd_candidate_process_over_baseline_process": 0.9901755368199484,
+          "baseline_history_bytes": 8650752,
+          "candidate_history_bytes": 8650752,
+          "staging_bytes": 131072,
+          "baseline_retained_bytes": 8932032,
+          "candidate_retained_bytes": 8932032,
+          "libzstd_retained_bytes": 9074472,
+          "candidate_over_baseline": 0.9691438016671906,
+          "candidate_over_baseline_ci95": [
+            0.9219720626843516,
+            1.0033013092131093
+          ],
+          "ab_candidate_over_baseline": 0.9394639281174367,
+          "ba_candidate_over_baseline": 0.9997613321802028,
+          "ab_baseline_rss_kib": 122368,
+          "ab_candidate_rss_kib": 122352,
+          "ba_baseline_rss_kib": 122240,
+          "ba_candidate_rss_kib": 122232
+        },
+        "ab_candidate_over_baseline": 1.01241575526076,
+        "ba_candidate_over_baseline": 1.007112998104664,
+        "baseline_over_libzstd": 0.432218194173142,
+        "candidate_over_libzstd": 0.43244328996803666,
+        "libzstd_candidate_process_over_baseline_process": 1.0092352940542733,
+        "reference_over_baseline": 1.0092352940542733
+      },
+      "default-full": {
+        "time_ratio_geomean": 0.9963977808548214,
+        "throughput_ratio_geomean": 1.0036152420392668,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366908,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.998828626017972,
+          1.008358167584621
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "default-full/65536/zstd/xml/full/19",
+          "group": "default-full",
+          "name": "xml",
+          "size": "full",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": false,
+          "candidate_history_extra_blocks": 0,
+          "iterations": 1,
+          "input_bytes": 5345280,
+          "encoded_bytes": 452941,
+          "input_sha256": "0e82e54e695c1938e4193448022543845b33020c8be6bf3bf3ead2224903e08c",
+          "encoded_sha256": "975a5b16834c86dc20acb4a021ae9283cc19d36c32016e67ec3c032e66f9f18c",
+          "baseline_geomean_ns": 5624435.926987703,
+          "candidate_geomean_ns": 5930908.619053475,
+          "baseline_median_ns": 5696489,
+          "candidate_median_ns": 5849706,
+          "baseline_mib_s": 906.3408875439297,
+          "candidate_mib_s": 859.5067935498802,
+          "baseline_libzstd_mib_s": 2411.850488120602,
+          "candidate_libzstd_mib_s": 2240.232552837374,
+          "baseline_over_libzstd": 0.37578651413429115,
+          "candidate_over_libzstd": 0.38366855818663514,
+          "libzstd_candidate_process_over_baseline_process": 0.9288438748054574,
+          "baseline_history_bytes": 5345280,
+          "candidate_history_bytes": 5345280,
+          "staging_bytes": 131072,
+          "baseline_retained_bytes": 5626560,
+          "candidate_retained_bytes": 5626560,
+          "libzstd_retained_bytes": 5768936,
+          "candidate_over_baseline": 0.94832618208259,
+          "candidate_over_baseline_ci95": [
+            0.9198331651559023,
+            0.9767228245737595
+          ],
+          "ab_candidate_over_baseline": 0.9098654482959143,
+          "ba_candidate_over_baseline": 0.9884126815758105,
+          "ab_baseline_rss_kib": 31104,
+          "ab_candidate_rss_kib": 30968,
+          "ba_baseline_rss_kib": 30976,
+          "ba_candidate_rss_kib": 30968
+        },
+        "ab_candidate_over_baseline": 1.00594925836916,
+        "ba_candidate_over_baseline": 1.0012866411239016,
+        "baseline_over_libzstd": 0.3436994407991873,
+        "candidate_over_libzstd": 0.3420195992968069,
+        "libzstd_candidate_process_over_baseline_process": 1.0085445342186197,
+        "reference_over_baseline": 1.0085445342186197
+      },
+      "default-1m": {
+        "time_ratio_geomean": 1.0025121754780333,
+        "throughput_ratio_geomean": 0.9974941197329246,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366906,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.9951161526643474,
+          1.000036991891529
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "default-1m/65536/zstd/mr/1048576/19",
+          "group": "default-1m",
+          "name": "mr",
+          "size": "1048576",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": false,
+          "candidate_history_extra_blocks": 0,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 302146,
+          "input_sha256": "470f6baf5a1e97e0003e84ab6bebfa9ca680145630504b09c22d8653de91a4ac",
+          "encoded_sha256": "e79a4b6880649fd2eb6915a9c14ee4a383de91c04fd103b5c942cd2a3072727f",
+          "baseline_geomean_ns": 23920947.24074582,
+          "candidate_geomean_ns": 24738123.242372014,
+          "baseline_median_ns": 23986209,
+          "candidate_median_ns": 24428308,
+          "baseline_mib_s": 334.4349167901334,
+          "candidate_mib_s": 323.38750687026334,
+          "baseline_libzstd_mib_s": 1125.1566703610483,
+          "candidate_libzstd_mib_s": 1099.0384886251068,
+          "baseline_over_libzstd": 0.2972340880162205,
+          "candidate_over_libzstd": 0.2942458432687102,
+          "libzstd_candidate_process_over_baseline_process": 0.9767870711484467,
+          "baseline_history_bytes": 1048576,
+          "candidate_history_bytes": 1048576,
+          "staging_bytes": 131072,
+          "baseline_retained_bytes": 1329856,
+          "candidate_retained_bytes": 1329856,
+          "libzstd_retained_bytes": 1472232,
+          "candidate_over_baseline": 0.9669669362699892,
+          "candidate_over_baseline_ci95": [
+            0.9504092471870385,
+            0.9818996762271754
+          ],
+          "ab_candidate_over_baseline": 0.9427236412301739,
+          "ba_candidate_over_baseline": 0.9918336773852848,
+          "ab_baseline_rss_kib": 9856,
+          "ab_candidate_rss_kib": 9848,
+          "ba_baseline_rss_kib": 9728,
+          "ba_candidate_rss_kib": 9720
+        },
+        "ab_candidate_over_baseline": 0.9991045131704687,
+        "ba_candidate_over_baseline": 0.9958863219868115,
+        "baseline_over_libzstd": 0.32076323112110205,
+        "candidate_over_libzstd": 0.31841594869217,
+        "libzstd_candidate_process_over_baseline_process": 1.0048473959423263,
+        "reference_over_baseline": 1.0048473959423263
+      },
+      "default-64k": {
+        "time_ratio_geomean": 1.0024794734360665,
+        "throughput_ratio_geomean": 0.9975266591468772,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366907,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.9958763163401992,
+          0.9991795329204576
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "default-64k/65536/zstd/reymont/65536/3",
+          "group": "default-64k",
+          "name": "reymont",
+          "size": "65536",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": false,
+          "candidate_history_extra_blocks": 0,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 20511,
+          "input_sha256": "a5ecaaabb133f1adf8de6062be6381d143e87f9f8050eea9b5be6f92b88c3c22",
+          "encoded_sha256": "aae52276eb82c3bd5ca29e946607b70a75afaeacf6dec7f21a5f3334c5316a45",
+          "baseline_geomean_ns": 6135355.021038674,
+          "candidate_geomean_ns": 6527262.152113167,
+          "baseline_median_ns": 6121965.5,
+          "candidate_median_ns": 6333848,
+          "baseline_mib_s": 325.9795061804612,
+          "candidate_mib_s": 306.4071816623009,
+          "baseline_libzstd_mib_s": 1211.5264213415578,
+          "candidate_libzstd_mib_s": 1131.571084852055,
+          "baseline_over_libzstd": 0.26906512349891204,
+          "candidate_over_libzstd": 0.2707803210634014,
+          "libzstd_candidate_process_over_baseline_process": 0.9340044632283249,
+          "baseline_history_bytes": 65536,
+          "candidate_history_bytes": 65536,
+          "staging_bytes": 65536,
+          "baseline_retained_bytes": 281280,
+          "candidate_retained_bytes": 281280,
+          "libzstd_retained_bytes": 292584,
+          "candidate_over_baseline": 0.9399584202470531,
+          "candidate_over_baseline_ci95": [
+            0.9245114525098866,
+            0.9561334938787874
+          ],
+          "ab_candidate_over_baseline": 0.9025892369974896,
+          "ba_candidate_over_baseline": 0.9788747700254187,
+          "ab_baseline_rss_kib": 4224,
+          "ab_candidate_rss_kib": 4216,
+          "ba_baseline_rss_kib": 4224,
+          "ba_candidate_rss_kib": 4216
+        },
+        "ab_candidate_over_baseline": 0.9939746278434574,
+        "ba_candidate_over_baseline": 1.00109138385919,
+        "baseline_over_libzstd": 0.285156957084137,
+        "candidate_over_libzstd": 0.2875729425690013,
+        "libzstd_candidate_process_over_baseline_process": 0.989146142163136,
+        "reference_over_baseline": 0.989146142163136
+      }
+    },
+    "initial_below_floor": [
+      "default-1m/65536/zstd/mr/1048576/19",
+      "default-1m/65536/zstd/ooffice/1048576/19",
+      "default-1m/65536/zstd/sao/1048576/19",
+      "default-64k/65536/zstd/reymont/65536/3",
+      "default-64k/65536/zstd/sao/65536/19",
+      "default-64k/65536/zstd/x-ray/65536/19",
+      "default-full/65536/zstd/osdb/full/19",
+      "default-full/65536/zstd/xml/full/19",
+      "wrapped-full/65536/zstd/nci/full/19",
+      "wrapped-full/65536/zstd/osdb/full/19"
+    ],
+    "repeat_below_floor": [
+      "default-full/65536/zstd/dickens/full/19"
+    ],
+    "repeats": {
+      "wrapped-full/65536/zstd/nci/full/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9691438016671906,
+          "reference_over_baseline": 0.9901755368199483,
+          "ci95": [
+            0.9219720626843516,
+            1.0033013092131093
+          ],
+          "ab": 0.9394639281174367,
+          "ba": 0.9997613321802028
+        },
+        "repeat": {
+          "candidate_over_baseline": 1.010747643713568,
+          "reference_over_baseline": 1.0163565112919852,
+          "ci95": [
+            0.9964703318482641,
+            1.0248210899619534
+          ],
+          "ab": 0.9962958307997585,
+          "ba": 1.0254090880340734
+        }
+      },
+      "wrapped-full/65536/zstd/osdb/full/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9789857240793611,
+          "reference_over_baseline": 0.978507197040729,
+          "ci95": [
+            0.9665662773640572,
+            0.9920557935946013
+          ],
+          "ab": 0.9578061058762227,
+          "ba": 1.0006336794798496
+        },
+        "repeat": {
+          "candidate_over_baseline": 1.0302221051159968,
+          "reference_over_baseline": 1.0063411428016211,
+          "ci95": [
+            1.0111204494580475,
+            1.0523794674963778
+          ],
+          "ab": 1.02825500875761,
+          "ba": 1.0321929646148986
+        }
+      },
+      "default-full/65536/zstd/dickens/full/3": {
+        "initial": {
+          "candidate_over_baseline": 1.0146121444375902,
+          "reference_over_baseline": 1.0147332906676068,
+          "ci95": [
+            0.9987943307731988,
+            1.03264903886531
+          ],
+          "ab": 1.0355396158238228,
+          "ba": 0.9941076013989837
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.9843464955479934,
+          "reference_over_baseline": 0.9859924048469426,
+          "ci95": [
+            0.9772659548370917,
+            0.9911669630418878
+          ],
+          "ab": 0.9753823058063922,
+          "ba": 0.9933930701116742
+        }
+      },
+      "default-full/65536/zstd/dickens/full/19": {
+        "initial": {
+          "candidate_over_baseline": 1.0201963360422934,
+          "reference_over_baseline": 0.9999238673987784,
+          "ci95": [
+            0.9879015085324432,
+            1.0728095892713891
+          ],
+          "ab": 1.070054090301372,
+          "ba": 0.9726616378626125
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.9791139439305753,
+          "reference_over_baseline": 0.9877421939493684,
+          "ci95": [
+            0.9648194573034928,
+            0.9928644060701318
+          ],
+          "ab": 0.9516193762468701,
+          "ba": 1.0074028956621286
+        }
+      },
+      "default-full/65536/zstd/ooffice/full/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9963453218576392,
+          "reference_over_baseline": 1.0280916063971237,
+          "ci95": [
+            0.9746079140119775,
+            1.014483702749787
+          ],
+          "ab": 0.99487742565924,
+          "ba": 0.99781538386983
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.9889449977555657,
+          "reference_over_baseline": 1.000466726269097,
+          "ci95": [
+            0.9828251433126576,
+            0.9945512746075543
+          ],
+          "ab": 0.9947702130747916,
+          "ba": 0.9831538939658861
+        }
+      },
+      "default-full/65536/zstd/osdb/full/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9761142466576543,
+          "reference_over_baseline": 0.9531429325557608,
+          "ci95": [
+            0.9497702550702564,
+            1.000010464175507
+          ],
+          "ab": 1.006797891174519,
+          "ba": 0.9463657312755349
+        },
+        "repeat": {
+          "candidate_over_baseline": 1.0043932129781519,
+          "reference_over_baseline": 0.9999690729973887,
+          "ci95": [
+            0.9810347552964425,
+            1.028346743172045
+          ],
+          "ab": 1.0068690986767395,
+          "ba": 1.0019234154691814
+        }
+      },
+      "default-full/65536/zstd/xml/full/19": {
+        "initial": {
+          "candidate_over_baseline": 0.94832618208259,
+          "reference_over_baseline": 0.9288438748054574,
+          "ci95": [
+            0.9198331651559023,
+            0.9767228245737595
+          ],
+          "ab": 0.9098654482959143,
+          "ba": 0.9884126815758105
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.9999843055661609,
+          "reference_over_baseline": 0.9997148872459469,
+          "ci95": [
+            0.9946230824410567,
+            1.0056613486703974
+          ],
+          "ab": 1.0035106968365746,
+          "ba": 0.9964703062268261
+        }
+      },
+      "default-1m/65536/zstd/mr/1048576/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9669669362699892,
+          "reference_over_baseline": 0.9767870711484468,
+          "ci95": [
+            0.9504092471870385,
+            0.9818996762271754
+          ],
+          "ab": 0.9427236412301739,
+          "ba": 0.9918336773852848
+        },
+        "repeat": {
+          "candidate_over_baseline": 1.003246440932995,
+          "reference_over_baseline": 1.0139065979548687,
+          "ci95": [
+            0.9954384275533363,
+            1.0117961553184942
+          ],
+          "ab": 1.005444040260123,
+          "ba": 1.0010536448993468
+        }
+      },
+      "default-1m/65536/zstd/ooffice/1048576/19": {
+        "initial": {
+          "candidate_over_baseline": 0.974719231052963,
+          "reference_over_baseline": 0.98451944134089,
+          "ci95": [
+            0.9591267215545717,
+            0.987270932934673
+          ],
+          "ab": 0.9590035845130217,
+          "ba": 0.9906924173457862
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.9853031683394501,
+          "reference_over_baseline": 0.9917585642744698,
+          "ci95": [
+            0.9789443687603652,
+            0.9914894922758939
+          ],
+          "ab": 0.9856065148919636,
+          "ba": 0.9849999151498857
+        }
+      },
+      "default-1m/65536/zstd/sao/1048576/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9736390462263328,
+          "reference_over_baseline": 0.984585980682622,
+          "ci95": [
+            0.9564116735748078,
+            0.9883041153925705
+          ],
+          "ab": 0.9924594441316065,
+          "ba": 0.9551755469121375
+        },
+        "repeat": {
+          "candidate_over_baseline": 1.0009367590982934,
+          "reference_over_baseline": 0.9661419315095773,
+          "ci95": [
+            0.9937474041741855,
+            1.0084696561058153
+          ],
+          "ab": 0.9977785535185137,
+          "ba": 1.0041049611471782
+        }
+      },
+      "default-64k/65536/zstd/reymont/65536/3": {
+        "initial": {
+          "candidate_over_baseline": 0.9399584202470531,
+          "reference_over_baseline": 0.9340044632283249,
+          "ci95": [
+            0.9245114525098866,
+            0.9561334938787874
+          ],
+          "ab": 0.9025892369974896,
+          "ba": 0.9788747700254187
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.9934782266996726,
+          "reference_over_baseline": 0.9882297112244658,
+          "ci95": [
+            0.9894628665864531,
+            0.9975002950432889
+          ],
+          "ab": 0.9979681142061242,
+          "ba": 0.9890085393274071
+        }
+      },
+      "default-64k/65536/zstd/sao/65536/19": {
+        "initial": {
+          "candidate_over_baseline": 0.97582840219487,
+          "reference_over_baseline": 0.973577042385094,
+          "ci95": [
+            0.9605635347130498,
+            0.9898542427415788
+          ],
+          "ab": 0.9758039138678642,
+          "ba": 0.9758528911364235
+        },
+        "repeat": {
+          "candidate_over_baseline": 1.0087732428602323,
+          "reference_over_baseline": 1.0109908077580148,
+          "ci95": [
+            1.0051329249431527,
+            1.012587200266798
+          ],
+          "ab": 1.0104726676365148,
+          "ba": 1.007076676196458
+        }
+      },
+      "default-64k/65536/zstd/x-ray/65536/19": {
+        "initial": {
+          "candidate_over_baseline": 0.9680056183959054,
+          "reference_over_baseline": 0.9751284149257606,
+          "ci95": [
+            0.951408276420767,
+            0.9823473149926475
+          ],
+          "ab": 0.9477720777111105,
+          "ba": 0.9886711154320963
+        },
+        "repeat": {
+          "candidate_over_baseline": 0.9931559955798528,
+          "reference_over_baseline": 0.9963671731483593,
+          "ci95": [
+            0.9897700404894485,
+            0.9966197294393592
+          ],
+          "ab": 0.9934603332988244,
+          "ba": 0.9928517510920291
+        }
+      }
+    },
+    "isolation": {
+      "controls": {
+        "cpu": 2,
+        "sibling_cpu": 10,
+        "qualified_batches": 16,
+        "rejected_batches": 3,
+        "accepted_busy_fractions": [
+          0.004093327875562832,
+          0.0044603033006244425,
+          0.004617752693689072,
+          0.003654970760233918,
+          0.0029784065524944155,
+          0.0044365572315882874,
+          0.0027041644131963224,
+          0.006031363088057901,
+          0.0029411764705882353,
+          0.003484320557491289,
+          0.003076923076923077,
+          0,
+          0,
+          0.009009009009009009,
+          0,
+          0
+        ]
+      },
+      "repeat": {
+        "cpu": 7,
+        "sibling_cpu": 15,
+        "qualified_batches": 13,
+        "rejected_batches": 2,
+        "accepted_busy_fractions": [
+          0.003734827264239029,
+          0.006644518272425249,
+          0.004561003420752566,
+          0.002583979328165375,
+          0.002898550724637681,
+          0.0075075075075075074,
+          0,
+          0.0041753653444676405,
+          0.006775067750677507,
+          0.004815409309791332,
+          0,
+          0.005405405405405406,
+          0.003937007874015748
+        ]
+      }
+    }
+  },
+  "dickens": {
+    "row": "default-full/65536/zstd/dickens/full/19",
+    "runs": {
+      "controls": {
+        "cpu": 2,
+        "outer": 2,
+        "ratio": 1.0201963360422934,
+        "ci95": [
+          0.9879015085324432,
+          1.0728095892713891
+        ],
+        "reference": 0.9999238673987784
+      },
+      "weak-repeat": {
+        "cpu": 7,
+        "outer": 8,
+        "ratio": 0.9791139439305753,
+        "ci95": [
+          0.9648194573034928,
+          0.9928644060701318
+        ],
+        "reference": 0.9877421939493684
+      },
+      "dickens-confirm-a": {
+        "cpu": 6,
+        "outer": 8,
+        "ratio": 0.9865356088187498,
+        "ci95": [
+          0.9674812535897331,
+          1.0062300584764383
+        ],
+        "reference": 1.0034197536661513
+      },
+      "dickens-confirm-b": {
+        "cpu": 1,
+        "outer": 8,
+        "ratio": 1.009067093283887,
+        "ci95": [
+          0.9963764675896433,
+          1.023954490187776
+        ],
+        "reference": 1.00970864185726
+      }
+    },
+    "all_pairs": 0.9936699335344976,
+    "independent_pairs": 0.99149078367341
+  }
+}
