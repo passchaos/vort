@@ -214,7 +214,7 @@ conditions gain 51.67% over the production baseline and reach 69.28%
 of pinned libzstd. The ten low rows among 120 ordinary and resident
 controls reach at least 0.98862x after independent retiming. The
 matched candidate passes the native, i386 and WASI Source gates.
-The rebased full repository gate is pending.
+The split repository gate passes, and the implementation ships in `3bd5c26`.
 
 ## Zstd Source fused staging pilot, 2026-12-13
 

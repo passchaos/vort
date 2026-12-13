@@ -1,0 +1,32 @@
+{
+  "delegated": {
+    "2752": "br.test.br shared literal model public resources",
+    "2755": "br.test.br shared split planning public wire and resource contracts"
+  },
+  "passed": 6272,
+  "root_binary_sha256": "c37886d7c27ddee08f1621075c471d122bdc51771fbbff88539f1e73efe0dbcd",
+  "root_indices": 6274,
+  "skipped": [
+    "lzma.large_dictionary_core_tests.test.Large dictionary actual distance exceeds sixty four MiB ReleaseFast fixture",
+    "tests.br_general_large_window_resources.test.Brotli general large window encoded bounds detect host integer overflow"
+  ],
+  "source": {
+    "bench_revision": "39f0ce6c6b0747528ccee4db8344379ef9614f16",
+    "digest": "86c4e60ddff0d8ddcc408f35ed565ffd33370d05ee32738cdb3b4d4cd9678a16",
+    "revision": "06b2b475a41f4fc17d2ccf914bbc269808ad7ef0"
+  },
+  "terminal": {
+    "auxiliaries": "Build Summary: 15/15 steps succeeded; 98/98 tests passed",
+    "auxiliaries_log_sha256": "776ac60376a57d5782c2e5a07d01520a6125757995ed399acd97853837c85f39",
+    "check": "Build Summary: 568/568 steps succeeded; 250/250 tests passed",
+    "check_log_sha256": "569332cc271383448f4cfed93cf52c870025b5039e3654d06edf4ebe79d0c5e6",
+    "differential": "Build Summary: 11/11 steps succeeded",
+    "differential_log_sha256": "ff61b7fbdd8f7ae44cbbdb33d4ba725e359dc54ee0e61571dc7f6871f5e7e325",
+    "literal-resource": "Build Summary: 9/9 steps succeeded; 39/39 tests passed",
+    "literal-resource_log_sha256": "e294cf9f3baa604ecda3fd81cae110cd0942b3c1d5104b31c8c5af16caf93d67",
+    "native": 6270,
+    "native_log_sha256": "3e88824671076614e4677af6df03c36b250b1c2f7cce017d732e9c87ab47e61c",
+    "split-resource": "Build Summary: 9/9 steps succeeded; 39/39 tests passed",
+    "split-resource_log_sha256": "ef6c1fbf9c24ad408f85570590cb5a5747ff9b7154f0912c3eb2ee4883dc0075"
+  }
+}

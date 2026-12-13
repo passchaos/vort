@@ -58,7 +58,13 @@ tests across the native and i386 Source targets, plus the WASI runner.
 The raw archive contains the targeted test log, including the
 short-read and retry witness, and the exact benchmark patch. The
 rebased release candidate has the same source digest as the measured
-build. The full `test check check-wasm` gate is in progress at capture.
+build. The split repository gate covers 6,274 root indices, with
+6,272 passes and two configuration-dependent skips. The
+`check check-wasm` run passes 568/568 steps and 250/250 tests.
+The pinned libzstd differential passes all 11 steps. The published
+revision `3bd5c26` has the same source digest and passes all 96
+ReleaseSafe Source tests after rebase.
+[Release validation](release-validation.json)
 
 The earlier frozen-wire inventory contains 7,153 blocks. With 64 KiB
 sequence and literal pages, 6,454 blocks fit the stored payload plus
