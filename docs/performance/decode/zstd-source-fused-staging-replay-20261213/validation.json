@@ -1,0 +1,166 @@
+{
+  "bench_executable_sha256": "21c8b0140339191a1a51b0639341432e1273710b970949d25315cf3e5407ebd6",
+  "libzstd-differential.log": {
+    "sha256": "b92121403ef1ef2129dbb333f913b957fead14156fe787d0b96a66f28dc2e6ab",
+    "summary": "Build Summary: 11/11 steps succeeded"
+  },
+  "revision": "ee5f333430f6b38cc5dd95a0aeb47c74833b4df0",
+  "short_reads": [
+    {
+      "callbacks": {
+        "reference": {
+          "read_bytes": 27128,
+          "read_calls": 109,
+          "write_bytes": 65536,
+          "write_calls": 262
+        },
+        "vort": {
+          "read_bytes": 27128,
+          "read_calls": 113,
+          "write_bytes": 65536,
+          "write_calls": 262
+        }
+      },
+      "cap": 251,
+      "key": "zstd/dickens/65536/3",
+      "report_sha256": "41db9bfc213c5a9423de2c3c8603db5d5ea79e0061db825d237b9852823f3dbd"
+    },
+    {
+      "callbacks": {
+        "reference": {
+          "read_bytes": 27128,
+          "read_calls": 3876,
+          "write_bytes": 65536,
+          "write_calls": 9363
+        },
+        "vort": {
+          "read_bytes": 27128,
+          "read_calls": 3878,
+          "write_bytes": 65536,
+          "write_calls": 9363
+        }
+      },
+      "cap": 7,
+      "key": "zstd/dickens/65536/3",
+      "report_sha256": "b0f9050bb1fb9e0781a70082516a93da5a4e0977d0e1ab2d482abd2b55bb5806"
+    },
+    {
+      "callbacks": {
+        "reference": {
+          "read_bytes": 640657,
+          "read_calls": 2553,
+          "write_bytes": 1048576,
+          "write_calls": 4189
+        },
+        "vort": {
+          "read_bytes": 640667,
+          "read_calls": 2911,
+          "write_bytes": 1048576,
+          "write_calls": 4189
+        }
+      },
+      "cap": 251,
+      "key": "zstd/mozilla/1048576/19",
+      "report_sha256": "8c2109313b15a493fe08e1369a76acf571ed6acf385e625bd785203e563cdd32"
+    },
+    {
+      "callbacks": {
+        "reference": {
+          "read_bytes": 640657,
+          "read_calls": 91523,
+          "write_bytes": 1048576,
+          "write_calls": 149804
+        },
+        "vort": {
+          "read_bytes": 640667,
+          "read_calls": 91827,
+          "write_bytes": 1048576,
+          "write_calls": 149804
+        }
+      },
+      "cap": 7,
+      "key": "zstd/mozilla/1048576/19",
+      "report_sha256": "9a6928589a6ed3efd3b696af71b58582cc311a5ba5486e033fbcf2e943c91dbc"
+    },
+    {
+      "callbacks": {
+        "reference": {
+          "read_bytes": 3884,
+          "read_calls": 16,
+          "write_bytes": 65536,
+          "write_calls": 262
+        },
+        "vort": {
+          "read_bytes": 3884,
+          "read_calls": 20,
+          "write_bytes": 65536,
+          "write_calls": 262
+        }
+      },
+      "cap": 251,
+      "key": "zstd/nci/65536/19",
+      "report_sha256": "df0fb0a87de6a1b37fe7d81658f067c7956f4746ab87c69d430200c236ec2d92"
+    },
+    {
+      "callbacks": {
+        "reference": {
+          "read_bytes": 3884,
+          "read_calls": 555,
+          "write_bytes": 65536,
+          "write_calls": 9363
+        },
+        "vort": {
+          "read_bytes": 3884,
+          "read_calls": 558,
+          "write_bytes": 65536,
+          "write_calls": 9363
+        }
+      },
+      "cap": 7,
+      "key": "zstd/nci/65536/19",
+      "report_sha256": "1ba137a276f982efba404be0b44246cacad330c5a51244112331a916d21d3d00"
+    },
+    {
+      "callbacks": {
+        "reference": {
+          "read_bytes": 707958,
+          "read_calls": 2821,
+          "write_bytes": 1048576,
+          "write_calls": 4183
+        },
+        "vort": {
+          "read_bytes": 707982,
+          "read_calls": 3266,
+          "write_bytes": 1048576,
+          "write_calls": 4183
+        }
+      },
+      "cap": 251,
+      "key": "zstd/x-ray/1048576/3",
+      "report_sha256": "6d3f4172573479539d48681b997e0b918c9a7f5d31a5305de433786f139f2057"
+    },
+    {
+      "callbacks": {
+        "reference": {
+          "read_bytes": 707958,
+          "read_calls": 101137,
+          "write_bytes": 1048576,
+          "write_calls": 149800
+        },
+        "vort": {
+          "read_bytes": 707982,
+          "read_calls": 101511,
+          "write_bytes": 1048576,
+          "write_calls": 149800
+        }
+      },
+      "cap": 7,
+      "key": "zstd/x-ray/1048576/3",
+      "report_sha256": "7bdc376e5856c4e60d59c4033877fa1fa07f33cbd290b874215bdbc55e2f220e"
+    }
+  ],
+  "source-portability.log": {
+    "sha256": "458916e38a206f16a57afa6ae86fd8a1e7a753b8629e2456c4070153b40d0590",
+    "summary": "Build Summary: 21/21 steps succeeded; 349/349 tests passed"
+  }
+}

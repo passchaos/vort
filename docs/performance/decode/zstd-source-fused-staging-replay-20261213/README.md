@@ -74,8 +74,13 @@ The local candidate passes 97/97 ReleaseSafe Source tests. The new
 case verifies libzstd's expected bytes across a wrapped history copy,
 overlapping matches, failed reads and retry, fallback on invalid
 bitstreams and insufficient sequence space, checksum verification,
-and guard regions. Release verification of its history-output parent
-is still in progress.
+and guard regions. The native, i386 and WASI Source targets pass
+21/21 build steps and 349/349 counted tests. The pinned libzstd
+differential passes all 11 steps. Four frozen inputs also decode
+byte-for-byte through 7-byte and 251-byte read and write callbacks
+on the exact timed buffered-staging binary. The wider release
+verification of its history-output parent is still in progress.
+[Validation receipts](validation.json)
 
 Run from the Vort checkout root.
 
