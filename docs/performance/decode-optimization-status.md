@@ -168,6 +168,17 @@ sequence loop improves that group by 2.43% and reduces linear
 throughput by 3.54%. Earlier repeat-offset resolution reduces
 both groups by about 4%.
 
+## Zstd Source single-stream literals and resident FSE preparation, 2026-12-13
+
+The [resident entropy experiments](decode/zstd-source-resident-entropy-20261213/README.md)
+use the same rebuilt production baseline. One-stream admission
+improves full-file `xml` and `samba` L19 by 3.97% and 4.50% on
+independent repeat and clears all three initially low controls.
+The complete linear and wrapped groups improve by 0.26% and
+0.23%. Slice-first FSE descriptions regress by 1.88% and 0.94%.
+Both remain experimental and their source and raw trials are
+available for replay.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
