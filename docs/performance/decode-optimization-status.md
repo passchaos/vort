@@ -74,6 +74,20 @@ remain experimental. Per-side hardware counters on `x-ray` after the
 capacity change show 27.31 instructions per output byte for Vort and
 16.39 for libzstd.
 
+## Zstd Source sequence and short match experiments, 2026-12-13
+
+The [resident sequence and match experiments](decode/zstd-source-sequence-match-20261213/README.md)
+screen two changes on the capacity build. Caching the reverse input
+word reduces 20-row throughput by 4.42%. Exact short non-overlapping
+match copies reduce it by 2.60%. The capacity build itself improves
+the same wrapped-history cohort by 17.24% over production, with
+`x-ray` L3 up 53.53%. The 24 opt-in history controls keep identical
+callback totals. All five initially low controls reach 0.98x on
+the first independent repeat by point estimate. Seventy-two default
+controls are also replayed, with all four low rows above 0.98x on
+repeat. A third core estimates ordinary wrapped `x-ray` L19 at
+0.97988x, leaving the capacity path experimental.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
