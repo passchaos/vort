@@ -4607,3 +4607,15 @@ takes 2.08–2.70x its cycles across four guarded cases. The remaining
 Source gap calls for fewer instructions in the fused sequence and
 output loop, including copying from a contiguous history prefix.
 [Paired timings, per-side PMU, and replay](decode/zstd-source-sequence-page-bounds-20261213/README.md)
+
+### Source contiguous-history exact copies and wrapped sequence cursor
+
+The exact short-copy experiment stays close to parity across both
+complete history groups. Using an absolute history position improves
+the 20 wrap-admitted files 1.02805x in the next trial. The wrapped-only
+candidate reaches 1.04416x on the same target with unchanged callback
+totals and workspace sizes. All 120 control rows are measured, and the
+lowest combined independent repeat reaches 0.98437x. The candidate
+reaches 45.68% of pinned libzstd 1.6.0. The matching ReleaseFast probe,
+callback and window regressions, and replayed evidence are archived.
+[Wrap target, controls, and instruction evidence](decode/zstd-source-contiguous-match-20261213/README.md)

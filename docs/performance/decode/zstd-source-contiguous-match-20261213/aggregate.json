@@ -1,0 +1,1274 @@
+{
+  "absolute": {
+    "campaign": "history",
+    "complete": true,
+    "cpu": 11,
+    "groups": {
+      "opt-in-1m": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 539.6273785441275,
+        "below_0_98": {
+          "opt-in-1m/65536/zstd/webster/1048576/3": 0.9776265164433017
+        },
+        "candidate_mib_s": 540.3596443871655,
+        "candidate_over_libzstd": 0.41736164788908586,
+        "confidence_interval": [
+          0.9993325315443194,
+          1.0032534077845288
+        ],
+        "ratio": 1.0013569842305132,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9776265164433017,
+        "weakest_row": "opt-in-1m/65536/zstd/webster/1048576/3"
+      },
+      "opt-in-64k": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 456.98766750817015,
+        "below_0_98": {
+          "opt-in-64k/65536/zstd/dickens/65536/19": 0.9367067417970222,
+          "opt-in-64k/65536/zstd/ooffice/65536/3": 0.9616623811678606,
+          "opt-in-64k/65536/zstd/reymont/65536/19": 0.9657065647107317,
+          "opt-in-64k/65536/zstd/samba/65536/19": 0.9789898667194681,
+          "opt-in-64k/65536/zstd/webster/65536/19": 0.9556156625128983
+        },
+        "candidate_mib_s": 455.4452877831495,
+        "candidate_over_libzstd": 0.34568118121788943,
+        "confidence_interval": [
+          0.9946623036055708,
+          0.9987758892305658
+        ],
+        "ratio": 0.9966248985811137,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9367067417970222,
+        "weakest_row": "opt-in-64k/65536/zstd/dickens/65536/19"
+      },
+      "primary-full": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 499.0234909576502,
+        "below_0_98": {},
+        "candidate_mib_s": 510.6985672206874,
+        "candidate_over_libzstd": 0.44766004219651034,
+        "confidence_interval": [
+          1.019520803106015,
+          1.027206042745712
+        ],
+        "ratio": 1.0233958450345344,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9895892035611759,
+        "weakest_row": "primary-full/65536/zstd/xml/full/19"
+      }
+    },
+    "manifest_sha256": "76dcd66eb1e4ba6ab26a3b898ee117c3838ebf356c1e42d9d5858ae4b193550a",
+    "qualified_rows": 72,
+    "rejected_attempts": 5,
+    "scheduled_rows": 72,
+    "sibling": 3,
+    "terminal_unqualified_batches": []
+  },
+  "absolute_callback_audit": {
+    "opt-in-1m": 48,
+    "opt-in-64k": 48,
+    "primary-full": 48
+  },
+  "absolute_routes": {
+    "linear": {
+      "maximum": 1.011197237669546,
+      "minimum": 0.9895892035611759,
+      "ratio": 1.0004499747410576,
+      "rows": 4
+    },
+    "wrapping": {
+      "maximum": 1.0739500221530676,
+      "minimum": 0.9960489389383769,
+      "ratio": 1.0280477899137361,
+      "rows": 20
+    }
+  },
+  "absolute_staged_text": {
+    ".vort_zstd_source_linear": {
+      "/tmp/vort-zstd-source-contiguous-copy-20261213.L1gTnT/absolute/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "d15033f92b42fbf9323e59e65d67b96e7b8a13ccc6500ea298c231dd5bf57be8",
+        "instructions": 1567,
+        "section_bytes": 7322
+      },
+      "/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "be1feb9a5eadf029261b89246fcdd05325b2c1c17aacf54e9a8643d8a2f42401",
+        "instructions": 1550,
+        "section_bytes": 7075
+      }
+    },
+    ".vort_zstd_source_staged": {
+      "/tmp/vort-zstd-source-contiguous-copy-20261213.L1gTnT/absolute/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "zstd.decode.history_workspace.Binding.copyMatch",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon"
+        ],
+        "instruction_sha256": "9c6136f6d49c122daede8190811e24a2a159e4448c6f86f11f9ff9133176eccd",
+        "instructions": 1578,
+        "section_bytes": 7243
+      },
+      "/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "zstd.decode.history_workspace.Binding.copyMatch",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon"
+        ],
+        "instruction_sha256": "9c6136f6d49c122daede8190811e24a2a159e4448c6f86f11f9ff9133176eccd",
+        "instructions": 1578,
+        "section_bytes": 7243
+      }
+    },
+    ".vort_zstd_source_wrap": {
+      "/tmp/vort-zstd-source-contiguous-copy-20261213.L1gTnT/absolute/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.workspace.validateAliases__anon",
+          "zstd.source.literal_stream.init__anon",
+          "zstd.source.sequence_cursor.init__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "04a94003034a703d235599931d245bffce75f94b2b559ca2d4105d438798b3a1",
+        "instructions": 1951,
+        "section_bytes": 9021
+      },
+      "/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.workspace.validateAliases__anon",
+          "zstd.source.literal_stream.init__anon",
+          "zstd.source.sequence_cursor.init__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "0edd87952173d0ef778ff23f9f1258d4ca6904bec4133ed3394a3d9e2e95b71f",
+        "instructions": 1928,
+        "section_bytes": 8950
+      }
+    }
+  },
+  "coverage": {
+    "zstd/dickens/full/3": {
+      "eligible_fraction_of_history": 0.9321824077494562,
+      "external_history_matches": 68676,
+      "history_matches": 1218150,
+      "matches": 1218150,
+      "routes": {
+        "wrapped": 78
+      },
+      "short_contiguous_exact": 1135538
+    },
+    "zstd/nci/65536/19": {
+      "eligible_fraction_of_history": 0.20491803278688525,
+      "external_history_matches": 0,
+      "history_matches": 1342,
+      "matches": 1342,
+      "routes": {
+        "linear": 1
+      },
+      "short_contiguous_exact": 275
+    },
+    "zstd/ooffice/full/19": {
+      "eligible_fraction_of_history": 0.9493119693169616,
+      "external_history_matches": 0,
+      "history_matches": 757161,
+      "matches": 761282,
+      "routes": {
+        "linear": 104,
+        "staging": 3
+      },
+      "short_contiguous_exact": 718782
+    },
+    "zstd/reymont/1048576/19": {
+      "eligible_fraction_of_history": 0.790796963946869,
+      "external_history_matches": 0,
+      "history_matches": 84320,
+      "matches": 84320,
+      "routes": {
+        "linear": 11
+      },
+      "short_contiguous_exact": 66680
+    },
+    "zstd/sao/full/3": {
+      "eligible_fraction_of_history": 0.9772472949173993,
+      "external_history_matches": 9761,
+      "history_matches": 429839,
+      "matches": 429839,
+      "routes": {
+        "wrapped": 306
+      },
+      "short_contiguous_exact": 420059
+    },
+    "zstd/x-ray/full/3": {
+      "eligible_fraction_of_history": 0.9796343530055969,
+      "external_history_matches": 11827,
+      "history_matches": 635531,
+      "matches": 635531,
+      "routes": {
+        "wrapped": 66
+      },
+      "short_contiguous_exact": 622588
+    }
+  },
+  "exact": {
+    "campaign": "history",
+    "complete": false,
+    "cpu": 14,
+    "groups": {
+      "opt-in-1m": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 532.1884065609692,
+        "below_0_98": {
+          "opt-in-1m/65536/zstd/dickens/1048576/19": 0.9582918709856687,
+          "opt-in-1m/65536/zstd/dickens/1048576/3": 0.9614377224320951,
+          "opt-in-1m/65536/zstd/webster/1048576/19": 0.9581801156563339,
+          "opt-in-1m/65536/zstd/webster/1048576/3": 0.9588818718373365,
+          "opt-in-1m/65536/zstd/xml/1048576/3": 0.9642324401851896
+        },
+        "candidate_mib_s": 532.2443427155491,
+        "candidate_over_libzstd": 0.4190945829864685,
+        "confidence_interval": [
+          0.9972542202173377,
+          1.0030824909468468
+        ],
+        "ratio": 1.0001051059246875,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9581801156563339,
+        "weakest_row": "opt-in-1m/65536/zstd/webster/1048576/19"
+      },
+      "opt-in-64k": {
+        "admitted_rows": 12,
+        "baseline_mib_s": 481.37160012627,
+        "below_0_98": {
+          "opt-in-64k/65536/zstd/mr/65536/19": 0.970793256330798,
+          "opt-in-64k/65536/zstd/mr/65536/3": 0.9786242931682384
+        },
+        "candidate_mib_s": 481.30316680053033,
+        "candidate_over_libzstd": 0.34584087998189034,
+        "confidence_interval": [
+          0.9973818370367784,
+          1.0023120228352433
+        ],
+        "ratio": 0.9998578368027486,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.970793256330798,
+        "weakest_row": "opt-in-64k/65536/zstd/mr/65536/19"
+      },
+      "primary-full": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 493.29422321954326,
+        "below_0_98": {
+          "primary-full/65536/zstd/mozilla/full/19": 0.9356668621008608,
+          "primary-full/65536/zstd/mozilla/full/3": 0.9710002179946761,
+          "primary-full/65536/zstd/nci/full/19": 0.9228867880123769,
+          "primary-full/65536/zstd/reymont/full/19": 0.9662904552847684,
+          "primary-full/65536/zstd/webster/full/19": 0.9672892520116793,
+          "primary-full/65536/zstd/webster/full/3": 0.97727928421092
+        },
+        "candidate_mib_s": 493.3122514074668,
+        "candidate_over_libzstd": 0.4364217984014627,
+        "confidence_interval": [
+          0.9953013539195548,
+          1.0045386757598724
+        ],
+        "ratio": 1.0000365465214773,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9228867880123769,
+        "weakest_row": "primary-full/65536/zstd/nci/full/19"
+      }
+    },
+    "manifest_sha256": "cb3b37fe6e0a5df1ba1276363e280f240602f7f9d5a21c60ce119023299e6969",
+    "qualified_rows": 60,
+    "rejected_attempts": 14,
+    "scheduled_rows": 72,
+    "sibling": 6,
+    "terminal_unqualified_batches": [
+      11
+    ]
+  },
+  "exact_callback_audit": {
+    "opt-in-1m": 48,
+    "opt-in-64k": 24,
+    "primary-full": 48
+  },
+  "exact_staged_text": {
+    ".vort_zstd_source_linear": {
+      "/tmp/vort-zstd-source-contiguous-copy-20261213.L1gTnT/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "b5fd89668cb393fbb0d3dd8ecbb7523034428b3c7225fa90eb73546422b82211",
+        "instructions": 1601,
+        "section_bytes": 7408
+      },
+      "/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "be1feb9a5eadf029261b89246fcdd05325b2c1c17aacf54e9a8643d8a2f42401",
+        "instructions": 1550,
+        "section_bytes": 7075
+      }
+    },
+    ".vort_zstd_source_staged": {
+      "/tmp/vort-zstd-source-contiguous-copy-20261213.L1gTnT/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "zstd.decode.history_workspace.Binding.copyMatch",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon"
+        ],
+        "instruction_sha256": "9c6136f6d49c122daede8190811e24a2a159e4448c6f86f11f9ff9133176eccd",
+        "instructions": 1578,
+        "section_bytes": 7243
+      },
+      "/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "zstd.decode.history_workspace.Binding.copyMatch",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon"
+        ],
+        "instruction_sha256": "9c6136f6d49c122daede8190811e24a2a159e4448c6f86f11f9ff9133176eccd",
+        "instructions": 1578,
+        "section_bytes": 7243
+      }
+    },
+    ".vort_zstd_source_wrap": {
+      "/tmp/vort-zstd-source-contiguous-copy-20261213.L1gTnT/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.workspace.validateAliases__anon",
+          "zstd.source.literal_stream.init__anon",
+          "zstd.source.sequence_cursor.init__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "5a5e93a777e4d0e6397d20ddf71ee55b32a24388e121f1cd72ce81365e7a7ee9",
+        "instructions": 2007,
+        "section_bytes": 9236
+      },
+      "/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.workspace.validateAliases__anon",
+          "zstd.source.literal_stream.init__anon",
+          "zstd.source.sequence_cursor.init__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "0edd87952173d0ef778ff23f9f1258d4ca6904bec4133ed3394a3d9e2e95b71f",
+        "instructions": 1928,
+        "section_bytes": 8950
+      }
+    }
+  },
+  "wrap_only": {
+    "campaign": "history-wrap",
+    "complete": true,
+    "cpu": 9,
+    "groups": {
+      "wrapped-full": {
+        "admitted_rows": 20,
+        "baseline_mib_s": 491.45074786855423,
+        "below_0_98": {},
+        "candidate_mib_s": 513.1531938361119,
+        "candidate_over_libzstd": 0.4567982765131127,
+        "confidence_interval": [
+          1.0398890551151074,
+          1.0482226856648673
+        ],
+        "ratio": 1.04415996122029,
+        "scheduled_rows": 20,
+        "weakest_ratio": 1.00390446636256,
+        "weakest_row": "wrapped-full/65536/zstd/sao/full/3"
+      }
+    },
+    "manifest_sha256": "2bddcd7802275d6474b8a3f5b3991251558f97424409c559bbd1f74b4a739b50",
+    "qualified_rows": 20,
+    "rejected_attempts": 0,
+    "scheduled_rows": 20,
+    "sibling": 1,
+    "terminal_unqualified_batches": []
+  },
+  "wrap_only_control_retry": {
+    "campaign": "default-retry",
+    "complete": true,
+    "cpu": 7,
+    "groups": {
+      "default-1m": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 486.08571878789604,
+        "below_0_98": {
+          "default-1m/65536/zstd/mr/1048576/19": 0.97418114030654
+        },
+        "candidate_mib_s": 487.5442812224269,
+        "candidate_over_libzstd": 0.3857898939288985,
+        "confidence_interval": [
+          1.0001682769045197,
+          1.0058664542732776
+        ],
+        "ratio": 1.0030006280336068,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.97418114030654,
+        "weakest_row": "default-1m/65536/zstd/mr/1048576/19"
+      },
+      "default-64k": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 455.86192029585584,
+        "below_0_98": {},
+        "candidate_mib_s": 456.1463450042869,
+        "candidate_over_libzstd": 0.34367721742949425,
+        "confidence_interval": [
+          0.9990286713270607,
+          1.0023136011885503
+        ],
+        "ratio": 1.0006239273248496,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9806870695709999,
+        "weakest_row": "default-64k/65536/zstd/webster/65536/3"
+      },
+      "default-full": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 462.12642435666896,
+        "below_0_98": {
+          "default-full/65536/zstd/mr/full/19": 0.9473300802200717,
+          "default-full/65536/zstd/osdb/full/19": 0.9722774196012217,
+          "default-full/65536/zstd/x-ray/full/19": 0.970997049480259
+        },
+        "candidate_mib_s": 460.92884231411836,
+        "candidate_over_libzstd": 0.4107556526274032,
+        "confidence_interval": [
+          0.9933903748114743,
+          1.001557975460218
+        ],
+        "ratio": 0.9974085402187983,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9473300802200717,
+        "weakest_row": "default-full/65536/zstd/mr/full/19"
+      }
+    },
+    "manifest_sha256": "6750d63b770263825fa21edef002bcc764e741d9ab1033def02d22e007c6dcdd",
+    "qualified_rows": 72,
+    "rejected_attempts": 12,
+    "scheduled_rows": 72,
+    "sibling": 15,
+    "terminal_unqualified_batches": []
+  },
+  "wrap_only_default_controls": {
+    "campaign": "default-control",
+    "complete": false,
+    "cpu": 5,
+    "groups": {},
+    "manifest_sha256": "e92c6bbfeca7089fc1bc25141d0d1169da0acb7a5878b5cfb375005be5183aba",
+    "qualified_rows": 0,
+    "rejected_attempts": 8,
+    "scheduled_rows": 72,
+    "sibling": 13,
+    "terminal_unqualified_batches": [
+      1
+    ]
+  },
+  "wrap_only_elf": {
+    "allocated_sections": 30,
+    "allocated_sections_identical": true,
+    "baseline_sha256": "d72fb2b44b51335a3b2469f33cf46b2f1773bf10b055f8118715be6b15c13ce4",
+    "candidate_sha256": "d72fb2b44b51335a3b2469f33cf46b2f1773bf10b055f8118715be6b15c13ce4",
+    "first_different_load_offsets": [],
+    "program_headers_identical": true
+  },
+  "wrap_only_linear_controls": {
+    "campaign": "history-linear",
+    "complete": true,
+    "cpu": 2,
+    "groups": {
+      "opt-in-1m": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 539.7616910540332,
+        "below_0_98": {
+          "opt-in-1m/65536/zstd/mozilla/1048576/3": 0.9380907472609445,
+          "opt-in-1m/65536/zstd/mr/1048576/19": 0.9644770121789994,
+          "opt-in-1m/65536/zstd/sao/1048576/19": 0.9758036643876722,
+          "opt-in-1m/65536/zstd/webster/1048576/3": 0.8960878444723429
+        },
+        "candidate_mib_s": 536.957103015428,
+        "candidate_over_libzstd": 0.418633861983671,
+        "confidence_interval": [
+          0.989952578425012,
+          0.9993799551988799
+        ],
+        "ratio": 0.9948040253966003,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.8960878444723429,
+        "weakest_row": "opt-in-1m/65536/zstd/webster/1048576/3"
+      },
+      "opt-in-64k": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 458.70280388668874,
+        "below_0_98": {
+          "opt-in-64k/65536/zstd/mozilla/65536/19": 0.9552792548829072
+        },
+        "candidate_mib_s": 457.4999807188832,
+        "candidate_over_libzstd": 0.3450268163875893,
+        "confidence_interval": [
+          0.9956407418163158,
+          0.9990132793274058
+        ],
+        "ratio": 0.9973777723667396,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9552792548829072,
+        "weakest_row": "opt-in-64k/65536/zstd/mozilla/65536/19"
+      }
+    },
+    "manifest_sha256": "b0ba5c27c946d9b5a4e4a5eea9ed0691917a2606d0b84c5015322f41021caff0",
+    "qualified_rows": 48,
+    "rejected_attempts": 4,
+    "scheduled_rows": 48,
+    "sibling": 10,
+    "terminal_unqualified_batches": []
+  },
+  "wrap_only_pmu": {
+    "zstd/dickens/full/3": {
+      "mixed_process_counters": {
+        "baseline": [
+          {
+            "cycles:u": 17589439086,
+            "instructions:u": 52555397105,
+            "vort_ns": 305802883.5
+          },
+          {
+            "cycles:u": 17588439490,
+            "instructions:u": 52555397199,
+            "vort_ns": 305081728.5
+          }
+        ],
+        "candidate": [
+          {
+            "cycles:u": 16998330995,
+            "instructions:u": 51038515206,
+            "vort_ns": 288967676.0
+          },
+          {
+            "cycles:u": 17017348534,
+            "instructions:u": 51038515194,
+            "vort_ns": 288747432.5
+          }
+        ]
+      },
+      "ratios_candidate_over_baseline": {
+        "cycles:u": 0.9669622190408916,
+        "instructions:u": 0.9711374657180709,
+        "vort_ns": 0.9457025060896443
+      }
+    },
+    "zstd/mr/full/3": {
+      "mixed_process_counters": {
+        "baseline": [
+          {
+            "cycles:u": 15938889319,
+            "instructions:u": 44550264363,
+            "vort_ns": 283583925.5
+          },
+          {
+            "cycles:u": 15825544942,
+            "instructions:u": 44550264291,
+            "vort_ns": 280316500.5
+          }
+        ],
+        "candidate": [
+          {
+            "cycles:u": 15129603395,
+            "instructions:u": 43520394101,
+            "vort_ns": 262853591.5
+          },
+          {
+            "cycles:u": 15149658457,
+            "instructions:u": 43520394222,
+            "vort_ns": 262334557.0
+          }
+        ]
+      },
+      "ratios_candidate_over_baseline": {
+        "cycles:u": 0.9532441724981868,
+        "instructions:u": 0.9768829617274383,
+        "vort_ns": 0.9313490898125337
+      }
+    },
+    "zstd/ooffice/full/3": {
+      "mixed_process_counters": {
+        "baseline": [
+          {
+            "cycles:u": 11824174212,
+            "instructions:u": 30884328861,
+            "vort_ns": 216292420.0
+          },
+          {
+            "cycles:u": 11804894510,
+            "instructions:u": 30884328736,
+            "vort_ns": 213881327.0
+          }
+        ],
+        "candidate": [
+          {
+            "cycles:u": 11633603606,
+            "instructions:u": 30358591394,
+            "vort_ns": 209714927.5
+          },
+          {
+            "cycles:u": 11673543151,
+            "instructions:u": 30358591412,
+            "vort_ns": 208996957.5
+          }
+        ]
+      },
+      "ratios_candidate_over_baseline": {
+        "cycles:u": 0.9863760197751563,
+        "instructions:u": 0.9829772115518491,
+        "vort_ns": 0.9733552731194449
+      }
+    },
+    "zstd/sao/full/3": {
+      "mixed_process_counters": {
+        "baseline": [
+          {
+            "cycles:u": 14451465854,
+            "instructions:u": 34567099103,
+            "vort_ns": 261177943.0
+          },
+          {
+            "cycles:u": 14444562351,
+            "instructions:u": 34567099137,
+            "vort_ns": 261454828.0
+          }
+        ],
+        "candidate": [
+          {
+            "cycles:u": 14295475577,
+            "instructions:u": 34055640405,
+            "vort_ns": 256213442.0
+          },
+          {
+            "cycles:u": 14292317624,
+            "instructions:u": 34055640286,
+            "vort_ns": 257075212.0
+          }
+        ]
+      },
+      "ratios_candidate_over_baseline": {
+        "cycles:u": 0.9893329629313323,
+        "instructions:u": 0.9852038849796315,
+        "vort_ns": 0.9821210656535734
+      }
+    },
+    "zstd/x-ray/full/3": {
+      "mixed_process_counters": {
+        "baseline": [
+          {
+            "cycles:u": 17973420335,
+            "instructions:u": 44865116070,
+            "vort_ns": 323081336.0
+          },
+          {
+            "cycles:u": 17921442471,
+            "instructions:u": 44865116034,
+            "vort_ns": 318829069.5
+          }
+        ],
+        "candidate": [
+          {
+            "cycles:u": 17500683531,
+            "instructions:u": 44206476062,
+            "vort_ns": 310793188.0
+          },
+          {
+            "cycles:u": 17530437509,
+            "instructions:u": 44206476046,
+            "vort_ns": 307829146.0
+          }
+        ]
+      },
+      "ratios_candidate_over_baseline": {
+        "cycles:u": 0.9759368974143113,
+        "instructions:u": 0.9853195521162451,
+        "vort_ns": 0.9637206823561921
+      }
+    }
+  },
+  "wrap_only_repeats": {
+    "default-1m/65536/zstd/mr/1048576/19": {
+      "independent": 1.0105324913875466,
+      "initial": 0.97418114030654
+    },
+    "default-full/65536/zstd/dickens/full/19": {
+      "independent": 1.013554734769522,
+      "initial": 1.0187950871662743
+    },
+    "default-full/65536/zstd/mr/full/19": {
+      "independent": 1.0123006435797584,
+      "initial": 0.9473300802200717
+    },
+    "default-full/65536/zstd/osdb/full/19": {
+      "independent": 0.9776140898201904,
+      "initial": 0.9722774196012217,
+      "paired_outer_geomean_all": 0.9830154033705999,
+      "paired_outer_geomean_independent": 0.9843659631178292,
+      "second_independent": 0.9911644681012243
+    },
+    "default-full/65536/zstd/x-ray/full/19": {
+      "independent": 1.0122010231787664,
+      "initial": 0.970997049480259
+    },
+    "opt-in-1m/65536/zstd/mozilla/1048576/3": {
+      "independent": 0.9899867915370374,
+      "initial": 0.9380907472609445
+    },
+    "opt-in-1m/65536/zstd/mr/1048576/19": {
+      "independent": 1.0074504187944344,
+      "initial": 0.9644770121789994
+    },
+    "opt-in-1m/65536/zstd/sao/1048576/19": {
+      "independent": 1.0022423250496777,
+      "initial": 0.9758036643876722
+    },
+    "opt-in-1m/65536/zstd/webster/1048576/3": {
+      "independent": 1.00830079449677,
+      "initial": 0.8960878444723429
+    },
+    "opt-in-64k/65536/zstd/mozilla/65536/19": {
+      "independent": 1.00082099315666,
+      "initial": 0.9552792548829072
+    }
+  },
+  "wrap_only_staged_text": {
+    ".vort_zstd_source_linear": {
+      "/tmp/vort-zstd-source-contiguous-copy-20261213.L1gTnT/wrap-only/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "be1feb9a5eadf029261b89246fcdd05325b2c1c17aacf54e9a8643d8a2f42401",
+        "instructions": 1550,
+        "section_bytes": 7075
+      },
+      "/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "be1feb9a5eadf029261b89246fcdd05325b2c1c17aacf54e9a8643d8a2f42401",
+        "instructions": 1550,
+        "section_bytes": 7075
+      }
+    },
+    ".vort_zstd_source_staged": {
+      "/tmp/vort-zstd-source-contiguous-copy-20261213.L1gTnT/wrap-only/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "zstd.decode.history_workspace.Binding.copyMatch",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon"
+        ],
+        "instruction_sha256": "9c6136f6d49c122daede8190811e24a2a159e4448c6f86f11f9ff9133176eccd",
+        "instructions": 1578,
+        "section_bytes": 7243
+      },
+      "/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "zstd.decode.history_workspace.Binding.copyMatch",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon"
+        ],
+        "instruction_sha256": "9c6136f6d49c122daede8190811e24a2a159e4448c6f86f11f9ff9133176eccd",
+        "instructions": 1578,
+        "section_bytes": 7243
+      }
+    },
+    ".vort_zstd_source_wrap": {
+      "/tmp/vort-zstd-source-contiguous-copy-20261213.L1gTnT/wrap-only/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.workspace.validateAliases__anon",
+          "zstd.source.literal_stream.init__anon",
+          "zstd.source.sequence_cursor.init__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "42005d1fce87d820d2aa7051ac5329b461e17bccd75573c9231e3059346d1cc7",
+        "instructions": 1950,
+        "section_bytes": 9035
+      },
+      "/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.workspace.validateAliases__anon",
+          "zstd.source.literal_stream.init__anon",
+          "zstd.source.sequence_cursor.init__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "0edd87952173d0ef778ff23f9f1258d4ca6904bec4133ed3394a3d9e2e95b71f",
+        "instructions": 1928,
+        "section_bytes": 8950
+      }
+    }
+  }
+}
