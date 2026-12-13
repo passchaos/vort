@@ -456,6 +456,16 @@ A 72-byte decoder delta leaves all caller buffers equal. ReleaseSafe
 Source portability and the pinned Source/sink differential pass.
 The integrated whole-repository release gate remains outstanding.
 
+## Zstd Source compact history on the integrated decoder, 2026-12-14
+
+The [integrated primary matrices](decode/zstd-source-integrated-compact-20261214/README.md)
+gain 4.95% and 4.78%, reaching 60.24% and 59.76% of pinned
+libzstd 1.6.0. They verify equal caller buffers and exact output
+on 24 ordinary Source full-file wires. A census of three slow
+L3 rows attributes an estimated 76–82% of their read calls to
+bytewise FSE sequence metadata. The cross-lifecycle controls
+and whole-repository release gate remain outstanding.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)

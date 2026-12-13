@@ -1,0 +1,29 @@
+{
+  "zstd/ooffice/full/3": {
+    "all_candidate_reads": 7248,
+    "all_reference_reads": 48,
+    "blocks": 102,
+    "estimated_fse_metadata_reads": 5925,
+    "fraction_of_measured_candidate_reads": 0.8174668874172185,
+    "input_sha256": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb",
+    "wire_sha256": "bb765ca404da9d739a068bc8009d29a6743d74ab564b4be07b7ea45bd173da32"
+  },
+  "zstd/sao/full/3": {
+    "all_candidate_reads": 16276,
+    "all_reference_reads": 85,
+    "blocks": 306,
+    "estimated_fse_metadata_reads": 12295,
+    "fraction_of_measured_candidate_reads": 0.7554067338412387,
+    "input_sha256": "c2d0ea2cc59d4c21b7fe43a71499342a00cbe530a1d5548770e91ecd6214adcc",
+    "wire_sha256": "ec78b8b8e9b0beb9c61083f508f10a193555e99fc77e87b137434892eb47d9f8"
+  },
+  "zstd/x-ray/full/3": {
+    "all_candidate_reads": 3980,
+    "all_reference_reads": 93,
+    "blocks": 66,
+    "estimated_fse_metadata_reads": 3119,
+    "fraction_of_measured_candidate_reads": 0.7836683417085427,
+    "input_sha256": "7de9fce1405dc44ae5e6813ed21cd5751e761bd4265655a005d39b9685d1c9ad",
+    "wire_sha256": "efcfe6e3414d92b82170534bfedfedb928d3a90307abfc267380b66343ee572b"
+  }
+}
