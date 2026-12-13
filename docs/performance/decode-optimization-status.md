@@ -4521,3 +4521,17 @@ on full files, 1.02336x at 1 MiB, and 1.01856x at 64 KiB. Both pilots
 retain equal workspaces, exact byte checks, raw attempts and offline
 replay receipts.
 [Staged and resident paired screens](decode/zstd-source-staged-resident-pilots-20261213/README.md)
+
+### Staged Source block execution in its own text section
+
+`7599828` extends block-local execution to ordinary staged compressed
+blocks and retains the measured linear and wrapped history instruction
+streams. It improves default full-file throughput 1.18972x, from
+386.31 to 459.60 MiB/s and 40.92% of libzstd 1.6.0. The 1 MiB and
+64 KiB groups improve 1.20656x and 1.20553x. History-backed controls
+average 0.99310x to 1.00865x. Five low rows and the earlier `dickens`
+L19 control all clear 0.98x on independent repeats. The first
+candidate's 0.97653x Dickens estimate and every confirmation attempt
+are preserved. The staged ceiling test covers oversized scratch,
+format and configured block limits, and rejection before refilling.
+[Production evidence and short-copy coverage](decode/zstd-source-staged-production-20261213/README.md)

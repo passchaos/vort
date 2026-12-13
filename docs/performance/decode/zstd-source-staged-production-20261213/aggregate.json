@@ -1,0 +1,1001 @@
+{
+  "adopted": "75998280a7baaaf122ae6ecbbdabcdb5e31ba406",
+  "initial_history": {
+    "groups": {
+      "opt-in-1m": {
+        "time_ratio_geomean": 0.9879386842056312,
+        "throughput_ratio_geomean": 1.0122085671785055,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366906,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0101690265120373,
+          1.0143410743287025
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "opt-in-1m/65536/zstd/ooffice/1048576/3",
+          "group": "opt-in-1m",
+          "name": "ooffice",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": true,
+          "candidate_history_extra_blocks": 0,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 591896,
+          "input_sha256": "1ed1cfc6b104bb390188e22082608ac8a79b59e367cdbb82796d99b980a9e2bd",
+          "encoded_sha256": "78240d5038dbdf7225adbb9b9d1295edc6b307fe531ff6fe10fd8bbbe1d06fd7",
+          "baseline_geomean_ns": 24478641.671204496,
+          "candidate_geomean_ns": 24997090.048679315,
+          "baseline_median_ns": 24628907.5,
+          "candidate_median_ns": 24829156.5,
+          "baseline_mib_s": 326.8155197275843,
+          "candidate_mib_s": 320.0372517129316,
+          "baseline_libzstd_mib_s": 927.6758567348028,
+          "candidate_libzstd_mib_s": 910.9772618559908,
+          "baseline_over_libzstd": 0.3522949501756969,
+          "candidate_over_libzstd": 0.35131200866737305,
+          "libzstd_candidate_process_over_baseline_process": 0.9819995370607283,
+          "baseline_history_bytes": 1048576,
+          "candidate_history_bytes": 1048576,
+          "staging_bytes": 131072,
+          "baseline_retained_bytes": 1329856,
+          "candidate_retained_bytes": 1329856,
+          "libzstd_retained_bytes": 1472232,
+          "candidate_over_baseline": 0.9792596507647412,
+          "candidate_over_baseline_ci95": [
+            0.9664485388390966,
+            0.9905384891810071
+          ],
+          "ab_candidate_over_baseline": 1.0044836796120145,
+          "ba_candidate_over_baseline": 0.9546690335340049,
+          "ab_baseline_rss_kib": 10360,
+          "ab_candidate_rss_kib": 10360,
+          "ba_baseline_rss_kib": 10360,
+          "ba_candidate_rss_kib": 10360
+        },
+        "ab_candidate_over_baseline": 1.0154498896502027,
+        "ba_candidate_over_baseline": 1.0089775910286432,
+        "baseline_over_libzstd": 0.4176995961575079,
+        "candidate_over_libzstd": 0.4218127588450465,
+        "libzstd_candidate_process_over_baseline_process": 1.0023383619198374,
+        "baseline_mib_s": 528.0471373075061,
+        "candidate_mib_s": 534.4938362567427
+      },
+      "opt-in-64k": {
+        "time_ratio_geomean": 0.994327047090087,
+        "throughput_ratio_geomean": 1.0057053189154563,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366907,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.0045753817758083,
+          1.0068675525721213
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "opt-in-64k/65536/zstd/samba/65536/3",
+          "group": "opt-in-64k",
+          "name": "samba",
+          "size": "65536",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": true,
+          "candidate_history_extra_blocks": 0,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 23265,
+          "input_sha256": "3e0420984c0f260ea7350734600cea9d8500b745e2e4b7dbd4d1da1d1adac421",
+          "encoded_sha256": "6c49dc963840e0b7b9cfe9ab46bb4de505827c7e6325077a3aa63b3a013a3d42",
+          "baseline_geomean_ns": 5032173.770985434,
+          "candidate_geomean_ns": 5068098.241137766,
+          "baseline_median_ns": 5030150,
+          "candidate_median_ns": 5058818.5,
+          "baseline_mib_s": 397.4425548520648,
+          "candidate_mib_s": 394.62534166484676,
+          "baseline_libzstd_mib_s": 1218.3748445623787,
+          "candidate_libzstd_mib_s": 1188.753170276711,
+          "baseline_over_libzstd": 0.3262071247004611,
+          "candidate_over_libzstd": 0.33196575330519473,
+          "libzstd_candidate_process_over_baseline_process": 0.9756875526297429,
+          "baseline_history_bytes": 65536,
+          "candidate_history_bytes": 65536,
+          "staging_bytes": 65536,
+          "baseline_retained_bytes": 281280,
+          "candidate_retained_bytes": 281280,
+          "libzstd_retained_bytes": 292584,
+          "candidate_over_baseline": 0.9929116468460056,
+          "candidate_over_baseline_ci95": [
+            0.9870648677101355,
+            0.9985516003855639
+          ],
+          "ab_candidate_over_baseline": 0.9953995328408264,
+          "ba_candidate_over_baseline": 0.990429979034456,
+          "ab_baseline_rss_kib": 4216,
+          "ab_candidate_rss_kib": 4216,
+          "ba_baseline_rss_kib": 4216,
+          "ba_candidate_rss_kib": 4216
+        },
+        "ab_candidate_over_baseline": 1.0076507862764865,
+        "ba_candidate_over_baseline": 1.003763607660514,
+        "baseline_over_libzstd": 0.34639533616401297,
+        "candidate_over_libzstd": 0.34684102257761373,
+        "libzstd_candidate_process_over_baseline_process": 1.0044130000501859,
+        "baseline_mib_s": 457.4070196769342,
+        "candidate_mib_s": 460.01667259835926
+      },
+      "primary-full": {
+        "time_ratio_geomean": 1.008799725402296,
+        "throughput_ratio_geomean": 0.9912770343005528,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366908,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.9862507514385341,
+          0.9961250971704543
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "primary-full/65536/zstd/dickens/full/19",
+          "group": "primary-full",
+          "name": "dickens",
+          "size": "full",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": true,
+          "candidate_history_extra_blocks": 2,
+          "iterations": 1,
+          "input_bytes": 10192446,
+          "encoded_bytes": 2849941,
+          "input_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+          "encoded_sha256": "09f471cd51be114b3f069657a6fc5ef8184a9dd878d03ac921b7ac4bc2c88a96",
+          "baseline_geomean_ns": 21109130.579804033,
+          "candidate_geomean_ns": 22232856.55127817,
+          "baseline_median_ns": 21032576,
+          "candidate_median_ns": 21437201.5,
+          "baseline_mib_s": 460.4772297376094,
+          "candidate_mib_s": 437.2031074431952,
+          "baseline_libzstd_mib_s": 993.0737456411744,
+          "candidate_libzstd_mib_s": 996.8243012849622,
+          "baseline_over_libzstd": 0.46368885670248383,
+          "candidate_over_libzstd": 0.4385959560572671,
+          "libzstd_candidate_process_over_baseline_process": 1.0037767141264684,
+          "baseline_history_bytes": 8650752,
+          "candidate_history_bytes": 8650752,
+          "staging_bytes": 131072,
+          "baseline_retained_bytes": 8932032,
+          "candidate_retained_bytes": 8932032,
+          "libzstd_retained_bytes": 9074472,
+          "candidate_over_baseline": 0.9494565186042416,
+          "candidate_over_baseline_ci95": [
+            0.9038160620703672,
+            0.9876764665911268
+          ],
+          "ab_candidate_over_baseline": 0.9912284359612481,
+          "ba_candidate_over_baseline": 0.909444935208991,
+          "ab_baseline_rss_kib": 56184,
+          "ab_candidate_rss_kib": 56184,
+          "ba_baseline_rss_kib": 56184,
+          "ba_candidate_rss_kib": 56312
+        },
+        "ab_candidate_over_baseline": 0.9946627272806275,
+        "ba_candidate_over_baseline": 0.9879028657464376,
+        "baseline_over_libzstd": 0.43980591789077833,
+        "candidate_over_libzstd": 0.4392675567164818,
+        "libzstd_candidate_process_over_baseline_process": 0.9924919318273085,
+        "baseline_mib_s": 489.69369033938034,
+        "candidate_mib_s": 485.42210907531364
+      }
+    },
+    "repeats": {
+      "primary-full/65536/zstd/dickens/full/19": {
+        "initial": {
+          "cpu": 7,
+          "sibling_cpu": 15,
+          "outer_pairs": 2,
+          "rate": 0.9494565186042416,
+          "ci95": [
+            0.9038160620703672,
+            0.9876764665911268
+          ],
+          "reference": 1.0037767141264684
+        },
+        "independent": {
+          "cpu": 11,
+          "sibling_cpu": 3,
+          "outer_pairs": 8,
+          "rate": 0.9798167089312443,
+          "ci95": [
+            0.9631815421580567,
+            0.9965255034178282
+          ],
+          "reference": 0.9914006247239938
+        }
+      },
+      "primary-full/65536/zstd/mr/full/3": {
+        "initial": {
+          "cpu": 7,
+          "sibling_cpu": 15,
+          "outer_pairs": 2,
+          "rate": 0.977988087044007,
+          "ci95": [
+            0.96540578836929,
+            0.9916833397660568
+          ],
+          "reference": 0.9854801403524176
+        },
+        "independent": {
+          "cpu": 11,
+          "sibling_cpu": 3,
+          "outer_pairs": 8,
+          "rate": 1.0031120563947218,
+          "ci95": [
+            0.997369900345748,
+            1.0093289758575636
+          ],
+          "reference": 1.0083380253569072
+        }
+      },
+      "primary-full/65536/zstd/nci/full/3": {
+        "initial": {
+          "cpu": 7,
+          "sibling_cpu": 15,
+          "outer_pairs": 2,
+          "rate": 0.9697044860519098,
+          "ci95": [
+            0.9614373943631448,
+            0.9775922953383427
+          ],
+          "reference": 0.9399646305846378
+        },
+        "independent": {
+          "cpu": 11,
+          "sibling_cpu": 3,
+          "outer_pairs": 8,
+          "rate": 0.9957832617597382,
+          "ci95": [
+            0.9915706669202727,
+            1.0003694484222148
+          ],
+          "reference": 1.013221149520084
+        }
+      },
+      "primary-full/65536/zstd/osdb/full/19": {
+        "initial": {
+          "cpu": 7,
+          "sibling_cpu": 15,
+          "outer_pairs": 2,
+          "rate": 0.9750159764043049,
+          "ci95": [
+            0.9407761819831648,
+            0.9991469419762572
+          ],
+          "reference": 0.9865658868643474
+        },
+        "independent": {
+          "cpu": 11,
+          "sibling_cpu": 3,
+          "outer_pairs": 8,
+          "rate": 0.990031612063351,
+          "ci95": [
+            0.9772852061822787,
+            1.0046300534327988
+          ],
+          "reference": 0.9837407386953797
+        }
+      },
+      "primary-full/65536/zstd/samba/full/19": {
+        "initial": {
+          "cpu": 7,
+          "sibling_cpu": 15,
+          "outer_pairs": 2,
+          "rate": 0.9644668186958492,
+          "ci95": [
+            0.9412685110277836,
+            0.9819429963490134
+          ],
+          "reference": 0.9808278378003974
+        },
+        "independent": {
+          "cpu": 11,
+          "sibling_cpu": 3,
+          "outer_pairs": 8,
+          "rate": 1.0004523754317372,
+          "ci95": [
+            0.9911018413260743,
+            1.0091994833095987
+          ],
+          "reference": 1.0019398397007178
+        }
+      },
+      "primary-full/65536/zstd/sao/full/19": {
+        "initial": {
+          "cpu": 7,
+          "sibling_cpu": 15,
+          "outer_pairs": 2,
+          "rate": 0.9734819616617916,
+          "ci95": [
+            0.9417658703126041,
+            1.0009532421834746
+          ],
+          "reference": 0.9754583241102577
+        },
+        "independent": {
+          "cpu": 11,
+          "sibling_cpu": 3,
+          "outer_pairs": 8,
+          "rate": 0.9945541440887877,
+          "ci95": [
+            0.9837559629857786,
+            1.0043672647359083
+          ],
+          "reference": 1.0035494114835781
+        }
+      },
+      "opt-in-1m/65536/zstd/ooffice/1048576/3": {
+        "initial": {
+          "cpu": 7,
+          "sibling_cpu": 15,
+          "outer_pairs": 2,
+          "rate": 0.9792596507647412,
+          "ci95": [
+            0.9664485388390966,
+            0.9905384891810071
+          ],
+          "reference": 0.9819995370607283
+        },
+        "independent": {
+          "cpu": 11,
+          "sibling_cpu": 3,
+          "outer_pairs": 8,
+          "rate": 1.0028468001685684,
+          "ci95": [
+            0.9968926358842176,
+            1.008906110106963
+          ],
+          "reference": 0.9996367852151589
+        }
+      }
+    },
+    "dickens_all_cohorts": {
+      "history": {
+        "cpu": 7,
+        "sibling_cpu": 15,
+        "outer_pairs": 2,
+        "rate": 0.9494565186042416,
+        "ci95": [
+          0.9038160620703672,
+          0.9876764665911268
+        ],
+        "reference": 1.0037767141264684
+      },
+      "weak-repeat-completed": {
+        "cpu": 6,
+        "sibling_cpu": 14,
+        "outer_pairs": 8,
+        "rate": 0.9855065225810336,
+        "ci95": [
+          0.9712966777742436,
+          0.9996409337398675
+        ],
+        "reference": 0.984248954516559
+      },
+      "weak-repeat-retry": {
+        "cpu": 11,
+        "sibling_cpu": 3,
+        "outer_pairs": 8,
+        "rate": 0.9798167089312443,
+        "ci95": [
+          0.9631815421580567,
+          0.9965255034178282
+        ],
+        "reference": 0.9914006247239938
+      },
+      "dickens-confirm-a": {
+        "cpu": 1,
+        "sibling_cpu": 9,
+        "outer_pairs": 8,
+        "rate": 0.9629780439005607,
+        "ci95": [
+          0.9371465166009417,
+          0.9854657388345437
+        ],
+        "reference": 0.9577007767130251
+      },
+      "dickens-confirm-b": {
+        "cpu": 4,
+        "sibling_cpu": 12,
+        "outer_pairs": 8,
+        "rate": 0.9848506075173176,
+        "ci95": [
+          0.971400971628245,
+          0.9965524006804847
+        ],
+        "reference": 1.0002024367244406
+      }
+    },
+    "dickens_pooled_all": 0.9765279367024361,
+    "dickens_pooled_independent": 0.9782453037393638,
+    "remaining_below_floor": []
+  },
+  "target": {
+    "groups": {
+      "default-1m": {
+        "time_ratio_geomean": 0.8288003860404972,
+        "throughput_ratio_geomean": 1.2065631445677651,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366906,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.203795024639899,
+          1.2092808308497267
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "default-1m/65536/zstd/mozilla/1048576/3",
+          "group": "default-1m",
+          "name": "mozilla",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": false,
+          "candidate_history_extra_blocks": 0,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529,
+          "input_sha256": "d307112d2151eef3c035e308b0478e831f6039bdd9770bb753207b02e1fd579d",
+          "encoded_sha256": "7b9c06a9a419ed0171ad4e2876d4083ea8635c0ab910b02a5e7368282440599a",
+          "baseline_geomean_ns": 7720522.784730024,
+          "candidate_geomean_ns": 6868545.825118357,
+          "baseline_median_ns": 7733347,
+          "candidate_median_ns": 6932389.5,
+          "baseline_mib_s": 1036.1992604727154,
+          "candidate_mib_s": 1164.7297992457006,
+          "baseline_libzstd_mib_s": 3001.6987757706697,
+          "candidate_libzstd_mib_s": 3029.5319759500353,
+          "baseline_over_libzstd": 0.34520427860276454,
+          "candidate_over_libzstd": 0.38445865846339233,
+          "libzstd_candidate_process_over_baseline_process": 1.0092724827701007,
+          "baseline_history_bytes": 1048576,
+          "candidate_history_bytes": 1048576,
+          "staging_bytes": 131072,
+          "baseline_retained_bytes": 1329856,
+          "candidate_retained_bytes": 1329856,
+          "libzstd_retained_bytes": 1472232,
+          "candidate_over_baseline": 1.124040369141307,
+          "candidate_over_baseline_ci95": [
+            1.1193057211473256,
+            1.1289654198829149
+          ],
+          "ab_candidate_over_baseline": 1.1349915986211814,
+          "ba_candidate_over_baseline": 1.113194805137077,
+          "ab_baseline_rss_kib": 10360,
+          "ab_candidate_rss_kib": 10360,
+          "ba_baseline_rss_kib": 10360,
+          "ba_candidate_rss_kib": 10360
+        },
+        "ab_candidate_over_baseline": 1.2008956710309522,
+        "ba_candidate_over_baseline": 1.2122573650211215,
+        "baseline_over_libzstd": 0.3178264608594051,
+        "candidate_over_libzstd": 0.3808303071444158,
+        "libzstd_candidate_process_over_baseline_process": 1.0069516182070763,
+        "baseline_mib_s": 409.7866200524817,
+        "candidate_mib_s": 494.4334328923181,
+        "baseline_libzstd_mib_s": 1289.3407897643756,
+        "candidate_libzstd_mib_s": 1298.3037946736276,
+        "candidate_over_baseline": 1.2065631445677651
+      },
+      "default-64k": {
+        "time_ratio_geomean": 0.8295110871269998,
+        "throughput_ratio_geomean": 1.2055293961934688,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366907,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.2030633428129123,
+          1.2079858403460082
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "default-64k/65536/zstd/x-ray/65536/3",
+          "group": "default-64k",
+          "name": "x-ray",
+          "size": "65536",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": false,
+          "candidate_history_extra_blocks": 0,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 51729,
+          "input_sha256": "b5a07146616bcd7c2d10071d41e07d204de0ac629c4ca37d8e867ff00574d0d8",
+          "encoded_sha256": "9db495a71155b2dcf84e32ca2f084bbd0d577f2079f9c70abddac11c63cba013",
+          "baseline_geomean_ns": 5848936.275144177,
+          "candidate_geomean_ns": 5488286.3427849915,
+          "baseline_median_ns": 5848514,
+          "candidate_median_ns": 5474722.5,
+          "baseline_mib_s": 341.9425184198472,
+          "candidate_mib_s": 364.41247323570116,
+          "baseline_libzstd_mib_s": 1029.3351111740017,
+          "candidate_libzstd_mib_s": 1025.5080883618612,
+          "baseline_over_libzstd": 0.3321974687425622,
+          "candidate_over_libzstd": 0.35534821945462264,
+          "libzstd_candidate_process_over_baseline_process": 0.9962820438450063,
+          "baseline_history_bytes": 65536,
+          "candidate_history_bytes": 65536,
+          "staging_bytes": 65536,
+          "baseline_retained_bytes": 281280,
+          "candidate_retained_bytes": 281280,
+          "libzstd_retained_bytes": 292584,
+          "candidate_over_baseline": 1.0657126669116495,
+          "candidate_over_baseline_ci95": [
+            1.0620305035934656,
+            1.0686676351914102
+          ],
+          "ab_candidate_over_baseline": 1.064155925054356,
+          "ba_candidate_over_baseline": 1.0672716861092775,
+          "ab_baseline_rss_kib": 4344,
+          "ab_candidate_rss_kib": 4344,
+          "ba_baseline_rss_kib": 4344,
+          "ba_candidate_rss_kib": 4344
+        },
+        "ab_candidate_over_baseline": 1.2048645882666282,
+        "ba_candidate_over_baseline": 1.206194570941265,
+        "baseline_over_libzstd": 0.2859948156801598,
+        "candidate_over_libzstd": 0.343974803921145,
+        "libzstd_candidate_process_over_baseline_process": 1.0023267795521558,
+        "baseline_mib_s": 379.52994705664287,
+        "candidate_mib_s": 457.53450791253425,
+        "baseline_libzstd_mib_s": 1327.0518423700653,
+        "candidate_libzstd_mib_s": 1330.1395994615416,
+        "candidate_over_baseline": 1.2055293961934688
+      },
+      "default-full": {
+        "time_ratio_geomean": 0.8405323729521333,
+        "throughput_ratio_geomean": 1.1897221715420447,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366908,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.1846752784835841,
+          1.1949822447877632
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "default-full/65536/zstd/sao/full/3",
+          "group": "default-full",
+          "name": "sao",
+          "size": "full",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": false,
+          "candidate_history_extra_blocks": 0,
+          "iterations": 1,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504,
+          "input_sha256": "c2d0ea2cc59d4c21b7fe43a71499342a00cbe530a1d5548770e91ecd6214adcc",
+          "encoded_sha256": "ec78b8b8e9b0beb9c61083f508f10a193555e99fc77e87b137434892eb47d9f8",
+          "baseline_geomean_ns": 25960525.03518835,
+          "candidate_geomean_ns": 23179057.410235777,
+          "baseline_median_ns": 25956361,
+          "candidate_median_ns": 23077155,
+          "baseline_mib_s": 266.4041935762887,
+          "candidate_mib_s": 298.37247539506643,
+          "baseline_libzstd_mib_s": 847.6986980756863,
+          "candidate_libzstd_mib_s": 835.7712413039001,
+          "baseline_over_libzstd": 0.31426755070054735,
+          "candidate_over_libzstd": 0.3570025632008715,
+          "libzstd_candidate_process_over_baseline_process": 0.985929603526746,
+          "baseline_history_bytes": 2097152,
+          "candidate_history_bytes": 2097152,
+          "staging_bytes": 131072,
+          "baseline_retained_bytes": 2378432,
+          "candidate_retained_bytes": 2378432,
+          "libzstd_retained_bytes": 2783016,
+          "candidate_over_baseline": 1.1199991688930488,
+          "candidate_over_baseline_ci95": [
+            1.104415284083131,
+            1.1312945907261271
+          ],
+          "ab_candidate_over_baseline": 1.1375493693388328,
+          "ba_candidate_over_baseline": 1.10271973430938,
+          "ab_baseline_rss_kib": 40440,
+          "ab_candidate_rss_kib": 40568,
+          "ba_baseline_rss_kib": 40440,
+          "ba_candidate_rss_kib": 40440
+        },
+        "ab_candidate_over_baseline": 1.1915896815168892,
+        "ba_candidate_over_baseline": 1.1878575884081763,
+        "baseline_over_libzstd": 0.3427932867892346,
+        "candidate_over_libzstd": 0.4092060698023153,
+        "libzstd_candidate_process_over_baseline_process": 0.9966342233045133,
+        "baseline_mib_s": 386.3082566594052,
+        "candidate_mib_s": 459.59949799744885,
+        "baseline_libzstd_mib_s": 1126.9423047275884,
+        "candidate_libzstd_mib_s": 1123.1492685811781,
+        "candidate_over_baseline": 1.189722171542045
+      }
+    },
+    "probe": "aa2e2dc7828a9fc9874946694ce296501ae8d65b6cd9c933765c3c71ca01a0ea",
+    "baseline_probe": "a1f7f2523b3bfbcc2d7fdace20af5d7ced332113a5817980f2fdc4fa5cb21141",
+    "isolation": {
+      "cpu": 5,
+      "sibling": 13,
+      "rejected_batches": 11
+    },
+    "below_0_98": {}
+  },
+  "history": {
+    "groups": {
+      "opt-in-1m": {
+        "time_ratio_geomean": 0.991422520793754,
+        "throughput_ratio_geomean": 1.00865168888778,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366906,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          1.00630495743709,
+          1.011038937241737
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "opt-in-1m/65536/zstd/webster/1048576/3",
+          "group": "opt-in-1m",
+          "name": "webster",
+          "size": "1048576",
+          "level": 3,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": true,
+          "candidate_history_extra_blocks": 0,
+          "iterations": 8,
+          "input_bytes": 1048576,
+          "encoded_bytes": 309196,
+          "input_sha256": "2e22bff2997b86befa1165366bd320c9535882009e4d5cd7c838542edf13baf2",
+          "encoded_sha256": "49c0ddce7e6e8006f0f1d840a0a59b7b46b1fc77364c48a4ae9cf4eae7c86928",
+          "baseline_geomean_ns": 16560457.739006182,
+          "candidate_geomean_ns": 16952710.1139119,
+          "baseline_median_ns": 16593795.5,
+          "candidate_median_ns": 16659763,
+          "baseline_mib_s": 483.07843455057133,
+          "candidate_mib_s": 471.90094953814855,
+          "baseline_libzstd_mib_s": 1164.619778022122,
+          "candidate_libzstd_mib_s": 1144.9800139385625,
+          "baseline_over_libzstd": 0.41479497743974875,
+          "candidate_over_libzstd": 0.4121477613525138,
+          "libzstd_candidate_process_over_baseline_process": 0.9831363295951285,
+          "baseline_history_bytes": 1048576,
+          "candidate_history_bytes": 1048576,
+          "staging_bytes": 131072,
+          "baseline_retained_bytes": 1329856,
+          "candidate_retained_bytes": 1329856,
+          "libzstd_retained_bytes": 1472232,
+          "candidate_over_baseline": 0.9768619664779253,
+          "candidate_over_baseline_ci95": [
+            0.9622702325671658,
+            0.9911931207756267
+          ],
+          "ab_candidate_over_baseline": 0.9600629851994723,
+          "ba_candidate_over_baseline": 0.9939548928165926,
+          "ab_baseline_rss_kib": 9592,
+          "ab_candidate_rss_kib": 9720,
+          "ba_baseline_rss_kib": 9592,
+          "ba_candidate_rss_kib": 9592
+        },
+        "ab_candidate_over_baseline": 1.0088114565500883,
+        "ba_candidate_over_baseline": 1.0084919465282232,
+        "baseline_over_libzstd": 0.41764684997202756,
+        "candidate_over_libzstd": 0.4201938954569783,
+        "libzstd_candidate_process_over_baseline_process": 1.002537650207433,
+        "baseline_mib_s": 530.2654160739288,
+        "candidate_mib_s": 534.8531074817497,
+        "baseline_libzstd_mib_s": 1269.6502226927948,
+        "candidate_libzstd_mib_s": 1272.8721508437782,
+        "candidate_over_baseline": 1.00865168888778
+      },
+      "opt-in-64k": {
+        "time_ratio_geomean": 1.0022969857502861,
+        "throughput_ratio_geomean": 0.9977082783017982,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366907,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.9956913102136781,
+          0.9997507799009324
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "opt-in-64k/65536/zstd/webster/65536/19",
+          "group": "opt-in-64k",
+          "name": "webster",
+          "size": "65536",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": true,
+          "candidate_history_extra_blocks": 0,
+          "iterations": 32,
+          "input_bytes": 65536,
+          "encoded_bytes": 21905,
+          "input_sha256": "262258811321382f9e4f44d2184b6b7fed0336cf831446d8336c47d6ccc2b32e",
+          "encoded_sha256": "3fe93233e8755b412b965a12b07f0986445ee99f6b60aac7ae0777d839a91e80",
+          "baseline_geomean_ns": 5366553.890841534,
+          "candidate_geomean_ns": 5653876.804501224,
+          "baseline_median_ns": 5378138.5,
+          "candidate_median_ns": 5652087.5,
+          "baseline_mib_s": 372.6786389703762,
+          "candidate_mib_s": 353.73957890411384,
+          "baseline_libzstd_mib_s": 1075.091733113811,
+          "candidate_libzstd_mib_s": 1018.459736469303,
+          "baseline_over_libzstd": 0.34664822311578863,
+          "candidate_over_libzstd": 0.3473279956362573,
+          "libzstd_candidate_process_over_baseline_process": 0.9473235679336093,
+          "baseline_history_bytes": 65536,
+          "candidate_history_bytes": 65536,
+          "staging_bytes": 65536,
+          "baseline_retained_bytes": 281280,
+          "candidate_retained_bytes": 281280,
+          "libzstd_retained_bytes": 292584,
+          "candidate_over_baseline": 0.9491812567562593,
+          "candidate_over_baseline_ci95": [
+            0.9386590467978134,
+            0.9583488725170433
+          ],
+          "ab_candidate_over_baseline": 0.9743402638621096,
+          "ba_candidate_over_baseline": 0.9246718950176684,
+          "ab_baseline_rss_kib": 4216,
+          "ab_candidate_rss_kib": 4216,
+          "ba_baseline_rss_kib": 4216,
+          "ba_candidate_rss_kib": 4216
+        },
+        "ab_candidate_over_baseline": 0.9999059982387679,
+        "ba_candidate_over_baseline": 0.9955153887918186,
+        "baseline_over_libzstd": 0.3471529120199225,
+        "candidate_over_libzstd": 0.34460883821657484,
+        "libzstd_candidate_process_over_baseline_process": 1.0050738569310251,
+        "baseline_mib_s": 457.1859145843048,
+        "candidate_mib_s": 456.1381717037396,
+        "baseline_libzstd_mib_s": 1316.9583165071301,
+        "candidate_libzstd_mib_s": 1323.6403745892092,
+        "candidate_over_baseline": 0.9977082783017982
+      },
+      "primary-full": {
+        "time_ratio_geomean": 1.0069488850945802,
+        "throughput_ratio_geomean": 0.993099068684179,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539366908,
+        "resamples": 2000,
+        "candidate_over_baseline_ci95": [
+          0.9895763828711458,
+          0.996698430975897
+        ],
+        "rows": 24,
+        "weakest_row": {
+          "key": "primary-full/65536/zstd/osdb/full/19",
+          "group": "primary-full",
+          "name": "osdb",
+          "size": "full",
+          "level": 19,
+          "read_size": 65536,
+          "write_size": 65536,
+          "history_as_output": true,
+          "candidate_history_extra_blocks": 2,
+          "iterations": 1,
+          "input_bytes": 10085684,
+          "encoded_bytes": 3100173,
+          "input_sha256": "60f027179302ca3ad87c58ac90b6be72ec23588aaa7a3b7fe8ecc0f11def3fa3",
+          "encoded_sha256": "85afd6b090b71854b422e9ec7b654a3549bf28c7ad12f3e06bfa2d14479c5046",
+          "baseline_geomean_ns": 17888520.542948633,
+          "candidate_geomean_ns": 20377691.09503498,
+          "baseline_median_ns": 17802484.5,
+          "candidate_median_ns": 19737693.5,
+          "baseline_mib_s": 537.6888363180427,
+          "candidate_mib_s": 472.00920601515,
+          "baseline_libzstd_mib_s": 1240.7660736162711,
+          "candidate_libzstd_mib_s": 1140.5986006612711,
+          "baseline_over_libzstd": 0.4333523036706858,
+          "candidate_over_libzstd": 0.41382586804989846,
+          "libzstd_candidate_process_over_baseline_process": 0.9192696551872529,
+          "baseline_history_bytes": 8650752,
+          "candidate_history_bytes": 8650752,
+          "staging_bytes": 131072,
+          "baseline_retained_bytes": 8932032,
+          "candidate_retained_bytes": 8932032,
+          "libzstd_retained_bytes": 9074472,
+          "candidate_over_baseline": 0.8778482537360262,
+          "candidate_over_baseline_ci95": [
+            0.8318038545772665,
+            0.9205696642545454
+          ],
+          "ab_candidate_over_baseline": 0.8773728909319577,
+          "ba_candidate_over_baseline": 0.8783238740928385,
+          "ab_baseline_rss_kib": 56568,
+          "ab_candidate_rss_kib": 56440,
+          "ba_baseline_rss_kib": 56440,
+          "ba_candidate_rss_kib": 56440
+        },
+        "ab_candidate_over_baseline": 0.9934024583023566,
+        "ba_candidate_over_baseline": 0.9927957717225674,
+        "baseline_over_libzstd": 0.4387053305543806,
+        "candidate_over_libzstd": 0.4393495179209724,
+        "libzstd_candidate_process_over_baseline_process": 0.9916429572109091,
+        "baseline_mib_s": 493.88237092927426,
+        "candidate_mib_s": 490.4741226093966,
+        "baseline_libzstd_mib_s": 1125.7724411626539,
+        "candidate_libzstd_mib_s": 1116.3643127010785,
+        "candidate_over_baseline": 0.993099068684179
+      }
+    },
+    "probe": "aa2e2dc7828a9fc9874946694ce296501ae8d65b6cd9c933765c3c71ca01a0ea",
+    "baseline_probe": "a1f7f2523b3bfbcc2d7fdace20af5d7ced332113a5817980f2fdc4fa5cb21141",
+    "isolation": {
+      "cpu": 7,
+      "sibling": 15,
+      "rejected_batches": 9
+    },
+    "below_0_98": {
+      "primary-full/65536/zstd/mr/full/3": 0.9772487642374809,
+      "primary-full/65536/zstd/osdb/full/19": 0.8778482537360262,
+      "primary-full/65536/zstd/sao/full/19": 0.9744094852966158,
+      "opt-in-1m/65536/zstd/webster/1048576/3": 0.9768619664779253,
+      "opt-in-64k/65536/zstd/webster/65536/19": 0.9491812567562593
+    }
+  },
+  "adoption": {
+    "history_campaign": "history",
+    "repeat_campaign": "weak-repeat",
+    "isolation": {
+      "history": {
+        "cpu": 7,
+        "sibling_cpu": 15,
+        "accepted_busy": [
+          0.009819967266775777,
+          0.005115089514066497,
+          0.0028544243577545195,
+          0.0034227039361095267,
+          0.008064516129032258,
+          0.0018181818181818182,
+          0.005076142131979695,
+          0.004942339373970346,
+          0.01,
+          0,
+          0.004608294930875576,
+          0.004901960784313725
+        ],
+        "rejected_batches": 9
+      },
+      "repeat": {
+        "cpu": 4,
+        "sibling_cpu": 12,
+        "accepted_busy": [
+          0.006024096385542169,
+          0.004310344827586207,
+          0.003395585738539898,
+          0.006269592476489028,
+          0.005434782608695652,
+          0.0070921985815602835
+        ],
+        "rejected_batches": 0
+      }
+    },
+    "repeats": {
+      "primary-full/65536/zstd/dickens/full/19": {
+        "initial": {
+          "rate": 0.9932087366321825,
+          "ci95": [
+            0.9841115728744729,
+            1.002861679839053
+          ],
+          "reference": 0.9943630506789697
+        },
+        "independent": {
+          "rate": 1.0101482923077778,
+          "ci95": [
+            0.9911122623205101,
+            1.0296183517344737
+          ],
+          "reference": 0.9902941393255529
+        }
+      },
+      "primary-full/65536/zstd/mr/full/3": {
+        "initial": {
+          "rate": 0.9772487642374809,
+          "ci95": [
+            0.9530732616496871,
+            0.9983910281216222
+          ],
+          "reference": 0.9828632644571587
+        },
+        "independent": {
+          "rate": 1.002376750368643,
+          "ci95": [
+            0.9944182116768848,
+            1.010176574101495
+          ],
+          "reference": 0.9974526028582404
+        }
+      },
+      "primary-full/65536/zstd/osdb/full/19": {
+        "initial": {
+          "rate": 0.8778482537360262,
+          "ci95": [
+            0.8318038545772665,
+            0.9205696642545454
+          ],
+          "reference": 0.9192696551872528
+        },
+        "independent": {
+          "rate": 0.9941129655567637,
+          "ci95": [
+            0.9817632448023181,
+            1.002576761242361
+          ],
+          "reference": 1.0040318608364933
+        }
+      },
+      "primary-full/65536/zstd/sao/full/19": {
+        "initial": {
+          "rate": 0.9744094852966158,
+          "ci95": [
+            0.9488002814626496,
+            0.9913870468941183
+          ],
+          "reference": 0.9693467609939505
+        },
+        "independent": {
+          "rate": 1.0209794258317413,
+          "ci95": [
+            1.0081971849960691,
+            1.0342193615447182
+          ],
+          "reference": 1.014491467070857
+        }
+      },
+      "opt-in-1m/65536/zstd/webster/1048576/3": {
+        "initial": {
+          "rate": 0.9768619664779253,
+          "ci95": [
+            0.9622702325671658,
+            0.9911931207756267
+          ],
+          "reference": 0.9831363295951285
+        },
+        "independent": {
+          "rate": 1.0027202229365066,
+          "ci95": [
+            1.0000580619973032,
+            1.0055419429172698
+          ],
+          "reference": 0.9999330307117383
+        }
+      },
+      "opt-in-64k/65536/zstd/webster/65536/19": {
+        "initial": {
+          "rate": 0.9491812567562593,
+          "ci95": [
+            0.9386590467978134,
+            0.9583488725170433
+          ],
+          "reference": 0.9473235679336093
+        },
+        "independent": {
+          "rate": 0.9878395924742295,
+          "ci95": [
+            0.982113079673289,
+            0.9929075653013755
+          ],
+          "reference": 0.9847845082097911
+        }
+      }
+    },
+    "remaining_below_floor": []
+  }
+}
