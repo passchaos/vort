@@ -4619,3 +4619,13 @@ lowest combined independent repeat reaches 0.98437x. The candidate
 reaches 45.68% of pinned libzstd 1.6.0. The matching ReleaseFast probe,
 callback and window regressions, and replayed evidence are archived.
 [Wrap target, controls, and instruction evidence](decode/zstd-source-contiguous-match-20261213/README.md)
+
+### Source fixed Huffman bit groups
+
+Against the current wrapped-sequence production decoder, the
+2–5-symbol resident fast path reaches 1.01234x overall across
+72 default Source rows. Using bounded groups throughout literal
+copy reaches 1.00757x. Five and six rows fall below 0.98x.
+Both patches and the exact callback, workspace and throughput
+records are retained for future whole-loop experiments.
+[Paired experiments and replay](decode/zstd-source-huffman-fixed-groups-20261213/README.md)

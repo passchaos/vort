@@ -1,0 +1,179 @@
+{
+  "short": {
+    "campaign": "primary",
+    "complete": true,
+    "cpu": 2,
+    "groups": {
+      "default-1m": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 488.4919916124644,
+        "below_0_98": {
+          "default-1m/65536/zstd/samba/1048576/19": 0.9687096551067438
+        },
+        "candidate_mib_s": 494.30642181969387,
+        "candidate_over_libzstd": 0.3841198768341455,
+        "confidence_interval": [
+          1.0079825211744196,
+          1.0160537247405792
+        ],
+        "ratio": 1.0119028158231145,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9687096551067438,
+        "weakest_row": "default-1m/65536/zstd/samba/1048576/19"
+      },
+      "default-64k": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 456.9702112046608,
+        "below_0_98": {
+          "default-64k/65536/zstd/mozilla/65536/3": 0.9627345176922325
+        },
+        "candidate_mib_s": 465.2652035740385,
+        "candidate_over_libzstd": 0.35108275785446186,
+        "confidence_interval": [
+          1.0165372323793809,
+          1.0197412239868482
+        ],
+        "ratio": 1.0181521512037073,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9627345176922325,
+        "weakest_row": "default-64k/65536/zstd/mozilla/65536/3"
+      },
+      "default-full": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 465.37469827704274,
+        "below_0_98": {
+          "default-full/65536/zstd/nci/full/3": 0.9755974089028061,
+          "default-full/65536/zstd/reymont/full/19": 0.9684992389980026,
+          "default-full/65536/zstd/sao/full/3": 0.9793623379040205
+        },
+        "candidate_mib_s": 468.632753552683,
+        "candidate_over_libzstd": 0.41178658612439734,
+        "confidence_interval": [
+          1.0025675938239373,
+          1.011509152072718
+        ],
+        "ratio": 1.0070009291173383,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9684992389980026,
+        "weakest_row": "default-full/65536/zstd/reymont/full/19"
+      }
+    },
+    "manifest_sha256": "d60e99e4ebee3a6856a7b2cd88002f564adca608b93db8b5dc14293e79f2fa8e",
+    "overall_ratio": 1.0123416839483077,
+    "qualified_rows": 72,
+    "rejected_attempts": 6,
+    "scheduled_rows": 72,
+    "sibling": 10,
+    "terminal_unqualified_batches": []
+  },
+  "short_run_coverage": {
+    "zstd/dickens/65536/3": {
+      "nonempty_runs": 3201,
+      "run_fraction_2_to_5": 0.5004686035613871,
+      "runs_2_to_5": 1602
+    },
+    "zstd/ooffice/1048576/19": {
+      "nonempty_runs": 89302,
+      "run_fraction_2_to_5": 0.45589124543683235,
+      "runs_2_to_5": 40712
+    },
+    "zstd/ooffice/1048576/3": {
+      "nonempty_runs": 67284,
+      "run_fraction_2_to_5": 0.41586409844836814,
+      "runs_2_to_5": 27981
+    },
+    "zstd/ooffice/full/3": {
+      "nonempty_runs": 382308,
+      "run_fraction_2_to_5": 0.43038074013622524,
+      "runs_2_to_5": 164538
+    },
+    "zstd/sao/full/19": {
+      "nonempty_runs": 228622,
+      "run_fraction_2_to_5": 0.38267533308255547,
+      "runs_2_to_5": 87488
+    },
+    "zstd/sao/full/3": {
+      "nonempty_runs": 301875,
+      "run_fraction_2_to_5": 0.07676024844720497,
+      "runs_2_to_5": 23172
+    },
+    "zstd/x-ray/1048576/3": {
+      "nonempty_runs": 97438,
+      "run_fraction_2_to_5": 0.2864693446088795,
+      "runs_2_to_5": 27913
+    },
+    "zstd/x-ray/65536/3": {
+      "nonempty_runs": 1640,
+      "run_fraction_2_to_5": 0.23353658536585367,
+      "runs_2_to_5": 383
+    }
+  },
+  "window_primary": {
+    "campaign": "primary",
+    "complete": true,
+    "cpu": 7,
+    "groups": {
+      "default-1m": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 488.69225430845637,
+        "below_0_98": {
+          "default-1m/65536/zstd/samba/1048576/19": 0.9739566788555785
+        },
+        "candidate_mib_s": 492.3213882877522,
+        "candidate_over_libzstd": 0.3864784997345127,
+        "confidence_interval": [
+          1.0052680580236906,
+          1.0096132453115645
+        ],
+        "ratio": 1.0074262154705753,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9739566788555785,
+        "weakest_row": "default-1m/65536/zstd/samba/1048576/19"
+      },
+      "default-64k": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 456.067960030613,
+        "below_0_98": {
+          "default-64k/65536/zstd/reymont/65536/3": 0.9727465087513607,
+          "default-64k/65536/zstd/x-ray/65536/3": 0.9544827583434072
+        },
+        "candidate_mib_s": 460.7160700258641,
+        "candidate_over_libzstd": 0.34935726216595125,
+        "confidence_interval": [
+          1.007725536476473,
+          1.0126249398309615
+        ],
+        "ratio": 1.0101917047515003,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9544827583434072,
+        "weakest_row": "default-64k/65536/zstd/x-ray/65536/3"
+      },
+      "default-full": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 458.89031548267127,
+        "below_0_98": {
+          "default-full/65536/zstd/mr/full/3": 0.9317908883676504,
+          "default-full/65536/zstd/reymont/full/19": 0.9419942902406934,
+          "default-full/65536/zstd/x-ray/full/3": 0.9772452099938508
+        },
+        "candidate_mib_s": 461.23410839436525,
+        "candidate_over_libzstd": 0.41372096999214697,
+        "confidence_interval": [
+          0.9994814974694939,
+          1.0109275901206323
+        ],
+        "ratio": 1.0051075231544795,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9317908883676504,
+        "weakest_row": "default-full/65536/zstd/mr/full/3"
+      }
+    },
+    "manifest_sha256": "9931e814bf4e2849a545ce311e303646cb2f6473cbe33e1a34cc412031c232b0",
+    "overall_ratio": 1.0075730047193934,
+    "qualified_rows": 72,
+    "rejected_attempts": 6,
+    "scheduled_rows": 72,
+    "sibling": 15,
+    "terminal_unqualified_batches": []
+  }
+}
