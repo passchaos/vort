@@ -312,6 +312,15 @@ Full-file `x-ray` L3 reaches 73.63% of libzstd in the repeat. All nine
 initially low rows among 192 expanded controls clear 0.98x on independent
 retiming. Source portability and libzstd differential checks pass.
 
+## Zstd Source short vectors from history, 2026-12-14
+
+The [ring and staged match experiments](decode/zstd-source-ring-matches-20261214/README.md)
+improve ordinary staged full-file decode by 8.97% and 9.06% in
+paired matrices. Two 64 KiB regressions reproduce. A split-loop
+candidate brings the two controls to 0.98986x and 0.99905x and
+retains an 8.75% full-file gain. Expanded controls and Source
+portability are tracked on the candidate branch.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
