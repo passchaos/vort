@@ -529,9 +529,10 @@ Source tests pass. Cross-lifecycle controls and release gates remain open.
 The [terminal sequence trial](decode/zstd-source-terminal-history-20261214/README.md)
 gains 2.80% over the combined decoder on six buffered-history
 cases. `x-ray` L3 reaches 92.44% of pinned libzstd and the
-six-row group reaches 79.18%. The Debug Source gate passes
-131 tests including a surplus reverse-bitstream byte in
-the dual-page path. The independent repeat is queued.
+six-row group reaches 79.18%. An independent repeat gains
+3.17% and reaches 79.41% of libzstd. The Debug Source gate
+passes 131 tests including a surplus reverse-bitstream
+byte in the dual-page path. Full matrices remain queued.
 
 ## Frozen three-codec baseline, 2026-12-10
 

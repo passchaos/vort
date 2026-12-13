@@ -36,7 +36,20 @@ The two history-loop symbols shrink from 2,603 and
 functions occupy 973 and 1,058 bytes. Another fused
 instantiation grows from 3,110 to 3,189 bytes.
 The raw archive retains the symbol table and build
-identities. The independent screen repeat remains queued.
+identities.
+
+## Independent confirmation
+
+CPU 5 runs the same six cases with the same binaries
+and four AB and four BA outer pairs per wire. The
+geometric mean rises from 593.75 to 612.56 MiB/s,
+or 1.03168x [1.02754, 1.03568]. All six wires improve.
+The candidate reaches 79.41% of libzstd. `x-ray` L3
+reaches 92.11% and gains 2.93% over the combined
+baseline. The two screen point estimates bracket the
+3% target. The full buffered and resident matrices
+and the cross-lifecycle controls are queued.
+[Independent measurements](confirmation/aggregate.json)
 
 The native Debug Source gate passes 131/131 tests.
 The new cases check a single-sequence exact bitstream,
@@ -53,4 +66,9 @@ copy=$(mktemp -d)
 tar -xJf "$epoch/raw.tar.xz" -C "$copy"
 bash "$copy/replay.sh"
 cmp "$copy/aggregate.json" "$epoch/aggregate.json"
+(cd "$epoch/confirmation" && sha256sum -c SHA256SUMS)
+repeat=$(mktemp -d)
+tar -xJf "$epoch/confirmation/raw.tar.xz" -C "$repeat"
+bash "$repeat/replay.sh"
+cmp "$repeat/aggregate.json" "$epoch/confirmation/aggregate.json"
 ```
