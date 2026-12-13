@@ -390,6 +390,17 @@ Cycle sampling shows higher total samples in the combined sequence
 loop and checked literal copy on `dickens`, `sao` and `x-ray`.
 The trial remains experimental with exact output and callback checks.
 
+## Zstd continuous Source literal reservoir, 2026-12-14
+
+The [direct-output literal reservoir](decode/zstd-source-continuous-literal-reservoir-20261214/README.md)
+retains bits across runs while preserving FSE and match order.
+The 24-row ordinary matrix reaches 0.95902x, and the eight-outer-
+pair repeat on six selected wires reaches 0.95776x. Exact output,
+Source callbacks and workspace capacities match. The patch remains
+experimental. Baseline instruction attribution identifies the
+history-to-staging short-match copy as the largest individual
+sample site within the sequence loop on three representative wires.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
