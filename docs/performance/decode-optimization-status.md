@@ -278,6 +278,18 @@ The candidate stays experimental after the ordinary history-output
 at 0.97408x and 0.96513x.
 [Paired measurements and controls](decode/zstd-source-oversize-raw-20261213/README.md)
 
+## Zstd Source whole resident sequence pages, 2026-12-13
+
+Current-source profiles distinguish the large Huffman cost on ordinary
+`x-ray` L3 from the sequence cost on ordinary history `ooffice` L19.
+A trial borrows a whole reverse sequence page already initialized by
+the callback reader. Its 96 ordinary Source cases improve by 27.60%
+to 34.25% across four geometry and size groups, with the full-file
+history-output group reaching 60.57% of pinned libzstd. The candidate
+passes 97 ReleaseSafe Zstd Source tests. Expanded performance controls
+are in progress. Full release validation is pending.
+[Profiles, exact matrices, and replay](decode/zstd-source-current-stages-20261213/README.md)
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
