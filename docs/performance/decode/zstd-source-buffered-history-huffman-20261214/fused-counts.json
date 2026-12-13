@@ -1,0 +1,17 @@
+{
+  "ooffice": {
+    "decoder_calls": 3,
+    "successful_blocks": 0,
+    "trial_blocks": 0
+  },
+  "sao": {
+    "decoder_calls": 3,
+    "successful_blocks": 2,
+    "trial_blocks": 2
+  },
+  "x-ray": {
+    "decoder_calls": 3,
+    "successful_blocks": 53,
+    "trial_blocks": 53
+  }
+}

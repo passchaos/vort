@@ -466,6 +466,16 @@ L3 rows attributes an estimated 76–82% of their read calls to
 bytewise FSE sequence metadata. The cross-lifecycle controls
 and whole-repository release gate remain outstanding.
 
+## Zstd buffered history output with large Huffman blocks, 2026-12-14
+
+The [dual-page Huffman trial](decode/zstd-source-buffered-history-huffman-20261214/README.md)
+keeps the buffered wire in staging and writes output to reserved
+history. It gains 69.04% and 72.81% on independent `x-ray` L3
+measurements at about 83% of the pinned reference. The 24-wire
+buffered-history matrix gains 2.38%. ReleaseSafe portability and
+pinned differential tests pass. Three initial low rows and
+the cross-lifecycle controls are pending.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
