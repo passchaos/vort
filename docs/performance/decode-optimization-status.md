@@ -318,8 +318,12 @@ The [ring and staged match experiments](decode/zstd-source-ring-matches-20261214
 improve ordinary staged full-file decode by 8.97% and 9.06% in
 paired matrices. Two 64 KiB regressions reproduce. A split-loop
 candidate brings the two controls to 0.98986x and 0.99905x and
-retains an 8.75% full-file gain. Expanded controls and Source
-portability are tracked on the candidate branch.
+retains an 8.75% full-file gain. A second 24-case matrix gains
+7.64% against the whole-page baseline and reaches 56.01% of
+libzstd. Across 192 expanded controls the lowest final retimed
+point estimate is 0.98344x. Source portability and the pinned
+reference differential pass.
+[Isolated candidate controls and replay](decode/zstd-source-ring-isolated-20261214/README.md)
 
 ## Frozen three-codec baseline, 2026-12-10
 
