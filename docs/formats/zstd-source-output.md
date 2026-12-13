@@ -171,6 +171,23 @@ const result = try decoder.pump(sink);
 try sink.finish(result.next_output_offset);
 ```
 
+For a callback source that can serve arbitrary bounded subranges, wrap it
+in `BlockReadByteSource`. With `history_as_output = true`, the decoder
+can use idle staging to collect the compressed payload of an admitted
+block before decoding it. The wrapper and its underlying source must
+stay alive through every decoder call. Short reads still honor the
+callback cap. If a payload read fails, the block stays pending for a
+retry. A payload read error can surface before a payload format error
+because the decoder reads the complete span first.
+
+```zig
+var block_source: vort.BlockReadByteSource = .{ .input = source };
+var decoder: vort.ZstdSourceSinkDecoder = undefined;
+try decoder.init(block_source.source(), workspace, .{ .history_as_output = true });
+const result = try decoder.pump(sink);
+try sink.finish(result.next_output_offset);
+```
+
 ```zig
 var decoder: vort.ZstdSourceSinkDecoder = undefined;
 try decoder.init(source, workspace, .{

@@ -253,6 +253,10 @@ test "Zstd source fused wrapped trial publishes no bytes after late failure" {
     try @import("zstd/source/fused_wrap_tests.zig").lateFailure(@This());
 }
 
+test "Zstd source buffered blocks preserve retry and publication boundaries" {
+    try @import("zstd/source/fused_wrap_tests.zig").bufferedContracts(@This());
+}
+
 test "Zstd source sink block contracts" {
     try @import("zstd/source/sink_block_tests.zig").contracts(@This());
 }

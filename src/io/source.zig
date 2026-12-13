@@ -20,6 +20,10 @@ pub const Source = struct {
         return backing.bytes;
     }
 
+    pub fn allowsBlockReads(self: Source) bool {
+        return self.read_at == BlockReadSource.readAt;
+    }
+
     pub fn readExact(self: Source, offset: u64, output: []u8) Error!void {
         if (self.max_read_size == 0) return error.SourceReadFailed;
         const length = std.math.cast(u64, output.len) orelse return error.IntegerOverflow;
@@ -57,6 +61,29 @@ pub const ResidentSource = struct {
 
     fn readAt(raw: *anyopaque, offset: u64, output: []u8) error{SourceReadFailed}!usize {
         const self: *const ResidentSource = @ptrCast(@alignCast(raw));
+        return self.input.read_at(self.input.context, offset, output);
+    }
+};
+
+/// Allow a block decoder to read a complete admitted payload before parsing
+/// it. A callback must honor arbitrary bounded subranges, including reads of
+/// bytes a decoder might otherwise skip. A read error can therefore precede
+/// a payload format error. This wrapper borrows the underlying source.
+pub const BlockReadSource = struct {
+    input: Source,
+
+    pub fn source(self: *BlockReadSource) Source {
+        return .{
+            .context = self,
+            .len = self.input.len,
+            .read_at = readAt,
+            .max_read_size = self.input.max_read_size,
+        };
+    }
+
+    fn readAt(raw: *anyopaque, offset: u64, output: []u8) error{SourceReadFailed}!usize {
+        const self: *const BlockReadSource = @ptrCast(@alignCast(raw));
+        if (output.len > self.input.max_read_size) return error.SourceReadFailed;
         return self.input.read_at(self.input.context, offset, output);
     }
 };
@@ -125,4 +152,21 @@ test "byte source distinguishes callback failures truncation and invalid counts"
     try std.testing.expectError(error.SourceReadFailed, input.readExact(0, &output));
     input.max_read_size = 0;
     try std.testing.expectError(error.SourceReadFailed, input.readExact(0, &output));
+}
+
+test "block read and resident byte sources admit distinct access" {
+    var slice: SliceSource = .{ .bytes = "01234567" };
+    var input = slice.source();
+    input.max_read_size = 2;
+    var resident: ResidentSource = .{ .input = input, .bytes = slice.bytes };
+    var block: BlockReadSource = .{ .input = input };
+    try std.testing.expect(!resident.source().allowsBlockReads());
+    try std.testing.expectEqualSlices(u8, slice.bytes, resident.source().residentBacking().?);
+    const view = block.source();
+    try std.testing.expect(view.allowsBlockReads());
+    try std.testing.expect(view.residentBacking() == null);
+    var output: [3]u8 = undefined;
+    try std.testing.expectError(error.SourceReadFailed, view.read_at(view.context, 0, &output));
+    try view.readExact(1, &output);
+    try std.testing.expectEqualSlices(u8, "123", &output);
 }

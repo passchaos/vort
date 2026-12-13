@@ -303,3 +303,97 @@ pub fn lateFailure(comptime Z: type) !void {
     try t.expectEqualSlices(u8, prefix, history[0..prefix.len]);
     try t.expect(std.mem.allEqual(u8, history[output_limit..], 0xa5));
 }
+
+pub fn bufferedContracts(comptime Z: type) !void {
+    const wire = try common.decodeHex(wire_fixtures.all_fse_raw_hex);
+    defer t.allocator.free(wire);
+    const expected = try Z.decodeFrameAlloc(t.allocator, wire);
+    defer t.allocator.free(expected);
+    const base = 0x1234_5678_9000;
+    var input: common.TrackingSource = .{ .bytes = wire, .base_offset = base, .max_chunk = 3 };
+    const frame = try common.source_frame.parseDataFrameHeader(try common.availableRange(&input), .standard);
+    const block = try common.source_frame.parseFirstBlock(frame);
+    try t.expect(block.header.last and !frame.header.has_checksum);
+    const block_end: usize = @intCast(block.payload.offset - base + block.payload.len);
+    const min_page = @import("literal_stream.zig").minimum_page_len;
+    var sequence: [min_page + 2]u8 = @splat(0xa5);
+    const staging = try t.allocator.alloc(u8, frame.header.block_size_max + 2);
+    defer t.allocator.free(staging);
+    const window: usize = @intCast(frame.header.window_size);
+    const history = try t.allocator.alloc(u8, window + 2);
+    defer t.allocator.free(history);
+    const guarded = try t.allocator.alloc(u8, expected.len + 2);
+    defer t.allocator.free(guarded);
+    var literal: [min_page]u8 = undefined;
+    @memset(staging, 0xa5);
+    @memset(history, 0xa5);
+    @memset(guarded, 0xa5);
+    const workspace: Z.SourceFrameWorkspace = .{
+        .history = history[1..][0..window],
+        .staging = staging[1..][0..frame.header.block_size_max],
+        .literal_page = &literal,
+        .sequence_page = sequence[1..][0 .. sequence.len - 2],
+    };
+    var source = input.source();
+    source.max_read_size = 7;
+    var buffered: common.byte_source.BlockReadSource = .{ .input = source };
+
+    for ([_]bool{ false, true }) |history_as_output| {
+        var decoder: Z.SourceSinkDecoder = undefined;
+        var output: Output = .{ .bytes = guarded[1..][0..expected.len], .stop = 7 };
+        input.reset();
+        input.fault_span = .{ .offset = block_end - 1, .len = 1 };
+        input.mode = .fail;
+        try decoder.init(buffered.source(), workspace, .{
+            .input_offset = base,
+            .history_as_output = history_as_output,
+        });
+        try t.expectError(error.SourceReadFailed, decoder.pumpNextBlock(output.sink()));
+        const checkpoint = decoder.snapshot();
+        try t.expectEqual(@as(usize, 0), output.written);
+        try t.expectEqual(@as(u64, 0), checkpoint.output_written);
+        input.mode = .zero;
+        try t.expectError(error.TruncatedFrame, decoder.pumpNextBlock(output.sink()));
+        try t.expectEqual(checkpoint, decoder.snapshot());
+        input.mode = .normal;
+        try t.expectError(error.SinkWriteFailed, decoder.pumpNextBlock(output.sink()));
+        try t.expectEqualSlices(u8, expected[0..7], output.bytes[0..7]);
+        const calls = input.calls;
+        output.stop = null;
+        _ = try decoder.pumpNextBlock(output.sink());
+        try t.expectEqual(calls, input.calls);
+        const result = try decoder.pump(output.sink());
+        try t.expectEqual(@as(u64, wire.len), result.input_read);
+        try t.expectEqualSlices(u8, expected, output.bytes);
+    }
+
+    // The staged route retains the original reads even when the source
+    // permits bulk payload requests.
+    var decoder: Z.SourceSinkDecoder = undefined;
+    input.reset();
+    var output: Output = .{ .bytes = guarded[1..][0..expected.len] };
+    try decoder.init(buffered.source(), workspace, .{ .input_offset = base });
+    _ = try decoder.pump(output.sink());
+    try t.expectEqualSlices(u8, expected, output.bytes);
+    const unbuffered_calls = input.calls;
+    input.reset();
+    output.written = 0;
+    try decoder.init(source, workspace, .{ .input_offset = base });
+    _ = try decoder.pump(output.sink());
+    try t.expectEqual(unbuffered_calls, input.calls);
+
+    // The buffered trial and its fallback must share bytes. The malformed
+    // sequence terminator returns the ordinary decode error after one read
+    // of the complete payload.
+    wire[block_end - 1] = 0;
+    input.reset();
+    output.written = 0;
+    try decoder.init(buffered.source(), workspace, .{ .input_offset = base, .history_as_output = true });
+    try t.expectError(error.CorruptFrame, decoder.pump(output.sink()));
+    try t.expectEqual(@as(usize, 0), output.written);
+    try t.expectEqual(block_end, input.bytes_returned);
+    for ([_][]const u8{ guarded, &sequence, staging, history }) |bytes| {
+        try t.expectEqual(@as(u8, 0xa5), bytes[0]);
+        try t.expectEqual(@as(u8, 0xa5), bytes[bytes.len - 1]);
+    }
+}

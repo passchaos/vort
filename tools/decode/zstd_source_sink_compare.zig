@@ -19,6 +19,7 @@ const Options = struct {
     rounds: usize = 6,
     warmup: usize = 2,
     resident_input: bool = false,
+    block_input: bool = false,
     reference_resident: bool = false,
     history_as_output: bool = false,
     history_extra_blocks: usize = 0,
@@ -34,6 +35,7 @@ const Options = struct {
             @"--rounds",
             @"--warmup",
             @"--resident-input",
+            @"--block-input",
             @"--reference-resident",
             @"--history-as-output",
             @"--history-extra-blocks",
@@ -53,12 +55,14 @@ const Options = struct {
                 .@"--warmup" => options.warmup = try std.fmt.parseInt(usize, value, 10),
                 .@"--reference-resident" => options.reference_resident = try std.fmt.parseInt(u1, value, 10) != 0,
                 .@"--resident-input" => options.resident_input = try std.fmt.parseInt(u1, value, 10) != 0,
+                .@"--block-input" => options.block_input = try std.fmt.parseInt(u1, value, 10) != 0,
                 .@"--history-as-output" => options.history_as_output = try std.fmt.parseInt(u1, value, 10) != 0,
                 .@"--history-extra-blocks" => options.history_extra_blocks = try std.fmt.parseInt(usize, value, 10),
             }
         }
         if (options.input_path == null or options.encoded_path == null or options.reference_path == null)
             return error.MissingArgument;
+        if (options.block_input and options.resident_input) return error.InvalidSamplingOptions;
         if (!std.fs.path.isAbsolute(options.reference_path.?)) return error.ReferencePathMustBeAbsolute;
         if (options.read_size == 0 or options.read_size > file_limit or options.write_size == 0 or
             options.iterations == 0 or options.rounds < 2 or options.rounds % 2 != 0 or options.warmup % 2 != 0 or
@@ -183,7 +187,13 @@ const State = struct {
         const sink = transfer.sink(inspect);
         const result = if (side == .vort) blk: {
             var resident: vort.ResidentByteSource = .{ .input = source, .bytes = self.wire.data };
-            const input = if (self.options.resident_input) resident.source() else source;
+            var buffered: vort.BlockReadByteSource = .{ .input = source };
+            const input = if (self.options.resident_input)
+                resident.source()
+            else if (self.options.block_input)
+                buffered.source()
+            else
+                source;
             try self.vort_decoder.init(input, self.workspace, .{
                 .decode = .{ .total_decoded_max = self.plaintext.len },
                 .history_as_output = self.options.history_as_output,
@@ -315,6 +325,7 @@ pub fn main(init: std.process.Init) !void {
         .schema = "vort.zstd.source-sink-compare.v1",
         .lifecycle = "retained-workspaces",
         .resident_input = options.resident_input,
+        .block_input = options.block_input,
         .reference_resident = options.reference_resident,
         .history_as_output = options.history_as_output,
         .history_extra_blocks = options.history_extra_blocks,

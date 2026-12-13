@@ -147,6 +147,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
         output_arena: output_history.Arena,
         hash_content: bool,
         resident_history: bool,
+        buffered_input: bool,
         frame_end_offset: u64 = 0,
         failure: ?Error = null,
 
@@ -237,6 +238,8 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 .resident_history = @hasDecl(HuffmanCodec, "decodeResident") and
                     (output_arena.capacity != 0 or admitted_limits.history_as_output) and
                     frame.available.source.residentBacking() != null,
+                .buffered_input = @hasDecl(HuffmanCodec, "decodeResident") and
+                    frame.available.source.allowsBlockReads(),
                 .hasher = StreamingXxHash64.init(0),
                 .hash_content = limits.collect_content_checksum or
                     (frame.header.has_checksum and !limits.ignore_checksum),
@@ -359,14 +362,18 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 self.limits.max_block_size,
             );
             const in_history = if (self.output_arena.capacity != 0) blk: {
-                if (@hasDecl(HuffmanCodec, "decodeResident") and self.resident_history) {
+                if (@hasDecl(HuffmanCodec, "decodeResident") and self.buffered_input and block.header.kind == .compressed) {
+                    try self.executeBufferedHistoryBlock(block, null);
+                } else if (@hasDecl(HuffmanCodec, "decodeResident") and self.resident_history) {
                     try self.executeResidentWrappedBlock(block);
                 } else {
                     try self.executeWrappedBlock(block);
                 }
                 break :blk true;
             } else if (self.historyReservation()) |arena| blk: {
-                if (@hasDecl(HuffmanCodec, "decodeResident") and self.resident_history) {
+                if (@hasDecl(HuffmanCodec, "decodeResident") and self.buffered_input and block.header.kind == .compressed) {
+                    try self.executeBufferedHistoryBlock(block, arena);
+                } else if (@hasDecl(HuffmanCodec, "decodeResident") and self.resident_history) {
                     try self.executeResidentLinearBlock(block, arena);
                 } else {
                     try self.executeInHistory(block, arena);
@@ -382,6 +389,37 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             self.block_index += 1;
             self.phase = .drain;
             self.drain_offset = 0;
+        }
+
+        noinline fn executeBufferedHistoryBlock(
+            self: *Self,
+            block: source_frame.BlockLayout,
+            linear_output: ?[]u8,
+        ) Error!void {
+            // History output leaves the full plaintext staging block idle.
+            const wire = self.staging[0..block.header.wire_len];
+            // Report any failure of this callback attempt directly. All
+            // subsequent parsing and fallback use the same complete bytes.
+            try block.payload.readExact(0, wire);
+            var slice: byte_source.SliceSource = .{ .bytes = wire };
+            var candidate = block;
+            candidate.payload = .{ .source = slice.source(), .offset = 0, .len = wire.len };
+            if (linear_output) |output| {
+                const reservation: output_history.Block = .{
+                    .bytes = self.history.storage[0..self.history.limit],
+                    .start = @intCast(self.state.frame_decoded),
+                    .previous_end = 0,
+                };
+                self.executeFusedHistory(candidate, output, reservation, wire, .contiguous) catch
+                    try self.executeLinearCompressed(candidate, output);
+            } else {
+                const block_max = @min(self.frame.header.block_size_max, self.limits.max_block_size);
+                const reservation = self.output_arena.reserve(self.history.storage, block_max);
+                const output = reservation.destination(block_max);
+                self.executeFusedHistory(candidate, output, reservation, wire, .wrapping) catch
+                    try self.executeWrappedCompressed(candidate, output, reservation);
+                self.output_arena.commit(reservation, self.staged_len);
+            }
         }
 
         fn historyReservation(self: *const Self) ?[]u8 {
