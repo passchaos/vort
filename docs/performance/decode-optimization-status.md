@@ -233,8 +233,8 @@ retains the original ordinary sequence driver source. Its buffered
 staging path gains 48.68% across 72 cases and reaches 55.98% of pinned
 libzstd. All 21 low estimates among 144 controls clear 0.98x on an
 independent repeat. The candidate passes 97 ReleaseSafe Source tests
-and remains on its local branch while its parent undergoes full
-release validation.
+and ships in `663880a` after the split repository gate and rebased
+Source tests pass.
 
 ## Zstd Source large Huffman literal sections, 2026-12-13
 

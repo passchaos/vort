@@ -78,9 +78,12 @@ and guard regions. The native, i386 and WASI Source targets pass
 21/21 build steps and 349/349 counted tests. The pinned libzstd
 differential passes all 11 steps. Four frozen inputs also decode
 byte-for-byte through 7-byte and 251-byte read and write callbacks
-on the exact timed buffered-staging binary. The wider release
-verification of its history-output parent is still in progress.
-[Validation receipts](validation.json)
+on the exact timed buffered-staging binary. The staged implementation ships in `663880a`. The split repository
+gate covers 6,275 root indices, with 6,273 passes and two
+configuration-dependent skips. The `check check-wasm` run passes
+568/568 steps and 252/252 tests. The published revision has the same
+verified source digest and passes all 97 ReleaseSafe Source tests
+after rebase. [Targeted validation](validation.json) · [Release validation](release-validation.json)
 
 Run from the Vort checkout root.
 
