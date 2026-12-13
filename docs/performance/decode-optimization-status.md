@@ -197,6 +197,15 @@ cores. The earlier ordinary full-file `osdb` L19 control reaches
 clear 0.98x on independent repeat. The candidate remains experimental
 because the independent resident result falls below the 3% bar.
 
+## Zstd Source whole compressed payload pilot, 2026-12-13
+
+The [callback block-read pilot](decode/zstd-source-block-read-pilot-20261213/README.md)
+uses idle staging to reuse the resident executor in 24 history-output
+conditions. Throughput rises 53.14% to 68.90% of pinned libzstd. Callback
+reads fall from 392,054 to 14,593. The separate staged screen reduces
+reads while throughput stays flat or falls. The follow-up retains
+block reads where history supplies the output destination.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
