@@ -140,6 +140,17 @@ geometries. The eleven ordinary controls initially below 0.98x
 reach the floor on independent repeat. The measured candidate
 advances to production and portability validation.
 
+## Zstd Source post-offset phase samples and exact short matches, 2026-12-13
+
+The [post-offset study](decode/zstd-source-match-range-20261213/README.md)
+finds sequence and match copy at about 20% each in the paired
+linear `sao` L19 process. The match memcpy samples concentrate
+on the 4–15 byte dispatch. An exact 4–15 byte non-overlap variant
+improves wrapped conditions by 3.28% and reduces linear
+throughput by 2.36% in a disjoint-core diagnostic. The exact-copy
+variant remains experimental. The in-place-offset candidate
+continues release validation.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)

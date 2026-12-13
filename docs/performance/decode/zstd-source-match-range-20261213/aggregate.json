@@ -1,0 +1,1829 @@
+{
+  "baseline_sha256": "67b6c10b10503e71a5fadc09d412da8d300d7f58b897ac49a71e0ba7882cce39",
+  "candidate_sha256": "4b6c9495031186ba62791ade694f625097144d8e56ab6dc77826b2520a0c8292",
+  "checkpoints_with_disjoint_background_gate": 32,
+  "checkpoints_with_waiting_supervisor": 32,
+  "diagnostic_comparison": {
+    "candidate_sha256": "4b6c9495031186ba62791ade694f625097144d8e56ab6dc77826b2520a0c8292",
+    "cpu": 11,
+    "groups": {
+      "resident-linear": {
+        "below_floor": [
+          "resident-linear/65536/zstd/ooffice/full/19",
+          "resident-linear/65536/zstd/reymont/full/19"
+        ],
+        "callback_totals": {
+          "baseline": {
+            "read_bytes": 175355,
+            "read_calls": 1725,
+            "write_bytes": 25376618,
+            "write_calls": 520
+          },
+          "candidate": {
+            "read_bytes": 175355,
+            "read_calls": 1725,
+            "write_bytes": 25376618,
+            "write_calls": 520
+          }
+        },
+        "paired": {
+          "ab_candidate_over_baseline": 0.9627118103838272,
+          "ba_candidate_over_baseline": 0.9901966014815228,
+          "baseline_over_libzstd": 0.6860388411092649,
+          "candidate_over_baseline_ci95": [
+            0.9581475944931459,
+            0.9940268010848062
+          ],
+          "candidate_over_libzstd": 0.6771355624514063,
+          "libzstd_candidate_process_over_baseline_process": 0.9891950788133574,
+          "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+          "resamples": 2000,
+          "rows": 4,
+          "seed": 539366906,
+          "throughput_ratio_geomean": 0.9763574974609402,
+          "time_ratio_geomean": 1.0242150058769899,
+          "weakest_row": {
+            "ab_baseline_rss_kib": 38912,
+            "ab_candidate_over_baseline": 0.8923240432659443,
+            "ab_candidate_rss_kib": 38912,
+            "ba_baseline_rss_kib": 39040,
+            "ba_candidate_over_baseline": 0.93439356577529,
+            "ba_candidate_rss_kib": 39040,
+            "baseline_geomean_ns": 7701385.386341327,
+            "baseline_history_bytes": 6889346,
+            "baseline_libzstd_mib_s": 1133.1593410309074,
+            "baseline_median_ns": 7722754.5,
+            "baseline_mib_s": 820.6565468396391,
+            "baseline_over_libzstd": 0.724219901936329,
+            "baseline_retained_bytes": 7170626,
+            "candidate_geomean_ns": 8434175.611847917,
+            "candidate_history_bytes": 6889346,
+            "candidate_history_extra_blocks": 2,
+            "candidate_libzstd_mib_s": 1080.9641713934564,
+            "candidate_median_ns": 8502620.0,
+            "candidate_mib_s": 749.3550796070497,
+            "candidate_over_baseline": 0.9131165558756943,
+            "candidate_over_baseline_ci95": [
+              0.8907024350795656,
+              0.9362461228133697
+            ],
+            "candidate_over_libzstd": 0.6932284153702025,
+            "candidate_retained_bytes": 7170626,
+            "encoded_bytes": 1348458,
+            "encoded_sha256": "b7dbf5ed3f645481dff32f3ede30db512af610cc3fdd7d04c2c82c344928b9b9",
+            "group": "resident-linear",
+            "history_as_output": true,
+            "input_bytes": 6627202,
+            "input_sha256": "0eac0114a3dfe6e2ee1f345a0f79d653cb26c3bc9f0ed79238af4933422b7578",
+            "iterations": 1,
+            "key": "resident-linear/65536/zstd/reymont/full/19",
+            "level": 19,
+            "libzstd_candidate_process_over_baseline_process": 0.9539383670526284,
+            "libzstd_retained_bytes": 7050858,
+            "name": "reymont",
+            "read_size": 65536,
+            "size": "full",
+            "staging_bytes": 131072,
+            "write_size": 65536
+          }
+        },
+        "rates": {
+          "baseline_mib_s": 698.9584262532808,
+          "candidate_libzstd_mib_s": 1007.8237471612118,
+          "candidate_mib_s": 682.4332998858904
+        }
+      },
+      "wrapped-full": {
+        "below_floor": [
+          "wrapped-full/65536/zstd/webster/full/3"
+        ],
+        "callback_totals": {
+          "baseline": {
+            "read_bytes": 1798590,
+            "read_calls": 19667,
+            "write_bytes": 398500542,
+            "write_calls": 9366
+          },
+          "candidate": {
+            "read_bytes": 1798590,
+            "read_calls": 19667,
+            "write_bytes": 398500542,
+            "write_calls": 9366
+          }
+        },
+        "paired": {
+          "ab_candidate_over_baseline": 1.034679060408927,
+          "ba_candidate_over_baseline": 1.0309796892338736,
+          "baseline_over_libzstd": 0.7186357639350622,
+          "candidate_over_baseline_ci95": [
+            1.0259387934483177,
+            1.0393259641777717
+          ],
+          "candidate_over_libzstd": 0.73861346640177,
+          "libzstd_candidate_process_over_baseline_process": 1.0048922342732511,
+          "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+          "resamples": 2000,
+          "rows": 20,
+          "seed": 539366907,
+          "throughput_ratio_geomean": 1.0328277185267598,
+          "time_ratio_geomean": 0.9682156879236493,
+          "weakest_row": {
+            "ab_baseline_rss_kib": 153600,
+            "ab_candidate_over_baseline": 0.9780677031530554,
+            "ab_candidate_rss_kib": 153728,
+            "ba_baseline_rss_kib": 153728,
+            "ba_candidate_over_baseline": 0.9770284203784508,
+            "ba_candidate_rss_kib": 153600,
+            "baseline_geomean_ns": 54786225.81203346,
+            "baseline_history_bytes": 2359296,
+            "baseline_libzstd_mib_s": 1006.8879255335382,
+            "baseline_median_ns": 54638051.5,
+            "baseline_mib_s": 721.6795765100951,
+            "baseline_over_libzstd": 0.716742706123609,
+            "baseline_retained_bytes": 2640576,
+            "candidate_geomean_ns": 56044542.151347905,
+            "candidate_history_bytes": 2359296,
+            "candidate_history_extra_blocks": 2,
+            "candidate_libzstd_mib_s": 1005.3131531919853,
+            "candidate_median_ns": 55669804.0,
+            "candidate_mib_s": 705.4763715589356,
+            "candidate_over_baseline": 0.9775479236512188,
+            "candidate_over_baseline_ci95": [
+              0.9649151758583766,
+              0.9868623267589244
+            ],
+            "candidate_over_libzstd": 0.7017478775831857,
+            "candidate_retained_bytes": 2640576,
+            "encoded_bytes": 12096850,
+            "encoded_sha256": "e6dbbbb293d62e18f6a4accb89037f11edb5f31b67d28c688c98faa4fc3f4f86",
+            "group": "wrapped-full",
+            "history_as_output": true,
+            "input_bytes": 41458703,
+            "input_sha256": "6a68f69b26daf09f9dd84f7470368553194a0b294fcfa80f1604efb11143a383",
+            "iterations": 1,
+            "key": "wrapped-full/65536/zstd/webster/full/3",
+            "level": 3,
+            "libzstd_candidate_process_over_baseline_process": 0.9984360003714232,
+            "libzstd_retained_bytes": 2783016,
+            "name": "webster",
+            "read_size": 65536,
+            "size": "full",
+            "staging_bytes": 131072,
+            "write_size": 65536
+          }
+        },
+        "rates": {
+          "baseline_mib_s": 717.865407333246,
+          "candidate_libzstd_mib_s": 1003.8150190751824,
+          "candidate_mib_s": 741.4312908652797
+        }
+      }
+    },
+    "manifest_sha256": "2206a3283c94dec73d2c52e0542e5a5e92bb95a32a6d94e4199ba82d5a176375",
+    "reference": {
+      "compiler": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.2) 11.4.0",
+      "file_sha256": {
+        "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0": "ff67de9643e7cc0ce88265af3a6f4503c09ef107c094186980484751914ac9c8"
+      },
+      "flags": "-O3 -DNDEBUG -march=skylake",
+      "header_sha256": "17d279cd45a6881e87eb1801e08d2d29be200ff47811a1ff3168947cad2029bd",
+      "path": "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0",
+      "source_revision": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+      "version": "1.6.0"
+    },
+    "rejected_windows": 2,
+    "rows": {
+      "resident-linear/65536/zstd/ooffice/full/19": {
+        "ab_candidate_over_baseline": 0.9088266103438201,
+        "ba_candidate_over_baseline": 1.022787321738355,
+        "baseline_libzstd_mib_s": 623.0865899941131,
+        "baseline_mib_s": 399.2499455167601,
+        "baseline_over_libzstd": 0.6407615762048935,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 13851,
+            "read_calls": 415,
+            "write_bytes": 6152192,
+            "write_calls": 145
+          },
+          "candidate": {
+            "read_bytes": 13851,
+            "read_calls": 415,
+            "write_bytes": 6152192,
+            "write_calls": 145
+          }
+        },
+        "candidate_libzstd_mib_s": 618.5651627346308,
+        "candidate_mib_s": 384.926712737506,
+        "candidate_over_baseline": 0.9641246468782464,
+        "candidate_over_libzstd": 0.6222896728224615,
+        "decoded_bytes": 6152192,
+        "encoded_bytes": 2595003,
+        "encoded_sha256": "0d6668e54010a3f6bee18692c441ae97636bfd1c2f246ab8d425428901db2bae",
+        "group": "resident-linear",
+        "libzstd_candidate_process_over_baseline_process": 0.9927435009321497,
+        "paired_ci95": [
+          0.9143886503523508,
+          1.016081119556202
+        ],
+        "retained_bytes": {
+          "baseline": 6695616,
+          "candidate": 6695616
+        }
+      },
+      "resident-linear/65536/zstd/reymont/full/19": {
+        "ab_candidate_over_baseline": 0.8923240432659443,
+        "ba_candidate_over_baseline": 0.93439356577529,
+        "baseline_libzstd_mib_s": 1133.1593410309074,
+        "baseline_mib_s": 820.6565468396391,
+        "baseline_over_libzstd": 0.724219901936329,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 56422,
+            "read_calls": 372,
+            "write_bytes": 6627202,
+            "write_calls": 111
+          },
+          "candidate": {
+            "read_bytes": 56422,
+            "read_calls": 372,
+            "write_bytes": 6627202,
+            "write_calls": 111
+          }
+        },
+        "candidate_libzstd_mib_s": 1080.9641713934564,
+        "candidate_mib_s": 749.3550796070497,
+        "candidate_over_baseline": 0.9131165558756943,
+        "candidate_over_libzstd": 0.6932284153702025,
+        "decoded_bytes": 6627202,
+        "encoded_bytes": 1348458,
+        "encoded_sha256": "b7dbf5ed3f645481dff32f3ede30db512af610cc3fdd7d04c2c82c344928b9b9",
+        "group": "resident-linear",
+        "libzstd_candidate_process_over_baseline_process": 0.9539383670526284,
+        "paired_ci95": [
+          0.8907024350795656,
+          0.9362461228133697
+        ],
+        "retained_bytes": {
+          "baseline": 7170626,
+          "candidate": 7170626
+        }
+      },
+      "resident-linear/65536/zstd/sao/full/19": {
+        "ab_candidate_over_baseline": 1.0605096497506588,
+        "ba_candidate_over_baseline": 1.0124540892450236,
+        "baseline_libzstd_mib_s": 700.6098868285112,
+        "baseline_mib_s": 477.85764129573664,
+        "baseline_over_libzstd": 0.682059517399734,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 81520,
+            "read_calls": 372,
+            "write_bytes": 7251944,
+            "write_calls": 160
+          },
+          "candidate": {
+            "read_bytes": 81520,
+            "read_calls": 372,
+            "write_bytes": 7251944,
+            "write_calls": 160
+          }
+        },
+        "candidate_libzstd_mib_s": 703.5938881144011,
+        "candidate_mib_s": 495.15767697933074,
+        "candidate_over_baseline": 1.0362033254018548,
+        "candidate_over_libzstd": 0.7037549435034609,
+        "decoded_bytes": 7251944,
+        "encoded_bytes": 5000572,
+        "encoded_sha256": "9b94cfeae241f14faa5e83a5001e07bd9e9a226cc234657cda9d677af08eb615",
+        "group": "resident-linear",
+        "libzstd_candidate_process_over_baseline_process": 1.0042591481250682,
+        "paired_ci95": [
+          1.0022793803210228,
+          1.0759836276279795
+        ],
+        "retained_bytes": {
+          "baseline": 7795368,
+          "candidate": 7795368
+        }
+      },
+      "resident-linear/65536/zstd/xml/full/19": {
+        "ab_candidate_over_baseline": 0.9987733474138248,
+        "ba_candidate_over_baseline": 0.9935625460479751,
+        "baseline_libzstd_mib_s": 2178.1857453188986,
+        "baseline_mib_s": 1524.405617042271,
+        "baseline_over_libzstd": 0.69985106656691,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 23562,
+            "read_calls": 566,
+            "write_bytes": 5345280,
+            "write_calls": 104
+          },
+          "candidate": {
+            "read_bytes": 23562,
+            "read_calls": 566,
+            "write_bytes": 5345280,
+            "write_calls": 104
+          }
+        },
+        "candidate_libzstd_mib_s": 2192.9035697397835,
+        "candidate_mib_s": 1518.5588196835874,
+        "candidate_over_baseline": 0.9961645396124772,
+        "candidate_over_libzstd": 0.692487732081983,
+        "decoded_bytes": 5345280,
+        "encoded_bytes": 452941,
+        "encoded_sha256": "975a5b16834c86dc20acb4a021ae9283cc19d36c32016e67ec3c032e66f9f18c",
+        "group": "resident-linear",
+        "libzstd_candidate_process_over_baseline_process": 1.006756918895698,
+        "paired_ci95": [
+          0.9808929063386013,
+          1.009607881163725
+        ],
+        "retained_bytes": {
+          "baseline": 5888704,
+          "candidate": 5888704
+        }
+      },
+      "wrapped-full/65536/zstd/dickens/full/19": {
+        "ab_candidate_over_baseline": 1.002210044353293,
+        "ba_candidate_over_baseline": 1.079370081208724,
+        "baseline_libzstd_mib_s": 805.343714174584,
+        "baseline_mib_s": 595.4352295948487,
+        "baseline_over_libzstd": 0.7393554070327903,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 256,
+            "read_calls": 85,
+            "write_bytes": 10192446,
+            "write_calls": 160
+          },
+          "candidate": {
+            "read_bytes": 256,
+            "read_calls": 85,
+            "write_bytes": 10192446,
+            "write_calls": 160
+          }
+        },
+        "candidate_libzstd_mib_s": 808.809678473889,
+        "candidate_mib_s": 619.2971622677469,
+        "candidate_over_baseline": 1.0400747746973835,
+        "candidate_over_libzstd": 0.765689603809235,
+        "decoded_bytes": 10192446,
+        "encoded_bytes": 2849941,
+        "encoded_sha256": "09f471cd51be114b3f069657a6fc5ef8184a9dd878d03ac921b7ac4bc2c88a96",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 1.0043037081413833,
+        "paired_ci95": [
+          1.003097542782957,
+          1.0758780491220605
+        ],
+        "retained_bytes": {
+          "baseline": 8932032,
+          "candidate": 8932032
+        }
+      },
+      "wrapped-full/65536/zstd/dickens/full/3": {
+        "ab_candidate_over_baseline": 0.9881359636008531,
+        "ba_candidate_over_baseline": 0.9822432141875421,
+        "baseline_libzstd_mib_s": 862.6262122485012,
+        "baseline_mib_s": 608.6018016511074,
+        "baseline_over_libzstd": 0.7055220360910901,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 244,
+            "read_calls": 81,
+            "write_bytes": 10192446,
+            "write_calls": 156
+          },
+          "candidate": {
+            "read_bytes": 244,
+            "read_calls": 81,
+            "write_bytes": 10192446,
+            "write_calls": 156
+          }
+        },
+        "candidate_libzstd_mib_s": 854.0612610988414,
+        "candidate_mib_s": 599.5854773766674,
+        "candidate_over_baseline": 0.9851851830704753,
+        "candidate_over_libzstd": 0.7020403625440597,
+        "decoded_bytes": 10192446,
+        "encoded_bytes": 3663504,
+        "encoded_sha256": "6a96d91aa7f23209b3497e97b22f23f3798cb295d84c4f6a1e7c1dcd27d30871",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 0.9900710747852948,
+        "paired_ci95": [
+          0.9804207417252249,
+          0.9899104079749087
+        ],
+        "retained_bytes": {
+          "baseline": 2640576,
+          "candidate": 2640576
+        }
+      },
+      "wrapped-full/65536/zstd/mozilla/full/19": {
+        "ab_candidate_over_baseline": 1.0164332446845006,
+        "ba_candidate_over_baseline": 1.0182132134502277,
+        "baseline_libzstd_mib_s": 736.7646682476061,
+        "baseline_mib_s": 470.501110033654,
+        "baseline_over_libzstd": 0.6386043336642898,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 261514,
+            "read_calls": 9917,
+            "write_bytes": 51220480,
+            "write_calls": 2324
+          },
+          "candidate": {
+            "read_bytes": 261514,
+            "read_calls": 9917,
+            "write_bytes": 51220480,
+            "write_calls": 2324
+          }
+        },
+        "candidate_libzstd_mib_s": 726.7341167951832,
+        "candidate_mib_s": 478.65152537672105,
+        "candidate_over_baseline": 1.0173228397749885,
+        "candidate_over_libzstd": 0.6586336244781257,
+        "decoded_bytes": 51220480,
+        "encoded_bytes": 15065760,
+        "encoded_sha256": "5ca6ddec0723bee3826757df77001744d948fdf4e2f15ebb5bf7dc1cd6b2c349",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 0.9863856779719358,
+        "paired_ci95": [
+          1.0041211893343742,
+          1.0350506394896688
+        ],
+        "retained_bytes": {
+          "baseline": 8932032,
+          "candidate": 8932032
+        }
+      },
+      "wrapped-full/65536/zstd/mozilla/full/3": {
+        "ab_candidate_over_baseline": 1.0430601173531584,
+        "ba_candidate_over_baseline": 1.026325382791393,
+        "baseline_libzstd_mib_s": 1047.3138715146908,
+        "baseline_mib_s": 674.2338549896771,
+        "baseline_over_libzstd": 0.6437743959359173,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 1009071,
+            "read_calls": 1990,
+            "write_bytes": 51220480,
+            "write_calls": 1730
+          },
+          "candidate": {
+            "read_bytes": 1009071,
+            "read_calls": 1990,
+            "write_bytes": 51220480,
+            "write_calls": 1730
+          }
+        },
+        "candidate_libzstd_mib_s": 1053.6774003538465,
+        "candidate_mib_s": 697.6020701071216,
+        "candidate_over_baseline": 1.0346589168498552,
+        "candidate_over_libzstd": 0.6620641857487429,
+        "decoded_bytes": 51220480,
+        "encoded_bytes": 18227296,
+        "encoded_sha256": "72c3b2ba97b1cebf03e197da161e958c86e85643b840726fabe249370969a076",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 1.0060760475080428,
+        "paired_ci95": [
+          1.0252967389107113,
+          1.0430680911069996
+        ],
+        "retained_bytes": {
+          "baseline": 2640576,
+          "candidate": 2640576
+        }
+      },
+      "wrapped-full/65536/zstd/mr/full/19": {
+        "ab_candidate_over_baseline": 1.0584810570442462,
+        "ba_candidate_over_baseline": 1.0057712115553499,
+        "baseline_libzstd_mib_s": 755.8761071043109,
+        "baseline_mib_s": 527.7364353591397,
+        "baseline_over_libzstd": 0.6981784850705858,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 5881,
+            "read_calls": 416,
+            "write_bytes": 9970564,
+            "write_calls": 257
+          },
+          "candidate": {
+            "read_bytes": 5881,
+            "read_calls": 416,
+            "write_bytes": 9970564,
+            "write_calls": 257
+          }
+        },
+        "candidate_libzstd_mib_s": 736.0349857913326,
+        "candidate_mib_s": 544.5129646453606,
+        "candidate_over_baseline": 1.0317895982959795,
+        "candidate_over_libzstd": 0.7397922315607578,
+        "decoded_bytes": 9970564,
+        "encoded_bytes": 3107144,
+        "encoded_sha256": "a6a1e15d3271ae6d285eedbcd47a6d90a03f47decd29d6aff6e81cc2dca1a374",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 0.9737508288375621,
+        "paired_ci95": [
+          0.9597786880037874,
+          1.083289635988219
+        ],
+        "retained_bytes": {
+          "baseline": 8932032,
+          "candidate": 8932032
+        }
+      },
+      "wrapped-full/65536/zstd/mr/full/3": {
+        "ab_candidate_over_baseline": 1.0687763583812309,
+        "ba_candidate_over_baseline": 1.0447792736489256,
+        "baseline_libzstd_mib_s": 989.1554738854743,
+        "baseline_mib_s": 655.9959794483594,
+        "baseline_over_libzstd": 0.663187938364795,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 1728,
+            "read_calls": 119,
+            "write_bytes": 9970564,
+            "write_calls": 153
+          },
+          "candidate": {
+            "read_bytes": 1728,
+            "read_calls": 119,
+            "write_bytes": 9970564,
+            "write_calls": 153
+          }
+        },
+        "candidate_libzstd_mib_s": 981.7966386296675,
+        "candidate_mib_s": 693.1973138148896,
+        "candidate_over_baseline": 1.0567096987359803,
+        "candidate_over_libzstd": 0.7060497933486639,
+        "decoded_bytes": 9970564,
+        "encoded_bytes": 3547526,
+        "encoded_sha256": "8a0fc9c9684787b888d1dd0ad1f071a3001145e194898057fc03ba6e84725575",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 0.9925604867484575,
+        "paired_ci95": [
+          1.044116075418742,
+          1.0668641215788208
+        ],
+        "retained_bytes": {
+          "baseline": 2640576,
+          "candidate": 2640576
+        }
+      },
+      "wrapped-full/65536/zstd/nci/full/19": {
+        "ab_candidate_over_baseline": 1.0106702635551477,
+        "ba_candidate_over_baseline": 1.055689653640379,
+        "baseline_libzstd_mib_s": 1855.8829323063555,
+        "baseline_mib_s": 1594.8959733337554,
+        "baseline_over_libzstd": 0.8593731563400582,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 778,
+            "read_calls": 259,
+            "write_bytes": 33553445,
+            "write_calls": 512
+          },
+          "candidate": {
+            "read_bytes": 778,
+            "read_calls": 259,
+            "write_bytes": 33553445,
+            "write_calls": 512
+          }
+        },
+        "candidate_libzstd_mib_s": 2007.3946116243758,
+        "candidate_mib_s": 1647.4234292697986,
+        "candidate_over_baseline": 1.032934722272983,
+        "candidate_over_libzstd": 0.8206774192428016,
+        "decoded_bytes": 33553445,
+        "encoded_bytes": 1664984,
+        "encoded_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 1.0816385972846534,
+        "paired_ci95": [
+          1.0172169857765898,
+          1.0477642385951154
+        ],
+        "retained_bytes": {
+          "baseline": 8932032,
+          "candidate": 8932032
+        }
+      },
+      "wrapped-full/65536/zstd/nci/full/3": {
+        "ab_candidate_over_baseline": 1.0451898939841078,
+        "ba_candidate_over_baseline": 1.0355955205929304,
+        "baseline_libzstd_mib_s": 1785.9927820577266,
+        "baseline_mib_s": 1392.4960460323493,
+        "baseline_over_libzstd": 0.7796761890761892,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 778,
+            "read_calls": 259,
+            "write_bytes": 33553445,
+            "write_calls": 512
+          },
+          "candidate": {
+            "read_bytes": 778,
+            "read_calls": 259,
+            "write_bytes": 33553445,
+            "write_calls": 512
+          }
+        },
+        "candidate_libzstd_mib_s": 1793.6597468327218,
+        "candidate_mib_s": 1448.727330457598,
+        "candidate_over_baseline": 1.0403816474635361,
+        "candidate_over_libzstd": 0.8076935065392353,
+        "decoded_bytes": 33553445,
+        "encoded_bytes": 2833843,
+        "encoded_sha256": "183c5f1b703ec2eaac76b4bc8c5c24647b0d5e4725f0cb9f49ccca9f4a228ede",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 1.0042928307729002,
+        "paired_ci95": [
+          1.0363397180687985,
+          1.0447316539441072
+        ],
+        "retained_bytes": {
+          "baseline": 2640576,
+          "candidate": 2640576
+        }
+      },
+      "wrapped-full/65536/zstd/ooffice/full/3": {
+        "ab_candidate_over_baseline": 1.0199147601177398,
+        "ba_candidate_over_baseline": 0.9763027103659034,
+        "baseline_libzstd_mib_s": 854.9129403788924,
+        "baseline_mib_s": 574.2898874867049,
+        "baseline_over_libzstd": 0.6717524795357325,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 316,
+            "read_calls": 105,
+            "write_bytes": 6152192,
+            "write_calls": 139
+          },
+          "candidate": {
+            "read_bytes": 316,
+            "read_calls": 105,
+            "write_bytes": 6152192,
+            "write_calls": 139
+          }
+        },
+        "candidate_libzstd_mib_s": 850.0173272050546,
+        "candidate_mib_s": 573.0669400128768,
+        "candidate_over_baseline": 0.9978705049479816,
+        "candidate_over_libzstd": 0.6741826568373382,
+        "decoded_bytes": 6152192,
+        "encoded_bytes": 3126146,
+        "encoded_sha256": "bb765ca404da9d739a068bc8009d29a6743d74ab564b4be07b7ea45bd173da32",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 0.9942735535484256,
+        "paired_ci95": [
+          0.9798517627431831,
+          1.0137607621572478
+        ],
+        "retained_bytes": {
+          "baseline": 2640576,
+          "candidate": 2640576
+        }
+      },
+      "wrapped-full/65536/zstd/osdb/full/19": {
+        "ab_candidate_over_baseline": 1.0965924251357715,
+        "ba_candidate_over_baseline": 1.0079218658056892,
+        "baseline_libzstd_mib_s": 849.722347669124,
+        "baseline_mib_s": 665.0317958281425,
+        "baseline_over_libzstd": 0.7826459991930227,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 262,
+            "read_calls": 87,
+            "write_bytes": 10085684,
+            "write_calls": 160
+          },
+          "candidate": {
+            "read_bytes": 262,
+            "read_calls": 87,
+            "write_bytes": 10085684,
+            "write_calls": 160
+          }
+        },
+        "candidate_libzstd_mib_s": 868.2831669719318,
+        "candidate_mib_s": 699.1630433028836,
+        "candidate_over_baseline": 1.0513227302647044,
+        "candidate_over_libzstd": 0.8052246892464342,
+        "decoded_bytes": 10085684,
+        "encoded_bytes": 3100173,
+        "encoded_sha256": "85afd6b090b71854b422e9ec7b654a3549bf28c7ad12f3e06bfa2d14479c5046",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 1.0218433931433275,
+        "paired_ci95": [
+          0.9913352331938226,
+          1.1084897641687612
+        ],
+        "retained_bytes": {
+          "baseline": 8932032,
+          "candidate": 8932032
+        }
+      },
+      "wrapped-full/65536/zstd/osdb/full/3": {
+        "ab_candidate_over_baseline": 1.0364292079368116,
+        "ba_candidate_over_baseline": 1.0145653326186883,
+        "baseline_libzstd_mib_s": 1264.5902619314452,
+        "baseline_mib_s": 954.1339763923031,
+        "baseline_over_libzstd": 0.7545004932546505,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 241,
+            "read_calls": 80,
+            "write_bytes": 10085684,
+            "write_calls": 154
+          },
+          "candidate": {
+            "read_bytes": 241,
+            "read_calls": 80,
+            "write_bytes": 10085684,
+            "write_calls": 154
+          }
+        },
+        "candidate_libzstd_mib_s": 1251.6350536416742,
+        "candidate_mib_s": 978.4061912528528,
+        "candidate_over_baseline": 1.0254390006656344,
+        "candidate_over_libzstd": 0.7817024526487552,
+        "decoded_bytes": 10085684,
+        "encoded_bytes": 3501457,
+        "encoded_sha256": "c15db38c188a2ed93ee185e09bce6ea2c0a89b0d370623bb52e4524c4fa58308",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 0.9897554103651057,
+        "paired_ci95": [
+          1.0157499466622242,
+          1.035704040828403
+        ],
+        "retained_bytes": {
+          "baseline": 2640576,
+          "candidate": 2640576
+        }
+      },
+      "wrapped-full/65536/zstd/reymont/full/3": {
+        "ab_candidate_over_baseline": 1.0430045259033025,
+        "ba_candidate_over_baseline": 1.0562210572387274,
+        "baseline_libzstd_mib_s": 983.1877284261229,
+        "baseline_mib_s": 708.3161696031207,
+        "baseline_over_libzstd": 0.7204282042219812,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 163,
+            "read_calls": 54,
+            "write_bytes": 6627202,
+            "write_calls": 102
+          },
+          "candidate": {
+            "read_bytes": 163,
+            "read_calls": 54,
+            "write_bytes": 6627202,
+            "write_calls": 102
+          }
+        },
+        "candidate_libzstd_mib_s": 984.5321710423715,
+        "candidate_mib_s": 743.4429771870946,
+        "candidate_over_baseline": 1.0495919888482208,
+        "candidate_over_libzstd": 0.7551230920163592,
+        "decoded_bytes": 6627202,
+        "encoded_bytes": 1937973,
+        "encoded_sha256": "a3c21e6dac5ed39dcd27f08fda78067ee5dca81b2ae6c7d54c77e0fb37f48a8c",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 1.0013674322587416,
+        "paired_ci95": [
+          1.031130438123723,
+          1.0697996110881647
+        ],
+        "retained_bytes": {
+          "baseline": 2640576,
+          "candidate": 2640576
+        }
+      },
+      "wrapped-full/65536/zstd/samba/full/19": {
+        "ab_candidate_over_baseline": 1.0050345738558486,
+        "ba_candidate_over_baseline": 1.0037519580641108,
+        "baseline_libzstd_mib_s": 1355.04840525002,
+        "baseline_mib_s": 924.5700962225225,
+        "baseline_over_libzstd": 0.6823151797680098,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 191792,
+            "read_calls": 4291,
+            "write_bytes": 21606400,
+            "write_calls": 546
+          },
+          "candidate": {
+            "read_bytes": 191792,
+            "read_calls": 4291,
+            "write_bytes": 21606400,
+            "write_calls": 546
+          }
+        },
+        "candidate_libzstd_mib_s": 1360.7906663181786,
+        "candidate_mib_s": 928.6317892588146,
+        "candidate_over_baseline": 1.0043930612215206,
+        "candidate_over_libzstd": 0.682420751585081,
+        "decoded_bytes": 21606400,
+        "encoded_bytes": 3897788,
+        "encoded_sha256": "39f4b595883f1c9b573fd1512e55c208b86909d1db97688c548f5cc6bff25fde",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 1.0042376796621513,
+        "paired_ci95": [
+          0.9999248307204907,
+          1.008596986335479
+        ],
+        "retained_bytes": {
+          "baseline": 8932032,
+          "candidate": 8932032
+        }
+      },
+      "wrapped-full/65536/zstd/samba/full/3": {
+        "ab_candidate_over_baseline": 1.0174476451414523,
+        "ba_candidate_over_baseline": 1.0355623536132499,
+        "baseline_libzstd_mib_s": 1411.4602149758528,
+        "baseline_mib_s": 968.0752669107542,
+        "baseline_over_libzstd": 0.6858679094453372,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 318252,
+            "read_calls": 706,
+            "write_bytes": 21606400,
+            "write_calls": 527
+          },
+          "candidate": {
+            "read_bytes": 318252,
+            "read_calls": 706,
+            "write_bytes": 21606400,
+            "write_calls": 527
+          }
+        },
+        "candidate_libzstd_mib_s": 1412.9182308805835,
+        "candidate_mib_s": 993.695417449356,
+        "candidate_over_baseline": 1.0264650398727377,
+        "candidate_over_libzstd": 0.7032929406184021,
+        "decoded_bytes": 21606400,
+        "encoded_bytes": 4955117,
+        "encoded_sha256": "5aa41100313f82c7f77f0bfdf4da145a93e9ab395e2f0eb05ce0362cfff2c1ec",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 1.001032984060947,
+        "paired_ci95": [
+          1.0061764897064198,
+          1.0612443385597312
+        ],
+        "retained_bytes": {
+          "baseline": 2640576,
+          "candidate": 2640576
+        }
+      },
+      "wrapped-full/65536/zstd/sao/full/3": {
+        "ab_candidate_over_baseline": 1.0173507364712246,
+        "ba_candidate_over_baseline": 1.0329953280241346,
+        "baseline_libzstd_mib_s": 829.9966686069689,
+        "baseline_mib_s": 545.4817919733492,
+        "baseline_over_libzstd": 0.6572096161408246,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 928,
+            "read_calls": 309,
+            "write_bytes": 7251944,
+            "write_calls": 308
+          },
+          "candidate": {
+            "read_bytes": 928,
+            "read_calls": 309,
+            "write_bytes": 7251944,
+            "write_calls": 308
+          }
+        },
+        "candidate_libzstd_mib_s": 828.0163836802934,
+        "candidate_mib_s": 559.1969437074201,
+        "candidate_over_baseline": 1.0251431888944529,
+        "candidate_over_libzstd": 0.675345264573089,
+        "decoded_bytes": 7251944,
+        "encoded_bytes": 5527504,
+        "encoded_sha256": "ec78b8b8e9b0beb9c61083f508f10a193555e99fc77e87b137434892eb47d9f8",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 0.9976141049698439,
+        "paired_ci95": [
+          1.0141902300751247,
+          1.0396688503720293
+        ],
+        "retained_bytes": {
+          "baseline": 2640576,
+          "candidate": 2640576
+        }
+      },
+      "wrapped-full/65536/zstd/webster/full/19": {
+        "ab_candidate_over_baseline": 1.1337926345410925,
+        "ba_candidate_over_baseline": 0.9373154413077603,
+        "baseline_libzstd_mib_s": 769.9164067295294,
+        "baseline_mib_s": 604.2483759492683,
+        "baseline_over_libzstd": 0.784823353117009,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 976,
+            "read_calls": 325,
+            "write_bytes": 41458703,
+            "write_calls": 638
+          },
+          "candidate": {
+            "read_bytes": 976,
+            "read_calls": 325,
+            "write_bytes": 41458703,
+            "write_calls": 638
+          }
+        },
+        "candidate_libzstd_mib_s": 783.2495755330606,
+        "candidate_mib_s": 622.9098427443496,
+        "candidate_over_baseline": 1.0308837682281997,
+        "candidate_over_libzstd": 0.7952890907351112,
+        "decoded_bytes": 41458703,
+        "encoded_bytes": 8679359,
+        "encoded_sha256": "782968a9b16826fdf132ec6afede3f444791d56e94e81474b77e08eba949b036",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 1.0173176836952575,
+        "paired_ci95": [
+          0.99215848369937,
+          1.0736417807261518
+        ],
+        "retained_bytes": {
+          "baseline": 8932032,
+          "candidate": 8932032
+        }
+      },
+      "wrapped-full/65536/zstd/webster/full/3": {
+        "ab_candidate_over_baseline": 0.9780677031530554,
+        "ba_candidate_over_baseline": 0.9770284203784508,
+        "baseline_libzstd_mib_s": 1006.8879255335382,
+        "baseline_mib_s": 721.6795765100951,
+        "baseline_over_libzstd": 0.716742706123609,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 961,
+            "read_calls": 320,
+            "write_bytes": 41458703,
+            "write_calls": 633
+          },
+          "candidate": {
+            "read_bytes": 961,
+            "read_calls": 320,
+            "write_bytes": 41458703,
+            "write_calls": 633
+          }
+        },
+        "candidate_libzstd_mib_s": 1005.3131531919853,
+        "candidate_mib_s": 705.4763715589356,
+        "candidate_over_baseline": 0.9775479236512188,
+        "candidate_over_libzstd": 0.7017478775831857,
+        "decoded_bytes": 41458703,
+        "encoded_bytes": 12096850,
+        "encoded_sha256": "e6dbbbb293d62e18f6a4accb89037f11edb5f31b67d28c688c98faa4fc3f4f86",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 0.9984360003714232,
+        "paired_ci95": [
+          0.9649151758583766,
+          0.9868623267589244
+        ],
+        "retained_bytes": {
+          "baseline": 2640576,
+          "candidate": 2640576
+        }
+      },
+      "wrapped-full/65536/zstd/x-ray/full/19": {
+        "ab_candidate_over_baseline": 1.032769793514776,
+        "ba_candidate_over_baseline": 1.2190990860003266,
+        "baseline_libzstd_mib_s": 494.7184844536411,
+        "baseline_mib_s": 357.1454733014884,
+        "baseline_over_libzstd": 0.7219165738185706,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 235,
+            "read_calls": 78,
+            "write_bytes": 8474240,
+            "write_calls": 138
+          },
+          "candidate": {
+            "read_bytes": 235,
+            "read_calls": 78,
+            "write_bytes": 8474240,
+            "write_calls": 138
+          }
+        },
+        "candidate_libzstd_mib_s": 503.02047405908246,
+        "candidate_mib_s": 400.74343493875034,
+        "candidate_over_baseline": 1.1220733983668847,
+        "candidate_over_libzstd": 0.7966742023539998,
+        "decoded_bytes": 8474240,
+        "encoded_bytes": 5129823,
+        "encoded_sha256": "eaf891ca1c5b18a59d61659b434803f945f245cca430bd6c3fd49b665fb143be",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 1.016781239970465,
+        "paired_ci95": [
+          1.0603864183505745,
+          1.1780484707982772
+        ],
+        "retained_bytes": {
+          "baseline": 8932032,
+          "candidate": 8932032
+        }
+      },
+      "wrapped-full/65536/zstd/x-ray/full/3": {
+        "ab_candidate_over_baseline": 1.084451675816305,
+        "ba_candidate_over_baseline": 1.1327521805860767,
+        "baseline_libzstd_mib_s": 745.0509450414733,
+        "baseline_mib_s": 572.3461528352823,
+        "baseline_over_libzstd": 0.7681973382416455,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 208,
+            "read_calls": 69,
+            "write_bytes": 8474240,
+            "write_calls": 131
+          },
+          "candidate": {
+            "read_bytes": 208,
+            "read_calls": 69,
+            "write_bytes": 8474240,
+            "write_calls": 131
+          }
+        },
+        "candidate_libzstd_mib_s": 756.3162247273314,
+        "candidate_mib_s": 634.3534753124707,
+        "candidate_over_baseline": 1.108338847339181,
+        "candidate_over_libzstd": 0.8387410643493323,
+        "decoded_bytes": 8474240,
+        "encoded_bytes": 6085208,
+        "encoded_sha256": "efcfe6e3414d92b82170534bfedfedb928d3a90307abfc267380b66343ee572b",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 1.0151201468313433,
+        "paired_ci95": [
+          1.0884051137570254,
+          1.126427619175012
+        ],
+        "retained_bytes": {
+          "baseline": 2640576,
+          "candidate": 2640576
+        }
+      },
+      "wrapped-full/65536/zstd/xml/full/3": {
+        "ab_candidate_over_baseline": 1.0089273878618787,
+        "ba_candidate_over_baseline": 1.0100077418647873,
+        "baseline_libzstd_mib_s": 1798.3537828326596,
+        "baseline_mib_s": 1330.3742025321064,
+        "baseline_over_libzstd": 0.7397733500671823,
+        "callbacks": {
+          "baseline": {
+            "read_bytes": 4006,
+            "read_calls": 117,
+            "write_bytes": 5345280,
+            "write_calls": 86
+          },
+          "candidate": {
+            "read_bytes": 4006,
+            "read_calls": 117,
+            "write_bytes": 5345280,
+            "write_calls": 86
+          }
+        },
+        "candidate_libzstd_mib_s": 1807.7056337127274,
+        "candidate_mib_s": 1342.9694143117117,
+        "candidate_over_baseline": 1.0094674203360476,
+        "candidate_over_libzstd": 0.7429137738280294,
+        "decoded_bytes": 5345280,
+        "encoded_bytes": 635299,
+        "encoded_sha256": "025e800f94e47b35fc49f53b7e9e19f60547dea7fe91ab0ae0bf9c6ab9289ad7",
+        "group": "wrapped-full",
+        "libzstd_candidate_process_over_baseline_process": 1.0052002286587556,
+        "paired_ci95": [
+          1.0055973335235218,
+          1.0142490679204879
+        ],
+        "retained_bytes": {
+          "baseline": 2640576,
+          "candidate": 2640576
+        }
+      }
+    },
+    "sibling_cpu": 3
+  },
+  "phase_samples": {
+    "matched_copy_hot_spot": {
+      "linear": {
+        "instruction": "mov    %r8d,(%rax)",
+        "pc": "0x1363ad5",
+        "periods": 1177678818,
+        "share": 0.6431001588399683,
+        "total_memcpy_periods": 1831252569
+      },
+      "wrapped": {
+        "instruction": "mov    %r8d,(%rax)",
+        "pc": "0x1363ad5",
+        "periods": 266268362,
+        "share": 0.45119939218745253,
+        "total_memcpy_periods": 590134576
+      }
+    },
+    "newer_test_group_cores": [
+      1,
+      4,
+      6,
+      9,
+      12,
+      14
+    ],
+    "profiles": {
+      "initial": {
+        "cpu": 15,
+        "runs": {
+          "linear-1-baseline": {
+            "label": "linear",
+            "pass": 1,
+            "percent_by_phase": {
+              "copy_unattributed": 0.8905705330109154,
+              "executor_checks": 0.48449824774008726,
+              "harness_or_unattributed": 1.0981887930659087,
+              "huffman": 5.0350309654370795,
+              "literal_copy": 2.7193339546295534,
+              "match_copy": 20.463220587881768,
+              "reference_copy": 1.352231704289018,
+              "reference_decode": 25.503482104242202,
+              "reference_huffman": 3.6043479596082757,
+              "reference_output_delivery": 1.7594885893088612,
+              "reference_tables": 0.94657907085156,
+              "sequence_decode": 29.18151472875842,
+              "source_reads": 0.09592417660763866,
+              "table_preparation": 2.527536725488447,
+              "verification": 1.8844506790331215,
+              "vort_output_delivery": 1.5517921255315177,
+              "vort_unattributed": 0.9018090545156281
+            },
+            "qualified": true,
+            "role": "baseline",
+            "sample_count": 9451,
+            "sample_periods": {
+              "copy_unattributed": 123819853,
+              "executor_checks": 67361876,
+              "harness_or_unattributed": 152685913,
+              "huffman": 700042019,
+              "literal_copy": 378080700,
+              "match_copy": 2845089604,
+              "reference_copy": 188006592,
+              "reference_decode": 3545858849,
+              "reference_huffman": 501128005,
+              "reference_output_delivery": 244629269,
+              "reference_tables": 131606961,
+              "sequence_decode": 4057231550,
+              "source_reads": 13336751,
+              "table_preparation": 351414306,
+              "verification": 262003286,
+              "vort_output_delivery": 215752336,
+              "vort_unattributed": 125382393
+            },
+            "sibling_busy": 0.009852216748768473
+          },
+          "linear-1-candidate": {
+            "label": "linear",
+            "pass": 1,
+            "percent_by_phase": {
+              "copy_unattributed": 1.113282089789941,
+              "executor_checks": 1.1520627803487478,
+              "harness_or_unattributed": 1.3259966854511787,
+              "huffman": 5.9217712114507455,
+              "literal_copy": 2.0653478700106866,
+              "match_copy": 20.017419879293836,
+              "reference_copy": 1.7386688936240873,
+              "reference_decode": 30.090309694273458,
+              "reference_huffman": 5.047661501077099,
+              "reference_output_delivery": 1.9121604918717,
+              "reference_tables": 1.1713072044701334,
+              "sequence_decode": 19.405167185424627,
+              "source_reads": 0.19342298154078277,
+              "table_preparation": 2.9036934936967724,
+              "verification": 2.298490886083599,
+              "vort_output_delivery": 2.1184879766406053,
+              "vort_unattributed": 1.524749174952
+            },
+            "qualified": true,
+            "role": "candidate",
+            "sample_count": 7794,
+            "sample_periods": {
+              "copy_unattributed": 127417603,
+              "executor_checks": 131856139,
+              "harness_or_unattributed": 151763260,
+              "huffman": 677759842,
+              "literal_copy": 236383642,
+              "match_copy": 2291038078,
+              "reference_copy": 198994509,
+              "reference_decode": 3443902646,
+              "reference_huffman": 577716048,
+              "reference_output_delivery": 218851007,
+              "reference_tables": 134058706,
+              "sequence_decode": 2220964400,
+              "source_reads": 22137689,
+              "table_preparation": 332334157,
+              "verification": 263067377,
+              "vort_output_delivery": 242465645,
+              "vort_unattributed": 174510923
+            },
+            "sibling_busy": 0.006578947368421052
+          },
+          "linear-2-baseline": {
+            "label": "linear",
+            "pass": 2,
+            "percent_by_phase": {
+              "copy_unattributed": 1.0424579780257237,
+              "executor_checks": 0.732054627801589,
+              "harness_or_unattributed": 0.9820219154889771,
+              "huffman": 4.656690980874885,
+              "literal_copy": 2.997771879947157,
+              "match_copy": 22.673864493550038,
+              "reference_copy": 1.3486550940404767,
+              "reference_decode": 24.09968064082438,
+              "reference_huffman": 3.5712443146971777,
+              "reference_output_delivery": 1.6409905274681311,
+              "reference_tables": 0.7651528198951818,
+              "sequence_decode": 28.804682626253886,
+              "source_reads": 0.12376260103231777,
+              "table_preparation": 2.4632562134505407,
+              "verification": 1.7794077472364858,
+              "vort_output_delivery": 1.3888571507568417,
+              "vort_unattributed": 0.9294483886562063
+            },
+            "qualified": false,
+            "role": "baseline",
+            "sample_count": 10536,
+            "sample_periods": {
+              "copy_unattributed": 163920983,
+              "executor_checks": 115111704,
+              "harness_or_unattributed": 154417733,
+              "huffman": 732239936,
+              "literal_copy": 471383714,
+              "match_copy": 3565344824,
+              "reference_copy": 212068854,
+              "reference_decode": 3789546844,
+              "reference_huffman": 561559210,
+              "reference_output_delivery": 258037049,
+              "reference_tables": 120316219,
+              "sequence_decode": 4529383429,
+              "source_reads": 19461012,
+              "table_preparation": 387333963,
+              "verification": 279802422,
+              "vort_output_delivery": 218390414,
+              "vort_unattributed": 146150825
+            },
+            "sibling_busy": 0.15594059405940594
+          },
+          "linear-2-candidate": {
+            "label": "linear",
+            "pass": 2,
+            "percent_by_phase": {
+              "copy_unattributed": 1.2061848756283644,
+              "executor_checks": 0.967716770052455,
+              "harness_or_unattributed": 1.3971924541949379,
+              "huffman": 5.081141676615473,
+              "literal_copy": 1.5924662162059111,
+              "match_copy": 18.605702549762473,
+              "reference_copy": 1.6639120285438735,
+              "reference_decode": 29.897304462695264,
+              "reference_huffman": 4.072208776365774,
+              "reference_other": 0.012273386960771586,
+              "reference_output_delivery": 1.9202405145767587,
+              "reference_tables": 0.9579929342845998,
+              "sequence_decode": 23.49577339366978,
+              "source_reads": 0.11006229696091713,
+              "table_preparation": 3.137011651435611,
+              "verification": 2.1730161288742176,
+              "vort_output_delivery": 1.9386212984928906,
+              "vort_unattributed": 1.7711785846799302
+            },
+            "qualified": true,
+            "role": "candidate",
+            "sample_count": 8198,
+            "sample_periods": {
+              "copy_unattributed": 146467975,
+              "executor_checks": 117510606,
+              "harness_or_unattributed": 169662175,
+              "huffman": 617007017,
+              "literal_copy": 193374421,
+              "match_copy": 2259305046,
+              "reference_copy": 202050142,
+              "reference_decode": 3630453118,
+              "reference_huffman": 494491504,
+              "reference_other": 1490367,
+              "reference_output_delivery": 233176311,
+              "reference_tables": 116329833,
+              "sequence_decode": 2853110182,
+              "source_reads": 13364951,
+              "table_preparation": 380929784,
+              "verification": 263871052,
+              "vort_output_delivery": 235408304,
+              "vort_unattributed": 215075604
+            },
+            "sibling_busy": 0.009836065573770493
+          },
+          "wrapped-1-baseline": {
+            "label": "wrapped",
+            "pass": 1,
+            "percent_by_phase": {
+              "copy_unattributed": 0.9982040463434942,
+              "executor_checks": 0.5124922445817479,
+              "harness_or_unattributed": 1.6715494816346443,
+              "huffman": 15.493846079521342,
+              "literal_copy": 3.006674074682884,
+              "match_copy": 9.098482319456396,
+              "reference_copy": 1.718538614273969,
+              "reference_decode": 17.129038084749958,
+              "reference_huffman": 11.763086248165717,
+              "reference_other": 0.013368384175754311,
+              "reference_output_delivery": 2.332589976565912,
+              "reference_tables": 1.4801606977603101,
+              "sequence_decode": 21.63645239703974,
+              "source_reads": 0.5173453487035451,
+              "table_preparation": 5.660807522762449,
+              "verification": 2.3654153056428115,
+              "vort_output_delivery": 1.870096247668485,
+              "vort_unattributed": 2.7318529262708395
+            },
+            "qualified": false,
+            "role": "baseline",
+            "sample_count": 7589,
+            "sample_periods": {
+              "copy_unattributed": 113386389,
+              "executor_checks": 58214195,
+              "harness_or_unattributed": 189871961,
+              "huffman": 1759952051,
+              "literal_copy": 341529287,
+              "match_copy": 1033500174,
+              "reference_copy": 195209475,
+              "reference_decode": 1945694152,
+              "reference_huffman": 1336173579,
+              "reference_other": 1518520,
+              "reference_output_delivery": 264959810,
+              "reference_tables": 168132034,
+              "sequence_decode": 2457693111,
+              "source_reads": 58765461,
+              "table_preparation": 643013346,
+              "verification": 268688452,
+              "vort_output_delivery": 212424966,
+              "vort_unattributed": 310312245
+            },
+            "sibling_busy": 0.0891089108910891
+          },
+          "wrapped-1-candidate": {
+            "label": "wrapped",
+            "pass": 1,
+            "percent_by_phase": {
+              "copy_unattributed": 1.0556291123731238,
+              "executor_checks": 0.957662722538509,
+              "harness_or_unattributed": 1.5627189573035252,
+              "huffman": 17.269539171366798,
+              "literal_copy": 2.5470747623099417,
+              "match_copy": 8.893512433218678,
+              "reference_copy": 1.6887994972250107,
+              "reference_decode": 19.16711598353958,
+              "reference_huffman": 12.803111507790826,
+              "reference_output_delivery": 2.4234817444921966,
+              "reference_tables": 1.9820017872418119,
+              "sequence_decode": 14.670872400130644,
+              "source_reads": 0.5246924823855892,
+              "table_preparation": 6.340839488540359,
+              "verification": 2.6804891106775566,
+              "vort_output_delivery": 2.005914228828913,
+              "vort_unattributed": 3.4265446100369354
+            },
+            "qualified": true,
+            "role": "candidate",
+            "sample_count": 6849,
+            "sample_periods": {
+              "copy_unattributed": 105761427,
+              "executor_checks": 95946365,
+              "harness_or_unattributed": 156565772,
+              "huffman": 1730201531,
+              "literal_copy": 255186465,
+              "match_copy": 891023708,
+              "reference_copy": 169197536,
+              "reference_decode": 1920316060,
+              "reference_huffman": 1282718833,
+              "reference_output_delivery": 242803921,
+              "reference_tables": 198572903,
+              "sequence_decode": 1469846163,
+              "source_reads": 52567919,
+              "table_preparation": 635276372,
+              "verification": 268552989,
+              "vort_output_delivery": 200968644,
+              "vort_unattributed": 343298838
+            },
+            "sibling_busy": 0.006578947368421052
+          },
+          "wrapped-2-baseline": {
+            "label": "wrapped",
+            "pass": 2,
+            "percent_by_phase": {
+              "copy_unattributed": 1.0970311904727632,
+              "executor_checks": 0.387098061081257,
+              "harness_or_unattributed": 1.4331145690618967,
+              "huffman": 15.868520583387976,
+              "literal_copy": 3.237241341422481,
+              "match_copy": 8.437536186741367,
+              "reference_copy": 1.691724461008575,
+              "reference_decode": 18.14595305454331,
+              "reference_huffman": 11.956124944992236,
+              "reference_output_delivery": 2.241349714007689,
+              "reference_tables": 1.9295252119294313,
+              "sequence_decode": 20.983583342670087,
+              "source_reads": 0.3928956669454687,
+              "table_preparation": 5.554350541314339,
+              "verification": 2.3310342459453386,
+              "vort_output_delivery": 2.0086780139398646,
+              "vort_unattributed": 2.304238870535922
+            },
+            "qualified": false,
+            "role": "baseline",
+            "sample_count": 7829,
+            "sample_periods": {
+              "copy_unattributed": 125784747,
+              "executor_checks": 44384364,
+              "harness_or_unattributed": 164319807,
+              "huffman": 1819472285,
+              "literal_copy": 371179586,
+              "match_copy": 967441367,
+              "reference_copy": 193971817,
+              "reference_decode": 2080600929,
+              "reference_huffman": 1370880030,
+              "reference_output_delivery": 256991423,
+              "reference_tables": 221237867,
+              "sequence_decode": 2405961421,
+              "source_reads": 45049113,
+              "table_preparation": 636857533,
+              "verification": 267274582,
+              "vort_output_delivery": 230313466,
+              "vort_unattributed": 264202245
+            },
+            "sibling_busy": 0.07516339869281045
+          },
+          "wrapped-2-candidate": {
+            "label": "wrapped",
+            "pass": 2,
+            "percent_by_phase": {
+              "copy_unattributed": 1.2674205751541074,
+              "executor_checks": 0.7317564539381707,
+              "harness_or_unattributed": 1.66522359221756,
+              "huffman": 18.518290318639263,
+              "literal_copy": 2.552795380952318,
+              "match_copy": 8.627955268115278,
+              "reference_copy": 1.676344360531374,
+              "reference_decode": 18.902513688120486,
+              "reference_huffman": 12.732813984199943,
+              "reference_output_delivery": 2.829840813647213,
+              "reference_tables": 1.6849153727200317,
+              "sequence_decode": 13.836438295262484,
+              "source_reads": 0.5033352133812716,
+              "table_preparation": 6.3162581835132166,
+              "verification": 2.695562541855051,
+              "vort_output_delivery": 2.1554671636288485,
+              "vort_unattributed": 3.303068794123383
+            },
+            "qualified": true,
+            "role": "candidate",
+            "sample_count": 6731,
+            "sample_periods": {
+              "copy_unattributed": 126397777,
+              "executor_checks": 72976872,
+              "harness_or_unattributed": 166070020,
+              "huffman": 1846798747,
+              "literal_copy": 254586100,
+              "match_copy": 860451840,
+              "reference_copy": 167179076,
+              "reference_decode": 1885116714,
+              "reference_huffman": 1269822673,
+              "reference_output_delivery": 282215387,
+              "reference_tables": 168033849,
+              "sequence_decode": 1379885317,
+              "source_reads": 50196796,
+              "table_preparation": 629910078,
+              "verification": 268824035,
+              "vort_output_delivery": 214961208,
+              "vort_unattributed": 329409638
+            },
+            "sibling_busy": 0.0033003300330033004
+          }
+        },
+        "sibling_cpu": 7
+      },
+      "retry": {
+        "cpu": 5,
+        "runs": {
+          "linear-1-baseline": {
+            "label": "linear",
+            "pass": 1,
+            "percent_by_phase": {
+              "copy_unattributed": 0.7287588743940587,
+              "executor_checks": 0.690459360408334,
+              "harness_or_unattributed": 1.2073490265373443,
+              "huffman": 6.006984351620393,
+              "literal_copy": 2.70182677631166,
+              "match_copy": 16.426691201648232,
+              "reference_copy": 1.7683910599276185,
+              "reference_decode": 25.00988322875778,
+              "reference_huffman": 3.5483002517112547,
+              "reference_output_delivery": 1.7339455576184055,
+              "reference_tables": 1.0315306354591152,
+              "sequence_decode": 31.539291548747713,
+              "source_reads": 0.21807038608371976,
+              "table_preparation": 2.5667276582107568,
+              "verification": 2.097511172311085,
+              "vort_output_delivery": 1.7051852572757293,
+              "vort_unattributed": 1.0190936529768033
+            },
+            "qualified": true,
+            "role": "baseline",
+            "sample_count": 8291,
+            "sample_periods": {
+              "copy_unattributed": 91445158,
+              "executor_checks": 86639309,
+              "harness_or_unattributed": 151498975,
+              "huffman": 753760472,
+              "literal_copy": 339027057,
+              "match_copy": 2061232357,
+              "reference_copy": 221898910,
+              "reference_decode": 3138257116,
+              "reference_huffman": 445243123,
+              "reference_output_delivery": 217576665,
+              "reference_tables": 129437164,
+              "sequence_decode": 3957571702,
+              "source_reads": 27363620,
+              "table_preparation": 322074728,
+              "verification": 263197125,
+              "vort_output_delivery": 213967803,
+              "vort_unattributed": 127876563
+            },
+            "sibling_busy": 0.006622516556291391
+          },
+          "linear-1-candidate": {
+            "label": "linear",
+            "pass": 1,
+            "percent_by_phase": {
+              "copy_unattributed": 1.2157310189949497,
+              "executor_checks": 1.2535251670941212,
+              "harness_or_unattributed": 1.4300487172598841,
+              "huffman": 6.01689679731275,
+              "literal_copy": 2.2584053347882524,
+              "match_copy": 19.630043225278612,
+              "reference_copy": 2.0097981134271325,
+              "reference_decode": 29.0690072190859,
+              "reference_huffman": 4.7497791117208426,
+              "reference_output_delivery": 1.9853565268351303,
+              "reference_tables": 1.1427396352700263,
+              "sequence_decode": 20.11786975754167,
+              "source_reads": 0.1933151878460899,
+              "table_preparation": 3.091821343854499,
+              "verification": 2.3744492731121167,
+              "vort_output_delivery": 1.959833967629092,
+              "vort_unattributed": 1.5013796029489261
+            },
+            "qualified": true,
+            "role": "candidate",
+            "sample_count": 7306,
+            "sample_periods": {
+              "copy_unattributed": 134483951,
+              "executor_checks": 138664733,
+              "harness_or_unattributed": 158191737,
+              "huffman": 665588063,
+              "literal_copy": 249824400,
+              "match_copy": 2171471921,
+              "reference_copy": 222323513,
+              "reference_decode": 3215608454,
+              "reference_huffman": 525419728,
+              "reference_output_delivery": 219619789,
+              "reference_tables": 126409657,
+              "sequence_decode": 2225435206,
+              "source_reads": 21384492,
+              "table_preparation": 342016732,
+              "verification": 262661160,
+              "vort_output_delivery": 216796488,
+              "vort_unattributed": 166082347
+            },
+            "sibling_busy": 0.006557377049180328
+          },
+          "wrapped-1-baseline": {
+            "label": "wrapped",
+            "pass": 1,
+            "percent_by_phase": {
+              "copy_unattributed": 1.0294476339765914,
+              "executor_checks": 0.34482849257242754,
+              "harness_or_unattributed": 1.4493263447765923,
+              "huffman": 16.37773073650598,
+              "literal_copy": 3.0579316128839213,
+              "match_copy": 7.917116090899986,
+              "reference_copy": 1.4515357871158185,
+              "reference_decode": 17.220145585108938,
+              "reference_huffman": 11.888418460027516,
+              "reference_other": 0.013900293387917985,
+              "reference_output_delivery": 1.9597503553829787,
+              "reference_tables": 1.725648599012407,
+              "sequence_decode": 22.585962931234015,
+              "source_reads": 0.49592657458433387,
+              "table_preparation": 5.720796479107886,
+              "verification": 2.4396867103245663,
+              "vort_output_delivery": 1.7546783663967829,
+              "vort_unattributed": 2.5671689467013397
+            },
+            "qualified": true,
+            "role": "baseline",
+            "sample_count": 7276,
+            "sample_periods": {
+              "copy_unattributed": 112870848,
+              "executor_checks": 37807736,
+              "harness_or_unattributed": 158907251,
+              "huffman": 1795689548,
+              "literal_copy": 335278185,
+              "match_copy": 868049600,
+              "reference_copy": 159149499,
+              "reference_decode": 1888053720,
+              "reference_huffman": 1303471715,
+              "reference_other": 1524058,
+              "reference_output_delivery": 214871235,
+              "reference_tables": 189203816,
+              "sequence_decode": 2476373450,
+              "source_reads": 54374454,
+              "table_preparation": 627240404,
+              "verification": 267492487,
+              "vort_output_delivery": 192386702,
+              "vort_unattributed": 281469913
+            },
+            "sibling_busy": 0.006600660066006601
+          },
+          "wrapped-1-candidate": {
+            "label": "wrapped",
+            "pass": 1,
+            "percent_by_phase": {
+              "copy_unattributed": 0.954117558396063,
+              "executor_checks": 0.9549920844330894,
+              "harness_or_unattributed": 1.5120619222374634,
+              "huffman": 17.260127715719115,
+              "literal_copy": 2.7639011350066913,
+              "match_copy": 8.480834026885042,
+              "reference_copy": 1.9699906854218197,
+              "reference_decode": 18.69712235726731,
+              "reference_huffman": 13.106547536775686,
+              "reference_output_delivery": 2.1499906976537764,
+              "reference_tables": 1.9824983584499978,
+              "sequence_decode": 15.232084541419121,
+              "source_reads": 0.5392330223723992,
+              "table_preparation": 6.1114207923675075,
+              "verification": 2.7291280124309436,
+              "vort_output_delivery": 1.973452729047102,
+              "vort_unattributed": 3.5824968241168706
+            },
+            "qualified": true,
+            "role": "candidate",
+            "sample_count": 6544,
+            "sample_periods": {
+              "copy_unattributed": 94008057,
+              "executor_checks": 94094223,
+              "harness_or_unattributed": 148981645,
+              "huffman": 1700619652,
+              "literal_copy": 272323859,
+              "match_copy": 835606390,
+              "reference_copy": 194100816,
+              "reference_decode": 1842205008,
+              "reference_huffman": 1291372386,
+              "reference_output_delivery": 211836001,
+              "reference_tables": 195333182,
+              "sequence_decode": 1500798994,
+              "source_reads": 53129982,
+              "table_preparation": 602150950,
+              "verification": 268897705,
+              "vort_output_delivery": 194441927,
+              "vort_unattributed": 352979109
+            },
+            "sibling_busy": 0.0033112582781456954
+          }
+        },
+        "sibling_cpu": 13
+      }
+    },
+    "qualified_pairs": [
+      {
+        "case": "linear",
+        "cpu": 15,
+        "roles": {
+          "baseline": {
+            "percent": {
+              "huffman": 5.0350309654370795,
+              "literal_copy": 2.7193339546295534,
+              "match_copy": 20.463220587881768,
+              "sequence_decode": 29.18151472875842,
+              "table_preparation": 2.527536725488447
+            },
+            "periods": {
+              "huffman": 700042019,
+              "literal_copy": 378080700,
+              "match_copy": 2845089604,
+              "sequence_decode": 4057231550,
+              "table_preparation": 351414306
+            }
+          },
+          "candidate": {
+            "percent": {
+              "huffman": 5.9217712114507455,
+              "literal_copy": 2.0653478700106866,
+              "match_copy": 20.017419879293836,
+              "sequence_decode": 19.405167185424627,
+              "table_preparation": 2.9036934936967724
+            },
+            "periods": {
+              "huffman": 677759842,
+              "literal_copy": 236383642,
+              "match_copy": 2291038078,
+              "sequence_decode": 2220964400,
+              "table_preparation": 332334157
+            }
+          }
+        },
+        "window": "initial"
+      },
+      {
+        "case": "linear",
+        "cpu": 5,
+        "roles": {
+          "baseline": {
+            "percent": {
+              "huffman": 6.006984351620393,
+              "literal_copy": 2.70182677631166,
+              "match_copy": 16.426691201648232,
+              "sequence_decode": 31.539291548747713,
+              "table_preparation": 2.5667276582107568
+            },
+            "periods": {
+              "huffman": 753760472,
+              "literal_copy": 339027057,
+              "match_copy": 2061232357,
+              "sequence_decode": 3957571702,
+              "table_preparation": 322074728
+            }
+          },
+          "candidate": {
+            "percent": {
+              "huffman": 6.01689679731275,
+              "literal_copy": 2.2584053347882524,
+              "match_copy": 19.630043225278612,
+              "sequence_decode": 20.11786975754167,
+              "table_preparation": 3.091821343854499
+            },
+            "periods": {
+              "huffman": 665588063,
+              "literal_copy": 249824400,
+              "match_copy": 2171471921,
+              "sequence_decode": 2225435206,
+              "table_preparation": 342016732
+            }
+          }
+        },
+        "window": "retry"
+      },
+      {
+        "case": "wrapped",
+        "cpu": 5,
+        "roles": {
+          "baseline": {
+            "percent": {
+              "huffman": 16.37773073650598,
+              "literal_copy": 3.0579316128839213,
+              "match_copy": 7.917116090899986,
+              "sequence_decode": 22.585962931234015,
+              "table_preparation": 5.720796479107886
+            },
+            "periods": {
+              "huffman": 1795689548,
+              "literal_copy": 335278185,
+              "match_copy": 868049600,
+              "sequence_decode": 2476373450,
+              "table_preparation": 627240404
+            }
+          },
+          "candidate": {
+            "percent": {
+              "huffman": 17.260127715719115,
+              "literal_copy": 2.7639011350066913,
+              "match_copy": 8.480834026885042,
+              "sequence_decode": 15.232084541419121,
+              "table_preparation": 6.1114207923675075
+            },
+            "periods": {
+              "huffman": 1700619652,
+              "literal_copy": 272323859,
+              "match_copy": 835606390,
+              "sequence_decode": 1500798994,
+              "table_preparation": 602150950
+            }
+          }
+        },
+        "window": "retry"
+      }
+    ]
+  },
+  "preflight_rejected_untimed_windows": 8
+}
