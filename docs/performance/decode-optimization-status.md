@@ -444,6 +444,18 @@ all bytes and the same read counts, and Debug passes 103 tests.
 The weakest row is `x-ray` L19 at 0.97728x with its co-timed
 reference at 0.97053x.
 
+## Zstd Source contiguous backing inside compact history, 2026-12-14
+
+The [bound contiguous variant](decode/zstd-source-segmented-history-contiguous-20261214/README.md)
+with history output enabled and no extra history blocks gains
+5.61% and 5.46% across two complete 24-wire physically independent
+matrices, reaching 60.10% and 60.22% of libzstd. Default staging
+initially reaches 0.99378x. Five low default estimates clear 0.98x
+in high-sampling retiming, as does the one low history-output row.
+A 72-byte decoder delta leaves all caller buffers equal. ReleaseSafe
+Source portability and the pinned Source/sink differential pass.
+The integrated whole-repository release gate remains outstanding.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
