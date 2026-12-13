@@ -370,6 +370,16 @@ Cycle sampling leaves a large checked-literal cost on `x-ray` and
 `sao`. The retained annotation includes the five-symbol Huffman loop
 and its bit reload.
 
+## Zstd Source long Huffman runs with a counted position, 2026-12-14
+
+The [counted reload screen](decode/zstd-source-literal-bit-position-20261214/README.md)
+moves the five-symbol load to a directly tracked bit position.
+The 24 ordinary full-file rows improve 0.68% on CPU 2 and 0.25%
+across the independently resumed repeat. `sao` L3 gains 2.6–2.7%.
+`dickens` L3 drops to 0.97804x and 0.96890x. All qualified rows
+pass exact output and callback comparison. The patch remains
+experimental.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)

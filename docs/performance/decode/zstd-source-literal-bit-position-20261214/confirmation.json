@@ -1,0 +1,49 @@
+{
+  "baseline_mib_s": 637.5498480749276,
+  "baseline_over_libzstd": 0.5611955909298616,
+  "below_floor": {
+    "default-full/65536/zstd/dickens/full/3": 0.9688975829804394,
+    "default-full/65536/zstd/mr/full/3": 0.9442731477814847,
+    "default-full/65536/zstd/osdb/full/19": 0.9564564409624862,
+    "default-full/65536/zstd/webster/full/19": 0.9788024241652098
+  },
+  "candidate_mib_s": 639.1673424820597,
+  "candidate_over_baseline": 1.00253704774931,
+  "candidate_over_libzstd": 0.5619778323611895,
+  "cpus": [
+    9,
+    11
+  ],
+  "libzstd_candidate_process_over_baseline_process": 1.0011415727500637,
+  "row_ratios": {
+    "default-full/65536/zstd/dickens/full/19": 1.0087984042042266,
+    "default-full/65536/zstd/dickens/full/3": 0.9688975829804394,
+    "default-full/65536/zstd/mozilla/full/19": 1.003030605701646,
+    "default-full/65536/zstd/mozilla/full/3": 0.9923097988941869,
+    "default-full/65536/zstd/mr/full/19": 1.0920011818108646,
+    "default-full/65536/zstd/mr/full/3": 0.9442731477814847,
+    "default-full/65536/zstd/nci/full/19": 0.99292025605226,
+    "default-full/65536/zstd/nci/full/3": 1.0039551336528714,
+    "default-full/65536/zstd/ooffice/full/19": 0.9927915367976897,
+    "default-full/65536/zstd/ooffice/full/3": 0.9846340546551674,
+    "default-full/65536/zstd/osdb/full/19": 0.9564564409624862,
+    "default-full/65536/zstd/osdb/full/3": 1.0150451512360426,
+    "default-full/65536/zstd/reymont/full/19": 1.0008019394652918,
+    "default-full/65536/zstd/reymont/full/3": 1.0003652477203122,
+    "default-full/65536/zstd/samba/full/19": 1.070260798900942,
+    "default-full/65536/zstd/samba/full/3": 1.0217231799698103,
+    "default-full/65536/zstd/sao/full/19": 0.996276827975325,
+    "default-full/65536/zstd/sao/full/3": 1.0263452312248509,
+    "default-full/65536/zstd/webster/full/19": 0.9788024241652098,
+    "default-full/65536/zstd/webster/full/3": 0.9844177355042542,
+    "default-full/65536/zstd/x-ray/full/19": 1.0118114400629943,
+    "default-full/65536/zstd/x-ray/full/3": 1.0136289900708964,
+    "default-full/65536/zstd/xml/full/19": 0.9955843626548703,
+    "default-full/65536/zstd/xml/full/3": 1.0167155609315979
+  },
+  "target_l3": {
+    "dickens": 0.9688975829804394,
+    "sao": 1.0263452312248509,
+    "x-ray": 1.0136289900708964
+  }
+}

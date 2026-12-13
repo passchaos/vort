@@ -1,0 +1,114 @@
+{
+  "primary": {
+    "block_input": false,
+    "cpu": 2,
+    "groups": {
+      "default-full": {
+        "baseline_mib_s": 642.2799108750246,
+        "below_floor": [
+          {
+            "baseline_mib_s": 550.5223912892315,
+            "compressed_bytes": 3663504,
+            "interval_95": [
+              0.9731707666872114,
+              0.9835355652717037
+            ],
+            "key": "default-full/65536/zstd/dickens/full/3",
+            "output_bytes": 10192446,
+            "reference_mib_s_in_trial": 888.2581894408277,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 538.4335368481985,
+            "trial_over_baseline": 0.9780411212471797,
+            "trial_over_reference": 0.6061678273826563
+          },
+          {
+            "baseline_mib_s": 1376.7728157293398,
+            "compressed_bytes": 452941,
+            "interval_95": [
+              0.918960293540505,
+              0.9671701087041725
+            ],
+            "key": "default-full/65536/zstd/xml/full/19",
+            "output_bytes": 5345280,
+            "reference_mib_s_in_trial": 2253.963148323613,
+            "retained_bytes": 5626560,
+            "trial_mib_s": 1298.2504844976593,
+            "trial_over_baseline": 0.9429663846245507,
+            "trial_over_reference": 0.5759856745942072
+          }
+        ],
+        "hot_rows": {
+          "dickens": {
+            "baseline_mib_s": 550.5223912892315,
+            "compressed_bytes": 3663504,
+            "interval_95": [
+              0.9731707666872114,
+              0.9835355652717037
+            ],
+            "key": "default-full/65536/zstd/dickens/full/3",
+            "output_bytes": 10192446,
+            "reference_mib_s_in_trial": 888.2581894408277,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 538.4335368481985,
+            "trial_over_baseline": 0.9780411212471797,
+            "trial_over_reference": 0.6061678273826563
+          },
+          "sao": {
+            "baseline_mib_s": 361.74231035942864,
+            "compressed_bytes": 5527504,
+            "interval_95": [
+              1.0167112385742687,
+              1.0362268670469323
+            ],
+            "key": "default-full/65536/zstd/sao/full/3",
+            "output_bytes": 7251944,
+            "reference_mib_s_in_trial": 859.4186523417268,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 371.40405577623824,
+            "trial_over_baseline": 1.026708917204654,
+            "trial_over_reference": 0.43215731327711343
+          },
+          "x-ray": {
+            "baseline_mib_s": 368.3385000333771,
+            "compressed_bytes": 6085208,
+            "interval_95": [
+              1.0008835957863749,
+              1.0175200280993173
+            ],
+            "key": "default-full/65536/zstd/x-ray/full/3",
+            "output_bytes": 8474240,
+            "reference_mib_s_in_trial": 786.0911353677764,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 371.92709944998853,
+            "trial_over_baseline": 1.009742667183274,
+            "trial_over_reference": 0.4731348347745719
+          }
+        },
+        "interval_95": [
+          1.0016902642184797,
+          1.0121302368943352
+        ],
+        "lowest": {
+          "baseline_mib_s": 1376.7728157293398,
+          "compressed_bytes": 452941,
+          "interval_95": [
+            0.918960293540505,
+            0.9671701087041725
+          ],
+          "key": "default-full/65536/zstd/xml/full/19",
+          "output_bytes": 5345280,
+          "reference_mib_s_in_trial": 2253.963148323613,
+          "retained_bytes": 5626560,
+          "trial_mib_s": 1298.2504844976593,
+          "trial_over_baseline": 0.9429663846245507,
+          "trial_over_reference": 0.5759856745942072
+        },
+        "rows": 24,
+        "trial_mib_s": 646.6153596698094,
+        "trial_over_baseline": 1.0067500924774044,
+        "trial_over_reference": 0.564151234472617
+      }
+    },
+    "sibling": 10
+  }
+}
