@@ -76,8 +76,10 @@ wrapping estimates need independent retiming. The
 `dickens` L3 row is 0.96931x [0.93223, 1.00337], with
 its co-timed libzstd at 0.97180x. The `mozilla` L19 row
 is 0.97764x [0.94908, 1.02815], with libzstd at 0.94221x.
-The cross-lifecycle controls and low-row retimes continue.
-[Complete paired results](full/aggregate.json)
+The two resident retimes clear 0.98x. Seven buffered
+staged rows remain below 0.98x after the independent
+campaign. [Complete paired results](full/aggregate.json)
+· [Cross-lifecycle controls](controls/README.md)
 
 ```sh
 epoch=docs/performance/decode/zstd-source-terminal-history-20261214
