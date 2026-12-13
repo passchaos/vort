@@ -603,6 +603,149 @@ fn wrappingHistoryLeases(comptime Z: type) !void {
     }
 }
 
+fn wrappingLiteralAndLimitErrors(comptime Z: type) !void {
+    const window = 1024;
+    const block_max = 512;
+    const history_len = window + 2 * block_max;
+    const page_len = @import("literal_stream.zig").minimum_page_len;
+    const seed = "a" ** block_max ++ "b" ** block_max ++ "c" ** block_max ++ "d" ** (block_max / 2);
+    const first_literals = "0123456789abcdefghij";
+    const second_literals = "KLMNOPQRSTUVWXYZ@#$%";
+    const literals = first_literals ++ second_literals;
+    const first = first_literals ++ "ghi";
+    const packed_plain = first ++ second_literals ++ "@#$";
+    const plain = seed ++ packed_plain;
+    // Both sequences use RLE tables: LL=18 selects 20 literals, OF=2
+    // selects distance four, and ML=0 selects a three-byte match.
+    const sequences = "\x02\x54\x12\x02\x00\x76";
+    const Scenario = enum { read_retry, cap, malformed_ll };
+
+    for ([_]Scenario{ .read_retry, .cap, .malformed_ll }) |scenario| {
+        var fixture: common.Fixture = .{};
+        common.appendDataHeader(&fixture, 0x04, 0, null);
+        for ([_]u8{ 'a', 'b', 'c' }) |value| common.appendRleBlock(&fixture, value, block_max, false);
+        common.appendRleBlock(&fixture, 'd', block_max / 2, false);
+        const compressed = fixture.len;
+        const supplied = literals[0 .. literals.len - @as(usize, @intFromBool(scenario == .malformed_ll))];
+        common.appendBlockHeader(&fixture, 2, 2 + supplied.len + sequences.len, true);
+        fixture.appendLittle((@as(u64, supplied.len) << 4) | 4, 2);
+        const literals_start = fixture.len;
+        fixture.appendSlice(supplied);
+        fixture.appendSlice(sequences);
+        const footer = fixture.len;
+        common.appendChecksum(&fixture, plain);
+
+        // The first run has consumed 20 literals and the first match has
+        // completed. The next run drains the resident page before refilling.
+        const refill = literals_start + 3 * page_len;
+        const prefix = first ++ second_literals[0 .. 3 * page_len - first_literals.len];
+        const fault_at = refill + 2;
+        const confined = [_]common.Span{ span(0, compressed), span(footer, fixture.len) };
+
+        for ([_]bool{ true, false }) |direct| {
+            errdefer std.debug.print("wrapped literals, scenario={s}, direct={}\n", .{ @tagName(scenario), direct });
+            var storage: Storage(history_len) = .{ .history = @splat(canary), .staging = @splat(canary) };
+            var workspace = storage.workspace(Z);
+            workspace.history = workspace.history[0 .. history_len - @as(usize, @intFromBool(!direct))];
+            workspace.staging = workspace.staging[0..block_max];
+            workspace.literal_page = workspace.literal_page[0..page_len];
+            const reservation = if (direct) workspace.history[0..block_max] else workspace.staging;
+            var output: [plain.len + 1]u8 = @splat(canary);
+            var target: TrackingSink = .{ .bytes = output[0..plain.len] };
+            const sink = target.sink();
+            var input: common.TrackingSource = .{ .bytes = fixture.bytes() };
+            var source = input.source();
+            source.max_read_size = 1;
+            var options: Z.SourceSinkDecoder.Options = .{
+                .decode = .{ .max_block_size = block_max },
+                .history_as_output = true,
+            };
+            if (scenario != .read_retry) options.decode.frame_decoded_max = plain.len - 1;
+            var decoder: Z.SourceSinkDecoder = undefined;
+            try decoder.init(source, workspace, options);
+            const checkpoint = decoder.checkpoint();
+            for (0..4) |_| {
+                const event = (try decoder.pumpNextBlock(sink)) orelse return error.TestUnexpectedResult;
+                try t.expect(event == .block);
+            }
+            try t.expectEqual(seed.len, target.written);
+            try t.expectEqualSlices(u8, seed, output[0..seed.len]);
+            const before = decoder.snapshot();
+            const writes = target.calls;
+            target.expected_lease = reservation;
+            target.lease_output_start = seed.len;
+
+            if (scenario != .read_retry) {
+                // Both the valid and malformed second sequences exceed the
+                // remaining quota. Neither may start another literal page.
+                input.forbidden = &.{ confined[0], span(refill, literals_start + supplied.len), confined[1] };
+                const expected = if (scenario == .cap) error.OutputLimitExceeded else error.CorruptFrame;
+                try t.expectError(expected, decoder.pumpNextBlock(sink));
+                try t.expectEqualSlices(u8, first, reservation[0..first.len]);
+                const reads = input.calls;
+                try t.expectError(expected, decoder.pumpNextBlock(sink));
+                try t.expectEqual(reads, input.calls);
+                try t.expect(!input.forbidden_read);
+                try t.expectEqualDeep(before, decoder.snapshot());
+                try t.expectEqualDeep(checkpoint, decoder.checkpoint());
+                try t.expectEqual(writes, target.calls);
+                try t.expect(std.mem.allEqual(u8, output[seed.len..], canary));
+                continue;
+            }
+
+            input.forbidden = &.{ confined[0], span(fault_at, fault_at + 1), confined[1] };
+            const start_calls = input.calls;
+            const start_bytes = input.bytes_returned;
+            try t.expectError(error.SourceReadFailed, decoder.pumpNextBlock(sink));
+            try t.expect(input.forbidden_read);
+            try t.expectEqualSlices(u8, prefix, reservation[0..prefix.len]);
+            try t.expectEqualDeep(before, decoder.snapshot());
+            try t.expectEqualDeep(checkpoint, decoder.checkpoint());
+            try t.expectEqual(writes, target.calls);
+            try t.expect(std.mem.allEqual(u8, output[seed.len..], canary));
+            if (direct) try t.expectEqualSlices(u8, seed[seed.len - window ..], workspace.history[seed.len - window .. seed.len]);
+
+            // Repeat the same offset with a zero read. It must report
+            // TruncatedFrame and leave exactly the same retryable state.
+            const fault_call = input.calls - start_calls;
+            const fault_bytes = input.bytes_returned - start_bytes;
+            const truncated_bytes = input.bytes_returned;
+            input.forbidden_read = false;
+            input.forbidden = &confined;
+            input.mode = .zero;
+            input.fault_call = input.calls + fault_call;
+            try t.expectError(error.TruncatedFrame, decoder.pumpNextBlock(sink));
+            try t.expectEqual(truncated_bytes + fault_bytes, input.bytes_returned);
+            try t.expectEqualSlices(u8, prefix, reservation[0..prefix.len]);
+            try t.expectEqualDeep(before, decoder.snapshot());
+            try t.expectEqualDeep(checkpoint, decoder.checkpoint());
+            try t.expectEqual(writes, target.calls);
+            try t.expect(!input.forbidden_read);
+            try t.expect(std.mem.allEqual(u8, output[seed.len..], canary));
+            if (direct) try t.expectEqualSlices(u8, seed[seed.len - window ..], workspace.history[seed.len - window .. seed.len]);
+
+            input.clearFault();
+            try expectEvent(Z, &decoder, sink, .{ .block = .{
+                .frame_input_offset = 0,
+                .next_input_offset = footer,
+                .frame_output_written = plain.len,
+                .next_output_offset = plain.len,
+                .block_output_written = packed_plain.len,
+                .block_count = 5,
+                .last_block = true,
+            } });
+            try t.expectEqualDeep(checkpoint, decoder.checkpoint());
+            try t.expectEqualSlices(u8, plain, output[0..plain.len]);
+            try t.expectEqual(canary, output[plain.len]);
+            input.forbidden = &.{span(0, footer)};
+            const complete: Z.SourceStreamCheckpoint = .{ .compressed_offset = fixture.len, .decoded_len = plain.len, .data_frames = 1 };
+            try expectEvent(Z, &decoder, sink, .{ .element = resultAt(Z, options, complete) });
+            try t.expectEqualDeep(complete, decoder.checkpoint());
+            try t.expect(!input.forbidden_read);
+        }
+    }
+}
+
 fn checksumFailure(comptime Z: type) !void {
     const plain = "sum";
     var fixture: common.Fixture = .{};
@@ -815,6 +958,7 @@ pub fn contracts(comptime Z: type) !void {
     try blocksAndElements(Z);
     try historyLeases(Z);
     try wrappingHistoryLeases(Z);
+    try wrappingLiteralAndLimitErrors(Z);
     try checksumFailure(Z);
     try ignoredChecksumRetry(Z);
     try verifiedModeRejection(Z);

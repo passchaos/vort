@@ -37,6 +37,56 @@ pub fn drive(self: anytype, comptime mode: output_history.Mode, block: output_hi
     return copyTailAndCommit(self, mode);
 }
 
+/// The frame executor discards this temporary block executor on a read
+/// failure. Keep progress in this loop until the complete block can commit.
+pub fn driveWrappedFresh(self: anytype, block: output_history.Block) Error!void {
+    const unbounded = std.math.maxInt(core.StreamCount);
+    const frame_cap = @min(
+        self.limits.frame_decoded_max,
+        self.limits.expected_frame_size orelse unbounded,
+        self.limits.container_decoded_size orelse unbounded,
+    );
+    if (self.initial_frame_decoded > frame_cap) return drive(self, .wrapping, block);
+    const ceiling = count.bounded(frame_cap - self.initial_frame_decoded, self.staging.len);
+    var written: usize = 0;
+    var remaining_literals = self.literals.remaining();
+    if (self.sequences) |*cursor| {
+        while (try cursor.next()) |sequence| {
+            if (sequence.literal_len > remaining_literals) return error.CorruptFrame;
+            const length = std.math.add(usize, sequence.literal_len, sequence.match_len) catch
+                return error.IntegerOverflow;
+            if (length > ceiling - written) {
+                self.written = written;
+                try validateGrowth(self, length);
+                return error.OutputTooSmall;
+            }
+            if (sequence.literal_len != 0) {
+                try copyFreshLiterals(self, written, sequence.literal_len);
+                written += sequence.literal_len;
+                remaining_literals -= sequence.literal_len;
+            }
+            try block.copyMatch(self.history.window, &written, sequence.match_offset, sequence.match_len);
+        }
+    }
+    self.written = written;
+    self.phase = .tail_literals;
+    return copyTailAndCommit(self, .wrapping);
+}
+
+inline fn copyFreshLiterals(self: anytype, written: usize, length: usize) Error!void {
+    if (length == 1) {
+        if (self.literals.takeResidentByte()) |byte| {
+            self.staging[written] = byte;
+            return;
+        }
+    }
+    var committed: usize = 0;
+    const result = self.literals.copyNextDisjoint(self.staging[written..][0..length], &committed);
+    if (committed > length) return error.InvalidStreamState;
+    try result;
+    if (committed != length) return error.InvalidStreamState;
+}
+
 inline fn beginSequence(self: anytype, sequence: anytype) Error!void {
     if (sequence.literal_len > self.literals.remaining())
         return error.CorruptFrame;

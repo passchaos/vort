@@ -159,7 +159,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             block: output_history.Block,
         ) Error![]const u8 {
             var executor = try initImpl(prepared, committed, history, &.{}, staging, literal_page, sequence_page, limits, true, block);
-            try executor.executeMode(.wrapping, block);
+            try execution.driveWrappedFresh(&executor, block);
             return try executor.committedBytes();
         }
 

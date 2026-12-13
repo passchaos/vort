@@ -20,6 +20,7 @@
 //! only that block because block publication is atomic. Other failures poison
 //! the executor.
 const std = @import("std");
+const builtin = @import("builtin");
 const core = @import("../../core.zig");
 const StreamingXxHash64 = @import("../../checksum/xxh64_stream.zig").XxHash64;
 const history_workspace = @import("../decode/history_workspace.zig");
@@ -36,6 +37,13 @@ const literal_stream = @import("literal_stream.zig");
 
 const Count = core.StreamCount;
 const count = core.stream_count;
+
+const wrapped_compressed_text = switch (builtin.object_format) {
+    .elf => ".vort_zstd_source_wrap",
+    .macho => "__TEXT,__vort_zs_wrap",
+    .coff => ".text$zzz_vort_zstd_source_wrap",
+    else => ".text",
+};
 
 pub const Error = core.Error || source_input.Error;
 
@@ -370,7 +378,10 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             switch (block.header.kind) {
                 .raw => try self.executeRaw(block, mode, output),
                 .rle => try self.executeRle(block, mode, output),
-                .compressed => try self.executeCompressed(block, mode, output, reservation),
+                .compressed => if (mode == .wrapping)
+                    try self.executeWrappedCompressed(block, output, reservation)
+                else
+                    try self.executeCompressed(block, mode, output),
             }
         }
 
@@ -403,6 +414,24 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
         }
 
         noinline fn executeCompressed(
+            self: *Self,
+            block: source_frame.BlockLayout,
+            comptime mode: output_history.Mode,
+            output: []u8,
+        ) Error!void {
+            return self.executeCompressedCore(block, mode, output, {});
+        }
+
+        noinline fn executeWrappedCompressed(
+            self: *Self,
+            block: source_frame.BlockLayout,
+            output: []u8,
+            reservation: output_history.Block,
+        ) linksection(wrapped_compressed_text) Error!void {
+            return self.executeCompressedCore(block, .wrapping, output, reservation);
+        }
+
+        inline fn executeCompressedCore(
             self: *Self,
             block: source_frame.BlockLayout,
             comptime mode: output_history.Mode,
