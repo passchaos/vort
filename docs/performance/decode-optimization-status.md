@@ -216,6 +216,16 @@ controls reach at least 0.98862x after independent retiming. The
 matched candidate passes the native, i386 and WASI Source gates.
 The rebased full repository gate is pending.
 
+## Zstd Source fused staging pilot, 2026-12-13
+
+The [staged fusion pilot](decode/zstd-source-fused-staging-pilot-20261213/README.md)
+reuses the resident FSE and literal loop with the separate ring match
+policy. Across 72 warmed Silesia L3/L19 cases throughput rises 49.32%
+and reaches 56.29% of pinned libzstd. Fifteen ordinary controls initially
+fall below 0.98x. The build moves the original staged sequence loop
+out of its text section. An inlining follow-up tests the same kernel
+with the original loop placement.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
