@@ -4596,3 +4596,14 @@ exhausts its isolation attempts, so the two smaller-size groups have
 no qualified samples. The resident executor should be isolated from
 the existing ordinary entry before more production screening.
 [Staged placement and partial campaign replay](decode/zstd-source-resident-inline-20261213/README.md)
+
+### Source reverse sequence page bounds and resident PMU comparison
+
+Fresh reverse cursor page bounds improve the 72-row Source screen by
+1.00820x–1.01202x across the three sizes, with seven rows below 0.98x.
+The patch remains in the archive. In the separate matched-residency
+diagnostic, Vort retires 2.01–2.44x libzstd's userspace instructions and
+takes 2.08–2.70x its cycles across four guarded cases. The remaining
+Source gap calls for fewer instructions in the fused sequence and
+output loop, including copying from a contiguous history prefix.
+[Paired timings, per-side PMU, and replay](decode/zstd-source-sequence-page-bounds-20261213/README.md)

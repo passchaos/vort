@@ -1,0 +1,468 @@
+{
+  "coverage": {
+    "blocks": 6999,
+    "blocks_le_16384": 5143,
+    "blocks_le_32768": 6308,
+    "blocks_le_4096": 3422,
+    "blocks_le_65536": 6999,
+    "blocks_le_9": 14,
+    "max_sequence_bytes": 58138,
+    "resident_no_rle_blocks": 6973,
+    "resident_no_rle_sequences": 28593288,
+    "sequences": 28601208,
+    "sequences_le_16384": 8639234,
+    "sequences_le_32768": 19020751,
+    "sequences_le_4096": 2515154,
+    "sequences_le_65536": 28601208,
+    "sequences_le_9": 660
+  },
+  "paired": {
+    "baseline_probe": "aa2e2dc7828a9fc9874946694ce296501ae8d65b6cd9c933765c3c71ca01a0ea",
+    "below_0_98": {
+      "default-1m/65536/zstd/nci/1048576/3": 0.9649055524019012,
+      "default-1m/65536/zstd/osdb/1048576/3": 0.9789257413608917,
+      "default-1m/65536/zstd/xml/1048576/19": 0.9754886812857932,
+      "default-64k/65536/zstd/ooffice/65536/19": 0.9796914444011344,
+      "default-64k/65536/zstd/samba/65536/19": 0.9670420932633568,
+      "default-64k/65536/zstd/sao/65536/3": 0.9789509193824095,
+      "default-full/65536/zstd/xml/full/3": 0.9772012409578519
+    },
+    "groups": {
+      "default-1m": {
+        "ab_candidate_over_baseline": 1.0063290941074583,
+        "ba_candidate_over_baseline": 1.010069694350024,
+        "baseline_libzstd_mib_s": 1283.0983904649695,
+        "baseline_mib_s": 492.98313618736563,
+        "baseline_over_libzstd": 0.3842130423129265,
+        "candidate_libzstd_mib_s": 1291.557573078848,
+        "candidate_mib_s": 497.0244440475818,
+        "candidate_over_baseline": 1.0081976594401798,
+        "candidate_over_baseline_ci95": [
+          1.0051045146101354,
+          1.0113170727156902
+        ],
+        "candidate_over_libzstd": 0.38482562017174504,
+        "libzstd_candidate_process_over_baseline_process": 1.0065927778233847,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "rows": 24,
+        "seed": 539366906,
+        "throughput_ratio_geomean": 1.00819765944018,
+        "time_ratio_geomean": 0.9918689957634579,
+        "weakest_row": {
+          "ab_baseline_rss_kib": 9208,
+          "ab_candidate_over_baseline": 0.9475234922547676,
+          "ab_candidate_rss_kib": 9208,
+          "ba_baseline_rss_kib": 9208,
+          "ba_candidate_over_baseline": 0.9826064817036555,
+          "ba_candidate_rss_kib": 9208,
+          "baseline_geomean_ns": 9228406.475814829,
+          "baseline_history_bytes": 1048576,
+          "baseline_libzstd_mib_s": 2008.3454242567486,
+          "baseline_median_ns": 9244770.5,
+          "baseline_mib_s": 866.8885599009806,
+          "baseline_over_libzstd": 0.4316431573128412,
+          "baseline_retained_bytes": 1329856,
+          "candidate_geomean_ns": 9564051.582917003,
+          "candidate_history_bytes": 1048576,
+          "candidate_history_extra_blocks": 0,
+          "candidate_libzstd_mib_s": 1980.2803428267496,
+          "candidate_median_ns": 9304029.0,
+          "candidate_mib_s": 836.4655847621461,
+          "candidate_over_baseline": 0.9649055524019012,
+          "candidate_over_baseline_ci95": [
+            0.9455833574213479,
+            0.9853684633175195
+          ],
+          "candidate_over_libzstd": 0.4223975599172661,
+          "candidate_retained_bytes": 1329856,
+          "encoded_bytes": 99815,
+          "encoded_sha256": "0c433e476ec228deef91e6a9b4b4e93296c684f9d06e167cab02be07b59eb187",
+          "group": "default-1m",
+          "history_as_output": false,
+          "input_bytes": 1048576,
+          "input_sha256": "3d234780bf0ef1a8f13459589904c5f6b0abe8da8c3e2119f20201c6bea6010d",
+          "iterations": 8,
+          "key": "default-1m/65536/zstd/nci/1048576/3",
+          "level": 3,
+          "libzstd_candidate_process_over_baseline_process": 0.986025769725153,
+          "libzstd_retained_bytes": 1472232,
+          "name": "nci",
+          "read_size": 65536,
+          "size": "1048576",
+          "staging_bytes": 131072,
+          "write_size": 65536
+        }
+      },
+      "default-64k": {
+        "ab_candidate_over_baseline": 1.010412573905548,
+        "ba_candidate_over_baseline": 1.013555223524277,
+        "baseline_libzstd_mib_s": 1320.2323015928241,
+        "baseline_mib_s": 455.674704567901,
+        "baseline_over_libzstd": 0.3451473683973209,
+        "candidate_libzstd_mib_s": 1323.1564309560267,
+        "candidate_mib_s": 461.13490819122893,
+        "candidate_over_baseline": 1.0119826788026454,
+        "candidate_over_baseline_ci95": [
+          1.009014331272106,
+          1.0148716290071553
+        ],
+        "candidate_over_libzstd": 0.3485112549073603,
+        "libzstd_candidate_process_over_baseline_process": 1.0022148597331502,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "rows": 24,
+        "seed": 539366907,
+        "throughput_ratio_geomean": 1.0119826788026454,
+        "time_ratio_geomean": 0.9881592056330224,
+        "weakest_row": {
+          "ab_baseline_rss_kib": 4216,
+          "ab_candidate_over_baseline": 0.9452903761969501,
+          "ab_candidate_rss_kib": 4216,
+          "ba_baseline_rss_kib": 4216,
+          "ba_candidate_over_baseline": 0.9892943308124119,
+          "ba_candidate_rss_kib": 4216,
+          "baseline_geomean_ns": 5156104.762867231,
+          "baseline_history_bytes": 65536,
+          "baseline_libzstd_mib_s": 1098.1977162416908,
+          "baseline_median_ns": 5117638.0,
+          "baseline_mib_s": 387.88971364651456,
+          "baseline_over_libzstd": 0.3532057187060731,
+          "baseline_retained_bytes": 281280,
+          "candidate_geomean_ns": 5331830.743238451,
+          "candidate_history_bytes": 65536,
+          "candidate_history_extra_blocks": 0,
+          "candidate_libzstd_mib_s": 1071.9722703280413,
+          "candidate_median_ns": 5199746.0,
+          "candidate_mib_s": 375.10568064004946,
+          "candidate_over_baseline": 0.9670420932633568,
+          "candidate_over_baseline_ci95": [
+            0.9475616586584711,
+            0.9846295810170757
+          ],
+          "candidate_over_libzstd": 0.349921067011613,
+          "candidate_retained_bytes": 281280,
+          "encoded_bytes": 21205,
+          "encoded_sha256": "c9243bb2740df766d9b06b08cf0f87fcadaa6530f4b83df0bd315a5aeadaef6b",
+          "group": "default-64k",
+          "history_as_output": false,
+          "input_bytes": 65536,
+          "input_sha256": "3e0420984c0f260ea7350734600cea9d8500b745e2e4b7dbd4d1da1d1adac421",
+          "iterations": 32,
+          "key": "default-64k/65536/zstd/samba/65536/19",
+          "level": 19,
+          "libzstd_candidate_process_over_baseline_process": 0.9761195588683249,
+          "libzstd_retained_bytes": 292584,
+          "name": "samba",
+          "read_size": 65536,
+          "size": "65536",
+          "staging_bytes": 65536,
+          "write_size": 65536
+        }
+      },
+      "default-full": {
+        "ab_candidate_over_baseline": 1.0156279280928744,
+        "ba_candidate_over_baseline": 1.0084322672763764,
+        "baseline_libzstd_mib_s": 1141.3219745129077,
+        "baseline_mib_s": 463.57495094777715,
+        "baseline_over_libzstd": 0.4061736839384185,
+        "candidate_libzstd_mib_s": 1140.7963159899618,
+        "candidate_mib_s": 469.1488382018476,
+        "candidate_over_baseline": 1.0120237024081529,
+        "candidate_over_baseline_ci95": [
+          1.0074528190678789,
+          1.0167250602021178
+        ],
+        "candidate_over_libzstd": 0.4112468033302936,
+        "libzstd_candidate_process_over_baseline_process": 0.999539430121663,
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "rows": 24,
+        "seed": 539366908,
+        "throughput_ratio_geomean": 1.012023702408153,
+        "time_ratio_geomean": 0.9881191494037718,
+        "weakest_row": {
+          "ab_baseline_rss_kib": 25336,
+          "ab_candidate_over_baseline": 0.9925790302577658,
+          "ab_candidate_rss_kib": 25336,
+          "ba_baseline_rss_kib": 25336,
+          "ba_candidate_over_baseline": 0.9620616960662358,
+          "ba_candidate_rss_kib": 25464,
+          "baseline_geomean_ns": 6136892.049766309,
+          "baseline_history_bytes": 2097152,
+          "baseline_libzstd_mib_s": 1845.7071390907856,
+          "baseline_median_ns": 6150040.5,
+          "baseline_mib_s": 830.6576372309038,
+          "baseline_over_libzstd": 0.45004845006997934,
+          "baseline_retained_bytes": 2378432,
+          "candidate_geomean_ns": 6280069.849022029,
+          "candidate_history_bytes": 2097152,
+          "candidate_history_extra_blocks": 0,
+          "candidate_libzstd_mib_s": 1788.6633235817114,
+          "candidate_median_ns": 6177305.0,
+          "candidate_mib_s": 811.7196739131554,
+          "candidate_over_baseline": 0.9772012409578519,
+          "candidate_over_baseline_ci95": [
+            0.9504960739161853,
+            1.0054035667579464
+          ],
+          "candidate_over_libzstd": 0.4538135618992434,
+          "candidate_retained_bytes": 2378432,
+          "encoded_bytes": 635299,
+          "encoded_sha256": "025e800f94e47b35fc49f53b7e9e19f60547dea7fe91ab0ae0bf9c6ab9289ad7",
+          "group": "default-full",
+          "history_as_output": false,
+          "input_bytes": 5345280,
+          "input_sha256": "0e82e54e695c1938e4193448022543845b33020c8be6bf3bf3ead2224903e08c",
+          "iterations": 1,
+          "key": "default-full/65536/zstd/xml/full/3",
+          "level": 3,
+          "libzstd_candidate_process_over_baseline_process": 0.9690937883367702,
+          "libzstd_retained_bytes": 2783016,
+          "name": "xml",
+          "read_size": 65536,
+          "size": "full",
+          "staging_bytes": 131072,
+          "write_size": 65536
+        }
+      }
+    },
+    "isolation": {
+      "cpu": 4,
+      "rejected_batches": 11,
+      "sibling": 12
+    },
+    "probe": "c80d0f04bebf10c8f975db80123b39c74c40f968d3731e5bf9ecf59fd855d8cc"
+  },
+  "pmu": {
+    "zstd/dickens/65536/3": {
+      "compressed_bytes": 27128,
+      "events_per_plain_byte": {
+        "branch_misses": {
+          "libzstd": {
+            "branch_misses": 0.003403306007385254,
+            "cycles": 4.143514633178711,
+            "instructions": 15.454399585723877
+          },
+          "ratio": {
+            "branch_misses": 19.62916389365652,
+            "cycles": 2.5754500792903685,
+            "instructions": 2.2186546221138546
+          },
+          "vort": {
+            "branch_misses": 0.06680405139923096,
+            "cycles": 10.671415090560913,
+            "instructions": 34.28797507286072
+          }
+        },
+        "branches": {
+          "libzstd": {
+            "branches": 1.8885525465011597,
+            "cycles": 4.151581645011902,
+            "instructions": 15.454399466514587
+          },
+          "ratio": {
+            "branches": 1.7607212627286384,
+            "cycles": 2.5747862566208095,
+            "instructions": 2.218654654654933
+          },
+          "vort": {
+            "branches": 3.3252146244049072,
+            "cycles": 10.689435362815857,
+            "instructions": 34.2879753112793
+          }
+        }
+      },
+      "plain_bytes": 65536
+    },
+    "zstd/ooffice/full/19": {
+      "compressed_bytes": 2595003,
+      "events_per_plain_byte": {
+        "branch_misses": {
+          "libzstd": {
+            "branch_misses": 0.04673984492031458,
+            "cycles": 6.20229832310175,
+            "instructions": 16.93344786703666
+          },
+          "ratio": {
+            "branch_misses": 3.937883951626225,
+            "cycles": 2.534573202682087,
+            "instructions": 2.4419393424641798
+          },
+          "vort": {
+            "branch_misses": 0.18405608521320532,
+            "cycles": 15.72017912477374,
+            "instructions": 41.35045255008296
+          }
+        },
+        "branches": {
+          "libzstd": {
+            "branches": 2.1706611237100533,
+            "cycles": 6.259128169276902,
+            "instructions": 16.93344786703666
+          },
+          "ratio": {
+            "branches": 1.8706322761077234,
+            "cycles": 2.508875037539091,
+            "instructions": 2.441939341264308
+          },
+          "vort": {
+            "branches": 4.060508758504286,
+            "cycles": 15.703370420656572,
+            "instructions": 41.350452529765
+          }
+        }
+      },
+      "plain_bytes": 6152192
+    },
+    "zstd/sao/full/3": {
+      "compressed_bytes": 5527504,
+      "events_per_plain_byte": {
+        "branch_misses": {
+          "libzstd": {
+            "branch_misses": 0.029898362425302787,
+            "cycles": 5.156844409581762,
+            "instructions": 14.241048090001797
+          },
+          "ratio": {
+            "branch_misses": 2.1836443614267513,
+            "cycles": 2.0763476324689543,
+            "instructions": 2.006323187692637
+          },
+          "vort": {
+            "branch_misses": 0.06528739052590588,
+            "cycles": 10.707401680845853,
+            "instructions": 28.572145000016548
+          }
+        },
+        "branches": {
+          "libzstd": {
+            "branches": 1.176833342893988,
+            "cycles": 5.133436393055435,
+            "instructions": 14.241048055528283
+          },
+          "ratio": {
+            "branches": 2.291757395821195,
+            "cycles": 2.096786289219968,
+            "instructions": 2.006323192549373
+          },
+          "vort": {
+            "branches": 2.6970165172262774,
+            "cycles": 10.763719045541443,
+            "instructions": 28.572145000016548
+          }
+        }
+      },
+      "plain_bytes": 7251944
+    },
+    "zstd/x-ray/full/3": {
+      "compressed_bytes": 6085208,
+      "events_per_plain_byte": {
+        "branch_misses": {
+          "libzstd": {
+            "branch_misses": 0.020448411892983916,
+            "cycles": 5.724617045304358,
+            "instructions": 16.390416544728495
+          },
+          "ratio": {
+            "branch_misses": 5.353372844407831,
+            "cycles": 2.702598229816506,
+            "instructions": 2.3277952817808023
+          },
+          "vort": {
+            "branch_misses": 0.10946797293916623,
+            "cycles": 15.471339893016955,
+            "instructions": 38.153534299240995
+          }
+        },
+        "branches": {
+          "libzstd": {
+            "branches": 1.3464123036402085,
+            "cycles": 5.72736027065554,
+            "instructions": 16.390416544728495
+          },
+          "ratio": {
+            "branches": 2.8425088132408036,
+            "cycles": 2.69520314767322,
+            "instructions": 2.3277952817808023
+          },
+          "vort": {
+            "branches": 3.8271888393531457,
+            "cycles": 15.436399429329356,
+            "instructions": 38.153534299240995
+          }
+        }
+      },
+      "plain_bytes": 8474240
+    }
+  },
+  "replay": {
+    "batches": 12,
+    "complete": true,
+    "manifest_sha256": "6c1ce839bf86992d60f4118d6de2462be776353cb42f4ee1a767d51cd717c594",
+    "rows": 72
+  },
+  "staged_text": {
+    "/tmp/vort-zstd-source-whole-sequence-20261213.4Qyi8O/candidate/bin/vort-zstd-source-sink-compare": {
+      "calls": [
+        "zstd.source.compressed_block.prepare__anon",
+        "compiler_rt.memcpy.memcpyFast",
+        "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+        "compiler_rt.memcpy.memcpyFast",
+        "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+        "compiler_rt.memcpy.memcpyFast",
+        "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+        "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+        "zstd.decode.history_workspace.Binding.copyMatch",
+        "compiler_rt.memcpy.memcpyFast",
+        "compiler_rt.memcpy.memcpyFast",
+        "compiler_rt.memcpy.memcpyFast",
+        "compiler_rt.memcpy.memcpyFast",
+        "compiler_rt.memcpy.memcpyFast",
+        "compiler_rt.memcpy.memcpyFast",
+        "zstd.source.compressed_block.execute.finishAndCommit__anon",
+        "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+        "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+        "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+        "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+        "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+        "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+        "hash.xxhash.XxHash64.update__anon"
+      ],
+      "instruction_sha256": "c4091254a0b4e3f4314e1b41db57988fbc886cd1d01115dd426a58e1014af621",
+      "instructions": 1573,
+      "section_bytes": 7211
+    },
+    "/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare": {
+      "calls": [
+        "zstd.source.compressed_block.prepare__anon",
+        "compiler_rt.memcpy.memcpyFast",
+        "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+        "compiler_rt.memcpy.memcpyFast",
+        "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+        "compiler_rt.memcpy.memcpyFast",
+        "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+        "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+        "zstd.decode.history_workspace.Binding.copyMatch",
+        "compiler_rt.memcpy.memcpyFast",
+        "compiler_rt.memcpy.memcpyFast",
+        "compiler_rt.memcpy.memcpyFast",
+        "compiler_rt.memcpy.memcpyFast",
+        "compiler_rt.memcpy.memcpyFast",
+        "compiler_rt.memcpy.memcpyFast",
+        "zstd.source.compressed_block.execute.finishAndCommit__anon",
+        "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+        "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+        "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+        "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+        "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+        "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+        "hash.xxhash.XxHash64.update__anon"
+      ],
+      "instruction_sha256": "9c6136f6d49c122daede8190811e24a2a159e4448c6f86f11f9ff9133176eccd",
+      "instructions": 1578,
+      "section_bytes": 7243
+    }
+  },
+  "whole_default_ratio": 1.0107330867153492
+}
