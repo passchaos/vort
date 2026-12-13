@@ -71,9 +71,8 @@ baseline processes. This repeat supports the earlier CPU 12
 reference comparison. [Samples and reference drift](reference-repeat/aggregate.json)
 
 The [144 cross-lifecycle controls](controls/README.md) leave
-four ordinary staged rows below 0.98x after their first
-independent retime. The second retime and ReleaseSafe
-verification remain in progress.
+`nci` 64 KiB L19 at 0.97137x after the second independent
+retime. ReleaseSafe verification remains in progress.
 
 ```sh
 epoch=docs/performance/decode/zstd-source-fused-bounded-match-20261214

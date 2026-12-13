@@ -38,9 +38,19 @@ The four low timings still require an explanation.
 [ELF evidence](default-elf-comparison.json) · [Raw intervals](aggregate.json)
 
 The archive retains rejected windows and zero-row
-attempts. A second independent repeat of the four low
-rows is queued. The production-base combination uses
-its own performance and release controls.
+attempts. A second independent retime on CPU 11
+recovers three rows above the floor. The `nci`
+64 KiB L19 row remains below 0.98x with the paired
+libzstd estimates within 0.01%. The production-base
+combination uses its own performance and release controls.
+[Second repeat](confirmation/aggregate.json)
+
+| Wire | Second retime, paired 95% interval | Co-timed libzstd |
+| --- | ---: | ---: |
+| `dickens` full L19 | 0.99900x [0.98461, 1.01323] | 0.95864x |
+| `nci` full L19 | 0.99164x [0.98396, 0.99936] | 0.99522x |
+| `nci` 64 KiB L19 | 0.97137x [0.96400, 0.97831] | 0.99995x |
+| `xml` 64 KiB L19 | 0.98116x [0.97397, 0.98766] | 0.97865x |
 
 ```sh
 epoch=docs/performance/decode/zstd-source-fused-bounded-match-20261214/controls
@@ -49,4 +59,9 @@ copy=$(mktemp -d)
 tar -xJf "$epoch/raw.tar.xz" -C "$copy"
 bash "$copy/replay.sh"
 cmp "$copy/aggregate.json" "$epoch/aggregate.json"
+(cd "$epoch/confirmation" && sha256sum -c SHA256SUMS)
+repeat=$(mktemp -d)
+tar -xJf "$epoch/confirmation/raw.tar.xz" -C "$repeat"
+bash "$repeat/replay.sh"
+cmp "$repeat/aggregate.json" "$epoch/confirmation/aggregate.json"
 ```
