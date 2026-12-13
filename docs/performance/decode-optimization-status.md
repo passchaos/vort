@@ -127,6 +127,19 @@ The split matrix improves the four linear rows by 2.60% and still
 has three wrapped controls below 0.98x. Both variants remain
 experimental.
 
+## Zstd Source sequence phase samples and repeat offsets, 2026-12-13
+
+The [resident phase and state study](decode/zstd-source-resident-phases-20261213/README.md)
+attributes about 34% of the paired linear `sao` L19 process's
+sampled periods to sequence decode and about 14–15% to match
+copy. Updating the fused trial's block-local offsets directly
+improves resident linear and wrapped throughput by 34.77% and
+33.68% over the raw-split build. The exact candidate improves
+59.11% and 57.84% over production on the respective target
+geometries. The eleven ordinary controls initially below 0.98x
+reach the floor on independent repeat. The measured candidate
+advances to production and portability validation.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
