@@ -473,8 +473,8 @@ keeps the buffered wire in staging and writes output to reserved
 history. It gains 69.04% and 72.81% on independent `x-ray` L3
 measurements at about 83% of the pinned reference. The 24-wire
 buffered-history matrix gains 2.38%. ReleaseSafe portability and
-pinned differential tests pass. Three initial low rows and
-the cross-lifecycle controls are pending.
+pinned differential tests pass. The three independent low-row
+repeats clear 0.98x. The cross-lifecycle controls remain outstanding.
 
 ## Frozen three-codec baseline, 2026-12-10
 

@@ -45,9 +45,18 @@ The independent full matrix confirms the `x-ray` cliff repair and
 its geometric-mean gain is 2.38%. The initial `dickens` L19,
 `webster` L19 and `xml` L3 full-matrix estimates fall below
 0.98x at 0.96869x, 0.97762x and 0.95751x. Their co-timed
-reference ratios are 0.96146x, 1.03318x and 0.96120x. The
-low-row retiming, cross-lifecycle controls and whole-repository
-release gate remain outstanding.
+reference ratios are 0.96146x, 1.03318x and 0.96120x.
+All three independently retimed rows clear the 0.98x floor.
+The retry uses four AB and four BA pairs per wire on CPU 9 against
+the same compressed bytes, workspace sizes and reference build.
+The cross-lifecycle controls and whole-repository release gate
+remain outstanding. [Independent repeats](retime/aggregate.json)
+
+| Retimed full-file wire | Candidate / baseline, paired 95% interval | Co-timed reference |
+| --- | ---: | ---: |
+| `dickens` L19 | 1.00987x [0.99621, 1.02369] | 1.01136x |
+| `webster` L19 | 1.04572x [1.01905, 1.07464] | 1.02412x |
+| `xml` L3 | 0.99334x [0.99077, 0.99609] | 0.99654x |
 
 ## Validation and replay
 
@@ -68,4 +77,8 @@ tar -xJf "$epoch/raw.tar.xz" -C "$copy"
 bash "$copy/replay.sh"
 cmp "$copy/aggregate.json" "$epoch/aggregate.json"
 cmp "$copy/fused-counts.json" "$epoch/fused-counts.json"
+retime=$(mktemp -d)
+tar -xJf "$epoch/retime/raw.tar.xz" -C "$retime"
+bash "$retime/replay.sh"
+cmp "$retime/aggregate.json" "$epoch/retime/aggregate.json"
 ```
