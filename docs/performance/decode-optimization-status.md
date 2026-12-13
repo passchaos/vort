@@ -493,8 +493,11 @@ experimental.
 The [bounded match trial](decode/zstd-source-fused-bounded-match-20261214/README.md)
 gains 10.41% over the dual-page Huffman baseline on the
 six slow buffered-history cases. `x-ray` L3 reaches 90.62%
-of libzstd with a 7.36% gain over that baseline. The native
-Source gate passes 137 tests and full matrices are in progress.
+of libzstd with a 7.36% gain over that baseline. All 24
+buffered-history rows improve, with a 9.36% geometric-mean
+gain and 77.42% of libzstd. The 24 resident-history rows
+gain 9.08% and reach 76.71% of libzstd. The native Source
+gate passes 137 tests. Other lifecycle controls remain open.
 
 ## Zstd dual-page Huffman on the production baseline, 2026-12-14
 

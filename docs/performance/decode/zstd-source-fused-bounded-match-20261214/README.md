@@ -33,9 +33,34 @@ libzstd in the matched group.
 The native Debug Source gate passes 137/137 tests and the
 ReleaseFast probe build completes. The new boundary check
 verifies a full vector inside the reservation, exact stores
-at the ceiling and short-distance overlap. The full buffered
-and resident matrices and the cross-lifecycle controls remain
-in progress. [Per-wire measurements](aggregate.json)
+at the ceiling and short-distance overlap. [Per-wire measurements](aggregate.json)
+
+## Full-file matrices
+
+CPU 4 qualifies all 24 buffered-history cases. An earlier
+CPU 1 attempt yields zero qualified rows and remains in
+the raw archive. The geometric mean rises from 810.45 to
+886.31 MiB/s, or 1.09360x [1.08860, 1.09858]. All 24
+rows improve. The lowest point is `nci` L19 at 1.03596x.
+The candidate reaches 77.42% of pinned libzstd across the
+matched matrix. Callback totals and retained workspaces
+match between the Vort probes.
+
+The both-resident matrix also qualifies on CPU 4. All 24
+rows improve, with a minimum of 1.02905x on `xml` L3.
+The geometric mean rises
+from 805.83 to 879.04 MiB/s, or 1.09085x [1.08564, 1.09571],
+reaching 76.71% of libzstd. Both sides use resident input
+and Vort writes to history. [Full matrices](full/aggregate.json)
+
+The `x-ray` L3 row improves from 646.51 to 699.16 MiB/s,
+or 1.08144x [1.07962, 1.08334]. Its ratio to libzstd is
+98.10% in the candidate process. The co-timed reference
+ratio across candidate and baseline processes is 0.91426x.
+The separate CPU 12 focused run reached 90.62% of its
+co-timed reference. An independent reference-gap repeat is
+queued. The cross-lifecycle controls and ReleaseSafe
+verification remain in progress.
 
 ```sh
 epoch=docs/performance/decode/zstd-source-fused-bounded-match-20261214
@@ -44,4 +69,9 @@ copy=$(mktemp -d)
 tar -xJf "$epoch/raw.tar.xz" -C "$copy"
 bash "$copy/replay.sh"
 cmp "$copy/aggregate.json" "$epoch/aggregate.json"
+(cd "$epoch/full" && sha256sum -c SHA256SUMS)
+full=$(mktemp -d)
+tar -xJf "$epoch/full/raw.tar.xz" -C "$full"
+bash "$full/replay.sh"
+cmp "$full/aggregate.json" "$epoch/full/aggregate.json"
 ```
