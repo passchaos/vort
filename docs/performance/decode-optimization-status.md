@@ -303,6 +303,15 @@ one sequence loop lowers text growth to 4.984%. The compact variant
 improves nine focused conditions by 12.00%. Two complete full-file
 matrices measure 2.72% and 2.08% gains. It remains experimental.
 
+## Zstd Source oversized Huffman literal span traversal, 2026-12-14
+
+The [sequential literal-span trial](decode/zstd-source-huffman-spans-20261214/README.md)
+reuses the split pages for large four-stream blocks. Two 24-case buffered
+matrices improve 3.55% and 4.23%, with Zstd probe text growth of 4.975%.
+Full-file `x-ray` L3 reaches 73.63% of libzstd in the repeat. All nine
+initially low rows among 192 expanded controls clear 0.98x on independent
+retiming. Source portability and libzstd differential checks pass.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
