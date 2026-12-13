@@ -1,0 +1,534 @@
+{
+  "reference": {
+    "compiler": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.2) 11.4.0",
+    "file_sha256": {
+      "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0": "ff67de9643e7cc0ce88265af3a6f4503c09ef107c094186980484751914ac9c8"
+    },
+    "flags": "-O3 -DNDEBUG -march=skylake",
+    "header_sha256": "17d279cd45a6881e87eb1801e08d2d29be200ff47811a1ff3168947cad2029bd",
+    "path": "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0",
+    "source_revision": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+    "version": "1.6.0"
+  },
+  "rows": {
+    "primary-full/65536/zstd/dickens/full/19": {
+      "decoded_bytes": 10192446,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "8": 37241,
+        "9": 68355,
+        "10": 6079
+      },
+      "huffman_literals": 111675,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 82
+      },
+      "route_output_bytes": {
+        "fused Huffman": 10192446
+      },
+      "wire_sha256": "09f471cd51be114b3f069657a6fc5ef8184a9dd878d03ac921b7ac4bc2c88a96"
+    },
+    "primary-full/65536/zstd/dickens/full/3": {
+      "decoded_bytes": 10192446,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "10": 3903,
+        "11": 439965
+      },
+      "huffman_literals": 443868,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 78
+      },
+      "route_output_bytes": {
+        "fused Huffman": 10192446
+      },
+      "wire_sha256": "6a96d91aa7f23209b3497e97b22f23f3798cb295d84c4f6a1e7c1dcd27d30871"
+    },
+    "primary-full/65536/zstd/mozilla/full/19": {
+      "decoded_bytes": 51220480,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "6": 1948,
+        "7": 50141,
+        "8": 174923,
+        "9": 1296473,
+        "10": 2492290,
+        "11": 104401
+      },
+      "huffman_literals": 4148433,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 1178,
+        "fused raw": 719,
+        "large raw fallback": 25,
+        "one stream or RLE fallback": 178
+      },
+      "route_output_bytes": {
+        "fused Huffman": 41259292,
+        "fused raw": 4898138,
+        "large raw fallback": 2994924,
+        "one stream or RLE fallback": 2068126
+      },
+      "wire_sha256": "5ca6ddec0723bee3826757df77001744d948fdf4e2f15ebb5bf7dc1cd6b2c349"
+    },
+    "primary-full/65536/zstd/mozilla/full/3": {
+      "decoded_bytes": 51220480,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "8": 3479,
+        "9": 469281,
+        "10": 1075642,
+        "11": 7683357
+      },
+      "huffman_literals": 9232877,
+      "recycled_huffman_bytes_by_tree_log": {
+        "11": 608332
+      },
+      "route_blocks": {
+        "fused Huffman": 962,
+        "fused raw": 385,
+        "one stream or RLE fallback": 7,
+        "recycled contiguous Huffman": 12,
+        "stored": 112,
+        "zero-sequence fallback": 4
+      },
+      "route_output_bytes": {
+        "fused Huffman": 45019136,
+        "fused raw": 3571712,
+        "one stream or RLE fallback": 90112,
+        "recycled contiguous Huffman": 1556480,
+        "stored": 950272,
+        "zero-sequence fallback": 32768
+      },
+      "wire_sha256": "72c3b2ba97b1cebf03e197da161e958c86e85643b840726fabe249370969a076"
+    },
+    "primary-full/65536/zstd/mr/full/19": {
+      "decoded_bytes": 9970564,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "4": 307,
+        "5": 1258,
+        "6": 3110,
+        "7": 4348,
+        "8": 8053,
+        "9": 445296,
+        "10": 366122,
+        "11": 78909
+      },
+      "huffman_literals": 908031,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 209,
+        "fused raw": 1,
+        "one stream or RLE fallback": 3
+      },
+      "route_output_bytes": {
+        "fused Huffman": 9923509,
+        "fused raw": 31840,
+        "one stream or RLE fallback": 15215
+      },
+      "wire_sha256": "a6a1e15d3271ae6d285eedbcd47a6d90a03f47decd29d6aff6e81cc2dca1a374"
+    },
+    "primary-full/65536/zstd/mr/full/3": {
+      "decoded_bytes": 9970564,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "9": 341238,
+        "10": 717179,
+        "11": 171763
+      },
+      "huffman_literals": 1230263,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 76,
+        "one stream or RLE fallback": 1
+      },
+      "route_output_bytes": {
+        "fused Huffman": 9961472,
+        "one stream or RLE fallback": 9092
+      },
+      "wire_sha256": "8a0fc9c9684787b888d1dd0ad1f071a3001145e194898057fc03ba6e84725575"
+    },
+    "primary-full/65536/zstd/nci/full/19": {
+      "decoded_bytes": 33553445,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "7": 7678,
+        "8": 24632,
+        "9": 316327,
+        "10": 189299,
+        "11": 86014
+      },
+      "huffman_literals": 623950,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 256
+      },
+      "route_output_bytes": {
+        "fused Huffman": 33553445
+      },
+      "wire_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe"
+    },
+    "primary-full/65536/zstd/nci/full/3": {
+      "decoded_bytes": 33553445,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "8": 9745,
+        "9": 95053,
+        "10": 499687,
+        "11": 25467
+      },
+      "huffman_literals": 629952,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 256
+      },
+      "route_output_bytes": {
+        "fused Huffman": 33553445
+      },
+      "wire_sha256": "183c5f1b703ec2eaac76b4bc8c5c24647b0d5e4725f0cb9f49ccca9f4a228ede"
+    },
+    "primary-full/65536/zstd/ooffice/full/19": {
+      "decoded_bytes": 6152192,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "6": 262,
+        "7": 2386,
+        "8": 5289,
+        "9": 554081,
+        "10": 313634,
+        "11": 2717
+      },
+      "huffman_literals": 878982,
+      "recycled_huffman_bytes_by_tree_log": {
+        "10": 25237
+      },
+      "route_blocks": {
+        "fused Huffman": 95,
+        "fused raw": 7,
+        "one stream or RLE fallback": 4,
+        "recycled contiguous Huffman": 1
+      },
+      "route_output_bytes": {
+        "fused Huffman": 5961079,
+        "fused raw": 54782,
+        "one stream or RLE fallback": 5259,
+        "recycled contiguous Huffman": 131072
+      },
+      "wire_sha256": "0d6668e54010a3f6bee18692c441ae97636bfd1c2f246ab8d425428901db2bae"
+    },
+    "primary-full/65536/zstd/ooffice/full/3": {
+      "decoded_bytes": 6152192,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "9": 2972,
+        "10": 161153,
+        "11": 2058787
+      },
+      "huffman_literals": 2222912,
+      "recycled_huffman_bytes_by_tree_log": {
+        "11": 981852
+      },
+      "route_blocks": {
+        "fused Huffman": 83,
+        "recycled contiguous Huffman": 19
+      },
+      "route_output_bytes": {
+        "fused Huffman": 3661824,
+        "recycled contiguous Huffman": 2490368
+      },
+      "wire_sha256": "bb765ca404da9d739a068bc8009d29a6743d74ab564b4be07b7ea45bd173da32"
+    },
+    "primary-full/65536/zstd/osdb/full/19": {
+      "decoded_bytes": 10085684,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "10": 856430,
+        "11": 538683
+      },
+      "huffman_literals": 1395113,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 84
+      },
+      "route_output_bytes": {
+        "fused Huffman": 10085684
+      },
+      "wire_sha256": "85afd6b090b71854b422e9ec7b654a3549bf28c7ad12f3e06bfa2d14479c5046"
+    },
+    "primary-full/65536/zstd/osdb/full/3": {
+      "decoded_bytes": 10085684,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "11": 2096183
+      },
+      "huffman_literals": 2096183,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 77
+      },
+      "route_output_bytes": {
+        "fused Huffman": 10085684
+      },
+      "wire_sha256": "c15db38c188a2ed93ee185e09bce6ea2c0a89b0d370623bb52e4524c4fa58308"
+    },
+    "primary-full/65536/zstd/reymont/full/19": {
+      "decoded_bytes": 6627202,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "4": 304,
+        "8": 16796,
+        "9": 60748,
+        "10": 3577
+      },
+      "huffman_literals": 81597,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 58,
+        "fused raw": 2,
+        "one stream or RLE fallback": 1
+      },
+      "route_output_bytes": {
+        "fused Huffman": 6559933,
+        "fused raw": 64342,
+        "one stream or RLE fallback": 2927
+      },
+      "wire_sha256": "b7dbf5ed3f645481dff32f3ede30db512af610cc3fdd7d04c2c82c344928b9b9"
+    },
+    "primary-full/65536/zstd/reymont/full/3": {
+      "decoded_bytes": 6627202,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "9": 54256,
+        "10": 132423,
+        "11": 26194
+      },
+      "huffman_literals": 212873,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 51
+      },
+      "route_output_bytes": {
+        "fused Huffman": 6627202
+      },
+      "wire_sha256": "a3c21e6dac5ed39dcd27f08fda78067ee5dca81b2ae6c7d54c77e0fb37f48a8c"
+    },
+    "primary-full/65536/zstd/samba/full/19": {
+      "decoded_bytes": 21606400,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "1": 526,
+        "4": 41072,
+        "5": 75533,
+        "6": 31335,
+        "7": 28019,
+        "8": 109389,
+        "9": 122631,
+        "10": 47343
+      },
+      "huffman_literals": 469682,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 280,
+        "fused raw": 39,
+        "large raw fallback": 9,
+        "one stream or RLE fallback": 97
+      },
+      "route_output_bytes": {
+        "fused Huffman": 17286634,
+        "fused raw": 701503,
+        "large raw fallback": 1125264,
+        "one stream or RLE fallback": 2492999
+      },
+      "wire_sha256": "39f4b595883f1c9b573fd1512e55c208b86909d1db97688c548f5cc6bff25fde"
+    },
+    "primary-full/65536/zstd/samba/full/3": {
+      "decoded_bytes": 21606400,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "4": 2084,
+        "6": 7805,
+        "7": 2200,
+        "8": 19713,
+        "9": 64318,
+        "10": 220023,
+        "11": 492868
+      },
+      "huffman_literals": 810071,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 205,
+        "fused raw": 137,
+        "one stream or RLE fallback": 5,
+        "stored": 38
+      },
+      "route_output_bytes": {
+        "fused Huffman": 19968000,
+        "fused raw": 1277952,
+        "one stream or RLE fallback": 49152,
+        "stored": 311296
+      },
+      "wire_sha256": "5aa41100313f82c7f77f0bfdf4da145a93e9ab395e2f0eb05ce0362cfff2c1ec"
+    },
+    "primary-full/65536/zstd/sao/full/19": {
+      "decoded_bytes": 7251944,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "9": 1736692
+      },
+      "huffman_literals": 1736692,
+      "recycled_huffman_bytes_by_tree_log": {
+        "9": 488374
+      },
+      "route_blocks": {
+        "fused Huffman": 70,
+        "fused raw": 24,
+        "large raw fallback": 16,
+        "recycled contiguous Huffman": 9
+      },
+      "route_output_bytes": {
+        "fused Huffman": 2844914,
+        "fused raw": 1130230,
+        "large raw fallback": 2097152,
+        "recycled contiguous Huffman": 1179648
+      },
+      "wire_sha256": "9b94cfeae241f14faa5e83a5001e07bd9e9a226cc234657cda9d677af08eb615"
+    },
+    "primary-full/65536/zstd/sao/full/3": {
+      "decoded_bytes": 7251944,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "9": 4024828,
+        "10": 429839,
+        "11": 10130
+      },
+      "huffman_literals": 4464797,
+      "recycled_huffman_bytes_by_tree_log": {
+        "9": 170571
+      },
+      "route_blocks": {
+        "fused Huffman": 304,
+        "recycled whole-stream split Huffman": 2
+      },
+      "route_output_bytes": {
+        "fused Huffman": 6995968,
+        "recycled whole-stream split Huffman": 255976
+      },
+      "wire_sha256": "ec78b8b8e9b0beb9c61083f508f10a193555e99fc77e87b137434892eb47d9f8"
+    },
+    "primary-full/65536/zstd/webster/full/19": {
+      "decoded_bytes": 41458703,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "7": 388,
+        "8": 30706,
+        "9": 403603,
+        "10": 101668,
+        "11": 4868
+      },
+      "huffman_literals": 541233,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 322
+      },
+      "route_output_bytes": {
+        "fused Huffman": 41458703
+      },
+      "wire_sha256": "782968a9b16826fdf132ec6afede3f444791d56e94e81474b77e08eba949b036"
+    },
+    "primary-full/65536/zstd/webster/full/3": {
+      "decoded_bytes": 41458703,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "10": 14828,
+        "11": 1958030
+      },
+      "huffman_literals": 1972858,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 317
+      },
+      "route_output_bytes": {
+        "fused Huffman": 41458703
+      },
+      "wire_sha256": "e6dbbbb293d62e18f6a4accb89037f11edb5f31b67d28c688c98faa4fc3f4f86"
+    },
+    "primary-full/65536/zstd/x-ray/full/19": {
+      "decoded_bytes": 8474240,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "9": 1051180
+      },
+      "huffman_literals": 1051180,
+      "recycled_huffman_bytes_by_tree_log": {
+        "9": 915859
+      },
+      "route_blocks": {
+        "fused Huffman": 12,
+        "fused raw": 5,
+        "large raw fallback": 19,
+        "recycled contiguous Huffman": 39
+      },
+      "route_output_bytes": {
+        "fused Huffman": 609860,
+        "fused raw": 262204,
+        "large raw fallback": 2490368,
+        "recycled contiguous Huffman": 5111808
+      },
+      "wire_sha256": "eaf891ca1c5b18a59d61659b434803f945f245cca430bd6c3fd49b665fb143be"
+    },
+    "primary-full/65536/zstd/x-ray/full/3": {
+      "decoded_bytes": 8474240,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "9": 2813834,
+        "10": 2429056
+      },
+      "huffman_literals": 5242890,
+      "recycled_huffman_bytes_by_tree_log": {
+        "9": 2813834,
+        "10": 2378329
+      },
+      "route_blocks": {
+        "fused Huffman": 2,
+        "recycled contiguous Huffman": 11,
+        "recycled scratch split Huffman": 18,
+        "recycled whole-stream split Huffman": 35
+      },
+      "route_output_bytes": {
+        "fused Huffman": 93824,
+        "recycled contiguous Huffman": 1433600,
+        "recycled scratch split Huffman": 2359296,
+        "recycled whole-stream split Huffman": 4587520
+      },
+      "wire_sha256": "efcfe6e3414d92b82170534bfedfedb928d3a90307abfc267380b66343ee572b"
+    },
+    "primary-full/65536/zstd/xml/full/19": {
+      "decoded_bytes": 5345280,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "6": 349,
+        "7": 5128,
+        "8": 28337,
+        "9": 12937,
+        "10": 37807,
+        "11": 28979
+      },
+      "huffman_literals": 114977,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 50,
+        "fused raw": 2,
+        "one stream or RLE fallback": 13
+      },
+      "route_output_bytes": {
+        "fused Huffman": 4655908,
+        "fused raw": 6444,
+        "one stream or RLE fallback": 682928
+      },
+      "wire_sha256": "975a5b16834c86dc20acb4a021ae9283cc19d36c32016e67ec3c032e66f9f18c"
+    },
+    "primary-full/65536/zstd/xml/full/3": {
+      "decoded_bytes": 5345280,
+      "four_stream_huffman_bytes_by_tree_log": {
+        "8": 8291,
+        "9": 23893,
+        "10": 30007,
+        "11": 95798
+      },
+      "huffman_literals": 158169,
+      "recycled_huffman_bytes_by_tree_log": {},
+      "route_blocks": {
+        "fused Huffman": 45,
+        "fused raw": 1,
+        "one stream or RLE fallback": 1
+      },
+      "route_output_bytes": {
+        "fused Huffman": 5271552,
+        "fused raw": 8192,
+        "one stream or RLE fallback": 65536
+      },
+      "wire_sha256": "025e800f94e47b35fc49f53b7e9e19f60547dea7fe91ab0ae0bf9c6ab9289ad7"
+    }
+  },
+  "sequence_page_bytes": 65536
+}
