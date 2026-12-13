@@ -61,6 +61,51 @@ fn executeFixture(
     } else try std.testing.expect(fixture.previous_tables == null);
 }
 
+fn executeWholePage(
+    comptime Support: type,
+    fixture: *const Support.OwnedFixture,
+    oracle: *const Support.OwnedOracle,
+) !void {
+    var source = common.TrackingSource{ .bytes = fixture.bytes, .max_chunk = 7 };
+    const prepared = try common.prepareFixture(Support, fixture, &source, 7);
+    const page_len = @max(9, @as(usize, @intCast(prepared.bitstream.len)));
+    const page = try std.testing.allocator.alloc(u8, page_len + 2);
+    defer std.testing.allocator.free(page);
+    page[0] = 0x39;
+    page[page_len + 1] = 0xc6;
+    if (page_len > 9) {
+        const partial = try source_sequence_cursor.init(
+            Support.Codec,
+            &prepared,
+            fixture.initial_repeated_offsets,
+            page[1..page_len],
+        );
+        try std.testing.expect(partial.borrowWholePage() == null);
+    }
+    var cursor = try source_sequence_cursor.init(
+        Support.Codec,
+        &prepared,
+        fixture.initial_repeated_offsets,
+        page[1 .. page_len + 1],
+    );
+    const before = cursor.snapshot();
+    const initial_calls = source.calls;
+    source.mode = .fail;
+    var whole = cursor.borrowWholePage() orelse return error.TestUnexpectedResult;
+    for (oracle.steps) |step| {
+        try common.expectSequenceEqual(step.sequence, try whole.nextNonEmpty());
+        try std.testing.expectEqual(step.remaining_bits, whole.reader.remaining_bits);
+        try std.testing.expectEqual(step.repeated_offsets, Support.Codec.repeatedOffsets(&whole.state));
+    }
+    try common.expectSemanticSnapshotEqual(before, cursor.snapshot());
+    whole.publish(&cursor);
+    try std.testing.expect(cursor.isFinished());
+    try std.testing.expectEqual(oracle.steps.len, cursor.snapshot().decoded);
+    try std.testing.expectEqual(oracle.final_repeated_offsets, try cursor.finalRepeatedOffsets());
+    try std.testing.expectEqual(initial_calls, source.calls);
+    try common.expectPageCanaries(page, page_len);
+}
+
 fn realCorpora(comptime Support: type) !void {
     const Case = struct {
         corpus: Support.Corpus,
@@ -109,6 +154,7 @@ fn realCorpora(comptime Support: type) !void {
         defer Support.freeSequenceSliceOracle(std.testing.allocator, &oracle);
         inline for (.{ 9, 10, 17 }) |page_len|
             try executeFixture(Support, &fixture, &oracle, page_len);
+        try executeWholePage(Support, &fixture, &oracle);
     }
     // This is the fixed real-corpus subset. The metadata suite separately
     // owns and preserves the complete 64-tuple wire mask.

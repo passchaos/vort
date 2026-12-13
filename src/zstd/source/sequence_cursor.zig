@@ -7,6 +7,7 @@ const std = @import("std");
 const core = @import("../../core.zig");
 const source_input = @import("input.zig");
 const reverse = @import("reverse_bit_reader.zig");
+const slice_bits = @import("../sequence/bit_reader.zig");
 const source_sequences = @import("sequences.zig");
 
 pub const Error = core.Error || source_input.Error;
@@ -33,6 +34,50 @@ pub fn Cursor(comptime Codec: type) type {
         state: Codec.State,
         remaining_count: usize,
         decoded_count: usize = 0,
+
+        /// A complete sequence payload already loaded by the paged reader.
+        /// Decoding through this value never needs a source refill.
+        pub const WholePage = struct {
+            prepared: *const source_sequences.Prepared(Codec.Tables),
+            reader: slice_bits.Reader,
+            tables: Codec.ResidentTables,
+            state: Codec.State,
+            remaining_count: usize,
+
+            pub inline fn nextNonEmpty(self: *WholePage) Error!Codec.Sequence {
+                std.debug.assert(self.remaining_count != 0);
+                const last = self.remaining_count == 1;
+                const sequence = (try Codec.readResidentSequence(&self.reader, &self.tables, &self.state, last)) orelse
+                    try self.readTail(last);
+                self.remaining_count -= 1;
+                return sequence;
+            }
+
+            noinline fn readTail(self: *WholePage, last: bool) Error!Codec.Sequence {
+                return Codec.readSequence(&self.reader, &self.prepared.tables, &self.state, last);
+            }
+
+            pub fn publish(self: WholePage, cursor: *Self) void {
+                std.debug.assert(self.remaining_count == 0 and self.reader.remaining_bits == 0);
+                cursor.reader.remaining_bits = self.reader.remaining_bits;
+                cursor.state = self.state;
+                cursor.decoded_count += cursor.remaining_count;
+                cursor.remaining_count = 0;
+            }
+        };
+
+        pub inline fn borrowWholePage(self: *const Self) ?WholePage {
+            if (self.reader.page_start != 0 or self.reader.page_len != self.reader.range_len) return null;
+            const tables = self.resident_tables orelse return null;
+            const reader = self.reader.residentSlice() orelse return null;
+            return .{
+                .prepared = self.prepared,
+                .reader = reader,
+                .tables = tables,
+                .state = self.state,
+                .remaining_count = self.remaining_count,
+            };
+        }
 
         /// Return the next complete sequence, or null after exact bitstream end.
         /// Every error rolls back this sequence's logical bit consumption and
