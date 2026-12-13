@@ -1,0 +1,406 @@
+{
+  "primary": {
+    "block_input": false,
+    "cpu": 14,
+    "groups": {
+      "default-full": {
+        "baseline_mib_s": 640.8933274822741,
+        "below_floor": [
+          {
+            "baseline_mib_s": 546.8213624682369,
+            "compressed_bytes": 3663504,
+            "interval_95": [
+              0.9167470827048607,
+              0.9565329036074603
+            ],
+            "key": "default-full/65536/zstd/dickens/full/3",
+            "output_bytes": 10192446,
+            "reference_mib_s_in_trial": 881.2129593189645,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 512.406484170083,
+            "trial_over_baseline": 0.9370637640365567,
+            "trial_over_reference": 0.5814786071304381
+          },
+          {
+            "baseline_mib_s": 658.5440397048447,
+            "compressed_bytes": 2849941,
+            "interval_95": [
+              0.8646510452150952,
+              0.9973178214653702
+            ],
+            "key": "default-full/65536/zstd/dickens/full/19",
+            "output_bytes": 10192446,
+            "reference_mib_s_in_trial": 969.507911795094,
+            "retained_bytes": 8669888,
+            "trial_mib_s": 614.0282706523303,
+            "trial_over_baseline": 0.9324027454982858,
+            "trial_over_reference": 0.633340133878253
+          },
+          {
+            "baseline_mib_s": 545.6688359397496,
+            "compressed_bytes": 18227296,
+            "interval_95": [
+              0.9761500002013104,
+              0.9792073618348828
+            ],
+            "key": "default-full/65536/zstd/mozilla/full/3",
+            "output_bytes": 51220480,
+            "reference_mib_s_in_trial": 1104.3761655087924,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 533.4568993552822,
+            "trial_over_baseline": 0.9776202418387444,
+            "trial_over_reference": 0.48303912744215705
+          },
+          {
+            "baseline_mib_s": 1559.0505971020648,
+            "compressed_bytes": 1664984,
+            "interval_95": [
+              0.9209380762004281,
+              1.0046129830572594
+            ],
+            "key": "default-full/65536/zstd/nci/full/19",
+            "output_bytes": 33553445,
+            "reference_mib_s_in_trial": 2586.9593147032324,
+            "retained_bytes": 8669888,
+            "trial_mib_s": 1506.053123423285,
+            "trial_over_baseline": 0.9660065723477512,
+            "trial_over_reference": 0.5821711670776911
+          },
+          {
+            "baseline_mib_s": 406.5602624296562,
+            "compressed_bytes": 3126146,
+            "interval_95": [
+              0.9330770301168397,
+              0.9847558177749034
+            ],
+            "key": "default-full/65536/zstd/ooffice/full/3",
+            "output_bytes": 6152192,
+            "reference_mib_s_in_trial": 862.7084351130463,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 390.70933055671264,
+            "trial_over_baseline": 0.9610120974976326,
+            "trial_over_reference": 0.452886878874107
+          },
+          {
+            "baseline_mib_s": 674.7517846323883,
+            "compressed_bytes": 3100173,
+            "interval_95": [
+              0.9137213524489379,
+              1.0206425037277074
+            ],
+            "key": "default-full/65536/zstd/osdb/full/19",
+            "output_bytes": 10085684,
+            "reference_mib_s_in_trial": 1220.8842721083483,
+            "retained_bytes": 8669888,
+            "trial_mib_s": 658.1626513205368,
+            "trial_over_baseline": 0.9754144654528215,
+            "trial_over_reference": 0.5390868457859269
+          },
+          {
+            "baseline_mib_s": 643.2181345168718,
+            "compressed_bytes": 1937973,
+            "interval_95": [
+              0.96630008994514,
+              0.9871934957218307
+            ],
+            "key": "default-full/65536/zstd/reymont/full/3",
+            "output_bytes": 6627202,
+            "reference_mib_s_in_trial": 1027.1444460285709,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 628.2253150190621,
+            "trial_over_baseline": 0.9766909253746869,
+            "trial_over_reference": 0.6116231436075813
+          },
+          {
+            "baseline_mib_s": 867.9934453337871,
+            "compressed_bytes": 4955117,
+            "interval_95": [
+              0.9566279531779809,
+              1.0021324331141233
+            ],
+            "key": "default-full/65536/zstd/samba/full/3",
+            "output_bytes": 21606400,
+            "reference_mib_s_in_trial": 1454.44515651093,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 847.1551520498285,
+            "trial_over_baseline": 0.975992568381729,
+            "trial_over_reference": 0.5824593304584065
+          },
+          {
+            "baseline_mib_s": 941.2758642842678,
+            "compressed_bytes": 3897788,
+            "interval_95": [
+              0.9425359751873466,
+              0.9955425284528376
+            ],
+            "key": "default-full/65536/zstd/samba/full/19",
+            "output_bytes": 21606400,
+            "reference_mib_s_in_trial": 1387.2974241990287,
+            "retained_bytes": 8669888,
+            "trial_mib_s": 916.772229027612,
+            "trial_over_baseline": 0.9739676367084089,
+            "trial_over_reference": 0.660833223673662
+          },
+          {
+            "baseline_mib_s": 752.9323342628506,
+            "compressed_bytes": 8679359,
+            "interval_95": [
+              0.9250301974655724,
+              1.018628670021857
+            ],
+            "key": "default-full/65536/zstd/webster/full/19",
+            "output_bytes": 41458703,
+            "reference_mib_s_in_trial": 1144.001920636233,
+            "retained_bytes": 8669888,
+            "trial_mib_s": 737.7529154709257,
+            "trial_over_baseline": 0.9798395976621384,
+            "trial_over_reference": 0.6448878294370579
+          },
+          {
+            "baseline_mib_s": 1158.443569009502,
+            "compressed_bytes": 635299,
+            "interval_95": [
+              0.9554745835455299,
+              0.9808091152686864
+            ],
+            "key": "default-full/65536/zstd/xml/full/3",
+            "output_bytes": 5345280,
+            "reference_mib_s_in_trial": 1875.8434317106883,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 1121.3312508835659,
+            "trial_over_baseline": 0.967963637488471,
+            "trial_over_reference": 0.5977744367827971
+          },
+          {
+            "baseline_mib_s": 369.17150582565534,
+            "compressed_bytes": 6085208,
+            "interval_95": [
+              0.9673350509206279,
+              0.9813296196724061
+            ],
+            "key": "default-full/65536/zstd/x-ray/full/3",
+            "output_bytes": 8474240,
+            "reference_mib_s_in_trial": 756.4640472947398,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 359.7420663316303,
+            "trial_over_baseline": 0.9744578350570814,
+            "trial_over_reference": 0.47555738784696616
+          },
+          {
+            "baseline_mib_s": 362.28491576495213,
+            "compressed_bytes": 5129823,
+            "interval_95": [
+              0.9595269806991041,
+              0.9934054165638553
+            ],
+            "key": "default-full/65536/zstd/x-ray/full/19",
+            "output_bytes": 8474240,
+            "reference_mib_s_in_trial": 589.1401085162704,
+            "retained_bytes": 8669888,
+            "trial_mib_s": 353.8183173355899,
+            "trial_over_baseline": 0.9766300001437122,
+            "trial_over_reference": 0.6005673560855829
+          }
+        ],
+        "hot_rows": {
+          "dickens": {
+            "baseline_mib_s": 546.8213624682369,
+            "compressed_bytes": 3663504,
+            "interval_95": [
+              0.9167470827048607,
+              0.9565329036074603
+            ],
+            "key": "default-full/65536/zstd/dickens/full/3",
+            "output_bytes": 10192446,
+            "reference_mib_s_in_trial": 881.2129593189645,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 512.406484170083,
+            "trial_over_baseline": 0.9370637640365567,
+            "trial_over_reference": 0.5814786071304381
+          },
+          "sao": {
+            "baseline_mib_s": 358.0817849904482,
+            "compressed_bytes": 5527504,
+            "interval_95": [
+              0.9995608962684608,
+              1.0470063667578111
+            ],
+            "key": "default-full/65536/zstd/sao/full/3",
+            "output_bytes": 7251944,
+            "reference_mib_s_in_trial": 864.0132450537453,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 366.070393417433,
+            "trial_over_baseline": 1.022309452091225,
+            "trial_over_reference": 0.42368608989861245
+          },
+          "x-ray": {
+            "baseline_mib_s": 369.17150582565534,
+            "compressed_bytes": 6085208,
+            "interval_95": [
+              0.9673350509206279,
+              0.9813296196724061
+            ],
+            "key": "default-full/65536/zstd/x-ray/full/3",
+            "output_bytes": 8474240,
+            "reference_mib_s_in_trial": 756.4640472947398,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 359.7420663316303,
+            "trial_over_baseline": 0.9744578350570814,
+            "trial_over_reference": 0.47555738784696616
+          }
+        },
+        "interval_95": [
+          0.976174693451299,
+          0.9873721512776665
+        ],
+        "lowest": {
+          "baseline_mib_s": 658.5440397048447,
+          "compressed_bytes": 2849941,
+          "interval_95": [
+            0.8646510452150952,
+            0.9973178214653702
+          ],
+          "key": "default-full/65536/zstd/dickens/full/19",
+          "output_bytes": 10192446,
+          "reference_mib_s_in_trial": 969.507911795094,
+          "retained_bytes": 8669888,
+          "trial_mib_s": 614.0282706523303,
+          "trial_over_baseline": 0.9324027454982858,
+          "trial_over_reference": 0.633340133878253
+        },
+        "rows": 24,
+        "trial_mib_s": 629.1626448453692,
+        "trial_over_baseline": 0.9816963570474541,
+        "trial_over_reference": 0.5582432481877256
+      }
+    },
+    "sibling": 6
+  },
+  "stability": {
+    "block_input": false,
+    "cpu": 5,
+    "groups": {
+      "default-full": {
+        "baseline_mib_s": 507.4774025130303,
+        "below_floor": [
+          {
+            "baseline_mib_s": 557.8896020752588,
+            "compressed_bytes": 3663504,
+            "interval_95": [
+              0.9365294725382721,
+              0.9529381061519683
+            ],
+            "key": "default-full/65536/zstd/dickens/full/3",
+            "output_bytes": 10192446,
+            "reference_mib_s_in_trial": 896.6625661909342,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 526.9610401903333,
+            "trial_over_baseline": 0.9445615014693287,
+            "trial_over_reference": 0.5876915799316672
+          },
+          {
+            "baseline_mib_s": 685.3962709606002,
+            "compressed_bytes": 2849941,
+            "interval_95": [
+              0.9229560593507081,
+              0.9579276924996761
+            ],
+            "key": "default-full/65536/zstd/dickens/full/19",
+            "output_bytes": 10192446,
+            "reference_mib_s_in_trial": 1010.061205759137,
+            "retained_bytes": 8669888,
+            "trial_mib_s": 644.9523533133053,
+            "trial_over_baseline": 0.9409919204978878,
+            "trial_over_reference": 0.6385279918047887
+          },
+          {
+            "baseline_mib_s": 634.7386664628045,
+            "compressed_bytes": 12096850,
+            "interval_95": [
+              0.9618426208242573,
+              0.9758611910142806
+            ],
+            "key": "default-full/65536/zstd/webster/full/3",
+            "output_bytes": 41458703,
+            "reference_mib_s_in_trial": 1039.6554442316697,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 614.9285764362576,
+            "trial_over_baseline": 0.9687901634590129,
+            "trial_over_reference": 0.5914734346345915
+          }
+        ],
+        "hot_rows": {
+          "dickens": {
+            "baseline_mib_s": 557.8896020752588,
+            "compressed_bytes": 3663504,
+            "interval_95": [
+              0.9365294725382721,
+              0.9529381061519683
+            ],
+            "key": "default-full/65536/zstd/dickens/full/3",
+            "output_bytes": 10192446,
+            "reference_mib_s_in_trial": 896.6625661909342,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 526.9610401903333,
+            "trial_over_baseline": 0.9445615014693287,
+            "trial_over_reference": 0.5876915799316672
+          },
+          "sao": {
+            "baseline_mib_s": 358.7544304699498,
+            "compressed_bytes": 5527504,
+            "interval_95": [
+              0.9999185856100523,
+              1.0115015201607647
+            ],
+            "key": "default-full/65536/zstd/sao/full/3",
+            "output_bytes": 7251944,
+            "reference_mib_s_in_trial": 857.2352118390078,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 360.7894687920193,
+            "trial_over_baseline": 1.0056725106346522,
+            "trial_over_reference": 0.420875698768866
+          },
+          "x-ray": {
+            "baseline_mib_s": 367.25572582508556,
+            "compressed_bytes": 6085208,
+            "interval_95": [
+              0.9885822236125373,
+              1.0024544477064277
+            ],
+            "key": "default-full/65536/zstd/x-ray/full/3",
+            "output_bytes": 8474240,
+            "reference_mib_s_in_trial": 783.6869592979451,
+            "retained_bytes": 2378432,
+            "trial_mib_s": 365.6838239216042,
+            "trial_over_baseline": 0.9957198709429248,
+            "trial_over_reference": 0.4666197639031749
+          }
+        },
+        "interval_95": [
+          0.9718875582085369,
+          0.9800956721488508
+        ],
+        "lowest": {
+          "baseline_mib_s": 685.3962709606002,
+          "compressed_bytes": 2849941,
+          "interval_95": [
+            0.9229560593507081,
+            0.9579276924996761
+          ],
+          "key": "default-full/65536/zstd/dickens/full/19",
+          "output_bytes": 10192446,
+          "reference_mib_s_in_trial": 1010.061205759137,
+          "retained_bytes": 8669888,
+          "trial_mib_s": 644.9523533133053,
+          "trial_over_baseline": 0.9409919204978878,
+          "trial_over_reference": 0.6385279918047887
+        },
+        "rows": 6,
+        "trial_mib_s": 495.2942629576857,
+        "trial_over_baseline": 0.9759927447113621,
+        "trial_over_reference": 0.5259816227288848
+      }
+    },
+    "sibling": 13
+  }
+}

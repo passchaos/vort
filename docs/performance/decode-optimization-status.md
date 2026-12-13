@@ -411,6 +411,17 @@ records 422.08 MB of retained history writes for 423.88 MB
 of plaintext. Of the 9.43 million admitted 16-byte ring moves,
 63.97% have logical lengths of at most eight bytes.
 
+## Zstd eight-byte staged history moves and segmented reservations, 2026-12-14
+
+The [width and layout evidence](decode/zstd-source-staged-ring-eight-20261214/README.md)
+records 0.98170x over the 24 default full files and 0.97599x
+against the 16-byte-view candidate in the direct six-row repeat.
+Both variants remain experimental. Pinned reference decode
+verifies the real output lengths of all 7,153 corpus blocks.
+A model using the existing history and staging buffers as one
+virtual ring reserves output without touching the live suffix,
+with 93 actual block outputs crossing a physical seam.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
