@@ -4561,3 +4561,15 @@ the largest executable cycle groups across three representative cases.
 libzstd's complete input spans and bulk four-stream Huffman loop motivate
 the next block-level experiment.
 [Paired screens, CPU attribution and exact replay](decode/zstd-source-huffman-screen-20261213/README.md)
+
+### Source resident compressed-block screen
+
+The first complete-span candidate uses bulk Huffman literals, a direct
+sequence reader, and the existing staged copy and publication loop.
+Across 72 frozen rows its resident input throughput improves 1.17475x.
+The full-file group rises from 467.13 to 525.81 MiB/s. Six ordinary
+callback control rows fall below 0.98x. One clears the floor in the
+independent repeat, which then stops at the isolation limit. The probe
+and replay are archived. The follow-up keeps the generic Source value
+at its original size and gives libzstd the same resident input.
+[Resident and ordinary callback evidence](decode/zstd-source-resident-block-20261213/README.md)
