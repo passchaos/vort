@@ -1,0 +1,907 @@
+{
+  "compiled_sections": {
+    ".vort_zstd_source_linear": {
+      "/tmp/vort-zstd-source-contiguous-copy-20261213.L1gTnT/wrap-only/committed/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "be1feb9a5eadf029261b89246fcdd05325b2c1c17aacf54e9a8643d8a2f42401",
+        "instructions": 1550,
+        "section_bytes": 7075
+      },
+      "/tmp/vort-zstd-source-fused-wrap-20261213.C8JLwe/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "ba2aece09d8bf2c0f98a41aa743a386e028fc207dbda385f466814d68cbb1fbf",
+        "instructions": 1550,
+        "section_bytes": 7075
+      }
+    },
+    ".vort_zstd_source_staged": {
+      "/tmp/vort-zstd-source-contiguous-copy-20261213.L1gTnT/wrap-only/committed/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "zstd.decode.history_workspace.Binding.copyMatch",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon"
+        ],
+        "instruction_sha256": "9c6136f6d49c122daede8190811e24a2a159e4448c6f86f11f9ff9133176eccd",
+        "instructions": 1578,
+        "section_bytes": 7243
+      },
+      "/tmp/vort-zstd-source-fused-wrap-20261213.C8JLwe/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).init",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "zstd.decode.history_workspace.Binding.copyMatch",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.compressed_block.execute.copyPendingMatch__anon",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon"
+        ],
+        "instruction_sha256": "27854596c5dc626ae16c4517eb01948715e5627974ee6e23f67c1ef85b6cad76",
+        "instructions": 1578,
+        "section_bytes": 7243
+      }
+    },
+    ".vort_zstd_source_wrap": {
+      "/tmp/vort-zstd-source-contiguous-copy-20261213.L1gTnT/wrap-only/committed/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.workspace.validateAliases__anon",
+          "zstd.source.literal_stream.init__anon",
+          "zstd.source.sequence_cursor.init__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "42005d1fce87d820d2aa7051ac5329b461e17bccd75573c9231e3059346d1cc7",
+        "instructions": 1950,
+        "section_bytes": 9035
+      },
+      "/tmp/vort-zstd-source-fused-wrap-20261213.C8JLwe/candidate/bin/vort-zstd-source-sink-compare": {
+        "calls": [
+          "zstd.source.compressed_block.prepare__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.workspace.validateAliases__anon",
+          "zstd.source.literal_stream.init__anon",
+          "zstd.source.sequence_cursor.init__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.compressed_block.execute.copyTailAndCommit__anon",
+          "hash.xxhash.XxHash64.update__anon",
+          "zstd.source.compressed_block.execute.finishAndCommit__anon",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "zstd.source.sequence_cursor.Cursor(zstd.SourceSequenceCodec).readPaged",
+          "zstd.source.compressed_block.execute.copyLiteralRun__anon",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast",
+          "compiler_rt.memcpy.memcpyFast"
+        ],
+        "instruction_sha256": "5be74c530dcd3339e43fa58e80eeac2987b631b4223904e118f48bba0fe4123b",
+        "instructions": 1950,
+        "section_bytes": 9035
+      }
+    }
+  },
+  "fused": {
+    "campaign": "history-wrap",
+    "complete": true,
+    "cpu": 14,
+    "groups": {
+      "wrapped-full": {
+        "admitted_rows": 20,
+        "baseline_mib_s": 514.5613087266171,
+        "below_0_98": {},
+        "candidate_mib_s": 595.8360301753528,
+        "candidate_over_libzstd": 0.5313391014418241,
+        "confidence_interval": [
+          1.1534972599428295,
+          1.1621317669097422
+        ],
+        "ratio": 1.1579495388991947,
+        "scheduled_rows": 20,
+        "weakest_ratio": 1.0348828503707208,
+        "weakest_row": "wrapped-full/65536/zstd/dickens/full/19"
+      }
+    },
+    "manifest_sha256": "e5026a1359a27a18f73d50b53a8613c54bc1cec349b893304b21f38ef7181c2e",
+    "qualified_rows": 20,
+    "rejected_attempts": 6,
+    "scheduled_rows": 20,
+    "sibling": 6,
+    "terminal_unqualified_batches": []
+  },
+  "fused_callbacks": {
+    "baseline": {
+      "read_bytes": 109650703,
+      "read_calls": 373356,
+      "write_bytes": 398500542,
+      "write_calls": 9366
+    },
+    "candidate": {
+      "read_bytes": 17721401,
+      "read_calls": 69081,
+      "write_bytes": 398500542,
+      "write_calls": 9366
+    }
+  },
+  "fused_eligibility": {
+    "all_blocks": 6801,
+    "all_bytes": 398500542,
+    "eligible_blocks": 4954,
+    "eligible_bytes": 367802597,
+    "files": 20,
+    "oversize_literals_blocks": 55,
+    "oversize_literals_bytes": 7202792
+  },
+  "fused_eligibility_rows": {
+    "zstd/dickens/full/19": {
+      "all_blocks": 82,
+      "all_bytes": 10192446,
+      "eligible_blocks": 82,
+      "eligible_bytes": 10192446
+    },
+    "zstd/dickens/full/3": {
+      "all_blocks": 78,
+      "all_bytes": 10192446,
+      "eligible_blocks": 78,
+      "eligible_bytes": 10192446
+    },
+    "zstd/mozilla/full/19": {
+      "all_blocks": 2100,
+      "all_bytes": 51220480,
+      "eligible_blocks": 1176,
+      "eligible_bytes": 41244564
+    },
+    "zstd/mozilla/full/3": {
+      "all_blocks": 1482,
+      "all_bytes": 51220480,
+      "eligible_blocks": 972,
+      "eligible_bytes": 46559232
+    },
+    "zstd/mr/full/19": {
+      "all_blocks": 213,
+      "all_bytes": 9970564,
+      "eligible_blocks": 207,
+      "eligible_bytes": 9906133
+    },
+    "zstd/mr/full/3": {
+      "all_blocks": 77,
+      "all_bytes": 9970564,
+      "eligible_blocks": 76,
+      "eligible_bytes": 9961472
+    },
+    "zstd/nci/full/19": {
+      "all_blocks": 256,
+      "all_bytes": 33553445,
+      "eligible_blocks": 256,
+      "eligible_bytes": 33553445
+    },
+    "zstd/nci/full/3": {
+      "all_blocks": 256,
+      "all_bytes": 33553445,
+      "eligible_blocks": 256,
+      "eligible_bytes": 33553445
+    },
+    "zstd/ooffice/full/3": {
+      "all_blocks": 102,
+      "all_bytes": 6152192,
+      "eligible_blocks": 102,
+      "eligible_bytes": 6152192
+    },
+    "zstd/osdb/full/19": {
+      "all_blocks": 84,
+      "all_bytes": 10085684,
+      "eligible_blocks": 84,
+      "eligible_bytes": 10085684
+    },
+    "zstd/osdb/full/3": {
+      "all_blocks": 77,
+      "all_bytes": 10085684,
+      "eligible_blocks": 77,
+      "eligible_bytes": 10085684
+    },
+    "zstd/reymont/full/3": {
+      "all_blocks": 51,
+      "all_bytes": 6627202,
+      "eligible_blocks": 51,
+      "eligible_bytes": 6627202
+    },
+    "zstd/samba/full/19": {
+      "all_blocks": 425,
+      "all_bytes": 21606400,
+      "eligible_blocks": 280,
+      "eligible_bytes": 17286634
+    },
+    "zstd/samba/full/3": {
+      "all_blocks": 385,
+      "all_bytes": 21606400,
+      "eligible_blocks": 205,
+      "eligible_bytes": 19968000
+    },
+    "zstd/sao/full/3": {
+      "all_blocks": 306,
+      "all_bytes": 7251944,
+      "eligible_blocks": 304,
+      "eligible_bytes": 6995968,
+      "oversize_literals_blocks": 2,
+      "oversize_literals_bytes": 255976
+    },
+    "zstd/webster/full/19": {
+      "all_blocks": 322,
+      "all_bytes": 41458703,
+      "eligible_blocks": 322,
+      "eligible_bytes": 41458703
+    },
+    "zstd/webster/full/3": {
+      "all_blocks": 317,
+      "all_bytes": 41458703,
+      "eligible_blocks": 317,
+      "eligible_bytes": 41458703
+    },
+    "zstd/x-ray/full/19": {
+      "all_blocks": 75,
+      "all_bytes": 8474240,
+      "eligible_blocks": 51,
+      "eligible_bytes": 5721668
+    },
+    "zstd/x-ray/full/3": {
+      "all_blocks": 66,
+      "all_bytes": 8474240,
+      "eligible_blocks": 13,
+      "eligible_bytes": 1527424,
+      "oversize_literals_blocks": 53,
+      "oversize_literals_bytes": 6946816
+    },
+    "zstd/xml/full/3": {
+      "all_blocks": 47,
+      "all_bytes": 5345280,
+      "eligible_blocks": 45,
+      "eligible_bytes": 5271552
+    }
+  },
+  "ordinary_callback_audit": {
+    "default-1m": 48,
+    "default-64k": 48,
+    "default-full": 48
+  },
+  "ordinary_control_repeats": {
+    "cpu": 10,
+    "manifest_sha256": "1f7f296938fa14d1b4484e5c27baf4aab98d568b2c37cde0303c9c1cf90c69e1",
+    "outer_orders": [
+      "AB",
+      "BA",
+      "AB2",
+      "BA2",
+      "AB3",
+      "BA3",
+      "AB4",
+      "BA4"
+    ],
+    "qualified_rows": 8,
+    "rejected_attempts": 0,
+    "rows": [
+      {
+        "ab_ratio": 1.0045614691434201,
+        "ba_ratio": 0.9891474254616046,
+        "encoded_sha256": "890ee04779fd5795c7f26e4b751c0c17a52449010b313a296dbd297b9c618a92",
+        "initial_ratio": 0.9792759578758384,
+        "key": "default-1m/65536/zstd/reymont/1048576/3",
+        "repeat_ci95": [
+          0.9889401477489228,
+          1.003903527416828
+        ],
+        "repeat_ratio": 0.9968246540496183
+      },
+      {
+        "ab_ratio": 0.9989131557193538,
+        "ba_ratio": 1.0145956160338405,
+        "encoded_sha256": "49c0ddce7e6e8006f0f1d840a0a59b7b46b1fc77364c48a4ae9cf4eae7c86928",
+        "initial_ratio": 0.979164715501045,
+        "key": "default-1m/65536/zstd/webster/1048576/3",
+        "repeat_ci95": [
+          1.0030088283521734,
+          1.0107599457442973
+        ],
+        "repeat_ratio": 1.0067238492215158
+      },
+      {
+        "ab_ratio": 1.0036139161381081,
+        "ba_ratio": 1.0019194937748148,
+        "encoded_sha256": "e126b9ca7b25bf7246ee974b22409217f4a376ba68b4261c85cd6d471584abc3",
+        "initial_ratio": 0.9742378857240503,
+        "key": "default-64k/65536/zstd/dickens/65536/3",
+        "repeat_ci95": [
+          0.9997882717901512,
+          1.005613674149874
+        ],
+        "repeat_ratio": 1.0027663470631893
+      },
+      {
+        "ab_ratio": 0.9909087444836764,
+        "ba_ratio": 0.9971892801629705,
+        "encoded_sha256": "6a96d91aa7f23209b3497e97b22f23f3798cb295d84c4f6a1e7c1dcd27d30871",
+        "initial_ratio": 0.9762844788872952,
+        "key": "default-full/65536/zstd/dickens/full/3",
+        "repeat_ci95": [
+          0.9865069185688633,
+          1.0013868263727403
+        ],
+        "repeat_ratio": 0.9940440521520513
+      },
+      {
+        "ab_ratio": 0.9753442231912686,
+        "ba_ratio": 1.0015858589873983,
+        "encoded_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe",
+        "initial_ratio": 0.9771996623290942,
+        "key": "default-full/65536/zstd/nci/full/19",
+        "repeat_ci95": [
+          0.9781405238644817,
+          0.9987940995967967
+        ],
+        "repeat_ratio": 0.988377954829742
+      },
+      {
+        "ab_ratio": 1.0029570173519888,
+        "ba_ratio": 0.9923332317602026,
+        "encoded_sha256": "183c5f1b703ec2eaac76b4bc8c5c24647b0d5e4725f0cb9f49ccca9f4a228ede",
+        "initial_ratio": 0.9642294309790255,
+        "key": "default-full/65536/zstd/nci/full/3",
+        "repeat_ci95": [
+          0.9898111501126597,
+          1.005545294465607
+        ],
+        "repeat_ratio": 0.9976309830520866
+      },
+      {
+        "ab_ratio": 1.0059287167546993,
+        "ba_ratio": 1.0114726957645797,
+        "encoded_sha256": "0d6668e54010a3f6bee18692c441ae97636bfd1c2f246ab8d425428901db2bae",
+        "initial_ratio": 0.9680579097700803,
+        "key": "default-full/65536/zstd/ooffice/full/19",
+        "repeat_ci95": [
+          0.9984050217885613,
+          1.0201542458632578
+        ],
+        "repeat_ratio": 1.008696897428995
+      },
+      {
+        "ab_ratio": 0.9830713080694824,
+        "ba_ratio": 1.0046868661296278,
+        "encoded_sha256": "c15db38c188a2ed93ee185e09bce6ea2c0a89b0d370623bb52e4524c4fa58308",
+        "initial_ratio": 0.9798415916806542,
+        "key": "default-full/65536/zstd/osdb/full/3",
+        "repeat_ci95": [
+          0.979727324323108,
+          1.0061548382567105
+        ],
+        "repeat_ratio": 0.9938203216307675
+      }
+    ],
+    "sibling": 2,
+    "weakest": "default-full/65536/zstd/nci/full/19",
+    "weakest_ratio": 0.988377954829742
+  },
+  "ordinary_controls": {
+    "campaign": "primary",
+    "complete": true,
+    "cpu": 15,
+    "groups": {
+      "default-1m": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 487.2344663284693,
+        "below_0_98": {
+          "default-1m/65536/zstd/reymont/1048576/3": 0.9792759578758384,
+          "default-1m/65536/zstd/webster/1048576/3": 0.979164715501045
+        },
+        "candidate_mib_s": 489.65375139055203,
+        "candidate_over_libzstd": 0.3843132095642629,
+        "confidence_interval": [
+          1.0021886165448741,
+          1.0076779038335988
+        ],
+        "ratio": 1.0049653405686036,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.979164715501045,
+        "weakest_row": "default-1m/65536/zstd/webster/1048576/3"
+      },
+      "default-64k": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 454.56872763595294,
+        "below_0_98": {
+          "default-64k/65536/zstd/dickens/65536/3": 0.9742378857240503
+        },
+        "candidate_mib_s": 454.24642162180317,
+        "candidate_over_libzstd": 0.3458237106382053,
+        "confidence_interval": [
+          0.997195381708561,
+          1.0013627490700292
+        ],
+        "ratio": 0.9992909630721281,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9742378857240503,
+        "weakest_row": "default-64k/65536/zstd/dickens/65536/3"
+      },
+      "default-full": {
+        "admitted_rows": 24,
+        "baseline_mib_s": 463.11929201187763,
+        "below_0_98": {
+          "default-full/65536/zstd/dickens/full/3": 0.9762844788872952,
+          "default-full/65536/zstd/nci/full/19": 0.9771996623290942,
+          "default-full/65536/zstd/nci/full/3": 0.9642294309790255,
+          "default-full/65536/zstd/ooffice/full/19": 0.9680579097700803,
+          "default-full/65536/zstd/osdb/full/3": 0.9798415916806542
+        },
+        "candidate_mib_s": 461.3473864319324,
+        "candidate_over_libzstd": 0.41260350024736187,
+        "confidence_interval": [
+          0.992545017617278,
+          0.9999765765082532
+        ],
+        "ratio": 0.9961739758837349,
+        "scheduled_rows": 24,
+        "weakest_ratio": 0.9642294309790255,
+        "weakest_row": "default-full/65536/zstd/nci/full/3"
+      }
+    },
+    "manifest_sha256": "ca16d92097294c318c9cc41b20074217c3e952850e77db90e16e73741adaa03c",
+    "qualified_rows": 72,
+    "rejected_attempts": 6,
+    "scheduled_rows": 72,
+    "sibling": 7,
+    "terminal_unqualified_batches": []
+  },
+  "same_residency_reference": {
+    "cpu": 13,
+    "manifest_sha256": "228d91c1f593230af57100181bc155977c56b052434e3394bbd74e280f1a6185",
+    "qualified_rows": [
+      {
+        "candidate_mib_s": 456.62515845044834,
+        "candidate_over_libzstd": 0.5006903557873564,
+        "compressed_bytes": 3663504,
+        "key": "zstd/dickens/full/3",
+        "libzstd_mib_s": 911.9911202051942,
+        "probe_child_rss_kib": [
+          45432,
+          45432
+        ],
+        "sample_sha256": [
+          "70e3372e0409dda761dbdcef742ca6acf673f2d5c35f9be3538e49f16e429231",
+          "a86810722f3d9b1af10b717cde5d34c01bd9127240ddf5a6b0d228c766a840a8"
+        ]
+      },
+      {
+        "candidate_mib_s": 537.6686254986134,
+        "candidate_over_libzstd": 0.51826056791799,
+        "compressed_bytes": 2849941,
+        "key": "zstd/dickens/full/19",
+        "libzstd_mib_s": 1037.4484550476054,
+        "probe_child_rss_kib": [
+          56184,
+          56184
+        ],
+        "sample_sha256": [
+          "7918d339a86350bafaf6db5ff095194b3cf8024d2646fa61740e0015d6b625a2",
+          "ac9798d1dc97a6c02580b19dde440f405a5c5766093af9e2d055111429b3f2af"
+        ]
+      },
+      {
+        "candidate_mib_s": 533.3237151396179,
+        "candidate_over_libzstd": 0.4835358096487179,
+        "compressed_bytes": 18227296,
+        "key": "zstd/mozilla/full/3",
+        "libzstd_mib_s": 1102.9663253422125,
+        "probe_child_rss_kib": [
+          194168,
+          194168
+        ],
+        "sample_sha256": [
+          "cbd4628829831b2726fbd3e068e11f8093d8ad61b3fd4f9258c9255bc5ee4a91",
+          "adb11ed6af325a8754fad272a94b0d54d9154a90c63167e80b73cfb44e218f0b"
+        ]
+      },
+      {
+        "candidate_mib_s": 413.52549947558447,
+        "candidate_over_libzstd": 0.4732273951105238,
+        "compressed_bytes": 15065760,
+        "key": "zstd/mozilla/full/19",
+        "libzstd_mib_s": 873.8409985309585,
+        "probe_child_rss_kib": [
+          200312,
+          200312
+        ],
+        "sample_sha256": [
+          "3fa5b3a50aea301485c509bb7157f31f81881b10e2496ddfcfe632a6bd8d9036",
+          "a5d18c055f2f07e95ec891ec320beb7e2d50abb67ed5d1e144f1b73272707c87"
+        ]
+      },
+      {
+        "candidate_mib_s": 496.876239246731,
+        "candidate_over_libzstd": 0.48382425283853614,
+        "compressed_bytes": 3547526,
+        "key": "zstd/mr/full/3",
+        "libzstd_mib_s": 1026.9767096866692,
+        "probe_child_rss_kib": [
+          44664,
+          44664
+        ],
+        "sample_sha256": [
+          "cb79d89b8e43af8936aff796f5666c267920e05a3ff96d1203dcb46b91c57ae5",
+          "4f2fd523d19586324d8186807e47529b3e437a5c594b00287eabeccbf9efec1d"
+        ]
+      },
+      {
+        "candidate_mib_s": 496.3671236237449,
+        "candidate_over_libzstd": 0.5001001880906687,
+        "compressed_bytes": 3107144,
+        "key": "zstd/mr/full/19",
+        "libzstd_mib_s": 992.5353668008478,
+        "probe_child_rss_kib": [
+          55928,
+          55928
+        ],
+        "sample_sha256": [
+          "8f986afbc5e6171c104f08bbc7454ca228676159de5e4b506e09fd1369f6cb33",
+          "90f7f37193e134381bb81d42f0f3cb4aaf8e44c781d0cbae2fbedcb1471d5d0e"
+        ]
+      },
+      {
+        "candidate_mib_s": 1140.6200195382694,
+        "candidate_over_libzstd": 0.5958524595681721,
+        "compressed_bytes": 2833843,
+        "key": "zstd/nci/full/3",
+        "libzstd_mib_s": 1914.265857633453,
+        "probe_child_rss_kib": [
+          112248,
+          112248
+        ],
+        "sample_sha256": [
+          "f6dc330f480fc5e77600fa339a231fa1a33ec33adc9fc220522cbe1e03cdcd70",
+          "35ac96946cf85b884a1aae6326b7c011e0d946cf883fd28cf6db91bb55267d07"
+        ]
+      },
+      {
+        "candidate_mib_s": 1674.8131585365884,
+        "candidate_over_libzstd": 0.6528884827534015,
+        "compressed_bytes": 1664984,
+        "key": "zstd/nci/full/19",
+        "libzstd_mib_s": 2565.236181642327,
+        "probe_child_rss_kib": [
+          122232,
+          122360
+        ],
+        "sample_sha256": [
+          "514c228779692469ed362e13e61e722218a79bbc70af1056306e07d679d90600",
+          "428491156d41579a7e9344f73a8aed573b6b1dcede12765c56a3e3c67d22e818"
+        ]
+      },
+      {
+        "candidate_mib_s": 468.5976763337571,
+        "candidate_over_libzstd": 0.5114402851629236,
+        "compressed_bytes": 3126146,
+        "key": "zstd/ooffice/full/3",
+        "libzstd_mib_s": 916.2314544394587,
+        "probe_child_rss_kib": [
+          32632,
+          32632
+        ],
+        "sample_sha256": [
+          "9cbab4408a4dab8628d7185256ce3eab83e3c4ac33e412c0c102f25d6239cd67",
+          "83b3a3361e478f5a93890c06ead232a43f9db5f89a5ff4bbc77f4808391aee86"
+        ]
+      },
+      {
+        "candidate_mib_s": 779.8783245415927,
+        "candidate_over_libzstd": 0.575301321543037,
+        "compressed_bytes": 3501457,
+        "key": "zstd/osdb/full/3",
+        "libzstd_mib_s": 1355.5997445822861,
+        "probe_child_rss_kib": [
+          44920,
+          44920
+        ],
+        "sample_sha256": [
+          "3f5a781118efecff84c051be56a91688c68b9327b79f893d0aaaee9e3eaf3d7a",
+          "ad3c278c031200c5d433fb945a374130fe9e0c82fc55d49803eae7f437c58c60"
+        ]
+      },
+      {
+        "candidate_mib_s": 728.3226355743527,
+        "candidate_over_libzstd": 0.5595149219178229,
+        "compressed_bytes": 3100173,
+        "key": "zstd/osdb/full/19",
+        "libzstd_mib_s": 1301.7036848238392,
+        "probe_child_rss_kib": [
+          56312,
+          56312
+        ],
+        "sample_sha256": [
+          "ba9dab943fe3549dadab0f63bb691e247c23e906d6cb24b40ed0f060ae75be66",
+          "659eb05e638f559fe76dd88d484d2a711d1b012a9ac6548015b2b2c9d0abe90f"
+        ]
+      },
+      {
+        "candidate_mib_s": 536.5930541821452,
+        "candidate_over_libzstd": 0.503232620569044,
+        "compressed_bytes": 1937973,
+        "key": "zstd/reymont/full/3",
+        "libzstd_mib_s": 1066.292271704044,
+        "probe_child_rss_kib": [
+          31736,
+          31736
+        ],
+        "sample_sha256": [
+          "9dcfd3483f27ac7b2691590e76be121420c7eb6d27e722504be179696cbf3306",
+          "af4cf71cc26f183f4c2da1c72c2829b6cca694c6be12f2c737f20f29b02ebad1"
+        ]
+      },
+      {
+        "candidate_mib_s": 764.7011120202097,
+        "candidate_over_libzstd": 0.509661609050135,
+        "compressed_bytes": 4955117,
+        "key": "zstd/samba/full/3",
+        "libzstd_mib_s": 1500.4094843349023,
+        "probe_child_rss_kib": [
+          81400,
+          81400
+        ],
+        "sample_sha256": [
+          "4f1e576fdb2a59cb7aed711e12f648611a0364aa7091daa9b00e5b8a37f05f3a",
+          "0a84ea9ef031daba1d71aeb3e8420ff4c2b8b7398149fc4bd400054043fb46f2"
+        ]
+      },
+      {
+        "candidate_mib_s": 797.0098380607344,
+        "candidate_over_libzstd": 0.5171036780723381,
+        "compressed_bytes": 3897788,
+        "key": "zstd/samba/full/19",
+        "libzstd_mib_s": 1541.2960144314425,
+        "probe_child_rss_kib": [
+          91768,
+          91640
+        ],
+        "sample_sha256": [
+          "eb371ff0db14069d8ac9163e70ad406676e633856581d54a6b6ccc22e918021a",
+          "13a1b800f4aa733881d39622ddcf1436156919446313635105634252cc4dea9d"
+        ]
+      },
+      {
+        "candidate_mib_s": 471.6816452542844,
+        "candidate_over_libzstd": 0.5440244999357723,
+        "compressed_bytes": 5527504,
+        "key": "zstd/sao/full/3",
+        "libzstd_mib_s": 867.0228000944284,
+        "probe_child_rss_kib": [
+          40440,
+          40440
+        ],
+        "sample_sha256": [
+          "73dd8a5988260f222b83e6db84df1e87f9a3b96bebb2d53e119f11896d02bb44",
+          "71627eb768e3a5f12f8c30f90d6e259cd8cd0338a5b6ac3e7912786c52645de2"
+        ]
+      },
+      {
+        "candidate_mib_s": 546.6916381325464,
+        "candidate_over_libzstd": 0.5206739265505461,
+        "compressed_bytes": 12096850,
+        "key": "zstd/webster/full/3",
+        "libzstd_mib_s": 1049.9692998924818,
+        "probe_child_rss_kib": [
+          153592,
+          153592
+        ],
+        "sample_sha256": [
+          "167673bd1683fb5867dbdf7f2cf815a5e7869c35d1ec4a42596ef21534c191a3",
+          "7f07885c4a32969b1188c6c17c5059e598a1513d5af5ae6a647212f801f7418e"
+        ]
+      },
+      {
+        "candidate_mib_s": 650.8171159462825,
+        "candidate_over_libzstd": 0.5651427155995381,
+        "compressed_bytes": 8679359,
+        "key": "zstd/webster/full/19",
+        "libzstd_mib_s": 1151.5978141129463,
+        "probe_child_rss_kib": [
+          159096,
+          159224
+        ],
+        "sample_sha256": [
+          "fb610a0543a7e68d033f81670c3ea6db3b344802f37cd662f4a53aacfd105c25",
+          "ba0530f4d4a4924f648247d24a03bad608bbe37d0c46bb08c38632813f12f11b"
+        ]
+      },
+      {
+        "candidate_mib_s": 1051.9291882392686,
+        "candidate_over_libzstd": 0.559974345506519,
+        "compressed_bytes": 635299,
+        "key": "zstd/xml/full/3",
+        "libzstd_mib_s": 1878.5310375027216,
+        "probe_child_rss_kib": [
+          25464,
+          25336
+        ],
+        "sample_sha256": [
+          "55d0b39f3d184a2f7eecafcb5af3e6ac9900c7069740ed78771450767de2e3f9",
+          "02119c61fe94c2afa3caab1a1cc53bd1b1a527394203bc59dd619591812541fa"
+        ]
+      },
+      {
+        "candidate_mib_s": 326.2851991093044,
+        "candidate_over_libzstd": 0.4078006356516343,
+        "compressed_bytes": 6085208,
+        "key": "zstd/x-ray/full/3",
+        "libzstd_mib_s": 800.109589304405,
+        "probe_child_rss_kib": [
+          45304,
+          45304
+        ],
+        "sample_sha256": [
+          "af614488992eeb3ebc76f05d5ff41143caecfadd27e45cbd209bee36998ff8c7",
+          "faf92f44c8ebca9db6dcf65ce312cd57cedcf5ac04da4fa4d8260343db6daabe"
+        ]
+      },
+      {
+        "candidate_mib_s": 285.0486859034125,
+        "candidate_over_libzstd": 0.4726625928791186,
+        "compressed_bytes": 5129823,
+        "key": "zstd/x-ray/full/19",
+        "libzstd_mib_s": 603.0701185111817,
+        "probe_child_rss_kib": [
+          55288,
+          55416
+        ],
+        "sample_sha256": [
+          "69c6712ab3be77bcccf6f76d1992dd7dfc3f8511a95a7b3f92087e557359c929",
+          "ae6ad6d8ea4dab036b39cd9f81bb00508673881d95728885603c9c2fcb8f5d30"
+        ]
+      }
+    ],
+    "rates": {
+      "candidate_mib_s": 599.9175161330886,
+      "candidate_over_libzstd": 0.520234219373465,
+      "libzstd_mib_s": 1153.1681188822774
+    },
+    "rejected_attempts": 0,
+    "sibling": 5
+  }
+}

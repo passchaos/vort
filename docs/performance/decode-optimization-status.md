@@ -52,6 +52,16 @@ caps. All eight A/B caller-buffer point estimates exceed 0.98x.
 The weakest, `mozilla` 1 MiB L3 cold, has an interval crossing the
 floor. The change remains a development-host candidate.
 
+## Zstd Source fused wrapped-history experiment, 2026-12-13
+
+The [fused resident-input experiment](decode/zstd-source-fused-wrap-20261213/README.md)
+improves 20 wrapped-history conditions by 15.79% over production
+Vort. With resident input on both sides it reaches 599.92 MiB/s
+against libzstd 1.6.0's 1,153.17 MiB/s, or 52.02%. All eight
+ordinary callback rows initially below 0.98x clear that floor on
+retest by point estimate. The measured patch remains experimental
+pending late-failure workspace semantics and broader path controls.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
