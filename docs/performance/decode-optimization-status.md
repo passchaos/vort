@@ -226,6 +226,16 @@ fall below 0.98x. The build moves the original staged sequence loop
 out of its text section. An inlining follow-up tests the same kernel
 with the original loop placement.
 
+## Zstd Source fused staging with independent replay, 2026-12-13
+
+The [independent replay candidate](decode/zstd-source-fused-staging-replay-20261213/README.md)
+retains the original ordinary sequence driver source. Its buffered
+staging path gains 48.68% across 72 cases and reaches 55.98% of pinned
+libzstd. All 21 low estimates among 144 controls clear 0.98x on an
+independent repeat. The candidate passes 97 ReleaseSafe Source tests
+and remains on its local branch while its parent undergoes full
+release validation.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
