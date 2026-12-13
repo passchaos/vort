@@ -36,9 +36,27 @@ Each row receives four AB and four BA outer pairs. The
 candidate passes the 129-test native Debug Source gate
 including retry, late failure, short reservation and
 two-page capacity checks. Both ReleaseFast builds complete.
-The full buffered matrix, independent entrance controls
-and whole-repository verification remain outstanding.
 [Exact paired results](aggregate.json)
+
+## Full-file matrix
+
+The same probes complete 24 buffered-history Silesia
+L3/L19 rows. The geometric mean rises from 781.96 to
+808.30 MiB/s, or 1.03369x [1.02991, 1.03764].
+The candidate reaches 71.31% of pinned libzstd.
+For `x-ray` L3, a different core measures
+328.68 to 641.30 MiB/s, or 1.95111x
+[1.93552, 1.96612], and 83.12% of libzstd.
+Retained memory and callback totals match between the
+Vort probes throughout the 24-row matrix. [Full estimates](full/aggregate.json)
+
+The first six rows qualify on CPU 6. The remaining 18
+qualify on CPU 11 after rejected isolation windows.
+The initial `dickens` L3 and `samba` L3 estimates are
+0.97632x and 0.97947x. The co-timed reference estimates
+are 0.97842x and 0.98670x. The independent low-row
+retimes, cross-lifecycle controls and whole-repository
+verification remain outstanding.
 
 ```sh
 epoch=docs/performance/decode/zstd-source-dual-page-main-20261214
@@ -47,4 +65,9 @@ copy=$(mktemp -d)
 tar -xJf "$epoch/raw.tar.xz" -C "$copy"
 bash "$copy/replay.sh"
 cmp "$copy/aggregate.json" "$epoch/aggregate.json"
+(cd "$epoch/full" && sha256sum -c SHA256SUMS)
+full=$(mktemp -d)
+tar -xJf "$epoch/full/raw.tar.xz" -C "$full"
+bash "$full/replay.sh"
+cmp "$full/aggregate.json" "$epoch/full/aggregate.json"
 ```

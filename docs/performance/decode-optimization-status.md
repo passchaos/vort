@@ -501,8 +501,10 @@ Source gate passes 137 tests and full matrices are in progress.
 The [standalone candidate](decode/zstd-source-dual-page-main-20261214/README.md)
 gains 94.95% on `x-ray` L3 against the current production
 decoder, and 12.23% on six slow buffered-history cases.
-Both probes verify the frozen plaintext. The candidate
-passes 129 Debug Source tests. The broader matrix and
+The independent full-file matrix gains 3.37% across
+24 rows and reproduces a 95.11% `x-ray` L3 gain.
+The candidate passes 129 Debug Source tests. Two
+low-row retimes, cross-lifecycle controls and the
 whole-repository release gate remain open.
 
 ## Frozen three-codec baseline, 2026-12-10
