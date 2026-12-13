@@ -1,0 +1,206 @@
+{
+  "buffered/zstd/dickens/65536/3": {
+    "compressed_bytes": 27128,
+    "cycles_per_output_byte": {
+      "libzstd": 4.217280387878418,
+      "ratio": 1.761405877336737,
+      "vort": 7.4283424615859985
+    },
+    "instructions_per_output_byte": {
+      "libzstd": 15.487846851348877,
+      "ratio": 1.3899070774103583,
+      "vort": 21.526667952537537
+    },
+    "other_group_busy_fraction": 0.0,
+    "plain_bytes": 65536,
+    "selected_event_group": "branch_misses",
+    "sibling_busy_fraction": 0.0
+  },
+  "buffered/zstd/ooffice/full/19": {
+    "compressed_bytes": 2595003,
+    "cycles_per_output_byte": {
+      "libzstd": 6.282010196528327,
+      "ratio": 1.901567980986197,
+      "vort": 11.945669445947072
+    },
+    "instructions_per_output_byte": {
+      "libzstd": 16.966988595284413,
+      "ratio": 1.5080369536678269,
+      "vort": 25.58684579414947
+    },
+    "other_group_busy_fraction": 0.0,
+    "plain_bytes": 6152192,
+    "selected_event_group": "branch_misses",
+    "sibling_busy_fraction": 0.0
+  },
+  "buffered/zstd/sao/full/3": {
+    "compressed_bytes": 5527504,
+    "cycles_per_output_byte": {
+      "libzstd": 5.27894137764991,
+      "ratio": 1.7253855863673373,
+      "vort": 9.10820936427529
+    },
+    "instructions_per_output_byte": {
+      "libzstd": 14.301647168676427,
+      "ratio": 1.5208622404706187,
+      "vort": 21.75083515537351
+    },
+    "other_group_busy_fraction": 0.0,
+    "plain_bytes": 7251944,
+    "selected_event_group": "branch_misses",
+    "sibling_busy_fraction": 0.0
+  },
+  "buffered/zstd/x-ray/full/3": {
+    "compressed_bytes": 6085208,
+    "cycles_per_output_byte": {
+      "libzstd": 5.835521017223963,
+      "ratio": 2.130929350891021,
+      "vort": 12.43508301334397
+    },
+    "instructions_per_output_byte": {
+      "libzstd": 16.44750029206159,
+      "ratio": 1.6680895997107703,
+      "vort": 27.435904178427798
+    },
+    "other_group_busy_fraction": 0.008333333333333333,
+    "plain_bytes": 8474240,
+    "selected_event_group": "branch_misses",
+    "sibling_busy_fraction": 0.008264462809917356
+  },
+  "ordinary/zstd/dickens/65536/3": {
+    "compressed_bytes": 27128,
+    "cycles_per_output_byte": {
+      "libzstd": 4.252615809440613,
+      "ratio": 2.4126974605006115,
+      "vort": 10.26027536392212
+    },
+    "instructions_per_output_byte": {
+      "libzstd": 15.487846851348877,
+      "ratio": 1.8907841841328834,
+      "vort": 29.284175872802734
+    },
+    "other_group_busy_fraction": 0.0,
+    "plain_bytes": 65536,
+    "selected_event_group": "branch_misses",
+    "sibling_busy_fraction": 0.0
+  },
+  "ordinary/zstd/ooffice/full/19": {
+    "compressed_bytes": 2595003,
+    "cycles_per_output_byte": {
+      "libzstd": 6.294078374829654,
+      "ratio": 1.9488245958702388,
+      "vort": 12.26605474520301
+    },
+    "instructions_per_output_byte": {
+      "libzstd": 16.966988595284413,
+      "ratio": 1.817235683572964,
+      "vort": 30.833017118126353
+    },
+    "other_group_busy_fraction": 0.011235955056179775,
+    "plain_bytes": 6152192,
+    "selected_event_group": "branch_misses",
+    "sibling_busy_fraction": 0.0
+  },
+  "ordinary/zstd/sao/full/3": {
+    "compressed_bytes": 5527504,
+    "cycles_per_output_byte": {
+      "libzstd": 5.271694596648844,
+      "ratio": 2.379378965501312,
+      "vort": 12.543359235813183
+    },
+    "instructions_per_output_byte": {
+      "libzstd": 14.301647151439669,
+      "ratio": 1.8274423539833393,
+      "vort": 26.13543573626603
+    },
+    "other_group_busy_fraction": 0.0,
+    "plain_bytes": 7251944,
+    "selected_event_group": "branch_misses",
+    "sibling_busy_fraction": 0.0
+  },
+  "ordinary/zstd/x-ray/full/3": {
+    "compressed_bytes": 6085208,
+    "cycles_per_output_byte": {
+      "libzstd": 5.825929552384639,
+      "ratio": 2.13881645432344,
+      "vort": 12.460593988369459
+    },
+    "instructions_per_output_byte": {
+      "libzstd": 16.447500277311004,
+      "ratio": 1.6717712530693885,
+      "vort": 27.496458148459332
+    },
+    "other_group_busy_fraction": 0.008333333333333333,
+    "plain_bytes": 8474240,
+    "selected_event_group": "branch_misses",
+    "sibling_busy_fraction": 0.008333333333333333
+  },
+  "resident/zstd/dickens/65536/3": {
+    "compressed_bytes": 27128,
+    "cycles_per_output_byte": {
+      "libzstd": 4.182868003845215,
+      "ratio": 1.8124510237559721,
+      "vort": 7.581243395805359
+    },
+    "instructions_per_output_byte": {
+      "libzstd": 15.454399466514587,
+      "ratio": 1.4153940416596462,
+      "vort": 21.874064922332764
+    },
+    "other_group_busy_fraction": 0.0,
+    "plain_bytes": 65536,
+    "selected_event_group": "branch_misses",
+    "sibling_busy_fraction": 0.0
+  },
+  "resident/zstd/ooffice/full/19": {
+    "compressed_bytes": 2595003,
+    "cycles_per_output_byte": {
+      "libzstd": 6.230473951398135,
+      "ratio": 1.5858903385222307,
+      "vort": 9.88084844393673
+    },
+    "instructions_per_output_byte": {
+      "libzstd": 16.933454836097443,
+      "ratio": 1.3961973757710047,
+      "vort": 23.642445204896077
+    },
+    "other_group_busy_fraction": 0.012658227848101266,
+    "plain_bytes": 6152192,
+    "selected_event_group": "branch_misses",
+    "sibling_busy_fraction": 0.0
+  },
+  "resident/zstd/sao/full/3": {
+    "compressed_bytes": 5527504,
+    "cycles_per_output_byte": {
+      "libzstd": 5.14939785456148,
+      "ratio": 1.5021657338387198,
+      "vort": 7.7352490070248745
+    },
+    "instructions_per_output_byte": {
+      "libzstd": 14.241048090001797,
+      "ratio": 1.3794870552920997,
+      "vort": 19.64534149394976
+    },
+    "other_group_busy_fraction": 0.02531645569620253,
+    "plain_bytes": 7251944,
+    "selected_event_group": "branches",
+    "sibling_busy_fraction": 0.0
+  },
+  "resident/zstd/x-ray/full/3": {
+    "compressed_bytes": 6085208,
+    "cycles_per_output_byte": {
+      "libzstd": 5.751261337299864,
+      "ratio": 1.3161407612373444,
+      "vort": 7.56946947454875
+    },
+    "instructions_per_output_byte": {
+      "libzstd": 16.390416544728495,
+      "ratio": 1.2006897351390295,
+      "vort": 19.679804899908426
+    },
+    "other_group_busy_fraction": 0.02127659574468085,
+    "plain_bytes": 8474240,
+    "selected_event_group": "branches",
+    "sibling_busy_fraction": 0.0
+  }
+}
