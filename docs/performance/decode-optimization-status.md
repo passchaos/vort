@@ -4547,3 +4547,17 @@ diagnostic on `dickens` 64 KiB L3 puts `copyNextDisjoint` near 22% of
 combined process self cycles in both probes. Its repeated Huffman
 reservoir setup is a candidate for the next measured experiment.
 [Short-copy screen and CPU sampling data](decode/zstd-source-short-staged-matches-20261213/README.md)
+
+### Source Huffman reservoir and page materialization screens
+
+Three `7599828`-based candidates evaluated short-run Huffman reservoir
+reuse and resident literal materialization. The split-loop short-run
+cache gains 1.03110x across the 72 default rows but falls to 0.98390x on
+full-file history controls. Seventeen history rows fall below 0.98x.
+The single-loop cache and the resident segment trial reach 0.99732x and
+0.98843x on the default matrix. All three patches remain archived.
+Source-level sampling points to sequence decode and literal handling as
+the largest executable cycle groups across three representative cases.
+libzstd's complete input spans and bulk four-stream Huffman loop motivate
+the next block-level experiment.
+[Paired screens, CPU attribution and exact replay](decode/zstd-source-huffman-screen-20261213/README.md)

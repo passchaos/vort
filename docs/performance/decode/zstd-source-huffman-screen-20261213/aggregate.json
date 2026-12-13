@@ -1,0 +1,401 @@
+{
+  "default_materialized_page": {
+    "baseline_probe": "aa2e2dc7828a9fc9874946694ce296501ae8d65b6cd9c933765c3c71ca01a0ea",
+    "below_0_98": 22,
+    "candidate_over_baseline": 0.9884339066523736,
+    "groups": {
+      "default-1m": {
+        "baseline_libzstd_mib_s": 1270.9502720319363,
+        "baseline_mib_s": 487.9151146596795,
+        "candidate_mib_s": 482.02485979195234,
+        "candidate_over_baseline": 0.9879277056792235,
+        "candidate_over_baseline_ci95": [
+          0.985352865940131,
+          0.9905322778529089
+        ],
+        "candidate_over_libzstd": 0.378558728635509,
+        "rows": 24,
+        "weakest_ratio": 0.9247553808221926,
+        "weakest_row": "default-1m/65536/zstd/x-ray/1048576/19"
+      },
+      "default-64k": {
+        "baseline_libzstd_mib_s": 1325.1677753473864,
+        "baseline_mib_s": 455.88322101071606,
+        "candidate_mib_s": 451.7054789630291,
+        "candidate_over_baseline": 0.9908359381193613,
+        "candidate_over_baseline_ci95": [
+          0.989132259442026,
+          0.9924583829668496
+        ],
+        "candidate_over_libzstd": 0.34141990818606127,
+        "rows": 24,
+        "weakest_ratio": 0.9142692761804693,
+        "weakest_row": "default-64k/65536/zstd/sao/65536/3"
+      },
+      "default-full": {
+        "baseline_libzstd_mib_s": 1116.6811817059506,
+        "baseline_mib_s": 460.9954021482336,
+        "candidate_mib_s": 454.7917551494855,
+        "candidate_over_baseline": 0.9865429308625654,
+        "candidate_over_baseline_ci95": [
+          0.9838313509876344,
+          0.9895190952489192
+        ],
+        "candidate_over_libzstd": 0.40178714749300554,
+        "rows": 24,
+        "weakest_ratio": 0.9246656844064867,
+        "weakest_row": "default-full/65536/zstd/sao/full/3"
+      }
+    },
+    "isolation": {
+      "cpu": 15,
+      "rejected_batches": 9,
+      "sibling": 7
+    },
+    "probe": "82ac53cb59e8925b9c282311caa1306480a552107fba9c06943c28b11d065c57"
+  },
+  "default_short_cache": {
+    "baseline_probe": "aa2e2dc7828a9fc9874946694ce296501ae8d65b6cd9c933765c3c71ca01a0ea",
+    "below_0_98": 0,
+    "candidate_over_baseline": 1.0311018891600274,
+    "groups": {
+      "default-1m": {
+        "baseline_libzstd_mib_s": 1260.0438209226106,
+        "baseline_mib_s": 487.0001154476558,
+        "candidate_mib_s": 499.5622381365941,
+        "candidate_over_baseline": 1.0257949070040593,
+        "candidate_over_baseline_ci95": [
+          1.0234845650014268,
+          1.0280831951960532
+        ],
+        "candidate_over_libzstd": 0.3925445647867482,
+        "rows": 24,
+        "weakest_ratio": 0.9910713702167433,
+        "weakest_row": "default-1m/65536/zstd/mr/1048576/19"
+      },
+      "default-64k": {
+        "baseline_libzstd_mib_s": 1323.8205151121253,
+        "baseline_mib_s": 455.69923170517035,
+        "candidate_mib_s": 472.9689106122904,
+        "candidate_over_baseline": 1.037897099019673,
+        "candidate_over_baseline_ci95": [
+          1.0363825797403905,
+          1.0394198364455214
+        ],
+        "candidate_over_libzstd": 0.3587286686774019,
+        "rows": 24,
+        "weakest_ratio": 1.0013910910258534,
+        "weakest_row": "default-64k/65536/zstd/x-ray/65536/3"
+      },
+      "default-full": {
+        "baseline_libzstd_mib_s": 1111.5451480500333,
+        "baseline_mib_s": 459.32570513756644,
+        "candidate_mib_s": 472.94502514431787,
+        "candidate_over_baseline": 1.0296506811058435,
+        "candidate_over_baseline_ci95": [
+          1.0261769648039354,
+          1.0328371528475195
+        ],
+        "candidate_over_libzstd": 0.4210540685187395,
+        "rows": 24,
+        "weakest_ratio": 0.9898818797539887,
+        "weakest_row": "default-full/65536/zstd/reymont/full/3"
+      }
+    },
+    "isolation": {
+      "cpu": 15,
+      "rejected_batches": 6,
+      "sibling": 7
+    },
+    "probe": "9f018246bd450488f5cfedadc431bfd43b310b3edee474a03bf75ba7af402601"
+  },
+  "default_single_loop": {
+    "baseline_probe": "aa2e2dc7828a9fc9874946694ce296501ae8d65b6cd9c933765c3c71ca01a0ea",
+    "below_0_98": 15,
+    "candidate_over_baseline": 0.9973238601831078,
+    "groups": {
+      "default-1m": {
+        "baseline_libzstd_mib_s": 1294.65258823296,
+        "baseline_mib_s": 492.5737570179276,
+        "candidate_mib_s": 491.4693022895198,
+        "candidate_over_baseline": 0.9977577881227493,
+        "candidate_over_baseline_ci95": [
+          0.9950948835519156,
+          1.0004933595069678
+        ],
+        "candidate_over_libzstd": 0.37963602179108574,
+        "rows": 24,
+        "weakest_ratio": 0.967416893789424,
+        "weakest_row": "default-1m/65536/zstd/x-ray/1048576/19"
+      },
+      "default-64k": {
+        "baseline_libzstd_mib_s": 1328.1159090753888,
+        "baseline_mib_s": 457.6592552730724,
+        "candidate_mib_s": 458.6573836352989,
+        "candidate_over_baseline": 1.0021809421545085,
+        "candidate_over_baseline_ci95": [
+          1.0004476900193546,
+          1.0038621793685742
+        ],
+        "candidate_over_libzstd": 0.3474081325618408,
+        "rows": 24,
+        "weakest_ratio": 0.9497905705337935,
+        "weakest_row": "default-64k/65536/zstd/osdb/65536/3"
+      },
+      "default-full": {
+        "baseline_libzstd_mib_s": 1147.6080633873141,
+        "baseline_mib_s": 468.2678036828004,
+        "candidate_mib_s": 464.5491396843432,
+        "candidate_over_baseline": 0.9920586810171218,
+        "candidate_over_baseline_ci95": [
+          0.9880916476996463,
+          0.9958779235018888
+        ],
+        "candidate_over_libzstd": 0.40627326404146796,
+        "rows": 24,
+        "weakest_ratio": 0.9455363378202244,
+        "weakest_row": "default-full/65536/zstd/dickens/full/19"
+      }
+    },
+    "isolation": {
+      "cpu": 5,
+      "rejected_batches": 2,
+      "sibling": 13
+    },
+    "probe": "b833d368ede60367c4f122b05daacf69cefec286795884ac51a6d3da05ed78e0"
+  },
+  "full_file_census": {
+    "compressed_blocks": 7003,
+    "compressed_blocks_decoded_bytes": 422615592,
+    "compressed_blocks_decoded_bytes_fitting_64k": 394802116,
+    "compressed_blocks_fitting_64k": 6788,
+    "compressed_payload_bytes": 117746406,
+    "compressed_payload_bytes_fitting_64k": 98668119,
+    "four_stream_huffman_blocks": 5302,
+    "four_stream_huffman_literal_bytes": 40731873,
+    "huffman_blocks": 5607,
+    "huffman_literal_bytes": 40779258,
+    "huffman_literal_bytes_in_segments_at_least_2k": 29596860,
+    "huffman_segments": 21513,
+    "huffman_segments_at_least_2k": 5251,
+    "huffman_segments_fitting_64k": 21513
+  },
+  "history_short_cache": {
+    "baseline_probe": "aa2e2dc7828a9fc9874946694ce296501ae8d65b6cd9c933765c3c71ca01a0ea",
+    "below_0_98": 17,
+    "candidate_over_baseline": 0.990299380519754,
+    "groups": {
+      "opt-in-1m": {
+        "baseline_libzstd_mib_s": 1284.5602250162676,
+        "baseline_mib_s": 539.0897824490424,
+        "candidate_mib_s": 537.2699369566019,
+        "candidate_over_baseline": 0.9966242255897093,
+        "candidate_over_baseline_ci95": [
+          0.9944404204840741,
+          0.9988235403274094
+        ],
+        "candidate_over_libzstd": 0.41487492453948555,
+        "rows": 24,
+        "weakest_ratio": 0.9681898524442625,
+        "weakest_row": "opt-in-1m/65536/zstd/osdb/1048576/19"
+      },
+      "opt-in-64k": {
+        "baseline_libzstd_mib_s": 1311.7496521853202,
+        "baseline_mib_s": 457.4433009105152,
+        "candidate_mib_s": 453.057767912923,
+        "candidate_over_baseline": 0.9904129473776043,
+        "candidate_over_baseline_ci95": [
+          0.9885170901755317,
+          0.992420728758606
+        ],
+        "candidate_over_libzstd": 0.34192319851807595,
+        "rows": 24,
+        "weakest_ratio": 0.9467262626227589,
+        "weakest_row": "opt-in-64k/65536/zstd/dickens/65536/3"
+      },
+      "primary-full": {
+        "baseline_libzstd_mib_s": 1135.6639509841787,
+        "baseline_mib_s": 499.96109973482686,
+        "candidate_mib_s": 491.9126466691143,
+        "candidate_over_baseline": 0.9839018414232985,
+        "candidate_over_baseline_ci95": [
+          0.9804682465272695,
+          0.9872711740284973
+        ],
+        "candidate_over_libzstd": 0.4280591114420342,
+        "rows": 24,
+        "weakest_ratio": 0.9378258256901909,
+        "weakest_row": "primary-full/65536/zstd/osdb/full/3"
+      }
+    },
+    "isolation": {
+      "cpu": 10,
+      "rejected_batches": 13,
+      "sibling": 2
+    },
+    "probe": "9f018246bd450488f5cfedadc431bfd43b310b3edee474a03bf75ba7af402601"
+  },
+  "production_profiles": {
+    "dickens_65536_3": {
+      "cycle_periods": 19216460668,
+      "executable_cycle_periods": 14721767606,
+      "executable_pct": {
+        "block_execution": 8.008359611107421,
+        "callbacks": 2.8147998738352045,
+        "entropy_setup": 3.240409451957219,
+        "literals": 32.11058304624619,
+        "matches_and_history": 10.394039350114165,
+        "other_executable": 0.8516135450263675,
+        "probe_validation": 0.7176460247677137,
+        "sequences": 41.07215378495494,
+        "unattributed_copy": 0.7903953119907713
+      },
+      "samples": 3991,
+      "top_leaf": {
+        "HUF_decompress4X2_usingDTable_internal_fast.constprop.0 (/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0)": 0.35168325305886655,
+        "HUF_decompress4X2_usingDTable_internal_fast_c_loop (/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0)": 2.560456082421806,
+        "HUF_readDTableX2_wksp (/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0)": 0.353414347071168,
+        "ZSTD_buildFSETable (/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0)": 0.8845025623425068,
+        "ZSTD_decompressBlock_internal (/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0)": 18.884538259654924,
+        "compiler_rt.memcpy.memcpyFast (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 8.633690150667448,
+        "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 0.5497900046491537,
+        "zstd.sequence.fse_builder.buildMapped__anon_71653 (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 1.1057584935702687,
+        "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 42.196868622654314,
+        "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 22.268892128122456
+      },
+      "whole_process_pct": {
+        "block_execution": 6.135219754401862,
+        "callbacks": 2.1564236159786465,
+        "entropy_setup": 2.482483935214953,
+        "libzstd": 23.381064003539112,
+        "literals": 24.599979645950064,
+        "matches_and_history": 7.962893606875932,
+        "other_dso": 0.00874299398326643,
+        "other_executable": 0.6524227804799418,
+        "probe_validation": 0.5497900046491537,
+        "sequences": 31.4654562849284,
+        "unattributed_copy": 0.605523373998665
+      }
+    },
+    "ooffice_full_19": {
+      "cycle_periods": 20181411763,
+      "executable_cycle_periods": 15441450629,
+      "executable_pct": {
+        "block_execution": 7.05361393931767,
+        "callbacks": 4.655438749063658,
+        "entropy_setup": 2.8416241164280835,
+        "literals": 18.155442000604022,
+        "matches_and_history": 23.35611960074998,
+        "other_executable": 1.8416703704373187,
+        "probe_validation": 1.4029148828359084,
+        "sequences": 40.50753395702872,
+        "unattributed_copy": 0.1856423835346383
+      },
+      "samples": 4223,
+      "top_leaf": {
+        "HUF_decompress4X1_usingDTable_internal_fast_c_loop (/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0)": 1.4630457743363967,
+        "ZSTD_buildFSETable (/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0)": 0.6412301751716655,
+        "ZSTD_decompressBlock_internal (/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0)": 20.281497082895626,
+        "__memmove_avx_unaligned_erms (/usr/lib/x86_64-linux-gnu/libc.so.6)": 0.593858053180043,
+        "compiler_rt.memcpy.memcpyFast (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 17.727887617650804,
+        "compiler_rt.memset (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 0.6517335038034425,
+        "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 1.0734155347702867,
+        "zstd.sequence.fse_builder.buildMapped__anon_71653 (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 0.8542637255738351,
+        "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 44.926656387948356,
+        "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 9.110398611314436
+      },
+      "whole_process_pct": {
+        "block_execution": 5.396948076729056,
+        "callbacks": 3.5620267027996024,
+        "entropy_setup": 2.1742184845782733,
+        "libzstd": 22.858232125552018,
+        "literals": 13.891315661770436,
+        "matches_and_history": 17.8705222377559,
+        "other_dso": 0.6285347550985401,
+        "other_executable": 1.4091215438226923,
+        "probe_validation": 1.0734155347702867,
+        "sequences": 30.99362388744102,
+        "unattributed_copy": 0.1420409896821746
+      }
+    },
+    "sao_full_3": {
+      "cycle_periods": 19468844741,
+      "executable_cycle_periods": 14897023516,
+      "executable_pct": {
+        "block_execution": 4.842018717532915,
+        "callbacks": 5.983519003260195,
+        "entropy_setup": 7.273511885352387,
+        "literals": 48.56792358707853,
+        "matches_and_history": 9.10630131276219,
+        "other_executable": 3.575665880018874,
+        "probe_validation": 1.8038059261394805,
+        "sequences": 18.495374415169177,
+        "unattributed_copy": 0.35187927268624714
+      },
+      "samples": 4048,
+      "top_leaf": {
+        "HUF_decompress4X1_usingDTable_internal_fast_c_loop (/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0)": 7.646567034688543,
+        "ZSTD_buildFSETable (/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0)": 1.1194467771424919,
+        "ZSTD_decompressBlock_internal (/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0)": 11.815047100128291,
+        "__memmove_avx_unaligned_erms (/usr/lib/x86_64-linux-gnu/libc.so.6)": 1.0647125330629807,
+        "compiler_rt.memcpy.memcpyFast (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 11.145510654930339,
+        "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 1.3802225893460887,
+        "zstd.decodeLinearZstdHuffmanTree (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 1.1127439500494603,
+        "zstd.sequence.large.fse_table.buildNoLowProbabilityAssumeValid__anon_71635 (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 1.678654749923356,
+        "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 19.74499316286884,
+        "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint (/tmp/vort-zstd-staged-section-20261213.XfAqM0/candidate/bin/vort-zstd-source-sink-compare)": 36.12092497296679
+      },
+      "whole_process_pct": {
+        "block_execution": 3.704979296901775,
+        "callbacks": 4.578423860573741,
+        "entropy_setup": 5.565490867150164,
+        "libzstd": 22.392538874271565,
+        "literals": 37.162836800291686,
+        "matches_and_history": 6.967890833004409,
+        "other_dso": 1.0902167068650517,
+        "other_executable": 2.736001001015944,
+        "probe_validation": 1.3802225893460887,
+        "sequences": 14.152150847438925,
+        "unattributed_copy": 0.2692483231406545
+      }
+    }
+  },
+  "replay": [
+    {
+      "batches": 12,
+      "campaign": "short-cache/primary",
+      "complete": true,
+      "manifest_sha256": "4c299d3fff7b8a452165252e0bc4b5ec72d8301376baf589c3523cab15b70210",
+      "rows": 72
+    },
+    {
+      "batches": 12,
+      "campaign": "single-loop/primary",
+      "complete": true,
+      "manifest_sha256": "0f325436e78bfcf73cc70d2a58177c81436a728f9811acce8cef55b3faf998dd",
+      "rows": 72
+    },
+    {
+      "batches": 12,
+      "campaign": "materialized-page/primary",
+      "complete": true,
+      "manifest_sha256": "1bfeb9452357c9add5828a5e1154bd2bade73805bd450cc3f2fbf13c8cd4de69",
+      "rows": 72
+    },
+    {
+      "batches": 12,
+      "campaign": "short-cache/history-retry",
+      "complete": true,
+      "manifest_sha256": "6cfcbd6237ae4a4152ba3cb699bf93c01689f544dba431d6f1948b42bd637e1f",
+      "rows": 72
+    },
+    {
+      "campaign": "short-cache/history",
+      "complete": false,
+      "failed_batch": 3,
+      "manifest_sha256": "1de73968aca13f9ab2357eadf932335363160c2cfb10a9f9b9264cf6f0981d12",
+      "qualified_rows": 12,
+      "rejected_attempts": 8
+    }
+  ]
+}
