@@ -88,6 +88,19 @@ controls are also replayed, with all four low rows above 0.98x on
 repeat. A third core estimates ordinary wrapped `x-ray` L19 at
 0.97988x, leaving the capacity path experimental.
 
+## Zstd Source frame dispatch and alignment, 2026-12-13
+
+The [resident dispatch and layout comparison](decode/zstd-source-dispatch-layout-20261213/README.md)
+moves residency admission to frame initialization. Its full
+wrapped target improves 17.78% over production across 20 conditions.
+All fourteen initially low controls in the 96 control rows clear
+0.98x by independent point estimate. The weakest repeat is
+ordinary wrapped `x-ray` L19 at 0.98121x, with its interval
+crossing the floor. Restoring the ordinary executor offsets
+modulo 64 alone leaves that control at 0.97985x in the screen.
+The dispatch build passes the pinned callback differential and
+advances to full repository and caller-buffer validation.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
