@@ -4535,3 +4535,15 @@ candidate's 0.97653x Dickens estimate and every confirmation attempt
 are preserved. The staged ceiling test covers oversized scratch,
 format and configured block limits, and rejection before refilling.
 [Production evidence and short-copy coverage](decode/zstd-source-staged-production-20261213/README.md)
+
+### Exact short staged matches screen
+
+The `7599828`-based candidate reuses exact fixed-size kernels for
+non-overlapping 3–15-byte matches inside the active staged block.
+The 72-row screen reaches 0.98410x on full files, 0.99171x at 1 MiB and
+0.98134x at 64 KiB. Twenty-nine rows fall below 0.98x. The exact-copy
+patch is archived with the full negative result. A paired sampling
+diagnostic on `dickens` 64 KiB L3 puts `copyNextDisjoint` near 22% of
+combined process self cycles in both probes. Its repeated Huffman
+reservoir setup is a candidate for the next measured experiment.
+[Short-copy screen and CPU sampling data](decode/zstd-source-short-staged-matches-20261213/README.md)
