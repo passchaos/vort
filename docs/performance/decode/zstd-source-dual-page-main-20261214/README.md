@@ -57,7 +57,15 @@ The initial `dickens` L3 and `samba` L3 estimates are
 are 0.97842x and 0.98670x. The independent retimes
 clear 0.98x, along with the 11 initially low rows in the
 [144 cross-lifecycle controls](controls/README.md).
-Whole-repository verification remains outstanding.
+
+## Release validation
+
+ReleaseSafe Source portability passes 17/17 steps with
+258/258 native and i386 tests and a successful WASI
+runner. The fixed-libzstd Source/sink differential passes
+11/11 steps. A source-identical rebase produces `be5118b`.
+Its whole-repository `test check check-wasm` gate is
+running. [Specialized validation receipts](validation/raw.tar.xz)
 
 ```sh
 epoch=docs/performance/decode/zstd-source-dual-page-main-20261214

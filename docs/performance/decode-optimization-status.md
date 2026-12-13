@@ -509,8 +509,9 @@ The independent full-file matrix gains 3.37% across
 24 rows and reproduces a 95.11% `x-ray` L3 gain.
 The candidate passes 129 Debug Source tests. Both target
 retimes and the [144 cross-lifecycle controls](decode/zstd-source-dual-page-main-20261214/controls/README.md)
-clear 0.98x after independent retiming. The whole-repository
-release gate remains open.
+clear 0.98x after independent retiming. ReleaseSafe portability
+and the fixed-libzstd differential pass. The source-identical
+rebase is running the whole-repository gate.
 
 ## Zstd combined buffered-history decoding on main's codec sources, 2026-12-14
 
@@ -522,6 +523,15 @@ of pinned libzstd. Across full-file matrices it gains 11.90%
 with buffered history and 9.40% with resident history, reaching
 77.57% and 76.77% of libzstd respectively. All 130 native Debug
 Source tests pass. Cross-lifecycle controls and release gates remain open.
+
+## Zstd terminal sequence outside the fused history loops, 2026-12-14
+
+The [terminal sequence trial](decode/zstd-source-terminal-history-20261214/README.md)
+gains 2.80% over the combined decoder on six buffered-history
+cases. `x-ray` L3 reaches 92.44% of pinned libzstd and the
+six-row group reaches 79.18%. The Debug Source gate passes
+131 tests including a surplus reverse-bitstream byte in
+the dual-page path. The independent repeat is queued.
 
 ## Frozen three-codec baseline, 2026-12-10
 
