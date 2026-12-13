@@ -1,0 +1,45 @@
+{
+  "sections": {
+    "main": {
+      ".plt": 1584,
+      ".text": 774953,
+      ".vort_zstd_fse_256": 4488,
+      ".vort_zstd_fse_counts": 863,
+      ".vort_zstd_huffman_build": 5493,
+      ".vort_zstd_huffman_only_decode": 2919,
+      ".vort_zstd_source_fused": 2071,
+      ".vort_zstd_source_fused_raw": 1742,
+      ".vort_zstd_source_linear": 7075,
+      ".vort_zstd_source_stage_buffer": 3790,
+      ".vort_zstd_source_staged": 4353,
+      ".vort_zstd_source_wrap": 9042,
+      ".vort_zstd_zz_fse_mapped": 1367
+    },
+    "whole_page": {
+      ".plt": 1584,
+      ".text": 782585,
+      ".vort_zstd_fse_256": 4488,
+      ".vort_zstd_fse_counts": 863,
+      ".vort_zstd_huffman_build": 5493,
+      ".vort_zstd_huffman_only_decode": 2919,
+      ".vort_zstd_source_fused": 2071,
+      ".vort_zstd_source_fused_raw": 1742,
+      ".vort_zstd_source_linear": 7509,
+      ".vort_zstd_source_stage_buffer": 3790,
+      ".vort_zstd_source_staged": 4643,
+      ".vort_zstd_source_wrap": 9418,
+      ".vort_zstd_zz_fse_mapped": 1367
+    }
+  },
+  "source_symbols": {
+    "main": {
+      "zstd": 236771,
+      "zstd_source": 119284
+    },
+    "whole_page": {
+      "whole_page": 7568,
+      "zstd": 245465,
+      "zstd_source": 125057
+    }
+  }
+}

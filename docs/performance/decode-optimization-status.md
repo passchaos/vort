@@ -286,8 +286,10 @@ A trial borrows a whole reverse sequence page already initialized by
 the callback reader. Its 96 ordinary Source cases improve by 27.60%
 to 34.25% across four geometry and size groups, with the full-file
 history-output group reaching 60.57% of pinned libzstd. The candidate
-passes 97 ReleaseSafe Zstd Source tests. Expanded performance controls
-are in progress. Full release validation is pending.
+passes 97 ReleaseSafe Zstd Source tests. The 120 expanded controls
+have 13 initially low estimates, all above 0.98x after independent
+retiming. ReleaseSafe native, i386 and WASI Source gates and the
+pinned libzstd differential pass. Full release validation is pending.
 [Profiles, exact matrices, and replay](decode/zstd-source-current-stages-20261213/README.md)
 
 ## Frozen three-codec baseline, 2026-12-10

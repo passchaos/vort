@@ -1,0 +1,88 @@
+{
+  "baseline_sha256": "fb7f6fd34aada80b773736223c5fd9df906da08a640dc2f4cdb50e929e5ebf58",
+  "candidate_sha256": "dea457f6eae3be0f563db1c148230389377fece11fe392ab4a41746a86e523e8",
+  "geomean": 1.0273324323995334,
+  "rows": [
+    {
+      "candidate_over_libzstd": 0.4867967646201302,
+      "ci95": [
+        1.0519744123605816,
+        1.0693997549795542
+      ],
+      "key": "default-full/65536/zstd/ooffice/full/19",
+      "retained": 6433472,
+      "speedup": 1.0596842841028278
+    },
+    {
+      "candidate_over_libzstd": 0.45767365314750547,
+      "ci95": [
+        1.0189899772235014,
+        1.0302189756364344
+      ],
+      "key": "default-full/65536/zstd/x-ray/full/3",
+      "retained": 2378432,
+      "speedup": 1.0242148154108686
+    },
+    {
+      "candidate_over_libzstd": 0.41112932346210684,
+      "ci95": [
+        1.0010055014753168,
+        1.0175471443122546
+      ],
+      "key": "default-full/65536/zstd/sao/full/3",
+      "retained": 2378432,
+      "speedup": 1.0094985502941685
+    },
+    {
+      "candidate_over_libzstd": 0.5950235944949797,
+      "ci95": [
+        0.9804648415329703,
+        1.016307251585181
+      ],
+      "key": "default-full/65536/zstd/nci/full/19",
+      "retained": 8669888,
+      "speedup": 0.9983806143766951
+    },
+    {
+      "candidate_over_libzstd": 0.383154048948604,
+      "ci95": [
+        1.0138574304516237,
+        1.0184945650283068
+      ],
+      "key": "default-64k/65536/zstd/x-ray/65536/3",
+      "retained": 281280,
+      "speedup": 1.016139176843356
+    },
+    {
+      "candidate_over_libzstd": 0.393237713473019,
+      "ci95": [
+        1.0292707759573434,
+        1.0351746095597372
+      ],
+      "key": "default-64k/65536/zstd/sao/65536/3",
+      "retained": 281280,
+      "speedup": 1.0322962862536862
+    },
+    {
+      "candidate_over_libzstd": 0.3971061057340624,
+      "ci95": [
+        1.0413470029216394,
+        1.0462405049475254
+      ],
+      "key": "default-64k/65536/zstd/ooffice/65536/3",
+      "retained": 281280,
+      "speedup": 1.043774058955478
+    },
+    {
+      "candidate_over_libzstd": 0.45625206237362465,
+      "ci95": [
+        1.0296372357655648,
+        1.0426406947734814
+      ],
+      "key": "default-1m/65536/zstd/x-ray/1048576/3",
+      "retained": 1329856,
+      "speedup": 1.0359875688592752
+    }
+  ],
+  "trial_commit": "06f9b25b79541d29a1e372cfeab21b2cae4a30f8"
+}

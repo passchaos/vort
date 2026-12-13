@@ -96,12 +96,90 @@ The small-buffer supervisor exits with a syntax error after the timing
 driver publishes the result because the launcher was edited in
 place during the run. The raw ledger retains the supervisor receipt.
 
+## Buffered and resident controls
+
+The complete buffered matrix covers 96 conditions and the
+resident matrix covers 24. The initial runs use one AB and one
+BA process pair per condition. Every row below 0.98x is retimed
+on a different physical core with four AB and four BA pairs.
+
+| Control | Cases | Initial geometric mean | Initially below 0.98x |
+| --- | ---: | ---: | ---: |
+| Buffered history output, full file | 24 | 1.00946x | 4 |
+| Buffered staged, full file | 24 | 1.03463x | 2 |
+| Buffered staged, 1 MiB | 24 | 1.02594x | 1 |
+| Buffered staged, 64 KiB | 24 | 0.99630x | 3 |
+| Resident linear | 4 | 1.02466x | 0 |
+| Resident wrapped | 20 | 1.00118x | 3 |
+
+All 13 independent point estimates clear 0.98x. The weakest
+buffered repeat is staged `dickens` full L3 at 0.99062x
+[0.97989, 1.00090]. The weakest resident repeat is wrapped
+`dickens` full L3 at 1.00226x [0.99578, 1.00811].
+The resident wrapped group reaches 71.48% of libzstd under its
+matched lifecycle, and buffered history output reaches 70.11%.
+[Initial rows and retimed results](control-disposition.json)
+
+The buffered campaign moves from CPU 5 to CPU 7 after eight
+rejected windows. It retains 78 qualified cases on CPU 7 before
+another saturated batch, then transfers the last 18 cases to a
+different physical core. The retiming keeps the first two
+qualified buffered controls and moves the other eight to a new
+core. Both profiles retain rejected windows and the exact order
+of accepted rows.
+
+The normalized instruction listings match for the fused sequence
+bodies, staged and history buffered dispatch bodies, resident
+dispatch bodies, and `memcpyFast`. Load addresses differ. The
+archive records the exact binaries, normalization command and
+offsets. Defined Zstd code symbols grow from 236,771 to
+245,465 bytes (+3.67%) in the measured probe.
+[Executable sections and symbol totals](control-section-sizes.json)
+
+## Match lengths on the remaining weak rows
+
+The native sequence-copy diagnostic reads the same frozen wires
+without timing the decode. All 18 `ooffice`, `sao`, and `x-ray`
+inputs retain their original compressed sizes and SHA-256 values.
+
+| Full-file Silesia wire | Sequences | 3–15-byte matches | Overlapping matches | Match bytes in 32-byte vector candidates |
+| --- | ---: | ---: | ---: | ---: |
+| `ooffice` L19 | 761,282 | 94.22% | 0.36% | 8.88% |
+| `sao` L3 | 429,839 | 100.00% | 0.00% | 0.00% |
+| `x-ray` L3 | 635,531 | 100.00% | 0.18% | 0.00% |
+
+This count places the larger opportunity in the short-match and
+literal/sequence paths. The earlier exact short-match patch regressed
+end-to-end throughput. A new copy experiment should measure an
+integrated short-match loop that can prove its source span and output
+slack, with exact boundary and overlapping routes.
+[Frozen geometry](frozen-sequence-geometry.json) · [Previous short-match experiment](../zstd-source-short-staged-matches-20261213/README.md)
+
+## Staged short-vector experiment
+
+A separate trial, `06f9b25`, uses a single 16-byte move for
+a short match whose source vector is initialized inside staging
+and whose destination fits the admitted ceiling. The 98-test
+ReleaseSafe Source gate covers output guards, the exact ceiling,
+and overlapping matches that follow the vector store.
+
+Eight ordinary staged conditions average 1.02733x relative to
+the whole-sequence-page candidate, with identical measured
+workspace sizes. Full-file `ooffice` L19 improves to 1.05968x
+[1.05197, 1.06940]. Full-file `nci` L19 is the weakest at
+0.99838x [0.98046, 1.01631]. The trial remains experimental
+with its geometric mean below 1.03x.
+[Exact screen](short-vector-screen.json)
+
 ## Validation and replay
 
 The trial passes 97/97 ReleaseSafe Zstd Source tests, and the
-ReleaseFast timing probe builds in 11/11 steps. The larger
-buffered and resident controls and full release validation are
-tracked separately from these completed target measurements.
+ReleaseFast timing probe builds in 11/11 steps. The source
+is unchanged between the measured trial and rebased revision
+`8813a0e`. The ReleaseSafe Source gate reports 126 tests each
+on native and i386, and the WASI runner reports 126 successful
+tests. The libzstd Source/sink differential passes all 11
+build steps. Full release verification is in progress.
 
 The phase archive retains the physical sample PCs, weights, LBR
 and inline source maps. The timing archive retains commands,
@@ -114,6 +192,14 @@ vort_epoch=docs/performance/decode/zstd-source-current-stages-20261213
 vort_copy=$(mktemp -d)
 tar -xJf "$vort_epoch/phase-raw.tar.xz" -C "$vort_copy"
 tar -xJf "$vort_epoch/timing-raw.tar.xz" -C "$vort_copy"
+tar -xJf "$vort_epoch/control-raw.tar.xz" -C "$vort_copy"
 bash "$vort_copy/replay.sh"
 cmp "$vort_copy/aggregate.json" "$vort_epoch/aggregate.json"
+python3 "$vort_copy/control-disposition.py" "$vort_copy/aggregate.json" |
+  cmp - "$vort_epoch/control-disposition.json"
+python3 "$vort_copy/next-shapes/replay.py" |
+  cmp - "$vort_epoch/frozen-sequence-geometry.json"
+python3 "$vort_copy/short-vector/run-ab.py" --replay \
+  --out-dir "$vort_copy/short-vector/staged-screen"
+cmp "$vort_copy/short-vector/screen-summary.json" "$vort_epoch/short-vector-screen.json"
 ```

@@ -1,0 +1,294 @@
+{
+  "cohorts": {
+    "buffered": {
+      "completed": 96,
+      "initial_low": {
+        "default-1m/65536/zstd/osdb/1048576/3": {
+          "candidate_over_libzstd": 0.6381074363199996,
+          "ci95": [
+            0.9471245389995776,
+            0.9811087816225952
+          ],
+          "reference_between_processes": 0.9649100960487952,
+          "speedup": 0.9640770110338831,
+          "stage": "buffered-matrix-remaining-1"
+        },
+        "default-64k/65536/zstd/ooffice/65536/3": {
+          "candidate_over_libzstd": 0.5690915751865658,
+          "ci95": [
+            0.9287804522600368,
+            0.9608719715034334
+          ],
+          "reference_between_processes": 1.064722225713832,
+          "speedup": 0.9441990617289653,
+          "stage": "buffered-matrix-remaining-2"
+        },
+        "default-64k/65536/zstd/osdb/65536/3": {
+          "candidate_over_libzstd": 0.647110935026966,
+          "ci95": [
+            0.9685096991233779,
+            0.9871496568173551
+          ],
+          "reference_between_processes": 0.9945475364156638,
+          "speedup": 0.9784011122396954,
+          "stage": "buffered-matrix-remaining-2"
+        },
+        "default-64k/65536/zstd/reymont/65536/19": {
+          "candidate_over_libzstd": 0.6184244190685988,
+          "ci95": [
+            0.9664307675462538,
+            0.985983546021932
+          ],
+          "reference_between_processes": 0.9784551469729346,
+          "speedup": 0.975538442244389,
+          "stage": "buffered-matrix-remaining-2"
+        },
+        "default-full/65536/zstd/dickens/full/3": {
+          "candidate_over_libzstd": 0.5841860793057982,
+          "ci95": [
+            0.9715627148361776,
+            0.9872296457414286
+          ],
+          "reference_between_processes": 0.9843898820717213,
+          "speedup": 0.9796163225968878,
+          "stage": "buffered-matrix-remaining-1"
+        },
+        "default-full/65536/zstd/mozilla/full/19": {
+          "candidate_over_libzstd": 0.5386978113376669,
+          "ci95": [
+            0.9242943231616619,
+            1.0021790583066292
+          ],
+          "reference_between_processes": 0.9495921383686292,
+          "speedup": 0.9616412677732693,
+          "stage": "buffered-matrix-remaining-1"
+        },
+        "primary-full/65536/zstd/nci/full/3": {
+          "candidate_over_libzstd": 0.7761394776517029,
+          "ci95": [
+            0.9635525009091321,
+            0.9916983705717172
+          ],
+          "reference_between_processes": 1.0040384639252242,
+          "speedup": 0.978737683928075,
+          "stage": "buffered-matrix-remaining-1"
+        },
+        "primary-full/65536/zstd/osdb/full/3": {
+          "candidate_over_libzstd": 0.760376890956349,
+          "ci95": [
+            0.954270009952295,
+            1.000178343096747
+          ],
+          "reference_between_processes": 0.9723821326775334,
+          "speedup": 0.9788216646277107,
+          "stage": "buffered-matrix-remaining-1"
+        },
+        "primary-full/65536/zstd/reymont/full/19": {
+          "candidate_over_libzstd": 0.7578150868373639,
+          "ci95": [
+            0.9133589162829051,
+            0.9940461038856114
+          ],
+          "reference_between_processes": 0.9337625029631493,
+          "speedup": 0.956044515062645,
+          "stage": "buffered-matrix-remaining-1"
+        },
+        "primary-full/65536/zstd/x-ray/full/19": {
+          "candidate_over_libzstd": 0.7300422400899046,
+          "ci95": [
+            0.9439639867207568,
+            0.9990880057559605
+          ],
+          "reference_between_processes": 0.9710368453439803,
+          "speedup": 0.9731637226334579,
+          "stage": "buffered-matrix-remaining-1"
+        }
+      },
+      "missing_independent": [],
+      "missing_initial": {},
+      "repeated": {
+        "default-1m/65536/zstd/osdb/1048576/3": {
+          "candidate_over_libzstd": 0.6390628904531148,
+          "ci95": [
+            0.9954922608865189,
+            1.0018582261108708
+          ],
+          "reference_between_processes": 0.9973027180437082,
+          "speedup": 0.9987307705228465,
+          "stage": "buffered-recheck"
+        },
+        "default-64k/65536/zstd/ooffice/65536/3": {
+          "candidate_over_libzstd": 0.5788031976454215,
+          "ci95": [
+            0.9924093302731719,
+            1.0006211818622917
+          ],
+          "reference_between_processes": 1.0025732044791207,
+          "speedup": 0.9965459901265034,
+          "stage": "buffered-recheck"
+        },
+        "default-64k/65536/zstd/osdb/65536/3": {
+          "candidate_over_libzstd": 0.6544929284182224,
+          "ci95": [
+            0.99370036941265,
+            0.999417962439259
+          ],
+          "reference_between_processes": 1.0032541316570154,
+          "speedup": 0.9965789636281414,
+          "stage": "buffered-recheck-remaining-1"
+        },
+        "default-64k/65536/zstd/reymont/65536/19": {
+          "candidate_over_libzstd": 0.6196027046846045,
+          "ci95": [
+            0.9915374060674071,
+            0.9971749119578347
+          ],
+          "reference_between_processes": 0.9994763266979995,
+          "speedup": 0.9944352973873261,
+          "stage": "buffered-recheck-remaining-1"
+        },
+        "default-full/65536/zstd/dickens/full/3": {
+          "candidate_over_libzstd": 0.6016303893537911,
+          "ci95": [
+            0.9798902464775526,
+            1.0009038108160673
+          ],
+          "reference_between_processes": 0.9686000535195709,
+          "speedup": 0.990620410248997,
+          "stage": "buffered-recheck-remaining-1"
+        },
+        "default-full/65536/zstd/mozilla/full/19": {
+          "candidate_over_libzstd": 0.5379243212605042,
+          "ci95": [
+            0.9841910936694281,
+            1.004515687305364
+          ],
+          "reference_between_processes": 0.992720284284493,
+          "speedup": 0.9941413509206657,
+          "stage": "buffered-recheck-remaining-1"
+        },
+        "primary-full/65536/zstd/nci/full/3": {
+          "candidate_over_libzstd": 0.7782658088524907,
+          "ci95": [
+            0.9966328379746557,
+            1.0096955731744655
+          ],
+          "reference_between_processes": 0.9977880912271112,
+          "speedup": 1.002897912460419,
+          "stage": "buffered-recheck-remaining-1"
+        },
+        "primary-full/65536/zstd/osdb/full/3": {
+          "candidate_over_libzstd": 0.7499302990796399,
+          "ci95": [
+            0.9933804830410798,
+            1.0139822138035453
+          ],
+          "reference_between_processes": 1.0322959514392451,
+          "speedup": 1.0036610313764658,
+          "stage": "buffered-recheck-remaining-1"
+        },
+        "primary-full/65536/zstd/reymont/full/19": {
+          "candidate_over_libzstd": 0.7403983144137836,
+          "ci95": [
+            1.0122678525758102,
+            1.0300786970791997
+          ],
+          "reference_between_processes": 1.0143471494606038,
+          "speedup": 1.0203971574101809,
+          "stage": "buffered-recheck-remaining-1"
+        },
+        "primary-full/65536/zstd/x-ray/full/19": {
+          "candidate_over_libzstd": 0.7268980793401767,
+          "ci95": [
+            0.9837227853066746,
+            1.0025175129499584
+          ],
+          "reference_between_processes": 0.9884674253038356,
+          "speedup": 0.9932531553250892,
+          "stage": "buffered-recheck-remaining-1"
+        }
+      },
+      "repeated_below_floor": {}
+    },
+    "ordinary": {
+      "completed": 96,
+      "initial_low": {},
+      "missing_independent": [],
+      "missing_initial": {},
+      "repeated": {},
+      "repeated_below_floor": {}
+    },
+    "resident": {
+      "completed": 24,
+      "initial_low": {
+        "wrapped-full/65536/zstd/dickens/full/3": {
+          "candidate_over_libzstd": 0.7169635165663196,
+          "ci95": [
+            0.9626070070005315,
+            0.9910148961291619
+          ],
+          "reference_between_processes": 0.9852200271985696,
+          "speedup": 0.9779489845004106,
+          "stage": "resident-matrix"
+        },
+        "wrapped-full/65536/zstd/nci/full/19": {
+          "candidate_over_libzstd": 0.8048320451087423,
+          "ci95": [
+            0.953621375160522,
+            0.9874894131403668
+          ],
+          "reference_between_processes": 0.9692972096907709,
+          "speedup": 0.971537133352683,
+          "stage": "resident-matrix"
+        },
+        "wrapped-full/65536/zstd/reymont/full/3": {
+          "candidate_over_libzstd": 0.723118798636956,
+          "ci95": [
+            0.9351622310589702,
+            0.9970218897888156
+          ],
+          "reference_between_processes": 0.9648083067601867,
+          "speedup": 0.9668685475978047,
+          "stage": "resident-matrix"
+        }
+      },
+      "missing_independent": [],
+      "missing_initial": {},
+      "repeated": {
+        "wrapped-full/65536/zstd/dickens/full/3": {
+          "candidate_over_libzstd": 0.711131118365828,
+          "ci95": [
+            0.9957810388093813,
+            1.0081104975183155
+          ],
+          "reference_between_processes": 1.003911105590974,
+          "speedup": 1.002259830093549,
+          "stage": "resident-recheck"
+        },
+        "wrapped-full/65536/zstd/nci/full/19": {
+          "candidate_over_libzstd": 0.7934969887588587,
+          "ci95": [
+            0.9944389407590724,
+            1.0219125805436429
+          ],
+          "reference_between_processes": 0.9835397254869388,
+          "speedup": 1.0075395898885788,
+          "stage": "resident-recheck"
+        },
+        "wrapped-full/65536/zstd/reymont/full/3": {
+          "candidate_over_libzstd": 0.7238940686458507,
+          "ci95": [
+            0.9977167070888342,
+            1.0105643267082696
+          ],
+          "reference_between_processes": 0.9886875677603764,
+          "speedup": 1.0041198689938273,
+          "stage": "resident-recheck"
+        }
+      },
+      "repeated_below_floor": {}
+    }
+  },
+  "measured_control_floor": 0.98,
+  "passed": true
+}
