@@ -401,6 +401,16 @@ experimental. Baseline instruction attribution identifies the
 history-to-staging short-match copy as the largest individual
 sample site within the sequence loop on three representative wires.
 
+## Zstd staged history with a bound ring view, 2026-12-14
+
+The [masked history view](decode/zstd-source-staged-history-view-20261214/README.md)
+raises the 24-row ordinary full-file geometric mean by 1.08%.
+The lowest absolute estimate is 0.98113x. Exact output and
+callbacks match on all rows. A separate instrumented decode
+records 422.08 MB of retained history writes for 423.88 MB
+of plaintext. Of the 9.43 million admitted 16-byte ring moves,
+63.97% have logical lengths of at most eight bytes.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
