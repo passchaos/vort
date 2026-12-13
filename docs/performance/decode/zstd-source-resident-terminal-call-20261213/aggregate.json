@@ -1,0 +1,1558 @@
+{
+  "builds": {
+    "baseline": {
+      "executable_sha256": "0359fc2f82e7771b8d6d04aa5b5a826d3d33e3759cba6a0e109114ec19f8a8c2",
+      "source_patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "old_tail": {
+      "executable_sha256": "0b3fc5fed622f9565ae00dabccd211ab73953aad4c3794e2683543c5f62750b9",
+      "source_patch_sha256": "3229b9ef8c220a8f345373780c73aaaff50cd7de0f1c88a9ce9e4da2649b9cc3"
+    },
+    "terminal": {
+      "executable_sha256": "ade829f73f10a4b116686afff929263820b2b7280c73b08dba819bcab6ba4b5f",
+      "source_patch_sha256": "5b1756b9a03fdde44b74cee100e8e5d0004657d00e7bc2a5f3e8bf53ccb72e9b"
+    }
+  },
+  "control_coverage": {
+    "below_0_98": [
+      "primary-full/65536/zstd/reymont/full/3",
+      "default-full/65536/zstd/ooffice/full/19",
+      "primary-full/65536/zstd/osdb/full/3",
+      "default-1m/65536/zstd/xml/1048576/3",
+      "primary-full/65536/zstd/xml/full/3"
+    ],
+    "groups": {
+      "default-1m": {
+        "geomean": 1.0052753137243635,
+        "rows": 24
+      },
+      "default-64k": {
+        "geomean": 1.001722251610215,
+        "rows": 24
+      },
+      "default-full": {
+        "geomean": 1.0085237507287215,
+        "rows": 24
+      },
+      "primary-full": {
+        "geomean": 1.002269611909376,
+        "rows": 24
+      }
+    },
+    "missing": [],
+    "prefix_manifest_sha256": "3c9e4fd4477f61cf5181b44a8ccfd0671ffd2cd85808a78e4b40f398620a20f5",
+    "prefix_rejected_windows": 19,
+    "prefix_rows": 78,
+    "qualified_rows": 96,
+    "replacement_csv_sha256": "9ac132cd527b08852b3b857c934231fcd11d459146ba2d566f66a630117ba643",
+    "rows": {
+      "default-1m/65536/zstd/dickens/1048576/19": {
+        "ci95": [
+          1.014910999536736,
+          1.0459715286945597
+        ],
+        "group": "default-1m",
+        "ratio": 1.0276644384807219,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/dickens/1048576/3": {
+        "ci95": [
+          0.9971958319388764,
+          1.0049362931860326
+        ],
+        "group": "default-1m",
+        "ratio": 1.0010796415462762,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/mozilla/1048576/19": {
+        "ci95": [
+          0.9744718090830562,
+          0.9994640757269663
+        ],
+        "group": "default-1m",
+        "ratio": 0.9863161151861515,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/mozilla/1048576/3": {
+        "ci95": [
+          0.9914575811283198,
+          1.0026624463256364
+        ],
+        "group": "default-1m",
+        "ratio": 0.9968555461817646,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/mr/1048576/19": {
+        "ci95": [
+          0.988677161910785,
+          0.9993411813901261
+        ],
+        "group": "default-1m",
+        "ratio": 0.9940020894803917,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/mr/1048576/3": {
+        "ci95": [
+          1.0079988509711582,
+          1.0396572075909565
+        ],
+        "group": "default-1m",
+        "ratio": 1.0221459150897672,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/nci/1048576/19": {
+        "ci95": [
+          0.9947749049777398,
+          1.0035992495596944
+        ],
+        "group": "default-1m",
+        "ratio": 0.9994632805741421,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/nci/1048576/3": {
+        "ci95": [
+          1.0011895723484836,
+          1.044818183351324
+        ],
+        "group": "default-1m",
+        "ratio": 1.0232145443997545,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/ooffice/1048576/19": {
+        "ci95": [
+          0.9923316262518811,
+          1.0024355835108256
+        ],
+        "group": "default-1m",
+        "ratio": 0.9976959042386533,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/ooffice/1048576/3": {
+        "ci95": [
+          1.0024889162566482,
+          1.0144796320115808
+        ],
+        "group": "default-1m",
+        "ratio": 1.0085379747028318,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/osdb/1048576/19": {
+        "ci95": [
+          0.9955373229303118,
+          1.0104094116056652
+        ],
+        "group": "default-1m",
+        "ratio": 1.0025600949374953,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/osdb/1048576/3": {
+        "ci95": [
+          0.9927375480394525,
+          1.0291513986059617
+        ],
+        "group": "default-1m",
+        "ratio": 1.0073073803385169,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/reymont/1048576/19": {
+        "ci95": [
+          0.9958130921251472,
+          1.0108870686543803
+        ],
+        "group": "default-1m",
+        "ratio": 1.0025668662917044,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/reymont/1048576/3": {
+        "ci95": [
+          0.9897969204753211,
+          1.0000237189375278
+        ],
+        "group": "default-1m",
+        "ratio": 0.9947849407550293,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/samba/1048576/19": {
+        "ci95": [
+          0.9775595837735392,
+          0.998488727059671
+        ],
+        "group": "default-1m",
+        "ratio": 0.9877930853846055,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/samba/1048576/3": {
+        "ci95": [
+          1.0164713365783733,
+          1.0511479023139367
+        ],
+        "group": "default-1m",
+        "ratio": 1.0318132551032757,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/sao/1048576/19": {
+        "ci95": [
+          1.0019663411970972,
+          1.0068456459451707
+        ],
+        "group": "default-1m",
+        "ratio": 1.0042291736447169,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/sao/1048576/3": {
+        "ci95": [
+          1.0056526555990029,
+          1.0380951351180554
+        ],
+        "group": "default-1m",
+        "ratio": 1.0215648084286688,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/webster/1048576/19": {
+        "ci95": [
+          0.9994562124406101,
+          1.0089140084156019
+        ],
+        "group": "default-1m",
+        "ratio": 1.0043703315575463,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/webster/1048576/3": {
+        "ci95": [
+          0.9844213408739245,
+          1.0056008249525852
+        ],
+        "group": "default-1m",
+        "ratio": 0.9941752012493678,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/x-ray/1048576/19": {
+        "ci95": [
+          0.9973635540233948,
+          1.009433835685351
+        ],
+        "group": "default-1m",
+        "ratio": 1.0041382633092324,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/x-ray/1048576/3": {
+        "ci95": [
+          1.0221078123157743,
+          1.0543087988572544
+        ],
+        "group": "default-1m",
+        "ratio": 1.037103822644164,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/xml/1048576/19": {
+        "ci95": [
+          0.9961847340090411,
+          1.005333319059855
+        ],
+        "group": "default-1m",
+        "ratio": 1.0008586573456495,
+        "stage": "controls"
+      },
+      "default-1m/65536/zstd/xml/1048576/3": {
+        "ci95": [
+          0.9640832711871594,
+          0.9923478726916822
+        ],
+        "group": "default-1m",
+        "ratio": 0.9788627441087053,
+        "stage": "controls"
+      },
+      "default-64k/65536/zstd/dickens/65536/19": {
+        "ci95": [
+          0.9957223215432399,
+          0.9999992576743187
+        ],
+        "group": "default-64k",
+        "ratio": 0.997727372790436,
+        "stage": "controls"
+      },
+      "default-64k/65536/zstd/dickens/65536/3": {
+        "ci95": [
+          1.0194851921641188,
+          1.0709430760976621
+        ],
+        "group": "default-64k",
+        "ratio": 1.0433558580310172,
+        "stage": "controls"
+      },
+      "default-64k/65536/zstd/mozilla/65536/19": {
+        "ci95": [
+          0.9913992188943059,
+          0.9975595513547378
+        ],
+        "group": "default-64k",
+        "ratio": 0.9947381259569364,
+        "stage": "controls"
+      },
+      "default-64k/65536/zstd/mozilla/65536/3": {
+        "ci95": [
+          0.9953804247601655,
+          0.9992888118954286
+        ],
+        "group": "default-64k",
+        "ratio": 0.9975657532551584,
+        "stage": "controls"
+      },
+      "default-64k/65536/zstd/mr/65536/19": {
+        "ci95": [
+          0.9965882795139341,
+          1.000307139924867
+        ],
+        "group": "default-64k",
+        "ratio": 0.9983274622696025,
+        "stage": "controls"
+      },
+      "default-64k/65536/zstd/mr/65536/3": {
+        "ci95": [
+          0.9936591902174057,
+          1.0003575583465096
+        ],
+        "group": "default-64k",
+        "ratio": 0.9968249762452996,
+        "stage": "controls"
+      },
+      "default-64k/65536/zstd/nci/65536/19": {
+        "ci95": [
+          0.9894843513889318,
+          1.0263640528113591
+        ],
+        "group": "default-64k",
+        "ratio": 1.0048413994515257,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/nci/65536/3": {
+        "ci95": [
+          0.980676338684127,
+          1.005566811997571
+        ],
+        "group": "default-64k",
+        "ratio": 0.9931282772512109,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/ooffice/65536/19": {
+        "ci95": [
+          0.9962296656263141,
+          1.009230731826181
+        ],
+        "group": "default-64k",
+        "ratio": 1.0031086884875422,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/ooffice/65536/3": {
+        "ci95": [
+          1.006272763635556,
+          1.0163517291314075
+        ],
+        "group": "default-64k",
+        "ratio": 1.0108924953634462,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/osdb/65536/19": {
+        "ci95": [
+          0.9907946878813668,
+          1.0149629458906462
+        ],
+        "group": "default-64k",
+        "ratio": 1.0030590346096955,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/osdb/65536/3": {
+        "ci95": [
+          0.9720272442482328,
+          1.0029694589538813
+        ],
+        "group": "default-64k",
+        "ratio": 0.9876519935676557,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/reymont/65536/19": {
+        "ci95": [
+          0.9923687851752523,
+          0.9993126627061413
+        ],
+        "group": "default-64k",
+        "ratio": 0.9956915608574997,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/reymont/65536/3": {
+        "ci95": [
+          0.9952192363948931,
+          1.004721238072914
+        ],
+        "group": "default-64k",
+        "ratio": 0.9997817907426126,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/samba/65536/19": {
+        "ci95": [
+          0.9838902016853973,
+          1.0004031176046817
+        ],
+        "group": "default-64k",
+        "ratio": 0.9918202330402719,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/samba/65536/3": {
+        "ci95": [
+          0.9965132100900266,
+          1.0024122149415173
+        ],
+        "group": "default-64k",
+        "ratio": 0.999483935669536,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/sao/65536/19": {
+        "ci95": [
+          0.9971193212919336,
+          1.0058674679949546
+        ],
+        "group": "default-64k",
+        "ratio": 1.0013044151486339,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/sao/65536/3": {
+        "ci95": [
+          0.9738347974821063,
+          1.0080204622188784
+        ],
+        "group": "default-64k",
+        "ratio": 0.9880317430881765,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/webster/65536/19": {
+        "ci95": [
+          0.9937688892731465,
+          1.0026407584026424
+        ],
+        "group": "default-64k",
+        "ratio": 0.9981727284127268,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/webster/65536/3": {
+        "ci95": [
+          0.9967899038220105,
+          1.0063791508155786
+        ],
+        "group": "default-64k",
+        "ratio": 1.0016427143826057,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/x-ray/65536/19": {
+        "ci95": [
+          1.0023195508992024,
+          1.009378244819763
+        ],
+        "group": "default-64k",
+        "ratio": 1.0059533220677852,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/x-ray/65536/3": {
+        "ci95": [
+          1.0035897542168661,
+          1.0126720132365408
+        ],
+        "group": "default-64k",
+        "ratio": 1.0080117141411864,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/xml/65536/19": {
+        "ci95": [
+          1.0156749619218013,
+          1.0663780918858488
+        ],
+        "group": "default-64k",
+        "ratio": 1.0371782684262867,
+        "stage": "controls-remaining"
+      },
+      "default-64k/65536/zstd/xml/65536/3": {
+        "ci95": [
+          0.9762898585332167,
+          0.9946340272956958
+        ],
+        "group": "default-64k",
+        "ratio": 0.9850803381574905,
+        "stage": "controls-remaining"
+      },
+      "default-full/65536/zstd/dickens/full/19": {
+        "ci95": [
+          1.0072387128561124,
+          1.1052022883947386
+        ],
+        "group": "default-full",
+        "ratio": 1.0538817208259619,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/dickens/full/3": {
+        "ci95": [
+          1.007823053173587,
+          1.0345326566959951
+        ],
+        "group": "default-full",
+        "ratio": 1.0205168405457392,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/mozilla/full/19": {
+        "ci95": [
+          0.9862975945113813,
+          1.0162854564277919
+        ],
+        "group": "default-full",
+        "ratio": 0.9988461554569124,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/mozilla/full/3": {
+        "ci95": [
+          0.9978816853622812,
+          1.016189926690306
+        ],
+        "group": "default-full",
+        "ratio": 1.0061829235804667,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/mr/full/19": {
+        "ci95": [
+          1.0004182472602705,
+          1.0318002317637396
+        ],
+        "group": "default-full",
+        "ratio": 1.015681387638323,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/mr/full/3": {
+        "ci95": [
+          0.9886209533733661,
+          1.0060042123208666
+        ],
+        "group": "default-full",
+        "ratio": 0.9972807828055186,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/nci/full/19": {
+        "ci95": [
+          0.9859954581709647,
+          0.9954001004980535
+        ],
+        "group": "default-full",
+        "ratio": 0.990679646579158,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/nci/full/3": {
+        "ci95": [
+          0.9946049100761786,
+          1.005001510904664
+        ],
+        "group": "default-full",
+        "ratio": 1.000045225884336,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/ooffice/full/19": {
+        "ci95": [
+          0.9303279564105071,
+          0.9864192840983298
+        ],
+        "group": "default-full",
+        "ratio": 0.9614111502181729,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/ooffice/full/3": {
+        "ci95": [
+          0.9782090444898366,
+          1.007008994569861
+        ],
+        "group": "default-full",
+        "ratio": 0.9930931998231043,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/osdb/full/19": {
+        "ci95": [
+          0.9922092330640536,
+          1.0066603129049465
+        ],
+        "group": "default-full",
+        "ratio": 0.9999393070412229,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/osdb/full/3": {
+        "ci95": [
+          1.000527420050721,
+          1.0184900858080113
+        ],
+        "group": "default-full",
+        "ratio": 1.00993773792155,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/reymont/full/19": {
+        "ci95": [
+          0.9907730069657574,
+          1.0168861008250238
+        ],
+        "group": "default-full",
+        "ratio": 1.0031108618356064,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/reymont/full/3": {
+        "ci95": [
+          0.9955480842642759,
+          1.0271834985258008
+        ],
+        "group": "default-full",
+        "ratio": 1.0098817389361723,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/samba/full/19": {
+        "ci95": [
+          0.9884153225199606,
+          1.0056830505093166
+        ],
+        "group": "default-full",
+        "ratio": 0.9970238132422627,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/samba/full/3": {
+        "ci95": [
+          0.9894322086875119,
+          1.0020224200140977
+        ],
+        "group": "default-full",
+        "ratio": 0.9954738085792351,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/sao/full/19": {
+        "ci95": [
+          0.9917478347957149,
+          1.0070683828314995
+        ],
+        "group": "default-full",
+        "ratio": 0.9991880473929938,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/sao/full/3": {
+        "ci95": [
+          0.9855162182200072,
+          0.9979674708650245
+        ],
+        "group": "default-full",
+        "ratio": 0.9916452039087638,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/webster/full/19": {
+        "ci95": [
+          1.047814774013042,
+          1.2180372784381026
+        ],
+        "group": "default-full",
+        "ratio": 1.1278971257869654,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/webster/full/3": {
+        "ci95": [
+          0.9835419649245712,
+          1.0153362604167022
+        ],
+        "group": "default-full",
+        "ratio": 0.9988714839870206,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/x-ray/full/19": {
+        "ci95": [
+          0.9813636611699282,
+          1.0801526558794818
+        ],
+        "group": "default-full",
+        "ratio": 1.0309406782678319,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/x-ray/full/3": {
+        "ci95": [
+          0.9887732469858684,
+          1.037407683716788
+        ],
+        "group": "default-full",
+        "ratio": 1.0117567707571882,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/xml/full/19": {
+        "ci95": [
+          0.9989253186156268,
+          1.0123017829261742
+        ],
+        "group": "default-full",
+        "ratio": 1.0053821564499,
+        "stage": "controls"
+      },
+      "default-full/65536/zstd/xml/full/3": {
+        "ci95": [
+          0.9907708365318743,
+          1.0002216543318723
+        ],
+        "group": "default-full",
+        "ratio": 0.9958773701985336,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/dickens/full/19": {
+        "ci95": [
+          0.9942441052232301,
+          1.0089573630208226
+        ],
+        "group": "primary-full",
+        "ratio": 1.001388234391577,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/dickens/full/3": {
+        "ci95": [
+          0.9676209743976352,
+          0.992866555612803
+        ],
+        "group": "primary-full",
+        "ratio": 0.9809255390196167,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/mozilla/full/19": {
+        "ci95": [
+          0.972264485467586,
+          1.0015025943551263
+        ],
+        "group": "primary-full",
+        "ratio": 0.9858046907439095,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/mozilla/full/3": {
+        "ci95": [
+          0.9894212543647201,
+          1.001713304223547
+        ],
+        "group": "primary-full",
+        "ratio": 0.9960735957105784,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/mr/full/19": {
+        "ci95": [
+          0.9885934127001713,
+          0.9993964955289263
+        ],
+        "group": "primary-full",
+        "ratio": 0.994336261413465,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/mr/full/3": {
+        "ci95": [
+          0.9676389948880402,
+          0.9959175051320955
+        ],
+        "group": "primary-full",
+        "ratio": 0.9828294417796656,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/nci/full/19": {
+        "ci95": [
+          0.992124634319251,
+          1.075404817960451
+        ],
+        "group": "primary-full",
+        "ratio": 1.0270187087518712,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/nci/full/3": {
+        "ci95": [
+          0.978493390517402,
+          0.9966512749850244
+        ],
+        "group": "primary-full",
+        "ratio": 0.988247289099946,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/ooffice/full/19": {
+        "ci95": [
+          1.0061389678969372,
+          1.0464059564725374
+        ],
+        "group": "primary-full",
+        "ratio": 1.0227903476076836,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/ooffice/full/3": {
+        "ci95": [
+          0.9910228802715328,
+          1.0006734814175287
+        ],
+        "group": "primary-full",
+        "ratio": 0.9958460286740877,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/osdb/full/19": {
+        "ci95": [
+          1.034048709497829,
+          1.1686608726818546
+        ],
+        "group": "primary-full",
+        "ratio": 1.1020349671234413,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/osdb/full/3": {
+        "ci95": [
+          0.9575907801625864,
+          0.9923554468151784
+        ],
+        "group": "primary-full",
+        "ratio": 0.9753322677594559,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/reymont/full/19": {
+        "ci95": [
+          0.9896208013860046,
+          1.0093247327619486
+        ],
+        "group": "primary-full",
+        "ratio": 0.9993782633616215,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/reymont/full/3": {
+        "ci95": [
+          0.886818032591082,
+          0.9677562759029473
+        ],
+        "group": "primary-full",
+        "ratio": 0.9271175993679384,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/samba/full/19": {
+        "ci95": [
+          1.0148754413639902,
+          1.0427494951109328
+        ],
+        "group": "primary-full",
+        "ratio": 1.0282638144175198,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/samba/full/3": {
+        "ci95": [
+          0.9792395211060039,
+          0.9929182849712308
+        ],
+        "group": "primary-full",
+        "ratio": 0.9864930704008243,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/sao/full/19": {
+        "ci95": [
+          0.9960397790951161,
+          1.045740004327441
+        ],
+        "group": "primary-full",
+        "ratio": 1.0167176913080775,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/sao/full/3": {
+        "ci95": [
+          0.9835721740100766,
+          1.010216770833115
+        ],
+        "group": "primary-full",
+        "ratio": 0.9980933304639983,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/webster/full/19": {
+        "ci95": [
+          0.9536598354457962,
+          1.104576465195072
+        ],
+        "group": "primary-full",
+        "ratio": 1.0253622572453152,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/webster/full/3": {
+        "ci95": [
+          0.9734460078345624,
+          1.0251153530163106
+        ],
+        "group": "primary-full",
+        "ratio": 1.000415530669798,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/x-ray/full/19": {
+        "ci95": [
+          0.9811088862659608,
+          1.0335272769169217
+        ],
+        "group": "primary-full",
+        "ratio": 1.0066537092572365,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/x-ray/full/3": {
+        "ci95": [
+          1.018567978104893,
+          1.0554317982540975
+        ],
+        "group": "primary-full",
+        "ratio": 1.0375931086356884,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/xml/full/19": {
+        "ci95": [
+          0.999574585949867,
+          1.0148019909165675
+        ],
+        "group": "primary-full",
+        "ratio": 1.007821491611697,
+        "stage": "controls"
+      },
+      "primary-full/65536/zstd/xml/full/3": {
+        "ci95": [
+          0.9644365874477578,
+          0.9919660622253412
+        ],
+        "group": "primary-full",
+        "ratio": 0.9789107056862034,
+        "stage": "controls"
+      }
+    },
+    "schema": "vort.zstd.source-resident-terminal-call.control-coverage.v1"
+  },
+  "pmu": {
+    "cpu": 12,
+    "rows": [
+      {
+        "block": 1,
+        "counts": {
+          "cycles:u": 8621999446,
+          "instructions:u": 21319366041
+        },
+        "directory": "01-00-baseline",
+        "libzstd_ns": 58818868.86426222,
+        "qualified": true,
+        "role": "baseline",
+        "sequence": 0,
+        "sibling_busy": 0.0,
+        "vort_ns": 145284474.60973376
+      },
+      {
+        "block": 1,
+        "counts": {
+          "cycles:u": 8954469532,
+          "instructions:u": 21319601461
+        },
+        "directory": "01-01-tail",
+        "libzstd_ns": 64925880.64904856,
+        "qualified": false,
+        "role": "tail",
+        "sequence": 1,
+        "sibling_busy": 0.010582010582010581,
+        "vort_ns": 147681922.92901978
+      },
+      {
+        "block": 1,
+        "counts": {
+          "cycles:u": 8600449498,
+          "instructions:u": 21319692615
+        },
+        "directory": "01-02-terminal",
+        "libzstd_ns": 58029578.383540325,
+        "qualified": false,
+        "role": "terminal",
+        "sequence": 2,
+        "sibling_busy": 0.016574585635359115,
+        "vort_ns": 145375535.93377137
+      },
+      {
+        "block": 1,
+        "counts": {
+          "cycles:u": 8559093415,
+          "instructions:u": 21319692763
+        },
+        "directory": "01-03-terminal",
+        "libzstd_ns": 57695794.91356746,
+        "qualified": false,
+        "role": "terminal",
+        "sequence": 3,
+        "sibling_busy": 0.011111111111111112,
+        "vort_ns": 144029789.4212572
+      },
+      {
+        "block": 1,
+        "counts": {
+          "cycles:u": 8532713412,
+          "instructions:u": 21319601494
+        },
+        "directory": "01-04-tail",
+        "libzstd_ns": 58231141.82395056,
+        "qualified": true,
+        "role": "tail",
+        "sequence": 4,
+        "sibling_busy": 0.0,
+        "vort_ns": 144477878.1863412
+      },
+      {
+        "block": 1,
+        "counts": {
+          "cycles:u": 8671517227,
+          "instructions:u": 21319366842
+        },
+        "directory": "01-05-baseline",
+        "libzstd_ns": 59775537.977654606,
+        "qualified": false,
+        "role": "baseline",
+        "sequence": 5,
+        "sibling_busy": 0.010869565217391304,
+        "vort_ns": 145392514.3579167
+      },
+      {
+        "block": 2,
+        "counts": {
+          "cycles:u": 8601844748,
+          "instructions:u": 21319366049
+        },
+        "directory": "02-00-baseline",
+        "libzstd_ns": 57991225.957915686,
+        "qualified": false,
+        "role": "baseline",
+        "sequence": 0,
+        "sibling_busy": 0.02185792349726776,
+        "vort_ns": 143679212.46788383
+      },
+      {
+        "block": 2,
+        "counts": {
+          "cycles:u": 8620494808,
+          "instructions:u": 21319601386
+        },
+        "directory": "02-01-tail",
+        "libzstd_ns": 61051257.64886327,
+        "qualified": false,
+        "role": "tail",
+        "sequence": 1,
+        "sibling_busy": 0.011049723756906077,
+        "vort_ns": 144077427.97194862
+      },
+      {
+        "block": 2,
+        "counts": {
+          "cycles:u": 8574405382,
+          "instructions:u": 21319692617
+        },
+        "directory": "02-02-terminal",
+        "libzstd_ns": 57901222.13880001,
+        "qualified": false,
+        "role": "terminal",
+        "sequence": 2,
+        "sibling_busy": 0.016483516483516484,
+        "vort_ns": 146860935.75073016
+      },
+      {
+        "block": 2,
+        "counts": {
+          "cycles:u": 8563632687,
+          "instructions:u": 21319692741
+        },
+        "directory": "02-03-terminal",
+        "libzstd_ns": 60738807.59274163,
+        "qualified": false,
+        "role": "terminal",
+        "sequence": 3,
+        "sibling_busy": 0.02197802197802198,
+        "vort_ns": 143724521.7452079
+      },
+      {
+        "block": 2,
+        "counts": {
+          "cycles:u": 8777319630,
+          "instructions:u": 21319601437
+        },
+        "directory": "02-04-tail",
+        "libzstd_ns": 57968006.03059815,
+        "qualified": false,
+        "role": "tail",
+        "sequence": 4,
+        "sibling_busy": 0.026737967914438502,
+        "vort_ns": 153371761.81701976
+      },
+      {
+        "block": 2,
+        "counts": {
+          "cycles:u": 9311487735,
+          "instructions:u": 21319366226
+        },
+        "directory": "02-05-baseline",
+        "libzstd_ns": 59358386.948231086,
+        "qualified": false,
+        "role": "baseline",
+        "sequence": 5,
+        "sibling_busy": 0.06,
+        "vort_ns": 156254218.03321487
+      },
+      {
+        "block": 3,
+        "counts": {
+          "cycles:u": 8585750320,
+          "instructions:u": 21319366171
+        },
+        "directory": "03-00-baseline",
+        "libzstd_ns": 58238415.52859194,
+        "qualified": false,
+        "role": "baseline",
+        "sequence": 0,
+        "sibling_busy": 0.01098901098901099,
+        "vort_ns": 147991627.63917607
+      },
+      {
+        "block": 3,
+        "counts": {
+          "cycles:u": 8610364493,
+          "instructions:u": 21319601402
+        },
+        "directory": "03-01-tail",
+        "libzstd_ns": 60646471.95403824,
+        "qualified": false,
+        "role": "tail",
+        "sequence": 1,
+        "sibling_busy": 0.01639344262295082,
+        "vort_ns": 145428538.6597373
+      },
+      {
+        "block": 3,
+        "counts": {
+          "cycles:u": 8586394031,
+          "instructions:u": 21319692628
+        },
+        "directory": "03-02-terminal",
+        "libzstd_ns": 58528089.78334163,
+        "qualified": false,
+        "role": "terminal",
+        "sequence": 2,
+        "sibling_busy": 0.016483516483516484,
+        "vort_ns": 146702540.82373872
+      },
+      {
+        "block": 3,
+        "counts": {
+          "cycles:u": 8581558930,
+          "instructions:u": 21319692823
+        },
+        "directory": "03-03-terminal",
+        "libzstd_ns": 57898792.45477381,
+        "qualified": false,
+        "role": "terminal",
+        "sequence": 3,
+        "sibling_busy": 0.011049723756906077,
+        "vort_ns": 146883909.45320442
+      },
+      {
+        "block": 3,
+        "counts": {
+          "cycles:u": 8644789819,
+          "instructions:u": 21319601399
+        },
+        "directory": "03-04-tail",
+        "libzstd_ns": 57987868.281007305,
+        "qualified": false,
+        "role": "tail",
+        "sequence": 4,
+        "sibling_busy": 0.021739130434782608,
+        "vort_ns": 147801430.8309999
+      },
+      {
+        "block": 3,
+        "counts": {
+          "cycles:u": 8590474635,
+          "instructions:u": 21319366047
+        },
+        "directory": "03-05-baseline",
+        "libzstd_ns": 57700646.97023445,
+        "qualified": false,
+        "role": "baseline",
+        "sequence": 5,
+        "sibling_busy": 0.016483516483516484,
+        "vort_ns": 146627016.09649348
+      }
+    ],
+    "sibling": 4
+  },
+  "timings": {
+    "control-repeat": {
+      "below_0_98": [],
+      "cpu": 4,
+      "groups": {
+        "default-1m": {
+          "baseline_over_libzstd": 0.4060900873522221,
+          "candidate_over_baseline_ci95": [
+            0.9879870996373957,
+            0.9988580004508278
+          ],
+          "candidate_over_libzstd": 0.40782006928764575,
+          "rows": 1,
+          "throughput_ratio_geomean": 0.9932179096524727
+        },
+        "default-full": {
+          "baseline_over_libzstd": 0.3559791272595521,
+          "candidate_over_baseline_ci95": [
+            0.9854948527265024,
+            0.9993295886158561
+          ],
+          "candidate_over_libzstd": 0.3480970834880833,
+          "rows": 1,
+          "throughput_ratio_geomean": 0.9924225117562868
+        },
+        "primary-full": {
+          "baseline_over_libzstd": 0.4669815506649244,
+          "candidate_over_baseline_ci95": [
+            0.9939892074488851,
+            1.0010493841471964
+          ],
+          "candidate_over_libzstd": 0.4653781567936792,
+          "rows": 3,
+          "throughput_ratio_geomean": 0.997652807716653
+        }
+      },
+      "rows": 5,
+      "summary_sha256": "5188ab0718c4ae479b80b351407036c55d7b79f4b1394e1f2d16a70ebb7b5c50",
+      "throughput_ratio_geomean": 0.9957169206044035,
+      "weakest": {
+        "ab_baseline_rss_kib": "25472.0",
+        "ab_candidate_over_baseline": "0.9884535861916139",
+        "ab_candidate_rss_kib": "25464.0",
+        "ba_baseline_rss_kib": "25472.0",
+        "ba_candidate_over_baseline": "0.9920559346397896",
+        "ba_candidate_rss_kib": "25464.0",
+        "baseline_geomean_ns": "5397709.054114229",
+        "baseline_history_bytes": "2359296",
+        "baseline_libzstd_mib_s": "1897.312265048239",
+        "baseline_median_ns": "5425057.0",
+        "baseline_mib_s": "944.4110823488118",
+        "baseline_over_libzstd": "0.4977625980427635",
+        "baseline_retained_bytes": "2640576",
+        "candidate_geomean_ns": "5450837.702362234",
+        "candidate_history_bytes": "2359296",
+        "candidate_history_extra_blocks": "2",
+        "candidate_libzstd_mib_s": "1879.4167873587",
+        "candidate_median_ns": "5435503.5",
+        "candidate_mib_s": "935.2060230651932",
+        "candidate_over_baseline": "0.990253122336594",
+        "candidate_over_baseline_ci95": "[0.9834193003888418, 0.9971428565849451]",
+        "candidate_over_libzstd": "0.49760437884537345",
+        "candidate_retained_bytes": "2640576",
+        "encoded_bytes": "635299",
+        "encoded_sha256": "025e800f94e47b35fc49f53b7e9e19f60547dea7fe91ab0ae0bf9c6ab9289ad7",
+        "group": "primary-full",
+        "history_as_output": "True",
+        "input_bytes": "5345280",
+        "input_sha256": "0e82e54e695c1938e4193448022543845b33020c8be6bf3bf3ead2224903e08c",
+        "iterations": "1",
+        "key": "primary-full/65536/zstd/xml/full/3",
+        "level": "3",
+        "libzstd_candidate_process_over_baseline_process": "0.9905679850285035",
+        "libzstd_retained_bytes": "2783016",
+        "name": "xml",
+        "read_size": "65536",
+        "size": "full",
+        "staging_bytes": "131072",
+        "write_size": "65536"
+      }
+    },
+    "controls-remaining": {
+      "below_0_98": [],
+      "cpu": 11,
+      "groups": {
+        "default-64k": {
+          "baseline_over_libzstd": 0.34669035139571197,
+          "candidate_over_baseline_ci95": [
+            0.9981807172861643,
+            1.0033996367810707
+          ],
+          "candidate_over_libzstd": 0.3427190258787318,
+          "rows": 18,
+          "throughput_ratio_geomean": 1.0007613112058458
+        }
+      },
+      "rows": 18,
+      "summary_sha256": "c44ad8a667628435f7a41d64e66546a60b63adc92dc0fe74215ea1d79cabf26d",
+      "throughput_ratio_geomean": 1.0007613112058458,
+      "weakest": {
+        "ab_baseline_rss_kib": "3968",
+        "ab_candidate_over_baseline": "1.0015451408609162",
+        "ab_candidate_rss_kib": "3960",
+        "ba_baseline_rss_kib": "3968",
+        "ba_candidate_over_baseline": "0.9688862069565292",
+        "ba_candidate_rss_kib": "3960",
+        "baseline_geomean_ns": "1830948.0095491556",
+        "baseline_history_bytes": "65536",
+        "baseline_libzstd_mib_s": "3309.581276183965",
+        "baseline_median_ns": "1827193.5",
+        "baseline_mib_s": "1092.3303062507334",
+        "baseline_over_libzstd": "0.3300509082859628",
+        "baseline_retained_bytes": "281280",
+        "candidate_geomean_ns": "1858678.8697597873",
+        "candidate_history_bytes": "65536",
+        "candidate_history_extra_blocks": "0",
+        "candidate_libzstd_mib_s": "3231.3281168951085",
+        "candidate_median_ns": "1855286.5",
+        "candidate_mib_s": "1076.0331074611488",
+        "candidate_over_baseline": "0.9850803381574905",
+        "candidate_over_baseline_ci95": "[0.9762898585332167, 0.9946340272956958]",
+        "candidate_over_libzstd": "0.3330002613585025",
+        "candidate_retained_bytes": "281280",
+        "encoded_bytes": "6099",
+        "encoded_sha256": "6a3778c6c1f8eb76779401da99625c17dc551eddcb141c99de3a523eb88ef50a",
+        "group": "default-64k",
+        "history_as_output": "False",
+        "input_bytes": "65536",
+        "input_sha256": "e32aff2bebf00105a17dd57f5490c1986d17543cee837b42eb56b3e0e6f8e7f1",
+        "iterations": "32",
+        "key": "default-64k/65536/zstd/xml/65536/3",
+        "level": "3",
+        "libzstd_candidate_process_over_baseline_process": "0.9763555710651455",
+        "libzstd_retained_bytes": "292584",
+        "name": "xml",
+        "read_size": "65536",
+        "size": "65536",
+        "staging_bytes": "65536",
+        "write_size": "65536"
+      }
+    },
+    "matrix": {
+      "below_0_98": [],
+      "cpu": 9,
+      "groups": {
+        "resident-linear": {
+          "baseline_over_libzstd": 0.6756466950337617,
+          "candidate_over_baseline_ci95": [
+            1.040053655022079,
+            1.0670881726547754
+          ],
+          "candidate_over_libzstd": 0.7028670333057183,
+          "rows": 4,
+          "throughput_ratio_geomean": 1.052613674148276
+        },
+        "wrapped-full": {
+          "baseline_over_libzstd": 0.7121665625808924,
+          "candidate_over_baseline_ci95": [
+            1.042263242575327,
+            1.0506487391358479
+          ],
+          "candidate_over_libzstd": 0.7356683676163288,
+          "rows": 20,
+          "throughput_ratio_geomean": 1.0464695276329026
+        }
+      },
+      "rows": 24,
+      "summary_sha256": "94dd831ff8e072331c4eaf2e0f6b3c8603e491c5c68f8d0ab1c11c39494be091",
+      "throughput_ratio_geomean": 1.047491055851651,
+      "weakest": {
+        "ab_baseline_rss_kib": "32768",
+        "ab_candidate_over_baseline": "1.023856786408286",
+        "ab_candidate_rss_kib": "32760",
+        "ba_baseline_rss_kib": "32640",
+        "ba_candidate_over_baseline": "0.9959535656502098",
+        "ba_candidate_rss_kib": "32760",
+        "baseline_geomean_ns": "9694998.401544077",
+        "baseline_history_bytes": "2359296",
+        "baseline_libzstd_mib_s": "918.3143678336902",
+        "baseline_median_ns": "9704597.5",
+        "baseline_mib_s": "605.1767372200454",
+        "baseline_over_libzstd": "0.6590082420769059",
+        "baseline_retained_bytes": "2640576",
+        "candidate_geomean_ns": "9600825.799662987",
+        "candidate_history_bytes": "2359296",
+        "candidate_history_extra_blocks": "2",
+        "candidate_libzstd_mib_s": "897.7338917282211",
+        "candidate_median_ns": "9517509.0",
+        "candidate_mib_s": "611.1127961727993",
+        "candidate_over_baseline": "1.0098088022682796",
+        "candidate_over_baseline_ci95": "[0.9855682213124055, 1.0282425461715805]",
+        "candidate_over_libzstd": "0.6807282222534234",
+        "candidate_retained_bytes": "2640576",
+        "encoded_bytes": "3126146",
+        "encoded_sha256": "bb765ca404da9d739a068bc8009d29a6743d74ab564b4be07b7ea45bd173da32",
+        "group": "wrapped-full",
+        "history_as_output": "True",
+        "input_bytes": "6152192",
+        "input_sha256": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb",
+        "iterations": "1",
+        "key": "wrapped-full/65536/zstd/ooffice/full/3",
+        "level": "3",
+        "libzstd_candidate_process_over_baseline_process": "0.9775888553785579",
+        "libzstd_retained_bytes": "2783016",
+        "name": "ooffice",
+        "read_size": "65536",
+        "size": "full",
+        "staging_bytes": "131072",
+        "write_size": "65536"
+      }
+    },
+    "matrix-confirm": {
+      "below_0_98": [
+        "wrapped-full/65536/zstd/nci/full/19"
+      ],
+      "cpu": 15,
+      "groups": {
+        "resident-linear": {
+          "baseline_over_libzstd": 0.6814744576268643,
+          "candidate_over_baseline_ci95": [
+            1.0186616555676917,
+            1.0283848273879492
+          ],
+          "candidate_over_libzstd": 0.7021802575400589,
+          "rows": 4,
+          "throughput_ratio_geomean": 1.023689456622339
+        },
+        "wrapped-full": {
+          "baseline_over_libzstd": 0.7116683081644505,
+          "candidate_over_baseline_ci95": [
+            1.0266562246426965,
+            1.0354845455696529
+          ],
+          "candidate_over_libzstd": 0.7367880299417253,
+          "rows": 20,
+          "throughput_ratio_geomean": 1.0310147867887014
+        }
+      },
+      "rows": 24,
+      "summary_sha256": "a555e3fb8b4f8cfdae6dfa8356469e92c3677a6816520cd25fede65ed1c5e368",
+      "throughput_ratio_geomean": 1.0297902683315991,
+      "weakest": {
+        "ab_baseline_rss_kib": "122240",
+        "ab_candidate_over_baseline": "0.9588636814860824",
+        "ab_candidate_rss_kib": "122360",
+        "ba_baseline_rss_kib": "122368",
+        "ba_candidate_over_baseline": "0.8471790318823897",
+        "ba_candidate_rss_kib": "122360",
+        "baseline_geomean_ns": "15965556.817402434",
+        "baseline_history_bytes": "8650752",
+        "baseline_libzstd_mib_s": "2570.1451474805835",
+        "baseline_median_ns": "15974429.5",
+        "baseline_mib_s": "2004.255729344233",
+        "baseline_over_libzstd": "0.7798220000566619",
+        "baseline_retained_bytes": "8932032",
+        "candidate_geomean_ns": "17714056.921673518",
+        "candidate_history_bytes": "8650752",
+        "candidate_history_extra_blocks": "2",
+        "candidate_libzstd_mib_s": "2272.5423320485147",
+        "candidate_median_ns": "17323751.5",
+        "candidate_mib_s": "1806.4218075475524",
+        "candidate_over_baseline": "0.9012930740822118",
+        "candidate_over_baseline_ci95": "[0.8546161300643359, 0.9470828206086798]",
+        "candidate_over_libzstd": "0.794890278641898",
+        "candidate_retained_bytes": "8932032",
+        "encoded_bytes": "1664984",
+        "encoded_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe",
+        "group": "wrapped-full",
+        "history_as_output": "True",
+        "input_bytes": "33553445",
+        "input_sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+        "iterations": "1",
+        "key": "wrapped-full/65536/zstd/nci/full/19",
+        "level": "19",
+        "libzstd_candidate_process_over_baseline_process": "0.8842077788004317",
+        "libzstd_retained_bytes": "9074472",
+        "name": "nci",
+        "read_size": "65536",
+        "size": "full",
+        "staging_bytes": "131072",
+        "write_size": "65536"
+      }
+    },
+    "screen": {
+      "below_0_98": [],
+      "cpu": 11,
+      "groups": {
+        "default-1m": {
+          "baseline_over_libzstd": 0.37608971702473365,
+          "candidate_over_baseline_ci95": [
+            0.9871045260343884,
+            0.9951934317850456
+          ],
+          "candidate_over_libzstd": 0.3778961434351144,
+          "rows": 1,
+          "throughput_ratio_geomean": 0.9913119170045784
+        },
+        "default-64k": {
+          "baseline_over_libzstd": 0.3398442617311751,
+          "candidate_over_baseline_ci95": [
+            0.9994065699918854,
+            1.0091535980899644
+          ],
+          "candidate_over_libzstd": 0.338832897853928,
+          "rows": 1,
+          "throughput_ratio_geomean": 1.0032891773713255
+        },
+        "default-full": {
+          "baseline_over_libzstd": 0.4516717119372169,
+          "candidate_over_baseline_ci95": [
+            0.984625758523186,
+            1.004861538058567
+          ],
+          "candidate_over_libzstd": 0.4491032361272213,
+          "rows": 2,
+          "throughput_ratio_geomean": 0.9945249623895989
+        },
+        "resident-linear": {
+          "baseline_over_libzstd": 0.6869351987655794,
+          "candidate_over_baseline_ci95": [
+            1.0125781628665738,
+            1.021507636281131
+          ],
+          "candidate_over_libzstd": 0.7136337630806665,
+          "rows": 1,
+          "throughput_ratio_geomean": 1.0170123565079299
+        },
+        "wrapped-full": {
+          "baseline_over_libzstd": 0.7765078076443814,
+          "candidate_over_baseline_ci95": [
+            1.0235922537644522,
+            1.0387138407521346
+          ],
+          "candidate_over_libzstd": 0.7952867816485296,
+          "rows": 1,
+          "throughput_ratio_geomean": 1.0310264985253994
+        }
+      },
+      "rows": 6,
+      "summary_sha256": "61b9d128d7ca11b4f66e9e5b57ee15bce92d81e7dbc91e9af4e445adeac7fa0f",
+      "throughput_ratio_geomean": 1.0051803297045605,
+      "weakest": {
+        "ab_baseline_rss_kib": "56320.0",
+        "ab_candidate_over_baseline": "1.0095298425923516",
+        "ab_candidate_rss_kib": "56312.0",
+        "ba_baseline_rss_kib": "56320.0",
+        "ba_candidate_over_baseline": "0.9678607138208343",
+        "ba_candidate_rss_kib": "56312.0",
+        "baseline_geomean_ns": "18364485.60918327",
+        "baseline_history_bytes": "8388608",
+        "baseline_libzstd_mib_s": "1289.9930610729207",
+        "baseline_median_ns": "18296624.0",
+        "baseline_mib_s": "523.7531831209956",
+        "baseline_over_libzstd": "0.40601240341973344",
+        "baseline_retained_bytes": "8669888",
+        "candidate_geomean_ns": "18578590.24986192",
+        "candidate_history_bytes": "8388608",
+        "candidate_history_extra_blocks": "0",
+        "candidate_libzstd_mib_s": "1292.92053827125",
+        "candidate_median_ns": "18293900.0",
+        "candidate_mib_s": "517.7173114230742",
+        "candidate_over_baseline": "0.988475732668672",
+        "candidate_over_baseline_ci95": "[0.9734661261519271, 1.0019245014275169]",
+        "candidate_over_libzstd": "0.40042469440179856",
+        "candidate_retained_bytes": "8669888",
+        "encoded_bytes": "3100173",
+        "encoded_sha256": "85afd6b090b71854b422e9ec7b654a3549bf28c7ad12f3e06bfa2d14479c5046",
+        "group": "default-full",
+        "history_as_output": "False",
+        "input_bytes": "10085684",
+        "input_sha256": "60f027179302ca3ad87c58ac90b6be72ec23588aaa7a3b7fe8ecc0f11def3fa3",
+        "iterations": "1",
+        "key": "default-full/65536/zstd/osdb/full/19",
+        "level": "19",
+        "libzstd_candidate_process_over_baseline_process": "1.0022693743762423",
+        "libzstd_retained_bytes": "9074472",
+        "name": "osdb",
+        "read_size": "65536",
+        "size": "full",
+        "staging_bytes": "131072",
+        "write_size": "65536"
+      }
+    }
+  }
+}

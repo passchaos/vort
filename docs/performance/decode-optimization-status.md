@@ -188,6 +188,15 @@ Default full-file `osdb` L19 remains below the 0.98x floor
 after a cross-core repeat and after moving the resident code
 to an independent link section. Both builds remain experimental.
 
+## Zstd Source separate terminal function, 2026-12-13
+
+The [separate terminal executor](decode/zstd-source-resident-terminal-call-20261213/README.md)
+improves the 24 resident conditions by 4.75% and 2.98% on two
+cores. The earlier ordinary full-file `osdb` L19 control reaches
+0.98848x. All five low rows in the 96-condition ordinary matrix
+clear 0.98x on independent repeat. The candidate remains experimental
+because the independent resident result falls below the 3% bar.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
