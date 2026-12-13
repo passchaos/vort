@@ -206,6 +206,16 @@ reads fall from 392,054 to 14,593. The separate staged screen reduces
 reads while throughput stays flat or falls. The follow-up retains
 block reads where history supplies the output destination.
 
+## Zstd Source callback history-output confirmation, 2026-12-13
+
+The [history-output candidate](decode/zstd-source-history-block-read-20261213/README.md)
+uses block reads only with a history destination. The 24 history
+conditions gain 51.67% over the production baseline and reach 69.28%
+of pinned libzstd. The ten low rows among 120 ordinary and resident
+controls reach at least 0.98862x after independent retiming. The
+matched candidate passes the native, i386 and WASI Source gates.
+The rebased full repository gate is pending.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
