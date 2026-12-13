@@ -11,6 +11,15 @@ pub const Source = struct {
     /// Bounds each individual callback destination, including large outputs.
     max_read_size: usize = 64 * 1024,
 
+    /// Return the immutable backing explicitly offered by a ResidentSource.
+    /// Other sources retain their ordinary callback contract.
+    pub fn residentBacking(self: Source) ?[]const u8 {
+        if (self.read_at != ResidentSource.readAt or self.max_read_size == 0) return null;
+        const backing: *const ResidentSource = @ptrCast(@alignCast(self.context));
+        if (self.len != backing.bytes.len) return null;
+        return backing.bytes;
+    }
+
     pub fn readExact(self: Source, offset: u64, output: []u8) Error!void {
         if (self.max_read_size == 0) return error.SourceReadFailed;
         const length = std.math.cast(u64, output.len) orelse return error.IntegerOverflow;
@@ -25,6 +34,30 @@ pub const Source = struct {
             if (amount > size) return error.SourceReadFailed;
             position += amount;
         }
+    }
+};
+
+/// Wrap an existing source whose complete contents are already available.
+/// Keep this wrapper, its callback context, and its immutable bytes alive
+/// for the consumer's lifetime. The bytes must match the callback's
+/// address space and remain disjoint from all mutable decode storage.
+/// Consumers may use the backing without calling read_at.
+pub const ResidentSource = struct {
+    input: Source,
+    bytes: []const u8,
+
+    pub fn source(self: *ResidentSource) Source {
+        return .{
+            .context = self,
+            .len = self.input.len,
+            .read_at = readAt,
+            .max_read_size = self.input.max_read_size,
+        };
+    }
+
+    fn readAt(raw: *anyopaque, offset: u64, output: []u8) error{SourceReadFailed}!usize {
+        const self: *const ResidentSource = @ptrCast(@alignCast(raw));
+        return self.input.read_at(self.input.context, offset, output);
     }
 };
 

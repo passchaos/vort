@@ -34,6 +34,15 @@ pub const Range = struct {
         return .{ .source = self.source, .offset = absolute, .len = len };
     }
 
+    pub fn residentBytes(self: Range) ?[]const u8 {
+        const bytes = self.source.residentBacking() orelse return null;
+        if (self.source.max_read_size == 0 or self.source.len != bytes.len or self.offset > bytes.len)
+            return null;
+        const start: usize = @intCast(self.offset);
+        if (self.len > bytes.len - start) return null;
+        return bytes[start..][0..@intCast(self.len)];
+    }
+
     pub fn readExact(self: Range, relative_offset: u64, output: []u8) Error!void {
         const output_len = std.math.cast(u64, output.len) orelse
             return error.IntegerOverflow;

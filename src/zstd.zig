@@ -237,6 +237,22 @@ test "Zstd source sink checkpoint contracts" {
     try @import("zstd/source/sink_checkpoint_tests.zig").contracts(@This());
 }
 
+test "Zstd source fused wrapped block contracts" {
+    try @import("zstd/source/fused_wrap_tests.zig").contracts(@This(), .wrapping);
+}
+
+test "Zstd source fused linear block contracts" {
+    try @import("zstd/source/fused_wrap_tests.zig").contracts(@This(), .linear);
+}
+
+test "Zstd source fused raw literal blocks use immutable input" {
+    try @import("zstd/source/fused_wrap_tests.zig").rawContracts(@This());
+}
+
+test "Zstd source fused wrapped trial publishes no bytes after late failure" {
+    try @import("zstd/source/fused_wrap_tests.zig").lateFailure(@This());
+}
+
 test "Zstd source sink block contracts" {
     try @import("zstd/source/sink_block_tests.zig").contracts(@This());
 }
@@ -411,7 +427,7 @@ const SourceSequenceCodec = struct {
     }
 
     pub fn initState(
-        reader: *source_reverse_bit_reader.Reader,
+        reader: anytype,
         tables: *const Tables,
         repeated_offsets: [3]usize,
     ) source_reverse_bit_reader.Error!State {
@@ -430,7 +446,7 @@ const SourceSequenceCodec = struct {
     }
 
     pub fn readSequence(
-        reader: *source_reverse_bit_reader.Reader,
+        reader: anytype,
         tables: *const Tables,
         state: *State,
         last: bool,
@@ -492,7 +508,7 @@ const SourceSequenceCodec = struct {
     }
 
     pub inline fn readResidentSequence(
-        reader: *source_reverse_bit_reader.Reader,
+        reader: anytype,
         tables: *const ResidentTables,
         state: *State,
         last: bool,
@@ -506,19 +522,29 @@ const SourceSequenceCodec = struct {
         const extra_bits = @as(usize, of.additional_bits) + ml.additional_bits + ll.additional_bits;
         const transition_bits = if (last) 0 else @as(usize, ll.state_bits) + ml.state_bits + of.state_bits;
         const total_bits = extra_bits + transition_bits;
-        var group = reader.residentGroup(total_bits) orelse return null;
+        const block_local = @TypeOf(reader) == *ReverseBitReader;
+        var group = if (comptime block_local) direct: {
+            if (total_bits > 56 or reader.remaining_bits < 64) return null;
+            break :direct sequence_field_group.ShiftingGroup.initProven(reader);
+        } else reader.residentGroup(total_bits) orelse return null;
 
         const offset_extra = group.read(of.additional_bits);
         // The validated LL and ML code ranges fit even on a 32-bit target.
         const match_len = ml.base + group.read(ml.additional_bits);
         const literal_len = ll.base + group.read(ll.additional_bits);
-        var repeated_offsets = state.repeated_offsets;
+        // The slice executor discards its entire local State on failure.
+        // The paged cursor instead retries an individual sequence.
+        var staged_offsets: [3]usize = undefined;
+        const repeated_offsets = if (comptime block_local) &state.repeated_offsets else staged: {
+            staged_offsets = state.repeated_offsets;
+            break :staged &staged_offsets;
+        };
         const match_offset = try resolveSequenceOffset(
             of.base,
             of.additional_bits,
             offset_extra,
             literal_len,
-            &repeated_offsets,
+            repeated_offsets,
         );
         const next_bits = reader.remaining_bits - total_bits;
         if (last) {
@@ -529,7 +555,7 @@ const SourceSequenceCodec = struct {
             state.ml_state = ml.next_state + deltas[1];
             state.of_state = of.next_state + deltas[2];
         }
-        state.repeated_offsets = repeated_offsets;
+        if (comptime !block_local) state.repeated_offsets = staged_offsets;
         reader.remaining_bits = next_bits;
         return .{ .literal_len = literal_len, .match_len = match_len, .match_offset = match_offset };
     }
@@ -539,7 +565,7 @@ const SourceSequenceCodec = struct {
     }
 
     fn initialState(
-        reader: *source_reverse_bit_reader.Reader,
+        reader: anytype,
         tables: *const Tables,
         field: source_sequences.Field,
     ) source_reverse_bit_reader.Error!usize {
@@ -577,7 +603,7 @@ const SourceSequenceCodec = struct {
     }
 
     fn transition(
-        reader: *source_reverse_bit_reader.Reader,
+        reader: anytype,
         selected_mode: SymbolMode,
         selected_symbol: SequenceSymbol,
     ) source_reverse_bit_reader.Error!usize {
@@ -2017,6 +2043,27 @@ const SourceHuffmanTable = struct {
 
 const SourceHuffmanCodec = struct {
     pub const Table = SourceHuffmanTable;
+
+    pub fn decodeResident(
+        streams: source_literals.Streams,
+        table: *const Table,
+        dest: []u8,
+    ) core.Error!void {
+        if (table.tree.max_bit_count == 0) return error.CorruptFrame;
+        switch (streams) {
+            .none => return error.CorruptFrame,
+            .one => |range| {
+                const input = range.residentBytes() orelse return error.InvalidBlockPlan;
+                try finishCompleteHuffmanStream(try ReverseBitReader.init(input), &table.tree, &table.lookup, dest);
+            },
+            .four => |ranges| {
+                var input: [4][]const u8 = undefined;
+                for (ranges, &input) |range, *bytes|
+                    bytes.* = range.residentBytes() orelse return error.InvalidBlockPlan;
+                try decodeCompleteFourStreamHuffman(input, &table.tree, &table.lookup, dest);
+            },
+        }
+    }
 
     pub fn decodeDescription(description: []const u8) core.Error!Table {
         var reader: std.Io.Reader = .fixed(description);
@@ -13953,7 +14000,19 @@ inline fn decodeLargeFourStreamHuffmanImpl(
     }
     var lookup: CompleteHuffmanLiteralLookup = undefined;
     if (!lookup.buildComplete(&huffman_tree)) return false;
-    const segment_len = (section.regenerated_size + 3) / 4;
+    if (dest.len != section.regenerated_size) return error.CorruptFrame;
+    try decodeCompleteFourStreamHuffman(streams, &huffman_tree, &lookup, dest);
+    return true;
+}
+
+inline fn decodeCompleteFourStreamHuffman(
+    streams: [4][]const u8,
+    tree: *const StdZstdHuffmanTree,
+    lookup: *const CompleteHuffmanLiteralLookup,
+    dest: []u8,
+) sequence_bit_reader.Error!void {
+    const segment_len = (dest.len + 3) / 4;
+    if (segment_len * 3 > dest.len) return error.CorruptFrame;
     var readers = [4]ReverseBitReader{
         try ReverseBitReader.init(streams[0]),
         try ReverseBitReader.init(streams[1]),
@@ -13965,61 +14024,66 @@ inline fn decodeLargeFourStreamHuffmanImpl(
         segment_len,
         segment_len * 2,
         segment_len * 3,
-        section.regenerated_size,
+        dest.len,
     };
-    const width = huffman_tree.max_bit_count;
-    const total_bits: u6 = @as(u6, width) * 5;
-    const mask = (@as(u64, 1) << width) - 1;
+    const width = tree.max_bit_count;
     if (readers[0].available() > 56 and
         readers[1].available() > 56 and
         readers[2].available() > 56 and
         readers[3].available() > 56)
     {
-        decodeFourStreamHuffmanReservoir(&readers, &positions, ends, width, &lookup, dest);
+        decodeFourStreamHuffmanReservoir(&readers, &positions, ends, width, lookup, dest);
     }
-    for (0..4) |stream_index| {
-        var stream_cursor = HuffmanLiteralCursor{
-            .streams = .one,
-            .reader = readers[stream_index],
-        };
-        var segment_start = positions[stream_index];
-        const segment_end = ends[stream_index];
-        while (segment_end - segment_start >= 5 and stream_cursor.reader.available() >= @as(usize, huffman_tree.max_bit_count) * 5) {
-            const bits = stream_cursor.reader.peekBulkHuffmanFive(width);
-            var consumed: u6 = 0;
-            inline for (0..5) |index| {
-                const shift = total_bits - width - consumed;
-                const prefix: usize = @intCast((bits >> @intCast(shift)) & mask);
-                const entry = lookup.lookupAssumeComplete(prefix << @intCast(11 - width));
-                dest[segment_start + index] = entry.symbol;
-                consumed += @intCast(entry.bit_count);
-            }
-            stream_cursor.reader.skipBulkHuffman(consumed);
-            segment_start += 5;
-        }
-        while (segment_end - segment_start >= 2 and stream_cursor.reader.available() >= @as(usize, huffman_tree.max_bit_count) * 2) {
-            const pair = stream_cursor.reader.peekBulkHuffmanPair(width);
-            const first = lookup.lookupAssumeComplete((pair >> width) << @intCast(11 - width));
-            const first_bit_count: u4 = @intCast(first.bit_count);
-            const second_prefix = (pair >> @intCast(width - first_bit_count)) & ((@as(u32, 1) << width) - 1);
-            const second = lookup.lookupAssumeComplete(second_prefix << @intCast(11 - width));
-            stream_cursor.reader.skipBulkHuffman(@intCast(@as(u9, first.bit_count) + second.bit_count));
-            dest[segment_start] = first.symbol;
-            dest[segment_start + 1] = second.symbol;
-            segment_start += 2;
-        }
-        while (segment_start < segment_end and stream_cursor.reader.available() >= huffman_tree.max_bit_count) : (segment_start += 1) {
-            const prefix = stream_cursor.reader.peekBulkHuffman(width);
+    for (positions, ends, readers) |start, end, reader| {
+        try finishCompleteHuffmanStream(reader, tree, lookup, dest[start..end]);
+    }
+}
+
+inline fn finishCompleteHuffmanStream(
+    reader: ReverseBitReader,
+    tree: *const StdZstdHuffmanTree,
+    lookup: *const CompleteHuffmanLiteralLookup,
+    dest: []u8,
+) sequence_bit_reader.Error!void {
+    var cursor: HuffmanLiteralCursor = .{ .streams = .one, .reader = reader };
+    var written: usize = 0;
+    const width = tree.max_bit_count;
+    const total_bits: u6 = @as(u6, width) * 5;
+    const mask = (@as(u64, 1) << width) - 1;
+    while (dest.len - written >= 5 and cursor.reader.available() >= total_bits) {
+        const bits = cursor.reader.peekBulkHuffmanFive(width);
+        var consumed: u6 = 0;
+        inline for (0..5) |index| {
+            const shift = total_bits - width - consumed;
+            const prefix: usize = @intCast((bits >> @intCast(shift)) & mask);
             const entry = lookup.lookupAssumeComplete(prefix << @intCast(11 - width));
-            stream_cursor.reader.skipBulkHuffman(entry.bit_count);
-            dest[segment_start] = entry.symbol;
+            dest[written + index] = entry.symbol;
+            consumed += @intCast(entry.bit_count);
         }
-        while (segment_start < segment_end) : (segment_start += 1) {
-            dest[segment_start] = try readHuffmanLiteralSymbolFromCursorCold(&stream_cursor, &huffman_tree);
-        }
-        try stream_cursor.expectEnd();
+        cursor.reader.skipBulkHuffman(consumed);
+        written += 5;
     }
-    return true;
+    while (dest.len - written >= 2 and cursor.reader.available() >= @as(usize, width) * 2) {
+        const pair = cursor.reader.peekBulkHuffmanPair(width);
+        const first = lookup.lookupAssumeComplete((pair >> width) << @intCast(11 - width));
+        const first_bit_count: u4 = @intCast(first.bit_count);
+        const second_prefix = (pair >> @intCast(width - first_bit_count)) & ((@as(u32, 1) << width) - 1);
+        const second = lookup.lookupAssumeComplete(second_prefix << @intCast(11 - width));
+        cursor.reader.skipBulkHuffman(@intCast(@as(u9, first.bit_count) + second.bit_count));
+        dest[written] = first.symbol;
+        dest[written + 1] = second.symbol;
+        written += 2;
+    }
+    while (written < dest.len and cursor.reader.available() >= width) : (written += 1) {
+        const prefix = cursor.reader.peekBulkHuffman(width);
+        const entry = lookup.lookupAssumeComplete(prefix << @intCast(11 - width));
+        cursor.reader.skipBulkHuffman(entry.bit_count);
+        dest[written] = entry.symbol;
+    }
+    while (written < dest.len) : (written += 1) {
+        dest[written] = try readHuffmanLiteralSymbolFromCursorCold(&cursor, tree);
+    }
+    try cursor.expectEnd();
 }
 
 const decodeFourStreamHuffmanReservoir = if (builtin.target.ofmt == .wasm)
@@ -14231,7 +14295,7 @@ const HuffmanLiteralCursor = struct {
     stream_index: usize = 0,
     reader: ReverseBitReader,
 
-    fn read(self: *HuffmanLiteralCursor, bit_count: u4) Error!usize {
+    fn read(self: *HuffmanLiteralCursor, bit_count: u4) sequence_bit_reader.Error!usize {
         return self.reader.read(bit_count) catch |err| switch (err) {
             error.TruncatedFrame => {
                 if (self.streams == .four and self.stream_index < 3) {
@@ -14248,7 +14312,7 @@ const HuffmanLiteralCursor = struct {
         };
     }
 
-    fn expectEnd(self: *HuffmanLiteralCursor) Error!void {
+    fn expectEnd(self: *HuffmanLiteralCursor) sequence_bit_reader.Error!void {
         switch (self.streams) {
             .one => try self.reader.expectEnd(),
             .four => {
@@ -14328,7 +14392,7 @@ fn initHuffmanLiteralCursor(block: []const u8, section: anytype) Error!HuffmanLi
     }
 }
 
-fn readHuffmanLiteralSymbolFromCursor(cursor: *HuffmanLiteralCursor, huffman_tree: *const StdZstdHuffmanTree) Error!u8 {
+fn readHuffmanLiteralSymbolFromCursor(cursor: *HuffmanLiteralCursor, huffman_tree: *const StdZstdHuffmanTree) sequence_bit_reader.Error!u8 {
     const max_bit_count = huffman_tree.max_bit_count;
     const starting_bit_count = StdZstdHuffmanTree.weightToBitCount(
         huffman_tree.nodes[huffman_tree.symbol_count_minus_one].weight,
@@ -14380,7 +14444,7 @@ fn queryHuffmanTree(
     return .{ .index = i };
 }
 
-noinline fn readHuffmanLiteralSymbolFromCursorCold(cursor: *HuffmanLiteralCursor, huffman_tree: *const StdZstdHuffmanTree) Error!u8 {
+noinline fn readHuffmanLiteralSymbolFromCursorCold(cursor: *HuffmanLiteralCursor, huffman_tree: *const StdZstdHuffmanTree) sequence_bit_reader.Error!u8 {
     // Zig std's tree query currently receives the 1 KiB tree by value. Keeping
     // this rare fallback out of line prevents that copy frame from spilling
     // the full-section lookup loop on every successfully table-decoded symbol.

@@ -75,6 +75,7 @@ pub const Reference = struct {
         if (source.max_read_size == 0) return error.SourceReadFailed;
         if (sink.max_write_size == 0) return error.SinkWriteFailed;
 
+        const resident_bytes = source.residentBacking();
         var result: Result = .{ .input_read = 0, .output_written = 0 };
         var input: InBuffer = .{ .src = input_page.ptr, .size = 0 };
         var status: usize = 0;
@@ -89,7 +90,10 @@ pub const Reference = struct {
                     return result;
                 }
                 const requested: usize = @intCast(@min(remaining, @min(input_page.len, source.max_read_size)));
-                const read = try source.read_at(source.context, result.input_read, input_page[0..requested]);
+                const read = if (resident_bytes) |bytes| resident: {
+                    input.src = bytes[@intCast(result.input_read)..][0..requested].ptr;
+                    break :resident requested;
+                } else try source.read_at(source.context, result.input_read, input_page[0..requested]);
                 if (read == 0) return error.TruncatedFrame;
                 if (read > requested) return error.SourceReadFailed;
                 result.input_read += read;

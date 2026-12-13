@@ -18,6 +18,8 @@ const Options = struct {
     iterations: usize = 1,
     rounds: usize = 6,
     warmup: usize = 2,
+    resident_input: bool = false,
+    reference_resident: bool = false,
     history_as_output: bool = false,
     history_extra_blocks: usize = 0,
 
@@ -31,6 +33,8 @@ const Options = struct {
             @"--iterations",
             @"--rounds",
             @"--warmup",
+            @"--resident-input",
+            @"--reference-resident",
             @"--history-as-output",
             @"--history-extra-blocks",
         };
@@ -47,6 +51,8 @@ const Options = struct {
                 .@"--iterations" => options.iterations = try std.fmt.parseInt(usize, value, 10),
                 .@"--rounds" => options.rounds = try std.fmt.parseInt(usize, value, 10),
                 .@"--warmup" => options.warmup = try std.fmt.parseInt(usize, value, 10),
+                .@"--reference-resident" => options.reference_resident = try std.fmt.parseInt(u1, value, 10) != 0,
+                .@"--resident-input" => options.resident_input = try std.fmt.parseInt(u1, value, 10) != 0,
                 .@"--history-as-output" => options.history_as_output = try std.fmt.parseInt(u1, value, 10) != 0,
                 .@"--history-extra-blocks" => options.history_extra_blocks = try std.fmt.parseInt(usize, value, 10),
             }
@@ -176,12 +182,18 @@ const State = struct {
         const source = transfer.source(inspect);
         const sink = transfer.sink(inspect);
         const result = if (side == .vort) blk: {
-            try self.vort_decoder.init(source, self.workspace, .{
+            var resident: vort.ResidentByteSource = .{ .input = source, .bytes = self.wire.data };
+            const input = if (self.options.resident_input) resident.source() else source;
+            try self.vort_decoder.init(input, self.workspace, .{
                 .decode = .{ .total_decoded_max = self.plaintext.len },
                 .history_as_output = self.options.history_as_output,
             });
             break :blk try self.vort_decoder.pump(sink);
-        } else try self.reference.decode(source, sink, self.reference_input, self.reference_output);
+        } else reference: {
+            var resident: vort.ResidentByteSource = .{ .input = source, .bytes = self.wire.data };
+            const input = if (self.options.reference_resident) resident.source() else source;
+            break :reference try self.reference.decode(input, sink, self.reference_input, self.reference_output);
+        };
         if (result.input_read != self.wire.data.len or result.output_written != self.plaintext.len or
             transfer.written != self.plaintext.len) return error.DecodeProgressMismatch;
         return transfer.counts;
@@ -302,6 +314,8 @@ pub fn main(init: std.process.Init) !void {
     const report = .{
         .schema = "vort.zstd.source-sink-compare.v1",
         .lifecycle = "retained-workspaces",
+        .resident_input = options.resident_input,
+        .reference_resident = options.reference_resident,
         .history_as_output = options.history_as_output,
         .history_extra_blocks = options.history_extra_blocks,
         .vort_api = "ZstdSourceSinkDecoder.init+pump",

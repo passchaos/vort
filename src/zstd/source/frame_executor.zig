@@ -33,6 +33,7 @@ const compressed_block = @import("compressed_block.zig");
 const source_frame = @import("frame.zig");
 const source_huffman = @import("huffman.zig");
 const source_input = @import("input.zig");
+const byte_source = @import("../../io/source.zig");
 const literal_stream = @import("literal_stream.zig");
 
 const Count = core.StreamCount;
@@ -42,6 +43,20 @@ const wrapped_compressed_text = switch (builtin.object_format) {
     .elf => ".vort_zstd_source_wrap",
     .macho => "__TEXT,__vort_zs_wrap",
     .coff => ".text$zzz_vort_zstd_source_wrap",
+    else => ".text",
+};
+
+const fused_compressed_text = switch (builtin.object_format) {
+    .elf => ".vort_zstd_source_fused",
+    .macho => "__TEXT,__vort_zs_fused",
+    .coff => ".text$zzz_vort_zstd_source_fused",
+    else => ".text",
+};
+
+const fused_raw_text = switch (builtin.object_format) {
+    .elf => ".vort_zstd_source_fused_raw",
+    .macho => "__TEXT,__vort_zs_raw",
+    .coff => ".text$zzz_vort_zstd_source_fused_raw",
     else => ".text",
 };
 
@@ -131,6 +146,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
         lease_in_history: bool = false,
         output_arena: output_history.Arena,
         hash_content: bool,
+        resident_history: bool,
         frame_end_offset: u64 = 0,
         failure: ?Error = null,
 
@@ -218,6 +234,9 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 .sequence_page = sequence_page,
                 .limits = admitted_limits,
                 .output_arena = output_arena,
+                .resident_history = @hasDecl(HuffmanCodec, "decodeResident") and
+                    (output_arena.capacity != 0 or admitted_limits.history_as_output) and
+                    frame.available.source.residentBacking() != null,
                 .hasher = StreamingXxHash64.init(0),
                 .hash_content = limits.collect_content_checksum or
                     (frame.header.has_checksum and !limits.ignore_checksum),
@@ -340,10 +359,18 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 self.limits.max_block_size,
             );
             const in_history = if (self.output_arena.capacity != 0) blk: {
-                try self.executeWrappedBlock(block);
+                if (@hasDecl(HuffmanCodec, "decodeResident") and self.resident_history) {
+                    try self.executeResidentWrappedBlock(block);
+                } else {
+                    try self.executeWrappedBlock(block);
+                }
                 break :blk true;
             } else if (self.historyReservation()) |arena| blk: {
-                try self.executeInHistory(block, arena);
+                if (@hasDecl(HuffmanCodec, "decodeResident") and self.resident_history) {
+                    try self.executeResidentLinearBlock(block, arena);
+                } else {
+                    try self.executeInHistory(block, arena);
+                }
                 break :blk true;
             } else blk: {
                 try self.executeOutput(block, .staging, self.staging, {});
@@ -375,10 +402,36 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             return self.executeOutput(block, .linear, arena, {});
         }
 
+        noinline fn executeResidentLinearBlock(self: *Self, block: source_frame.BlockLayout, output: []u8) Error!void {
+            if (block.header.kind != .compressed) return self.executeInHistory(block, output);
+            const backing = block.payload.source.residentBacking() orelse return self.executeInHistory(block, output);
+            // historyReservation proved that output follows the retained prefix.
+            const reservation: output_history.Block = .{
+                .bytes = self.history.storage[0..self.history.limit],
+                .start = @intCast(self.state.frame_decoded),
+                .previous_end = 0,
+            };
+            self.executeFusedHistory(block, output, reservation, backing, .contiguous) catch {
+                try self.executeLinearCompressed(block, output);
+            };
+        }
+
         noinline fn executeWrappedBlock(self: *Self, block: source_frame.BlockLayout) Error!void {
             const block_max = @min(self.frame.header.block_size_max, self.limits.max_block_size);
             const reservation = self.output_arena.reserve(self.history.storage, block_max);
             try self.executeOutput(block, .wrapping, reservation.destination(block_max), reservation);
+            self.output_arena.commit(reservation, self.staged_len);
+        }
+
+        noinline fn executeResidentWrappedBlock(self: *Self, block: source_frame.BlockLayout) Error!void {
+            if (block.header.kind != .compressed) return self.executeWrappedBlock(block);
+            const backing = block.payload.source.residentBacking() orelse return self.executeWrappedBlock(block);
+            const block_max = @min(self.frame.header.block_size_max, self.limits.max_block_size);
+            const reservation = self.output_arena.reserve(self.history.storage, block_max);
+            const output = reservation.destination(block_max);
+            self.executeFusedHistory(block, output, reservation, backing, .wrapping) catch {
+                try self.executeWrappedCompressed(block, output, reservation);
+            };
             self.output_arena.commit(reservation, self.staged_len);
         }
 
@@ -451,6 +504,76 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             reservation: output_history.Block,
         ) linksection(wrapped_compressed_text) Error!void {
             return self.executeCompressedCore(block, .wrapping, output, reservation);
+        }
+
+        noinline fn executeFusedHistory(
+            self: *Self,
+            block: source_frame.BlockLayout,
+            output: []u8,
+            reservation: output_history.Block,
+            backing: []const u8,
+            history_commit: compressed_block.HistoryCommit,
+        ) linksection(fused_compressed_text) Error!void {
+            // A trial must not consume a callback fault before the ordinary
+            // executor gets a chance to report it. Prepare from the same
+            // immutable bytes that the entropy kernels will borrow.
+            var slice: byte_source.SliceSource = .{ .bytes = backing };
+            var resident: byte_source.ResidentSource = .{ .input = slice.source(), .bytes = backing };
+            var candidate = block;
+            candidate.payload.source = resident.source();
+            var scratch: [source_huffman.maximum_scratch_len]u8 = undefined;
+            const prepared = try compressed_block.prepare(HuffmanCodec, SequenceCodec, candidate, self.state, &scratch);
+            const limits: compressed_block.Limits = .{
+                .block_decoded_max = self.frame.header.block_size_max,
+                .max_block_size = self.limits.max_block_size,
+                .frame_decoded_max = self.limits.frame_decoded_max,
+                .expected_frame_size = self.frame.header.content_size,
+                .container_decoded_size = self.limits.container_decoded_size,
+                .history_commit = history_commit,
+            };
+            const committed = if (prepared.literals.kind == .raw)
+                try self.executeFusedRaw(&prepared, output, reservation, limits)
+            else huffman: {
+                // Both history routes leave staging available as scratch
+                // while the current output has its own reservation.
+                const literal_storage = if (prepared.literals.regenerated_size > self.literal_page.len)
+                    self.staging
+                else
+                    self.literal_page;
+                break :huffman try BlockExecutor.executeFusedHistory(
+                    false,
+                    &prepared,
+                    self.state,
+                    self.history,
+                    output,
+                    literal_storage,
+                    self.sequence_page,
+                    limits,
+                    reservation,
+                );
+            };
+            if (self.hash_content) self.hasher.update(committed);
+            self.staged_len = committed.len;
+        }
+
+        noinline fn executeFusedRaw(
+            self: *Self,
+            prepared: *const compressed_block.Prepared(HuffmanCodec, SequenceCodec),
+            output: []u8,
+            reservation: output_history.Block,
+            limits: compressed_block.Limits,
+        ) linksection(fused_raw_text) Error![]const u8 {
+            return BlockExecutor.executeFusedHistory(
+                true,
+                prepared,
+                self.state,
+                self.history,
+                output,
+                self.literal_page,
+                self.sequence_page,
+                limits,
+                reservation,
+            );
         }
 
         inline fn executeCompressedCore(

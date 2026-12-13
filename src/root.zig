@@ -10,6 +10,7 @@ const working_allocator = @import("io/working_allocator.zig");
 pub const ByteSource = byte_source.Source;
 pub const ByteSourceError = byte_source.Error;
 pub const SliceByteSource = byte_source.SliceSource;
+pub const ResidentByteSource = byte_source.ResidentSource;
 pub const FileByteSource = file_source.FileSource;
 pub const ByteSink = byte_sink.Sink;
 pub const ByteSinkError = byte_sink.Error;
