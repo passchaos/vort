@@ -1,0 +1,8 @@
+{
+  "wire_sha256": "efcfe6e3414d92b82170534bfedfedb928d3a90307abfc267380b66343ee572b",
+  "wire_bytes": 6085208,
+  "blocks": 66,
+  "compressed_blocks": 66,
+  "compressed_wire_over_64_kib": 64,
+  "huffman_literals_over_64_kib": 53
+}

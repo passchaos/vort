@@ -1,0 +1,706 @@
+{
+  "zstd/dickens/65536/3": {
+    "block-read-history": {
+      "campaign": "confirmation",
+      "compressed_bytes": 27128,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 4.225536346435547,
+        "ratio": 1.8163302372756498,
+        "vort": 7.674969434738159
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 15.487846851348877,
+        "ratio": 1.4145885704069434,
+        "vort": 21.908931136131287
+      },
+      "plain_bytes": 65536,
+      "read_calls": {
+        "reference": 1,
+        "vort": 5
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 196608,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 65536
+      }
+    },
+    "callback-history": {
+      "campaign": "confirmation",
+      "compressed_bytes": 27128,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 4.21039354801178,
+        "ratio": 2.4433705317435,
+        "vort": 10.287551522254944
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 15.487846851348877,
+        "ratio": 1.8719252850852772,
+        "vort": 28.99209213256836
+      },
+      "plain_bytes": 65536,
+      "read_calls": {
+        "reference": 1,
+        "vort": 69
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 196608,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 65536
+      }
+    },
+    "callback-staged": {
+      "campaign": "confirmation",
+      "compressed_bytes": 27128,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 4.240740656852722,
+        "ratio": 2.439855319815693,
+        "vort": 10.34679365158081
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 15.487846851348877,
+        "ratio": 1.8907703911861347,
+        "vort": 29.28396224975586
+      },
+      "plain_bytes": 65536,
+      "read_calls": {
+        "reference": 1,
+        "vort": 69
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 196608,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 65536
+      }
+    },
+    "resident-history": {
+      "campaign": "confirmation",
+      "compressed_bytes": 27128,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 4.2347129583358765,
+        "ratio": 1.7968846798135323,
+        "vort": 7.609290838241577
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 15.487846732139587,
+        "ratio": 1.4123235900762365,
+        "vort": 21.87385129928589
+      },
+      "plain_bytes": 65536,
+      "read_calls": {
+        "reference": 1,
+        "vort": 4
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 196608,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 65536
+      }
+    },
+    "resident-history-matched": {
+      "campaign": "confirmation",
+      "compressed_bytes": 27128,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 4.178622603416443,
+        "ratio": 1.8241123889950446,
+        "vort": 7.62227725982666
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 15.454399585723877,
+        "ratio": 1.415380207943635,
+        "vort": 21.87385129928589
+      },
+      "plain_bytes": 65536,
+      "read_calls": {
+        "reference": 0,
+        "vort": 4
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 196608,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 65536
+      }
+    },
+    "resident-staged": {
+      "campaign": "confirmation",
+      "compressed_bytes": 27128,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 4.2187687158584595,
+        "ratio": 2.458002615853467,
+        "vort": 10.369744539260864
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 15.487846851348877,
+        "ratio": 1.8918669304526683,
+        "vort": 29.300945281982422
+      },
+      "plain_bytes": 65536,
+      "read_calls": {
+        "reference": 1,
+        "vort": 69
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 196608,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 65536
+      }
+    }
+  },
+  "zstd/ooffice/full/19": {
+    "block-read-history": {
+      "campaign": "confirmation",
+      "compressed_bytes": 2595003,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 6.406940180833108,
+        "ratio": 1.56236672674702,
+        "vort": 10.009990158792183
+      },
+      "event": "branch_misses",
+      "instructions_per_byte": {
+        "libzstd": 16.966981321454206,
+        "ratio": 1.3947589186494775,
+        "vort": 23.66484852065735
+      },
+      "plain_bytes": 6152192,
+      "read_calls": {
+        "reference": 40,
+        "vort": 218
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 6414336,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "callback-history": {
+      "campaign": "confirmation",
+      "compressed_bytes": 2595003,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 6.3786397189814625,
+        "ratio": 1.9305955900684886,
+        "vort": 12.314573712101314
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 16.966981301136244,
+        "ratio": 1.8636867193312117,
+        "vort": 31.621137718068617
+      },
+      "plain_bytes": 6152192,
+      "read_calls": {
+        "reference": 40,
+        "vort": 6014
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 6414336,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "callback-staged": {
+      "campaign": "confirmation",
+      "compressed_bytes": 2595003,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 6.415915112044617,
+        "ratio": 1.9307414928819073,
+        "vort": 12.387473521632614
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 16.966981301136244,
+        "ratio": 1.8172271937615594,
+        "vort": 30.832859816468666
+      },
+      "plain_bytes": 6152192,
+      "read_calls": {
+        "reference": 40,
+        "vort": 6014
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 6414336,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "resident-history": {
+      "campaign": "confirmation",
+      "compressed_bytes": 2595003,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 6.401457175751342,
+        "ratio": 1.5577648809321565,
+        "vort": 9.971965175176589
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 16.966981321454206,
+        "ratio": 1.3934294792095867,
+        "vort": 23.64229194651272
+      },
+      "plain_bytes": 6152192,
+      "read_calls": {
+        "reference": 40,
+        "vort": 415
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 6414336,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "resident-history-matched": {
+      "campaign": "initial",
+      "compressed_bytes": 2595003,
+      "cpu": 4,
+      "cycles_per_byte": {
+        "libzstd": 6.239452438252902,
+        "ratio": 1.5803626667352677,
+        "vort": 9.860597694285225
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 16.933454836097443,
+        "ratio": 1.3961973757710047,
+        "vort": 23.642445204896077
+      },
+      "plain_bytes": 6152192,
+      "read_calls": {
+        "reference": 0,
+        "vort": 415
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 6414336,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "resident-staged": {
+      "campaign": "initial",
+      "compressed_bytes": 2595003,
+      "cpu": 4,
+      "cycles_per_byte": {
+        "libzstd": 6.316440343539343,
+        "ratio": 1.9474219040983805,
+        "vort": 12.300774280939216
+      },
+      "event": "branch_misses",
+      "instructions_per_byte": {
+        "libzstd": 16.966988270197028,
+        "ratio": 1.8181576326092244,
+        "vort": 30.848659225849907
+      },
+      "plain_bytes": 6152192,
+      "read_calls": {
+        "reference": 40,
+        "vort": 6014
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 6414336,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    }
+  },
+  "zstd/sao/full/3": {
+    "block-read-history": {
+      "campaign": "confirmation",
+      "compressed_bytes": 5527504,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 5.3125562952499354,
+        "ratio": 1.5356704208040206,
+        "vort": 8.158335561471517
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 14.301647185913184,
+        "ratio": 1.3975750381374175,
+        "vort": 19.987625111280508
+      },
+      "plain_bytes": 7251944,
+      "read_calls": {
+        "reference": 85,
+        "vort": 617
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 2359296,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "callback-history": {
+      "campaign": "confirmation",
+      "compressed_bytes": 5527504,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 5.329152483113493,
+        "ratio": 2.338953537134849,
+        "vort": 12.464640050309269
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 14.301647185913184,
+        "ratio": 1.814333892757167,
+        "vort": 25.947963211657452
+      },
+      "plain_bytes": 7251944,
+      "read_calls": {
+        "reference": 85,
+        "vort": 16276
+      },
+      "sibling_busy_fraction": 0.01,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 2359296,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "callback-staged": {
+      "campaign": "confirmation",
+      "compressed_bytes": 5527504,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 5.356652023236804,
+        "ratio": 2.36936156501828,
+        "vort": 12.69184542103469
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 14.301647185913184,
+        "ratio": 1.8274157501781243,
+        "vort": 26.135055321028403
+      },
+      "plain_bytes": 7251944,
+      "read_calls": {
+        "reference": 85,
+        "vort": 16276
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 2359296,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "resident-history": {
+      "campaign": "confirmation",
+      "compressed_bytes": 5527504,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 5.500125759382588,
+        "ratio": 1.4814568382407287,
+        "vort": 8.148198917421315
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 14.301647254860214,
+        "ratio": 1.373615278859337,
+        "vort": 19.644961182132683
+      },
+      "plain_bytes": 7251944,
+      "read_calls": {
+        "reference": 85,
+        "vort": 309
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 2359296,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "resident-history-matched": {
+      "campaign": "confirmation",
+      "compressed_bytes": 5527504,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 5.280950890547418,
+        "ratio": 1.5022776378774636,
+        "vort": 7.933454429598463
+      },
+      "event": "branch_misses",
+      "instructions_per_byte": {
+        "libzstd": 14.241048124475313,
+        "ratio": 1.3794603405760684,
+        "vort": 19.644961095948894
+      },
+      "plain_bytes": 7251944,
+      "read_calls": {
+        "reference": 0,
+        "vort": 309
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 2359296,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "resident-staged": {
+      "campaign": "confirmation",
+      "compressed_bytes": 5527504,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 5.347577697786965,
+        "ratio": 2.3692182260472543,
+        "vort": 12.669578546800693
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 14.301647185913184,
+        "ratio": 1.8299267251244107,
+        "vort": 26.170966398802857
+      },
+      "plain_bytes": 7251944,
+      "read_calls": {
+        "reference": 85,
+        "vort": 16276
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 2359296,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    }
+  },
+  "zstd/x-ray/full/3": {
+    "block-read-history": {
+      "campaign": "confirmation",
+      "compressed_bytes": 6085208,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 5.8760712907588175,
+        "ratio": 2.04235364552565,
+        "vort": 12.001015622049882
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 16.447500513320367,
+        "ratio": 1.6247989043957034,
+        "vort": 26.723880814090702
+      },
+      "plain_bytes": 8474240,
+      "read_calls": {
+        "reference": 93,
+        "vort": 199
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 2359296,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "callback-history": {
+      "campaign": "confirmation",
+      "compressed_bytes": 6085208,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 5.883104148572615,
+        "ratio": 2.085026921109249,
+        "vort": 12.26643052946341
+      },
+      "event": "branch_misses",
+      "instructions_per_byte": {
+        "libzstd": 16.447500513320367,
+        "ratio": 1.6904198336524332,
+        "vort": 27.803181081725324
+      },
+      "plain_bytes": 8474240,
+      "read_calls": {
+        "reference": 93,
+        "vort": 3980
+      },
+      "sibling_busy_fraction": 0.008403361344537815,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 2359296,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "callback-staged": {
+      "campaign": "confirmation",
+      "compressed_bytes": 6085208,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 5.866972141454573,
+        "ratio": 2.1297055822493722,
+        "vort": 12.494923320557358
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 16.447500528070954,
+        "ratio": 1.6717669317734714,
+        "vort": 27.49638749315573
+      },
+      "plain_bytes": 8474240,
+      "read_calls": {
+        "reference": 93,
+        "vort": 3980
+      },
+      "sibling_busy_fraction": 0.008130081300813009,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 2359296,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "resident-history": {
+      "campaign": "confirmation",
+      "compressed_bytes": 6085208,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 5.871604090750321,
+        "ratio": 1.2919783425704636,
+        "vort": 7.585985321397553
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 16.447500528070954,
+        "ratio": 1.1965182306130242,
+        "vort": 19.67973422985424
+      },
+      "plain_bytes": 8474240,
+      "read_calls": {
+        "reference": 93,
+        "vort": 69
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 2359296,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "resident-history-matched": {
+      "campaign": "confirmation",
+      "compressed_bytes": 6085208,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 5.807334168019787,
+        "ratio": 1.3084974804341074,
+        "vort": 7.598882126892795
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 16.390416544728495,
+        "ratio": 1.2006854225698782,
+        "vort": 19.679734215103657
+      },
+      "plain_bytes": 8474240,
+      "read_calls": {
+        "reference": 0,
+        "vort": 69
+      },
+      "sibling_busy_fraction": 0.0,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 2359296,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    },
+    "resident-staged": {
+      "campaign": "confirmation",
+      "compressed_bytes": 6085208,
+      "cpu": 7,
+      "cycles_per_byte": {
+        "libzstd": 5.882015053857337,
+        "ratio": 2.1333842386883552,
+        "vort": 12.54859820762688
+      },
+      "event": "branches",
+      "instructions_per_byte": {
+        "libzstd": 16.447500513320367,
+        "ratio": 1.6722238763025992,
+        "vort": 27.503903063873576
+      },
+      "plain_bytes": 8474240,
+      "read_calls": {
+        "reference": 93,
+        "vort": 3980
+      },
+      "sibling_busy_fraction": 0.008264462809917356,
+      "vort_retained_bytes": {
+        "decoder": 19136,
+        "history": 2359296,
+        "literal_page": 65536,
+        "sequence_page": 65536,
+        "staging": 131072
+      }
+    }
+  }
+}
