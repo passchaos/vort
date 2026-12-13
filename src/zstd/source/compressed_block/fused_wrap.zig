@@ -1,10 +1,9 @@
-//! Execute one admitted history-backed block from immutable input.
+//! Execute the sequences of one admitted compressed block from immutable input.
 const std = @import("std");
 const core = @import("../../../core.zig");
 const bit_reader = @import("../../sequence/bit_reader.zig");
 const literal_copy = @import("../../literals/copy.zig");
 const match_copy = @import("../../sequence/match_copy.zig");
-const output_history = @import("../output_history.zig");
 const workspace = @import("workspace.zig");
 
 const Count = core.StreamCount;
@@ -19,7 +18,7 @@ pub fn execute(
     comptime Codec: type,
     prepared: anytype,
     repeated_offsets: [3]usize,
-    block: output_history.Block,
+    block: anytype,
     window: usize,
     ceiling: usize,
     literals: []const u8,

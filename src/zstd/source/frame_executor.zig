@@ -74,6 +74,13 @@ const staged_compressed_text = switch (builtin.object_format) {
     else => ".text",
 };
 
+const staged_buffered_text = switch (builtin.object_format) {
+    .elf => ".vort_zstd_source_stage_buffer",
+    .macho => "__TEXT,__vort_zs_buf",
+    .coff => ".text$zzz_vort_zstd_source_stage_buffer",
+    else => ".text",
+};
+
 pub const Error = core.Error || source_input.Error;
 
 pub const Limits = struct {
@@ -380,7 +387,14 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 }
                 break :blk true;
             } else blk: {
-                try self.executeOutput(block, .staging, self.staging, {});
+                if (@hasDecl(HuffmanCodec, "decodeResident") and self.buffered_input and
+                    block.header.kind == .compressed and
+                    block.header.wire_len <= self.sequence_page.len - literal_stream.minimum_page_len)
+                {
+                    try self.executeBufferedStagedBlock(block);
+                } else {
+                    try self.executeOutput(block, .staging, self.staging, {});
+                }
                 break :blk false;
             };
             self.next_header_offset = block.next_header_offset;
@@ -420,6 +434,58 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                     try self.executeWrappedCompressed(candidate, output, reservation);
                 self.output_arena.commit(reservation, self.staged_len);
             }
+        }
+
+        noinline fn executeBufferedStagedBlock(
+            self: *Self,
+            block: source_frame.BlockLayout,
+        ) linksection(staged_buffered_text) Error!void {
+            // Reserve the page suffix for the immutable wire. The checked
+            // replay can use the disjoint prefix as its reverse-reader page.
+            const wire_start = self.sequence_page.len - block.header.wire_len;
+            const sequence_page = self.sequence_page[0..wire_start];
+            const wire = self.sequence_page[wire_start..];
+            try block.payload.readExact(0, wire);
+            var slice: byte_source.SliceSource = .{ .bytes = wire };
+            var resident: byte_source.ResidentSource = .{ .input = slice.source(), .bytes = wire };
+            var candidate = block;
+            candidate.payload = .{ .source = resident.source(), .offset = 0, .len = wire.len };
+            var scratch: [source_huffman.maximum_scratch_len]u8 = undefined;
+            const prepared = try compressed_block.prepare(HuffmanCodec, SequenceCodec, candidate, self.state, &scratch);
+            const history_commit: compressed_block.HistoryCommit =
+                if (!block.header.last or self.limits.retain_last_history) .retain else .retire;
+            const limits = self.compressedLimits(history_commit);
+            const trial = if (prepared.literals.kind == .raw)
+                BlockExecutor.executeFusedStaged(true, &prepared, self.state, self.history, self.dictionary_history, self.staging, self.literal_page, sequence_page, limits)
+            else
+                BlockExecutor.executeFusedStaged(false, &prepared, self.state, self.history, self.dictionary_history, self.staging, self.literal_page, sequence_page, limits);
+            const committed = trial catch try replayBufferedStagedBlock(
+                &prepared,
+                self.state,
+                self.history,
+                self.dictionary_history,
+                self.staging,
+                self.literal_page,
+                sequence_page,
+                limits,
+            );
+            if (self.hash_content) self.hasher.update(committed);
+            self.staged_len = committed.len;
+        }
+
+        noinline fn replayBufferedStagedBlock(
+            prepared: *const compressed_block.Prepared(HuffmanCodec, SequenceCodec),
+            state: *State,
+            history: *history_workspace.Binding,
+            dictionary_history: []const u8,
+            output: []u8,
+            literal_page: []u8,
+            sequence_page: []u8,
+            limits: compressed_block.Limits,
+        ) Error![]const u8 {
+            var executor = try BlockExecutor.init(prepared, state, history, dictionary_history, output, literal_page, sequence_page, limits);
+            try executor.execute();
+            return executor.committedBytes();
         }
 
         fn historyReservation(self: *const Self) ?[]u8 {
@@ -561,14 +627,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             candidate.payload.source = resident.source();
             var scratch: [source_huffman.maximum_scratch_len]u8 = undefined;
             const prepared = try compressed_block.prepare(HuffmanCodec, SequenceCodec, candidate, self.state, &scratch);
-            const limits: compressed_block.Limits = .{
-                .block_decoded_max = self.frame.header.block_size_max,
-                .max_block_size = self.limits.max_block_size,
-                .frame_decoded_max = self.limits.frame_decoded_max,
-                .expected_frame_size = self.frame.header.content_size,
-                .container_decoded_size = self.limits.container_decoded_size,
-                .history_commit = history_commit,
-            };
+            const limits = self.compressedLimits(history_commit);
             const committed = if (prepared.literals.kind == .raw)
                 try self.executeFusedRaw(&prepared, output, reservation, limits)
             else huffman: {
@@ -629,24 +688,28 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                 self.state,
                 &scratch,
             );
-            const limits: compressed_block.Limits = .{
-                .block_decoded_max = self.frame.header.block_size_max,
-                .max_block_size = self.limits.max_block_size,
-                .frame_decoded_max = self.limits.frame_decoded_max,
-                .expected_frame_size = self.frame.header.content_size,
-                .container_decoded_size = self.limits.container_decoded_size,
-                .history_commit = switch (mode) {
-                    .linear => .contiguous,
-                    .wrapping => .wrapping,
-                    .staging => if (!block.header.last or self.limits.retain_last_history) .retain else .retire,
-                },
-            };
+            const limits = self.compressedLimits(switch (mode) {
+                .linear => .contiguous,
+                .wrapping => .wrapping,
+                .staging => if (!block.header.last or self.limits.retain_last_history) .retain else .retire,
+            });
             const committed = if (mode != .staging)
                 try BlockExecutor.executeHistoryBlock(&prepared, self.state, self.history, output, self.literal_page, self.sequence_page, limits, mode, reservation)
             else
                 try BlockExecutor.executeStagedBlock(&prepared, self.state, self.history, self.dictionary_history, output, self.literal_page, self.sequence_page, limits);
             if (self.hash_content) self.hasher.update(committed);
             self.staged_len = committed.len;
+        }
+
+        inline fn compressedLimits(self: *const Self, history_commit: compressed_block.HistoryCommit) compressed_block.Limits {
+            return .{
+                .block_decoded_max = self.frame.header.block_size_max,
+                .max_block_size = self.limits.max_block_size,
+                .frame_decoded_max = self.limits.frame_decoded_max,
+                .expected_frame_size = self.frame.header.content_size,
+                .container_decoded_size = self.limits.container_decoded_size,
+                .history_commit = history_commit,
+            };
         }
 
         fn commitStaged(self: *Self, bytes: []const u8, last: bool, comptime mode: output_history.Mode) Error!void {

@@ -257,6 +257,10 @@ test "Zstd source buffered blocks preserve retry and publication boundaries" {
     try @import("zstd/source/fused_wrap_tests.zig").bufferedContracts(@This());
 }
 
+test "Zstd source buffered staging resolves wrapped history and replays failures" {
+    try @import("zstd/source/fused_staged_tests.zig").contracts(@This());
+}
+
 test "Zstd source sink block contracts" {
     try @import("zstd/source/sink_block_tests.zig").contracts(@This());
 }

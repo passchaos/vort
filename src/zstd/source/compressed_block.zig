@@ -20,6 +20,7 @@ const block_limit = @import("../frame/block_limit.zig");
 const execution = @import("compressed_block/execute.zig");
 const fused_wrap = @import("compressed_block/fused_wrap.zig");
 const preparation = @import("compressed_block/prepare.zig");
+const staged_match = @import("compressed_block/staged_match.zig");
 const workspace = @import("compressed_block/workspace.zig");
 const source_frame = @import("frame.zig");
 const source_huffman = @import("huffman.zig");
@@ -196,8 +197,49 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             limits: Limits,
             block: output_history.Block,
         ) Error![]const u8 {
+            return executeFused(raw_literals, prepared, committed, history, &.{}, staging, literal_page, sequence_page, limits, block);
+        }
+
+        /// Decode into independent staging. Only a successful trial appends
+        /// the output to the history ring or advances decoded frame state.
+        pub fn executeFusedStaged(
+            comptime raw_literals: bool,
+            prepared: *const BlockPrepared,
+            committed: *State,
+            history: *history_workspace.Binding,
+            dictionary_history: []const u8,
+            staging: []u8,
+            literal_page: []u8,
+            sequence_page: []u8,
+            limits: Limits,
+        ) Error![]const u8 {
+            const block: staged_match.Block = .{
+                .bytes = staging,
+                .history = history,
+                .dictionary = dictionary_history,
+                .frame_decoded = committed.frame_decoded,
+            };
+            return executeFused(raw_literals, prepared, committed, history, dictionary_history, staging, literal_page, sequence_page, limits, block);
+        }
+
+        fn executeFused(
+            comptime raw_literals: bool,
+            prepared: *const BlockPrepared,
+            committed: *State,
+            history: *history_workspace.Binding,
+            dictionary_history: []const u8,
+            staging: []u8,
+            literal_page: []u8,
+            sequence_page: []u8,
+            limits: Limits,
+            block: anytype,
+        ) Error![]const u8 {
+            const staged = @TypeOf(block) == staged_match.Block;
             const linear = limits.history_commit == .contiguous;
-            if (!linear and limits.history_commit != .wrapping) return error.InvalidBlockPlan;
+            if (staged) {
+                if (limits.history_commit != .retain and limits.history_commit != .retire)
+                    return error.InvalidBlockPlan;
+            } else if (!linear and limits.history_commit != .wrapping) return error.InvalidBlockPlan;
             const backing = prepared.literals.header_range.source.residentBacking() orelse
                 return error.InvalidBlockPlan;
             const source_huf = if (raw_literals) {} else if (prepared.pending_huffman) |*huf|
@@ -215,21 +257,30 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             }
             const sequences = if (prepared.pending_sequences) |*seq| seq else return error.InvalidBlockPlan;
             const block_max = @min(limits.block_decoded_max, limits.max_block_size);
-            if (staging.len != block_max or sequences.sequence_count == 0 or
+            if (staging.len < block_max or (!staged and staging.len != block_max) or
+                sequences.sequence_count == 0 or
                 literal_page.len < literal_stream.minimum_page_len or
                 sequence_page.len < literal_stream.minimum_page_len)
                 return error.InvalidBlockPlan;
             try workspace.validatePrepared(prepared, limits.block_decoded_max);
             try block_limit.admit(prepared.literals.regenerated_size, limits.max_block_size);
-            try workspace.validateHistory(history.*, if (linear) committed.frame_decoded else 0, 0, limits.block_decoded_max);
-            if (linear) {
-                if (block.previous_end != 0) return error.InvalidBlockPlan;
-                try workspace.validateContiguousOutput(history.*, committed.frame_decoded, 0, staging);
+            try workspace.validateHistory(
+                history.*,
+                if (staged or linear) committed.frame_decoded else 0,
+                dictionary_history.len,
+                limits.block_decoded_max,
+            );
+            if (!staged) {
+                if (linear) {
+                    if (block.previous_end != 0) return error.InvalidBlockPlan;
+                    try workspace.validateContiguousOutput(history.*, committed.frame_decoded, 0, staging);
+                }
+                try block.validate(history.storage, history.window, block_max, committed.frame_decoded);
+                if (staging.ptr != block.destination(block_max).ptr) return error.InvalidBlockPlan;
             }
-            try block.validate(history.storage, history.window, block_max, committed.frame_decoded);
-            if (staging.ptr != block.destination(block_max).ptr) return error.InvalidBlockPlan;
-            try workspace.validateAliases(prepared, committed, history, &.{}, &.{}, literal_page, sequence_page);
+            try workspace.validateAliases(prepared, committed, history, dictionary_history, if (staged) staging else &.{}, literal_page, sequence_page);
             if (stable_output.overlaps(backing, history.storage) or
+                (staged and stable_output.overlaps(backing, staging)) or
                 stable_output.overlaps(backing, literal_page) or
                 stable_output.overlaps(backing, sequence_page) or
                 stable_output.overlaps(backing, std.mem.asBytes(committed)) or
@@ -240,7 +291,9 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             const literals: []const u8 = if (raw_literals) raw: {
                 const bytes = prepared.literals.literal_payload.residentBytes() orelse
                     return error.InvalidBlockPlan;
-                if (bytes.len != prepared.literals.regenerated_size or stable_output.overlaps(bytes, history.storage))
+                if (bytes.len != prepared.literals.regenerated_size or
+                    stable_output.overlaps(bytes, history.storage) or
+                    (staged and stable_output.overlaps(bytes, staging)))
                     return error.InvalidBlockPlan;
                 break :raw bytes;
             } else huffman: {
@@ -263,6 +316,8 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
                     if (next != expected) return error.SizeMismatch;
 
             if (linear) history.commitContiguous(block.start + result.written);
+            if (staged and limits.history_commit == .retain)
+                history.append(staging[0..result.written]);
             if (!raw_literals) {
                 if (source_huf.replace_on_block_success) committed.huffman = source_huf.table;
             }
