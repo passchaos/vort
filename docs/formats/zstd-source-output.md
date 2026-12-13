@@ -180,6 +180,12 @@ callback cap. If a payload read fails, the block stays pending for a
 retry. A payload read error can surface before a payload format error
 because the decoder reads the complete span first.
 
+With independent staged output, the same wrapper enables whole-payload
+reads when the sequence page can hold the compressed payload plus the
+minimum reverse-reader page. The page prefix supports checked replay,
+and the literal page remains available for decoded literals. Larger
+payloads use paged reads.
+
 ```zig
 var block_source: vort.BlockReadByteSource = .{ .input = source };
 var decoder: vort.ZstdSourceSinkDecoder = undefined;
