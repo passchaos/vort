@@ -98,8 +98,10 @@ All fourteen initially low controls in the 96 control rows clear
 ordinary wrapped `x-ray` L19 at 0.98121x, with its interval
 crossing the floor. Restoring the ordinary executor offsets
 modulo 64 alone leaves that control at 0.97985x in the screen.
-The dispatch build passes the pinned callback differential and
-advances to full repository and caller-buffer validation.
+The dispatch build passes the pinned callback differential. All
+eight cold and prepared caller-buffer controls reach 0.98x by
+point estimate, with a minimum of 0.98191x. Full repository
+validation remains in progress.
 
 ## Frozen three-codec baseline, 2026-12-10
 

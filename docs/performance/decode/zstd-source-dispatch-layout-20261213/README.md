@@ -116,16 +116,42 @@ buffers.
 The dispatch build also passes all 11 steps of the callback
 differential with pinned libzstd. The archive binds the full
 `test check check-wasm` command to the measured source digest.
-Production validation still needs the terminal full gate and
-caller-buffer performance controls.
+Production validation still needs the terminal full gate.
 
 The generic caller-buffer comparison probes both build successfully.
 Their ELF program headers and load segment extents match, while
 `.text` and several Zstd section payloads differ. The shared
 Huffman refactor reaches this entry point, so the ELF comparison
-indicates the need for a separate timing campaign. The archive
-includes both build logs and the section comparison.
+motivates a separate timing campaign. The archive includes both
+build logs and the section comparison.
 [Verification evidence](aggregate.json)
+
+## Caller-buffer controls
+
+The two probes ran eight matched cold and prepared controls on CPU 5
+with SMT sibling 13. Each condition interleaves production/candidate
+A/B with same-production-binary A/A pairs. The campaign captured
+216 qualified children, checked output and guards in each probe, and
+recorded at most 0.571% sibling activity in any condition. The owned
+full-gate process group was suspended during timing and resumed on
+exit.
+
+| Zstd input and lifecycle | A/B ratio | Paired 95% interval | A/A ratio |
+| --- | ---: | ---: | ---: |
+| `x-ray` full L3, cold | 1.01153x | [0.99838, 1.02044] | 0.99371x |
+| `x-ray` full L3, prepared | 1.00690x | [0.99697, 1.01844] | 1.00812x |
+| `x-ray` full L19, cold | 0.99463x | [0.98389, 1.00301] | 0.99275x |
+| `x-ray` full L19, prepared | 1.01221x | [0.96558, 1.07900] | 0.97508x |
+| `mozilla` 1 MiB L3, cold | 0.99324x | [0.98721, 0.99989] | 1.00396x |
+| `mozilla` 1 MiB L3, prepared | 0.98843x | [0.97287, 1.00170] | 0.99347x |
+| `nci` 64 KiB L19, cold | 0.98191x | [0.95205, 0.99888] | 0.99697x |
+| `nci` 64 KiB L19, prepared | 1.00332x | [0.99523, 1.01147] | 0.99643x |
+
+All eight A/B point estimates reach 0.98x. The confidence intervals
+for `nci` L19 cold, `mozilla` L3 prepared, and `x-ray` L19 prepared
+include ratios below 0.98x. The replay recomputes every pair from
+the original child records.
+[Caller-buffer results and uncertainty](aggregate.json)
 
 ## Replay
 

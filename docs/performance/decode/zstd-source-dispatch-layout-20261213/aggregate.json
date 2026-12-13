@@ -6819,6 +6819,499 @@
       "ca369fb3ca997e7adae15c79c4b9caba4b54007d954ab88284f678a571ca860f"
     ]
   },
+  "caller_buffer_timing": {
+    "completed_children": 216,
+    "config": {
+      "children": 3,
+      "cpu": 5,
+      "iterations": {
+        "1048576": 20,
+        "65536": 100,
+        "full": 1
+      },
+      "lifecycles": [
+        "cold",
+        "prepared"
+      ],
+      "rounds": 6,
+      "sizes": [
+        "65536",
+        "1048576",
+        "full"
+      ],
+      "target_cpu": "skylake+pku+sgx",
+      "warmup": 2
+    },
+    "max_sibling_busy": 0.005706134094151213,
+    "results": {
+      "bootstrap_method": "percentile bootstrap of independent outer pairs, stratified by order",
+      "bootstrap_resamples": 10000,
+      "floor": 0.98,
+      "minimum": 0.9819057777682774,
+      "pass": true,
+      "ratio_definition": "A duration / B duration; B is candidate in ab and baseline in aa",
+      "rows": {
+        "zstd_mozilla_1048576_3_cold": {
+          "aa": {
+            "ci95": [
+              0.9904094340231497,
+              1.0194669370304617
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9891791551854261,
+                1.0145967722269942
+              ],
+              "order_counts": {
+                "AB": 6,
+                "BA": 6
+              },
+              "outer_pairs": 12,
+              "seed": 539365926,
+              "throughput_ratio": 1.0023165598276675
+            },
+            "order_counts": {
+              "AB": 6,
+              "BA": 6
+            },
+            "outer_pairs": 12,
+            "point_at_or_above_floor": true,
+            "seed": 539365925,
+            "throughput_ratio": 1.0039600889229896
+          },
+          "ab": {
+            "ci95": [
+              0.9872147842344706,
+              0.9998897862753733
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9867812399605175,
+                0.9975043455791466
+              ],
+              "order_counts": {
+                "AB": 6,
+                "BA": 6
+              },
+              "outer_pairs": 12,
+              "seed": 539365924,
+              "throughput_ratio": 0.992124536256579
+            },
+            "order_counts": {
+              "AB": 6,
+              "BA": 6
+            },
+            "outer_pairs": 12,
+            "point_at_or_above_floor": true,
+            "seed": 539365923,
+            "throughput_ratio": 0.9932384764263709
+          },
+          "floor": 0.98
+        },
+        "zstd_mozilla_1048576_3_prepared": {
+          "aa": {
+            "ci95": [
+              0.9792668659810524,
+              1.0063187023164146
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9716691387255082,
+                1.0150941200643524
+              ],
+              "order_counts": {
+                "AB": 3,
+                "BA": 3
+              },
+              "outer_pairs": 6,
+              "seed": 539365930,
+              "throughput_ratio": 0.9962404237628233
+            },
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "outer_pairs": 6,
+            "point_at_or_above_floor": true,
+            "seed": 539365929,
+            "throughput_ratio": 0.9934720970598431
+          },
+          "ab": {
+            "ci95": [
+              0.9728676082540703,
+              1.001696606911047
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9796981912778049,
+                1.0041590644990162
+              ],
+              "order_counts": {
+                "AB": 3,
+                "BA": 3
+              },
+              "outer_pairs": 6,
+              "seed": 539365928,
+              "throughput_ratio": 0.994378533318035
+            },
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "outer_pairs": 6,
+            "point_at_or_above_floor": true,
+            "seed": 539365927,
+            "throughput_ratio": 0.9884290944573628
+          },
+          "floor": 0.98
+        },
+        "zstd_nci_65536_19_cold": {
+          "aa": {
+            "ci95": [
+              0.9940692645456762,
+              1.0000706514764233
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.99867374638999,
+                1.0074041526253943
+              ],
+              "order_counts": {
+                "AB": 3,
+                "BA": 3
+              },
+              "outer_pairs": 6,
+              "seed": 539365934,
+              "throughput_ratio": 1.0030157743555568
+            },
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "outer_pairs": 6,
+            "point_at_or_above_floor": true,
+            "seed": 539365933,
+            "throughput_ratio": 0.9969741929640512
+          },
+          "ab": {
+            "ci95": [
+              0.952048654637661,
+              0.9988805662692319
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9568345832461893,
+                1.0048349388373878
+              ],
+              "order_counts": {
+                "AB": 3,
+                "BA": 3
+              },
+              "outer_pairs": 6,
+              "seed": 539365932,
+              "throughput_ratio": 0.9867556098172579
+            },
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "outer_pairs": 6,
+            "point_at_or_above_floor": true,
+            "seed": 539365931,
+            "throughput_ratio": 0.9819057777682774
+          },
+          "floor": 0.98
+        },
+        "zstd_nci_65536_19_prepared": {
+          "aa": {
+            "ci95": [
+              0.9902197944087349,
+              1.0026714582967982
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9890196563027766,
+                1.007859917301424
+              ],
+              "order_counts": {
+                "AB": 3,
+                "BA": 3
+              },
+              "outer_pairs": 6,
+              "seed": 539365938,
+              "throughput_ratio": 0.9982105472259484
+            },
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "outer_pairs": 6,
+            "point_at_or_above_floor": true,
+            "seed": 539365937,
+            "throughput_ratio": 0.9964261765400193
+          },
+          "ab": {
+            "ci95": [
+              0.9952310517116785,
+              1.0114701719317662
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9993920583154208,
+                1.0125273681785032
+              ],
+              "order_counts": {
+                "AB": 3,
+                "BA": 3
+              },
+              "outer_pairs": 6,
+              "seed": 539365936,
+              "throughput_ratio": 1.0047199338372892
+            },
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "outer_pairs": 6,
+            "point_at_or_above_floor": true,
+            "seed": 539365935,
+            "throughput_ratio": 1.0033177577351275
+          },
+          "floor": 0.98
+        },
+        "zstd_x-ray_full_19_cold": {
+          "aa": {
+            "ci95": [
+              0.9800625253217569,
+              1.0175458501641614
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9699912104541593,
+                1.0080607800401986
+              ],
+              "order_counts": {
+                "AB": 3,
+                "BA": 3
+              },
+              "outer_pairs": 6,
+              "seed": 539365918,
+              "throughput_ratio": 0.9848348500861437
+            },
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "outer_pairs": 6,
+            "point_at_or_above_floor": true,
+            "seed": 539365917,
+            "throughput_ratio": 0.9927490529596229
+          },
+          "ab": {
+            "ci95": [
+              0.9838887393278284,
+              1.0030119528698693
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9923351246306223,
+                1.0044668744994796
+              ],
+              "order_counts": {
+                "AB": 3,
+                "BA": 3
+              },
+              "outer_pairs": 6,
+              "seed": 539365916,
+              "throughput_ratio": 0.999091174681424
+            },
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "outer_pairs": 6,
+            "point_at_or_above_floor": true,
+            "seed": 539365915,
+            "throughput_ratio": 0.9946325876077396
+          },
+          "floor": 0.98
+        },
+        "zstd_x-ray_full_19_prepared": {
+          "aa": {
+            "ci95": [
+              0.9501470783784357,
+              1.0020105985261127
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9447071239513202,
+                0.9954166030542526
+              ],
+              "order_counts": {
+                "AB": 3,
+                "BA": 3
+              },
+              "outer_pairs": 6,
+              "seed": 539365922,
+              "throughput_ratio": 0.9697304554384047
+            },
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "outer_pairs": 6,
+            "point_at_or_above_floor": false,
+            "seed": 539365921,
+            "throughput_ratio": 0.9750778291846882
+          },
+          "ab": {
+            "ci95": [
+              0.9655786813573203,
+              1.0790028302113563
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9721056939574912,
+                0.99914342540576
+              ],
+              "order_counts": {
+                "AB": 3,
+                "BA": 3
+              },
+              "outer_pairs": 6,
+              "seed": 539365920,
+              "throughput_ratio": 0.9861017471569117
+            },
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "outer_pairs": 6,
+            "point_at_or_above_floor": true,
+            "seed": 539365919,
+            "throughput_ratio": 1.0122082604420333
+          },
+          "floor": 0.98
+        },
+        "zstd_x-ray_full_3_cold": {
+          "aa": {
+            "ci95": [
+              0.984699458289502,
+              1.0007705464597527
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9892404593610103,
+                1.007318069999799
+              ],
+              "order_counts": {
+                "AB": 3,
+                "BA": 3
+              },
+              "outer_pairs": 6,
+              "seed": 539365910,
+              "throughput_ratio": 0.9982383434276844
+            },
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "outer_pairs": 6,
+            "point_at_or_above_floor": true,
+            "seed": 539365909,
+            "throughput_ratio": 0.9937107897425801
+          },
+          "ab": {
+            "ci95": [
+              0.9983841055809399,
+              1.0204350057895888
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9957286130887428,
+                1.0239746389873317
+              ],
+              "order_counts": {
+                "AB": 3,
+                "BA": 3
+              },
+              "outer_pairs": 6,
+              "seed": 539365908,
+              "throughput_ratio": 1.0098264821512184
+            },
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "outer_pairs": 6,
+            "point_at_or_above_floor": true,
+            "seed": 539365907,
+            "throughput_ratio": 1.011531079784333
+          },
+          "floor": 0.98
+        },
+        "zstd_x-ray_full_3_prepared": {
+          "aa": {
+            "ci95": [
+              0.9901394392890919,
+              1.0252186550756075
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9199788866167615,
+                1.1259634445880158
+              ],
+              "order_counts": {
+                "AB": 3,
+                "BA": 3
+              },
+              "outer_pairs": 6,
+              "seed": 539365914,
+              "throughput_ratio": 1.0092633389636516
+            },
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "outer_pairs": 6,
+            "point_at_or_above_floor": true,
+            "seed": 539365913,
+            "throughput_ratio": 1.0081185980314131
+          },
+          "ab": {
+            "ci95": [
+              0.996965820489409,
+              1.018437094427281
+            ],
+            "libzstd_diagnostic": {
+              "ci95": [
+                0.9973934828164437,
+                1.0078431383312205
+              ],
+              "order_counts": {
+                "AB": 3,
+                "BA": 3
+              },
+              "outer_pairs": 6,
+              "seed": 539365912,
+              "throughput_ratio": 1.0030694583557023
+            },
+            "order_counts": {
+              "AB": 3,
+              "BA": 3
+            },
+            "outer_pairs": 6,
+            "point_at_or_above_floor": true,
+            "seed": 539365911,
+            "throughput_ratio": 1.006897366489731
+          },
+          "floor": 0.98
+        }
+      },
+      "schema": "vort.one-shot-control-summary.v1"
+    },
+    "sibling_cpu": 13
+  },
   "executor_layout": {
     "capacity": {
       "sections": {
