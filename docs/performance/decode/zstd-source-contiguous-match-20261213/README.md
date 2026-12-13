@@ -116,6 +116,14 @@ The three ReleaseSafe libzstd 1.6.0 differential modes pass,
 including 787,038 Source runs on upstream golden data and far
 matches at a distance of 67,108,872 bytes.
 
+The production patch is `f73eda4` on main. Native validation covers
+all 6,268 root test indices. The Debug indexed run passes 6,264 and
+records two target-specific skips. The two Brotli resource tests pass
+through focused ReleaseSafe runs. The seven auxiliary native tests
+pass. The separate `check check-wasm` run exits zero with 568/568
+steps and 240/240 tests passing. The exact-source identity check
+after integration covers the source, build, and tool trees.
+
 ## Method and replay
 
 Each paired timing uses frozen Silesia L3/L19 frames, warmed retained
