@@ -236,6 +236,17 @@ independent repeat. The candidate passes 97 ReleaseSafe Source tests
 and remains on its local branch while its parent undergoes full
 release validation.
 
+## Zstd Source large Huffman literal sections, 2026-12-13
+
+The [page and split-literal experiments](decode/zstd-source-large-huffman-pages-20261213/README.md)
+isolate the large-payload and large-literal limits on full-file
+`x-ray` L3. Two 112 KiB pages raise staged throughput 79.30% while
+adding 96 KiB. Four-stream interleaving across the original 64 KiB
+pages raises buffered-history throughput 74.76% on that file and
+1.80% across 24 full-file cases. All four initially low control
+estimates clear 0.98x on independent repeat. The full-matrix gain
+keeps the candidate experimental.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)

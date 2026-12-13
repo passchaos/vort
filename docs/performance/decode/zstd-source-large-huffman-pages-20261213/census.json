@@ -1,0 +1,15 @@
+{
+  "census_sha256": "920541416f7be0eae629854203b4b44295e43fafa6a78e38bfcd3e5f18862c59",
+  "compressed_lengths": [
+    88726,
+    101759
+  ],
+  "large_blocks": 53,
+  "large_plaintext": 6946816,
+  "literal_lengths": [
+    66171,
+    104232
+  ],
+  "total_plaintext": 8474240,
+  "two_pages_fit": 53
+}
