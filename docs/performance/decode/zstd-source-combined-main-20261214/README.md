@@ -40,9 +40,33 @@ reaches 77.19% of libzstd.
 
 For `x-ray` L3 the probes measure 329.50 and
 693.66 MiB/s, with a co-timed libzstd ratio of
-1.01829x. The full-file matrices, cross-lifecycle
-controls and release gates remain outstanding.
-[Paired estimates](aggregate.json)
+1.01829x. [Paired estimates](aggregate.json)
+
+## Full-file matrices
+
+| Matched history lifecycle | Wires | Stock MiB/s | Candidate MiB/s | Ratio and paired 95% interval | Candidate / libzstd |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Buffered input | 24 | 781.32 | 874.26 | 1.11895x [1.11454, 1.12314] | 77.57% |
+| Resident input | 24 | 795.72 | 870.49 | 1.09398x [1.08925, 1.09865] | 76.77% |
+
+Buffered input uses CPUs 5 and 6. Resident input uses
+CPUs 14 and 15, with resident input on both the Vort
+and libzstd sides. The resumed lanes retain the rejected
+windows. Callback totals and retained workspace sizes
+match across the Vort probes.
+
+The full buffered run measures `x-ray` L3 at
+2.08422x and 90.28% of libzstd. The initial `nci`
+L19 buffered estimate is 0.97893x with its co-timed
+reference at 1.00723x. The independent retime,
+cross-lifecycle controls and release gates remain
+outstanding. [Full matrices](full/aggregate.json)
+
+In [matched LBR profiles](profile/README.md) versus
+the standalone Huffman candidate, sequence callers'
+`memcpy` share drops from 7.55% to 1.30% on `sao`
+L3 and from 8.72% to 1.67% on `ooffice` L3. These
+shares refer to the whole paired process.
 
 ```sh
 epoch=docs/performance/decode/zstd-source-combined-main-20261214
@@ -51,4 +75,9 @@ copy=$(mktemp -d)
 tar -xJf "$epoch/raw.tar.xz" -C "$copy"
 bash "$copy/replay.sh"
 cmp "$copy/aggregate.json" "$epoch/aggregate.json"
+(cd "$epoch/full" && sha256sum -c SHA256SUMS)
+full=$(mktemp -d)
+tar -xJf "$epoch/full/raw.tar.xz" -C "$full"
+bash "$full/replay.sh"
+cmp "$full/aggregate.json" "$epoch/full/aggregate.json"
 ```

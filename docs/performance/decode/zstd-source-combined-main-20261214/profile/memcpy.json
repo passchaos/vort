@@ -1,0 +1,170 @@
+{
+  "combined/buffered-history/zstd/ooffice/full/3": {
+    "callers": [
+      [
+        3.42,
+        "zstd_source_sink_compare.Transfer.write"
+      ],
+      [
+        1.72,
+        "zstd_source_sink_compare.Transfer.read"
+      ],
+      [
+        1.67,
+        "zstd.source.compressed_block.fused_wrap.execute__anon_76739"
+      ],
+      [
+        1.53,
+        "zstd.source.compressed_block.prepare__anon_74917"
+      ]
+    ],
+    "default_sequence_caller_percent": 0,
+    "memcpy_percent": 8.96,
+    "memcpy_samples": 510,
+    "preparation_caller_percent": 1.53,
+    "qualified": true,
+    "sequence_caller_percent": 1.67
+  },
+  "combined/buffered-history/zstd/sao/full/3": {
+    "callers": [
+      [
+        3.3,
+        "zstd.source.compressed_block.prepare__anon_74917"
+      ],
+      [
+        3.28,
+        "zstd_source_sink_compare.Transfer.write"
+      ],
+      [
+        2.81,
+        "zstd_source_sink_compare.Transfer.read"
+      ],
+      [
+        1.3,
+        "zstd.source.compressed_block.fused_wrap.execute__anon_76739"
+      ],
+      [
+        0.66,
+        "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeFusedHistory"
+      ]
+    ],
+    "default_sequence_caller_percent": 0,
+    "memcpy_percent": 11.91,
+    "memcpy_samples": 845,
+    "preparation_caller_percent": 3.3,
+    "qualified": true,
+    "sequence_caller_percent": 1.3
+  },
+  "combined/buffered-history/zstd/x-ray/full/3": {
+    "callers": [
+      [
+        3.42,
+        "zstd_source_sink_compare.Transfer.write"
+      ],
+      [
+        2.95,
+        "zstd_source_sink_compare.Transfer.read"
+      ],
+      [
+        1.57,
+        "zstd.source.compressed_block.oversize_sequences.execute__anon_76776"
+      ],
+      [
+        0.77,
+        "zstd.source.compressed_block.prepare__anon_74917"
+      ]
+    ],
+    "default_sequence_caller_percent": 0,
+    "memcpy_percent": 9.31,
+    "memcpy_samples": 749,
+    "preparation_caller_percent": 0.77,
+    "qualified": false,
+    "sequence_caller_percent": 1.57
+  },
+  "dual-page/buffered-history/zstd/ooffice/full/3": {
+    "callers": [
+      [
+        8.72,
+        "zstd.source.compressed_block.fused_wrap.execute__anon_76734"
+      ],
+      [
+        3.24,
+        "zstd_source_sink_compare.Transfer.write"
+      ],
+      [
+        1.53,
+        "zstd_source_sink_compare.Transfer.read"
+      ],
+      [
+        1.18,
+        "zstd.source.compressed_block.prepare__anon_74917"
+      ]
+    ],
+    "default_sequence_caller_percent": 0,
+    "memcpy_percent": 15.25,
+    "memcpy_samples": 908,
+    "preparation_caller_percent": 1.18,
+    "qualified": true,
+    "sequence_caller_percent": 8.72
+  },
+  "dual-page/buffered-history/zstd/sao/full/3": {
+    "callers": [
+      [
+        7.55,
+        "zstd.source.compressed_block.fused_wrap.execute__anon_76734"
+      ],
+      [
+        3.5,
+        "zstd.source.compressed_block.prepare__anon_74917"
+      ],
+      [
+        3.41,
+        "zstd_source_sink_compare.Transfer.write"
+      ],
+      [
+        2.72,
+        "zstd_source_sink_compare.Transfer.read"
+      ],
+      [
+        0.75,
+        "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeFusedHistory"
+      ]
+    ],
+    "default_sequence_caller_percent": 0,
+    "memcpy_percent": 18.86,
+    "memcpy_samples": 1381,
+    "preparation_caller_percent": 3.5,
+    "qualified": true,
+    "sequence_caller_percent": 7.55
+  },
+  "dual-page/buffered-history/zstd/x-ray/full/3": {
+    "callers": [
+      [
+        6.05,
+        "zstd.source.compressed_block.oversize_sequences.execute__anon_76772"
+      ],
+      [
+        3.63,
+        "zstd_source_sink_compare.Transfer.write"
+      ],
+      [
+        2.86,
+        "zstd_source_sink_compare.Transfer.read"
+      ],
+      [
+        2.03,
+        "zstd.source.compressed_block.fused_wrap.execute__anon_76734"
+      ],
+      [
+        0.61,
+        "zstd.source.compressed_block.prepare__anon_74917"
+      ]
+    ],
+    "default_sequence_caller_percent": 0,
+    "memcpy_percent": 15.56,
+    "memcpy_samples": 1302,
+    "preparation_caller_percent": 0.61,
+    "qualified": true,
+    "sequence_caller_percent": 8.08
+  }
+}

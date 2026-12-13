@@ -517,8 +517,10 @@ The [combined candidate](decode/zstd-source-combined-main-20261214/README.md)
 applies bounded history matches on top of the standalone Huffman
 patch. It gains 25.61% over stock Vort across six slow buffered
 history cases. `x-ray` L3 gains 110.52% and reaches 90.55%
-of pinned libzstd. All 130 native Debug Source tests pass.
-The full matrices and release controls remain open.
+of pinned libzstd. Across full-file matrices it gains 11.90%
+with buffered history and 9.40% with resident history, reaching
+77.57% and 76.77% of libzstd respectively. All 130 native Debug
+Source tests pass. Cross-lifecycle controls and release gates remain open.
 
 ## Frozen three-codec baseline, 2026-12-10
 
