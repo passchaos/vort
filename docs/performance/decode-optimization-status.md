@@ -4509,3 +4509,15 @@ confirmations, and 0.99149x across the independent pairs. The raw
 archive preserves both implementations, every control and the
 linear raw-literal retry fixture.
 [Matched throughput, controls and exact replay](decode/zstd-source-linear-init-20261213/README.md)
+
+### Default staged and complete sequence page pilots
+
+Both screens bind the measured `795c142` executable. The default staged
+block-local loop improves 1.19154x across the 24 full files, 1.20718x at
+1 MiB, and 1.20673x at 64 KiB. Its weakest row improves 1.06775x.
+Its history-backed controls are preflighted for the next adoption step.
+Selecting a complete sequence page once per block improves 1.02025x
+on full files, 1.02336x at 1 MiB, and 1.01856x at 64 KiB. Both pilots
+retain equal workspaces, exact byte checks, raw attempts and offline
+replay receipts.
+[Staged and resident paired screens](decode/zstd-source-staged-resident-pilots-20261213/README.md)
