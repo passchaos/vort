@@ -1,0 +1,84 @@
+{
+  "baseline": {
+    "command": [
+      "nm",
+      "-S",
+      "--defined-only",
+      "/tmp/vort-zstd-source-integrated.EDRasU/baseline-build/candidate/bin/vort-zstd-source-sink-compare"
+    ],
+    "executable_sha256": "cbec135ba4c871076c0dbf8a14bae82e83f7b2686fdc26f735091abf1e40787e",
+    "symbols": [
+      {
+        "address": "0x1354700",
+        "entry_mod_64": 0,
+        "name": "zstd.source.compressed_block.execute.driveWholePage__anon_74749",
+        "size": 2842
+      },
+      {
+        "address": "0x1360db0",
+        "entry_mod_64": 48,
+        "name": "zstd.source.compressed_block.execute.driveWholePage__anon_76447",
+        "size": 2215
+      },
+      {
+        "address": "0x1362990",
+        "entry_mod_64": 16,
+        "name": "zstd.source.compressed_block.execute.driveWholePage__anon_76530",
+        "size": 2450
+      },
+      {
+        "address": "0x136d710",
+        "entry_mod_64": 16,
+        "name": "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed",
+        "size": 4737
+      },
+      {
+        "address": "0x136ebc0",
+        "entry_mod_64": 0,
+        "name": "zstd.decodeFourStreamHuffmanReservoirNative",
+        "size": 2919
+      }
+    ]
+  },
+  "candidate": {
+    "command": [
+      "nm",
+      "-S",
+      "--defined-only",
+      "/tmp/vort-zstd-source-integrated.EDRasU/candidate-build/candidate/bin/vort-zstd-source-sink-compare"
+    ],
+    "executable_sha256": "9639361c56c493cd0cf3680a3db68dec56452ad895e6e7577ba19fc585e11092",
+    "symbols": [
+      {
+        "address": "0x1353f20",
+        "entry_mod_64": 32,
+        "name": "zstd.source.compressed_block.execute.driveWholePage__anon_74956",
+        "size": 2908
+      },
+      {
+        "address": "0x1360d20",
+        "entry_mod_64": 32,
+        "name": "zstd.source.compressed_block.execute.driveWholePage__anon_76550",
+        "size": 2243
+      },
+      {
+        "address": "0x1361b90",
+        "entry_mod_64": 16,
+        "name": "zstd.source.compressed_block.execute.driveWholePage__anon_76614",
+        "size": 2479
+      },
+      {
+        "address": "0x136d1e0",
+        "entry_mod_64": 32,
+        "name": "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed",
+        "size": 4768
+      },
+      {
+        "address": "0x136e6c0",
+        "entry_mod_64": 0,
+        "name": "zstd.decodeFourStreamHuffmanReservoirNative",
+        "size": 2919
+      }
+    ]
+  }
+}

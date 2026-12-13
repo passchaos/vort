@@ -463,8 +463,9 @@ gain 4.95% and 4.78%, reaching 60.24% and 59.76% of pinned
 libzstd 1.6.0. They verify equal caller buffers and exact output
 on 24 ordinary Source full-file wires. A census of three slow
 L3 rows attributes an estimated 76–82% of their read calls to
-bytewise FSE sequence metadata. The cross-lifecycle controls
-and whole-repository release gate remain outstanding.
+bytewise FSE sequence metadata. The [168 controls](decode/zstd-source-integrated-compact-20261214/controls/README.md)
+leave two `webster` 64 KiB rows below 0.98x after independent
+retiming. The compact history candidate remains experimental.
 
 ## Zstd buffered history output with large Huffman blocks, 2026-12-14
 

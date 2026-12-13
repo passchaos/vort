@@ -62,8 +62,9 @@ targets. [Earlier input and output factors](../zstd-source-input-output-factors-
 The integrated candidate passes 106 Debug Source tests. ReleaseSafe
 portability passes 17/17 steps, including 270 native and i386 tests
 and the WASI runner. The pinned Source/sink differential passes
-11/11 steps. The controls for other lifecycles, high-sampling low-row
-retiming and whole-repository release gate remain outstanding.
+11/11 steps. The [168 controls and independent retimes](controls/README.md)
+find two `webster` 64 KiB rows below 0.98x. The whole-repository
+release gate remains outstanding.
 
 ```sh
 epoch=docs/performance/decode/zstd-source-integrated-compact-20261214
