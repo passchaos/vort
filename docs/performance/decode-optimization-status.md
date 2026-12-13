@@ -265,6 +265,19 @@ three low cases. The 24-case staged matrix improves 3.65%; independent
 L19 and `reymont` L19 controls independently remain below 0.98x.
 The archived candidate stays experimental.
 
+## Zstd Source oversized raw literals, 2026-12-13
+
+The direct-read experiment places oversized raw literals and the
+reverse sequence stream into their existing 64 KiB pages. Across 24
+buffered full-file cases it gains 5.98% over released staging and
+reaches 60.63% of pinned libzstd. Independent runs bring `mozilla`
+L19 to 0.99967x and improve `x-ray` L3 and L19 by 68.55% and 47.00%.
+The measurements use the original caller workspace capacities.
+The candidate stays experimental after the ordinary history-output
+`ooffice` L19 and wrapped resident `mr` L19 controls repeat
+at 0.97408x and 0.96513x.
+[Paired measurements and controls](decode/zstd-source-oversize-raw-20261213/README.md)
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
