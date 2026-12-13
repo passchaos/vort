@@ -150,11 +150,21 @@ gates with 16/16 build steps and 248/248 tests. The terminal log
 is bound to the same source and patch digest as the timed probe.
 
 The prior dispatch candidate finishes its default `check check-wasm`
-command with exit 0 and 568/568 steps and 244/244 tests. The
-archive preserves its separate terminal log. The new in-place
-candidate's default `test check check-wasm` command is bound to
-the measured source and started separately. Production adoption
-awaits its terminal result.
+command with exit 0 and 568/568 steps and 244/244 tests. Its
+separate terminal log is in the measurement archive.
+
+The resident decoder release commit is `f644ff7`. Verification
+uses the repository's split gate, with the same source digest
+as the measured probe and integrated code. The default
+`check check-wasm` command exits zero with 568/568 steps and
+248/248 tests. Native coverage accounts for all 6,272 root
+indices. The Debug indexed run records 6,268 passes and two
+configuration-dependent skips, and two delegated Brotli
+resource cases pass in focused ReleaseSafe runs. The two other
+native artifacts add seven passes. The pinned libzstd Source
+differential passes all 11 steps. The integrated commit passes a
+fresh 95/95 Source test run after rebasing. The combined default
+command was still running when the split receipts completed.
 
 ## Replay
 
@@ -171,6 +181,7 @@ vort_copy=$(mktemp -d)
 tar -xJf "$vort_epoch/raw.tar.xz" -C "$vort_copy"
 bash "$vort_copy/replay.sh"
 cmp "$vort_copy/aggregate.json" "$vort_epoch/aggregate.json"
+python3 "$vort_copy/split-validation/coverage.py" | cmp - "$vort_copy/split-validation/coverage.json"
 ```
 
 The in-place offset patch applies at `c88eb35`. The resident

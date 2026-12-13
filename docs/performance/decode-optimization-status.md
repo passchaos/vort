@@ -151,6 +151,23 @@ throughput by 2.36% in a disjoint-core diagnostic. The exact-copy
 variant remains experimental. The in-place-offset candidate
 continues release validation.
 
+## Zstd Source resident decoder release, 2026-12-13
+
+The [resident sequence commit](decode/zstd-source-resident-phases-20261213/README.md#release-validation)
+adopts the measured in-place repeat offsets, linear and wrapped
+resident history, and raw or four-stream Huffman literals.
+The 24 resident target rows improve by 57.84–59.11% over
+the previous production Source decoder by geometry. All eleven
+initially low ordinary controls clear the point-estimate floor on
+independent repeat. The full split gate covers 6,272 native indices,
+248 native/WASI check tests, and the pinned libzstd differential.
+
+The [subsequent diagnostic](decode/zstd-source-geometry-offset-20261213/README.md)
+keeps both follow-up patches experimental. A separate wrapped
+sequence loop improves that group by 2.43% and reduces linear
+throughput by 3.54%. Earlier repeat-offset resolution reduces
+both groups by about 4%.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)

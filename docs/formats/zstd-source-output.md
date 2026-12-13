@@ -153,6 +153,24 @@ keeps the visible suffix of the previous span for backward matches. With less
 capacity it uses the supplied staging and history ring. An active block lease
 stays valid through short writes and retry.
 
+When the entire source is already in immutable memory, wrap the source in
+`ResidentByteSource` and pass its `source()` view with
+`history_as_output = true`. Eligible compressed blocks can borrow raw
+literals and entropy input directly. Keep the wrapper, its callback context,
+and its byte slice alive for every decoder call. The slice must describe the
+same complete address space as the callback, including bytes before
+`input_offset`. Keep the slice disjoint from mutable workspaces and the sink.
+The decoder can skip payload reads for admitted blocks, so use an ordinary
+`ByteSource` when the caller depends on observing those reads.
+
+```zig
+var resident: vort.ResidentByteSource = .{ .input = source, .bytes = compressed_bytes };
+var decoder: vort.ZstdSourceSinkDecoder = undefined;
+try decoder.init(resident.source(), workspace, .{ .history_as_output = true });
+const result = try decoder.pump(sink);
+try sink.finish(result.next_output_offset);
+```
+
 ```zig
 var decoder: vort.ZstdSourceSinkDecoder = undefined;
 try decoder.init(source, workspace, .{
