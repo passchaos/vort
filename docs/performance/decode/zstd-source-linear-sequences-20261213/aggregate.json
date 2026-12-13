@@ -1,0 +1,102 @@
+{
+  "groups": {
+    "primary-full": {
+      "rows": 4,
+      "baseline_mib_s": 449.68029020218916,
+      "candidate_mib_s": 512.861280849478,
+      "baseline_libzstd_mib_s": 1163.0847538848423,
+      "candidate_libzstd_mib_s": 1167.9046769066272,
+      "candidate_over_baseline": 1.1405020233795002,
+      "baseline_over_libzstd": 0.3866272760434725,
+      "candidate_over_libzstd": 0.43912940070406153,
+      "candidate_over_baseline_ci95": [
+        1.1296366206476645,
+        1.1514147194038213
+      ]
+    },
+    "opt-in-1m": {
+      "rows": 24,
+      "baseline_mib_s": 469.08245448422326,
+      "candidate_mib_s": 536.5972983043952,
+      "baseline_libzstd_mib_s": 1296.3129746601824,
+      "candidate_libzstd_mib_s": 1277.7392469819772,
+      "candidate_over_baseline": 1.14392958673845,
+      "baseline_over_libzstd": 0.3618589520074731,
+      "candidate_over_libzstd": 0.419958375366366,
+      "candidate_over_baseline_ci95": [
+        1.1414088927254067,
+        1.1462899888953364
+      ]
+    },
+    "opt-in-64k": {
+      "rows": 24,
+      "baseline_mib_s": 399.22898827464763,
+      "candidate_mib_s": 459.97757146216225,
+      "baseline_libzstd_mib_s": 1306.989896433779,
+      "candidate_libzstd_mib_s": 1323.502770435799,
+      "candidate_over_baseline": 1.152164760004157,
+      "baseline_over_libzstd": 0.305456828215715,
+      "candidate_over_libzstd": 0.3475456052960906,
+      "candidate_over_baseline_ci95": [
+        1.14860121489948,
+        1.1563669229694176
+      ]
+    }
+  },
+  "full_rows": {
+    "primary-full/65536/zstd/ooffice/full/19": {
+      "baseline_mib_s": 236.22077283373767,
+      "candidate_mib_s": 280.23605006481813,
+      "baseline_libzstd_mib_s": 703.5455025642935,
+      "candidate_libzstd_mib_s": 724.6535801485048,
+      "candidate_over_baseline": 1.186331103327902,
+      "baseline_over_libzstd": 0.33575763326288993,
+      "candidate_over_libzstd": 0.3867172642787313
+    },
+    "primary-full/65536/zstd/reymont/full/19": {
+      "baseline_mib_s": 559.5236839097739,
+      "candidate_mib_s": 651.3347931027716,
+      "baseline_libzstd_mib_s": 1316.8264489330788,
+      "candidate_libzstd_mib_s": 1315.4532412596652,
+      "candidate_over_baseline": 1.1640879766723193,
+      "baseline_over_libzstd": 0.4249031331069573,
+      "candidate_over_libzstd": 0.49514096941907243
+    },
+    "primary-full/65536/zstd/sao/full/19": {
+      "baseline_mib_s": 286.446639606734,
+      "candidate_mib_s": 314.9070555014712,
+      "baseline_libzstd_mib_s": 829.0710333234862,
+      "candidate_libzstd_mib_s": 807.9500746920373,
+      "candidate_over_baseline": 1.0993567804943054,
+      "baseline_over_libzstd": 0.3455031331374093,
+      "candidate_over_libzstd": 0.38976053764399105
+    },
+    "primary-full/65536/zstd/xml/full/19": {
+      "baseline_mib_s": 1080.0282566849012,
+      "candidate_mib_s": 1203.618844162802,
+      "baseline_libzstd_mib_s": 2382.5003754636014,
+      "candidate_libzstd_mib_s": 2415.6789078752067,
+      "candidate_over_baseline": 1.114432735174223,
+      "baseline_over_libzstd": 0.4533171401808248,
+      "candidate_over_libzstd": 0.49825282666456944
+    }
+  },
+  "below_0_98": {},
+  "isolation": {
+    "cpu": 12,
+    "sibling_cpu": 4,
+    "qualified_batches": 9,
+    "rejected_batches": 1,
+    "accepted_busy_fractions": [
+      0.002936857562408223,
+      0.004830917874396135,
+      0.003105590062111801,
+      0.003284072249589491,
+      0.0037735849056603774,
+      0.0,
+      0.0091324200913242,
+      0.0,
+      0.007194244604316547
+    ]
+  }
+}

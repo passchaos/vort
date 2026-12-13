@@ -4484,3 +4484,13 @@ original low rows, rejected isolation attempts, and executable identities.
 The captured block census identifies linear history as the route for the
 weakest rows and verifies sequence-page coverage for a later reader pilot.
 [Paired evidence, layout and coverage](decode/zstd-source-wrapped-block-layout-20261213/README.md)
+
+### Linear Source sequence pilot
+
+The block-local sequence loop now has a linear-history prototype measured
+against `71cf043`. It improves 1.14050x on all four full-file linear L19
+conditions, 1.14393x on the 24 rows at 1 MiB, and 1.15216x on the 24 rows
+at 64 KiB. The lowest ratio is 1.04199x. The source patch and partial
+isolation run are retained with the full rerun and its replay records.
+The default and wrapped path controls remain the next adoption gates.
+[Linear-path measurements and prototype](decode/zstd-source-linear-sequences-20261213/README.md)
