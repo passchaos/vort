@@ -510,6 +510,15 @@ The candidate passes 129 Debug Source tests. Two
 low-row retimes, cross-lifecycle controls and the
 whole-repository release gate remain open.
 
+## Zstd combined buffered-history decoding on main's codec sources, 2026-12-14
+
+The [combined candidate](decode/zstd-source-combined-main-20261214/README.md)
+applies bounded history matches on top of the standalone Huffman
+patch. It gains 25.61% over stock Vort across six slow buffered
+history cases. `x-ray` L3 gains 110.52% and reaches 90.55%
+of pinned libzstd. All 130 native Debug Source tests pass.
+The full matrices and release controls remain open.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
