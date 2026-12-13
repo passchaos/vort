@@ -58,9 +58,11 @@ match across the Vort probes.
 The full buffered run measures `x-ray` L3 at
 2.08422x and 90.28% of libzstd. The initial `nci`
 L19 buffered estimate is 0.97893x with its co-timed
-reference at 1.00723x. The independent retime,
-cross-lifecycle controls and release gates remain
-outstanding. [Full matrices](full/aggregate.json)
+reference at 1.00723x. That row independently retimes
+at 1.01878x. The broader controls leave buffered
+staged `mr` L19 at 0.97823x. ReleaseSafe Source
+portability and the pinned differential pass.
+[Full matrices](full/aggregate.json) · [Controls and validation](controls/README.md)
 
 In [matched LBR profiles](profile/README.md) versus
 the standalone Huffman candidate, sequence callers'
