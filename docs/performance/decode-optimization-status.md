@@ -358,6 +358,17 @@ control rows reaches 0.99871–1.00876x. Native, i386, WASI and Source
 differential checks pass. Broader control sampling remains in
 progress for the experimental decoder.
 
+## Zstd short Huffman runs with whole sequence pages, 2026-12-14
+
+The [ordinary staging trial](decode/zstd-source-short-literal-runs-20261214/README.md)
+retains up to 56 bits across short Huffman requests in a separate
+whole-page kernel. Two 24-case matrices improve 0.08% and 0.64%.
+`x-ray` L3 improves 2.72% and 4.82%. Exact output, progress and callback
+counts match on every paired row. The change remains experimental.
+Cycle sampling leaves a large checked-literal cost on `x-ray` and
+`sao`. The retained annotation includes the five-symbol Huffman loop
+and its bit reload.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
