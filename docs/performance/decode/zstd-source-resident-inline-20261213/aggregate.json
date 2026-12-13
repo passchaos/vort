@@ -1,0 +1,23 @@
+{
+  "attempts": [
+    5,
+    2,
+    1,
+    1,
+    8
+  ],
+  "complete": false,
+  "cpu": 2,
+  "groups": {
+    "generic-full": {
+      "below_0_98": 23,
+      "geomean": 0.9401585094399632,
+      "rows": 24,
+      "weakest": 0.8920996089635397
+    }
+  },
+  "manifest_sha256": "b96bb461b66cc040038d706a5a08f82e31eb64168492a389227601cf6b46238b",
+  "qualified_rows": 24,
+  "scheduled_rows": 72,
+  "sibling": 10
+}

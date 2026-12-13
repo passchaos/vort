@@ -4585,3 +4585,14 @@ ordinary staged text section shrinks from 7,243 to 399 bytes when the
 compiler outlines its sequence loop. The next variant restores the
 loop to that section and tests whether the callback throughput recovers.
 [Same-residency results and ordinary Source controls](decode/zstd-source-resident-wrapper-20261213/README.md)
+
+### Resident Source staged-loop placement control
+
+Explicit inlining restores the ordinary sequence loop to the staged
+section, increasing that section from 399 to 4,608 bytes. Production
+uses 7,243 bytes. Qualified full-file ordinary callback results recover
+to 0.94016x, with 23 of 24 rows still below 0.98x. The fifth batch
+exhausts its isolation attempts, so the two smaller-size groups have
+no qualified samples. The resident executor should be isolated from
+the existing ordinary entry before more production screening.
+[Staged placement and partial campaign replay](decode/zstd-source-resident-inline-20261213/README.md)
