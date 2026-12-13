@@ -179,6 +179,15 @@ The complete linear and wrapped groups improve by 0.26% and
 Both remain experimental and their source and raw trials are
 available for replay.
 
+## Zstd Source terminal sequence specialization, 2026-12-13
+
+The [resident terminal sequence experiment](decode/zstd-source-resident-sequence-tail-20261213/README.md)
+moves the exact end-of-stream check out of the counted loop.
+Two 24-row resident campaigns improve by 3.05% and 3.74%.
+Default full-file `osdb` L19 remains below the 0.98x floor
+after a cross-core repeat and after moving the resident code
+to an independent link section. Both builds remain experimental.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
