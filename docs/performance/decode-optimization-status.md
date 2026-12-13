@@ -247,6 +247,15 @@ pages raises buffered-history throughput 74.76% on that file and
 estimates clear 0.98x on independent repeat. The full-matrix gain
 keeps the candidate experimental.
 
+## Zstd Source oversized staged input reuse, 2026-12-13
+
+The [oversized staging candidate](decode/zstd-source-staged-large-block-20261213/README.md)
+recycles staging after preserving its literal and sequence data.
+With identical caller memory it improves `x-ray` L3 by 67.51% and
+L19 by 26.59% on independent runs, and 24 full-file cases by 4.57%.
+Three ordinary-sized control cases remain below 0.98x in independent
+repeats. The archived candidate remains experimental.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
