@@ -1,0 +1,597 @@
+{
+  "cpu": 15,
+  "qualified": {
+    "dual-page/buffered-history/zstd/ooffice/full/3": {
+      "groups": {
+        "reference": 1385,
+        "reference-huffman": 461,
+        "vort-and-harness-other": 1562,
+        "vort-entropy-preparation": 34,
+        "vort-fused-block": 2,
+        "vort-literals": 542,
+        "vort-sequences-and-matches": 1764
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.compressed_block.fused_wrap.execute__anon_76957",
+          1763
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          922
+        ],
+        [
+          "zstd.decodeFourStreamHuffmanReservoirNative",
+          458
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          265
+        ]
+      ]
+    },
+    "dual-page/buffered-history/zstd/sao/full/3": {
+      "groups": {
+        "reference": 1518,
+        "reference-huffman": 903,
+        "vort-and-harness-other": 2227,
+        "vort-entropy-preparation": 186,
+        "vort-fused-block": 9,
+        "vort-literals": 1252,
+        "vort-sequences-and-matches": 1289
+      },
+      "leading_vort_symbols": [
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          1401
+        ],
+        [
+          "zstd.source.compressed_block.fused_wrap.execute__anon_76957",
+          1239
+        ],
+        [
+          "zstd.decodeFourStreamHuffmanReservoirNative",
+          958
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          298
+        ]
+      ]
+    },
+    "dual-page/buffered-history/zstd/x-ray/full/3": {
+      "groups": {
+        "reference": 1769,
+        "reference-huffman": 1289,
+        "vort-and-harness-other": 2059,
+        "vort-entropy-preparation": 5,
+        "vort-fused-block": 2,
+        "vort-literals": 1165,
+        "vort-sequences-and-matches": 1912
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.compressed_block.oversize_sequences.execute__anon_76968",
+          1387
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          1284
+        ],
+        [
+          "zstd.SourceHuffmanCodec.decodeResidentSplit",
+          954
+        ],
+        [
+          "zstd.source.compressed_block.fused_wrap.execute__anon_76957",
+          524
+        ]
+      ]
+    },
+    "integrated/buffered-history/zstd/ooffice/full/19": {
+      "groups": {
+        "reference": 2303,
+        "reference-huffman": 181,
+        "vort-and-harness-other": 2037,
+        "vort-entropy-preparation": 29,
+        "vort-fused-block": 5,
+        "vort-literals": 239,
+        "vort-sequences-and-matches": 2619
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.compressed_block.fused_wrap.execute__anon_76566",
+          2588
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          1420
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          248
+        ],
+        [
+          "zstd.decodeFourStreamHuffmanReservoirNative",
+          170
+        ]
+      ]
+    },
+    "integrated/buffered-history/zstd/ooffice/full/3": {
+      "groups": {
+        "reference": 1469,
+        "reference-huffman": 459,
+        "vort-and-harness-other": 1559,
+        "vort-entropy-preparation": 37,
+        "vort-fused-block": 4,
+        "vort-literals": 563,
+        "vort-sequences-and-matches": 1741
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.compressed_block.fused_wrap.execute__anon_76566",
+          1741
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          926
+        ],
+        [
+          "zstd.decodeFourStreamHuffmanReservoirNative",
+          467
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          260
+        ]
+      ]
+    },
+    "integrated/buffered-history/zstd/sao/full/3": {
+      "groups": {
+        "reference": 1459,
+        "reference-huffman": 929,
+        "vort-and-harness-other": 2214,
+        "vort-entropy-preparation": 186,
+        "vort-fused-block": 7,
+        "vort-literals": 1293,
+        "vort-sequences-and-matches": 1320
+      },
+      "leading_vort_symbols": [
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          1361
+        ],
+        [
+          "zstd.source.compressed_block.fused_wrap.execute__anon_76566",
+          1281
+        ],
+        [
+          "zstd.decodeFourStreamHuffmanReservoirNative",
+          909
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          299
+        ]
+      ]
+    },
+    "integrated/buffered-history/zstd/x-ray/full/3": {
+      "groups": {
+        "reference": 1767,
+        "reference-huffman": 1308,
+        "vort-and-harness-other": 2029,
+        "vort-entropy-preparation": 24,
+        "vort-fused-block": 1,
+        "vort-literals": 4037,
+        "vort-sequences-and-matches": 1970
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          3792
+        ],
+        [
+          "zstd.source.compressed_block.execute.driveWholePage__anon_76614",
+          1475
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          1203
+        ],
+        [
+          "zstd.source.compressed_block.fused_wrap.execute__anon_76566",
+          494
+        ]
+      ]
+    },
+    "integrated/buffered-staged/zstd/ooffice/full/19": {
+      "groups": {
+        "reference": 2318,
+        "reference-huffman": 183,
+        "vort-and-harness-other": 2346,
+        "vort-entropy-preparation": 30,
+        "vort-literals": 266,
+        "vort-sequences-and-matches": 2841
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.compressed_block.fused_wrap.execute__anon_76469",
+          2774
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          1718
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          238
+        ],
+        [
+          "zstd.decodeFourStreamHuffmanReservoirNative",
+          193
+        ]
+      ]
+    },
+    "integrated/buffered-staged/zstd/ooffice/full/3": {
+      "groups": {
+        "reference": 1464,
+        "reference-huffman": 432,
+        "vort-and-harness-other": 1655,
+        "vort-entropy-preparation": 33,
+        "vort-literals": 570,
+        "vort-sequences-and-matches": 1814
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.compressed_block.fused_wrap.execute__anon_76469",
+          1077
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          983
+        ],
+        [
+          "zstd.source.compressed_block.oversize_sequences.execute__anon_74896",
+          735
+        ],
+        [
+          "zstd.decodeFourStreamHuffmanReservoirNative",
+          493
+        ]
+      ]
+    },
+    "integrated/buffered-staged/zstd/sao/full/3": {
+      "groups": {
+        "reference": 1480,
+        "reference-huffman": 914,
+        "vort-and-harness-other": 2439,
+        "vort-entropy-preparation": 188,
+        "vort-literals": 1172,
+        "vort-sequences-and-matches": 1591
+      },
+      "leading_vort_symbols": [
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          1593
+        ],
+        [
+          "zstd.source.compressed_block.fused_wrap.execute__anon_76469",
+          1518
+        ],
+        [
+          "zstd.decodeFourStreamHuffmanReservoirNative",
+          927
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          297
+        ]
+      ]
+    },
+    "integrated/compact/zstd/ooffice/full/19": {
+      "groups": {
+        "reference": 2333,
+        "reference-huffman": 182,
+        "vort-and-harness-other": 2022,
+        "vort-entropy-preparation": 40,
+        "vort-literals": 1118,
+        "vort-sequences-and-matches": 2720
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.compressed_block.execute.driveWholePage__anon_76550",
+          2696
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          1406
+        ],
+        [
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          1059
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          235
+        ]
+      ]
+    },
+    "integrated/compact/zstd/ooffice/full/3": {
+      "groups": {
+        "reference": 1495,
+        "reference-huffman": 464,
+        "vort-and-harness-other": 1159,
+        "vort-entropy-preparation": 49,
+        "vort-literals": 2305,
+        "vort-sequences-and-matches": 1937
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          2244
+        ],
+        [
+          "zstd.source.compressed_block.execute_segmented.run__anon_76651",
+          1937
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          499
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          259
+        ]
+      ]
+    },
+    "integrated/compact/zstd/sao/full/3": {
+      "groups": {
+        "reference": 1454,
+        "reference-huffman": 936,
+        "vort-and-harness-other": 1622,
+        "vort-entropy-preparation": 194,
+        "vort-literals": 3911,
+        "vort-sequences-and-matches": 1387
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          3701
+        ],
+        [
+          "zstd.source.compressed_block.execute_segmented.run__anon_76651",
+          1387
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          773
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          298
+        ]
+      ]
+    },
+    "integrated/compact/zstd/x-ray/full/3": {
+      "groups": {
+        "reference": 1750,
+        "reference-huffman": 1302,
+        "vort-and-harness-other": 1414,
+        "vort-entropy-preparation": 10,
+        "vort-literals": 4453,
+        "vort-sequences-and-matches": 2317
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          4413
+        ],
+        [
+          "zstd.source.compressed_block.execute_segmented.run__anon_76651",
+          2317
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          627
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          324
+        ]
+      ]
+    },
+    "integrated/ordinary-staged/zstd/ooffice/full/19": {
+      "groups": {
+        "reference": 2359,
+        "reference-huffman": 187,
+        "vort-and-harness-other": 1272,
+        "vort-entropy-preparation": 31,
+        "vort-literals": 1022,
+        "vort-sequences-and-matches": 3542
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.compressed_block.execute.driveWholePageWithHistory__anon_74950",
+          3515
+        ],
+        [
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          979
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          653
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          244
+        ]
+      ]
+    },
+    "integrated/ordinary-staged/zstd/sao/full/3": {
+      "groups": {
+        "reference": 1464,
+        "reference-huffman": 940,
+        "vort-and-harness-other": 1688,
+        "vort-entropy-preparation": 204,
+        "vort-literals": 3910,
+        "vort-sequences-and-matches": 1383
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          3697
+        ],
+        [
+          "zstd.source.compressed_block.execute.driveWholePageWithHistory__anon_74950",
+          1367
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          837
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          298
+        ]
+      ]
+    },
+    "integrated/ordinary-staged/zstd/x-ray/full/3": {
+      "groups": {
+        "reference": 1736,
+        "reference-huffman": 1296,
+        "vort-and-harness-other": 1511,
+        "vort-entropy-preparation": 18,
+        "vort-literals": 4440,
+        "vort-sequences-and-matches": 2400
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+          4400
+        ],
+        [
+          "zstd.source.compressed_block.execute.driveWholePageWithHistory__anon_74950",
+          2382
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          723
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          323
+        ]
+      ]
+    },
+    "integrated/resident-history/zstd/ooffice/full/3": {
+      "groups": {
+        "reference": 1451,
+        "reference-huffman": 461,
+        "vort-and-harness-other": 1442,
+        "vort-entropy-preparation": 41,
+        "vort-fused-block": 4,
+        "vort-literals": 540,
+        "vort-sequences-and-matches": 1740
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.compressed_block.fused_wrap.execute__anon_76566",
+          1740
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          807
+        ],
+        [
+          "zstd.decodeFourStreamHuffmanReservoirNative",
+          455
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          249
+        ]
+      ]
+    },
+    "integrated/resident-history/zstd/sao/full/3": {
+      "groups": {
+        "reference": 1423,
+        "reference-huffman": 973,
+        "vort-and-harness-other": 1932,
+        "vort-entropy-preparation": 169,
+        "vort-fused-block": 12,
+        "vort-literals": 1272,
+        "vort-sequences-and-matches": 1306
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.compressed_block.fused_wrap.execute__anon_76566",
+          1301
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          1124
+        ],
+        [
+          "zstd.decodeFourStreamHuffmanReservoirNative",
+          1045
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          300
+        ]
+      ]
+    },
+    "integrated/resident-history/zstd/x-ray/full/3": {
+      "groups": {
+        "reference": 1776,
+        "reference-huffman": 1282,
+        "vort-and-harness-other": 2026,
+        "vort-entropy-preparation": 8,
+        "vort-fused-block": 9,
+        "vort-literals": 1211,
+        "vort-sequences-and-matches": 2115
+      },
+      "leading_vort_symbols": [
+        [
+          "zstd.source.compressed_block.fused_wrap.execute__anon_76566",
+          2112
+        ],
+        [
+          "compiler_rt.memcpy.memcpyFast",
+          1281
+        ],
+        [
+          "zstd.decodeFourStreamHuffmanReservoirNative",
+          1158
+        ],
+        [
+          "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          321
+        ]
+      ]
+    }
+  },
+  "rejected": {
+    "dual-page/buffered-history/zstd/ooffice/full/19": {
+      "competing": [],
+      "lost_samples": 0,
+      "sibling_busy": 0.03482587064676617
+    },
+    "integrated/buffered-staged/zstd/x-ray/full/3": {
+      "competing": [],
+      "lost_samples": 0,
+      "sibling_busy": 0.052805280528052806
+    },
+    "integrated/ordinary-staged/zstd/ooffice/full/3": {
+      "competing": [],
+      "lost_samples": 0,
+      "sibling_busy": 0.019801980198019802
+    },
+    "integrated/resident-history/zstd/ooffice/full/19": {
+      "competing": [],
+      "lost_samples": 0,
+      "sibling_busy": 0.024509803921568627
+    }
+  }
+}

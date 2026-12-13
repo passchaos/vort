@@ -58,6 +58,9 @@ remain outstanding. [Independent repeats](retime/aggregate.json)
 | `webster` L19 | 1.04572x [1.01905, 1.07464] | 1.02412x |
 | `xml` L3 | 0.99334x [0.99077, 0.99609] | 0.99654x |
 
+[Matched hardware profiles](profile/README.md) trace the reduced
+Huffman work and the remaining fused-copy and sequence work.
+
 ## Validation and replay
 
 The candidate passes 136 native Debug Source tests. The
