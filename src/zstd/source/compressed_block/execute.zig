@@ -47,7 +47,11 @@ pub fn driveFresh(self: anytype, comptime mode: output_history.Mode, block: outp
         self.limits.container_decoded_size orelse unbounded,
     );
     if (self.initial_frame_decoded > frame_cap) return drive(self, mode, block);
-    const ceiling = count.bounded(frame_cap - self.initial_frame_decoded, self.staging.len);
+    const local_cap = if (mode == .staging)
+        @min(self.staging.len, self.limits.block_decoded_max, self.limits.max_block_size)
+    else
+        self.staging.len;
+    const ceiling = count.bounded(frame_cap - self.initial_frame_decoded, local_cap);
     var written: usize = 0;
     var remaining_literals = self.literals.remaining();
     if (self.sequences) |*cursor| {
@@ -65,7 +69,9 @@ pub fn driveFresh(self: anytype, comptime mode: output_history.Mode, block: outp
                 written += sequence.literal_len;
                 remaining_literals -= sequence.literal_len;
             }
-            if (mode == .linear)
+            if (mode == .staging)
+                try copyStagedMatch(self, &written, sequence.match_offset, sequence.match_len)
+            else if (mode == .linear)
                 try copyLinearMatch(self, &written, sequence.match_offset, sequence.match_len)
             else
                 try block.copyMatch(self.history.window, &written, sequence.match_offset, sequence.match_len);
@@ -163,48 +169,50 @@ fn copyPendingMatch(self: anytype, comptime mode: output_history.Mode, block: ou
         self.phase = .sequence;
         return;
     }
+    try copyStagedMatch(self, &self.written, distance, self.match_len);
+    self.phase = .sequence;
+}
+
+inline fn copyStagedMatch(self: anytype, written: *usize, distance: usize, len: usize) Error!void {
     if (self.dictionary_history.len == 0 and distance != 0) {
-        if (distance <= self.written) {
+        if (distance <= written.*) {
             // Sequence admission bounds written by the block limit, which
             // workspace validation bounds by the window.
-            std.debug.assert(self.written <= self.history.window);
-            match_copy.append(self.staging, &self.written, self.written - distance, self.match_len);
-            self.phase = .sequence;
+            std.debug.assert(written.* <= self.history.window);
+            match_copy.append(self.staging, written, written.* - distance, len);
             return;
         }
         if (distance <= self.history.window) {
             // While the distance reaches before staging, the ring's visible
             // suffix starts distance - written bytes back. Admission and
             // workspace checks already bound the frame and window arithmetic.
-            const back = distance - self.written;
-            const seed = @min(self.match_len, back);
-            try self.history.copyBack(back, self.staging[self.written..][0..seed]);
-            self.written += seed;
-            if (seed < self.match_len)
-                match_copy.append(self.staging, &self.written, 0, self.match_len - seed);
-            self.phase = .sequence;
+            const back = distance - written.*;
+            const seed = @min(len, back);
+            try self.history.copyBack(back, self.staging[written.*..][0..seed]);
+            written.* += seed;
+            if (seed < len)
+                match_copy.append(self.staging, written, 0, len - seed);
             return;
         }
     }
     const available = try self.history.availableLenWithCurrent(
         self.dictionary_history.len,
         self.initial_frame_decoded,
-        self.written,
+        written.*,
     );
-    _ = std.math.add(usize, available, self.match_len) catch
+    _ = std.math.add(usize, available, len) catch
         return error.IntegerOverflow;
-    if (self.match_offset == 0 or self.match_offset > available)
+    if (distance == 0 or distance > available)
         return error.InvalidMatch;
     try self.history.copyMatch(
         self.dictionary_history,
         self.staging,
-        &self.written,
+        written,
         0,
         self.initial_frame_decoded,
-        self.match_offset,
-        self.match_len,
+        distance,
+        len,
     );
-    self.phase = .sequence;
 }
 
 inline fn copyLinearMatch(self: anytype, written: *usize, distance: usize, len: usize) Error!void {

@@ -758,6 +758,65 @@ fn wrappingLiteralAndLimitErrors(comptime Z: type) !void {
     }
 }
 
+fn stagedBlockCapWithOversizedWorkspace(comptime Z: type) !void {
+    const raw = RawLiteralSequenceBlock;
+    const match_len = 493;
+    const first = raw.first_literals ++ ("ghij" ** ((match_len + 3) / 4))[0..match_len];
+    const decoded_len = first.len * 2;
+    // Both sequences consume 20 raw literals and match 493 bytes at
+    // distance four. The wire fits every configured block size below.
+    const sequences = "\x02\x54\x12\x02\x2c\xd4\xa7\x7e";
+    const lanes = [_]struct {
+        window_descriptor: u8,
+        block_max: usize,
+        expected: anyerror,
+    }{
+        // A 2 KiB wire limit leaves only the configured limit in force.
+        .{ .window_descriptor = 0x08, .block_max = decoded_len - 1, .expected = error.OutputLimitExceeded },
+        // A 1 KiB wire limit wins independently and when both caps are exceeded.
+        .{ .window_descriptor = 0x00, .block_max = decoded_len, .expected = error.CorruptFrame },
+        .{ .window_descriptor = 0x00, .block_max = decoded_len - 1, .expected = error.CorruptFrame },
+    };
+    for (lanes) |lane| {
+        var fixture: common.Fixture = .{};
+        common.appendDataHeader(&fixture, 0, lane.window_descriptor, null);
+        const literals_start = raw.append(&fixture, raw.literals, sequences, true);
+        // The first sequence loads three pages of literals. Reject any
+        // refill from the second sequence after it exceeds the cap.
+        const forbidden = [_]common.Span{span(literals_start + 3 * raw.page_len, literals_start + raw.literals.len)};
+        var input: common.TrackingSource = .{ .bytes = fixture.bytes(), .forbidden = &forbidden };
+        var source = input.source();
+        source.max_read_size = 1;
+
+        var storage: Storage(2048 + 2) = .{ .history = @splat(canary), .staging = @splat(canary) };
+        var workspace = storage.workspace(Z);
+        workspace.history = storage.history[1..][0..2048];
+        workspace.staging = storage.staging[1..][0 .. decoded_len + 16];
+        workspace.literal_page = workspace.literal_page[0..raw.page_len];
+        var output: [decoded_len + 2]u8 = @splat(canary);
+        var target: TrackingSink = .{ .bytes = output[1..][0..decoded_len] };
+        const sink = target.sink();
+        var decoder: Z.SourceSinkDecoder = undefined;
+        try decoder.init(source, workspace, .{ .decode = .{ .max_block_size = lane.block_max } });
+        const before = decoder.snapshot();
+        const checkpoint = decoder.checkpoint();
+
+        try t.expectError(lane.expected, decoder.pumpNextBlock(sink));
+        const reads = input.calls;
+        try t.expectError(lane.expected, decoder.pumpNextBlock(sink));
+        try t.expectEqual(reads, input.calls);
+        try t.expect(!input.forbidden_read);
+        try t.expectEqualDeep(before, decoder.snapshot());
+        try t.expectEqualDeep(checkpoint, decoder.checkpoint());
+        try t.expectEqual(@as(usize, 0), target.calls);
+        try t.expect(std.mem.allEqual(u8, &output, canary));
+        try t.expect(std.mem.allEqual(u8, &storage.history, canary));
+        try t.expectEqualSlices(u8, first, workspace.staging[0..first.len]);
+        try t.expectEqual(canary, storage.staging[0]);
+        try t.expect(std.mem.allEqual(u8, storage.staging[1 + first.len ..], canary));
+    }
+}
+
 fn linearHistoryLiteralRetry(comptime Z: type) !void {
     const block_max = 64;
     const raw = RawLiteralSequenceBlock;
@@ -1091,6 +1150,7 @@ pub fn contracts(comptime Z: type) !void {
     try historyLeases(Z);
     try wrappingHistoryLeases(Z);
     try wrappingLiteralAndLimitErrors(Z);
+    try stagedBlockCapWithOversizedWorkspace(Z);
     try linearHistoryLiteralRetry(Z);
     try checksumFailure(Z);
     try ignoredChecksumRetry(Z);

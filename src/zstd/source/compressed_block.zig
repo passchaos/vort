@@ -167,6 +167,21 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             return try executor.committedBytes();
         }
 
+        pub fn executeStagedBlock(
+            prepared: *const BlockPrepared,
+            committed: *State,
+            history: *history_workspace.Binding,
+            dictionary_history: []const u8,
+            staging: []u8,
+            literal_page: []u8,
+            sequence_page: []u8,
+            limits: Limits,
+        ) Error![]const u8 {
+            var executor = try init(prepared, committed, history, dictionary_history, staging, literal_page, sequence_page, limits);
+            try execution.driveFresh(&executor, .staging, {});
+            return try executor.committedBytes();
+        }
+
         fn initImpl(
             prepared: *const BlockPrepared,
             committed: *State,

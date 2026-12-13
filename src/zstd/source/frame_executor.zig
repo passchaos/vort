@@ -52,6 +52,13 @@ const linear_compressed_text = switch (builtin.object_format) {
     else => ".text",
 };
 
+const staged_compressed_text = switch (builtin.object_format) {
+    .elf => ".vort_zstd_source_staged",
+    .macho => "__TEXT,__vort_zs_stage",
+    .coff => ".text$zzz_vort_zstd_source_staged",
+    else => ".text",
+};
+
 pub const Error = core.Error || source_input.Error;
 
 pub const Limits = struct {
@@ -425,7 +432,7 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             self: *Self,
             block: source_frame.BlockLayout,
             output: []u8,
-        ) Error!void {
+        ) linksection(staged_compressed_text) Error!void {
             return self.executeCompressedCore(block, .staging, output, {});
         }
 
@@ -475,11 +482,8 @@ pub fn Executor(comptime HuffmanCodec: type, comptime SequenceCodec: type) type 
             };
             const committed = if (mode != .staging)
                 try BlockExecutor.executeHistoryBlock(&prepared, self.state, self.history, output, self.literal_page, self.sequence_page, limits, mode, reservation)
-            else blk: {
-                var executor = try BlockExecutor.init(&prepared, self.state, self.history, self.dictionary_history, output, self.literal_page, self.sequence_page, limits);
-                try executor.execute();
-                break :blk try executor.committedBytes();
-            };
+            else
+                try BlockExecutor.executeStagedBlock(&prepared, self.state, self.history, self.dictionary_history, output, self.literal_page, self.sequence_page, limits);
             if (self.hash_content) self.hasher.update(committed);
             self.staged_len = committed.len;
         }
