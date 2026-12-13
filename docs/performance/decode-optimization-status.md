@@ -103,6 +103,18 @@ eight cold and prepared caller-buffer controls reach 0.98x by
 point estimate, with a minimum of 0.98191x. Full repository
 validation remains in progress.
 
+## Zstd Source resident decode with linear history, 2026-12-13
+
+The [linear-history experiment](decode/zstd-source-resident-linear-20261213/README.md)
+extends the resident block path to pledged frames whose complete
+output fits in linear history. The four full-file L19 conditions
+improve by 14.46% over the resident dispatch build. `ooffice`
+improves by 21.76% and repeats at 20.88% on a different core.
+Twenty wrapped controls average 1.00360x. Both initially low
+wrapped rows clear 0.98x on independent repeat. This work remains
+experimental while the base dispatch candidate completes
+production verification.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
