@@ -497,7 +497,8 @@ six slow buffered-history cases. A physical-core repeat of
 buffered-history rows improve, with a 9.36% geometric-mean
 gain and 77.42% of libzstd. The 24 resident-history rows
 gain 9.08% and reach 76.71% of libzstd. The native Source
-gate passes 137 tests. Other lifecycle controls remain open.
+gate passes 137 tests. Four of the [144 lifecycle controls](decode/zstd-source-fused-bounded-match-20261214/controls/README.md)
+remain below 0.98x after the first independent retime.
 
 ## Zstd dual-page Huffman on the production baseline, 2026-12-14
 

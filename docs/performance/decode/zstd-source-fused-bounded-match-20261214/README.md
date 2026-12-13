@@ -70,8 +70,10 @@ The co-timed reference ratio is 0.99275x across candidate and
 baseline processes. This repeat supports the earlier CPU 12
 reference comparison. [Samples and reference drift](reference-repeat/aggregate.json)
 
-The cross-lifecycle controls and ReleaseSafe verification
-remain in progress.
+The [144 cross-lifecycle controls](controls/README.md) leave
+four ordinary staged rows below 0.98x after their first
+independent retime. The second retime and ReleaseSafe
+verification remain in progress.
 
 ```sh
 epoch=docs/performance/decode/zstd-source-fused-bounded-match-20261214

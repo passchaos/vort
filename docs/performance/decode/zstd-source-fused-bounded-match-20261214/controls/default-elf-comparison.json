@@ -1,0 +1,124 @@
+{
+  "comparison": {
+    "literal-reservoir": [
+      {
+        "address_delta": 192,
+        "same_normalized_instructions": true,
+        "size_delta": 0,
+        "symbol": "zstd.decodeFourStreamHuffmanReservoirNative"
+      }
+    ],
+    "staged-prepare": [
+      {
+        "address_delta": 240,
+        "same_normalized_instructions": true,
+        "size_delta": 0,
+        "symbol": "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed"
+      }
+    ],
+    "whole-sequence-page": [
+      {
+        "address_delta": -16,
+        "same_normalized_instructions": true,
+        "size_delta": 0,
+        "symbol": "zstd.source.compressed_block.execute.driveWholePage__anon_75318"
+      },
+      {
+        "address_delta": 112,
+        "same_normalized_instructions": true,
+        "size_delta": 0,
+        "symbol": "zstd.source.compressed_block.execute.driveWholePage__anon_76941"
+      },
+      {
+        "address_delta": 240,
+        "same_normalized_instructions": true,
+        "size_delta": 0,
+        "symbol": "zstd.source.compressed_block.execute.driveWholePage__anon_77008"
+      }
+    ]
+  },
+  "probes": {
+    "baseline": {
+      "executable_sha256": "b087e776fe395c0a1b894c73f453a8da2b4e1a1cdf10663774cfb4d6a62cf586",
+      "symbols": {
+        "literal-reservoir": [
+          {
+            "address": "000000000136f9c0",
+            "bytes": 2919,
+            "name": "zstd.decodeFourStreamHuffmanReservoirNative",
+            "normalized_sha256": "51e963fcac39bff0bd4bc65dbbbae64bd373606322ded72f9f7dc9547704be36"
+          }
+        ],
+        "staged-prepare": [
+          {
+            "address": "000000000136e4c0",
+            "bytes": 4768,
+            "name": "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed",
+            "normalized_sha256": "ad535b4afdfb9ff5bddfa1def0d59747c3cd82b3add400b720de65371a2c92f8"
+          }
+        ],
+        "whole-sequence-page": [
+          {
+            "address": "0000000001354040",
+            "bytes": 2908,
+            "name": "zstd.source.compressed_block.execute.driveWholePage__anon_75318",
+            "normalized_sha256": "6adb609c1c277dde176ad40117baa88e6080e83516478e676cf3656ed5e9bb35"
+          },
+          {
+            "address": "0000000001360f60",
+            "bytes": 2243,
+            "name": "zstd.source.compressed_block.execute.driveWholePage__anon_76941",
+            "normalized_sha256": "4ca65ce63ed2a81f771c4f803aac25d2b1622043024e4d1a6fc3bbdd812b455e"
+          },
+          {
+            "address": "0000000001362e70",
+            "bytes": 2479,
+            "name": "zstd.source.compressed_block.execute.driveWholePage__anon_77008",
+            "normalized_sha256": "b57e1dca2a712844230cf5c5f877bfe1aa1816347f49f58148d2a1aa9c179168"
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "executable_sha256": "8173bde30942fbee1ee4450c9f0c7352253d249500f93b6f2f80a96c8c9f75d1",
+      "symbols": {
+        "literal-reservoir": [
+          {
+            "address": "000000000136fa80",
+            "bytes": 2919,
+            "name": "zstd.decodeFourStreamHuffmanReservoirNative",
+            "normalized_sha256": "51e963fcac39bff0bd4bc65dbbbae64bd373606322ded72f9f7dc9547704be36"
+          }
+        ],
+        "staged-prepare": [
+          {
+            "address": "000000000136e5b0",
+            "bytes": 4768,
+            "name": "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed",
+            "normalized_sha256": "ad535b4afdfb9ff5bddfa1def0d59747c3cd82b3add400b720de65371a2c92f8"
+          }
+        ],
+        "whole-sequence-page": [
+          {
+            "address": "0000000001354030",
+            "bytes": 2908,
+            "name": "zstd.source.compressed_block.execute.driveWholePage__anon_75317",
+            "normalized_sha256": "6adb609c1c277dde176ad40117baa88e6080e83516478e676cf3656ed5e9bb35"
+          },
+          {
+            "address": "0000000001360fd0",
+            "bytes": 2243,
+            "name": "zstd.source.compressed_block.execute.driveWholePage__anon_76944",
+            "normalized_sha256": "4ca65ce63ed2a81f771c4f803aac25d2b1622043024e4d1a6fc3bbdd812b455e"
+          },
+          {
+            "address": "0000000001362f60",
+            "bytes": 2479,
+            "name": "zstd.source.compressed_block.execute.driveWholePage__anon_77011",
+            "normalized_sha256": "b57e1dca2a712844230cf5c5f877bfe1aa1816347f49f58148d2a1aa9c179168"
+          }
+        ]
+      }
+    }
+  }
+}
