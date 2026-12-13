@@ -343,6 +343,21 @@ It saves about 28% of cycles on `dickens` and `sao`, with about
 callback staging controls vary by less than 0.3%. This trial
 remains experimental.
 
+## Zstd buffered history split Huffman dispatch, 2026-12-14
+
+The [split-history trial](decode/zstd-source-split-history-20261214/README.md)
+reuses the existing two-page Huffman and sequence kernel while the
+compressed payload stays in staging. `x-ray` L3 gains 69–70% on two
+cores, with two `ooffice` L19 control estimates below 0.98x.
+
+The [isolated dispatcher](decode/zstd-source-split-history-dispatch-20261214/README.md)
+gains 66–70% on the target and reaches 83.05–83.95% of libzstd.
+The 24 full-file buffered history rows improve 1.78% geomean and
+reach 71.65% of libzstd. The highest-sampled retiming of the three
+control rows reaches 0.99871–1.00876x. Native, i386, WASI and Source
+differential checks pass. Broader control sampling remains in
+progress for the experimental decoder.
+
 ## Frozen three-codec baseline, 2026-12-10
 
 The [complete frozen 7aea36c baseline](decode/current-baseline-20261210/README.md)
