@@ -12,3 +12,6 @@ src/br/encoder/literal_model/testdata/*.plain binary
 /docs/performance/codec-contracts-20261127/source/clone-types-only.diff binary
 /docs/performance/deflate/stream-resources-diagnostic-20261128/*.log binary
 /docs/performance/deflate/stream-resources-diagnostic-20261128/row-points.csv binary
+
+# Original objdump output retains exact trailing bytes and archived checksums.
+/docs/performance/decode/zstd-huffman-five-pointer-cg-20261214/decoded/*.asm binary

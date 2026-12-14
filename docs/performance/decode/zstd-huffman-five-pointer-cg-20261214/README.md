@@ -59,7 +59,8 @@ Real fixture 的 X1 强制路径与 checked tail 按原 scope 保留；没有新
 各自 five/eight ranges、instruction tables、counting rules、source/preimages 与全部
 positive gates。大小 **762,232 bytes**，SHA256：
 `dd61cbc8caff251e6ffa764307a9d9cb5a0f69f34342904fb0b813bdc2e564c5`。
-ELF/caches/corpus 没有打包，原 binary SHA 保留。
+ELF/caches/corpus 没有打包，原 binary SHA 保留。原始 objdump 文本包含行末空格；
+对应 `.asm` 在 Git 中按原始数据保存，字节和归档校验和不作格式化修改。
 
 [archive-index.json](archive-index.json) 逐文件验证 bytes/SHA，
 [preservation.json](preservation.json) 记录取证前后原文件不变。
