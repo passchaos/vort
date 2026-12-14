@@ -1,0 +1,1 @@
+{"complete_replay": true, "counts": {"windows": 10, "raw_children": 480, "qualified_windows": 8, "rejected_windows": 2, "measured_inner_pairs": 2880, "warmup_pairs": 960}, "negative_tests": null, "screen_can_advance": false}

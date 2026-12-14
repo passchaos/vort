@@ -1,0 +1,184 @@
+{
+  "cases": [
+    {
+      "name": "raw digest drift",
+      "reason": "Raw digest drift: pilot/dense-wide-words/sao-full-cold-11-throughput/pair0-base-0.json",
+      "rejected": true
+    },
+    {
+      "name": "missing child",
+      "reason": "Missing or extra raw member",
+      "rejected": true
+    },
+    {
+      "name": "raw tick changed",
+      "reason": "SMT fraction does not match original eight fields",
+      "rejected": true
+    },
+    {
+      "name": "scalar qualification forged",
+      "reason": "SMT fraction does not match original eight fields",
+      "rejected": true
+    },
+    {
+      "name": "eighth tick dropped",
+      "reason": "Wrong raw SMT tick vector",
+      "rejected": true
+    },
+    {
+      "name": "targets changed",
+      "reason": "Frozen targets/control classification changed",
+      "rejected": true
+    },
+    {
+      "name": "outer count changed",
+      "reason": "Sampling plan changed",
+      "rejected": true
+    },
+    {
+      "name": "child count changed",
+      "reason": "Sampling plan changed",
+      "rejected": true
+    },
+    {
+      "name": "CPU retry order changed",
+      "reason": "CPU retry order changed",
+      "rejected": true
+    },
+    {
+      "name": "SMT limit changed",
+      "reason": "Sampling plan changed",
+      "rejected": true
+    },
+    {
+      "name": "target gate relaxed",
+      "reason": "Dense/Wide advancement gate changed",
+      "rejected": true
+    },
+    {
+      "name": "target conditional CI gate relaxed",
+      "reason": "Dense/Wide advancement gate changed",
+      "rejected": true
+    },
+    {
+      "name": "target bootstrap changed",
+      "reason": "Target bootstrap plan changed",
+      "rejected": true
+    },
+    {
+      "name": "full144 gate relaxed",
+      "reason": "Full acceptance bar changed",
+      "rejected": true
+    },
+    {
+      "name": "SMT-rejected window promoted",
+      "reason": "SMT-rejected window promoted or extra retry after qualification",
+      "rejected": true
+    },
+    {
+      "name": "retry order changed",
+      "reason": "Retry order changed",
+      "rejected": true
+    },
+    {
+      "name": "full output disabled",
+      "reason": "Validation missing: full_output_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "guards disabled",
+      "reason": "Validation missing: guards_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "observer moved into benchmark",
+      "reason": "Wrong benchmark CPU",
+      "rejected": true
+    },
+    {
+      "name": "wrong executable identity",
+      "reason": "Benchmark executable changed",
+      "rejected": true
+    },
+    {
+      "name": "wrong fixture identity",
+      "reason": "Frozen fixture encoded_sha256 mismatch",
+      "rejected": true
+    },
+    {
+      "name": "wrong reference identity",
+      "reason": "Reference version mismatch",
+      "rejected": true
+    },
+    {
+      "name": "changed winner",
+      "reason": "Window summary / least-delayed selection / bootstrap changed: sao-full-cold-11-throughput",
+      "rejected": true
+    },
+    {
+      "name": "changed bootstrap",
+      "reason": "Window summary / least-delayed selection / bootstrap changed: sao-full-cold-11-throughput",
+      "rejected": true
+    },
+    {
+      "name": "independent baseline CG identity changed",
+      "reason": "Static probe role binding differs",
+      "rejected": true
+    },
+    {
+      "name": "kernel IR identity changed",
+      "reason": "Kernel IR identity differs",
+      "rejected": true
+    },
+    {
+      "name": "kernel source identity changed",
+      "reason": "Kernel source identity differs",
+      "rejected": true
+    },
+    {
+      "name": "metadata identity changed",
+      "reason": "Kernel debug metadata identity differs",
+      "rejected": true
+    },
+    {
+      "name": "actual typed load omitted",
+      "reason": "Actual word loads/debug chains differ",
+      "rejected": true
+    },
+    {
+      "name": "first-block source asset promoted to complete wire",
+      "reason": "Source prefix provenance differs",
+      "rejected": true
+    },
+    {
+      "name": "Git base85 literal digit changed",
+      "reason": "Invalid Git base85 digit",
+      "rejected": true
+    },
+    {
+      "name": "Git literal memory bound changed",
+      "reason": "Git literal exceeds bounded source asset size",
+      "rejected": true
+    },
+    {
+      "name": "exact source function identity changed",
+      "reason": "Exact source normalization/identity audit differs",
+      "rejected": true
+    },
+    {
+      "name": "conditional target bootstrap changed",
+      "reason": "Independent eight-row aggregate/gate differs",
+      "rejected": true
+    },
+    {
+      "name": "conditional target gate forged",
+      "reason": "Independent eight-row aggregate/gate differs",
+      "rejected": true
+    }
+  ],
+  "passed": 35,
+  "rejected_window_promotion_available": true,
+  "semantic_checks_bypass_outer_digest_gate": true,
+  "source_or_probe_executions": 0,
+  "unexpected_acceptances": 0
+}

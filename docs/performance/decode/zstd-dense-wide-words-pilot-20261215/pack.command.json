@@ -1,0 +1,10 @@
+[
+  "taskset",
+  "-c",
+  "0",
+  "/usr/bin/python3",
+  "-B",
+  "/tmp/vort-zstd-dense-wide-words-evidence-tools.7ilnovrk/pack.py",
+  "--bundle",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-dense-wide-words-pilot-20261215"
+]

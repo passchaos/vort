@@ -1,0 +1,53 @@
+{
+  "adopted": false,
+  "all_candidate_stage_exits": 0,
+  "contracts_tests": 14,
+  "cross_platform_gate_completed": false,
+  "dense_control_tests": 14,
+  "full144_completed": false,
+  "goal": "active",
+  "main_revision_before_docs_commit": "b0c0870a7ab284836ba246bc9d3e8589a0c22745",
+  "negative_tests": {
+    "exit_code": 0,
+    "passed": 35,
+    "unexpected_acceptances": 0
+  },
+  "pack": {
+    "exit_code": 0,
+    "raw_members": 743,
+    "raw_sha256": "ed9d443f70a4c75d6fb0821411b316a46c3727f3158663106b7356f961a10be5"
+  },
+  "post_rebase": [
+    {
+      "exit_code": 0,
+      "label": "post-rebase-replay"
+    },
+    {
+      "exit_code": 0,
+      "label": "post-rebase-negative"
+    }
+  ],
+  "probe_build_steps": 11,
+  "production_source_changed": false,
+  "python_syntax": {
+    "exit_code": 0,
+    "scope": "all package/helper modules compiled in memory"
+  },
+  "rebase": {
+    "command": [
+      "git",
+      "pull",
+      "--rebase"
+    ],
+    "exit_code": 0,
+    "result": "Already up to date."
+  },
+  "schema": "vort.zstd.decode-evidence-verification.v1",
+  "screen_can_advance": false,
+  "source_binary_prefix_is_bounded_test_asset": true,
+  "standalone_replay": {
+    "exit_code": 0
+  },
+  "utc": "2026-12-14T18:46:55.621166+00:00",
+  "wide_control_tests": 15
+}
