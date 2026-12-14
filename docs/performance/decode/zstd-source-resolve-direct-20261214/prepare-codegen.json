@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "binary": "/tmp/vort-zstd-current-stages.oegXGY/candidate-build/candidate/bin/vort-zstd-source-sink-compare",
+    "sha256": "fb7f6fd34aada80b773736223c5fd9df906da08a640dc2f4cdb50e929e5ebf58",
+    "symbol": "zstd.source.compressed_block.prepare__anon_74557",
+    "address": "000000000134f8d0",
+    "function_bytes": 12864,
+    "instructions": 2341,
+    "stack_reservation": [
+      "sub    rsp,0x18678"
+    ],
+    "memcpy_call_sites": 19
+  },
+  "candidate": {
+    "binary": "/tmp/vort-zstd-source-resolve-direct.l086963b/install/bin/vort-zstd-source-sink-compare",
+    "sha256": "65148fb7bda6e301303a10603ff9e961537bf4a687540452b7c5e254fc63b8b1",
+    "symbol": "zstd.source.compressed_block.prepare__anon_74917",
+    "address": "000000000134f8d0",
+    "function_bytes": 13167,
+    "instructions": 2394,
+    "stack_reservation": [
+      "sub    rsp,0x18678"
+    ],
+    "memcpy_call_sites": 21
+  }
+}
