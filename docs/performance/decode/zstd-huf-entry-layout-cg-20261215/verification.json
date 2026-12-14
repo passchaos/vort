@@ -1,0 +1,39 @@
+{
+  "schema": "vort.zstd-huf-entry-layout-verification.v1",
+  "stages": {
+    "contracts": {
+      "exit": 0,
+      "successful_steps": 5,
+      "total_steps": 5,
+      "tests_passed": 14,
+      "tests_total": 14
+    },
+    "reservoir-control": {
+      "exit": 0,
+      "successful_steps": 5,
+      "total_steps": 5,
+      "tests_passed": 12,
+      "tests_total": 12
+    },
+    "real-control": {
+      "exit": 0,
+      "successful_steps": 5,
+      "total_steps": 5,
+      "tests_passed": 39,
+      "tests_total": 39
+    },
+    "probe-build": {
+      "exit": 0,
+      "successful_steps": 11,
+      "total_steps": 11,
+      "tests_passed": null,
+      "tests_total": null
+    }
+  },
+  "final_probe_code_equal_initial": true,
+  "decision": "REJECT_NO_TIMING",
+  "adopted": false,
+  "timing_windows": 0,
+  "source_identity_count": 3315,
+  "raw_sha256": "b29abbdbe3d270c443db7161233016b7c80fb81c77e7d36a172adda7357cc069"
+}

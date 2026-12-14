@@ -1,0 +1,237 @@
+{
+  "negative_tests": {
+    "all_rejected": true,
+    "cases": [
+      {
+        "case": "production-field-layout",
+        "reason": "production scope must be field swap and comment only",
+        "rejected": true
+      },
+      {
+        "case": "root-production-change",
+        "reason": "root scope must be test bindings and wrappers only",
+        "rejected": true
+      },
+      {
+        "case": "patch-hunk-range",
+        "reason": "patch new hunk range",
+        "rejected": true
+      },
+      {
+        "case": "missing-final-validation-exit",
+        "reason": "final validation exit receipt: real-control",
+        "rejected": true
+      },
+      {
+        "case": "nonzero-final-validation-exit",
+        "reason": "final validation exit receipt: reservoir-control",
+        "rejected": true
+      },
+      {
+        "case": "failed-final-validation-summary",
+        "reason": "complete validation summary: contracts",
+        "rejected": true
+      },
+      {
+        "case": "omitted-final-stage",
+        "reason": "initial receipt followed by four ordered successful final stages",
+        "rejected": true
+      },
+      {
+        "case": "actual-constant-content",
+        "reason": "candidate actual constant bytes",
+        "rejected": true
+      },
+      {
+        "case": "code-outside-relocation",
+        "reason": "exact machine-code differing byte offsets",
+        "rejected": true
+      },
+      {
+        "case": "code-invalid-rip-target",
+        "reason": "candidate verified 4-byte RIP displacement",
+        "rejected": true
+      },
+      {
+        "case": "asm-instruction-semantic",
+        "reason": "all instructions equal after local branches and verified constant relocation",
+        "rejected": true
+      },
+      {
+        "case": "asm-local-branch-boundary",
+        "reason": "local branch instruction boundary",
+        "rejected": true
+      },
+      {
+        "case": "asm-frame-byte-range",
+        "reason": "candidate extractor counts",
+        "rejected": true
+      },
+      {
+        "case": "asm-stack-frame-subtraction",
+        "reason": "candidate stack frame subtraction",
+        "rejected": true
+      },
+      {
+        "case": "adoption-claim",
+        "reason": "unsubstantiated timing/adoption/full-gate claim: adopted",
+        "rejected": true
+      },
+      {
+        "case": "timing-claim",
+        "reason": "unsubstantiated timing/adoption/full-gate claim: advance_to_timing",
+        "rejected": true
+      },
+      {
+        "case": "current-full144-claim",
+        "reason": "unsubstantiated timing/adoption/full-gate claim: current_full144_completed",
+        "rejected": true
+      },
+      {
+        "case": "unfrozen-final-source",
+        "reason": "final source is frozen",
+        "rejected": true
+      },
+      {
+        "case": "published-full-gate-claim",
+        "reason": "published replay result differs",
+        "rejected": true
+      }
+    ],
+    "semantic_mutations": 19
+  },
+  "result": {
+    "adopted": false,
+    "advance_to_timing": false,
+    "build_executions": 0,
+    "codegen": {
+      "constant_bytes": 8,
+      "constant_hex": "01030507090b0d0f",
+      "constant_sha256": "1e721292812bebc86e658204b7855cfa87a40706629ef4efad54f708ccb43608",
+      "differing_code_byte_offsets": [
+        545,
+        546
+      ],
+      "instructions_compared": 621,
+      "masked_code_equal": true,
+      "masked_code_sha256": "4bad99795e5ea0918f044542d6aaefca51b3f046c7abf0c22cf06eb592147ede",
+      "normalized_instructions_equal": true,
+      "raw_code_equal": false,
+      "roles": {
+        "baseline": {
+          "address": "0x12b2480",
+          "asm_sha256": "52b33929ed3518020b08f25b6bd6362dfdd78ebb7846f1a7cdfa3217f4fa5652",
+          "bytes": 2919,
+          "calls": 0,
+          "code_sha256": "cd6e39fa8e6961ea5e61576d174513b3c870176a8ddbb0203015e316e85622c5",
+          "conditional_branches": 21,
+          "instructions": 698,
+          "recorded_probe_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c",
+          "rsp_subtraction_bytes": 56,
+          "stack_references": 100,
+          "symbol": "zstd.decodeFourStreamHuffmanReservoirNative"
+        },
+        "candidate": {
+          "address": "0x12b2480",
+          "asm_sha256": "55c0fdea4b6e539027bacd776e4c988a146809a6ccad17dca41faeaca7136c19",
+          "bytes": 2606,
+          "calls": 0,
+          "code_sha256": "396add90018c3e7caa0222617546d1fb9e667a52a0a733285e5d05417b84c32b",
+          "conditional_branches": 21,
+          "instructions": 621,
+          "recorded_probe_sha256": "fa3b1237ede20cdb29e6b6e511d4a7fedf336f572421cb43183bde90b5cdea81",
+          "rsp_subtraction_bytes": 24,
+          "stack_references": 95,
+          "symbol": "zstd.decodeFourStreamHuffmanReservoirNative"
+        },
+        "old_count_low": {
+          "address": "0x12b4b80",
+          "asm_sha256": "826260ad03bc12dd1c48ab34a413a1a771fb274d86b2352b4c2221dc58ef3264",
+          "bytes": 2606,
+          "calls": 0,
+          "code_sha256": "58b72ef2905e5b6d11320bf1dd881cc04830577c3bbeae856babd1b3b64512ac",
+          "conditional_branches": 21,
+          "instructions": 621,
+          "recorded_probe_sha256": "3a940e0745557f88c7dd0f6b1c1f9e1b9a54fbd0a6ddf8767562dd25922bbb73",
+          "rsp_subtraction_bytes": 24,
+          "stack_references": 95,
+          "symbol": "zstd.literals.huffman_count_low.reservoir"
+        }
+      },
+      "verified_rip_displacement_bytes": 4,
+      "verified_rip_displacement_offset": 545
+    },
+    "complete_replay": true,
+    "current_full144_completed": false,
+    "decision": "REJECT_NO_TIMING",
+    "decode_executions": 0,
+    "full_gate_completed": false,
+    "historical_full144_is_current_candidate_evidence": false,
+    "perf_executions": 0,
+    "performance_claim": "none",
+    "raw_members_verified": 53,
+    "schema": "vort.zstd-huf-entry-layout-cg-replay.v1",
+    "source_or_probe_executions": 0,
+    "sources": {
+      "after_sha256": {
+        "src/zstd.zig": "f57463ca1b8937a286296d8cd307c12efb07f36772ccdd971a5faa0bf620ad14",
+        "src/zstd/literals/huffman_entry_layout_tests.zig": "6b61faee2dabf50eb656101f9221ab820965a69d5e79ffc077d922b9156fa233",
+        "src/zstd/literals/huffman_lookup.zig": "60b3efe7025086a65d57a3d705f1a1f65b687d3653a93faace5ddbd404f66ef6"
+      },
+      "before_sha256": {
+        "src/zstd.zig": "24faaefd3924aeca44e4a470db404ba385fc4a72fcefb2ccfcedc10b11b7e311",
+        "src/zstd/literals/huffman_lookup.zig": "2f3382b2b018e493f06f9081337536ce0b342e7bfb1a00f6776919dd9acb478d"
+      },
+      "changed_files": [
+        "src/zstd.zig",
+        "src/zstd/literals/huffman_lookup.zig",
+        "src/zstd/literals/huffman_entry_layout_tests.zig"
+      ],
+      "initial_probe_build": {
+        "build_steps": 11,
+        "command_sha256": "6e02cf9ab31605a66e417b5c56ef4c6b09fbc0620ce51baa7e76c341923e4e34",
+        "exit": 0,
+        "log_sha256": "e893a5b427b839528a084f911d0551f7d3119868552044c9cd881d3bcfe9fdce"
+      },
+      "initial_probe_scope": "production field swap before final test bindings",
+      "patch_reconstructed": true,
+      "patch_sha256": "0e80bef4c527492fe2c767335bd6fd7a0a47cb96f73770ae98bc027dbe6e7ac6",
+      "production_delta": "CompleteEntry byte field order and explanatory comment",
+      "root_delta": "test support bindings and two test wrappers",
+      "whole_source_identity_count": 3315,
+      "whole_source_identity_sha256": "c6bb65a7de5b7c7fb069fdc69593bcf8d2c8919ba003627fce2eacdba55cead0"
+    },
+    "timing_executions": 0,
+    "timing_started": false,
+    "validation": {
+      "contracts": {
+        "build_steps": 5,
+        "command_sha256": "48691a91d2228d70231423438bf1df1c80eeb6aaaa618ea8e60ec1e0f5f94efc",
+        "exit": 0,
+        "log_sha256": "e0d1440e8acb445b6b54a17309d48db06c6295369a25b401d57e245564f30536",
+        "tests_passed": 14
+      },
+      "probe-build": {
+        "build_steps": 11,
+        "command_sha256": "6e02cf9ab31605a66e417b5c56ef4c6b09fbc0620ce51baa7e76c341923e4e34",
+        "exit": 0,
+        "log_sha256": "d3b73b7912222e06fc6dc55bc0572c63e5c643f4eaedcf201a30b272459ba5df",
+        "tests_passed": null
+      },
+      "real-control": {
+        "build_steps": 5,
+        "command_sha256": "82002720e33e47d49c2a35e1e4007c1fd04428078b0270ad9b5517fd35df176b",
+        "exit": 0,
+        "log_sha256": "1ef388dbd0e3ad18932a40e533aad30bd40f8dcb367731daab28f8daa32d3e89",
+        "tests_passed": 39
+      },
+      "reservoir-control": {
+        "build_steps": 5,
+        "command_sha256": "5356c2e1a1ec59d90b8d6f39673950e97aba6952b29dda213f94bcfaae7d4a59",
+        "exit": 0,
+        "log_sha256": "875c0aec9c89105c032cea97f2e4435f7101687d062688b92a1d65053c767019",
+        "tests_passed": 12
+      }
+    }
+  }
+}

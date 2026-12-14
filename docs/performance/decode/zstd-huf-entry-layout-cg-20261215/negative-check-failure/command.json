@@ -1,0 +1,12 @@
+[
+  "taskset",
+  "-c",
+  "0",
+  "python3",
+  "-I",
+  "-B",
+  "docs/performance/decode/zstd-huf-entry-layout-cg-20261215/replay.py",
+  "--negative-tests",
+  "--check",
+  "docs/performance/decode/zstd-huf-entry-layout-cg-20261215/negative-tests.json"
+]

@@ -1,0 +1,5 @@
+{
+  "failure": "four final stage receipts",
+  "reason": "Original registry preserves early probe-build plus the four final ordered stages; initial replayer incorrectly required only four total entries. No original source/raw/receipts were changed.",
+  "raw_sha256": "b29abbdbe3d270c443db7161233016b7c80fb81c77e7d36a172adda7357cc069"
+}
