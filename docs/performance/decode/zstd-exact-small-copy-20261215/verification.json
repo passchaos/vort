@@ -290,5 +290,31 @@
     }
   },
   "full144_run": false,
-  "adopted": false
+  "adopted": false,
+  "shared_helper_regression": {
+    "api": "verify_pilot(files, variant=\"nonoverlap\", expected_windows=9)",
+    "helper_sha256": "cdef85944af8aabef3753c3298190a58423c8b14e53803d5094c521a6d50f2ce",
+    "default_windows": 9,
+    "default_child_reports": 432,
+    "default_SMT_rejects": 2,
+    "published_positive_result_unchanged": true,
+    "published_negative_result_unchanged": true,
+    "positive_check_exit": 0,
+    "negative_check_exit": 0,
+    "semantic_mutations_rejected": 19,
+    "performance_or_build_executions": 0
+  },
+  "post_rebase_checks": {
+    "replay": {
+      "exit": 0,
+      "complete_structure_equal": true,
+      "published_result_sha256": "f23d555e1e41c718b6c017a236ea07dcbf8b1847e635dd30d92891d0ff8350f1"
+    },
+    "negative": {
+      "exit": 0,
+      "complete_structure_equal": true,
+      "published_result_sha256": "71f29663efc7afe1720d5bf0365c2219b788e2fec24d6252a890efd6c70ee301"
+    }
+  },
+  "post_rebase_scope": "Pure replay and semantic negative verification after git pull --rebase; no new build, decode, or timing."
 }

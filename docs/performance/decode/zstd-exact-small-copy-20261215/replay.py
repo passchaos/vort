@@ -627,7 +627,7 @@ def verify_window(files, label, manifest, tools, candidate):
     return summary, strata
 
 
-def verify_pilot(files, variant="nonoverlap"):
+def verify_pilot(files, variant="nonoverlap", expected_windows=9):
     global _TOOL_EVIDENCE_HEX, _TOOL_MATRIX_HEX
     tools = pure_tools(files)
     _TOOL_EVIDENCE_HEX, _TOOL_MATRIX_HEX = files["tool-source/evidence.py"].hex(), files["tool-source/matrix.py"].hex()
@@ -650,7 +650,7 @@ def verify_pilot(files, variant="nonoverlap"):
     workloads = gate["pilot_targets"] + gate["pilot_controls"]
     require(set(selection) == set(workloads), "fixed seven-row selection inventory")
     window_names = {n[:-len("/summary.json")] for n in files if n.endswith("-throughput/summary.json")}
-    require(len(window_names) == 9, "nine retained windows including SMT rejects")
+    require(len(window_names) == expected_windows, "retained window count including SMT rejects")
     windows = {label: verify_window(files, label, manifest, tools, candidate) for label in sorted(window_names)}
     rows, strata, rejected, attempted = {}, [], [], set()
     for workload in workloads:
@@ -674,7 +674,7 @@ def verify_pilot(files, variant="nonoverlap"):
                           "throughput_ci95": [1 / high, 1 / low], "cpu": summary["cpu"], "sibling_busy": summary["sibling_busy"]}
         if workload in gate["pilot_targets"]:
             strata.extend(target_strata)
-    require(attempted == window_names and len(rejected) == 2 and len(strata) == 32, "all rejects retained and exactly 32 target strata")
+    require(attempted == window_names and len(rejected) == expected_windows - len(workloads) and len(strata) == 32, "all rejects retained and exactly 32 target strata")
     target = [rows[n]["candidate_over_baseline"] for n in gate["pilot_targets"]]
     control = [rows[n]["candidate_over_baseline"] for n in gate["pilot_controls"]]
     stat = bootstrap(strata)
@@ -694,7 +694,7 @@ def verify_pilot(files, variant="nonoverlap"):
                 and decision["target_geomean"] == aggregate["target_geomean"] and decision["target_ci95"] == aggregate["target_throughput_ci95"]
                 and decision["controls_geomean"] == aggregate["control_geomean"], "declared complete pilot rejects advance/full144/adoption")
     require(files["pilot.exit"].strip() == b"0" and document(files, "state.json") == {"phase": "complete", "terminal": True, "exit": 0}, "complete pilot terminal receipts")
-    return {"windows_verified": 9, "qualified_windows": 7, "SMT_rejected_windows": rejected, "child_reports_verified": 432,
+    return {"windows_verified": expected_windows, "qualified_windows": 7, "SMT_rejected_windows": rejected, "child_reports_verified": 48 * expected_windows,
             "target_bootstrap_strata": 32, "aggregate": aggregate, "archived_timing_complete": True,
             "measurement_scope": manifest["environment"]["host_policy"], "decision": "REJECT_PILOT"}
 

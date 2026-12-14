@@ -121,10 +121,11 @@ During A sampling, read-only objdump confirms baseline copyMatchFromHistory
 on both sides. There is no observed additional independent memcpy call to
 assign the regression to. The diagnostic is not a dynamic cost attribution.
 
-The measured rejection suggests moving the exact short-sequence work into the
-actual hot path before the cold callback, preserving its literal backing writes,
-and restoring generic history's old path. That is a separate third candidate;
-it is not implemented, timed or validated by this A/B archive.
+The measured rejection motivated a separate
+[direct short-sequence candidate](../zstd-exact-short-sequence-20261215/README.md)
+before the cold callback, preserving its literal backing writes and restoring
+generic history's old path. Its completed pilot is near parity and also fails
+the gates. That implementation, timing and validation belong to its own archive.
 
 ```sh
 taskset -c 0 sha256sum -c SHA256SUMS

@@ -1,0 +1,64 @@
+{
+  "schema": "vort.zstd-huf-phase-boundary-plan.v1",
+  "status": "unimplemented",
+  "production_source_epoch": "8e9f46beab8d882ebae7aa49990653bcabe65f70",
+  "hypothesis": "Separate the complete eight-symbol and five-symbol phases into machine functions so their register allocation is independent; preserve the original table, schedule, guards, and stores for the first control.",
+  "evidence": [
+    "../zstd-sao-cpu-hotspots-20261215/README.md",
+    "../zstd-huf-chunks-cg-20261215/README.md",
+    "../zstd-huf-four-entry-cg-20261215/README.md",
+    "../zstd-huffman-five-pointer-cg-20261214/README.md"
+  ],
+  "planned_module": "src/zstd/literals/huffman_four_phases.zig",
+  "boundary": {
+    "driver_initializations": 1,
+    "maximum_calls_per_phase_per_operation": 1,
+    "maximum_total_phase_calls": 2,
+    "phase_functions": "noinline; each owns its complete batch loop",
+    "handoff": "private State with four raw Reservoir values and four output positions",
+    "reader_reinitialization_between_phases": false,
+    "publication": "after both phases, publish only remaining_bits and positions, retaining original Reader bytes",
+    "reference": "unchanged original complete bulk and checked Reader/Reservoir paths",
+    "blanket_lookup_noalias": false
+  },
+  "preserved_contracts": [
+    "Independent stream bounds, marker errors, and initialization order",
+    "Original eight-symbol and five-symbol store/reload order",
+    "Original width, byte_offset, output-limit, and tail guards",
+    "Complete output backing, partial output, guards, positions, and remaining bits on success and failure",
+    "Input, tree, and table immutability; supported alias and in-place behavior",
+    "X2 admission and shared Source borrowed-table routing",
+    "No allocation or enlarged capacity"
+  ],
+  "predeclared_codegen_gate": {
+    "scope": "driver plus both complete phase functions, including prologues, handoff, and publication; preserve comparable half-open loop ranges",
+    "five_loop_stack_references_max": 11,
+    "eight_loop_stack_references_max": 17,
+    "five_loop_output_base_stack_loads_max": 1,
+    "complete_operation_stack_references_max": 75,
+    "complete_operation_conditional_branches_max": 21,
+    "table_loads_per_five_batch": 20,
+    "table_loads_per_eight_batch": 32,
+    "extra_last_symbol_lookup": false,
+    "calls_inside_batch_loop": 0,
+    "required_machine_phase_separation": true,
+    "failure_action": "REJECT_NO_TIMING; no count/end/cursor retry"
+  },
+  "performance_gate_after_codegen": {
+    "complete_rows": 144,
+    "whole_and_target_geomean_min": 1.03,
+    "conditional_confidence_interval_excludes_parity": true,
+    "both_SAO_cold_and_retained_min": 1.20,
+    "every_row_min": 0.98
+  },
+  "excluded_retries": [
+    "Short-copy routing and short-sequence branches",
+    "Count-low, count/end chunk control, and five-pointer changes",
+    "Packed entries or four-entry inline/fixed-register bodies",
+    "Another per-batch helper extraction"
+  ],
+  "build_executions": 0,
+  "timing_executions": 0,
+  "predicted_throughput_gain": null,
+  "goal_status": "active"
+}

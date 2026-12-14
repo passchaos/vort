@@ -23,9 +23,10 @@ identical machine bytes and 27 five-loop stack references. Fixed-register
 assembly produces a 120-instruction body with zero stack references, but the
 complete five loop still has 25 and fails the unchanged surrounding-operation
 gates. All three pass 21 routing/kernel contracts and probe builds; none was
-timed or adopted. The next work should address batch state/pointer lifetimes or
-route already implemented exact non-overlapping 3..7-byte copies into missed
-Native cold and Source current-arena paths. The pinned reference uses fast C;
+timed or adopted. The next work should address batch state/pointer lifetimes.
+The three exact-small-copy strategies below complete the separate Native cold
+and Source current-arena routing hypothesis without meeting its gates.
+The pinned reference uses fast C;
 the Work library with HUF assembly is a separate build.
 
 ## Zstd caller-buffer baseline, 2026-12-14
@@ -33,10 +34,22 @@ the Work library with HUF assembly is a separate build.
 The [two exact-small-copy pilots](decode/zstd-exact-small-copy-20261215/README.md)
 complete seven matched rows each. Non-overlap routing has target GM0.98216,
 and short-overlap routing0.97603; both regress SAO and fail the unchanged gates.
-Each preserves nine windows and432 children, including two SMT rejects.
-Neither is adopted or advances to full144. A separate candidate should avoid
-the cold sequence/history call layers while retaining the old literal backing
-writes; generic history should stay on its original path.
+Each preserves nine windows and 432 children, including two SMT rejects.
+Neither is adopted or advances to full144.
+
+The [direct short-sequence pilot](decode/zstd-exact-short-sequence-20261215/README.md)
+restores generic history's original append and avoids the cold sequence/history
+call layers only for admitted short sequences, retaining the original literal
+backing writes. Its four-target GM is 1.001508x, with conditional throughput
+CI95 [0.999211, 1.004276]; controls reach 1.005237x. SAO cold and retained
+reach 0.996732x and 0.997130x. All seven qualified rows meet the 0.98x floor,
+but the gain, confidence and 1.20x SAO gates fail. Twelve windows and 576
+children preserve all five SMT rejects. Correctness and probe-build gates
+finish successfully. This third strategy remains unadopted, with no full144
+run. Each campaign is paired independently against frozen f49; cross-campaign
+ratios do not establish an incremental benefit. Further work should reduce
+measured decoder cursor/register lifetimes and state materialization rather
+than add another short-copy branch.
 
 The [144-row refresh](decode/zstd-native-baseline-20261214/README.md)
 reruns the exact frozen wires on `170c8b2` against pinned libzstd 1.6.0.
