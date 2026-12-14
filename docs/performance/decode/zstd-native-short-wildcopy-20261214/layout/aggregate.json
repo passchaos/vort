@@ -1,0 +1,133 @@
+{
+  "complete": true,
+  "adopted": false,
+  "reason": "target geometric mean is below 1.03x",
+  "target_geomean": 1.0180386437245121,
+  "control_geomean": 0.9983313599159206,
+  "rows": {
+    "nci-64k-cold": {
+      "attempt": "nci-64k-cold-7-throughput",
+      "candidate_over_baseline": 1.0271890869071514,
+      "co_timed_reference_ratio": 0.9989761093898444,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.973916174849393,
+        "throughput_ratio_geomean": 1.026782412926493,
+        "ci95": [
+          0.9717592919755447,
+          0.9758833314160421
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 7,
+      "sibling": 15,
+      "sibling_busy": 0.006060606060606061
+    },
+    "nci-64k-prepared": {
+      "attempt": "nci-64k-prepared-2-throughput",
+      "candidate_over_baseline": 1.0298879879266176,
+      "co_timed_reference_ratio": 1.0018509902797692,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9710774473817436,
+        "throughput_ratio_geomean": 1.0297839813871061,
+        "ci95": [
+          0.9690243496933119,
+          0.9731082114426468
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 2,
+      "sibling": 10,
+      "sibling_busy": 0.0031446540880503146
+    },
+    "osdb-64k-prepared": {
+      "attempt": "osdb-64k-prepared-11-throughput",
+      "candidate_over_baseline": 0.9973610451905477,
+      "co_timed_reference_ratio": 0.994365044645279,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9996693465740106,
+        "throughput_ratio_geomean": 1.0003307627938403,
+        "ci95": [
+          0.9957804149157509,
+          1.003234050004057
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.0035087719298245615
+    },
+    "mozilla-64k-prepared": {
+      "attempt": "mozilla-64k-prepared-11-throughput",
+      "candidate_over_baseline": 0.9979586636750415,
+      "co_timed_reference_ratio": 0.9969823411370843,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 1.0021969587303896,
+        "throughput_ratio_geomean": 0.9978078573166169,
+        "ci95": [
+          1.0005015245080426,
+          1.0037718190963008
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.007155635062611807
+    },
+    "x-ray-64k-prepared": {
+      "attempt": "x-ray-64k-prepared-11-throughput",
+      "candidate_over_baseline": 0.9956788948843576,
+      "co_timed_reference_ratio": 1.0062644469465047,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 1.002911560832568,
+        "throughput_ratio_geomean": 0.9970968917437236,
+        "ci95": [
+          0.9993318932313937,
+          1.0066001969744174
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.0032
+    },
+    "mozilla-full-prepared": {
+      "attempt": "mozilla-full-prepared-11-throughput",
+      "candidate_over_baseline": 1.0013647197038624,
+      "co_timed_reference_ratio": 1.001581502810735,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9965458302776825,
+        "throughput_ratio_geomean": 1.0034661423663325,
+        "ci95": [
+          0.9942155267024185,
+          0.998872486286714
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.0058583800305654615
+    }
+  },
+  "targets": [
+    "nci-64k-cold",
+    "nci-64k-prepared",
+    "osdb-64k-prepared"
+  ],
+  "controls": [
+    "mozilla-64k-prepared",
+    "x-ray-64k-prepared",
+    "mozilla-full-prepared"
+  ]
+}
