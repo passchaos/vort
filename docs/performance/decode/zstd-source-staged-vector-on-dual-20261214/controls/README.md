@@ -52,7 +52,8 @@ The repeat for `default-64k/65536/zstd/reymont/65536/19` is 0.96134x with co-tim
 The reproduced buffered regressions keep this version experimental.
 The archived normalized buffered loops match while their linked addresses change.
 Timing of the remaining rows stopped when prior rejected cores exhausted the selector.
-A layout variant will test the effect of separating the added code section.
+The [paired layout experiments](../../zstd-source-staged-vector-layout-20261214/README.md)
+cover the isolated driver section and the 32-byte fused-entry alignment.
 [Exact measurements](aggregate.json)
 
 ```sh

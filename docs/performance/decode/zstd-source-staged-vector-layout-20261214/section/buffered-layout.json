@@ -1,0 +1,68 @@
+{
+  "zstd.source.compressed_block.execute.driveWholePageWithHistory": {
+    "baseline": [],
+    "candidate": [
+      {
+        "linked_address": 20371280,
+        "address_mod_64": 16,
+        "size": 3000,
+        "normalized_sha256": "0664acb54b8fa47d1454214079f831f79df016849753eed5d11bf00f200f3e7e",
+        "normalized_text": "candidate-buffered-000000000136d750.asm"
+      }
+    ]
+  },
+  "zstd.source.compressed_block.fused_wrap.execute": {
+    "baseline": [
+      {
+        "linked_address": 20310016,
+        "address_mod_64": 0,
+        "size": 2543,
+        "normalized_sha256": "e45b8da1fd346998bcebcde31072763fc3f298f806f817f5364bcdfe88f71c71",
+        "normalized_text": "baseline-buffered-000000000135e800.asm"
+      },
+      {
+        "linked_address": 20291360,
+        "address_mod_64": 32,
+        "size": 3054,
+        "normalized_sha256": "a3e0f3e6f8a41ead9a26be5a7d3ccaa236ae4fb0ca90ec1cd82914cc9527df52",
+        "normalized_text": "baseline-buffered-0000000001359f20.asm"
+      }
+    ],
+    "candidate": [
+      {
+        "linked_address": 20309328,
+        "address_mod_64": 16,
+        "size": 2543,
+        "normalized_sha256": "e45b8da1fd346998bcebcde31072763fc3f298f806f817f5364bcdfe88f71c71",
+        "normalized_text": "candidate-buffered-000000000135e550.asm"
+      },
+      {
+        "linked_address": 20298768,
+        "address_mod_64": 16,
+        "size": 3054,
+        "normalized_sha256": "a3e0f3e6f8a41ead9a26be5a7d3ccaa236ae4fb0ca90ec1cd82914cc9527df52",
+        "normalized_text": "candidate-buffered-000000000135bc10.asm"
+      }
+    ]
+  },
+  "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeBufferedStagedBlock": {
+    "baseline": [
+      {
+        "linked_address": 20376613,
+        "address_mod_64": 37,
+        "size": 3790,
+        "normalized_sha256": "5e5d86f3c63b0a340957296f5e173c4e3711cade22e3dca470af79cba5fea6c3",
+        "normalized_text": "baseline-buffered-000000000136ec25.asm"
+      }
+    ],
+    "candidate": [
+      {
+        "linked_address": 20379781,
+        "address_mod_64": 5,
+        "size": 3790,
+        "normalized_sha256": "5e5d86f3c63b0a340957296f5e173c4e3711cade22e3dca470af79cba5fea6c3",
+        "normalized_text": "candidate-buffered-000000000136f885.asm"
+      }
+    ]
+  }
+}
