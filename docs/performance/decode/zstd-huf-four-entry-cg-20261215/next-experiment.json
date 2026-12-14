@@ -1,0 +1,42 @@
+{
+  "schema": "vort.zstd-huf-pipeline-next-directions.v1",
+  "implemented": false,
+  "timed": false,
+  "goal": "Zstd decoder performance at industry best; still active",
+  "first_candidate": {
+    "name": "route_existing_exact_small_matches",
+    "evidence": "Existing exact3 and exact4To7(false) kernels are omitted by Source current-arena and Native shared-history/cold paths. Native Wide already handles4To7, raw allFSE already handles3/4To7. Sequence-read paths already fused; generic grouped full144 was rejected.",
+    "eligible": "match_len3..7, distance>=match_len, source and destination within the already validated current contiguous output span",
+    "production_changes": [
+      "Keep match_copy.append unchanged as reference; add a small exact-or-generic adapter using the existing kernels.",
+      "Route Native appendRepeatedMatch and Source verified current-arena callers; preserve overlap, dictionary-to-ring/current and ring-seed fallbacks.",
+      "If separately adding Wide exact3 beside its exact4To7 branch, keep the original match resolver and error order."
+    ],
+    "contracts": [
+      "Complete backing/suffix unchanged outside actual match bytes.",
+      "Original literal/capacity/match error order and partial output/state/reader/history publication.",
+      "Dictionary aliases and ring wrap remain the original path.",
+      "Actual target caller counters or matched whole operation needed; sequence shape is not production routing or time."
+    ]
+  },
+  "alternate_candidate": {
+    "name": "five_phase_cursor_and_output_lifetime",
+    "evidence": "Fixed ASM body120instructions/0stack, fullfive198/25stack:78 surrounding instructions and repeated setup/refill references; these are static counts, not cycles.",
+    "mechanism": "Give the complete five phase persistent cursor/output pointers instead of rematerializing them for each fixed-register body; separate eight and five register lifetimes if justified.",
+    "limits": [
+      "No per-batch helper call or heap allocation.",
+      "Independent stream lower/upper bounds and last-symbol no extra lookup remain exact.",
+      "Preserve source/portable/unsupported CPU routes and paired baseline identity.",
+      "Register/vector packing must have real CG and full-operation evidence; do not reuse failed counters without changing the demonstrated live-set issue."
+    ]
+  },
+  "unchanged_performance_gate": {
+    "primary_baseline": "immutable f49",
+    "whole_rows": 144,
+    "geomean_min": 1.03,
+    "ci_excludes_parity": true,
+    "sao_cold_and_prepared_min": 1.2,
+    "every_row_min": 0.98
+  },
+  "reference_scope": "Pinned ff67 is fast C; Work c76 ASM is a distinct competitor build. Include best available references before any eventual leadership claim."
+}

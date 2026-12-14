@@ -1,0 +1,117 @@
+{
+  "schema": "vort.zstd-huf-three-stops-verification.v1",
+  "variants": {
+    "plain": {
+      "schema": "vort.zstd-huf-pipeline-validation.v1",
+      "variant": "plain",
+      "stages": {
+        "contracts": {
+          "exit": 0,
+          "successful_steps": 5,
+          "total_steps": 5,
+          "tests_passed": 21,
+          "tests_total": 21
+        },
+        "reservoir-control": {
+          "exit": 0,
+          "successful_steps": 5,
+          "total_steps": 5,
+          "tests_passed": 12,
+          "tests_total": 12
+        },
+        "real-control": {
+          "exit": 0,
+          "successful_steps": 5,
+          "total_steps": 5,
+          "tests_passed": 39,
+          "tests_total": 39
+        },
+        "source-control": {
+          "exit": 0,
+          "successful_steps": 5,
+          "total_steps": 5,
+          "tests_passed": 14,
+          "tests_total": 14
+        },
+        "probe-build": {
+          "exit": 0,
+          "successful_steps": 11,
+          "total_steps": 11,
+          "tests_passed": null,
+          "tests_total": null
+        }
+      },
+      "decision": "REJECT_NO_TIMING",
+      "adopted": false,
+      "timing_windows": 0
+    },
+    "noalias": {
+      "schema": "vort.zstd-huf-pipeline-validation.v1",
+      "variant": "noalias",
+      "stages": {
+        "contracts": {
+          "exit": 0,
+          "successful_steps": 5,
+          "total_steps": 5,
+          "tests_passed": 21,
+          "tests_total": 21
+        },
+        "inplace-control": {
+          "exit": 0,
+          "successful_steps": 5,
+          "total_steps": 5,
+          "tests_passed": 13,
+          "tests_total": 13
+        },
+        "probe-build": {
+          "exit": 0,
+          "successful_steps": 11,
+          "total_steps": 11,
+          "tests_passed": null,
+          "tests_total": null
+        }
+      },
+      "decision": "REJECT_NO_TIMING",
+      "adopted": false,
+      "timing_windows": 0
+    },
+    "fixed": {
+      "schema": "vort.zstd-huf-pipeline-validation.v1",
+      "variant": "fixed",
+      "stages": {
+        "contracts": {
+          "exit": 0,
+          "successful_steps": 5,
+          "total_steps": 5,
+          "tests_passed": 21,
+          "tests_total": 21
+        },
+        "inplace-control": {
+          "exit": 0,
+          "successful_steps": 5,
+          "total_steps": 5,
+          "tests_passed": 13,
+          "tests_total": 13
+        },
+        "probe-build": {
+          "exit": 0,
+          "successful_steps": 11,
+          "total_steps": 11,
+          "tests_passed": null,
+          "tests_total": null
+        }
+      },
+      "decision": "REJECT_NO_TIMING",
+      "adopted": false,
+      "timing_windows": 0
+    }
+  },
+  "raw_sha256": "f1bc0b6997c286e8e645c134189695aa52360ea56d954aaa499cf2365b42e3ad",
+  "adopted": false,
+  "timing_windows": 0,
+  "full144_completed": false,
+  "pure_replay_exit": 0,
+  "negative_check_exit": 0,
+  "semantic_mutations_rejected": 22,
+  "raw_members_verified": 181
+}

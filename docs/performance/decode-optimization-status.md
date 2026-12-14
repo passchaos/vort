@@ -17,6 +17,17 @@ probe build. The packages retain pure replay and semantic mutation checks.
 The next bounded hypothesis is four-entry lookahead with a separate local-table
 boundary; the shared SourceHuffmanTable caller prevents a blanket lookup noalias.
 
+The [three local-table pipeline trials](decode/zstd-huf-four-entry-cg-20261215/README.md)
+now execute that hypothesis. Plain and private lookup-noalias kernels have
+identical machine bytes and 27 five-loop stack references. Fixed-register
+assembly produces a 120-instruction body with zero stack references, but the
+complete five loop still has 25 and fails the unchanged surrounding-operation
+gates. All three pass 21 routing/kernel contracts and probe builds; none was
+timed or adopted. The next work should address batch state/pointer lifetimes or
+route already implemented exact non-overlapping 3..7-byte copies into missed
+Native cold and Source current-arena paths. The pinned reference uses fast C;
+the Work library with HUF assembly is a separate build.
+
 ## Zstd caller-buffer baseline, 2026-12-14
 
 The [144-row refresh](decode/zstd-native-baseline-20261214/README.md)
