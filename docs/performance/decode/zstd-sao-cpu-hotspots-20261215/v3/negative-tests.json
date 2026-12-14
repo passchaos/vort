@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "name": "projected self period changed",
+      "reason": "Projected period totals differ",
+      "rejected": true
+    },
+    {
+      "name": "one fixed draw dropped",
+      "reason": "Fixed six draws differ",
+      "rejected": true
+    },
+    {
+      "name": "raw native symbol changed",
+      "reason": "Native sample symbol identity differs",
+      "rejected": true
+    },
+    {
+      "name": "outer other overrides known copy source",
+      "reason": "Closest copy frame is unambiguous; outer other does not compete",
+      "rejected": true
+    },
+    {
+      "name": "equally specific closest conflict forced to copy",
+      "reason": "Equal closest-specific conflict remains ambiguous",
+      "rejected": true
+    },
+    {
+      "name": "memcpy projected to caller component",
+      "reason": "Compiler memcpy stays unattributed",
+      "rejected": true
+    }
+  ],
+  "new_capture_performed": false,
+  "parent_v2_complete_replay": true,
+  "passed": 6,
+  "source_or_probe_executions": 0,
+  "unexpected_acceptances": 0
+}

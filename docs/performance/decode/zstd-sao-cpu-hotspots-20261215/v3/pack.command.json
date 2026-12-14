@@ -1,0 +1,12 @@
+[
+  "taskset",
+  "-c",
+  "0",
+  "/usr/bin/python3",
+  "-B",
+  "/tmp/vort-zstd-sao-profile-evidence-tools.0jfxv6ph/v3/pack.py",
+  "--parent",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-sao-cpu-hotspots-20261215",
+  "--bundle",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-sao-cpu-hotspots-20261215/v3"
+]

@@ -1,0 +1,13 @@
+[
+  "taskset",
+  "-c",
+  "0",
+  "/usr/bin/python3",
+  "-B",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-sao-cpu-hotspots-20261215/v3/replay.py",
+  "--bundle",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-sao-cpu-hotspots-20261215/v3",
+  "--negative-tests",
+  "--out",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-sao-cpu-hotspots-20261215/v3/negative-tests.json"
+]

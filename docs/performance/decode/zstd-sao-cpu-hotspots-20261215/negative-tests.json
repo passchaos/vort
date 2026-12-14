@@ -1,0 +1,54 @@
+{
+  "LBR_ancestor_or_memcpy_caller_cost_inferred": false,
+  "cases": [
+    {
+      "name": "raw IP row malformed",
+      "reason": "Invalid raw sample-IP row: invalid row",
+      "rejected": true
+    },
+    {
+      "name": "one actual raw sample dropped",
+      "reason": "Dropped raw sample",
+      "rejected": true
+    },
+    {
+      "name": "raw self period changed",
+      "reason": "Actual self-period summary changed",
+      "rejected": true
+    },
+    {
+      "name": "sampled native PC mapping dropped",
+      "reason": "'0x1219527'",
+      "rejected": true
+    },
+    {
+      "name": "sampled inline source path changed",
+      "reason": "Inline source summary changed",
+      "rejected": true
+    },
+    {
+      "name": "source rule version changed",
+      "reason": "Unsupported source-group rule version",
+      "rejected": true
+    },
+    {
+      "name": "actual native binary identity changed",
+      "reason": "Raw-IP profiling command or native identity changed",
+      "rejected": true
+    },
+    {
+      "name": "memcpy source context promoted to caller cost",
+      "reason": "Compiler memcpy self remains unattributed",
+      "rejected": true
+    },
+    {
+      "name": "retention static source annotation changed",
+      "reason": "Static source annotation differs",
+      "rejected": true
+    }
+  ],
+  "passed": 9,
+  "semantic_checks_bypass_outer_digest_gate": true,
+  "source_or_probe_executions": 0,
+  "unexpected_acceptances": 0
+}

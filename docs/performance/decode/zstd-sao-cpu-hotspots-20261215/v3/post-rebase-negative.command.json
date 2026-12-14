@@ -1,0 +1,10 @@
+[
+  "python3",
+  "-B",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-sao-cpu-hotspots-20261215/v3/replay.py",
+  "--bundle",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-sao-cpu-hotspots-20261215/v3",
+  "--out",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-sao-cpu-hotspots-20261215/v3/post-rebase-negative-result.json",
+  "--negative-tests"
+]

@@ -1,0 +1,34 @@
+{
+  "schema": "vort.zstd.sao-specific-inline-projection-policy.v3",
+  "version": 3,
+  "input": "One conservative v2 source-attribution record plus the exact versioned source-group rules that produced its candidates.",
+  "frame_order": "addr2line innermost to outermost; find the first frame with a specific decoder source candidate.",
+  "specific_candidate": {
+    "decoder_only": true,
+    "excluded_groups": [
+      "other",
+      "unattributed"
+    ]
+  },
+  "specificity_ranks": {
+    "explicit_path_with_line_ranges": 2,
+    "explicit_path_only": 1
+  },
+  "competition": "At the first specific frame, only the highest specificity rank competes. Equal-ranked rules in different groups are ambiguous; tied rules in the same group are compatible.",
+  "ambiguous_result": {
+    "group": "ambiguous",
+    "decoder_only": true,
+    "selected_frame": "The first specific frame; no single selected rule."
+  },
+  "fallback": "If no specific decoder candidate exists, retain the conservative v2 group, decoder_only, ambiguity, confidence and selection.",
+  "non_competing_context": "All other frames, lower-ranked rules at the selected frame, fallback other rules, generic standard helpers and outer owners remain candidate context.",
+  "suppression": "compiler_rt.memcpy and dot-qualified helpers remain unattributed regardless of inline contexts; preserve prior explicit v2 suppression.",
+  "preservation": [
+    "Actual IP and native self symbol are unchanged.",
+    "The projection does not read or alter samples, periods, native symbol tables or denominators.",
+    "All v2 candidates and source contexts remain available in compact metadata.",
+    "Projection changes are computed from supplied records; no assumed reallocation or measured share."
+  ],
+  "cost_scope": "Actual self sample IP source projection only; no caller-inclusive, LBR ancestor, causal or exact component-cycle attribution.",
+  "api": "project(source_v2, rules) -> dict"
+}

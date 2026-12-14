@@ -1,0 +1,71 @@
+{
+  "schema": "vort.zstd.sao-v3-projection-raw.v1",
+  "files": {
+    "parent-v2/raw.tar.xz": {
+      "bytes": 4591464,
+      "sha256": "b475fa51941bbdb2cbdf2809f0672ff0858f1640091d704408816e6d6466b7d1"
+    },
+    "parent-v2/archive-index.json": {
+      "bytes": 35616,
+      "sha256": "92495e06c2d408a524bd3de35c6c10dfeeb11166d580ae29a383cf4dabf568a9"
+    },
+    "lineage.json": {
+      "bytes": 420,
+      "sha256": "dd95518487606d8a7f0aba25a89bf78c84b04efffe7c151eb3a07df3a0a8733d"
+    },
+    "analysis-v3.json": {
+      "bytes": 9432060,
+      "sha256": "0dcbbbd1ab5062a6ff9ecf218a009b2459fc2eb6eaf30f58517fc1883a8f8de9"
+    },
+    "tools/pack.py": {
+      "bytes": 3170,
+      "sha256": "d9d8565a41de64502e8cedd74f967b83575dc9512cb2343e11f1d8d5d0bfc333"
+    },
+    "tools/replay.py": {
+      "bytes": 3336,
+      "sha256": "67427527393c1178f98d9f4706987fdbf55f3ce602c5d95cbcb0bbd73dc3c0e9"
+    },
+    "tools/lineage.py": {
+      "bytes": 1600,
+      "sha256": "f518f195f91042257952e59172b66f97f97b8ef3a8f5ad4ae07a397dee3703bf"
+    },
+    "tools/pipeline.py": {
+      "bytes": 3705,
+      "sha256": "4d338f617ef5dcc9293730a540cf540d7430887185854d84347ddcf74f40886a"
+    },
+    "tools/projection.py": {
+      "bytes": 6294,
+      "sha256": "90fb864337c8e722e3e35749b2022dcc0d7ea3221c00c47e4b7cf239e6157982"
+    },
+    "tools/projection-policy.json": {
+      "bytes": 1945,
+      "sha256": "dd324aa328ae1ee73003f63b79c66848a43e3ba381c3aea5e01f3d6e7e212a5b"
+    },
+    "tools/negative.py": {
+      "bytes": 2756,
+      "sha256": "77c8eacc0098be014ff628c2e5568bbb048f149e9da756813ecea3d3414ee295"
+    },
+    "tool-receipts/derive.command.json": {
+      "bytes": 395,
+      "sha256": "cec1a48f55980f1b71ca387434a0bcc1fd400a7f7d25df8542a78319c312d765"
+    },
+    "tool-receipts/derive.log": {
+      "bytes": 51,
+      "sha256": "7e62555f53f59bbf6c3bf86445047a07a259d4fe129da937d7c9e9ca4436d73b"
+    },
+    "tool-receipts/derive.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    }
+  },
+  "parent_lineage": {
+    "schema": "vort.zstd.sao-v3-parent-lineage.v1",
+    "parent_archive_sha256": "b475fa51941bbdb2cbdf2809f0672ff0858f1640091d704408816e6d6466b7d1",
+    "parent_index_sha256": "92495e06c2d408a524bd3de35c6c10dfeeb11166d580ae29a383cf4dabf568a9",
+    "parent_archive_bytes": 4591464,
+    "parent_generation": "immutable v2",
+    "parent_replay_exit": 0,
+    "parent_negative_exit": 0,
+    "new_capture_or_binary_or_source_edits": false
+  }
+}

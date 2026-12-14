@@ -1,0 +1,17 @@
+{
+  "schema": "vort.zstd.sao-profile-generation-status.v1",
+  "v2": {
+    "source_projection_status": "preserved preliminary projection, superseded by v3",
+    "replay_exit": 0,
+    "negative_exit": 0,
+    "raw_sha256": "b475fa51941bbdb2cbdf2809f0672ff0858f1640091d704408816e6d6466b7d1"
+  },
+  "v3": {
+    "source_projection_status": "verified secondary closest-specific inline source projection",
+    "replay_exit": 0,
+    "negative_exit": 0,
+    "raw_sha256": "c9c7d043ca1e95bca44a758713a965f68d88e7332b60caad28a41b8cdadd8a29"
+  },
+  "original_raw_samples_native_symbols_and_weights_unchanged": true,
+  "memcpy_caller_cost_inferred": false
+}

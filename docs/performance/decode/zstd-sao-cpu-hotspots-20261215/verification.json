@@ -1,0 +1,19 @@
+{
+  "all_draws_preserved": true,
+  "draws": 6,
+  "goal": "active",
+  "main_revision": "b5e75bde4ed06a6c41cdf703db3983dbe4622525",
+  "mapped_source_files": 21,
+  "negative_cases": 9,
+  "negative_exit": 0,
+  "no_throughput_adoption_claim": true,
+  "post_rebase_negative_exit": 0,
+  "post_rebase_replay_exit": 0,
+  "raw_samples": 85238,
+  "raw_sha256": "b475fa51941bbdb2cbdf2809f0672ff0858f1640091d704408816e6d6466b7d1",
+  "remote_sync_exit": 0,
+  "schema": "vort.sao.profile.verification.v1",
+  "standalone_replay_exit": 0,
+  "unique_native_PCs": 2684,
+  "utc": "2026-12-14T19:58:23.536497+00:00"
+}

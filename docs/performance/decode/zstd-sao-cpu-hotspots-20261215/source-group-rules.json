@@ -1,0 +1,851 @@
+{
+  "schema": "vort.zstd.sao-source-group-rules.v1",
+  "version": 2,
+  "source_basis": {
+    "probe_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c",
+    "vort_source": "origin/source-equivalence.* establishes current main equivalence; line rules are fixed to that source"
+  },
+  "selection": "addr2line innermost frame first; choose closest explicit decoder source frame; retain every candidate and inline frame",
+  "denominators": {
+    "native": "all self sample periods in the frozen Vort binary, including validation and harness",
+    "decoder_only": "self periods with an explicit decoder source rule; separately reported subset, never replaces native denominator"
+  },
+  "limits": [
+    "Source line mapping is context and does not prove instruction-level or exact component cycles.",
+    "Native symbols are flags only and never create source attribution.",
+    "compiler_rt.memcpy and its dot-qualified helpers (including memcpyFast) self stay unattributed even with decoder inline context.",
+    "Unknown high addresses are not classified as kernel.",
+    "No LBR ancestor or inclusive caller costs."
+  ],
+  "groups": [
+    "seq_match_copy",
+    "literals_copy",
+    "sequence_bits",
+    "entropyHUF",
+    "fse_builder",
+    "normalized_counts",
+    "checksum",
+    "validation_harness",
+    "other",
+    "unattributed"
+  ],
+  "unattributed_native_symbols": [
+    "compiler_rt.memcpy"
+  ],
+  "native_symbol_flags": {
+    "GenericSplit": [
+      "zstd.tryDecodeGenericSplitHuffmanSequences"
+    ]
+  },
+  "source_context_rules": [
+    {
+      "id": "GenericSplit_source",
+      "path": "src/zstd.zig",
+      "line_range": [
+        18220,
+        18267
+      ],
+      "description": "tryDecodeGenericSplitHuffmanSequences source extent"
+    },
+    {
+      "id": "GenericSplit_retention_assignment",
+      "path": "src/zstd.zig",
+      "line_range": [
+        18263,
+        18265
+      ],
+      "description": "previous_tables and repeated_offsets retention assignment; source context, not exact retention cycles"
+    }
+  ],
+  "rules": [
+    {
+      "id": "seq-match-copy",
+      "group": "seq_match_copy",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd/sequence/match_copy.zig"
+      ]
+    },
+    {
+      "id": "literal-copy",
+      "group": "literals_copy",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd/literals/copy.zig"
+      ]
+    },
+    {
+      "id": "sequence-bits",
+      "group": "sequence_bits",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd/sequence/bit_reader.zig",
+        "src/zstd/sequence/field_group.zig",
+        "src/zstd/sequence/transition_group.zig",
+        "src/zstd/sequence/large/transition.zig"
+      ]
+    },
+    {
+      "id": "huffman-modules",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd/literals/huffman_lookup.zig",
+        "src/zstd/literals/huffman_reservoir.zig",
+        "src/zstd/literals/huffman_x2.zig",
+        "src/zstd_huffman_x2_object.zig",
+        "src/zstd/literals/weight_fse.zig",
+        "src/zstd/literals/tree_cache.zig"
+      ]
+    },
+    {
+      "id": "stdlib-huffman",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "lib/std/compress/zstd/Decompress.zig"
+      ],
+      "line_ranges": [
+        [
+          1069,
+          1295
+        ]
+      ]
+    },
+    {
+      "id": "fse-builder",
+      "group": "fse_builder",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd/sequence/fse_builder.zig"
+      ]
+    },
+    {
+      "id": "normalized-counts",
+      "group": "normalized_counts",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd/sequence/normalized_counts.zig"
+      ]
+    },
+    {
+      "id": "checksum",
+      "group": "checksum",
+      "decoder_only": true,
+      "paths": [
+        "src/checksum/xxh64_stream.zig",
+        "src/zstd/frame/checksum.zig",
+        "lib/std/hash/xxhash.zig"
+      ]
+    },
+    {
+      "id": "validation-harness",
+      "group": "validation_harness",
+      "decoder_only": false,
+      "paths": [
+        "tools/decode/compare.zig",
+        "tools/decode/sampling.zig",
+        "tools/decode/perf_group.zig",
+        "tools/decode/libdeflate_runtime.zig",
+        "tools/libzstd_runtime.zig",
+        "tools/libbrotli_runtime.zig",
+        "tools/benchmark_provenance.zig"
+      ]
+    },
+    {
+      "id": "f49-root-decodeLargeFourStreamHuffmanNative",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          13946,
+          13951
+        ]
+      ],
+      "source_function": "decodeLargeFourStreamHuffmanNative",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeLargeFourStreamHuffmanPortable",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          13953,
+          13958
+        ]
+      ],
+      "source_function": "decodeLargeFourStreamHuffmanPortable",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeLargeFourStreamHuffmanImpl",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          13960,
+          14014
+        ]
+      ],
+      "source_function": "decodeLargeFourStreamHuffmanImpl",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeCompleteFourStreamHuffman",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14016,
+          14048
+        ]
+      ],
+      "source_function": "decodeCompleteFourStreamHuffman",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-finishCompleteHuffmanStream",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14050,
+          14095
+        ]
+      ],
+      "source_function": "finishCompleteHuffmanStream",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeFourStreamHuffmanReservoirNative",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14102,
+          14111
+        ]
+      ],
+      "source_function": "decodeFourStreamHuffmanReservoirNative",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeFourStreamHuffmanReservoirPortable",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14113,
+          14122
+        ]
+      ],
+      "source_function": "decodeFourStreamHuffmanReservoirPortable",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeFourStreamHuffmanReservoirImpl",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14124,
+          14189
+        ]
+      ],
+      "source_function": "decodeFourStreamHuffmanReservoirImpl",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeStdZstdHuffmanTree",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14695,
+          14700
+        ]
+      ],
+      "source_function": "decodeStdZstdHuffmanTree",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeFrameHuffmanTree",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14702,
+          14721
+        ]
+      ],
+      "source_function": "decodeFrameHuffmanTree",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeFrameNarrowHuffmanLookup",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14726,
+          14773
+        ]
+      ],
+      "source_function": "decodeFrameNarrowHuffmanLookup",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeLinearZstdHuffmanTree",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14775,
+          14806
+        ]
+      ],
+      "source_function": "decodeLinearZstdHuffmanTree",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-recordDecodedHuffmanWeight",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14814,
+          14826
+        ]
+      ],
+      "source_function": "recordDecodedHuffmanWeight",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeHuffmanWeightsFse",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14828,
+          14830
+        ]
+      ],
+      "source_function": "decodeHuffmanWeightsFse",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeHuffmanWeightsFseSmall32",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14832,
+          14834
+        ]
+      ],
+      "source_function": "decodeHuffmanWeightsFseSmall32",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeHuffmanWeightsFseNarrow64",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14836,
+          14838
+        ]
+      ],
+      "source_function": "decodeHuffmanWeightsFseNarrow64",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeHuffmanWeightsFseBounded",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14840,
+          14921
+        ]
+      ],
+      "source_function": "decodeHuffmanWeightsFseBounded",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-readHuffmanWeightFseBits",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14925,
+          14928
+        ]
+      ],
+      "source_function": "readHuffmanWeightFseBits",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-buildHuffmanTreeFromWeights",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14930,
+          14944
+        ]
+      ],
+      "source_function": "buildHuffmanTreeFromWeights",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-buildHuffmanTreeFromWeightStats",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14946,
+          15012
+        ]
+      ],
+      "source_function": "buildHuffmanTreeFromWeightStats",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-buildNarrowHuffmanLookupFromWeightStats",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          15014,
+          15073
+        ]
+      ],
+      "source_function": "buildNarrowHuffmanLookupFromWeightStats",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-readHuffmanLiteralSymbolFromCursor",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14403,
+          14433
+        ]
+      ],
+      "source_function": "readHuffmanLiteralSymbolFromCursor",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-queryHuffmanTree",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14435,
+          14439
+        ]
+      ],
+      "source_function": "queryHuffmanTree",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-readHuffmanLiteralSymbolFromCursorCold",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14455,
+          14460
+        ]
+      ],
+      "source_function": "readHuffmanLiteralSymbolFromCursorCold",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-readHuffmanLiteralSymbolFromCursorWithLookup",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14462,
+          14468
+        ]
+      ],
+      "source_function": "readHuffmanLiteralSymbolFromCursorWithLookup",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-initHuffmanLiteralCursor",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14389,
+          14401
+        ]
+      ],
+      "source_function": "initHuffmanLiteralCursor",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-initHuffmanLiteralDecodeState",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14198,
+          14202
+        ]
+      ],
+      "source_function": "initHuffmanLiteralDecodeState",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-initHuffmanLiteralDecodeStateInto",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14207,
+          14213
+        ]
+      ],
+      "source_function": "initHuffmanLiteralDecodeStateInto",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-huffmanLiteralStreamReader",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14295,
+          14299
+        ]
+      ],
+      "source_function": "huffmanLiteralStreamReader",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-expectHuffmanLiteralCursorEnd",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14470,
+          14472
+        ]
+      ],
+      "source_function": "expectHuffmanLiteralCursorEnd",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-validateHuffmanLiteralsConsumed",
+      "group": "entropyHUF",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          14284,
+          14293
+        ]
+      ],
+      "source_function": "validateHuffmanLiteralsConsumed",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-buildSequenceFseTableFromNormalized",
+      "group": "fse_builder",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          15717,
+          15755
+        ]
+      ],
+      "source_function": "buildSequenceFseTableFromNormalized",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-buildFseTable",
+      "group": "fse_builder",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          15895,
+          15958
+        ]
+      ],
+      "source_function": "buildFseTable",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "f49-root-decodeFseNormalizedCounts",
+      "group": "normalized_counts",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          15807,
+          15858
+        ]
+      ],
+      "source_function": "decodeFseNormalizedCounts",
+      "scope": "explicit frozen-equivalent source function extent; matched inline source, never native-symbol-only attribution"
+    },
+    {
+      "id": "generic-split",
+      "group": "other",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          18220,
+          18267
+        ]
+      ]
+    },
+    {
+      "id": "zstd-native-other-decode",
+      "group": "other",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          13317,
+          15074
+        ],
+        [
+          15226,
+          19711
+        ]
+      ]
+    },
+    {
+      "id": "native-decoder-owner",
+      "group": "other",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd.zig"
+      ],
+      "line_ranges": [
+        [
+          10145,
+          10600
+        ]
+      ]
+    },
+    {
+      "id": "decode-support",
+      "group": "other",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd/decode/stable_output.zig",
+        "src/zstd/decode/stable_driver.zig",
+        "src/zstd/decode/operation.zig",
+        "src/zstd/decode/compressed_workspace.zig",
+        "src/zstd/decode/history_workspace.zig",
+        "src/zstd/frame/raw_copy.zig",
+        "src/zstd/frame/raw.zig",
+        "src/zstd/frame/formatted_decode.zig",
+        "src/zstd/prefix/decode_call.zig",
+        "src/zstd/prefix/decode_reusable.zig",
+        "src/zstd/prefix/decode_stream.zig",
+        "src/zstd/sequence/continuation.zig",
+        "src/zstd/sequence/decode_cache.zig",
+        "src/zstd/sequence/decode_policy.zig"
+      ]
+    },
+    {
+      "id": "v2-large-writePackedMappedPhase",
+      "group": "fse_builder",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd/sequence/large/fse_table.zig"
+      ],
+      "line_ranges": [
+        [
+          14,
+          56
+        ]
+      ],
+      "source_function": "writePackedMappedPhase",
+      "scope": "explicit source function extent for mapped FSE table construction; excludes file-level/entry/decode attribution"
+    },
+    {
+      "id": "v2-large-writeDenseMappedRun",
+      "group": "fse_builder",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd/sequence/large/fse_table.zig"
+      ],
+      "line_ranges": [
+        [
+          58,
+          100
+        ]
+      ],
+      "source_function": "writeDenseMappedRun",
+      "scope": "explicit source function extent for mapped FSE table construction; excludes file-level/entry/decode attribution"
+    },
+    {
+      "id": "v2-large-buildNoLowProbability",
+      "group": "fse_builder",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd/sequence/large/fse_table.zig"
+      ],
+      "line_ranges": [
+        [
+          107,
+          127
+        ]
+      ],
+      "source_function": "buildNoLowProbability",
+      "scope": "explicit source function extent for mapped FSE table construction; excludes file-level/entry/decode attribution"
+    },
+    {
+      "id": "v2-large-buildNoLowProbabilityAssumeValid",
+      "group": "fse_builder",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd/sequence/large/fse_table.zig"
+      ],
+      "line_ranges": [
+        [
+          131,
+          274
+        ]
+      ],
+      "source_function": "buildNoLowProbabilityAssumeValid",
+      "scope": "explicit source function extent for mapped FSE table construction; excludes file-level/entry/decode attribution"
+    },
+    {
+      "id": "v2-small-buildAssumeValid",
+      "group": "fse_builder",
+      "decoder_only": true,
+      "paths": [
+        "src/zstd/sequence/small/compact_no_low.zig"
+      ],
+      "line_ranges": [
+        [
+          5,
+          46
+        ]
+      ],
+      "source_function": "buildAssumeValid",
+      "scope": "explicit source function extent for mapped FSE table construction; excludes file-level/entry/decode attribution"
+    }
+  ],
+  "unattributed_native_symbol_prefixes": [
+    "compiler_rt.memcpy"
+  ],
+  "revision_note": "Version 2 adds five scoped no-low mapped FSE builder and writer function ranges; the v1 schema format and all prior rules are unchanged."
+}
