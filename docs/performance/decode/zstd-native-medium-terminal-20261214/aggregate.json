@@ -1,0 +1,187 @@
+{
+  "baseline_revision": "170c8b253781108e007f2b88034a3c97ad40e014",
+  "groups": {
+    "cold": {
+      "candidate_over_baseline": 0.9948658108107484,
+      "rows": 6,
+      "weakest": 0.9417613457812879
+    },
+    "prepared": {
+      "candidate_over_baseline": 1.0040943349603138,
+      "rows": 6,
+      "weakest": 0.9901343821654487
+    }
+  },
+  "initial": {
+    "dickens-65536-l19-cold": {
+      "candidate_over_baseline": 1.0096046634126332,
+      "candidate_over_libzstd": 0.8822495136032468,
+      "co_timed_libzstd": 1.0029916055416497,
+      "cpu": 15,
+      "sibling_busy": 0.038135593220338986
+    },
+    "dickens-65536-l19-prepared": {
+      "candidate_over_baseline": 0.9997164919080661,
+      "candidate_over_libzstd": 0.9220888181374264,
+      "co_timed_libzstd": 0.9919398923733824,
+      "cpu": 15,
+      "sibling_busy": 0.0
+    },
+    "mozilla-65536-l19-cold": {
+      "candidate_over_baseline": 0.9982393700496996,
+      "candidate_over_libzstd": 0.8638476683715159,
+      "co_timed_libzstd": 1.0000190857802427,
+      "cpu": 15,
+      "sibling_busy": 0.0
+    },
+    "mozilla-65536-l19-prepared": {
+      "candidate_over_baseline": 0.9960527383914807,
+      "candidate_over_libzstd": 0.940591241967714,
+      "co_timed_libzstd": 0.9998952156704547,
+      "cpu": 15,
+      "sibling_busy": 0.011363636363636364
+    },
+    "nci-1048576-l19-cold": {
+      "candidate_over_baseline": 0.9999348813688008,
+      "candidate_over_libzstd": 0.8623314693668012,
+      "co_timed_libzstd": 0.9970581302072891,
+      "cpu": 15,
+      "sibling_busy": 0.0
+    },
+    "nci-1048576-l19-prepared": {
+      "candidate_over_baseline": 1.0073041189976624,
+      "candidate_over_libzstd": 0.8599891476481624,
+      "co_timed_libzstd": 1.010328575548553,
+      "cpu": 15,
+      "sibling_busy": 0.007246376811594203
+    },
+    "nci-65536-l19-cold": {
+      "candidate_over_baseline": 1.0423939649796254,
+      "candidate_over_libzstd": 0.6776656048295021,
+      "co_timed_libzstd": 0.9983100909671223,
+      "cpu": 15,
+      "sibling_busy": 0.00980392156862745
+    },
+    "nci-65536-l19-prepared": {
+      "candidate_over_baseline": 1.0241439387547875,
+      "candidate_over_libzstd": 0.7812916548043852,
+      "co_timed_libzstd": 1.0048440540019985,
+      "cpu": 15,
+      "sibling_busy": 0.010309278350515464
+    },
+    "sao-full-l3-cold": {
+      "candidate_over_baseline": 0.9959807687114556,
+      "candidate_over_libzstd": 0.6719395339102097,
+      "co_timed_libzstd": 0.9928868465491767,
+      "cpu": 15,
+      "sibling_busy": 0.004831932773109244
+    },
+    "sao-full-l3-prepared": {
+      "candidate_over_baseline": 0.9932361741780346,
+      "candidate_over_libzstd": 0.6735070617754183,
+      "co_timed_libzstd": 0.9909412280028642,
+      "cpu": 15,
+      "sibling_busy": 0.0058503969912244045
+    },
+    "x-ray-65536-l3-cold": {
+      "candidate_over_baseline": 0.9986972567349067,
+      "candidate_over_libzstd": 1.0410631019857302,
+      "co_timed_libzstd": 0.9801912205087101,
+      "cpu": 15,
+      "sibling_busy": 0.009852216748768473
+    },
+    "x-ray-65536-l3-prepared": {
+      "candidate_over_baseline": 1.0028705093212553,
+      "candidate_over_libzstd": 1.074148065988741,
+      "co_timed_libzstd": 1.0020204965984114,
+      "cpu": 15,
+      "sibling_busy": 0.015151515151515152
+    }
+  },
+  "qualified": {
+    "dickens-65536-l19-cold": {
+      "candidate_over_baseline": 0.9417613457812879,
+      "candidate_over_libzstd": 0.8296115005802747,
+      "co_timed_libzstd": 0.9977849973310602,
+      "cpu": 13,
+      "sibling_busy": 0.004291845493562232
+    },
+    "dickens-65536-l19-prepared": {
+      "candidate_over_baseline": 0.9997164919080661,
+      "candidate_over_libzstd": 0.9220888181374264,
+      "co_timed_libzstd": 0.9919398923733824,
+      "cpu": 15,
+      "sibling_busy": 0.0
+    },
+    "mozilla-65536-l19-cold": {
+      "candidate_over_baseline": 0.9982393700496996,
+      "candidate_over_libzstd": 0.8638476683715159,
+      "co_timed_libzstd": 1.0000190857802427,
+      "cpu": 15,
+      "sibling_busy": 0.0
+    },
+    "mozilla-65536-l19-prepared": {
+      "candidate_over_baseline": 1.0039497320886719,
+      "candidate_over_libzstd": 0.9440222514593574,
+      "co_timed_libzstd": 0.99906226098853,
+      "cpu": 2,
+      "sibling_busy": 0.0
+    },
+    "nci-1048576-l19-cold": {
+      "candidate_over_baseline": 0.9999348813688008,
+      "candidate_over_libzstd": 0.8623314693668012,
+      "co_timed_libzstd": 0.9970581302072891,
+      "cpu": 15,
+      "sibling_busy": 0.0
+    },
+    "nci-1048576-l19-prepared": {
+      "candidate_over_baseline": 1.0073041189976624,
+      "candidate_over_libzstd": 0.8599891476481624,
+      "co_timed_libzstd": 1.010328575548553,
+      "cpu": 15,
+      "sibling_busy": 0.007246376811594203
+    },
+    "nci-65536-l19-cold": {
+      "candidate_over_baseline": 1.0369431679887837,
+      "candidate_over_libzstd": 0.702548156082957,
+      "co_timed_libzstd": 0.9623671090388364,
+      "cpu": 2,
+      "sibling_busy": 0.00980392156862745
+    },
+    "nci-65536-l19-prepared": {
+      "candidate_over_baseline": 1.0307444295828845,
+      "candidate_over_libzstd": 0.7876758087132496,
+      "co_timed_libzstd": 1.0019033009964131,
+      "cpu": 2,
+      "sibling_busy": 0.0
+    },
+    "sao-full-l3-cold": {
+      "candidate_over_baseline": 0.9959807687114556,
+      "candidate_over_libzstd": 0.6719395339102097,
+      "co_timed_libzstd": 0.9928868465491767,
+      "cpu": 15,
+      "sibling_busy": 0.004831932773109244
+    },
+    "sao-full-l3-prepared": {
+      "candidate_over_baseline": 0.9932361741780346,
+      "candidate_over_libzstd": 0.6735070617754183,
+      "co_timed_libzstd": 0.9909412280028642,
+      "cpu": 15,
+      "sibling_busy": 0.0058503969912244045
+    },
+    "x-ray-65536-l3-cold": {
+      "candidate_over_baseline": 0.9986972567349067,
+      "candidate_over_libzstd": 1.0410631019857302,
+      "co_timed_libzstd": 0.9801912205087101,
+      "cpu": 15,
+      "sibling_busy": 0.009852216748768473
+    },
+    "x-ray-65536-l3-prepared": {
+      "candidate_over_baseline": 0.9901343821654487,
+      "candidate_over_libzstd": 1.076738048412104,
+      "co_timed_libzstd": 0.9892035661372923,
+      "cpu": 2,
+      "sibling_busy": 0.0
+    }
+  }
+}

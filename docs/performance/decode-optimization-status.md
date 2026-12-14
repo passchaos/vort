@@ -17,6 +17,12 @@ put cold `nci` primarily in the medium split Huffman sequence
 executor. Prepared `sao` spends cycles in four-stream Huffman,
 the wide and dense executors, and mixed-mode sequence reads.
 
+Separating the medium executor's terminal sequence improves
+the [qualified nci repeats](decode/zstd-native-medium-terminal-20261214/README.md)
+by 3.69% cold and 3.07% prepared. The qualified cold `dickens`
+64 KiB L19 control reaches 0.94176x, so the trial remains
+experimental. The ReleaseSafe split-Huffman filter passes.
+
 ## Latest complete three-codec baseline, 2026-12-12
 
 The [frozen ed61961 matrix](decode/current-baseline-20261212/README.md)
