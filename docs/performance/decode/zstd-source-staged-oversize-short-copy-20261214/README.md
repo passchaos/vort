@@ -29,8 +29,18 @@ rows qualify on CPU 6 and the final two on CPU 11.
 The five-wire geometric mean rises from 576.25 to 606.12
 MiB/s, 1.05185x [1.04697, 1.05678], and reaches 62.66% of
 libzstd. All measured output bytes, canaries, progress
-and callback counts agree. The full-file matrix is queued.
-[Exact paired results](aggregate.json)
+and callback counts agree. [Exact paired results](aggregate.json)
+
+## Full-file matrix
+
+The 24-wire buffered staged matrix improves from 676.63 to
+681.05 MiB/s geometrically, or 1.00654x [1.00197, 1.01140].
+It reaches 60.12% of libzstd. Twelve rows qualify on CPU 6
+and twelve on CPU 1. The full-matrix gains concentrate
+on the oversized paths. Five initial rows are below 0.98x
+and the full geometric mean stays below the 3% adoption
+threshold. The trial remains experimental.
+[Full-file estimates](full/aggregate.json)
 
 ```sh
 epoch=docs/performance/decode/zstd-source-staged-oversize-short-copy-20261214
@@ -39,4 +49,9 @@ copy=$(mktemp -d)
 tar -xJf "$epoch/raw.tar.xz" -C "$copy"
 bash "$copy/replay.sh"
 cmp "$copy/aggregate.json" "$epoch/aggregate.json"
+(cd "$epoch/full" && sha256sum -c SHA256SUMS)
+full=$(mktemp -d)
+tar -xJf "$epoch/full/raw.tar.xz" -C "$full"
+bash "$full/replay.sh"
+cmp "$full/aggregate.json" "$epoch/full/aggregate.json"
 ```
