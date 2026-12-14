@@ -1,0 +1,110 @@
+{
+  "reference": {
+    "compiler": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.2) 11.4.0",
+    "file_sha256": {
+      "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0": "ff67de9643e7cc0ce88265af3a6f4503c09ef107c094186980484751914ac9c8"
+    },
+    "flags": "-O3 -DNDEBUG -march=skylake",
+    "header_sha256": "17d279cd45a6881e87eb1801e08d2d29be200ff47811a1ff3168947cad2029bd",
+    "path": "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0",
+    "source_revision": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+    "version": "1.6.0"
+  },
+  "rows": {
+    "zstd/nci/full/19": {
+      "routes": {},
+      "window": 8388608,
+      "wire_sha256": "70c1565ce0923e569c2418305860eedf118d215edb7a7e7c7adb1662c3bbcabe"
+    },
+    "zstd/ooffice/full/3": {
+      "routes": {
+        "large_huffman": {
+          "blocks": 19,
+          "prefix_matches": 151773,
+          "prefix_vector16": 139932,
+          "ring_candidate_before_physical_seam": 45209,
+          "ring_match_at_most16": 45226,
+          "ring_matches": 46823,
+          "ring_vector16": 45209,
+          "ring_vector16_bytes": 306116,
+          "sequences": 198596
+        }
+      },
+      "window": 2097152,
+      "wire_sha256": "bb765ca404da9d739a068bc8009d29a6743d74ab564b4be07b7ea45bd173da32"
+    },
+    "zstd/sao/full/19": {
+      "routes": {
+        "large_huffman": {
+          "blocks": 9,
+          "prefix_matches": 60995,
+          "prefix_vector16": 60986,
+          "ring_candidate_before_physical_seam": 58287,
+          "ring_match_at_most16": 58298,
+          "ring_matches": 58298,
+          "ring_vector16": 58287,
+          "ring_vector16_bytes": 402993,
+          "sequences": 119293
+        },
+        "large_raw": {
+          "blocks": 16,
+          "prefix_matches": 112815,
+          "prefix_vector16": 112806,
+          "ring_candidate_before_physical_seam": 114071,
+          "ring_match_at_most16": 114087,
+          "ring_matches": 114087,
+          "ring_vector16": 114071,
+          "ring_vector16_bytes": 794339,
+          "sequences": 226902
+        }
+      },
+      "window": 7251944,
+      "wire_sha256": "9b94cfeae241f14faa5e83a5001e07bd9e9a226cc234657cda9d677af08eb615"
+    },
+    "zstd/x-ray/full/19": {
+      "routes": {
+        "large_huffman": {
+          "blocks": 39,
+          "prefix_matches": 335418,
+          "prefix_vector16": 308521,
+          "ring_candidate_before_physical_seam": 521888,
+          "ring_match_at_most16": 521976,
+          "ring_matches": 521976,
+          "ring_vector16": 521888,
+          "ring_vector16_bytes": 2754116,
+          "sequences": 857394
+        },
+        "large_raw": {
+          "blocks": 19,
+          "prefix_matches": 169444,
+          "prefix_vector16": 155700,
+          "ring_candidate_before_physical_seam": 258693,
+          "ring_match_at_most16": 258742,
+          "ring_matches": 258742,
+          "ring_vector16": 258693,
+          "ring_vector16_bytes": 1322369,
+          "sequences": 428186
+        }
+      },
+      "window": 8388608,
+      "wire_sha256": "eaf891ca1c5b18a59d61659b434803f945f245cca430bd6c3fd49b665fb143be"
+    },
+    "zstd/x-ray/full/3": {
+      "routes": {
+        "large_huffman": {
+          "blocks": 64,
+          "prefix_matches": 406200,
+          "prefix_vector16": 403421,
+          "ring_candidate_before_physical_seam": 220928,
+          "ring_match_at_most16": 220960,
+          "ring_matches": 220960,
+          "ring_vector16": 220925,
+          "ring_vector16_bytes": 1129001,
+          "sequences": 627160
+        }
+      },
+      "window": 2097152,
+      "wire_sha256": "efcfe6e3414d92b82170534bfedfedb928d3a90307abfc267380b66343ee572b"
+    }
+  }
+}
