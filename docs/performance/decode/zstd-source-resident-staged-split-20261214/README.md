@@ -39,8 +39,20 @@ count falls from 102,175 to 9,917. The ordinary
 controls clear the 0.98x point-estimate floor.
 [Paired results](aggregate.json) · [Admission census](resident-admission.json)
 
-The complete full-file resident-staged matrix and
-cross-lifecycle controls are queued.
+## Full-file matrix
+
+All 24 frozen Silesia L3/L19 wires qualify. Twelve rows
+run on CPU 13 and twelve on CPU 12. The same paired
+binaries and resident staging geometry move from
+462.41 to 689.27 MiB/s, or 1.49062x [1.48289, 1.49920].
+The trial reaches 59.63% of libzstd. Every point meets
+the 0.98x floor.
+
+The full-file `x-ray` L3 pair moves from 296.38 to
+577.11 MiB/s and reaches 72.44% of libzstd.
+`x-ray` L19 moves from 233.26 to 358.84 MiB/s.
+Cross-lifecycle controls and portable verification
+continue. [Full-file estimates](full/aggregate.json)
 
 ```sh
 epoch=docs/performance/decode/zstd-source-resident-staged-split-20261214
@@ -50,4 +62,9 @@ tar -xJf "$epoch/raw.tar.xz" -C "$copy"
 bash "$copy/replay.sh"
 cmp "$copy/aggregate.json" "$epoch/aggregate.json"
 cmp "$copy/resident-admission.json" "$epoch/resident-admission.json"
+(cd "$epoch/full" && sha256sum -c SHA256SUMS)
+full=$(mktemp -d)
+tar -xJf "$epoch/full/raw.tar.xz" -C "$full"
+bash "$full/replay.sh"
+cmp "$full/aggregate.json" "$epoch/full/aggregate.json"
 ```
