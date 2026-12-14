@@ -30,6 +30,11 @@ history sequence-executor address moves by 12,176 bytes,
 shifting its 64-byte alignment by 16 bytes. The record
 supports a code-placement experiment. [Disassembly comparison](disassembly.json)
 
+ReleaseSafe Source portability passes 17 steps and all
+262 native and i386 tests with successful WASI execution.
+The fixed-libzstd Source/sink differential passes all 11
+steps. [Validation receipts](../validation/raw.tar.xz)
+
 ```sh
 epoch=docs/performance/decode/zstd-source-isolated-large-staging-20261214/controls
 (cd "$epoch" && sha256sum -c SHA256SUMS)
