@@ -4,6 +4,14 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd caller-buffer baseline, 2026-12-14
+
+The [144-row refresh](decode/zstd-native-baseline-20261214/README.md)
+reruns the exact frozen wires on `170c8b2` against pinned libzstd 1.6.0.
+Cold throughput reaches 83.51% and prepared throughput reaches 85.55%.
+The weakest cold wire is `nci` 64 KiB L19 at 64.90%. The weakest
+prepared wire is full `sao` L3 at 67.41%.
+
 ## Latest complete three-codec baseline, 2026-12-12
 
 The [frozen ed61961 matrix](decode/current-baseline-20261212/README.md)
