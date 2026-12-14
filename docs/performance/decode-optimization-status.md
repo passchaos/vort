@@ -311,6 +311,15 @@ one sequence loop lowers text growth to 4.984%. The compact variant
 improves nine focused conditions by 12.00%. Two complete full-file
 matrices measure 2.72% and 2.08% gains. It remains experimental.
 
+## Zstd single-stream Huffman in resident staging, 2026-12-14
+
+The [single-stream trial](decode/zstd-source-resident-staged-single-20261214/README.md)
+adds an admitted route for single-stream Huffman and treeless blocks.
+The three frozen target rows improve 3.40% against `b650736`. All five
+controls clear 0.98x after two independent retimes. The Debug Source
+gate passes 133 tests. The measurements cover this increment on the
+experimental resident staging baseline.
+
 ## Zstd fused Source reverse sequence window, 2026-12-14
 
 The [persistent word trial](decode/zstd-source-sequence-window-20261214/README.md)
