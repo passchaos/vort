@@ -7,8 +7,8 @@ checked symbol lookup, field bounds and sequence progress on
 failure. The same literal and match-copy paths handle the output.
 Other sequence modes use the existing generic reader.
 
-Both Vort versions build from `8e9f46b` plus the archived
-candidate patch. The i7-10700K probes use one thread,
+The baseline builds from `8e9f46b`. The candidate adds the
+archived patch to that revision. The i7-10700K probes use one thread,
 Zig 0.16.0 ReleaseFast for `skylake+pku+sgx`, pinned libzstd
 1.6.0, and the same frozen caller-buffer fixtures. Each of
 eight outer AB/BA pairs uses three children per probe and
