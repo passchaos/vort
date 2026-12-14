@@ -1,0 +1,132 @@
+{
+  "complete": true,
+  "adopted": false,
+  "target_geomean": 0.9982931094893243,
+  "control_geomean": 1.0012181671091478,
+  "rows": {
+    "nci-64k-prepared": {
+      "attempt": "nci-64k-prepared-2-throughput",
+      "candidate_over_baseline": 1.0012797716435498,
+      "co_timed_reference_ratio": 0.9965279774494991,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9968547240587707,
+        "throughput_ratio_geomean": 1.0031551999156136,
+        "ci95": [
+          0.9953285993982974,
+          0.9983912699247179
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 2,
+      "sibling": 10,
+      "sibling_busy": 0.00625
+    },
+    "osdb-64k-prepared": {
+      "attempt": "osdb-64k-prepared-11-throughput",
+      "candidate_over_baseline": 0.993254901124141,
+      "co_timed_reference_ratio": 0.9927995787087573,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 1.0059067381972895,
+        "throughput_ratio_geomean": 0.9941279464855012,
+        "ci95": [
+          1.0008547706221025,
+          1.0106816631925175
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.0035087719298245615
+    },
+    "mozilla-64k-prepared": {
+      "attempt": "mozilla-64k-prepared-11-throughput",
+      "candidate_over_baseline": 1.0003640159477452,
+      "co_timed_reference_ratio": 1.0006972916711834,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 1.0010846785578318,
+        "throughput_ratio_geomean": 0.9989164966949705,
+        "ci95": [
+          0.9974401910354437,
+          1.0053613803446624
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.0018083182640144665
+    },
+    "nci-64k-cold": {
+      "attempt": "nci-64k-cold-11-throughput",
+      "candidate_over_baseline": 0.9972008606886441,
+      "co_timed_reference_ratio": 0.9970565587319549,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 1.0014714758405499,
+        "throughput_ratio_geomean": 0.9985306862191808,
+        "ci95": [
+          0.9989812265962966,
+          1.0041654635891735
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.005934718100890208
+    },
+    "x-ray-64k-prepared": {
+      "attempt": "x-ray-64k-prepared-11-throughput",
+      "candidate_over_baseline": 1.0061305997217715,
+      "co_timed_reference_ratio": 1.0038467782233105,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9962462352486403,
+        "throughput_ratio_geomean": 1.0037679085938256,
+        "ci95": [
+          0.9935360365420093,
+          0.9990682174346956
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.004815409309791332
+    },
+    "mozilla-full-prepared": {
+      "attempt": "mozilla-full-prepared-11-throughput",
+      "candidate_over_baseline": 1.0003435164042833,
+      "co_timed_reference_ratio": 0.9977713936861252,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9985808968965758,
+        "throughput_ratio_geomean": 1.0014211198189695,
+        "ci95": [
+          0.9937178289471464,
+          1.0031191175128304
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.006981467377506981
+    }
+  },
+  "targets": [
+    "nci-64k-prepared",
+    "osdb-64k-prepared",
+    "mozilla-64k-prepared"
+  ],
+  "controls": [
+    "nci-64k-cold",
+    "x-ray-64k-prepared",
+    "mozilla-full-prepared"
+  ]
+}
