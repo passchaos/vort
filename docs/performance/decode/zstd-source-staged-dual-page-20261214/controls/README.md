@@ -33,8 +33,10 @@ qualified and rejected windows remain in the archive.
 The measured baseline includes bounded history matches.
 A port onto the independent history-only candidate is
 available for direct production-baseline comparison.
-ReleaseSafe portability and pinned differential checks
-for `a7e2e4b` continue separately.
+For `a7e2e4b`, ReleaseSafe Source portability passes all
+17 steps and 264 native and i386 tests, with successful
+WASI execution. The pinned Source/sink differential passes
+all 11 steps. [Validation receipts](../validation/raw.tar.xz)
 
 ```sh
 epoch=docs/performance/decode/zstd-source-staged-dual-page-20261214/controls

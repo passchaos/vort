@@ -1,0 +1,480 @@
+{
+  "buffered-history/zstd/x-ray/full/3": {
+    "direct_copy_sites": {
+      "12aabdf zstd_source_sink_compare.main+0x87f": 1,
+      "13174e9 zstd_source_sink_compare.Transfer.read+0x49": 224,
+      "1317550 zstd_source_sink_compare.Transfer.write+0x50": 275,
+      "13343ca zstd.source.sink_decode.Decoder(zstd.source.decode_api.Facade(zstd.SourceDecodeSupport),zstd.NativeDictionary,(function 'validatePrefixDictionary')).drive__anon_72778+0x3dba": 1,
+      "1350229 zstd.source.compressed_block.prepare__anon_74932+0x5c9": 6,
+      "135028f zstd.source.compressed_block.prepare__anon_74932+0x62f": 3,
+      "1351e03 zstd.source.compressed_block.prepare__anon_74932+0x21a3": 3,
+      "1351e33 zstd.source.compressed_block.prepare__anon_74932+0x21d3": 6,
+      "13528f3 zstd.source.compressed_block.prepare__anon_74932+0x2c93": 4,
+      "1352930 zstd.source.compressed_block.prepare__anon_74932+0x2cd0": 8,
+      "1352a57 zstd.source.compressed_block.prepare__anon_74932+0x2df7": 2,
+      "1352ace zstd.source.compressed_block.prepare__anon_74932+0x2e6e": 5,
+      "1352bde zstd.source.compressed_block.prepare__anon_74932+0x2f7e": 2,
+      "1352c87 zstd.source.compressed_block.prepare__anon_74932+0x3027": 3,
+      "1352c9f zstd.source.compressed_block.prepare__anon_74932+0x303f": 5,
+      "1352cb7 zstd.source.compressed_block.prepare__anon_74932+0x3057": 4,
+      "1352db5 zstd.source.compressed_block.prepare__anon_74932+0x3155": 3,
+      "13574f3 zstd.SourceHuffmanCodec.decodeDescription+0x123": 1,
+      "1357558 zstd.SourceHuffmanCodec.decodeDescription+0x188": 1,
+      "1360665 zstd.source.compressed_block.fused_wrap.execute__anon_76833+0x2d5": 1,
+      "1360ac3 zstd.source.compressed_block.fused_wrap.execute__anon_76833+0x733": 27,
+      "1360c37 zstd.source.compressed_block.fused_wrap.execute__anon_76833+0x8a7": 1,
+      "136142e zstd.source.compressed_block.oversize_sequences.execute__anon_76844+0x66e": 78,
+      "1361505 zstd.source.compressed_block.oversize_sequences.execute__anon_76844+0x745": 13,
+      "1361589 zstd.source.compressed_block.oversize_sequences.execute__anon_76844+0x7c9": 1,
+      "13615a7 zstd.source.compressed_block.oversize_sequences.execute__anon_76844+0x7e7": 1,
+      "1362784 zstd_source_sink_compare.Transfer.writeCounted+0x54": 7,
+      "1362821 zstd_source_sink_compare.Transfer.readCounted+0x61": 5,
+      "1362886 io.source.SliceSource.readAt+0x26": 1,
+      "137228a zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeFusedHistory+0x127": 5
+    },
+    "expected_oversize_sequence_samples": [
+      [
+        "zstd.source.compressed_block.oversize_sequences.execute__anon_76844",
+        1504
+      ],
+      [
+        "zstd.SourceHuffmanCodec.decodeResidentSplit",
+        950
+      ],
+      [
+        "compiler_rt.memcpy.memcpyFast",
+        697
+      ],
+      [
+        "zstd.source.compressed_block.fused_wrap.execute__anon_76833",
+        568
+      ],
+      [
+        "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+        318
+      ],
+      [
+        "compiler_rt.memset",
+        208
+      ],
+      [
+        "zstd.decodeFourStreamHuffmanReservoirNative",
+        169
+      ],
+      [
+        "mem.eqlBytes",
+        107
+      ],
+      [
+        "zstd.sequence.fse_builder.buildMapped__anon_72025",
+        60
+      ],
+      [
+        "zstd.decodeLinearZstdHuffmanTree",
+        30
+      ],
+      [
+        "compiler_rt.memmove.memmoveFast",
+        12
+      ],
+      [
+        "zstd.sequence.normalized_counts.parseReader__anon_75380",
+        11
+      ]
+    ],
+    "sample_count": 7854,
+    "sample_count_for_selected_groups": 7681
+  },
+  "buffered-staged/zstd/ooffice/full/3": {
+    "direct_copy_sites": {
+      "12aabdf zstd_source_sink_compare.main+0x87f": 1,
+      "13174e9 zstd_source_sink_compare.Transfer.read+0x49": 91,
+      "1317550 zstd_source_sink_compare.Transfer.write+0x50": 177,
+      "134e57c zstd.decode.history_workspace.Binding.append+0x4c": 60,
+      "1350229 zstd.source.compressed_block.prepare__anon_74932+0x5c9": 2,
+      "135028f zstd.source.compressed_block.prepare__anon_74932+0x62f": 6,
+      "1350e78 zstd.source.compressed_block.prepare__anon_74932+0x1218": 2,
+      "1351e03 zstd.source.compressed_block.prepare__anon_74932+0x21a3": 2,
+      "1351e33 zstd.source.compressed_block.prepare__anon_74932+0x21d3": 14,
+      "13528f3 zstd.source.compressed_block.prepare__anon_74932+0x2c93": 8,
+      "1352930 zstd.source.compressed_block.prepare__anon_74932+0x2cd0": 15,
+      "1352a57 zstd.source.compressed_block.prepare__anon_74932+0x2df7": 3,
+      "1352ace zstd.source.compressed_block.prepare__anon_74932+0x2e6e": 7,
+      "1352bc6 zstd.source.compressed_block.prepare__anon_74932+0x2f66": 1,
+      "1352bde zstd.source.compressed_block.prepare__anon_74932+0x2f7e": 4,
+      "1352c87 zstd.source.compressed_block.prepare__anon_74932+0x3027": 1,
+      "1352c9f zstd.source.compressed_block.prepare__anon_74932+0x303f": 2,
+      "1352cb7 zstd.source.compressed_block.prepare__anon_74932+0x3057": 6,
+      "1352db5 zstd.source.compressed_block.prepare__anon_74932+0x3155": 5,
+      "13574f3 zstd.SourceHuffmanCodec.decodeDescription+0x123": 1,
+      "1357558 zstd.SourceHuffmanCodec.decodeDescription+0x188": 2,
+      "1358348 zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).decodeOversizeStagedBlock+0xf8": 3,
+      "1358b8e zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeOversizeStaged+0x62e": 1,
+      "1358fae zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x24e": 107,
+      "1359445 zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x6e5": 19,
+      "13594b6 zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x756": 2,
+      "13594d7 zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x777": 3,
+      "1359719 zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x9b9": 104,
+      "135972e zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x9ce": 11,
+      "135f1a8 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0x2e8": 121,
+      "135f633 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0x773": 11,
+      "135f68c zstd.source.compressed_block.fused_wrap.execute__anon_76776+0x7cc": 4,
+      "135f6b7 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0x7f7": 2,
+      "135f908 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0xa48": 145,
+      "135f921 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0xa61": 17,
+      "135fa39 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0xb79": 1,
+      "1362784 zstd_source_sink_compare.Transfer.writeCounted+0x54": 7,
+      "1362821 zstd_source_sink_compare.Transfer.readCounted+0x61": 2,
+      "1362886 io.source.SliceSource.readAt+0x26": 3,
+      "136e797 zstd.decodeLinearZstdHuffmanTree+0x13d7": 1,
+      "136f93b zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeBufferedStagedBlock+0x254": 9,
+      "137040e zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeBufferedStagedBlock+0xd27": 5
+    },
+    "expected_oversize_sequence_samples": [
+      [
+        "zstd.source.compressed_block.fused_wrap.execute__anon_76776",
+        1128
+      ],
+      [
+        "compiler_rt.memcpy.memcpyFast",
+        988
+      ],
+      [
+        "zstd.source.compressed_block.oversize_sequences.execute__anon_76486",
+        719
+      ],
+      [
+        "zstd.decodeFourStreamHuffmanReservoirNative",
+        466
+      ],
+      [
+        "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+        245
+      ],
+      [
+        "compiler_rt.memset",
+        155
+      ],
+      [
+        "zstd.sequence.fse_builder.buildMapped__anon_72025",
+        93
+      ],
+      [
+        "mem.eqlBytes",
+        59
+      ],
+      [
+        "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_73795",
+        39
+      ],
+      [
+        "zstd.decodeLinearZstdHuffmanTree",
+        30
+      ],
+      [
+        "zstd.SourceHuffmanCodec.decodeResident",
+        19
+      ],
+      [
+        "compiler_rt.memmove.memmoveFast",
+        17
+      ]
+    ],
+    "sample_count": 6070,
+    "sample_count_for_selected_groups": 5978
+  },
+  "buffered-staged/zstd/sao/full/19": {
+    "direct_copy_sites": {
+      "13174e9 zstd_source_sink_compare.Transfer.read+0x49": 205,
+      "1317550 zstd_source_sink_compare.Transfer.write+0x50": 252,
+      "13313ce zstd.source.sink_decode.Decoder(zstd.source.decode_api.Facade(zstd.SourceDecodeSupport),zstd.NativeDictionary,(function 'validatePrefixDictionary')).drive__anon_72778+0xdbe": 1,
+      "13343ca zstd.source.sink_decode.Decoder(zstd.source.decode_api.Facade(zstd.SourceDecodeSupport),zstd.NativeDictionary,(function 'validatePrefixDictionary')).drive__anon_72778+0x3dba": 1,
+      "134e57c zstd.decode.history_workspace.Binding.append+0x4c": 64,
+      "1350229 zstd.source.compressed_block.prepare__anon_74932+0x5c9": 2,
+      "135028f zstd.source.compressed_block.prepare__anon_74932+0x62f": 11,
+      "1350e78 zstd.source.compressed_block.prepare__anon_74932+0x1218": 3,
+      "1351e03 zstd.source.compressed_block.prepare__anon_74932+0x21a3": 3,
+      "1351e33 zstd.source.compressed_block.prepare__anon_74932+0x21d3": 11,
+      "13528f3 zstd.source.compressed_block.prepare__anon_74932+0x2c93": 19,
+      "1352930 zstd.source.compressed_block.prepare__anon_74932+0x2cd0": 12,
+      "1352a57 zstd.source.compressed_block.prepare__anon_74932+0x2df7": 10,
+      "1352ace zstd.source.compressed_block.prepare__anon_74932+0x2e6e": 5,
+      "1352bc6 zstd.source.compressed_block.prepare__anon_74932+0x2f66": 1,
+      "1352bde zstd.source.compressed_block.prepare__anon_74932+0x2f7e": 5,
+      "1352c87 zstd.source.compressed_block.prepare__anon_74932+0x3027": 3,
+      "1352c9f zstd.source.compressed_block.prepare__anon_74932+0x303f": 4,
+      "1352cb7 zstd.source.compressed_block.prepare__anon_74932+0x3057": 8,
+      "1352db5 zstd.source.compressed_block.prepare__anon_74932+0x3155": 3,
+      "13532e4 zstd.source.compressed_block.execute.finishAndCommit__anon_75425+0x334": 37,
+      "1354fa0 zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint+0xc90": 78,
+      "13574f3 zstd.SourceHuffmanCodec.decodeDescription+0x123": 1,
+      "1357558 zstd.SourceHuffmanCodec.decodeDescription+0x188": 4,
+      "1358b8e zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeOversizeStaged+0x62e": 7,
+      "1358fae zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x24e": 47,
+      "1359719 zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x9b9": 132,
+      "135972e zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x9ce": 6,
+      "135f1a8 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0x2e8": 90,
+      "135f633 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0x773": 1,
+      "135f908 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0xa48": 450,
+      "135f921 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0xa61": 40,
+      "1362784 zstd_source_sink_compare.Transfer.writeCounted+0x54": 5,
+      "1362821 zstd_source_sink_compare.Transfer.readCounted+0x61": 2,
+      "1362886 io.source.SliceSource.readAt+0x26": 2,
+      "136c30f zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed+0x5f": 4,
+      "136c58a zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed+0x2da": 98,
+      "136d097 zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed+0xde7": 339,
+      "136d0b3 zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed+0xe03": 35,
+      "136e797 zstd.decodeLinearZstdHuffmanTree+0x13d7": 1,
+      "136f93b zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeBufferedStagedBlock+0x254": 15,
+      "137040e zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeBufferedStagedBlock+0xd27": 4
+    },
+    "expected_oversize_sequence_samples": [
+      [
+        "compiler_rt.memcpy.memcpyFast",
+        2021
+      ],
+      [
+        "zstd.source.compressed_block.fused_wrap.execute__anon_76776",
+        1332
+      ],
+      [
+        "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed",
+        1182
+      ],
+      [
+        "zstd.decodeFourStreamHuffmanReservoirNative",
+        344
+      ],
+      [
+        "zstd.source.compressed_block.oversize_sequences.execute__anon_76486",
+        333
+      ],
+      [
+        "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+        289
+      ],
+      [
+        "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+        227
+      ],
+      [
+        "compiler_rt.memset",
+        188
+      ],
+      [
+        "zstd.sequence.fse_builder.buildMapped__anon_72025",
+        99
+      ],
+      [
+        "mem.eqlBytes",
+        95
+      ],
+      [
+        "zstd.decodeLinearZstdHuffmanTree",
+        31
+      ],
+      [
+        "compiler_rt.memmove.memmoveFast",
+        25
+      ]
+    ],
+    "sample_count": 8824,
+    "sample_count_for_selected_groups": 8728
+  },
+  "buffered-staged/zstd/x-ray/full/19": {
+    "direct_copy_sites": {
+      "13174e9 zstd_source_sink_compare.Transfer.read+0x49": 222,
+      "1317550 zstd_source_sink_compare.Transfer.write+0x50": 358,
+      "13343ad zstd.source.sink_decode.Decoder(zstd.source.decode_api.Facade(zstd.SourceDecodeSupport),zstd.NativeDictionary,(function 'validatePrefixDictionary')).drive__anon_72778+0x3d9d": 1,
+      "134e57c zstd.decode.history_workspace.Binding.append+0x4c": 92,
+      "1350229 zstd.source.compressed_block.prepare__anon_74932+0x5c9": 1,
+      "135028f zstd.source.compressed_block.prepare__anon_74932+0x62f": 7,
+      "1350e78 zstd.source.compressed_block.prepare__anon_74932+0x1218": 3,
+      "1350f31 zstd.source.compressed_block.prepare__anon_74932+0x12d1": 1,
+      "1351e03 zstd.source.compressed_block.prepare__anon_74932+0x21a3": 2,
+      "1351e33 zstd.source.compressed_block.prepare__anon_74932+0x21d3": 7,
+      "13528f3 zstd.source.compressed_block.prepare__anon_74932+0x2c93": 11,
+      "1352930 zstd.source.compressed_block.prepare__anon_74932+0x2cd0": 12,
+      "1352a57 zstd.source.compressed_block.prepare__anon_74932+0x2df7": 3,
+      "1352ace zstd.source.compressed_block.prepare__anon_74932+0x2e6e": 3,
+      "1352bc6 zstd.source.compressed_block.prepare__anon_74932+0x2f66": 2,
+      "1352bde zstd.source.compressed_block.prepare__anon_74932+0x2f7e": 2,
+      "1352c87 zstd.source.compressed_block.prepare__anon_74932+0x3027": 3,
+      "1352c9f zstd.source.compressed_block.prepare__anon_74932+0x303f": 3,
+      "1352cb7 zstd.source.compressed_block.prepare__anon_74932+0x3057": 2,
+      "1352db5 zstd.source.compressed_block.prepare__anon_74932+0x3155": 6,
+      "13532e4 zstd.source.compressed_block.execute.finishAndCommit__anon_75425+0x334": 36,
+      "1354fa0 zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint+0xc90": 6,
+      "13574f3 zstd.SourceHuffmanCodec.decodeDescription+0x123": 1,
+      "1357558 zstd.SourceHuffmanCodec.decodeDescription+0x188": 2,
+      "1358348 zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).decodeOversizeStagedBlock+0xf8": 6,
+      "1358b8e zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeOversizeStaged+0x62e": 20,
+      "1358fae zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x24e": 359,
+      "13594b6 zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x756": 7,
+      "1359719 zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x9b9": 1115,
+      "135972e zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x9ce": 105,
+      "135f1a8 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0x2e8": 50,
+      "135f633 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0x773": 1,
+      "135f68c zstd.source.compressed_block.fused_wrap.execute__anon_76776+0x7cc": 8,
+      "135f908 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0xa48": 127,
+      "135f921 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0xa61": 9,
+      "1362784 zstd_source_sink_compare.Transfer.writeCounted+0x54": 6,
+      "1362821 zstd_source_sink_compare.Transfer.readCounted+0x61": 1,
+      "1362886 io.source.SliceSource.readAt+0x26": 1,
+      "136c30f zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed+0x5f": 2,
+      "136c58a zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed+0x2da": 204,
+      "136d017 zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed+0xd67": 2,
+      "136d097 zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed+0xde7": 576,
+      "136d0b3 zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed+0xe03": 45,
+      "136d641 zstd.decodeLinearZstdHuffmanTree+0x281": 1,
+      "137040e zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeBufferedStagedBlock+0xd27": 2
+    },
+    "expected_oversize_sequence_samples": [
+      [
+        "compiler_rt.memcpy.memcpyFast",
+        3433
+      ],
+      [
+        "zstd.source.compressed_block.oversize_sequences.execute__anon_76486",
+        2725
+      ],
+      [
+        "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed",
+        2179
+      ],
+      [
+        "zstd.source.compressed_block.fused_wrap.execute__anon_76776",
+        579
+      ],
+      [
+        "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+        304
+      ],
+      [
+        "zstd.decodeFourStreamHuffmanReservoirNative",
+        231
+      ],
+      [
+        "compiler_rt.memset",
+        229
+      ],
+      [
+        "mem.eqlBytes",
+        107
+      ],
+      [
+        "zstd.sequence.fse_builder.buildMapped__anon_72025",
+        62
+      ],
+      [
+        "zstd.source.literal_stream.Stream(zstd.SourceHuffmanCodec).copyNextDisjoint",
+        31
+      ],
+      [
+        "zstd.decodeLinearZstdHuffmanTree",
+        15
+      ],
+      [
+        "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_73795",
+        10
+      ]
+    ],
+    "sample_count": 14409,
+    "sample_count_for_selected_groups": 14274
+  },
+  "buffered-staged/zstd/x-ray/full/3": {
+    "direct_copy_sites": {
+      "13174e9 zstd_source_sink_compare.Transfer.read+0x49": 199,
+      "1317550 zstd_source_sink_compare.Transfer.write+0x50": 284,
+      "13343ad zstd.source.sink_decode.Decoder(zstd.source.decode_api.Facade(zstd.SourceDecodeSupport),zstd.NativeDictionary,(function 'validatePrefixDictionary')).drive__anon_72778+0x3d9d": 1,
+      "134e57c zstd.decode.history_workspace.Binding.append+0x4c": 62,
+      "134e59b zstd.decode.history_workspace.Binding.append+0x6b": 1,
+      "1350229 zstd.source.compressed_block.prepare__anon_74932+0x5c9": 3,
+      "135028f zstd.source.compressed_block.prepare__anon_74932+0x62f": 8,
+      "1350e78 zstd.source.compressed_block.prepare__anon_74932+0x1218": 1,
+      "1351e03 zstd.source.compressed_block.prepare__anon_74932+0x21a3": 3,
+      "1351e33 zstd.source.compressed_block.prepare__anon_74932+0x21d3": 5,
+      "13528f3 zstd.source.compressed_block.prepare__anon_74932+0x2c93": 4,
+      "1352930 zstd.source.compressed_block.prepare__anon_74932+0x2cd0": 11,
+      "1352a57 zstd.source.compressed_block.prepare__anon_74932+0x2df7": 2,
+      "1352ace zstd.source.compressed_block.prepare__anon_74932+0x2e6e": 2,
+      "1352bc6 zstd.source.compressed_block.prepare__anon_74932+0x2f66": 1,
+      "1352bde zstd.source.compressed_block.prepare__anon_74932+0x2f7e": 6,
+      "1352c87 zstd.source.compressed_block.prepare__anon_74932+0x3027": 3,
+      "1352c9f zstd.source.compressed_block.prepare__anon_74932+0x303f": 1,
+      "1352cb7 zstd.source.compressed_block.prepare__anon_74932+0x3057": 2,
+      "1352db5 zstd.source.compressed_block.prepare__anon_74932+0x3155": 6,
+      "1357558 zstd.SourceHuffmanCodec.decodeDescription+0x188": 2,
+      "1358348 zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).decodeOversizeStagedBlock+0xf8": 1,
+      "1358b8e zstd.source.compressed_block.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeOversizeStaged+0x62e": 12,
+      "1358fae zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x24e": 262,
+      "1359445 zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x6e5": 189,
+      "13594b6 zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x756": 1,
+      "1359719 zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x9b9": 344,
+      "135972e zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0x9ce": 44,
+      "13598ab zstd.source.compressed_block.oversize_sequences.execute__anon_76486+0xb4b": 1,
+      "1359996 zstd.source.compressed_block.oversize_literals.StagedLayout.finish+0x96": 2,
+      "135f1a8 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0x2e8": 4,
+      "135f633 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0x773": 2,
+      "135f908 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0xa48": 7,
+      "135f921 zstd.source.compressed_block.fused_wrap.execute__anon_76776+0xa61": 1,
+      "1362784 zstd_source_sink_compare.Transfer.writeCounted+0x54": 7,
+      "1362821 zstd_source_sink_compare.Transfer.readCounted+0x61": 4,
+      "136d641 zstd.decodeLinearZstdHuffmanTree+0x281": 1,
+      "136e797 zstd.decodeLinearZstdHuffmanTree+0x13d7": 1,
+      "136f93b zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeBufferedStagedBlock+0x254": 1
+    },
+    "expected_oversize_sequence_samples": [
+      [
+        "zstd.source.compressed_block.oversize_sequences.execute__anon_76486",
+        2125
+      ],
+      [
+        "compiler_rt.memcpy.memcpyFast",
+        1491
+      ],
+      [
+        "zstd.SourceHuffmanCodec.decodeResidentSplit",
+        947
+      ],
+      [
+        "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+        313
+      ],
+      [
+        "compiler_rt.memset",
+        210
+      ],
+      [
+        "zstd.decodeFourStreamHuffmanReservoirNative",
+        144
+      ],
+      [
+        "mem.eqlBytes",
+        111
+      ],
+      [
+        "zstd.sequence.fse_builder.buildMapped__anon_72025",
+        72
+      ],
+      [
+        "zstd.source.compressed_block.fused_wrap.execute__anon_76776",
+        34
+      ],
+      [
+        "zstd.decodeLinearZstdHuffmanTree",
+        26
+      ],
+      [
+        "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_73795",
+        18
+      ],
+      [
+        "compiler_rt.memmove.memmoveFast",
+        14
+      ]
+    ],
+    "sample_count": 8694,
+    "sample_count_for_selected_groups": 8520
+  }
+}
