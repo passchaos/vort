@@ -1,0 +1,20 @@
+{
+  "adopted": false,
+  "archive_bytes": 1367464,
+  "archive_files": 1550,
+  "archive_sha256": "8e3fd53b7e60c2e90bf0f94a5836500044fd2eccd418b697f276f5bd8a2f4818",
+  "causal_codegen_attribution": false,
+  "compact_pilot_complete": true,
+  "complete_replay": true,
+  "full144_completed": false,
+  "inline_pilot_complete": false,
+  "negative_tests": 18,
+  "original_files_unchanged": 1548,
+  "qualified_windows": 13,
+  "raw_children": 1344,
+  "rejected_windows": 15,
+  "schema": "vort.zstd.batch8-followup-final-verification.v1",
+  "sources_tests_builds_probes_or_signals_executed": false,
+  "system_time": "2026-12-14T21:53:52+08:00",
+  "windows": 28
+}

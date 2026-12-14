@@ -1,0 +1,110 @@
+{
+  "builds_tests_or_samples_run": false,
+  "causal_codegen_attribution": false,
+  "generated_at": "2026-12-14T21:48:42.249229+08:00",
+  "observer_cpu": 0,
+  "schema": "vort.zstd.batch8-followup-identities.v1",
+  "sources_modified": false,
+  "topology": {
+    "11": [
+      3,
+      11
+    ],
+    "13": [
+      5,
+      13
+    ],
+    "2": [
+      2,
+      10
+    ],
+    "4": [
+      4,
+      12
+    ],
+    "6": [
+      6,
+      14
+    ]
+  },
+  "variants": {
+    "batch8-compact": {
+      "base_revision": "e3675c84be80c47b160daaff8cefd9b56c00abd8",
+      "baseline_equivalence_command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "8e9f46beab8d882ebae7aa49990653bcabe65f70",
+        "e3675c84be80c47b160daaff8cefd9b56c00abd8",
+        "--",
+        "src",
+        "tools",
+        "build",
+        "build.zig",
+        "build.zig.zon"
+      ],
+      "baseline_equivalence_exit": 0,
+      "baseline_probe_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c",
+      "baseline_revision": "8e9f46beab8d882ebae7aa49990653bcabe65f70",
+      "checkout": "/home/passchaos/project-z/vort-zstd-native-batch8-compact-20261214",
+      "codegen_binding": "Original ready facts bound to this exact validation candidate/source; no fresh disassembly or causal performance proof",
+      "executable_sha256": "a7202419a624ca3981a3bba85aefca37902e4ced1f417ba9ea28c0d6911e2556",
+      "pilot": "/tmp/vort-zstd-native-batch8-compact-pilot.sc4izy57",
+      "ready_codegen_metadata_sha256": "d57afeb2534131d3ead0c8a0dc371b0800d488f2926c2e07eb2ce425b9a028cb",
+      "reference_sha256": "ff67de9643e7cc0ce88265af3a6f4503c09ef107c094186980484751914ac9c8",
+      "source": "/tmp/vort-zstd-native-batch8-compact.aizw31bi",
+      "source_patch_sha256": "96b10339cdefac3bd914f10e33841dc8fba7f896984b814ae0c57cb01e8d6a28",
+      "source_registry_digest": "7bb55637ea1dd364294cb2ff8ae21a67ce5a6a591f66ed174fea7557688166d6",
+      "source_registry_files_verified_live": 2472,
+      "source_snapshots_sha256": {
+        "src/zstd.zig": "2ff9c960570873424113a8e3cd2821533d5d5253f8d9057fcfc09a7a7b69b5b0",
+        "src/zstd/sequence/fse_builder.zig": "0905078afbb8965910bbcc132158c0b8aea6cb7b7e90f57af41faa233550fc4e",
+        "src/zstd/sequence/large/fse_table.zig": "c247074704c38ce8f6e511ed487a246c8a1b2b6524e4dbdb3b814ec218d0e25d",
+        "src/zstd/sequence/native_batch.zig": "925215388b94cd5d5555b351477d9b5904adee498b66edb12b22e4a75b5ce51b",
+        "src/zstd/sequence/native_batch_fixtures/literals-12000.frame.hex": "510cedfd8ce0ff938e45b5c9e2a84f940cb4382b872bdf192c7ed33f98dfca0b",
+        "src/zstd/sequence/native_batch_fixtures/literals-32768.frame.hex": "022fa35ac95c1c63bcfea49f7763adf5d618c2a54982fbd3193826655003aef1",
+        "src/zstd/sequence/native_batch_tests.zig": "d6be382a2e2f722fcb25e0c7ecab403fe9b619ff17408d74e6c4cf61c2e51826",
+        "src/zstd/sequence/normalized_counts.zig": "11c3fde15c25f036a5b3fe63f707dd147bc6245907a5b3fc98f0f68fbd6d63f6",
+        "src/zstd/sequence/small/compact_no_low.zig": "5607069fc78a01a88f3e0a5bde2195365419ed0defa889086f0197b81f01ea32"
+      },
+      "validation": "/tmp/vort-zstd-batch8-compact-validation.ix4lndez"
+    },
+    "batch8-inline": {
+      "base_revision": "e3675c84be80c47b160daaff8cefd9b56c00abd8",
+      "baseline_equivalence_command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "8e9f46beab8d882ebae7aa49990653bcabe65f70",
+        "e3675c84be80c47b160daaff8cefd9b56c00abd8",
+        "--",
+        "src",
+        "tools",
+        "build",
+        "build.zig",
+        "build.zig.zon"
+      ],
+      "baseline_equivalence_exit": 0,
+      "baseline_probe_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c",
+      "baseline_revision": "8e9f46beab8d882ebae7aa49990653bcabe65f70",
+      "checkout": "/home/passchaos/project-z/vort-zstd-native-batch8-inline-20261214",
+      "codegen_binding": "Original ready facts bound to this exact validation candidate/source; no fresh disassembly or causal performance proof",
+      "executable_sha256": "1a0978a3b780d3017f3dbd8f0e8b382f58b30c78157fdd92944267e61992c13a",
+      "pilot": "/tmp/vort-zstd-native-batch8-inline-pilot.p3hai833",
+      "ready_codegen_metadata_sha256": "03651458886e1c8316cde1d75dc8d84f9ecf6b32273fba37a49bb5ebaad902fc",
+      "reference_sha256": "ff67de9643e7cc0ce88265af3a6f4503c09ef107c094186980484751914ac9c8",
+      "source": "/tmp/vort-zstd-native-batch8-inline.o5tudspb",
+      "source_patch_sha256": "641695f36340d8aff9c879402d751fa24918dde5112e3a6a9f4906a0d7ebb225",
+      "source_registry_digest": "27f5c3ce70b7f904231a9e35fa7e66989966d18fa93b10e88b2a2d71d68b4a52",
+      "source_registry_files_verified_live": 2472,
+      "source_snapshots_sha256": {
+        "src/zstd.zig": "f23cb62a739d06b8b76f09e1d32fcce6bfd1c75ef916a4c0dfb7094febe99bcc",
+        "src/zstd/sequence/native_batch.zig": "40a6cb332986413d786de741e9235694e4cdc7b683b3d8c549584836c1833ddc",
+        "src/zstd/sequence/native_batch_fixtures/literals-12000.frame.hex": "510cedfd8ce0ff938e45b5c9e2a84f940cb4382b872bdf192c7ed33f98dfca0b",
+        "src/zstd/sequence/native_batch_fixtures/literals-32768.frame.hex": "022fa35ac95c1c63bcfea49f7763adf5d618c2a54982fbd3193826655003aef1",
+        "src/zstd/sequence/native_batch_tests.zig": "30612dee1618ce9749c5ee37d979ccf6168cf2ddec8dfa63e0798c305440591a"
+      },
+      "validation": "/tmp/vort-zstd-batch8-inline-validation.pttvvgk_"
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "cases": [
+    {
+      "name": "raw child digest drift",
+      "reason": "Raw digest drift: pilot/batch8-inline/sao-full-cold-11-throughput/pair0-base-0.json",
+      "rejected": true
+    },
+    {
+      "name": "missing raw child",
+      "reason": "Missing or extra raw member",
+      "rejected": true
+    },
+    {
+      "name": "missing PMU validator dependency",
+      "reason": "Missing or extra raw member",
+      "rejected": true
+    },
+    {
+      "name": "disabled full_output_per_batch",
+      "reason": "Validation missing: full_output_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "disabled guards_per_batch",
+      "reason": "Validation missing: guards_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "disabled every_iteration_count",
+      "reason": "Validation missing: every_iteration_count",
+      "rejected": true
+    },
+    {
+      "name": "disabled input_unchanged_per_batch",
+      "reason": "Validation missing: input_unchanged_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "observer CPU promoted to benchmark",
+      "reason": "Wrong benchmark CPU",
+      "rejected": true
+    },
+    {
+      "name": "executable identity replaced",
+      "reason": "Benchmark executable changed",
+      "rejected": true
+    },
+    {
+      "name": "inner pair dropped",
+      "reason": "Dropped or extra pairs",
+      "rejected": true
+    },
+    {
+      "name": "foreign reference mapping added",
+      "reason": "Mixed reference library closure",
+      "rejected": true
+    },
+    {
+      "name": "changed winner",
+      "reason": "Window summary / least-delayed selection / bootstrap changed: sao-full-cold-11-throughput",
+      "rejected": true
+    },
+    {
+      "name": "changed bootstrap",
+      "reason": "Window summary / least-delayed selection / bootstrap changed: sao-full-cold-11-throughput",
+      "rejected": true
+    },
+    {
+      "name": "SMT-rejected inline row promoted",
+      "reason": "Unqualified row was promoted or retries omitted",
+      "rejected": true
+    },
+    {
+      "name": "fabricated complete inline aggregate",
+      "reason": "A complete inline aggregate was fabricated",
+      "rejected": true
+    },
+    {
+      "name": "X-ray control reclassified as target",
+      "reason": "Frozen targets/control classification changed",
+      "rejected": true
+    },
+    {
+      "name": "inline/compact executable scopes mixed",
+      "reason": "Independent measured executable changed",
+      "rejected": true
+    },
+    {
+      "name": "revision-two test fix expanded",
+      "reason": "Source snapshot changed",
+      "rejected": true
+    }
+  ],
+  "passed": 18,
+  "semantic_checks_bypass_outer_digest_gate": true,
+  "source_or_probe_executions": 0,
+  "unexpected_acceptances": 0
+}
