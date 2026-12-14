@@ -311,6 +311,14 @@ one sequence loop lowers text growth to 4.984%. The compact variant
 improves nine focused conditions by 12.00%. Two complete full-file
 matrices measure 2.72% and 2.08% gains. It remains experimental.
 
+## Zstd fused Source reverse sequence window, 2026-12-14
+
+The [persistent word trial](decode/zstd-source-sequence-window-20261214/README.md)
+retains unused reverse bits across sequences. Four buffered-history
+conditions reach 0.96906x and four buffered-staging conditions reach
+0.99748x. Co-timed libzstd reaches 1.00933x and 0.99014x respectively.
+The 127-test Debug Source gate passes. The patch stays experimental.
+
 ## Zstd Source oversized Huffman literal span traversal, 2026-12-14
 
 The [sequential literal-span trial](decode/zstd-source-huffman-spans-20261214/README.md)
