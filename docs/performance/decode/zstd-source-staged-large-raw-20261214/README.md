@@ -33,8 +33,20 @@ outer pairs. Five rows qualify on CPU 10 and two on CPU 13.
 The seven-row geometric mean rises from 477.58 to 497.48
 MiB/s, or 1.04166x [1.03760, 1.04564]. Read and write
 callback counts and byte totals match on all seven controls.
-This pilot compares the trial directly to `a7e2e4b`. The
-full buffered-staged matrix is queued. [Exact estimates](aggregate.json)
+This pilot compares the trial directly to `a7e2e4b`.
+[Exact estimates](aggregate.json)
+
+## Full-file matrix
+
+All 24 frozen Silesia wires qualify on CPU 15. The same
+baseline moves from 666.51 to 676.65 MiB/s geometrically,
+or 1.01521x [1.01043, 1.02011], reaching 60.44% of libzstd.
+The lowest point is `ooffice` L19 at 0.98013x.
+`sao` L19 reaches 1.20278x, `x-ray` L19 reaches
+1.07522x, and `mozilla` L19 reaches 1.03953x.
+The full-file geometric mean stays below the 3% adoption
+threshold. The candidate remains experimental.
+[Full-file estimates](full/aggregate.json)
 
 ## Cycle samples from the baseline
 
@@ -65,4 +77,9 @@ tar -xJf "$epoch/raw.tar.xz" -C "$copy"
 bash "$copy/replay.sh"
 cmp "$copy/aggregate.json" "$epoch/aggregate.json"
 cmp "$copy/copy-sites.json" "$epoch/copy-sites.json"
+(cd "$epoch/full" && sha256sum -c SHA256SUMS)
+full=$(mktemp -d)
+tar -xJf "$epoch/full/raw.tar.xz" -C "$full"
+bash "$full/replay.sh"
+cmp "$full/aggregate.json" "$epoch/full/aggregate.json"
 ```
