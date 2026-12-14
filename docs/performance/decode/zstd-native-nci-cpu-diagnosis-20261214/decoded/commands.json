@@ -1,0 +1,41 @@
+[
+  {
+    "draw": 0,
+    "argv": [
+      "perf",
+      "script",
+      "-G",
+      "-i",
+      "/tmp/vort-zstd-nci-cpu-diagnosis.0rzfrti5/draw0.data",
+      "-F",
+      "period,ip,sym,dso"
+    ],
+    "exit": 0
+  },
+  {
+    "draw": 1,
+    "argv": [
+      "perf",
+      "script",
+      "-G",
+      "-i",
+      "/tmp/vort-zstd-nci-cpu-diagnosis.0rzfrti5/draw1.data",
+      "-F",
+      "period,ip,sym,dso"
+    ],
+    "exit": 0
+  },
+  {
+    "draw": 2,
+    "argv": [
+      "perf",
+      "script",
+      "-G",
+      "-i",
+      "/tmp/vort-zstd-nci-cpu-diagnosis.0rzfrti5/draw2.data",
+      "-F",
+      "period,ip,sym,dso"
+    ],
+    "exit": 0
+  }
+]

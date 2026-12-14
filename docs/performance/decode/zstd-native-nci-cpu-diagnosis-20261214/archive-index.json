@@ -1,0 +1,172 @@
+{
+  "files": {
+    "decoded/commands.json": {
+      "bytes": 642,
+      "sha256": "63cf79ef0fc5e48e3122858c6384d1564071db5b73f665b469b3c40ea74cb70f"
+    },
+    "decoded/draw0.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "decoded/draw0.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "decoded/draw0.txt": {
+      "bytes": 224431,
+      "sha256": "79171f46bbd1c0a899a5e620c6a677a2d1a8d5332647ba04c27d9e035e2ee801"
+    },
+    "decoded/draw1.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "decoded/draw1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "decoded/draw1.txt": {
+      "bytes": 219550,
+      "sha256": "e5e601d293c02ed9834ad88b2bc4337846b05f09bc6bac2f6eb2cedfbc416c65"
+    },
+    "decoded/draw2.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "decoded/draw2.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "decoded/draw2.txt": {
+      "bytes": 219898,
+      "sha256": "56143c6814cd558a301cd490b9252fb49b44c351ed58e739156238b3ac320671"
+    },
+    "helpers/evidence.py": {
+      "bytes": 11147,
+      "sha256": "99964c4902808177fc9bd8346aa98fc94767d3efb2fdc6aa9b5f8663b15e5458"
+    },
+    "helpers/fixtures.py": {
+      "bytes": 6248,
+      "sha256": "a05d1bdec9ef3c17bfe81c4dcad0c2b1a127b392ccbbf5fc50f39104a0d6e0b4"
+    },
+    "helpers/matrix.py": {
+      "bytes": 15602,
+      "sha256": "6fe4d34d115f5dc38e98e8b72fd528d76e9da38c98552de89cdc0a99fab21ae9"
+    },
+    "helpers/pmu_evidence.py": {
+      "bytes": 4600,
+      "sha256": "94b4eb5dcaf25cf446e8c56faf823246aec5aaa841f34d6dc3aef2f8f140a9e0"
+    },
+    "origin/draw0.command.json": {
+      "bytes": 694,
+      "sha256": "c8a1ba94c940c12b0d6e1ffd5bfc8a0f5fa85848c01a824ee148c62286542571"
+    },
+    "origin/draw0.data": {
+      "bytes": 511264,
+      "sha256": "0a3f491d75ca1583e3b751ff5f77a64a29d3e5a8c15a7609cedc57060ab02f62"
+    },
+    "origin/draw0.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "origin/draw0.json": {
+      "bytes": 4672,
+      "sha256": "270e4508f517b0af8bc27ab4812e0a941add6f99c44b3560513e793f1e7bb3b3"
+    },
+    "origin/draw0.log": {
+      "bytes": 161,
+      "sha256": "f9fd9c0d64f0c7b00fb737ea346c00819ef4935c66c380452e6960f8ca847dca"
+    },
+    "origin/draw1.command.json": {
+      "bytes": 694,
+      "sha256": "154a6cb5a69c210ceabaabd62b1c18c247b715700ca9f23493d247a50fee611f"
+    },
+    "origin/draw1.data": {
+      "bytes": 501400,
+      "sha256": "638e874ef9af5cee1807b9699f170dc86f8613cf459f0139abbe36973194c506"
+    },
+    "origin/draw1.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "origin/draw1.json": {
+      "bytes": 4672,
+      "sha256": "4be47b5c505094e008dd8522883bc35497c61aa778c6170bc8beeb27330a534c"
+    },
+    "origin/draw1.log": {
+      "bytes": 161,
+      "sha256": "391abbd17310978a4b6a86bcace6983d2d2d2d96fc4dd796a7df78fde2a1a209"
+    },
+    "origin/draw2.command.json": {
+      "bytes": 694,
+      "sha256": "76393d6ed591e372d6bd9004aea405a46996fcfec90cf47a87ee21607a60e08e"
+    },
+    "origin/draw2.data": {
+      "bytes": 502560,
+      "sha256": "2578c96cbbae3e42c05507d7c6cfc4fba8426b7048659896b73383d15eb41319"
+    },
+    "origin/draw2.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "origin/draw2.json": {
+      "bytes": 4670,
+      "sha256": "17ce4940a4cfba7feca617b3fffc568c8201e7910a91dd642f395ea7a480da5a"
+    },
+    "origin/draw2.log": {
+      "bytes": 161,
+      "sha256": "0c99b9a431085c058ba8587c93c1f5df5d1c31f23aec136cff9b7fd47ee38ccd"
+    },
+    "origin/frozen.json": {
+      "bytes": 503240,
+      "sha256": "637badafeff53f983b3acdf6337ac43321f28127a1ff2f4db3b511f4e57a2263"
+    },
+    "origin/identity-after.json": {
+      "bytes": 320,
+      "sha256": "3c34cbbf3f7799fe0636e9124521c34a3cc0f01cdfd607697893160c3cc9cbf9"
+    },
+    "origin/identity-before.json": {
+      "bytes": 320,
+      "sha256": "3c34cbbf3f7799fe0636e9124521c34a3cc0f01cdfd607697893160c3cc9cbf9"
+    },
+    "origin/launch.json": {
+      "bytes": 182,
+      "sha256": "bcf595449a8e03ece0aed0e9966ef548af5ae7eba79a5072546b86aee357ae58"
+    },
+    "origin/metadata-census.json": {
+      "bytes": 2544,
+      "sha256": "15b1ad3715845ae03a5974864fdc3370c40c14b267caae05d8a41f5f54cc3909"
+    },
+    "origin/plan.json": {
+      "bytes": 1130,
+      "sha256": "b2f7c255e9b41bf679b3a04c27064b93707d9a2f23f26a2624aebf9db3a25af6"
+    },
+    "origin/run.command.json": {
+      "bytes": 87,
+      "sha256": "86713144d31b6f7980d8cc79fb76ed4810d1ddfdd5401d14d40342a8ffa1cf17"
+    },
+    "origin/run.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "origin/run.log": {
+      "bytes": 60,
+      "sha256": "0367dff157faa80bc746263dd37d8f20d9222f46f28083f8133cbcf6c3e1c01b"
+    },
+    "origin/run.py": {
+      "bytes": 2797,
+      "sha256": "2ece4a12c2b40f3661914898fc65372a6472241a9de5edd30c5a26a9422aca5a"
+    },
+    "origin/state.json": {
+      "bytes": 1250,
+      "sha256": "da44599237ede1b1eaeb0dab88b00f220fe02eb1d72503d9c36bffee5c5486ce"
+    },
+    "supplied-exact-self.json": {
+      "bytes": 31466,
+      "sha256": "e2f0f70b40bfeebdc922b23b34f15cfe62e155044e1c67a6fce4e835114036fc"
+    }
+  },
+  "historical_perf_binary_library_or_corpus_required_for_replay": false,
+  "no_new_sampling": true,
+  "schema": "vort.zstd.nci-exact-ip-raw.v1",
+  "scope": "Three fixed draws, raw sample IP self periods; no acceptance/IPC/rank/memory inference"
+}

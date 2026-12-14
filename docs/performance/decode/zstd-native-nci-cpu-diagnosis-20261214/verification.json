@@ -1,0 +1,23 @@
+{
+  "archive_bytes": 152512,
+  "archive_files": 41,
+  "archive_sha256": "ca97753ed91deeaca60ec0c7b07dd7ec1e19b0acabe328697e26704c752e24d6",
+  "complete_replay": true,
+  "counts": {
+    "actual_ip_symbol_rows": [
+      383,
+      385,
+      390
+    ],
+    "all_samples": 4436,
+    "draws": 3,
+    "vort_binary_samples": 2707
+  },
+  "independent_negative_test_framework_added": false,
+  "new_source_probe_build_record_signal_executions": 0,
+  "original_files_unchanged": 41,
+  "pure_replay_exit": 0,
+  "schema": "vort.zstd.static-cpu-evidence-verification.v1",
+  "scope": "zstd-native-nci-cpu-diagnosis-20261214",
+  "system_time": "2026-12-15T00:00:54+08:00"
+}

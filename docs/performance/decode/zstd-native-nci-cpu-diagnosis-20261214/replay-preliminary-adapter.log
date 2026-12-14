@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-native-nci-cpu-diagnosis-20261214/replay.py", line 167, in <module>
+    result = replay(load())
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-native-nci-cpu-diagnosis-20261214/replay.py", line 136, in replay
+    require(result == supplied['draws'][draw], 'Exact raw-IP self-period summary differs: draw' + str(draw))
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-native-nci-cpu-diagnosis-20261214/replay.py", line 20, in require
+    raise ValueError(message)
+ValueError: Exact raw-IP self-period summary differs: draw0

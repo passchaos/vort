@@ -1,0 +1,8 @@
+[
+  "/usr/bin/python3",
+  "-I",
+  "-B",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-native-nci-cpu-diagnosis-20261214/replay.py",
+  "--out",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-native-nci-cpu-diagnosis-20261214/summary.json"
+]

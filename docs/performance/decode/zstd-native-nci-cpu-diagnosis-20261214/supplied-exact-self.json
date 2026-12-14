@@ -1,0 +1,1032 @@
+{
+  "artifact_kind": "NCI64L19_exact_sample_IP_self_periods",
+  "command": "taskset -c 0 perf script -G -i DRAW.data -F period,ip,sym,dso",
+  "G": "hide LBR callchain, preserve raw sample IP; no ancestor-inclusive accounting",
+  "draws": [
+    {
+      "draw": 0,
+      "exit": 0,
+      "stderr": "",
+      "bad_rows": [],
+      "samples": 1501,
+      "periods_all_dsos": 7086624193,
+      "vort_binary_periods": 4332147217,
+      "vort_binary_samples": 913,
+      "dso_totals": [
+        {
+          "dso": "/tmp/vort-zstd-native-generic-grouped.EokMTQ/baseline/bin/vort-decode-compare",
+          "periods": 4332147217,
+          "samples": 913
+        },
+        {
+          "dso": "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0",
+          "periods": 2740290089,
+          "samples": 580
+        },
+        {
+          "dso": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "periods": 9325322,
+          "samples": 2
+        },
+        {
+          "dso": "[unknown]",
+          "periods": 4860396,
+          "samples": 2
+        },
+        {
+          "dso": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "periods": 1169,
+          "samples": 4
+        }
+      ],
+      "groups": [
+        {
+          "group": "medium",
+          "periods": 3050694755,
+          "samples": 642,
+          "pct_vort_binary": 70.41992347417495,
+          "members": [
+            "zstd.tryDecodeMediumSplitHuffmanSequencesNative"
+          ]
+        },
+        {
+          "group": "FSE_table_build",
+          "periods": 293097674,
+          "samples": 62,
+          "pct_vort_binary": 6.765644363373443,
+          "members": [
+            "zstd.sequence.large.fse_table.buildNoLowProbabilityAssumeValid__anon_56779",
+            "zstd.buildFseTable"
+          ]
+        },
+        {
+          "group": "Huffman_consumption",
+          "periods": 371360767,
+          "samples": 78,
+          "pct_vort_binary": 8.572210231977442,
+          "members": [
+            "zstd.decodeFourStreamHuffmanReservoirNative",
+            "zstd.decodeLargeFourStreamHuffmanNative",
+            "zstd.readHuffmanLiteralSymbolFromCursorCold"
+          ]
+        },
+        {
+          "group": "Huffman_tree",
+          "periods": 119121499,
+          "samples": 25,
+          "pct_vort_binary": 2.749710317612228,
+          "members": [
+            "zstd.decodeLinearZstdHuffmanTree"
+          ]
+        },
+        {
+          "group": "Huffman_lookup_build",
+          "periods": 47724316,
+          "samples": 10,
+          "pct_vort_binary": 1.1016319069841989,
+          "members": [
+            "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_55463"
+          ]
+        },
+        {
+          "group": "memcpy_self_unsplit",
+          "periods": 124157493,
+          "samples": 26,
+          "pct_vort_binary": 2.8659573828143983,
+          "members": [
+            "compiler_rt.memcpy.memcpyFast"
+          ]
+        },
+        {
+          "group": "DW",
+          "periods": 0,
+          "samples": 0,
+          "pct_vort_binary": 0,
+          "members": []
+        },
+        {
+          "group": "visible_harness",
+          "periods": 145114028,
+          "samples": 32,
+          "pct_vort_binary": 3.349702139173633,
+          "members": [
+            "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+            "compare.measureChecked"
+          ]
+        }
+      ],
+      "all_vort_symbols": [
+        {
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 3050694755,
+          "samples": 642,
+          "pct_vort_binary": 70.41992347417495
+        },
+        {
+          "symbol": "zstd.decodeFourStreamHuffmanReservoirNative",
+          "periods": 290575898,
+          "samples": 61,
+          "pct_vort_binary": 6.7074335992031
+        },
+        {
+          "symbol": "zstd.sequence.large.fse_table.buildNoLowProbabilityAssumeValid__anon_56779",
+          "periods": 274334314,
+          "samples": 58,
+          "pct_vort_binary": 6.33252519497654
+        },
+        {
+          "symbol": "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          "periods": 126015316,
+          "samples": 28,
+          "pct_vort_binary": 2.9088419596060096
+        },
+        {
+          "symbol": "compiler_rt.memcpy.memcpyFast",
+          "periods": 124157493,
+          "samples": 26,
+          "pct_vort_binary": 2.8659573828143983
+        },
+        {
+          "symbol": "zstd.decodeLinearZstdHuffmanTree",
+          "periods": 119121499,
+          "samples": 25,
+          "pct_vort_binary": 2.749710317612228
+        },
+        {
+          "symbol": "zstd.decodeLargeFourStreamHuffmanNative",
+          "periods": 61821515,
+          "samples": 13,
+          "pct_vort_binary": 1.4270409545964422
+        },
+        {
+          "symbol": "zstd.sequence.normalized_counts.parse",
+          "periods": 52496721,
+          "samples": 11,
+          "pct_vort_binary": 1.2117944836683974
+        },
+        {
+          "symbol": "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_55463",
+          "periods": 47724316,
+          "samples": 10,
+          "pct_vort_binary": 1.1016319069841989
+        },
+        {
+          "symbol": "compiler_rt.memset",
+          "periods": 47508113,
+          "samples": 10,
+          "pct_vort_binary": 1.096641240943313
+        },
+        {
+          "symbol": "zstd.readUngroupedSequenceFields",
+          "periods": 33225311,
+          "samples": 7,
+          "pct_vort_binary": 0.7669478744770921
+        },
+        {
+          "symbol": "mem.swap__anon_14407",
+          "periods": 28943305,
+          "samples": 6,
+          "pct_vort_binary": 0.6681052962933046
+        },
+        {
+          "symbol": "compare.measureChecked",
+          "periods": 19098712,
+          "samples": 4,
+          "pct_vort_binary": 0.4408601795676234
+        },
+        {
+          "symbol": "zstd.readHuffmanLiteralSymbolFromCursorCold",
+          "periods": 18963354,
+          "samples": 4,
+          "pct_vort_binary": 0.43773567817790066
+        },
+        {
+          "symbol": "zstd.buildFseTable",
+          "periods": 18763360,
+          "samples": 4,
+          "pct_vort_binary": 0.4331191683969035
+        },
+        {
+          "symbol": "zstd.frame.raw.tryDecode",
+          "periods": 4774323,
+          "samples": 1,
+          "pct_vort_binary": 0.11020685034120806
+        },
+        {
+          "symbol": "zstd.parseRawOrRleFrameHeaderWithOptions",
+          "periods": 4762570,
+          "samples": 1,
+          "pct_vort_binary": 0.10993555300500768
+        },
+        {
+          "symbol": "zstd.readInitialSequenceState",
+          "periods": 4635186,
+          "samples": 1,
+          "pct_vort_binary": 0.1069951173822263
+        },
+        {
+          "symbol": "zstd.decodeLiteralOnlyCompressedBlockIntoBuffer__anon_55145",
+          "periods": 4531156,
+          "samples": 1,
+          "pct_vort_binary": 0.10459376777915255
+        }
+      ],
+      "top_actual_sample_IPs": [
+        {
+          "ip": "0x12c13a1",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 109172697,
+          "samples": 23
+        },
+        {
+          "ip": "0x12c0cd4",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 104907965,
+          "samples": 22
+        },
+        {
+          "ip": "0x12c0be7",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 71231316,
+          "samples": 15
+        },
+        {
+          "ip": "0x12c0efa",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 66714415,
+          "samples": 14
+        },
+        {
+          "ip": "0x12c0ba3",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 52562810,
+          "samples": 11
+        },
+        {
+          "ip": "0x12c1393",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 51919937,
+          "samples": 11
+        },
+        {
+          "ip": "0x12c0b83",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 51697900,
+          "samples": 11
+        },
+        {
+          "ip": "0x12c0bd7",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 47679349,
+          "samples": 10
+        },
+        {
+          "ip": "0x12c1374",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 46733739,
+          "samples": 10
+        },
+        {
+          "ip": "0x12c1352",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 43147788,
+          "samples": 9
+        },
+        {
+          "ip": "0x12c0d9e",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 42753816,
+          "samples": 9
+        },
+        {
+          "ip": "0x12c1325",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 42724929,
+          "samples": 9
+        }
+      ],
+      "first_raw_lines": [
+        "         1      75a66d6ed2b0 _start (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)",
+        "         1      75a66d6ed2b0 _start (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)",
+        "        16      75a66d6ed2b0 _start (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)"
+      ]
+    },
+    {
+      "draw": 1,
+      "exit": 0,
+      "stderr": "",
+      "bad_rows": [],
+      "samples": 1467,
+      "periods_all_dsos": 7032795016,
+      "vort_binary_periods": 4333947820,
+      "vort_binary_samples": 898,
+      "dso_totals": [
+        {
+          "dso": "/tmp/vort-zstd-native-generic-grouped.EokMTQ/baseline/bin/vort-decode-compare",
+          "periods": 4333947820,
+          "samples": 898
+        },
+        {
+          "dso": "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0",
+          "periods": 2689110749,
+          "samples": 562
+        },
+        {
+          "dso": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "periods": 9641343,
+          "samples": 2
+        },
+        {
+          "dso": "[unknown]",
+          "periods": 93940,
+          "samples": 1
+        },
+        {
+          "dso": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "periods": 1164,
+          "samples": 4
+        }
+      ],
+      "groups": [
+        {
+          "group": "medium",
+          "periods": 3001382897,
+          "samples": 621,
+          "pct_vort_binary": 69.25286186302077,
+          "members": [
+            "zstd.tryDecodeMediumSplitHuffmanSequencesNative"
+          ]
+        },
+        {
+          "group": "FSE_table_build",
+          "periods": 380403599,
+          "samples": 79,
+          "pct_vort_binary": 8.777299930666908,
+          "members": [
+            "zstd.sequence.large.fse_table.buildNoLowProbabilityAssumeValid__anon_56779",
+            "zstd.buildFseTable"
+          ]
+        },
+        {
+          "group": "Huffman_consumption",
+          "periods": 377553828,
+          "samples": 78,
+          "pct_vort_binary": 8.711545308821924,
+          "members": [
+            "zstd.decodeFourStreamHuffmanReservoirNative",
+            "zstd.decodeLargeFourStreamHuffmanNative",
+            "zstd.readHuffmanLiteralSymbolFromCursor"
+          ]
+        },
+        {
+          "group": "Huffman_tree",
+          "periods": 81611195,
+          "samples": 17,
+          "pct_vort_binary": 1.8830682414630455,
+          "members": [
+            "zstd.decodeLinearZstdHuffmanTree"
+          ]
+        },
+        {
+          "group": "Huffman_lookup_build",
+          "periods": 28936114,
+          "samples": 6,
+          "pct_vort_binary": 0.6676617993984062,
+          "members": [
+            "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_55463"
+          ]
+        },
+        {
+          "group": "memcpy_self_unsplit",
+          "periods": 130099646,
+          "samples": 27,
+          "pct_vort_binary": 3.001873843511111,
+          "members": [
+            "compiler_rt.memcpy.memcpyFast"
+          ]
+        },
+        {
+          "group": "DW",
+          "periods": 0,
+          "samples": 0,
+          "pct_vort_binary": 0,
+          "members": []
+        },
+        {
+          "group": "visible_harness",
+          "periods": 135302776,
+          "samples": 29,
+          "pct_vort_binary": 3.121929049897975,
+          "members": [
+            "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+            "compare.measureChecked"
+          ]
+        }
+      ],
+      "all_vort_symbols": [
+        {
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 3001382897,
+          "samples": 621,
+          "pct_vort_binary": 69.25286186302077
+        },
+        {
+          "symbol": "zstd.sequence.large.fse_table.buildNoLowProbabilityAssumeValid__anon_56779",
+          "periods": 347476612,
+          "samples": 72,
+          "pct_vort_binary": 8.017554119975538
+        },
+        {
+          "symbol": "zstd.decodeFourStreamHuffmanReservoirNative",
+          "periods": 271538374,
+          "samples": 56,
+          "pct_vort_binary": 6.265381709187261
+        },
+        {
+          "symbol": "compiler_rt.memcpy.memcpyFast",
+          "periods": 130099646,
+          "samples": 27,
+          "pct_vort_binary": 3.001873843511111
+        },
+        {
+          "symbol": "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          "periods": 125528597,
+          "samples": 27,
+          "pct_vort_binary": 2.896403053602062
+        },
+        {
+          "symbol": "zstd.decodeLargeFourStreamHuffmanNative",
+          "periods": 86871937,
+          "samples": 18,
+          "pct_vort_binary": 2.004452767038621
+        },
+        {
+          "symbol": "zstd.decodeLinearZstdHuffmanTree",
+          "periods": 81611195,
+          "samples": 17,
+          "pct_vort_binary": 1.8830682414630455
+        },
+        {
+          "symbol": "compiler_rt.memset",
+          "periods": 63022876,
+          "samples": 13,
+          "pct_vort_binary": 1.4541678538252452
+        },
+        {
+          "symbol": "zstd.sequence.normalized_counts.parse",
+          "periods": 53349444,
+          "samples": 11,
+          "pct_vort_binary": 1.2309664586593938
+        },
+        {
+          "symbol": "mem.swap__anon_14407",
+          "periods": 43799709,
+          "samples": 9,
+          "pct_vort_binary": 1.0106192049169618
+        },
+        {
+          "symbol": "zstd.buildFseTable",
+          "periods": 32926987,
+          "samples": 7,
+          "pct_vort_binary": 0.759745810691371
+        },
+        {
+          "symbol": "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_55463",
+          "periods": 28936114,
+          "samples": 6,
+          "pct_vort_binary": 0.6676617993984062
+        },
+        {
+          "symbol": "zstd.readHuffmanLiteralSymbolFromCursor",
+          "periods": 19143517,
+          "samples": 4,
+          "pct_vort_binary": 0.4417108325960417
+        },
+        {
+          "symbol": "zstd.decodeLiteralOnlyCompressedBlockIntoBuffer__anon_55145",
+          "periods": 14567742,
+          "samples": 3,
+          "pct_vort_binary": 0.33613099661176815
+        },
+        {
+          "symbol": "compare.measureChecked",
+          "periods": 9774179,
+          "samples": 2,
+          "pct_vort_binary": 0.22552599629591294
+        },
+        {
+          "symbol": "zstd.readFseSequenceTableInto__anon_56619",
+          "periods": 9539833,
+          "samples": 2,
+          "pct_vort_binary": 0.22011877844897543
+        },
+        {
+          "symbol": "zstd.parseSequenceModeSpecInto",
+          "periods": 4837410,
+          "samples": 1,
+          "pct_vort_binary": 0.1116167106968076
+        },
+        {
+          "symbol": "zstd.parseLiteralsSection",
+          "periods": 4776447,
+          "samples": 1,
+          "pct_vort_binary": 0.11021007170317063
+        },
+        {
+          "symbol": "zstd.readUngroupedSequenceFields",
+          "periods": 4764304,
+          "samples": 1,
+          "pct_vort_binary": 0.10992988835753911
+        }
+      ],
+      "top_actual_sample_IPs": [
+        {
+          "ip": "0x12c13ad",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 82633333,
+          "samples": 17
+        },
+        {
+          "ip": "0x12c13a1",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 72084860,
+          "samples": 15
+        },
+        {
+          "ip": "0x12c1341",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 67760870,
+          "samples": 14
+        },
+        {
+          "ip": "0x12c0efa",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 62952856,
+          "samples": 13
+        },
+        {
+          "ip": "0x12c1330",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 58547867,
+          "samples": 12
+        },
+        {
+          "ip": "0x12c0be7",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 57936665,
+          "samples": 12
+        },
+        {
+          "ip": "0x12c0cd4",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 57772119,
+          "samples": 12
+        },
+        {
+          "ip": "0x12c0b83",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 48496384,
+          "samples": 10
+        },
+        {
+          "ip": "0x12c1393",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 43863371,
+          "samples": 9
+        },
+        {
+          "ip": "0x12c1363",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 43683178,
+          "samples": 9
+        },
+        {
+          "ip": "0x12c0bc6",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 43599775,
+          "samples": 9
+        },
+        {
+          "ip": "0x12c0d68",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 43376047,
+          "samples": 9
+        }
+      ],
+      "first_raw_lines": [
+        "         1      75daeffb22b0 _start (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)",
+        "         1      75daeffb22b0 _start (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)",
+        "        16      75daeffb22b0 _start (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)"
+      ]
+    },
+    {
+      "draw": 2,
+      "exit": 0,
+      "stderr": "",
+      "bad_rows": [],
+      "samples": 1468,
+      "periods_all_dsos": 7054546889,
+      "vort_binary_periods": 4328468052,
+      "vort_binary_samples": 896,
+      "dso_totals": [
+        {
+          "dso": "/tmp/vort-zstd-native-generic-grouped.EokMTQ/baseline/bin/vort-decode-compare",
+          "periods": 4328468052,
+          "samples": 896
+        },
+        {
+          "dso": "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0",
+          "periods": 2697327644,
+          "samples": 561
+        },
+        {
+          "dso": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "periods": 23710816,
+          "samples": 5
+        },
+        {
+          "dso": "[unknown]",
+          "periods": 5039351,
+          "samples": 2
+        },
+        {
+          "dso": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "periods": 1026,
+          "samples": 4
+        }
+      ],
+      "groups": [
+        {
+          "group": "medium",
+          "periods": 2969089488,
+          "samples": 613,
+          "pct_vort_binary": 68.59446465425823,
+          "members": [
+            "zstd.tryDecodeMediumSplitHuffmanSequencesNative"
+          ]
+        },
+        {
+          "group": "FSE_table_build",
+          "periods": 348469490,
+          "samples": 72,
+          "pct_vort_binary": 8.05064253250032,
+          "members": [
+            "zstd.sequence.large.fse_table.buildNoLowProbabilityAssumeValid__anon_56779",
+            "zstd.buildFseTable"
+          ]
+        },
+        {
+          "group": "Huffman_consumption",
+          "periods": 439682217,
+          "samples": 91,
+          "pct_vort_binary": 10.157917575407346,
+          "members": [
+            "zstd.decodeFourStreamHuffmanReservoirNative",
+            "zstd.decodeLargeFourStreamHuffmanNative",
+            "zstd.readHuffmanLiteralSymbolFromCursor",
+            "zstd.readHuffmanLiteralSymbolFromCursorCold"
+          ]
+        },
+        {
+          "group": "Huffman_tree",
+          "periods": 96390553,
+          "samples": 20,
+          "pct_vort_binary": 2.226897642353212,
+          "members": [
+            "zstd.decodeLinearZstdHuffmanTree"
+          ]
+        },
+        {
+          "group": "Huffman_lookup_build",
+          "periods": 43735536,
+          "samples": 9,
+          "pct_vort_binary": 1.0104160519283878,
+          "members": [
+            "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_55463"
+          ]
+        },
+        {
+          "group": "memcpy_self_unsplit",
+          "periods": 87002890,
+          "samples": 18,
+          "pct_vort_binary": 2.010015759728195,
+          "members": [
+            "compiler_rt.memcpy.memcpyFast"
+          ]
+        },
+        {
+          "group": "DW",
+          "periods": 0,
+          "samples": 0,
+          "pct_vort_binary": 0,
+          "members": []
+        },
+        {
+          "group": "visible_harness",
+          "periods": 136925328,
+          "samples": 30,
+          "pct_vort_binary": 3.163366954660383,
+          "members": [
+            "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+            "compare.measureChecked"
+          ]
+        }
+      ],
+      "all_vort_symbols": [
+        {
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 2969089488,
+          "samples": 613,
+          "pct_vort_binary": 68.59446465425823
+        },
+        {
+          "symbol": "zstd.decodeFourStreamHuffmanReservoirNative",
+          "periods": 333082375,
+          "samples": 69,
+          "pct_vort_binary": 7.695156138350077
+        },
+        {
+          "symbol": "zstd.sequence.large.fse_table.buildNoLowProbabilityAssumeValid__anon_56779",
+          "periods": 329055836,
+          "samples": 68,
+          "pct_vort_binary": 7.602131563566869
+        },
+        {
+          "symbol": "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+          "periods": 127239152,
+          "samples": 28,
+          "pct_vort_binary": 2.939588567396454
+        },
+        {
+          "symbol": "zstd.decodeLinearZstdHuffmanTree",
+          "periods": 96390553,
+          "samples": 20,
+          "pct_vort_binary": 2.226897642353212
+        },
+        {
+          "symbol": "compiler_rt.memcpy.memcpyFast",
+          "periods": 87002890,
+          "samples": 18,
+          "pct_vort_binary": 2.010015759728195
+        },
+        {
+          "symbol": "zstd.decodeLargeFourStreamHuffmanNative",
+          "periods": 82443505,
+          "samples": 17,
+          "pct_vort_binary": 1.904680917349185
+        },
+        {
+          "symbol": "zstd.sequence.normalized_counts.parse",
+          "periods": 71900147,
+          "samples": 15,
+          "pct_vort_binary": 1.6610991726455742
+        },
+        {
+          "symbol": "compiler_rt.memset",
+          "periods": 48299303,
+          "samples": 10,
+          "pct_vort_binary": 1.115852131048604
+        },
+        {
+          "symbol": "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_55463",
+          "periods": 43735536,
+          "samples": 9,
+          "pct_vort_binary": 1.0104160519283878
+        },
+        {
+          "symbol": "mem.swap__anon_14407",
+          "periods": 33572417,
+          "samples": 7,
+          "pct_vort_binary": 0.7756189163620515
+        },
+        {
+          "symbol": "zstd.buildFseTable",
+          "periods": 19413654,
+          "samples": 4,
+          "pct_vort_binary": 0.4485109689334493
+        },
+        {
+          "symbol": "zstd.readHuffmanLiteralSymbolFromCursor",
+          "periods": 19316610,
+          "samples": 4,
+          "pct_vort_binary": 0.4462689747952424
+        },
+        {
+          "symbol": "zstd.decodeLiteralOnlyCompressedBlockIntoBuffer__anon_55145",
+          "periods": 14556234,
+          "samples": 3,
+          "pct_vort_binary": 0.33629066508355504
+        },
+        {
+          "symbol": "zstd.readFseSequenceTableInto__anon_56619",
+          "periods": 9720804,
+          "samples": 2,
+          "pct_vort_binary": 0.2245783931686508
+        },
+        {
+          "symbol": "compare.measureChecked",
+          "periods": 9686176,
+          "samples": 2,
+          "pct_vort_binary": 0.2237783872639289
+        },
+        {
+          "symbol": "zstd.decodeRawOrRleFrameIntoWithOptionsInternal",
+          "periods": 4940392,
+          "samples": 1,
+          "pct_vort_binary": 0.11413719451428678
+        },
+        {
+          "symbol": "zstd.parseRawOrRleFrameHeaderWithOptions",
+          "periods": 4928904,
+          "samples": 1,
+          "pct_vort_binary": 0.11387178883583453
+        },
+        {
+          "symbol": "zstd.readInitialSequenceState",
+          "periods": 4872808,
+          "samples": 1,
+          "pct_vort_binary": 0.11257581069007738
+        },
+        {
+          "symbol": "zstd.parseLiteralsSection",
+          "periods": 4859168,
+          "samples": 1,
+          "pct_vort_binary": 0.11226068765263927
+        },
+        {
+          "symbol": "zstd.parseSequenceModeSpecInto",
+          "periods": 4850803,
+          "samples": 1,
+          "pct_vort_binary": 0.11206743221215763
+        },
+        {
+          "symbol": "zstd.readHuffmanLiteralSymbolFromCursorCold",
+          "periods": 4839727,
+          "samples": 1,
+          "pct_vort_binary": 0.11181154491284206
+        },
+        {
+          "symbol": "zstd.readUngroupedSequenceFields",
+          "periods": 4671570,
+          "samples": 1,
+          "pct_vort_binary": 0.1079266369504903
+        }
+      ],
+      "top_actual_sample_IPs": [
+        {
+          "ip": "0x12c13ad",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 96575030,
+          "samples": 20
+        },
+        {
+          "ip": "0x12c13a1",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 72566612,
+          "samples": 15
+        },
+        {
+          "ip": "0x12c1341",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 72558066,
+          "samples": 15
+        },
+        {
+          "ip": "0x12c0ce6",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 67008654,
+          "samples": 14
+        },
+        {
+          "ip": "0x12c139a",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 58595442,
+          "samples": 12
+        },
+        {
+          "ip": "0x12c0d68",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 58444916,
+          "samples": 12
+        },
+        {
+          "ip": "0x12c1352",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 58406849,
+          "samples": 12
+        },
+        {
+          "ip": "0x12c0d51",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 52941517,
+          "samples": 11
+        },
+        {
+          "ip": "0x12c13a7",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 52836596,
+          "samples": 11
+        },
+        {
+          "ip": "0x12c0b6b",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 48266666,
+          "samples": 10
+        },
+        {
+          "ip": "0x12c0cc6",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 48069928,
+          "samples": 10
+        },
+        {
+          "ip": "0x12c0efa",
+          "symbol": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+          "periods": 44362727,
+          "samples": 9
+        }
+      ],
+      "first_raw_lines": [
+        "         1      73165443b2b0 _start (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)",
+        "         1      73165443b2b0 _start (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)",
+        "        16      73165443b2b0 _start (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)"
+      ]
+    }
+  ],
+  "authority_note": "This -G raw-sample-IP artifact supersedes the earlier first-LBR-frame parse; the earlier top_vort_self_ips were symbol starts and must not be used as sampled PCs. Vort binary denominators are unchanged; foreign DSO attribution and memcpy self periods differ.",
+  "profile_metadata": {
+    "fixture": "zstd/nci/65536/19",
+    "lifecycle": "cold",
+    "iterations": 5000,
+    "warmup": 2,
+    "measured_rounds": 6,
+    "codec_cpu": 11,
+    "observer_cpu": 0,
+    "event": "cycles:u",
+    "frequency": 997,
+    "call_graph": "lbr",
+    "fixed_draws": 3,
+    "no_retry_or_best_draw_selection": true,
+    "probe_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c",
+    "identity_before_equals_after": true,
+    "one_block": {
+      "compressed_bytes": 3874,
+      "literals": 2200,
+      "huffman_width": 9,
+      "huffman_streams": 4,
+      "sequences": 1342,
+      "mode": "0xa8",
+      "fse_logs": [
+        8,
+        8,
+        8
+      ],
+      "predicted_route": "medium",
+      "DW_self_samples_all_draws": 0
+    },
+    "terminal_exit_codes": [
+      0,
+      0,
+      0
+    ]
+  },
+  "sibling8_tick_deltas": [
+    [
+      6,
+      0,
+      0,
+      197,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      201,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      201,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "concurrency_context": "Parent confirmed Huf/R1 builds ended before profiling and R2 build started after profiling; not independently reconstructable from these perf records.",
+  "next_priority": "Audit medium whole sequence execution first: 613-642 samples per draw and 68.59%-70.42% of Vort binary self periods. Recurring PCs 0x12c1393/0x12c13a1/0x12c13ad are vector match-copy loop, and 0x12c1330/0x12c1341/0x12c1352 are FSE state-field stack reloads. Sample shares identify locations for investigation, not causal instruction cycles or expected speedup.",
+  "data_sha256": [
+    "0a3f491d75ca1583e3b751ff5f77a64a29d3e5a8c15a7609cedc57060ab02f62",
+    "638e874ef9af5cee1807b9699f170dc86f8613cf459f0139abbe36973194c506",
+    "2578c96cbbae3e42c05507d7c6cfc4fba8426b7048659896b73383d15eb41319"
+  ]
+}
