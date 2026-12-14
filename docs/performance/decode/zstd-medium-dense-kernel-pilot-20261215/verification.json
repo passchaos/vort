@@ -1,0 +1,66 @@
+{
+  "adopted": false,
+  "archive_bytes": 1154056,
+  "archive_files": 689,
+  "archive_sha256": "a387eb48eb103c9a39aa0f161105f17be53aa9dc89614311a858573a80735f2e",
+  "complete_replay": true,
+  "control_geomean": 0.9984560164853308,
+  "counts": {
+    "measured_inner_pairs": 3456,
+    "qualified_windows": 8,
+    "raw_children": 576,
+    "rejected_windows": 4,
+    "warmup_pairs": 1152,
+    "windows": 12
+  },
+  "fixed_controls": [
+    "sao-full-cold",
+    "sao-full-prepared",
+    "dickens-1m-prepared",
+    "mozilla-full-prepared",
+    "x-ray-64k-prepared",
+    "xml-64k-cold"
+  ],
+  "fixed_targets": [
+    "nci-64k-cold",
+    "nci-64k-prepared"
+  ],
+  "focused_test_counts": [
+    15,
+    13,
+    14
+  ],
+  "full_144_completed": false,
+  "global_gain_claim": false,
+  "identity_files_before_after": 3427,
+  "original_files_unchanged": 685,
+  "probe_steps": 11,
+  "schema": "vort.zstd.medium-dense-final-verification.v1",
+  "screen_can_advance": false,
+  "semantic_mutations": 13,
+  "source_or_probe_executions": 0,
+  "system_time": "2026-12-15T00:50:24+08:00",
+  "target_conditional_CIs": {
+    "nci-64k-cold": {
+      "throughput_ci95": [
+        1.1250198375686822,
+        1.1321184464338487
+      ],
+      "time_ratio_ci95": [
+        0.8832998023749024,
+        0.8888732150369306
+      ]
+    },
+    "nci-64k-prepared": {
+      "throughput_ci95": [
+        1.1483994812028055,
+        1.1533857322817531
+      ],
+      "time_ratio_ci95": [
+        0.8670126324709179,
+        0.8707771262249479
+      ]
+    }
+  },
+  "target_geomean": 1.1391360450049821
+}

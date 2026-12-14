@@ -1,0 +1,73 @@
+{
+  "cases": [
+    {
+      "name": "raw digest drift",
+      "reason": "Raw digest drift: pilot/medium-dense/nci-64k-cold-11-throughput/pair0-base-0.json",
+      "rejected": true
+    },
+    {
+      "name": "missing child",
+      "reason": "Missing or extra raw member",
+      "rejected": true
+    },
+    {
+      "name": "raw tick changed",
+      "reason": "SMT fraction does not match original eight fields",
+      "rejected": true
+    },
+    {
+      "name": "scalar qualification forged",
+      "reason": "SMT fraction does not match original eight fields",
+      "rejected": true
+    },
+    {
+      "name": "eighth tick dropped",
+      "reason": "Wrong raw SMT tick vector",
+      "rejected": true
+    },
+    {
+      "name": "SMT-rejected control promoted",
+      "reason": "SMT-rejected window promoted or extra retry after qualification",
+      "rejected": true
+    },
+    {
+      "name": "old seven-row target plan substituted",
+      "reason": "Frozen targets/control classification changed",
+      "rejected": true
+    },
+    {
+      "name": "full output disabled",
+      "reason": "Validation missing: full_output_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "guards disabled",
+      "reason": "Validation missing: guards_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "observer moved to benchmark",
+      "reason": "Wrong benchmark CPU",
+      "rejected": true
+    },
+    {
+      "name": "wrong actual executable",
+      "reason": "Benchmark executable changed",
+      "rejected": true
+    },
+    {
+      "name": "changed winner",
+      "reason": "Window summary / least-delayed selection / bootstrap changed: nci-64k-cold-11-throughput",
+      "rejected": true
+    },
+    {
+      "name": "changed bootstrap",
+      "reason": "Window summary / least-delayed selection / bootstrap changed: nci-64k-cold-11-throughput",
+      "rejected": true
+    }
+  ],
+  "passed": 13,
+  "semantic_checks_bypass_outer_digest_gate": true,
+  "source_or_probe_executions": 0,
+  "unexpected_acceptances": 0
+}
