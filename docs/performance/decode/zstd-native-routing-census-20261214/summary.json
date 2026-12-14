@@ -1,0 +1,151 @@
+{
+  "blocks": 314,
+  "executor_hits_observed": false,
+  "fixtures": {
+    "zstd_dickens_1048576_3_prepared": {
+      "blocks": 8,
+      "distinct_new_huffman_descriptions": 6,
+      "distinct_normalized_triplets": 8,
+      "new_huffman_descriptions": 6,
+      "routes": {
+        "dense": {
+          "block_bytes_range": [
+            45032,
+            46874
+          ],
+          "blocks": 7,
+          "denied_histogram": {},
+          "fse_logs_histogram": {
+            "9,8,9": 7
+          },
+          "huffman_width_histogram": {
+            "11": 7
+          },
+          "literal_range": [
+            5010,
+            8381
+          ],
+          "literals": 43413,
+          "sequence_range": [
+            14354,
+            15765
+          ],
+          "sequences": 107143
+        },
+        "wide": {
+          "block_bytes_range": [
+            51556,
+            51556
+          ],
+          "blocks": 1,
+          "denied_histogram": {},
+          "fse_logs_histogram": {
+            "9,8,9": 1
+          },
+          "huffman_width_histogram": {
+            "11": 1
+          },
+          "literal_range": [
+            19633,
+            19633
+          ],
+          "literals": 19633,
+          "sequence_range": [
+            15266,
+            15266
+          ],
+          "sequences": 15266
+        }
+      }
+    },
+    "zstd_sao_full_3_cold": {
+      "blocks": 306,
+      "distinct_new_huffman_descriptions": 306,
+      "distinct_normalized_triplets": 306,
+      "new_huffman_descriptions": 306,
+      "routes": {
+        "dense": {
+          "block_bytes_range": [
+            12619,
+            19628
+          ],
+          "blocks": 82,
+          "denied_histogram": {},
+          "fse_logs_histogram": {
+            "8,8,8": 82
+          },
+          "huffman_width_histogram": {
+            "9": 82
+          },
+          "literal_range": [
+            10095,
+            16172
+          ],
+          "literals": 1231283,
+          "sequence_range": [
+            1032,
+            1539
+          ],
+          "sequences": 119059
+        },
+        "generic_allfse": {
+          "block_bytes_range": [
+            6094,
+            13093
+          ],
+          "blocks": 115,
+          "denied_histogram": {
+            "seq_lt_1024_and_literals_lt_16384": 115
+          },
+          "fse_logs_histogram": {
+            "6,6,6": 66,
+            "7,7,7": 49
+          },
+          "huffman_width_histogram": {
+            "10": 76,
+            "11": 2,
+            "9": 37
+          },
+          "literal_range": [
+            4832,
+            10630
+          ],
+          "literals": 807485,
+          "sequence_range": [
+            442,
+            1020
+          ],
+          "sequences": 77836
+        },
+        "wide": {
+          "block_bytes_range": [
+            24045,
+            104609
+          ],
+          "blocks": 109,
+          "denied_histogram": {},
+          "fse_logs_histogram": {
+            "8,8,8": 90,
+            "9,8,9": 19
+          },
+          "huffman_width_histogram": {
+            "9": 109
+          },
+          "literal_range": [
+            19080,
+            87360
+          ],
+          "literals": 2426029,
+          "sequence_range": [
+            1821,
+            7472
+          ],
+          "sequences": 232944
+        }
+      }
+    }
+  },
+  "payload_decoded": false,
+  "schema": "vort.zstd-routing-census-summary.v1",
+  "throughput_measured": false
+}
