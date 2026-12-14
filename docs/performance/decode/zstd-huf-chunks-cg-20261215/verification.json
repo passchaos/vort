@@ -1,0 +1,27 @@
+{
+  "end": "REJECT_NO_TIMING",
+  "goal": "active",
+  "independent_directory_exit": 0,
+  "loose_originals_byte_identical_in_tar": true,
+  "main_revision": "b5e75bde4ed06a6c41cdf703db3983dbe4622525",
+  "negative_cases": 7,
+  "negative_exit": 0,
+  "original": "REJECT_NO_TIMING",
+  "post_rebase_negative_exit": 0,
+  "post_rebase_replay_exit": 0,
+  "probe_build_steps_each": 11,
+  "ranges_verified": 43,
+  "raw_members": 238,
+  "raw_sha256": "618cf555c54719996a41261cf5f872b130e4c2f31d1d08b63ca07f433b5d6d4e",
+  "remote_sync_exit": 0,
+  "replay_exit": 0,
+  "schema": "vort.huf.chunk.cg.verification.v1",
+  "source_asm_code_preserved": true,
+  "timing_eligible": false,
+  "utc": "2026-12-14T19:58:23.563012+00:00",
+  "validation_each": [
+    15,
+    12,
+    13
+  ]
+}

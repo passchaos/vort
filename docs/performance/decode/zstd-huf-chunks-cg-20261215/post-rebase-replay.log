@@ -1,0 +1,49 @@
+{
+  "complete": true,
+  "ranges_verified": 43,
+  "scopes": {
+    "original": {
+      "decision": "REJECT_NO_TIMING",
+      "probe_sha256": "4b809e8792851850398ef430fbcdc946f3d8fd2d937c7d822a22bbf03dcf52e0",
+      "source_sha256": "56a557c0e7971b5cef54449fa965ef88279b913345e3b4a2acc8360d9d50cf85",
+      "five": [
+        167,
+        1,
+        12
+      ],
+      "eight": [
+        302,
+        5,
+        37
+      ],
+      "validation_tests": [
+        15,
+        12,
+        13
+      ],
+      "probe_build_steps": 11
+    },
+    "end": {
+      "decision": "REJECT_NO_TIMING",
+      "probe_sha256": "26c3c926ab13890c6a8bfdc3de9340c790642f86b338f759c4a77e7ec5c4a6e6",
+      "source_sha256": "8c9c7498cb6eb07c5e1c5aa68960a35680e7446f0d8a74d6b0eb00da5a90aa81",
+      "five": [
+        167,
+        1,
+        12
+      ],
+      "eight": [
+        300,
+        5,
+        35
+      ],
+      "validation_tests": [
+        15,
+        12,
+        13
+      ],
+      "probe_build_steps": 11
+    }
+  },
+  "timing_eligible": false
+}

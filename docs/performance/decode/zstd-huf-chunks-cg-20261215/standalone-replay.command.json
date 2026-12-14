@@ -1,0 +1,10 @@
+[
+  "taskset",
+  "-c",
+  "0",
+  "/usr/bin/python3",
+  "-I",
+  "-B",
+  "/tmp/vort-zstd-huf-chunks-cg-standalone-20261215.z_xy3499/replay.py",
+  "--negative-tests"
+]

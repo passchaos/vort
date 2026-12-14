@@ -1,0 +1,14 @@
+{
+  "standalone_directory": "/tmp/vort-zstd-huf-chunks-cg-standalone-20261215.z_xy3499",
+  "standalone_exit": 0,
+  "replay_exit": 0,
+  "pack_exit": 0,
+  "ranges_verified": 43,
+  "semantic_mutations_rejected": 7,
+  "raw_sha256": "618cf555c54719996a41261cf5f872b130e4c2f31d1d08b63ca07f433b5d6d4e",
+  "raw_bytes": 464524,
+  "raw_members": 238,
+  "historical_inputs_preserved_after_cli": 227,
+  "no_elf_cache_corpus_dependencies": true,
+  "tools_single_eof_checked_before_raw_binding": true
+}

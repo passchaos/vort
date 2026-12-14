@@ -1,0 +1,9 @@
+[
+  "taskset",
+  "-c",
+  "0",
+  "/usr/bin/python3",
+  "-I",
+  "-B",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-huf-chunks-cg-20261215/pack.py"
+]
