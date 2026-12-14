@@ -56,9 +56,10 @@ at 72.32% and 52.42% of libzstd.
 0.94171x, with co-timed libzstd at 0.97878x. The
 normalized fused sequence loop matches the baseline.
 The buffered staged entry has changed register allocation
-and branch layout at the same instruction-section size.
-The isolated low-row retime and cross-lifecycle controls
-are in progress. [Full estimates](full/aggregate.json) · [Disassembly](full/disassembly.json)
+and branch layout at the same function size. The independent
+`nci` L19 estimate is 1.03160x. All 16 initial low rows clear
+0.98x after retiming. [Full estimates](full/aggregate.json)
+· [Disassembly](full/disassembly.json) · [Cross-lifecycle controls](controls/README.md)
 
 ```sh
 epoch=docs/performance/decode/zstd-source-staged-dual-page-20261214
