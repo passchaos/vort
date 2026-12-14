@@ -1,0 +1,18 @@
+{
+  "schema": "vort.zstd.count-low-wrapper-pidfd.v1",
+  "pid": 185642,
+  "process_start_ticks": "304375958",
+  "argv": [
+    "python3",
+    "-B",
+    "/tmp/vort-zstd-count-low-full.gj8t81f4/after-inline.py"
+  ],
+  "opened_ns": 1797253434045297262,
+  "observer_affinity": [
+    0
+  ],
+  "signal_actions": [],
+  "stage": "completion",
+  "terminated_ns": 1797253539750449444,
+  "pidfd_readable": true
+}

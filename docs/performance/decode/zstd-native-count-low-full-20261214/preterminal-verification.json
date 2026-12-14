@@ -1,0 +1,15 @@
+{
+  "schema": "vort.zstd.count-low-full-verification.v1",
+  "probe_executions": 0,
+  "complete": false,
+  "rows": 0,
+  "audit": {
+    "completed_attempts": 0,
+    "rejected_smt_attempts": 0,
+    "retained_partial_attempts": 0,
+    "raw_children": 0,
+    "signal_actions": 0
+  },
+  "quantitative_gate_pass": false,
+  "summary_sha256": null
+}

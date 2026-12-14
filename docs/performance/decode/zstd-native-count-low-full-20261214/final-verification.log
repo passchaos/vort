@@ -1,0 +1,1 @@
+{'schema': 'vort.zstd.count-low-full-verification.v1', 'probe_executions': 0, 'complete': True, 'rows': 144, 'audit': {'completed_attempts': 224, 'rejected_smt_attempts': 77, 'retained_partial_attempts': 0, 'raw_children': 3120, 'signal_actions': 0}, 'quantitative_gate_pass': False, 'summary_sha256': '267c5727b79434c207de3c538f4783dc875c9aadd527034f91701c88d8def0c2'}

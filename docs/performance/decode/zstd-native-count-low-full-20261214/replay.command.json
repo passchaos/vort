@@ -1,0 +1,8 @@
+[
+  "/usr/bin/python3",
+  "-I",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-native-count-low-full-20261214/replay.py",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-native-count-low-full-20261214/raw.tar.xz",
+  "--out",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-native-count-low-full-20261214/aggregate.json"
+]

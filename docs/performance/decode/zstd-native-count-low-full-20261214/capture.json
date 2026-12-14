@@ -1,0 +1,19 @@
+{
+  "schema": "vort.zstd.count-low-terminal-capture.v1",
+  "captured_ns": 1797253661786701398,
+  "observer_affinity": [
+    0
+  ],
+  "counts": {
+    "producer": {
+      "files": 13525,
+      "bytes": 45822819
+    },
+    "pilot": {
+      "files": 369,
+      "bytes": 2712888
+    }
+  },
+  "run_exit": "2",
+  "summary_complete": false
+}

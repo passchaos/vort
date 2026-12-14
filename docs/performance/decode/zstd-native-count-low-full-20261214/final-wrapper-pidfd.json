@@ -1,0 +1,18 @@
+{
+  "schema": "vort.zstd.count-low-wrapper-pidfd.v1",
+  "pid": 223854,
+  "process_start_ticks": "304488027",
+  "argv": [
+    "/usr/bin/python3",
+    "-B",
+    "/tmp/vort-zstd-count-low-full.gj8t81f4/launch.py"
+  ],
+  "stage": "completion",
+  "observed_live_identity": true,
+  "pidfd_open_result": "ProcessLookupError: launcher exited before pidfd_open",
+  "pidfd_wait_completed": false,
+  "observed_absent_ns": 1797253860334180400,
+  "invocation_receipt": "producer/invocation-1797253730269262635.json",
+  "invocation_exit": 0,
+  "signal_actions": []
+}

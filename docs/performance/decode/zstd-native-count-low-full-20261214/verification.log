@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/vort-zstd-count-low-full.gj8t81f4/verify.py", line 82, in <module>
+    main()
+  File "/tmp/vort-zstd-count-low-full.gj8t81f4/verify.py", line 73, in main
+    raise ValueError('Matrix remains incomplete; use --partial for checkpoint audit')
+ValueError: Matrix remains incomplete; use --partial for checkpoint audit
