@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-medium-dense-state-noalias-20261215/replay.py", line 377, in <module>
+    result = negative_tests(raw) if args.negative_tests else verify(raw)
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-medium-dense-state-noalias-20261215/replay.py", line 335, in negative_tests
+    rejected('SMT-rejected control promoted', lambda: select_window(screen, 'dickens-1m-prepared', summaries, plan))
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-medium-dense-state-noalias-20261215/replay.py", line 313, in rejected
+    raise ValueError('Mutation accepted: ' + name)
+ValueError: Mutation accepted: SMT-rejected control promoted

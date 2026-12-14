@@ -1,0 +1,63 @@
+{
+  "adopted": false,
+  "archive_bytes": 1683148,
+  "archive_files": 699,
+  "archive_sha256": "4e10a3ef15e80bfcc2130e3942fed100f9e06d1a4ea6442984a117812b9128f2",
+  "complete_replay": true,
+  "control_geomean": 1.0011433086707684,
+  "counts": {
+    "measured_inner_pairs": 3456,
+    "qualified_windows": 8,
+    "raw_children": 576,
+    "rejected_windows": 4,
+    "warmup_pairs": 1152,
+    "windows": 12
+  },
+  "cross_platform_gate_completed": false,
+  "fixed_controls": [
+    "sao-full-cold",
+    "sao-full-prepared",
+    "dickens-1m-prepared",
+    "mozilla-full-prepared",
+    "x-ray-64k-prepared",
+    "xml-64k-cold"
+  ],
+  "fixed_targets": [
+    "nci-64k-cold",
+    "nci-64k-prepared"
+  ],
+  "full_144_completed": false,
+  "identity_files_before_after": 3427,
+  "incremental_AB_against_mature_medium": false,
+  "original_files_unchanged": 695,
+  "schema": "vort.zstd.medium-state-noalias-final-verification.v1",
+  "screen_can_advance": false,
+  "semantic_mutations": 13,
+  "single_keyword_source_comparison": true,
+  "source_or_probe_executions": 0,
+  "system_time": "2026-12-15T01:13:14+08:00",
+  "target_conditional_CIs": {
+    "nci-64k-cold": {
+      "throughput_ci95": [
+        1.119807136708278,
+        1.123577112544827
+      ],
+      "time_ratio_ci95": [
+        0.890014569391741,
+        0.8930109187726234
+      ]
+    },
+    "nci-64k-prepared": {
+      "throughput_ci95": [
+        1.1525149873990312,
+        1.1556913643519233
+      ],
+      "time_ratio_ci95": [
+        0.8652829214145505,
+        0.8676676754171991
+      ]
+    }
+  },
+  "target_geomean": 1.137257753446723,
+  "whole_function_code_bytes_equal": false
+}

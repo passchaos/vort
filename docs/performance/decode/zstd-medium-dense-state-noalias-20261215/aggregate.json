@@ -1,0 +1,168 @@
+{
+  "complete": true,
+  "adopted": false,
+  "scope": "medium dense NCI repair diagnostic screen; fixed full144/3percent/SAO20percent/floors still required",
+  "target_geomean": 1.137257753446723,
+  "control_geomean": 1.0011433086707684,
+  "rows": {
+    "nci-64k-cold": {
+      "attempt": "nci-64k-cold-11-throughput",
+      "candidate_over_baseline": 1.1206020117412852,
+      "co_timed_reference_ratio": 1.0015711910547396,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.8915521112190796,
+        "throughput_ratio_geomean": 1.1216394279327455,
+        "ci95": [
+          0.890014569391741,
+          0.8930109187726234
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.009146341463414634
+    },
+    "nci-64k-prepared": {
+      "attempt": "nci-64k-prepared-6-throughput",
+      "candidate_over_baseline": 1.1541610529191928,
+      "co_timed_reference_ratio": 1.0046356259450224,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.8664306021258074,
+        "throughput_ratio_geomean": 1.1541605265862922,
+        "ci95": [
+          0.8652829214145505,
+          0.8676676754171991
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 6,
+      "sibling": 14,
+      "sibling_busy": 0.006472491909385114
+    },
+    "sao-full-cold": {
+      "attempt": "sao-full-cold-11-throughput",
+      "candidate_over_baseline": 1.0054922779447695,
+      "co_timed_reference_ratio": 1.0051255590859691,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9966342988374852,
+        "throughput_ratio_geomean": 1.0033770673620612,
+        "ci95": [
+          0.9902691169184025,
+          1.002872095481546
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.005423728813559322
+    },
+    "sao-full-prepared": {
+      "attempt": "sao-full-prepared-11-throughput",
+      "candidate_over_baseline": 1.000407929562674,
+      "co_timed_reference_ratio": 0.9903304702501307,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 1.0002414305744585,
+        "throughput_ratio_geomean": 0.9997586277001945,
+        "ci95": [
+          0.9958813510091985,
+          1.0047810273270243
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.002509410288582183
+    },
+    "dickens-1m-prepared": {
+      "attempt": "dickens-1m-prepared-11-throughput",
+      "candidate_over_baseline": 0.9985898034231516,
+      "co_timed_reference_ratio": 0.9987379501469114,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9972281020725421,
+        "throughput_ratio_geomean": 1.0027796027024278,
+        "ci95": [
+          0.9920956209457112,
+          1.0022549600901884
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.005184331797235023
+    },
+    "mozilla-full-prepared": {
+      "attempt": "mozilla-full-prepared-11-throughput",
+      "candidate_over_baseline": 1.0025866816785447,
+      "co_timed_reference_ratio": 1.0013551175210613,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9967323280986083,
+        "throughput_ratio_geomean": 1.0032783845865871,
+        "ci95": [
+          0.9926142499600801,
+          1.0009137668671095
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.007528390965930841
+    },
+    "x-ray-64k-prepared": {
+      "attempt": "x-ray-64k-prepared-11-throughput",
+      "candidate_over_baseline": 1.0040010763291345,
+      "co_timed_reference_ratio": 1.0064136161953687,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9972414070350962,
+        "throughput_ratio_geomean": 1.0027662238505572,
+        "ci95": [
+          0.9930934362430528,
+          1.001103860604096
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.003215434083601286
+    },
+    "xml-64k-cold": {
+      "attempt": "xml-64k-cold-11-throughput",
+      "candidate_over_baseline": 0.9958143775722623,
+      "co_timed_reference_ratio": 1.0004334428176966,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 1.0061124530020575,
+        "throughput_ratio_geomean": 0.9939246820931208,
+        "ci95": [
+          1.003166958647882,
+          1.0092668037031953
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.0
+    }
+  },
+  "screen_can_advance": false,
+  "screen_gate": {
+    "target_geomean_min": 1.03,
+    "nci_two_rows_min": 1.2,
+    "controls_min": 0.98,
+    "scope": "filter for full144 campaign, no adoption; full144/3percent/Sao20percent/allfloors remain"
+  }
+}
