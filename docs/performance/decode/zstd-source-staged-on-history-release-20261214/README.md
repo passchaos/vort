@@ -26,8 +26,10 @@ Six initial full-file rows need an independent retime.
 The lowest is `osdb` L3 at 0.95912x with co-timed
 libzstd at 0.97796x. Full-file `ooffice` L19 measures
 0.96570x with co-timed libzstd at 0.99374x. Its pilot
-point is 0.96840x. Cross-lifecycle controls and independent
-retimes continue. [Exact paired results](aggregate.json)
+point is 0.96840x. The independent retimes clear
+all 144 cross-lifecycle controls. Two buffered staged
+rows remain below 0.98x. [Exact paired results](aggregate.json)
+· [Cross-lifecycle controls and retimes](controls/README.md)
 
 ```sh
 epoch=docs/performance/decode/zstd-source-staged-on-history-release-20261214
