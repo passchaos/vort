@@ -1,0 +1,36 @@
+{
+  "schema": "vort.zstd-huf-pack6-verification.v1",
+  "stages": {
+    "contracts": {
+      "exit": 0,
+      "successful_steps": 5,
+      "total_steps": 5,
+      "tests_passed": 14,
+      "tests_total": 14
+    },
+    "reservoir-control": {
+      "exit": 0,
+      "successful_steps": 5,
+      "total_steps": 5,
+      "tests_passed": 12,
+      "tests_total": 12
+    },
+    "real-control": {
+      "exit": 0,
+      "successful_steps": 5,
+      "total_steps": 5,
+      "tests_passed": 39,
+      "tests_total": 39
+    },
+    "probe-build": {
+      "exit": 0,
+      "successful_steps": 11,
+      "total_steps": 11,
+      "tests_passed": null,
+      "tests_total": null
+    }
+  },
+  "decision": "REJECT_NO_TIMING",
+  "adopted": false,
+  "timing_windows": 0
+}

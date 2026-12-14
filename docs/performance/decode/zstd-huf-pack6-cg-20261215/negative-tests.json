@@ -1,0 +1,571 @@
+{
+  "negative_tests": {
+    "all_rejected": true,
+    "cases": [
+      {
+        "case": "count-field-width",
+        "reason": "production scope must be pack6 entry fields and comment only",
+        "rejected": true
+      },
+      {
+        "case": "nonzero-padding",
+        "reason": "production scope must be pack6 entry fields and comment only",
+        "rejected": true
+      },
+      {
+        "case": "root-production-change",
+        "reason": "root scope must be test bindings and wrappers only",
+        "rejected": true
+      },
+      {
+        "case": "patch-range",
+        "reason": "patch new hunk range",
+        "rejected": true
+      },
+      {
+        "case": "whole-source-identity",
+        "reason": "whole-source identity SHA256",
+        "rejected": true
+      },
+      {
+        "case": "missing-exit-receipt",
+        "reason": "validation exit receipt: real-control",
+        "rejected": true
+      },
+      {
+        "case": "failed-test-summary",
+        "reason": "complete validation summary: contracts",
+        "rejected": true
+      },
+      {
+        "case": "stage-order",
+        "reason": "four ordered successful stage receipts",
+        "rejected": true
+      },
+      {
+        "case": "range-boundary",
+        "reason": "five complete instruction range",
+        "rejected": true
+      },
+      {
+        "case": "range-stack-count",
+        "reason": "eight loop-facts count receipts",
+        "rejected": true
+      },
+      {
+        "case": "actual-base-load-register",
+        "reason": "all three actual output-base stack loads",
+        "rejected": true
+      },
+      {
+        "case": "raw-count-before-shlx",
+        "reason": "each raw table entry feeds one SHLX count",
+        "rejected": true
+      },
+      {
+        "case": "symbol-shift-width",
+        "reason": "five exact range counts",
+        "rejected": true
+      },
+      {
+        "case": "high-byte-symbol-store",
+        "reason": "five exact range counts",
+        "rejected": true
+      },
+      {
+        "case": "machine-code-byte",
+        "reason": "candidate frozen asm/code identity",
+        "rejected": true
+      },
+      {
+        "case": "relaxed-output-base-limit",
+        "reason": "two unchanged failing CG limits",
+        "rejected": true
+      },
+      {
+        "case": "relaxed-whole-branch-limit",
+        "reason": "two unchanged failing CG limits",
+        "rejected": true
+      },
+      {
+        "case": "predeclared-gate-change",
+        "reason": "predeclared CG and timing gates unchanged",
+        "rejected": true
+      },
+      {
+        "case": "timing-despite-failed-cg",
+        "reason": "unsubstantiated timing/adoption/full-gate claim: advance_to_timing",
+        "rejected": true
+      },
+      {
+        "case": "adoption-claim",
+        "reason": "unsubstantiated timing/adoption/full-gate claim: adopted",
+        "rejected": true
+      },
+      {
+        "case": "full144-claim",
+        "reason": "unsubstantiated timing/adoption/full-gate claim: current_full144_completed",
+        "rejected": true
+      },
+      {
+        "case": "published-cg-pass-claim",
+        "reason": "published replay result differs",
+        "rejected": true
+      }
+    ],
+    "semantic_mutations": 22
+  },
+  "result": {
+    "adopted": false,
+    "advance_to_timing": false,
+    "build_executions": 0,
+    "codegen": {
+      "cg_gate_passed": false,
+      "failed_cg_gates": {
+        "five_output_base_loads": {
+          "actual": 3,
+          "maximum": 1
+        },
+        "whole_conditional_branches": {
+          "actual": 22,
+          "maximum": 21
+        }
+      },
+      "five_output_base_loads": [
+        {
+          "address": "0x12b2aa5",
+          "register": "rbx",
+          "stack_slot": "rbp-0x58"
+        },
+        {
+          "address": "0x12b2ac3",
+          "register": "r13",
+          "stack_slot": "rbp-0xa0"
+        },
+        {
+          "address": "0x12b2ae4",
+          "register": "r11",
+          "stack_slot": "rbp-0xa8"
+        }
+      ],
+      "predeclared_limits": {
+        "cg": "one table word load/symbol, no count SHR/AND or added call/branch; five direct high-byte stores=0, output base stack loads<=1 vs7, five total stackrefs<=24, eight<=22, whole<=95 with rsp<=0x18, whole instructions<=698; if fail stop timing",
+        "timing": "whole144>=1.03 with CI excluding parity; SAO cold/prepared>=1.20; every row>=0.98. frozen f49 primary plus simple/old countlow incremental screen if CG passes. No threshold relaxation."
+      },
+      "ranges": {
+        "eight": {
+          "code_sha256": "6c0f2351dfcc53addccb84a5fd63508e80876159eba2a9eebd6b10f66d390d72",
+          "conditional_branches": 5,
+          "end_exclusive": "0x12b29ef",
+          "high_byte_stores": [],
+          "instructions": 244,
+          "machine_bytes": 1087,
+          "raw_entry_chains": [
+            {
+              "load": "0x12b25e3",
+              "shlx": "0x12b25e8",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b25f9",
+              "shlx": "0x12b2604",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b2610",
+              "shlx": "0x12b2615",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b2627",
+              "shlx": "0x12b262c",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b263e",
+              "shlx": "0x12b2643",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b2655",
+              "shlx": "0x12b265a",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b266c",
+              "shlx": "0x12b2671",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b2683",
+              "shlx": "0x12b268e",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b26b3",
+              "shlx": "0x12b26bc",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b26cd",
+              "shlx": "0x12b26d2",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b26e4",
+              "shlx": "0x12b26ef",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b26fb",
+              "shlx": "0x12b2700",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b2712",
+              "shlx": "0x12b2717",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b2729",
+              "shlx": "0x12b272e",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b2740",
+              "shlx": "0x12b2745",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b2757",
+              "shlx": "0x12b275c",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b2783",
+              "shlx": "0x12b2788",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b2799",
+              "shlx": "0x12b279e",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b27b0",
+              "shlx": "0x12b27b5",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b27c7",
+              "shlx": "0x12b27d2",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b27de",
+              "shlx": "0x12b27e3",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b27f5",
+              "shlx": "0x12b27fa",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b280c",
+              "shlx": "0x12b2811",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b2823",
+              "shlx": "0x12b2849",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b2859",
+              "shlx": "0x12b285e",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b286f",
+              "shlx": "0x12b2874",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b2886",
+              "shlx": "0x12b288b",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b289d",
+              "shlx": "0x12b28a2",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b28b4",
+              "shlx": "0x12b28bf",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b28cb",
+              "shlx": "0x12b28d0",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b28e2",
+              "shlx": "0x12b28e7",
+              "symbol_shr6": null
+            },
+            {
+              "load": "0x12b28f9",
+              "shlx": "0x12b28fe",
+              "symbol_shr6": null
+            }
+          ],
+          "stack_references": 17,
+          "start_inclusive": "0x12b25b0",
+          "symbol_shr6": 0,
+          "word_loads": 32
+        },
+        "five": {
+          "code_sha256": "ce91d9bcbd750edf68fd50e15d64125566595ec1dc36853e2d23be682291fb93",
+          "conditional_branches": 5,
+          "end_exclusive": "0x12b2d56",
+          "high_byte_stores": [],
+          "instructions": 176,
+          "machine_bytes": 758,
+          "raw_entry_chains": [
+            {
+              "load": "0x12b2a93",
+              "shlx": "0x12b2a98",
+              "symbol_shr6": "0x12b2a9d"
+            },
+            {
+              "load": "0x12b2ab5",
+              "shlx": "0x12b2aba",
+              "symbol_shr6": "0x12b2abf"
+            },
+            {
+              "load": "0x12b2ad6",
+              "shlx": "0x12b2adb",
+              "symbol_shr6": "0x12b2ae0"
+            },
+            {
+              "load": "0x12b2af7",
+              "shlx": "0x12b2afc",
+              "symbol_shr6": "0x12b2b01"
+            },
+            {
+              "load": "0x12b2b11",
+              "shlx": "0x12b2b16",
+              "symbol_shr6": "0x12b2b1b"
+            },
+            {
+              "load": "0x12b2b2b",
+              "shlx": "0x12b2b30",
+              "symbol_shr6": "0x12b2b35"
+            },
+            {
+              "load": "0x12b2b45",
+              "shlx": "0x12b2b4a",
+              "symbol_shr6": "0x12b2b4f"
+            },
+            {
+              "load": "0x12b2b5f",
+              "shlx": "0x12b2b64",
+              "symbol_shr6": "0x12b2b69"
+            },
+            {
+              "load": "0x12b2b79",
+              "shlx": "0x12b2b7e",
+              "symbol_shr6": "0x12b2b83"
+            },
+            {
+              "load": "0x12b2b93",
+              "shlx": "0x12b2b98",
+              "symbol_shr6": "0x12b2b9d"
+            },
+            {
+              "load": "0x12b2bad",
+              "shlx": "0x12b2bb2",
+              "symbol_shr6": "0x12b2bb7"
+            },
+            {
+              "load": "0x12b2bc7",
+              "shlx": "0x12b2bcc",
+              "symbol_shr6": "0x12b2bd1"
+            },
+            {
+              "load": "0x12b2be1",
+              "shlx": "0x12b2be6",
+              "symbol_shr6": "0x12b2beb"
+            },
+            {
+              "load": "0x12b2bfb",
+              "shlx": "0x12b2c00",
+              "symbol_shr6": "0x12b2c05"
+            },
+            {
+              "load": "0x12b2c15",
+              "shlx": "0x12b2c1a",
+              "symbol_shr6": "0x12b2c1f"
+            },
+            {
+              "load": "0x12b2c2f",
+              "shlx": "0x12b2c34",
+              "symbol_shr6": "0x12b2c39"
+            },
+            {
+              "load": "0x12b2c49",
+              "shlx": "0x12b2c4e",
+              "symbol_shr6": "0x12b2c53"
+            },
+            {
+              "load": "0x12b2c66",
+              "shlx": "0x12b2c6b",
+              "symbol_shr6": "0x12b2c70"
+            },
+            {
+              "load": "0x12b2c80",
+              "shlx": "0x12b2c85",
+              "symbol_shr6": "0x12b2c8a"
+            },
+            {
+              "load": "0x12b2c99",
+              "shlx": "0x12b2c9e",
+              "symbol_shr6": "0x12b2ca3"
+            }
+          ],
+          "stack_references": 11,
+          "start_inclusive": "0x12b2a60",
+          "symbol_shr6": 20,
+          "word_loads": 20
+        }
+      },
+      "roles": {
+        "baseline": {
+          "address": "0x12b2480",
+          "asm_sha256": "52b33929ed3518020b08f25b6bd6362dfdd78ebb7846f1a7cdfa3217f4fa5652",
+          "bytes": 2919,
+          "calls": 0,
+          "code_sha256": "cd6e39fa8e6961ea5e61576d174513b3c870176a8ddbb0203015e316e85622c5",
+          "conditional_branches": 21,
+          "instructions": 698,
+          "recorded_probe_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c",
+          "rsp_subtractions": [
+            "12b248d:\tsub    rsp,0x38"
+          ],
+          "stack_references": 100,
+          "symbol": "zstd.decodeFourStreamHuffmanReservoirNative"
+        },
+        "candidate": {
+          "address": "0x12b2380",
+          "asm_sha256": "0ec1187f27828d46e3ae9643d04021a1ce59da7a1b983e2911ecc176857eddd8",
+          "bytes": 2683,
+          "calls": 0,
+          "code_sha256": "a51feedc121c94c0748aed1cbdd611c786b49d2d427648faf8b112cf73e9ee4e",
+          "conditional_branches": 22,
+          "instructions": 631,
+          "recorded_probe_sha256": "52aea03046b97739b03ad3a5fc875fa85c13f0b31c8c1c0e167d5f29bc41c120",
+          "rsp_subtractions": [],
+          "stack_references": 75,
+          "symbol": "zstd.decodeFourStreamHuffmanReservoirNative"
+        },
+        "old_count_low": {
+          "address": "0x12b4b80",
+          "asm_sha256": "826260ad03bc12dd1c48ab34a413a1a771fb274d86b2352b4c2221dc58ef3264",
+          "bytes": 2606,
+          "calls": 0,
+          "code_sha256": "58b72ef2905e5b6d11320bf1dd881cc04830577c3bbeae856babd1b3b64512ac",
+          "conditional_branches": 21,
+          "instructions": 621,
+          "recorded_probe_sha256": "3a940e0745557f88c7dd0f6b1c1f9e1b9a54fbd0a6ddf8767562dd25922bbb73",
+          "rsp_subtractions": [
+            "12b4b8d:\tsub    rsp,0x18"
+          ],
+          "stack_references": 95,
+          "symbol": "zstd.literals.huffman_count_low.reservoir"
+        }
+      },
+      "scope_label_correction": {
+        "new_scope": "actual pack6 complete-entry layout versus immutable f49 and frozen scoped count-low; no timing",
+        "old_scope": "actual simple complete-entry swap versus immutable f49 and frozen scoped count-low; no timing",
+        "only_scope_changed": true
+      },
+      "stack_improvement_overrides_failed_gates": false
+    },
+    "complete_replay": true,
+    "current_full144_completed": false,
+    "decision": "REJECT_NO_TIMING",
+    "decode_executions": 0,
+    "full_gate_completed": false,
+    "perf_executions": 0,
+    "performance_claim": "none",
+    "raw_members_verified": 36,
+    "schema": "vort.zstd-huf-pack6-cg-replay.v1",
+    "source_or_probe_executions": 0,
+    "sources": {
+      "after_sha256": {
+        "src/zstd.zig": "f57463ca1b8937a286296d8cd307c12efb07f36772ccdd971a5faa0bf620ad14",
+        "src/zstd/literals/huffman_entry_layout_tests.zig": "797fe9435929738ba736115431206be84773faa27bfb6c8bfb647f67660f9175",
+        "src/zstd/literals/huffman_lookup.zig": "e031b3dc17ab01f05db1b0bba1e309f49d34301bd3152f7d13b1f92d0a46f69c"
+      },
+      "before_sha256": {
+        "src/zstd.zig": "24faaefd3924aeca44e4a470db404ba385fc4a72fcefb2ccfcedc10b11b7e311",
+        "src/zstd/literals/huffman_lookup.zig": "2f3382b2b018e493f06f9081337536ce0b342e7bfb1a00f6776919dd9acb478d"
+      },
+      "changed_files": [
+        "src/zstd.zig",
+        "src/zstd/literals/huffman_lookup.zig",
+        "src/zstd/literals/huffman_entry_layout_tests.zig"
+      ],
+      "patch_reconstructed": true,
+      "patch_sha256": "7dab7db11f45b5540cf7b4a0403f982d99402a5eca28bc1371d8c9c1db001a09",
+      "production_delta": "CompleteEntry count:u6, symbol:u8, zero padding:u2 and explanatory comment",
+      "representation": "packed u16 count:u6 symbol:u8 padding:u2=0; raw=count|(symbol<<6); count1..11",
+      "root_delta": "test support bindings and two test wrappers",
+      "whole_source_identity_count": 3315,
+      "whole_source_identity_sha256": "2045f3222d2aa65f5caa6fdbc618d381ba043b4872d9c32c77d14f43257ffe38"
+    },
+    "timing_executions": 0,
+    "timing_started": false,
+    "validation": {
+      "contracts": {
+        "command_sha256": "a63e1d5a8568df362f43c732fce30ee6f464433bbf471035f8cca0e8dc569b0a",
+        "exit": 0,
+        "log_sha256": "2d65a93ff30b232de87cc5126ef50bf23005e83c50f875462ff10ef4891a4529",
+        "successful_steps": 5,
+        "tests_passed": 14,
+        "tests_total": 14,
+        "total_steps": 5
+      },
+      "probe-build": {
+        "command_sha256": "6d191f5ff15c65fdb45e9fce4e3b3fbda1ccdc7d48b557c56f575b13e5d10351",
+        "exit": 0,
+        "log_sha256": "8d584393dc13d12c2535283ec08a8c519839bdc7afd19905e0730bb5914c7756",
+        "successful_steps": 11,
+        "tests_passed": null,
+        "tests_total": null,
+        "total_steps": 11
+      },
+      "real-control": {
+        "command_sha256": "246ac456500e860c93ab71e2fc9b3b47ab157188e85d557322c1c9e64d627e32",
+        "exit": 0,
+        "log_sha256": "1ef388dbd0e3ad18932a40e533aad30bd40f8dcb367731daab28f8daa32d3e89",
+        "successful_steps": 5,
+        "tests_passed": 39,
+        "tests_total": 39,
+        "total_steps": 5
+      },
+      "reservoir-control": {
+        "command_sha256": "b1963b6760ba8b5bb13b1bfb510d666825a3158603dbd9a95e6eef38fd0f212f",
+        "exit": 0,
+        "log_sha256": "d5b2d451893e65ded6a37aa8d0b40b6f1c9da1d9a718f80418a5317e87fdcd25",
+        "successful_steps": 5,
+        "tests_passed": 12,
+        "tests_total": 12,
+        "total_steps": 5
+      }
+    }
+  }
+}

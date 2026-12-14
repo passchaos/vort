@@ -4,6 +4,19 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd X1 layout CG screens, 2026-12-15
+
+The [simple CompleteEntry byte swap](decode/zstd-huf-entry-layout-cg-20261215/README.md)
+reproduces the old scoped count-low kernel after verified relocation
+normalization; it does not justify another performance campaign. The separate
+[six-bit count layout](decode/zstd-huf-pack6-cg-20261215/README.md) reduces five-symbol
+output-base stack loads from seven to three, but fails its predeclared maximum
+of one and adds one whole-function conditional branch. Both remain unadopted
+with no new timings; each passes 14/12/39 focused/control tests and an 11-step
+probe build. The packages retain pure replay and semantic mutation checks.
+The next bounded hypothesis is four-entry lookahead with a separate local-table
+boundary; the shared SourceHuffmanTable caller prevents a blanket lookup noalias.
+
 ## Zstd caller-buffer baseline, 2026-12-14
 
 The [144-row refresh](decode/zstd-native-baseline-20261214/README.md)

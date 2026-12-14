@@ -1,0 +1,49 @@
+{
+  "schema": "vort.zstd-huf-four-entry-lookahead-design.v1",
+  "implemented": false,
+  "timed": false,
+  "adopted": false,
+  "source_revision": "331f1b6c652e22f151ce53323ca69dd56752ea12",
+  "source_root_sha256": "f57463ca1b8937a286296d8cd307c12efb07f36772ccdd971a5faa0bf620ad14",
+  "prior_pack6_code_sha256": "a51feedc121c94c0748aed1cbdd611c786b49d2d427648faf8b112cf73e9ee4e",
+  "hypothesis": "Separate four prepared entry words from output base and input pointer lifetimes, following the upstream AMD64 five-symbol pipeline. Source-level sequencing alone does not prove a hardware dependency or gain.",
+  "current_codegen_observation": {
+    "scratch": "R9 reused; no four-entry lookahead",
+    "first_round_entry_loads": [
+      "0x12b2a93",
+      "0x12b2ab5",
+      "0x12b2ad6",
+      "0x12b2af7"
+    ],
+    "next_stream0_entry_load": "0x12b2b11",
+    "per_stream_dag": "load -> SHLX -> next prefix -> next load",
+    "renaming_limit": "Scratch-register WAW/WAR may be handled by hardware renaming; do not claim hard serialization from one reused register."
+  },
+  "minimal_experiment": [
+    "Prepare four entry words before the first symbol-major round; after consuming/storing one stream, load its next entry immediately. Do not load another entry after the fifth/final symbol.",
+    "Keep five-by-four geometry, independent input guards, four positions, sentinel/refill, eight-symbol control and all tails unchanged. Use a small private production module if extracting the kernel.",
+    "Keep the generic borrowed-table route. If separately testing noalias lookup, expose a new private boundary only to the independent local-table caller; do not add noalias to generic lookup, output or input."
+  ],
+  "caller_audit": {
+    "generic_noalias_proved": false,
+    "local_table_caller": "src/zstd.zig:14012 decodeLargeFourStreamHuffmanImpl uses local CompleteHuffmanLiteralLookup",
+    "shared_table_caller": "src/zstd.zig:2071 SourceHuffmanCodec.decodeResident(.four) borrows table.lookup from *const SourceHuffmanTable",
+    "candidate_boundary": "A new local-table-only private route; shared Source route continues through the existing generic boundary.",
+    "tests_limit": "Current pack6 table/output/input fixtures are distinct objects. Source alias tests do not prove all borrowed tables independent of output. New local-route and shared-route contracts must remain explicit."
+  },
+  "validation": [
+    "Full table/reader oracle, complete backing buffer/guards, position/remaining_bits, errors, partial output and tree/table immutability.",
+    "Retained source/prepared paths and permitted in-place input/output behavior. No speculative read across stream boundaries.",
+    "Actual native codegen must prove intended four-entry pipeline and base residency without new inner spills or damage to eight/refill. Stop if the experiment reproduces prior code or fails its preregistered CG gates."
+  ],
+  "performance_gate": {
+    "primary_baseline": "immutable f49 native probe",
+    "whole_rows": 144,
+    "geomean_min": 1.03,
+    "ci_excludes_parity": true,
+    "sao_cold_and_prepared_min": 1.2,
+    "every_row_min": 0.98,
+    "note": "Direct matched incremental comparisons only; do not divide ratios from separate campaigns."
+  },
+  "status": "Research direction only; complete Zstd leadership goal remains active."
+}
