@@ -27,10 +27,14 @@ progress and retained workspace sizes.
 
 The 144 cross-lifecycle controls and 24 target rows have
 19 initial points below 0.98x. All clear that floor on independent
-retiming. The 129-test Debug Source suite and ReleaseFast
-probe build pass. The change remains on the experiment branch
-while the ReleaseSafe portability, differential and full
-repository gates run on the rebased source. [Exact rows](aggregate.json)
+retiming. The 129-test Debug Source suite and ReleaseFast probe build pass.
+The ReleaseSafe portability, differential and full repository gates now
+return terminal success on the rebased source. The full gate succeeds in
+all 572 steps with 6,541 passing tests and two skips. The subsequent rebase
+changes only documentation; production source and build inputs remain
+identical to the tested revision. The candidate remains on its experiment
+branch pending the release decision.
+[Exact rows](aggregate.json) · [Release receipts](release-validation.json)
 
 ```sh
 epoch=docs/performance/decode/zstd-source-dual-page-on-current-20261214

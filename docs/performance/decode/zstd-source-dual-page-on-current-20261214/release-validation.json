@@ -1,0 +1,65 @@
+{
+  "terminal": true,
+  "measured_revision": "a8881aabc90f16aa13a6f6b6d6f675abf3e527f4",
+  "tested_revision": "7193fe94d6d587cf6091f2d736da702b445c4c7d",
+  "post_gate_rebased_revision": "04bdf9a736f37577c26a01e75cd91d692dedabc1",
+  "whole_repository_summary": "Build Summary: 572/572 steps succeeded; 6541/6543 tests passed (2 skipped)",
+  "phases": {
+    "portable": {
+      "exit_code": 0,
+      "argv": [
+        "zig",
+        "build",
+        "--cache-dir",
+        "/dev/shm/vort-zstd-dual-current-release.tvcuxcir/cache",
+        "--prefix",
+        "/dev/shm/vort-zstd-dual-current-release.tvcuxcir/install",
+        "-j2",
+        "-Doptimize=ReleaseSafe",
+        "--summary",
+        "all",
+        "check-zstd-source-reverse"
+      ],
+      "log_sha256": "cc6fd01f0dcea066fecfcf618d13a33cc01deea686ac93cf26a27d2738062f6b"
+    },
+    "differential": {
+      "exit_code": 0,
+      "argv": [
+        "zig",
+        "build",
+        "--cache-dir",
+        "/dev/shm/vort-zstd-dual-current-release.tvcuxcir/cache",
+        "--prefix",
+        "/dev/shm/vort-zstd-dual-current-release.tvcuxcir/install",
+        "-j2",
+        "-Doptimize=ReleaseSafe",
+        "--summary",
+        "all",
+        "run-zstd-source-sink-diff",
+        "--",
+        "--libzstd",
+        "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0"
+      ],
+      "log_sha256": "fa33b5dc8505d2182bedda7dec7e43f5a1359aae4380504aedcf200931ebcceb"
+    },
+    "whole-repository": {
+      "exit_code": 0,
+      "argv": [
+        "zig",
+        "build",
+        "--cache-dir",
+        "/dev/shm/vort-zstd-dual-current-release.tvcuxcir/cache",
+        "--prefix",
+        "/dev/shm/vort-zstd-dual-current-release.tvcuxcir/install",
+        "-j2",
+        "-Doptimize=ReleaseSafe",
+        "--summary",
+        "all",
+        "test",
+        "check",
+        "check-wasm"
+      ],
+      "log_sha256": "44a4b0f1673623a9472c12dc1908d0ab421248ec6ad8079d1f43e00ae7693dfb"
+    }
+  }
+}
