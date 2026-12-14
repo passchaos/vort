@@ -179,7 +179,13 @@ is unchanged between the measured trial and rebased revision
 `8813a0e`. The ReleaseSafe Source gate reports 126 tests each
 on native and i386, and the WASI runner reports 126 successful
 tests. The libzstd Source/sink differential passes all 11
-build steps. Full release verification is in progress.
+build steps. The rebase at `795c88b` passes all 572
+repository steps, with 6,532 tests passed and two skipped. The
+same WASI binary runs directly with 126 tests passing, and
+the published revision passes the ReleaseSafe Source gate.
+The release archive retains the initial tmpfs write failure
+and the successful disk-backed rerun.
+[Build receipts](release-validation.json)
 
 The phase archive retains the physical sample PCs, weights, LBR
 and inline source maps. The timing archive retains commands,

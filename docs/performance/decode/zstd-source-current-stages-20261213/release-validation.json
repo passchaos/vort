@@ -1,0 +1,121 @@
+{
+  "gates": {
+    "differential": {
+      "argv": [
+        "zig",
+        "build",
+        "--cache-dir",
+        "/dev/shm/vort-whole-page-release.dCOH6I/cache",
+        "--prefix",
+        "/dev/shm/vort-whole-page-release.dCOH6I/install",
+        "-j4",
+        "-Doptimize=ReleaseSafe",
+        "run-zstd-source-sink-diff",
+        "--summary",
+        "all",
+        "--",
+        "--libzstd",
+        "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0"
+      ],
+      "exit_code": 0,
+      "log_sha256": "6fcf85dfe1cd2a1e62f3b02b0ea23ff3ce3cfb20c5ab384ecf31d29d920e9970",
+      "summary": "Build Summary: 11/11 steps succeeded"
+    },
+    "full": {
+      "argv": [
+        "zig",
+        "build",
+        "--cache-dir",
+        "/dev/shm/vort-whole-page-release.dCOH6I/cache",
+        "--prefix",
+        "/dev/shm/vort-whole-page-release.dCOH6I/install",
+        "-j6",
+        "-Doptimize=ReleaseSafe",
+        "test",
+        "check",
+        "check-wasm",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0,
+      "log_sha256": "3bb348b834a51b27f14ab18f8313050cde6745fad8687585db1824221c753100",
+      "summary": "Build Summary: 572/572 steps succeeded; 6532/6534 tests passed (2 skipped)"
+    },
+    "long-history": {
+      "argv": [
+        "zig",
+        "build",
+        "--cache-dir",
+        "/dev/shm/vort-whole-page-release.dCOH6I/cache",
+        "--prefix",
+        "/dev/shm/vort-whole-page-release.dCOH6I/install",
+        "-j2",
+        "-Doptimize=ReleaseSafe",
+        "run-zstd-source-sink-diff",
+        "--summary",
+        "all",
+        "--",
+        "--libzstd",
+        "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0",
+        "--long-history",
+        "/tmp/vort-zstd-source-long-history-integration-20261212"
+      ],
+      "exit_code": 0,
+      "log_sha256": "452fd6aa8f2b422de77ecadb1806fb771d3c880b207400eca27c310cd081788d",
+      "summary": "Build Summary: 11/11 steps succeeded"
+    },
+    "portable": {
+      "argv": [
+        "zig",
+        "build",
+        "--cache-dir",
+        "/dev/shm/vort-whole-page-release.dCOH6I/cache",
+        "--prefix",
+        "/dev/shm/vort-whole-page-release.dCOH6I/install",
+        "-j4",
+        "-Doptimize=ReleaseSafe",
+        "check-zstd-source-reverse",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0,
+      "log_sha256": "811571586d4e5d134f289e7b0af590eaaf2ae43d4e1349afecbd705c51c21a30",
+      "summary": "Build Summary: 17/17 steps succeeded; 252/252 tests passed"
+    },
+    "upstream-golden": {
+      "argv": [
+        "zig",
+        "build",
+        "--cache-dir",
+        "/dev/shm/vort-whole-page-release.dCOH6I/cache",
+        "--prefix",
+        "/dev/shm/vort-whole-page-release.dCOH6I/install",
+        "-j2",
+        "-Doptimize=ReleaseSafe",
+        "run-zstd-source-sink-diff",
+        "--summary",
+        "all",
+        "--",
+        "--libzstd",
+        "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0",
+        "--upstream-golden",
+        "/home/passchaos/Work/zstd/tests"
+      ],
+      "exit_code": 0,
+      "log_sha256": "04ba49be4b6e05d87b0c8ffff115d42226d367a381630820c2d87757c76b577e",
+      "summary": "Build Summary: 11/11 steps succeeded"
+    }
+  },
+  "measured_build": {
+    "executable_sha256": "fb7f6fd34aada80b773736223c5fd9df906da08a640dc2f4cdb50e929e5ebf58",
+    "revision": "b7e31df877e1fe5e33239e8b93bd3ef1c1ad6ab6",
+    "source_digest": "b5134a7c90501674e9915845225a70a62dcd87d3c3e9ec2f22c28c3b35177e9f"
+  },
+  "published_source_revision": "795c88b1e2b650c49f0f1f6411ec0a1abfb0eb03",
+  "wasi": {
+    "bytes": 19165455,
+    "exit_code": 0,
+    "path": "/dev/shm/vort-whole-page-release.dCOH6I/cache/o/9c21f51a482ad0c1b1721a874d5ddabe/vort-zstd-source-reverse-wasm-tests.wasm",
+    "sha256": "d67a8f7fe570e826b8fd53ad3c1889fd302f4a0a67275b01500344791a5cddca"
+  }
+}

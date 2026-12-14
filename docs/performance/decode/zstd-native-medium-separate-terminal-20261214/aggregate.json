@@ -1,0 +1,546 @@
+{
+  "dense_differences": {
+    "differences": [
+      {
+        "after": "12b827a:\t48 8d 1d 6f 0e ec ff \tlea    -0x13f191(%rip),%rbx        # 11790f0 <__anon_16828>",
+        "before": "12b827a:\t48 8d 1d 5f 0e ec ff \tlea    -0x13f1a1(%rip),%rbx        # 11790e0 <__anon_16828>"
+      },
+      {
+        "after": "12b8298:\t48 8d 0d 8d 0e ec ff \tlea    -0x13f173(%rip),%rcx        # 117912c <__anon_55446>",
+        "before": "12b8298:\t48 8d 0d 7d 0e ec ff \tlea    -0x13f183(%rip),%rcx        # 117911c <__anon_55446>"
+      },
+      {
+        "after": "12b8686:\t48 8d 0d a3 09 ec ff \tlea    -0x13f65d(%rip),%rcx        # 1179030 <__anon_36486>",
+        "before": "12b8686:\t48 8d 0d 93 09 ec ff \tlea    -0x13f66d(%rip),%rcx        # 1179020 <__anon_36486>"
+      },
+      {
+        "after": "12b8695:\t48 8d 0d 94 09 ec ff \tlea    -0x13f66c(%rip),%rcx        # 1179030 <__anon_36486>",
+        "before": "12b8695:\t48 8d 0d 84 09 ec ff \tlea    -0x13f67c(%rip),%rcx        # 1179020 <__anon_36486>"
+      },
+      {
+        "after": "12b86c1:\t48 8d 0d e8 05 ec ff \tlea    -0x13fa18(%rip),%rcx        # 1178cb0 <__anon_56482>",
+        "before": "12b86c1:\t48 8d 0d d8 05 ec ff \tlea    -0x13fa28(%rip),%rcx        # 1178ca0 <__anon_56482>"
+      },
+      {
+        "after": "12b876f:\t48 8d 1d b6 09 ec ff \tlea    -0x13f64a(%rip),%rbx        # 117912c <__anon_55446>",
+        "before": "12b876f:\t48 8d 1d a6 09 ec ff \tlea    -0x13f65a(%rip),%rbx        # 117911c <__anon_55446>"
+      },
+      {
+        "after": "12b8795:\t48 8d 1d 80 09 ec ff \tlea    -0x13f680(%rip),%rbx        # 117911c <__anon_56493>",
+        "before": "12b8795:\t48 8d 1d 70 09 ec ff \tlea    -0x13f690(%rip),%rbx        # 117910c <__anon_56493>"
+      },
+      {
+        "after": "12b8837:\t48 8d 1d f2 08 ec ff \tlea    -0x13f70e(%rip),%rbx        # 1179130 <__anon_110587>",
+        "before": "12b8837:\t48 8d 1d e2 08 ec ff \tlea    -0x13f71e(%rip),%rbx        # 1179120 <__anon_110585>"
+      },
+      {
+        "after": "12b88ed:\t48 8d 1d fc 07 ec ff \tlea    -0x13f804(%rip),%rbx        # 11790f0 <__anon_16828>",
+        "before": "12b88ed:\t48 8d 1d ec 07 ec ff \tlea    -0x13f814(%rip),%rbx        # 11790e0 <__anon_16828>"
+      },
+      {
+        "after": "12b890f:\t48 8d 05 16 08 ec ff \tlea    -0x13f7ea(%rip),%rax        # 117912c <__anon_55446>",
+        "before": "12b890f:\t48 8d 05 06 08 ec ff \tlea    -0x13f7fa(%rip),%rax        # 117911c <__anon_55446>"
+      },
+      {
+        "after": "12b8d59:\t48 8d 05 d0 02 ec ff \tlea    -0x13fd30(%rip),%rax        # 1179030 <__anon_36486>",
+        "before": "12b8d59:\t48 8d 05 c0 02 ec ff \tlea    -0x13fd40(%rip),%rax        # 1179020 <__anon_36486>"
+      },
+      {
+        "after": "12b8d6c:\t48 8d 05 bd 02 ec ff \tlea    -0x13fd43(%rip),%rax        # 1179030 <__anon_36486>",
+        "before": "12b8d6c:\t48 8d 05 ad 02 ec ff \tlea    -0x13fd53(%rip),%rax        # 1179020 <__anon_36486>"
+      },
+      {
+        "after": "12b8d95:\t48 8d 05 14 ff eb ff \tlea    -0x1400ec(%rip),%rax        # 1178cb0 <__anon_56482>",
+        "before": "12b8d95:\t48 8d 05 04 ff eb ff \tlea    -0x1400fc(%rip),%rax        # 1178ca0 <__anon_56482>"
+      },
+      {
+        "after": "12b9019:\t48 8d 1d 0c 01 ec ff \tlea    -0x13fef4(%rip),%rbx        # 117912c <__anon_55446>",
+        "before": "12b9019:\t48 8d 1d fc 00 ec ff \tlea    -0x13ff04(%rip),%rbx        # 117911c <__anon_55446>"
+      },
+      {
+        "after": "12b9042:\t48 8d 1d d3 00 ec ff \tlea    -0x13ff2d(%rip),%rbx        # 117911c <__anon_56493>",
+        "before": "12b9042:\t48 8d 1d c3 00 ec ff \tlea    -0x13ff3d(%rip),%rbx        # 117910c <__anon_56493>"
+      },
+      {
+        "after": "12b90d2:\t48 8d 1d 57 00 ec ff \tlea    -0x13ffa9(%rip),%rbx        # 1179130 <__anon_110587>",
+        "before": "12b90d2:\t48 8d 1d 47 00 ec ff \tlea    -0x13ffb9(%rip),%rbx        # 1179120 <__anon_110585>"
+      }
+    ],
+    "instructions": 875
+  },
+  "original_dickens": {
+    "geomean": 0.9417613457812879,
+    "geomean_without_slow_pair": 0.9967873088076239,
+    "median": 0.9955071365653094
+  },
+  "runs": {
+    "inline-dickens": {
+      "bootstrap": {
+        "ci95": [
+          0.9967479420686985,
+          1.0071300950378979
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "seed": 539365908,
+        "throughput_ratio_geomean": 0.9980959902682437,
+        "time_ratio_geomean": 1.0019076419004995
+      },
+      "cpu": 11,
+      "geomean_median_ratio": 0.9965876024613126,
+      "reference_ratio": 0.9993266496023564,
+      "sibling_busy": 0.0027359781121751026
+    },
+    "inline-nci": {
+      "bootstrap": {
+        "ci95": [
+          0.9592731288391994,
+          0.9636349243629799
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "seed": 539365908,
+        "throughput_ratio_geomean": 1.0399679852338914,
+        "time_ratio_geomean": 0.9615680619005762
+      },
+      "cpu": 11,
+      "geomean_median_ratio": 1.0408895738651927,
+      "reference_ratio": 0.9984197996650618,
+      "sibling_busy": 0.00906344410876133
+    },
+    "separate-dickens": {
+      "bootstrap": {
+        "ci95": [
+          1.0057527495459968,
+          1.0124928690672015
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "seed": 539365908,
+        "throughput_ratio_geomean": 0.9909177555647324,
+        "time_ratio_geomean": 1.009165487634331
+      },
+      "cpu": 13,
+      "geomean_median_ratio": 0.9909236040584795,
+      "reference_ratio": 0.9892259316050619,
+      "sibling_busy": 0.0013812154696132596
+    },
+    "separate-mozilla": {
+      "bootstrap": {
+        "ci95": [
+          0.9938493371484716,
+          1.001461155821404
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "seed": 539365908,
+        "throughput_ratio_geomean": 1.0025605633359527,
+        "time_ratio_geomean": 0.9974459764032284
+      },
+      "cpu": 11,
+      "geomean_median_ratio": 1.004384734257774,
+      "reference_ratio": 1.0054352078292417,
+      "sibling_busy": 0.0017482517482517483
+    },
+    "separate-nci": {
+      "bootstrap": {
+        "ci95": [
+          0.9322303605185174,
+          0.934422463837329
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "seed": 539365908,
+        "throughput_ratio_geomean": 1.0714232798078058,
+        "time_ratio_geomean": 0.9333379429457441
+      },
+      "cpu": 2,
+      "geomean_median_ratio": 1.07190359614456,
+      "reference_ratio": 1.0067281237209043,
+      "sibling_busy": 0.003076923076923077
+    },
+    "separate-nci-1m": {
+      "bootstrap": {
+        "ci95": [
+          0.9992920366265099,
+          1.0074839769168238
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "seed": 539365908,
+        "throughput_ratio_geomean": 0.9966270398513649,
+        "time_ratio_geomean": 1.0033843755123664
+      },
+      "cpu": 13,
+      "geomean_median_ratio": 0.9966911444869319,
+      "reference_ratio": 0.9974759990128138,
+      "sibling_busy": 0.002380952380952381
+    },
+    "separate-nci-prepared": {
+      "bootstrap": {
+        "ci95": [
+          0.936112502239688,
+          0.94062998217047
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "seed": 539365908,
+        "throughput_ratio_geomean": 1.0657076063479964,
+        "time_ratio_geomean": 0.9383436826793744
+      },
+      "cpu": 11,
+      "geomean_median_ratio": 1.0628273008869378,
+      "reference_ratio": 1.0013867096676674,
+      "sibling_busy": 0.0031847133757961785
+    },
+    "separate-x-ray": {
+      "bootstrap": {
+        "ci95": [
+          0.9920621414973418,
+          1.0017418869054766
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "seed": 539365908,
+        "throughput_ratio_geomean": 1.0031629646006561,
+        "time_ratio_geomean": 0.996847008200791
+      },
+      "cpu": 11,
+      "geomean_median_ratio": 1.0057301042441484,
+      "reference_ratio": 1.005709618754194,
+      "sibling_busy": 0.0015873015873015873
+    }
+  },
+  "sections": {
+    "base": {
+      "path": "/tmp/vort-zstd-native-20261214.IVQq1z/install/bin/vort-decode-compare",
+      "sections": {
+        ".vort_zstd_ffr_decode": {
+          "sha256": "ce7542d29ab7cadb853519987bb44f8353f96fe73560ad7cb316d141596ecb91",
+          "size": 3197,
+          "virtual_address": 19610128
+        },
+        ".vort_zstd_frr_decode": {
+          "sha256": "329aaeec45bcb0933ca2cf7c78032a7e8f4d454c062295a06ed12cf1c37365c4",
+          "size": 2586,
+          "virtual_address": 19607536
+        },
+        ".vort_zstd_fse_256": {
+          "sha256": "ad90231cfde0626265b74554e40bdd1759b522fd747e13f953e46460a41f2541",
+          "size": 4488,
+          "virtual_address": 19650464
+        },
+        ".vort_zstd_fse_counts": {
+          "sha256": "a2b3dd440f56ac1182bee03d0e2721b33b1c17eb81c2881e11ac48fe48505eff",
+          "size": 1639,
+          "virtual_address": 19654960
+        },
+        ".vort_zstd_huffman_build": {
+          "sha256": "6eb2a5762c49d9a353719651bab9f9a99fa1ddbb6ee87905acec604638607fba",
+          "size": 6682,
+          "virtual_address": 19656608
+        },
+        ".vort_zstd_huffman_only_decode": {
+          "sha256": "3cd37a895eb4a4d74abde2b50f19c6422c77396bdf0e0b5120ff9a2b11b03aab",
+          "size": 5607,
+          "virtual_address": 19601920
+        },
+        ".vort_zstd_huffman_wide_x2": {
+          "sha256": "7905521077099fdcdad976ac4e43881affc8b57a575e2d28005c5f90a200ec78",
+          "size": 5874,
+          "virtual_address": 19529600
+        },
+        ".vort_zstd_medium_split": {
+          "sha256": "2b551f6b87ccc279784e96a86193015b194c05ae6ab3c65b6b20eb8627d7bb8c",
+          "size": 3278,
+          "virtual_address": 19663360
+        },
+        ".vort_zstd_raw_fse_decode": {
+          "sha256": "0eea12c232d487f586bd6a46abd0d34876c825f801a4d0d87e8713a242e22b04",
+          "size": 7094,
+          "virtual_address": 19614896
+        },
+        ".vort_zstd_reusable_decode": {
+          "sha256": "e9277095a8351ab709a08d65a11089d2a5a55dc435fa96f350a89ee3e4ef2b28",
+          "size": 23562,
+          "virtual_address": 19701360
+        },
+        ".vort_zstd_small_frame_decode": {
+          "sha256": "f8004f4a048a1b8a0450c3d1d02d2a31f7df6a3054bebef2d4bfac841f99581b",
+          "size": 928,
+          "virtual_address": 19666880
+        },
+        ".vort_zstd_small_sequence_decode": {
+          "sha256": "930884fc50aee84ec4c48469592a4d5cbd574af7c5e47d586bcec92037603605",
+          "size": 33383,
+          "virtual_address": 19667968
+        },
+        ".vort_zstd_split_dense_literal_decode": {
+          "sha256": "3af2e037fab4cfb6427183e52f5b7fff3dd96939797f60d00cc0e8760c227a24",
+          "size": 3868,
+          "virtual_address": 19628608
+        },
+        ".vort_zstd_split_literal_decode": {
+          "sha256": "6ac7f6637f79544149fc3e77513262c2a7299eba181d927646143015dcd38d0b",
+          "size": 15046,
+          "virtual_address": 19632512
+        },
+        ".vort_zstd_split_wide_literal_decode": {
+          "sha256": "a4a12cc0d2da6cd533b80c0041f262c38547cf3be6b218da233d7ebc82e9e3f2",
+          "size": 5363,
+          "virtual_address": 19623232
+        },
+        ".vort_zstd_split_zz": {
+          "sha256": "e8fa2cc5938cfd83701f25993ea07d11cdf744dcc9d133adc2d08b635bdf5267",
+          "size": 1210,
+          "virtual_address": 19622000
+        },
+        ".vort_zstd_tiny_raw": {
+          "sha256": "bbb8f54cd1b5f24c23a3454662aae8e39e59fb8eda3794fd84a2a9a1a2180c21",
+          "size": 234,
+          "virtual_address": 19666638
+        },
+        ".vort_zstd_zz_ffr_pair": {
+          "sha256": "769f5e6a84ad67d060e194149dbba925f23b56bff0e0a16a307189e5d73cd204",
+          "size": 907,
+          "virtual_address": 19613984
+        },
+        ".vort_zstd_zz_frr_pair": {
+          "sha256": "30226570deaa1beaedb16c25741e80269e2784339c14b8c2d5cb0d19d6956175",
+          "size": 656,
+          "virtual_address": 19613328
+        },
+        ".vort_zstd_zz_fse_mapped": {
+          "sha256": "6ca5cb936b3b2b860c150be4690201decb71bafc335dda1e6976eeff4bb7201d",
+          "size": 2617,
+          "virtual_address": 19647840
+        },
+        ".vort_zstd_zzz_long_match": {
+          "sha256": "fb56cb9f3d01ad4dd7de1d0ad03d20235cd79c43770d886c920329a3d8f853fa",
+          "size": 270,
+          "virtual_address": 19647568
+        }
+      }
+    },
+    "separate": {
+      "path": "/tmp/vort-zstd-native-medium-cold-tail.6kX5b3/install/bin/vort-decode-compare",
+      "sections": {
+        ".vort_zstd_ffr_decode": {
+          "sha256": "68def051c8cc310e6dabf41eaa11ebd2f33b3660cb2acd62bb7b70d0513fa05d",
+          "size": 3197,
+          "virtual_address": 19612624
+        },
+        ".vort_zstd_frr_decode": {
+          "sha256": "44aa4bc3355d3e35026170355538309e69c3662fb4eae7b99b35451b929a8ee7",
+          "size": 2586,
+          "virtual_address": 19610032
+        },
+        ".vort_zstd_fse_256": {
+          "sha256": "ce11b99eb0f5f565869d983d4f8eddeacf75769e64166b128a12ff82dca08317",
+          "size": 4488,
+          "virtual_address": 19652960
+        },
+        ".vort_zstd_fse_counts": {
+          "sha256": "a2b3dd440f56ac1182bee03d0e2721b33b1c17eb81c2881e11ac48fe48505eff",
+          "size": 1639,
+          "virtual_address": 19657456
+        },
+        ".vort_zstd_huffman_build": {
+          "sha256": "23789465f8c6a286593d76aa1279a35c3fac0f1867850237570cb27a5c1b40dd",
+          "size": 6682,
+          "virtual_address": 19659104
+        },
+        ".vort_zstd_huffman_only_decode": {
+          "sha256": "38dc49db40d7ae7b15e354343c30e6f82becb649a8b30d8b3f626a6610a23602",
+          "size": 5607,
+          "virtual_address": 19604416
+        },
+        ".vort_zstd_huffman_wide_x2": {
+          "sha256": "7905521077099fdcdad976ac4e43881affc8b57a575e2d28005c5f90a200ec78",
+          "size": 5874,
+          "virtual_address": 19532096
+        },
+        ".vort_zstd_medium_split": {
+          "sha256": "0a8f9eb5217be18b90a0bed18246064d4d00b5d2411c97387383c344d7d7a90c",
+          "size": 3389,
+          "virtual_address": 19665920
+        },
+        ".vort_zstd_raw_fse_decode": {
+          "sha256": "bbd458d27eeb9a00629f16b135c24f81147a44e22c2bf6033a6fe90982af52ae",
+          "size": 7094,
+          "virtual_address": 19617392
+        },
+        ".vort_zstd_reusable_decode": {
+          "sha256": "bc1642dd3e2ad80c0780efa0d8490a6bf64c755241a9ce3890358a8220c7c9b4",
+          "size": 23562,
+          "virtual_address": 19703920
+        },
+        ".vort_zstd_small_frame_decode": {
+          "sha256": "3bfe1ac32db62824c87bb345ae4724e072c21630ee926f2c07fba2998b96cc4c",
+          "size": 928,
+          "virtual_address": 19669568
+        },
+        ".vort_zstd_small_sequence_decode": {
+          "sha256": "45bab8f20c3e32b49d52664c0e0c79ed5e76b21122e9e24de27ad3fb7d1d757a",
+          "size": 33383,
+          "virtual_address": 19670528
+        },
+        ".vort_zstd_split_dense_literal_decode": {
+          "sha256": "5afec37d9a44067fd1733eb864798e6079d2d6801b0eaeb3d9c7209b21b41bf6",
+          "size": 3868,
+          "virtual_address": 19631104
+        },
+        ".vort_zstd_split_literal_decode": {
+          "sha256": "ac2f39a7eb65125f0b5dc246ae983045d8a9b783133ca3da3ba82ccb032bd143",
+          "size": 15046,
+          "virtual_address": 19635008
+        },
+        ".vort_zstd_split_wide_literal_decode": {
+          "sha256": "0e2da4846314b2a9f829fa260fab6474c632e1192fb79b5a471a8664791dc3d8",
+          "size": 5363,
+          "virtual_address": 19625728
+        },
+        ".vort_zstd_split_zz": {
+          "sha256": "0bd355daa8cea4111a1845679c232b8af3b6867f194d88367002ce976d71d6b9",
+          "size": 1210,
+          "virtual_address": 19624496
+        },
+        ".vort_zstd_tiny_raw": {
+          "sha256": "d03a5b7a9837695204ebf54fa80140d0014a622e9a83aebd0de9ce62ddeec76e",
+          "size": 234,
+          "virtual_address": 19669309
+        },
+        ".vort_zstd_zz_ffr_pair": {
+          "sha256": "769f5e6a84ad67d060e194149dbba925f23b56bff0e0a16a307189e5d73cd204",
+          "size": 907,
+          "virtual_address": 19616480
+        },
+        ".vort_zstd_zz_frr_pair": {
+          "sha256": "30226570deaa1beaedb16c25741e80269e2784339c14b8c2d5cb0d19d6956175",
+          "size": 656,
+          "virtual_address": 19615824
+        },
+        ".vort_zstd_zz_fse_mapped": {
+          "sha256": "7c53799d04130f643580fcb5c2205bbbdcd68bfde3f95872f832010d24843ed7",
+          "size": 2617,
+          "virtual_address": 19650336
+        },
+        ".vort_zstd_zzz_long_match": {
+          "sha256": "c6107788e49f6e9fb7978fdde091ed0e651a98485c882c570880884b6293ebfd",
+          "size": 270,
+          "virtual_address": 19650064
+        }
+      }
+    },
+    "trial": {
+      "path": "/tmp/vort-zstd-native-medium-terminal.flI5k8/install/bin/vort-decode-compare",
+      "sections": {
+        ".vort_zstd_ffr_decode": {
+          "sha256": "b7f9a12cfd998e061c90daa7fe5124e7779daa40b438815d60e80f7b79bbb54f",
+          "size": 3197,
+          "virtual_address": 19610128
+        },
+        ".vort_zstd_frr_decode": {
+          "sha256": "54dcccb8f03d462c4e27049bf38e77598fd76172492e784ad3ccdd6f8aedb25f",
+          "size": 2586,
+          "virtual_address": 19607536
+        },
+        ".vort_zstd_fse_256": {
+          "sha256": "ad90231cfde0626265b74554e40bdd1759b522fd747e13f953e46460a41f2541",
+          "size": 4488,
+          "virtual_address": 19650464
+        },
+        ".vort_zstd_fse_counts": {
+          "sha256": "a2b3dd440f56ac1182bee03d0e2721b33b1c17eb81c2881e11ac48fe48505eff",
+          "size": 1639,
+          "virtual_address": 19654960
+        },
+        ".vort_zstd_huffman_build": {
+          "sha256": "6eb2a5762c49d9a353719651bab9f9a99fa1ddbb6ee87905acec604638607fba",
+          "size": 6682,
+          "virtual_address": 19656608
+        },
+        ".vort_zstd_huffman_only_decode": {
+          "sha256": "5d33c8d3af28a9f76f4e7df7b8ceddc573801d0752d51dcbfc8bf2000f8f2ea9",
+          "size": 5607,
+          "virtual_address": 19601920
+        },
+        ".vort_zstd_huffman_wide_x2": {
+          "sha256": "7905521077099fdcdad976ac4e43881affc8b57a575e2d28005c5f90a200ec78",
+          "size": 5874,
+          "virtual_address": 19529600
+        },
+        ".vort_zstd_medium_split": {
+          "sha256": "049a9d682d8faf9767c63e9438a5f63f715f94b03b60590f1f735159b9cbafae",
+          "size": 5172,
+          "virtual_address": 19663360
+        },
+        ".vort_zstd_raw_fse_decode": {
+          "sha256": "e3639965d1c3b352dadf59840d4a391a47fce7da1c1e685ea51b60fcb58cee0e",
+          "size": 7094,
+          "virtual_address": 19614896
+        },
+        ".vort_zstd_reusable_decode": {
+          "sha256": "e7919aa901cff904234cfa0d8a8d20ea62ee3a1f9a3390f0bf20f489b89d8119",
+          "size": 23562,
+          "virtual_address": 19703152
+        },
+        ".vort_zstd_small_frame_decode": {
+          "sha256": "2470a65d04af33c54a912ff7647e6d1bd61a654f9179fb8853d8a5f6f1b0cafa",
+          "size": 928,
+          "virtual_address": 19668800
+        },
+        ".vort_zstd_small_sequence_decode": {
+          "sha256": "c8a8b0f08b5f65bb1c453bb7c949349d1c1751ba73c52956f0e53da5c30b04d6",
+          "size": 33383,
+          "virtual_address": 19669760
+        },
+        ".vort_zstd_split_dense_literal_decode": {
+          "sha256": "8bcb7621f4449adab960d080cfc79b15df5c714d58a37bd3f50325704be9ef4a",
+          "size": 3868,
+          "virtual_address": 19628608
+        },
+        ".vort_zstd_split_literal_decode": {
+          "sha256": "b44e16a39506651789164509b239f9b34e101edae071abe5781a7cf71d31dc98",
+          "size": 15046,
+          "virtual_address": 19632512
+        },
+        ".vort_zstd_split_wide_literal_decode": {
+          "sha256": "dd696e89cd5dae499305595e5f751fb827afeb61e5095d7714e11b41d2a81fbf",
+          "size": 5363,
+          "virtual_address": 19623232
+        },
+        ".vort_zstd_split_zz": {
+          "sha256": "2695c63cb6b6ae18a21fb8d1340c8c76498a20f3cb793a740cffe2933013644b",
+          "size": 1210,
+          "virtual_address": 19622000
+        },
+        ".vort_zstd_tiny_raw": {
+          "sha256": "37d42f43ee6587b9e2c742bae775b5dfd1c4abc4fc5bdf6d64f64d77aad64d43",
+          "size": 234,
+          "virtual_address": 19668532
+        },
+        ".vort_zstd_zz_ffr_pair": {
+          "sha256": "769f5e6a84ad67d060e194149dbba925f23b56bff0e0a16a307189e5d73cd204",
+          "size": 907,
+          "virtual_address": 19613984
+        },
+        ".vort_zstd_zz_frr_pair": {
+          "sha256": "30226570deaa1beaedb16c25741e80269e2784339c14b8c2d5cb0d19d6956175",
+          "size": 656,
+          "virtual_address": 19613328
+        },
+        ".vort_zstd_zz_fse_mapped": {
+          "sha256": "6ca5cb936b3b2b860c150be4690201decb71bafc335dda1e6976eeff4bb7201d",
+          "size": 2617,
+          "virtual_address": 19647840
+        },
+        ".vort_zstd_zzz_long_match": {
+          "sha256": "fb56cb9f3d01ad4dd7de1d0ad03d20235cd79c43770d886c920329a3d8f853fa",
+          "size": 270,
+          "virtual_address": 19647568
+        }
+      }
+    }
+  }
+}
