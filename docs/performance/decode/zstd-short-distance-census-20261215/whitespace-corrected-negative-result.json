@@ -1,0 +1,38 @@
+{
+  "passed": 6,
+  "unexpected_acceptances": 0,
+  "cases": [
+    {
+      "name": "joint count changed",
+      "rejected": true,
+      "reason": "Joint count/length bytes disagree"
+    },
+    {
+      "name": "joint byte count changed",
+      "rejected": true,
+      "reason": "Joint count/length bytes disagree"
+    },
+    {
+      "name": "public output validation disabled",
+      "rejected": true,
+      "reason": "Public decode-before-profile validation missing"
+    },
+    {
+      "name": "manifest identity changed",
+      "rejected": true,
+      "reason": "Census/manifest schema, completion or identity differs"
+    },
+    {
+      "name": "one fixture row dropped",
+      "rejected": true,
+      "reason": "Missing/duplicate diagnostic fixture matrix"
+    },
+    {
+      "name": "aggregate changed",
+      "rejected": true,
+      "reason": "72-row census aggregate differs"
+    }
+  ],
+  "source_or_probe_executions": 0,
+  "timing_eligible": false
+}

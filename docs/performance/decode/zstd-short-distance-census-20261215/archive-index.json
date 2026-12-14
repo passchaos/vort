@@ -1,0 +1,217 @@
+{
+  "files": {
+    "identities.json": {
+      "bytes": 54295,
+      "sha256": "93a0fca61b23a9f8bf512224cf3c4a2effb5cf6b44a453290a7ec8a193f31725"
+    },
+    "manifest.json": {
+      "bytes": 503240,
+      "sha256": "637badafeff53f983b3acdf6337ac43321f28127a1ff2f4db3b511f4e57a2263"
+    },
+    "report.json": {
+      "bytes": 1135107,
+      "sha256": "265feb2dd47b853edf96a32c44266d399dedb9206c1f975f82fb9ee2bd61e03c"
+    },
+    "tools/pack.py": {
+      "bytes": 5440,
+      "sha256": "dd56b5b60f056c2477fe98a6a153c1589ee6e8710e72f024114175144b40de1b"
+    },
+    "tools/replay.py": {
+      "bytes": 11705,
+      "sha256": "9c87053d6808264fa7e75a5d3cf7d7e1147c307e7c323a04e0574d862cf6f8cc"
+    },
+    "tools/source_proof.py": {
+      "bytes": 4764,
+      "sha256": "c16efa62beb926c61e0ca13956808475279711128ca2f330d1b45067d0a8a35d"
+    },
+    "validation/build.command.json": {
+      "bytes": 382,
+      "sha256": "682528529b53df608e36c88e2d38a23941aaf71bcd487880c4f1f5825bd8cac8"
+    },
+    "validation/build.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "validation/build.log": {
+      "bytes": 4734,
+      "sha256": "8afc4d130917920240e2a34fa668393eaf48c6b4379a34cb2e9534f14b2cfb83"
+    },
+    "validation/census-corrected.command.json": {
+      "bytes": 410,
+      "sha256": "d26a542ec431d410a6a5be8556d95ae75f9d8ec9d1a8a6c3ce59de65d1a2fc90"
+    },
+    "validation/census-corrected.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "validation/census-corrected.json": {
+      "bytes": 1135107,
+      "sha256": "265feb2dd47b853edf96a32c44266d399dedb9206c1f975f82fb9ee2bd61e03c"
+    },
+    "validation/census-corrected.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "validation/census.command.json": {
+      "bytes": 400,
+      "sha256": "1ba81d145ef13bdf74f56e6cc7c468a585de9b5b47ca361b5808df59807848c7"
+    },
+    "validation/census.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "validation/census.log": {
+      "bytes": 21,
+      "sha256": "eadbf5a9d1d31924187deb0d22d97dcce014bedfd5f5db49e526b96d55bd1951"
+    },
+    "validation/corrected-build.command.json": {
+      "bytes": 382,
+      "sha256": "682528529b53df608e36c88e2d38a23941aaf71bcd487880c4f1f5825bd8cac8"
+    },
+    "validation/corrected-build.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "validation/corrected-build.log": {
+      "bytes": 4721,
+      "sha256": "ed27ca036f4848a8a5cea35acf77ce119592f9235468c64053c78ab748c75bef"
+    },
+    "validation/corrected-executable.json": {
+      "bytes": 356,
+      "sha256": "ab12e219931910602b71ac2baffbc6a777130ae7739dfe58c5af966ddeaca4f1"
+    },
+    "validation/corrected-source/before-fixture-metadata.json": {
+      "bytes": 35518,
+      "sha256": "e59c25374f2030d41f1457a26cdabddc7e305187b478973e3512fbe87311c71c"
+    },
+    "validation/corrected-source/before-identity.json": {
+      "bytes": 1151,
+      "sha256": "c6673f3f36629ba42ed992ecba16188e7b8d143b18f68be3782f3999cffec4b5"
+    },
+    "validation/corrected-source/before-source/build.zig": {
+      "bytes": 523226,
+      "sha256": "b80f96ca91e09fe6c856f43e3afe5f6b3732b90cb753b9f3a63da42c6fd465ec"
+    },
+    "validation/corrected-source/before-source/build/zstd_short_distance_census.zig": {
+      "bytes": 872,
+      "sha256": "c8cd53c5ad5bb39b10198e659b30806286e0d41e0ceb7fde4cfb0641fd66659d"
+    },
+    "validation/corrected-source/before-source/src/zstd.zig": {
+      "bytes": 2567848,
+      "sha256": "a8818db3672cd2808510f2a89d97585bbfff2728f6263d03f92c95f1bdcdeb53"
+    },
+    "validation/corrected-source/before-source/tools/zstd/short_distance_census.zig": {
+      "bytes": 14804,
+      "sha256": "54536b44a450229283cce12093f5157bc6e4def3325ff73c93bfe560937da969"
+    },
+    "validation/corrected-source/candidate-source/build.zig": {
+      "bytes": 523226,
+      "sha256": "b80f96ca91e09fe6c856f43e3afe5f6b3732b90cb753b9f3a63da42c6fd465ec"
+    },
+    "validation/corrected-source/candidate-source/build/zstd_short_distance_census.zig": {
+      "bytes": 872,
+      "sha256": "c8cd53c5ad5bb39b10198e659b30806286e0d41e0ceb7fde4cfb0641fd66659d"
+    },
+    "validation/corrected-source/candidate-source/src/zstd.zig": {
+      "bytes": 2567848,
+      "sha256": "a8818db3672cd2808510f2a89d97585bbfff2728f6263d03f92c95f1bdcdeb53"
+    },
+    "validation/corrected-source/candidate-source/tools/zstd/short_distance_census.zig": {
+      "bytes": 15073,
+      "sha256": "9382d39186e1a49cd427abf36dc57096aabb0296b80a6dc99107afef3f9ab3d3"
+    },
+    "validation/corrected-source/increment.patch": {
+      "bytes": 1443,
+      "sha256": "47be614dba3acc4bb5bed2f95ae34ec2eb8152c419928eae63bbd81459724f12"
+    },
+    "validation/corrected-source/preceding-run/census.command.json": {
+      "bytes": 400,
+      "sha256": "1ba81d145ef13bdf74f56e6cc7c468a585de9b5b47ca361b5808df59807848c7"
+    },
+    "validation/corrected-source/preceding-run/census.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "validation/corrected-source/preceding-run/census.log": {
+      "bytes": 21,
+      "sha256": "eadbf5a9d1d31924187deb0d22d97dcce014bedfd5f5db49e526b96d55bd1951"
+    },
+    "validation/corrected-source/source.patch": {
+      "bytes": 20385,
+      "sha256": "08f83a1c34e8ae8dc7c9d2e40204a270caf0f46e70f351f9c2ed4f21a8df3b07"
+    },
+    "validation/corrected-source/static-receipt.json": {
+      "bytes": 3617,
+      "sha256": "895a3d3af9518cde1661ddc8b9173e062085561fd4ce169756fdabfffc8fdd1a"
+    },
+    "validation/corrected-source/stdlib-read-boundary.json": {
+      "bytes": 4596,
+      "sha256": "a1a8881844acacd22b279710245ed0dca46dc45827f5c04980673a055a39bda9"
+    },
+    "validation/executable.json": {
+      "bytes": 281,
+      "sha256": "ec6ca0e9be7967ff02604f49836658158adf820abe8efe9e2642865a5a0b8722"
+    },
+    "validation/first-binary-preservation.json": {
+      "bytes": 567,
+      "sha256": "505bb35531d4d3393d37e04d6d5e2fd132c685f014956fd3c88d687de9e15097"
+    },
+    "validation/plan.json": {
+      "bytes": 1017,
+      "sha256": "59bf9560aa7d0af54f3fefd65bce1d70de82badd6683a62d5e566baf7371c9c9"
+    },
+    "validation/source/baseline-source/build.zig": {
+      "bytes": 523130,
+      "sha256": "3bd98d6aea814fdcb13e6111c7bd855c55c18ff6e54cfc7c05172d9ea99a6d2a"
+    },
+    "validation/source/baseline-source/src/zstd.zig": {
+      "bytes": 2565962,
+      "sha256": "24faaefd3924aeca44e4a470db404ba385fc4a72fcefb2ccfcedc10b11b7e311"
+    },
+    "validation/source/candidate-source/build.zig": {
+      "bytes": 523226,
+      "sha256": "b80f96ca91e09fe6c856f43e3afe5f6b3732b90cb753b9f3a63da42c6fd465ec"
+    },
+    "validation/source/candidate-source/build/zstd_short_distance_census.zig": {
+      "bytes": 872,
+      "sha256": "c8cd53c5ad5bb39b10198e659b30806286e0d41e0ceb7fde4cfb0641fd66659d"
+    },
+    "validation/source/candidate-source/src/zstd.zig": {
+      "bytes": 2567848,
+      "sha256": "a8818db3672cd2808510f2a89d97585bbfff2728f6263d03f92c95f1bdcdeb53"
+    },
+    "validation/source/candidate-source/tools/zstd/short_distance_census.zig": {
+      "bytes": 14804,
+      "sha256": "54536b44a450229283cce12093f5157bc6e4def3325ff73c93bfe560937da969"
+    },
+    "validation/source/source.patch": {
+      "bytes": 20113,
+      "sha256": "bd13db63489b5ad25f1f7eccaab38448f79aec8fb0b49bb57883843f3e830a1d"
+    },
+    "validation/source/static-receipt.json": {
+      "bytes": 3279,
+      "sha256": "3e313ad2ac7219f98297e2e7d560210ecb035fcce95ea4c02c42a751e2aad58d"
+    },
+    "validation/source/static-source-review.txt": {
+      "bytes": 465,
+      "sha256": "588c3346b1599991e9f28f4150934cfabc4557b97c402801de3c2a08eb153995"
+    }
+  },
+  "schema": "vort.zstd.short-distance-census-raw.v1",
+  "scope": "Separate copy8 diagnostic source and sequence-shape census",
+  "timing_eligible": false,
+  "tool_whitespace_normalization": {
+    "all_other_raw_members_unchanged": true,
+    "initial_staged_check_exit": 2,
+    "normalized_raw_sha256": "e76ecba39d9ac581af4834bd039f8b32003e9c8b7407780917f80836e98f87ed",
+    "only_changed_raw_member": "tools/source_proof.py",
+    "original_minimal_standalone_package": "pre-whitespace-standalone.tar.xz",
+    "original_raw_sha256": "ef7f4c5ddde12915f22716fb0b864a32421c64a86a0d87fd2b62de6b9f421e9c",
+    "original_standalone_sha256": "d4d37c40c76a1e3057182c0b8637085a40c984d2834240a08516159bb9b00e29",
+    "preserved_original_local_folder": "/tmp/vort-census-original-whitespace.61ciiiua/pre-whitespace",
+    "python_AST_identical": true,
+    "scope": "published replay-tool EOF whitespace only; raw diagnostic/decoder/source observations unchanged",
+    "tool_after_sha256": "c16efa62beb926c61e0ca13956808475279711128ca2f330d1b45067d0a8a35d",
+    "tool_before_sha256": "e400c67979aeed43e199da044c6de5687a6123911dd354fe65a65f76f8001d44"
+  }
+}

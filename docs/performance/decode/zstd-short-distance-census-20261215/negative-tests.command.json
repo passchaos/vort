@@ -1,0 +1,13 @@
+[
+  "taskset",
+  "-c",
+  "0",
+  "/usr/bin/python3",
+  "-B",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-short-distance-census-20261215/replay.py",
+  "--bundle",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-short-distance-census-20261215",
+  "--negative-tests",
+  "--out",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-short-distance-census-20261215/negative-tests.json"
+]

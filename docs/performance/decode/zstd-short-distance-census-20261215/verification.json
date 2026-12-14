@@ -1,0 +1,67 @@
+{
+  "both_original_and_corrected_receipts_preserved": true,
+  "corrected_build_exit": 0,
+  "corrected_run_exit": 0,
+  "diagnostic_timing_eligible": false,
+  "first_run_exit": 1,
+  "first_run_reason": "exclusive readFileAlloc limit used as inclusive",
+  "goal": "active",
+  "main_revision_before_docs_commit": "b0c0870a7ab284836ba246bc9d3e8589a0c22745",
+  "negative_tests": {
+    "exit_code": 0,
+    "passed": 6,
+    "unexpected_acceptances": 0
+  },
+  "pack": {
+    "exit_code": 0,
+    "raw_members": 49,
+    "raw_sha256": "e76ecba39d9ac581af4834bd039f8b32003e9c8b7407780917f80836e98f87ed"
+  },
+  "post_rebase": [
+    {
+      "exit_code": 0,
+      "label": "post-rebase-replay"
+    },
+    {
+      "exit_code": 0,
+      "label": "post-rebase-negative"
+    }
+  ],
+  "production_executor_hits_measured": false,
+  "production_source_changed": false,
+  "published_tool_eof_normalization": {
+    "all_other_raw_members_unchanged": true,
+    "initial_staged_check_exit": 2,
+    "normalized_raw_sha256": "e76ecba39d9ac581af4834bd039f8b32003e9c8b7407780917f80836e98f87ed",
+    "only_changed_raw_member": "tools/source_proof.py",
+    "original_minimal_standalone_package": "pre-whitespace-standalone.tar.xz",
+    "original_raw_sha256": "ef7f4c5ddde12915f22716fb0b864a32421c64a86a0d87fd2b62de6b9f421e9c",
+    "original_standalone_sha256": "d4d37c40c76a1e3057182c0b8637085a40c984d2834240a08516159bb9b00e29",
+    "preserved_original_local_folder": "/tmp/vort-census-original-whitespace.61ciiiua/pre-whitespace",
+    "python_AST_identical": true,
+    "scope": "published replay-tool EOF whitespace only; raw diagnostic/decoder/source observations unchanged",
+    "tool_after_sha256": "c16efa62beb926c61e0ca13956808475279711128ca2f330d1b45067d0a8a35d",
+    "tool_before_sha256": "e400c67979aeed43e199da044c6de5687a6123911dd354fe65a65f76f8001d44"
+  },
+  "python_syntax": {
+    "exit_code": 0,
+    "scope": "all package/helper modules compiled in memory"
+  },
+  "rebase": {
+    "command": [
+      "git",
+      "pull",
+      "--rebase"
+    ],
+    "exit_code": 0,
+    "result": "Already up to date."
+  },
+  "rows": 72,
+  "schema": "vort.zstd.decode-evidence-verification.v1",
+  "standalone_replay": {
+    "exit_code": 0
+  },
+  "utc": "2026-12-14T18:46:56.091641+00:00",
+  "whitespace_corrected_negative_exit": 0,
+  "whitespace_corrected_replay_exit": 0
+}

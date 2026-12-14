@@ -1,0 +1,20 @@
+[
+  "taskset",
+  "-c",
+  "0",
+  "/usr/bin/python3",
+  "-B",
+  "/tmp/vort-zstd-copy8-census-evidence-tools.fatz9di2/pack.py",
+  "--validation",
+  "/tmp/vort-zstd-copy8-census-validation.kpzt0zbv",
+  "--bundle",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-short-distance-census-20261215",
+  "--run-label",
+  "census-corrected",
+  "--build-label",
+  "corrected-build",
+  "--executable-name",
+  "corrected-executable.json",
+  "--source-prefix",
+  "corrected-source"
+]

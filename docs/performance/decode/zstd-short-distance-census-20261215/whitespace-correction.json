@@ -1,0 +1,14 @@
+{
+  "scope": "published replay-tool EOF whitespace only; raw diagnostic/decoder/source observations unchanged",
+  "initial_staged_check_exit": 2,
+  "original_raw_sha256": "ef7f4c5ddde12915f22716fb0b864a32421c64a86a0d87fd2b62de6b9f421e9c",
+  "normalized_raw_sha256": "e76ecba39d9ac581af4834bd039f8b32003e9c8b7407780917f80836e98f87ed",
+  "tool_before_sha256": "e400c67979aeed43e199da044c6de5687a6123911dd354fe65a65f76f8001d44",
+  "tool_after_sha256": "c16efa62beb926c61e0ca13956808475279711128ca2f330d1b45067d0a8a35d",
+  "python_AST_identical": true,
+  "only_changed_raw_member": "tools/source_proof.py",
+  "all_other_raw_members_unchanged": true,
+  "original_minimal_standalone_package": "pre-whitespace-standalone.tar.xz",
+  "original_standalone_sha256": "d4d37c40c76a1e3057182c0b8637085a40c984d2834240a08516159bb9b00e29",
+  "preserved_original_local_folder": "/tmp/vort-census-original-whitespace.61ciiiua/pre-whitespace"
+}
