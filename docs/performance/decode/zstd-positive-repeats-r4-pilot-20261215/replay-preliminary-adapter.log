@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-positive-repeats-r4-pilot-20261215/replay.py", line 364, in <module>
+    result = negative_tests(raw) if args.negative_tests else verify(raw)
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-positive-repeats-r4-pilot-20261215/replay.py", line 226, in verify
+    stages = stages_check(raw)
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-positive-repeats-r4-pilot-20261215/replay.py", line 210, in stages_check
+    require(old_root.count(before) == 1 and old_root.replace(before, after) == new_root, 'R4 changed more than Wide OF0 positive-literal expression')
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-positive-repeats-r4-pilot-20261215/replay.py", line 27, in require
+    raise ValueError(message)
+ValueError: R4 changed more than Wide OF0 positive-literal expression
