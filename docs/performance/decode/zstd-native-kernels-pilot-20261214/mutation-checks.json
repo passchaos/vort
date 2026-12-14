@@ -1,0 +1,77 @@
+{
+  "cases": [
+    {
+      "name": "raw child digest drift",
+      "reason": "Raw digest drift: pilot/count-low/x-ray-64k-prepared-11-throughput/pair0-base-0.json",
+      "rejected": true
+    },
+    {
+      "name": "missing raw child",
+      "reason": "Missing or extra raw member",
+      "rejected": true
+    },
+    {
+      "name": "missing PMU dependency",
+      "reason": "Missing or extra raw member",
+      "rejected": true
+    },
+    {
+      "name": "full-output validation disabled",
+      "reason": "Validation missing: full_output_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "guard validation disabled",
+      "reason": "Validation missing: guards_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "benchmark CPU moved to observer",
+      "reason": "Wrong benchmark CPU",
+      "rejected": true
+    },
+    {
+      "name": "executable identity changed",
+      "reason": "Benchmark executable changed",
+      "rejected": true
+    },
+    {
+      "name": "inner pair dropped",
+      "reason": "Dropped or extra pairs",
+      "rejected": true
+    },
+    {
+      "name": "mixed reference library mapping",
+      "reason": "Mixed reference library closure",
+      "rejected": true
+    },
+    {
+      "name": "least-delayed winner changed",
+      "reason": "Window summary / least-delayed selection / bootstrap changed: x-ray-64k-prepared-11-throughput",
+      "rejected": true
+    },
+    {
+      "name": "paired bootstrap interval changed",
+      "reason": "Window summary / least-delayed selection / bootstrap changed: x-ray-64k-prepared-11-throughput",
+      "rejected": true
+    },
+    {
+      "name": "SMT-rejected window promoted",
+      "reason": "Rejected SMT window promoted or extra retry after qualification",
+      "rejected": true
+    },
+    {
+      "name": "X-ray control promoted to target",
+      "reason": "Frozen targets/control classification changed",
+      "rejected": true
+    },
+    {
+      "name": "independent oracle repcodes changed",
+      "reason": "Independent final repcodes changed",
+      "rejected": true
+    }
+  ],
+  "passed": 14,
+  "semantic_checks_bypass_outer_digest_gate": true,
+  "unexpected_acceptances": 0
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "vort.zstd.native-kernels-pilot.scope.v1",
+  "variants": {
+    "batch8": {"decision": "rejected", "adopted": false, "target_geomean": 0.7105309768841361, "control_geomean": 0.7931171135769716},
+    "count-low": {"decision": "pilot-signal-only", "adopted": false, "target_geomean": 1.0204353859916009, "control_geomean": 1.03106581225216}
+  },
+  "full_144_row_acceptance_completed": false,
+  "leadership_claim": false,
+  "targets_changed": false,
+  "X_ray_control_promoted_to_target": false,
+  "dense32": {"scope": "separate revised focused gates and independent C proof", "timing": false, "adopted": false},
+  "inline_batch": {"scope": "different candidate requires independent experiment", "included_source_or_timing": false, "causal_performance_claim": false},
+  "archive_operations": {"source_edits": false, "builds": false, "sampling": false, "commits": false, "pushes": false},
+  "missing_evidence": [
+    "Original SMT before/after tick counters were not saved; only reported sibling_busy is archived",
+    "No full 144-row matrix result in this pilot archive",
+    "No new runtime RSS/allocation/peak-memory measurement",
+    "No live binary, historical Silesia payload or reference library required or included for replay"
+  ],
+  "replay_scope": "Exact recorded child validation, command, least-delayed selection, paired bootstrap and aggregate replay; no decoder or oracle execution"
+}

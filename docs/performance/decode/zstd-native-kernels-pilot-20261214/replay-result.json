@@ -1,0 +1,70 @@
+{
+  "aggregation_exact": true,
+  "batch8_adopted": false,
+  "complete_replay": true,
+  "count_low_adopted": false,
+  "dense32": {
+    "final_reps": [
+      16,
+      16,
+      256
+    ],
+    "independent_C_rows": 3,
+    "initial_contracts_exit": 1,
+    "oracle_rerun": false,
+    "revised_contracts_exit": 0,
+    "revised_contracts_tests": 14,
+    "revised_public_probe_exit": 0,
+    "revised_public_probe_steps": 11,
+    "scope": "Separate corrected contracts and independent C proof; no timing"
+  },
+  "full_144_row_acceptance_completed": false,
+  "leadership_claim": false,
+  "measured_inner_pairs_verified": 5472,
+  "missing_evidence": [
+    "SMT before/after tick counters: original measure saved only sibling_busy"
+  ],
+  "qualified_windows": 14,
+  "raw_children_verified": 912,
+  "rejected_windows": 5,
+  "scope": "Raw metadata/validation/selection/bootstrap replay only; no live decoder/library/corpus/build/oracle execution",
+  "variants": {
+    "batch8": {
+      "outer_strata_replayed": 96,
+      "qualified_windows": 7,
+      "raw_children": 576,
+      "rejected_windows": [
+        {
+          "sibling_busy": 0.021157436216552583,
+          "window": "sao-full-cold-11-throughput"
+        },
+        {
+          "sibling_busy": 0.010395507229059625,
+          "window": "mozilla-full-prepared-11-throughput"
+        },
+        {
+          "sibling_busy": 0.010743702996299391,
+          "window": "mozilla-full-prepared-2-throughput"
+        },
+        {
+          "sibling_busy": 0.017857142857142856,
+          "window": "nci-64k-cold-11-throughput"
+        },
+        {
+          "sibling_busy": 0.03125,
+          "window": "xml-64k-cold-11-throughput"
+        }
+      ],
+      "windows": 12
+    },
+    "count-low": {
+      "outer_strata_replayed": 56,
+      "qualified_windows": 7,
+      "raw_children": 336,
+      "rejected_windows": [],
+      "windows": 7
+    }
+  },
+  "warmup_pairs_verified": 1824,
+  "windows_verified": 19
+}

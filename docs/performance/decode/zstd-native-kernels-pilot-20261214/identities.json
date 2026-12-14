@@ -1,0 +1,76 @@
+{
+  "baseline_probe_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c",
+  "baseline_revision": "8e9f46beab8d882ebae7aa49990653bcabe65f70",
+  "baseline_source_metadata_sha256": "51ca52389cd5e6723ad5320203e3ce8f628467f454381f766367c97708f13627",
+  "builds_or_samples_run": false,
+  "generated_at": "2026-12-14T20:47:08.189404+08:00",
+  "sources_modified": false,
+  "topology": {
+    "11": [
+      3,
+      11
+    ],
+    "13": [
+      5,
+      13
+    ],
+    "2": [
+      2,
+      10
+    ],
+    "4": [
+      4,
+      12
+    ],
+    "6": [
+      6,
+      14
+    ]
+  },
+  "variants": {
+    "batch8": {
+      "base_revision": "e3675c84be80c47b160daaff8cefd9b56c00abd8",
+      "baseline_equivalence_command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "8e9f46beab8d882ebae7aa49990653bcabe65f70",
+        "e3675c84be80c47b160daaff8cefd9b56c00abd8",
+        "--",
+        "src",
+        "tools",
+        "build",
+        "build.zig",
+        "build.zig.zon"
+      ],
+      "baseline_equivalence_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "baseline_equivalence_exit": 0,
+      "executable_sha256": "8f3ea23ce7834d642d50b6ecf9ff15430f839ca8aeda05889036bd07c438172b",
+      "source_patch_sha256": "c6fe99d509088555249938ef4fed7aeb496703f84f00e30227349e7b73d53182",
+      "source_registry_digest": "45f901955815ef235a9a9aab9c12e4fd614927f30044f0e79ee8ae11edf6f612",
+      "source_registry_files_verified_live": 2472
+    },
+    "count-low": {
+      "base_revision": "e3675c84be80c47b160daaff8cefd9b56c00abd8",
+      "baseline_equivalence_command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "8e9f46beab8d882ebae7aa49990653bcabe65f70",
+        "e3675c84be80c47b160daaff8cefd9b56c00abd8",
+        "--",
+        "src",
+        "tools",
+        "build",
+        "build.zig",
+        "build.zig.zon"
+      ],
+      "baseline_equivalence_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "baseline_equivalence_exit": 0,
+      "executable_sha256": "3a940e0745557f88c7dd0f6b1c1f9e1b9a54fbd0a6ddf8767562dd25922bbb73",
+      "source_patch_sha256": "c99f397f909f35e9a2f4fe32333aa56066f84a873dbdae39f2e1ab70640012e6",
+      "source_registry_digest": "30c1db9ee3300b6cefd80d5792d26f85cd8811737db6f22c4824213909a9d9c8",
+      "source_registry_files_verified_live": 2472
+    }
+  }
+}
