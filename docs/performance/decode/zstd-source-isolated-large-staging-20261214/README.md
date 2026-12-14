@@ -40,9 +40,10 @@ geometric mean rises from 643.59 to 684.34 MiB/s, or
 The full `x-ray` L3 row improves 95.24% and reaches
 73.07% of libzstd. The previous `mozilla` L19 and
 `ooffice` L19 low rows reach 0.99862x and 1.01159x,
-respectively. The `mr` L3 and `nci` L19 initial points
-need independent retiming. The cross-lifecycle controls
-are in progress. [Full-file estimates](full/aggregate.json)
+respectively. `mr` L3 and `nci` L19 independently retime
+above 0.98x. Resident-history `webster` L19 remains below
+the control floor. [Full-file estimates](full/aggregate.json)
+· [Independent controls](controls/README.md)
 
 ```sh
 epoch=docs/performance/decode/zstd-source-isolated-large-staging-20261214
