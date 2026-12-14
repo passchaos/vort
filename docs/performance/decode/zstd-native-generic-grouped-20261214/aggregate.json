@@ -1,0 +1,50 @@
+{
+  "baseline": "8e9f46beab8d882ebae7aa49990653bcabe65f70",
+  "candidate_patch_sha256": "b72c3bc04e7cbf12f466dfe4e6ba7cb4027b33f02875123d72c47b24fe7ce01b",
+  "lowest_control": 0.994650844637678,
+  "qualified": {
+    "mozilla-full-prepared": {
+      "cpu": 2,
+      "reference_ratio": 1.0037258759548615,
+      "sibling_busy": 0.006494333375779956,
+      "speedup": 1.0054667847951264,
+      "trial_over_libzstd": 0.8019919286439448
+    },
+    "nci-64k-cold": {
+      "cpu": 11,
+      "reference_ratio": 0.9939834143816271,
+      "sibling_busy": 0.0,
+      "speedup": 0.999170284142177,
+      "trial_over_libzstd": 0.6531853032257615
+    },
+    "sao-1m-prepared": {
+      "cpu": 13,
+      "reference_ratio": 0.9986859046578224,
+      "sibling_busy": 0.003747072599531616,
+      "speedup": 1.102696059983618,
+      "trial_over_libzstd": 0.7594072812016155
+    },
+    "sao-full-cold": {
+      "cpu": 11,
+      "reference_ratio": 1.0011267716340393,
+      "sibling_busy": 0.00414651002073255,
+      "speedup": 1.1043609573625721,
+      "trial_over_libzstd": 0.7471680723314531
+    },
+    "sao-full-prepared": {
+      "cpu": 2,
+      "reference_ratio": 1.006896421585154,
+      "sibling_busy": 0.006357279084551812,
+      "speedup": 1.103963251877605,
+      "trial_over_libzstd": 0.7426443731133103
+    },
+    "x-ray-64k-prepared": {
+      "cpu": 11,
+      "reference_ratio": 0.9955580083541926,
+      "sibling_busy": 0.0064516129032258064,
+      "speedup": 0.994650844637678,
+      "trial_over_libzstd": 1.077121550047182
+    }
+  },
+  "sao_speedup": 1.1036731947014902
+}
