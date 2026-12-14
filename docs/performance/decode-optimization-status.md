@@ -12,6 +12,11 @@ Cold throughput reaches 83.51% and prepared throughput reaches 85.55%.
 The weakest cold wire is `nci` 64 KiB L19 at 64.90%. The weakest
 prepared wire is full `sao` L3 at 67.41%.
 
+The [cycle samples](decode/zstd-native-hotspots-20261214/README.md)
+put cold `nci` primarily in the medium split Huffman sequence
+executor. Prepared `sao` spends cycles in four-stream Huffman,
+the wide and dense executors, and mixed-mode sequence reads.
+
 ## Latest complete three-codec baseline, 2026-12-12
 
 The [frozen ed61961 matrix](decode/current-baseline-20261212/README.md)
