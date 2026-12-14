@@ -1,0 +1,10 @@
+[
+  "taskset",
+  "-c",
+  "0",
+  "/usr/bin/python3",
+  "-B",
+  "/tmp/vort-zstd-medium-packed-evidence-tools.b7tifghg/pack.py",
+  "--bundle",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-medium-packed-symbol-pilot-20261215"
+]

@@ -1,0 +1,149 @@
+{
+  "cases": [
+    {
+      "name": "raw digest drift",
+      "reason": "Raw digest drift: pilot/medium-packed/nci-64k-cold-11-throughput/pair0-base-0.json",
+      "rejected": true
+    },
+    {
+      "name": "missing child",
+      "reason": "Missing or extra raw member",
+      "rejected": true
+    },
+    {
+      "name": "raw tick changed",
+      "reason": "SMT fraction does not match original eight fields",
+      "rejected": true
+    },
+    {
+      "name": "scalar qualification forged",
+      "reason": "SMT fraction does not match original eight fields",
+      "rejected": true
+    },
+    {
+      "name": "eighth tick dropped",
+      "reason": "Wrong raw SMT tick vector",
+      "rejected": true
+    },
+    {
+      "name": "targets changed",
+      "reason": "Frozen targets/control classification changed",
+      "rejected": true
+    },
+    {
+      "name": "outer count changed",
+      "reason": "Sampling plan changed",
+      "rejected": true
+    },
+    {
+      "name": "child count changed",
+      "reason": "Sampling plan changed",
+      "rejected": true
+    },
+    {
+      "name": "CPU retry order changed",
+      "reason": "CPU retry order changed",
+      "rejected": true
+    },
+    {
+      "name": "SMT limit changed",
+      "reason": "Sampling plan changed",
+      "rejected": true
+    },
+    {
+      "name": "target gate relaxed",
+      "reason": "Two-target advancement gate changed",
+      "rejected": true
+    },
+    {
+      "name": "full144 gate relaxed",
+      "reason": "Full acceptance bar changed",
+      "rejected": true
+    },
+    {
+      "name": "SMT-rejected window promoted",
+      "reason": "SMT-rejected window promoted or extra retry after qualification",
+      "rejected": true
+    },
+    {
+      "name": "retry order changed",
+      "reason": "Retry order changed",
+      "rejected": true
+    },
+    {
+      "name": "full output disabled",
+      "reason": "Validation missing: full_output_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "guards disabled",
+      "reason": "Validation missing: guards_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "observer moved into benchmark",
+      "reason": "Wrong benchmark CPU",
+      "rejected": true
+    },
+    {
+      "name": "wrong executable identity",
+      "reason": "Benchmark executable changed",
+      "rejected": true
+    },
+    {
+      "name": "wrong fixture identity",
+      "reason": "Frozen fixture encoded_sha256 mismatch",
+      "rejected": true
+    },
+    {
+      "name": "wrong reference identity",
+      "reason": "Reference version mismatch",
+      "rejected": true
+    },
+    {
+      "name": "changed winner",
+      "reason": "Window summary / least-delayed selection / bootstrap changed: nci-64k-cold-11-throughput",
+      "rejected": true
+    },
+    {
+      "name": "changed bootstrap",
+      "reason": "Window summary / least-delayed selection / bootstrap changed: nci-64k-cold-11-throughput",
+      "rejected": true
+    },
+    {
+      "name": "primary baseline mixed into static base_medium",
+      "reason": "Historical static role identity changed",
+      "rejected": true
+    },
+    {
+      "name": "primary baseline mixed into static previous_prepared",
+      "reason": "Historical static role identity changed",
+      "rejected": true
+    },
+    {
+      "name": "word kernel identity changed",
+      "reason": "Word audit tied to wrong emitted kernel IR",
+      "rejected": true
+    },
+    {
+      "name": "source word callsite changed",
+      "reason": "Packed source word callsite binding differs",
+      "rejected": true
+    },
+    {
+      "name": "normalized comparison digest changed",
+      "reason": "Normalized kernel comparison differs",
+      "rejected": true
+    },
+    {
+      "name": "typed load omitted",
+      "reason": "Packed typed loads or debug chains differ",
+      "rejected": true
+    }
+  ],
+  "passed": 28,
+  "rejected_window_promotion_available": true,
+  "semantic_checks_bypass_outer_digest_gate": true,
+  "source_or_probe_executions": 0,
+  "unexpected_acceptances": 0
+}
