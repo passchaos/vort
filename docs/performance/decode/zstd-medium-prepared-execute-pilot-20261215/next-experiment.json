@@ -1,0 +1,281 @@
+{
+  "schema": "vort.zstd-medium-next-direction.v1",
+  "scope": "Independent read-only source and existing ASM/IR review. No source edits, compilation, decoding, timing, cache deletion, commits or push.",
+  "affinity": [
+    0
+  ],
+  "parent_supplied_context": {
+    "initial_nci_cold_vs_frozen_medium": 1.1146,
+    "initial_nci_prepared_vs_frozen_medium": 1.1042,
+    "existing_profile_percent": {
+      "medium_sequences": 69,
+      "fse_build": 8,
+      "huf_consume": 9
+    },
+    "status": "Parent-provided initial pilot/profile snapshots; not independently measured here.",
+    "terminal_pilot": {
+      "exit_code": 0,
+      "target_geomean": 1.1093956924,
+      "control_geomean": 1.0014659038,
+      "nci_cold": 1.1145994,
+      "nci_prepared": 1.1042163,
+      "qualified_rows": 8,
+      "decision": "reject: repaired weak-row 20 percent gate not met",
+      "provenance": "Latest parent message; no measurements run by this audit."
+    }
+  },
+  "reference": {
+    "root": "/home/passchaos/Work/zstd",
+    "revision": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+    "selected_source_status": "",
+    "source_files": [
+      {
+        "path": "/home/passchaos/Work/zstd/lib/decompress/zstd_decompress_block.c",
+        "bytes": 106747,
+        "sha256": "b99af02de9e8a6369c2baebe71d852b0b25d7e3dac7dc4df0d13b19981258c3f"
+      },
+      {
+        "path": "/home/passchaos/Work/zstd/lib/decompress/zstd_decompress_internal.h",
+        "bytes": 10462,
+        "sha256": "688ab24cb0e52e038c80b3b89609a7bd0d24f3ed493896daa85281ae208e8330"
+      },
+      {
+        "path": "/home/passchaos/Work/zstd/lib/common/bitstream.h",
+        "bytes": 18749,
+        "sha256": "52d428dc22a263cbb7fc9f31c633466b2c45e15abb9ecafa36d5c50016c98074"
+      },
+      {
+        "path": "/home/passchaos/Work/zstd/lib/common/zstd_internal.h",
+        "bytes": 11058,
+        "sha256": "ddf2dfe9067ebf16e155a976afdb41d7ed2c2c6e2f2d52993792db9e71bd8f06"
+      }
+    ]
+  },
+  "observed_candidate": {
+    "root": "/tmp/vort-zstd-medium-prepared-validation.a35h3jo0",
+    "source_files": [
+      {
+        "path": "/tmp/vort-zstd-medium-prepared-validation.a35h3jo0/snapshots/src/zstd/sequence/dense_prepared.zig",
+        "bytes": 10053,
+        "sha256": "57f4308c62b708c7b69d161d08e8290d2e7acc23d6e196cce6bcd79416552642"
+      },
+      {
+        "path": "/tmp/vort-zstd-medium-prepared-validation.a35h3jo0/snapshots/src/zstd.zig",
+        "bytes": 2567618,
+        "sha256": "089367d8e1e7f760d689984cbb3a683409ad99f939c79d57cddfb4220bd29da6"
+      }
+    ],
+    "machine_files": [
+      {
+        "path": "/tmp/vort-zstd-medium-prepared-validation.a35h3jo0/prepared-0.asm",
+        "bytes": 32476,
+        "sha256": "c855995a94f707e7c4aae82a3142726d8f01b10f7b0cf1a80039a92e47cf0f4f"
+      },
+      {
+        "path": "/tmp/vort-zstd-medium-prepared-validation.a35h3jo0/prepared-kernels.ll",
+        "bytes": 85964,
+        "sha256": "28eef9f0f562b91cbc8c3604b50a69a1e7daf5a8b620c1d12bfd14e9caf36620"
+      }
+    ],
+    "frozen_candidate_probe": "/dev/shm/vort-zstd-medium-prepared-validation.fr2ypz1d/install/bin/vort-decode-compare",
+    "noalias_boundary": "Already confirmed in existing IR; no repeat alias experiment proposed."
+  },
+  "comparison": [
+    {
+      "area": "fields_and_transitions",
+      "reference": "x86 path reads OF extras/repcodes, ML extras, LL extras, then LL/ML/OF transitions; nextState/nbBits are accessed at transition consumption. AArch64 GNU workaround explicitly materializes each 64-bit symbol with memcpy before extracting its fields.",
+      "reference_lines": [
+        "lib/decompress/zstd_decompress_block.c:1244-1268",
+        "lib/decompress/zstd_decompress_block.c:1353-1368",
+        "lib/decompress/zstd_decompress_block.c:1376-1439"
+      ],
+      "vort": "ShiftingGroup consumes one checked group containing OF/ML/LL extras and LL/ML/OF transitions. The source loads all bases, extra widths, transition widths and next states before group admission. Actual candidate IR retains separate i32/i16/i8 loads for all three symbols.",
+      "vort_lines": [
+        "src/zstd/sequence/dense_prepared.zig:65-136"
+      ],
+      "machine_evidence": [
+        "prepared-kernels.ll:225-261",
+        "prepared-0.asm:114-145 (0x12c1b1f-0x12c1bdc)",
+        "prepared-0.asm:131-133 (base/next-state stores at 0x12c1b7a/0x12c1b84)"
+      ],
+      "interpretation_limit": "Typed loads and stores are a concrete scheduling difference, not evidence of cycles or dynamic causality. The current grouped reader already gives a bounded bulk field read; no unchecked refill replacement is proposed."
+    },
+    {
+      "area": "terminal_control_and_repcodes",
+      "reference": "Last sequence skips FSE transitions; exact BIT_endOfDStream validation happens after the sequence copy loop. x86 repcodes are updated in seqState during offset decoding, before ML/LL extras and transitions, then published to dctx after sequence success.",
+      "reference_lines": [
+        "lib/decompress/zstd_decompress_block.c:1390-1405",
+        "lib/decompress/zstd_decompress_block.c:1428-1439",
+        "lib/decompress/zstd_decompress_block.c:1756-1773"
+      ],
+      "vort": "Terminal expectEnd occurs before resolveOffset and copying; offset resolution updates State.repeated_offsets immediately. Reader/remaining/FSE and FrameState publish only after final literals succeed.",
+      "vort_lines": [
+        "src/zstd/sequence/dense_prepared.zig:124-136",
+        "src/zstd/sequence/dense_prepared.zig:190-205",
+        "src/zstd.zig:19509-19564"
+      ],
+      "machine_evidence": [
+        "prepared-0.asm:213-232 (terminal test and direct-offset publication)",
+        "prepared-0.asm:277-328 (repeat selector and positive-offset checks)"
+      ],
+      "interpretation_limit": "The error and publication order is part of the Vort contract. Moving checks to upstream locations or predecoding eight sequences could expose later errors/repcodes before earlier copy progress. Preserve the existing order."
+    },
+    {
+      "area": "copy_scheduling",
+      "reference": "Fast sequence copy separates literal <=16, offset >=16 and small-distance overlap paths. ZSTD_overlapCopy8 spreads offsets <8 and uses 8-byte copying; ZSTD_wildcopy uses 8-byte chunks when overlap distance is below 16. The 8-entry lookahead pipeline is a separate long-offset/cold-dictionary variant.",
+      "reference_lines": [
+        "lib/decompress/zstd_decompress_block.c:800-829",
+        "lib/decompress/zstd_decompress_block.c:1030-1056",
+        "lib/decompress/zstd_decompress_block.c:1082-1101",
+        "lib/common/zstd_internal.h:202-244",
+        "lib/decompress/zstd_decompress_block.c:1826-1878"
+      ],
+      "vort": "Medium requires match_offset >=16 for wildcopy. All distances <16 use the exact cold callback, then generic history dispatch and seed/doubling memcpy. Actual asm has the distance-16 branch into that cold route and memcpy calls in the generic match path.",
+      "vort_lines": [
+        "src/zstd/sequence/dense_prepared.zig:138-189",
+        "src/zstd.zig:17342-17369",
+        "src/zstd.zig:19647-19675",
+        "src/zstd/sequence/match_copy.zig:8-41"
+      ],
+      "machine_evidence": [
+        "prepared-0.asm:334-351 (0x12c1f08 checks offset 16)",
+        "prepared-0.asm:470-480 (0x12c2128/0x12c2157 generic match memcpy calls)"
+      ],
+      "interpretation_limit": "The actual fraction of short offsets on NCI is unknown here. Medium cold paths also preserve whole-buffer suffix bytes; upstream wildcopy must not be imported with broader suffix writes."
+    }
+  ],
+  "experiments": [
+    {
+      "priority": 1,
+      "id": "medium_packed_symbol_lifetime",
+      "recommended": true,
+      "hypothesis": "Materialize three existing 8-byte FSE symbol words once, extract widths for the existing group admission, and delay base/next-state extraction until their current logical use. This may change scalar-load duplication and live-value scheduling without changing decoding behavior. No performance prediction.",
+      "implementation_domain": "Private x86_64 native raw mode 0xA8, four-stream HUF, regenerated literals <=4096, same empty dictionary/history admission as the present Medium dispatcher. No table-layout or public-API change.",
+      "local_reuse": [
+        "src/zstd.zig:15333 SequenceFseTable.symbolWordUnchecked",
+        "src/zstd.zig:15347-15351 size/offset assertions",
+        "src/zstd.zig:15354-15368 sequenceSymbol* accessors",
+        "src/zstd.zig:15370 existing entry/word equivalence test"
+      ],
+      "bounded_delta": "Use existing little-endian word accessor; keep group bit sum, grouped/ungrouped reads, terminal expectEnd, resolver, immediate repeated offsets, exact cold callback, copies and final publication order. Preserve final ungrouped next-state values even though grouped terminal transitions are skipped. No additional noalias change.",
+      "cg_screen": "Inspect actual emitted loop for the intended full-word loads and extraction schedule. If the optimizer recreates the same scalar-field schedule, record that outcome before timing. Treat static instruction/branch/stack observations only as structural evidence.",
+      "primary_rows": [
+        "zstd/nci/65536/19 cold",
+        "zstd/nci/65536/19 prepared"
+      ],
+      "comparison_policy": "Interleave against the frozen mature Medium baseline for acceptance, and against the frozen prepared candidate to identify the incremental effect. Report both; do not change the acceptance denominator.",
+      "controls": [
+        "All current 15 Medium contract tests and 11 fixture probes",
+        "large-JSON Medium row, cold/prepared",
+        "OldDense16K non-Medium row, cold/prepared",
+        "raw modes 0xfc/0xec Repeat and other non-A8 routes",
+        "oversize/non-four/failed-HUF preparation with undefined State",
+        "portable/WASI and dictionary/history routes",
+        "terminal/followed, retained tables on/off",
+        "OutputTooSmall/truncation/surplus/InvalidMatch full State/FrameState/repcodes/progress/guard comparison",
+        "immutable Spec and exact output digests"
+      ],
+      "acceptance": "Existing predeclared full-operation gate: declared-domain geomean >=1.03 with interval excluding parity, repaired NCI weak rows >=1.20 versus frozen mature Medium, no control <0.98, no wire/output/error/memory-contract regression. Required repository gates before merge.",
+      "proposed_code_sketch": [
+        "const ll_word = S.word(&spec.literal_fse, ll_state);",
+        "const of_word = S.word(&spec.offset_fse, of_state);",
+        "const ml_word = S.word(&spec.match_fse, ml_state);",
+        "Extract additional/state widths from the existing word accessors; compute the same remaining/transition_bits/total_bits and use the current grouped/ungrouped reads.",
+        "Extract bases when producing literal_len/match_len/offset_base; extract next states when combining the same transition deltas.",
+        "Keep final ungrouped next-state publication identical; keep expectEnd -> resolveOffset -> copy -> final state/frame publication unchanged."
+      ],
+      "proposed_code_bounds": {
+        "symbol_load": "Exactly the current in-range 8-byte SequenceSymbol; use existing word accessor and layout assertions. No wider table/input access.",
+        "bit_group": "Unchanged total_bits <=56 and reader.remaining_bits >=64, with unchanged bounded ungrouped fallback.",
+        "scratch": "Same at most4096 literals+16 initialized padding; no allocation or larger scratch.",
+        "dispatch": "Existing x86_64 native/raw0xa8/four-stream/empty dictionary and history; no new alias, repcode positivity or mode promise."
+      }
+    },
+    {
+      "priority": 2,
+      "id": "medium_exact_short_distance8",
+      "recommended": false,
+      "hypothesis": "For already validated distances 8..15, exact sequential 8-byte copies can replace generic seed/doubling memcpy while maintaining the LZ dependency and exact output extent. No performance prediction.",
+      "implementation_domain": "Same private Medium admission, only match_offset 8..15 and match_len 8..64, after the current literal-copy and match-history/output checks. Other distances and lengths keep the old callback path.",
+      "precondition_for_experiment": "First record matched-fixture short-distance/length hit distribution in a separate future diagnostic run. This read-only follow-up performs no decode or distribution run.",
+      "bounded_delta": "Use exact 8-byte chunks contained entirely inside the logical match and exact remainder writes. Distance >=8 proves each loaded chunk is initialized before its destination store. No wildcopy suffix, widened history/input accesses, allocations, changed check ordering, or repcode changes.",
+      "primary_rows": [
+        "zstd/nci/65536/19 cold",
+        "zstd/nci/65536/19 prepared"
+      ],
+      "controls": [
+        "Same full operation and dispatch controls as priority 1",
+        "exhaustive offsets 8..15 with lengths 8..64 and all tail/output capacities",
+        "distances 1..7 and >=16 remain controls",
+        "whole backing output including bytes beyond written must equal old Medium"
+      ],
+      "comparison_policy": "Separate candidate from packed-word experiment; interleave against both frozen mature Medium and prepared baselines. Stop or retain only as negative evidence if real-fixture eligibility does not justify it.",
+      "acceptance": "Same predeclared full-operation performance and correctness gate as priority 1.",
+      "proposed_code_sketch": [
+        "Only after existing cold literal-copy, positive/history-offset and full-match output checks, and only distance8..15/match_len8..64:",
+        "var copied: usize = 0;",
+        "while (copied + 8 <= match_len) : (copied += 8) {",
+        "    const chunk: [8]u8 = output[repeat_start + copied ..][0..8].*;",
+        "    output[destination_start + copied ..][0..8].* = chunk;",
+        "}",
+        "Copy the remaining 0..7 bytes exactly, preserving sequential LZ reads; publish the same final written value."
+      ],
+      "proposed_code_bounds": {
+        "source": "distance>=8 makes each loaded8-byte source end no later than its destination start; validated repeat_start remains within initialized frame history.",
+        "destination": "Each8-byte store and exact tail stay within the logical match, already checked against output capacity. No suffix overcopy.",
+        "state": "No reader/repcodes/FrameState change and no fallible operation after the existing bounds checks. Other cases continue through old callback."
+      }
+    }
+  ],
+  "non_targeted_observation": "IR1345-1355 materializes retained tables through a 12372-byte aggregate; this is conditional followed/retained-state work. It is not attributed to primary NCI terminal timings or the visible static stack reservation.",
+  "source_excerpts": [
+    {
+      "path": "/home/passchaos/Work/zstd/lib/decompress/zstd_decompress_block.c",
+      "first_line": 1252,
+      "last_line": 1267,
+      "text": "#  if defined(__GNUC__) && !defined(__clang__)\n    ZSTD_seqSymbol llDInfoS, mlDInfoS, ofDInfoS;\n    ZSTD_seqSymbol* const llDInfo = &llDInfoS;\n    ZSTD_seqSymbol* const mlDInfo = &mlDInfoS;\n    ZSTD_seqSymbol* const ofDInfo = &ofDInfoS;\n    ZSTD_memcpy(llDInfo, seqState->stateLL.table + seqState->stateLL.state, sizeof(ZSTD_seqSymbol));\n    ZSTD_memcpy(mlDInfo, seqState->stateML.table + seqState->stateML.state, sizeof(ZSTD_seqSymbol));\n    ZSTD_memcpy(ofDInfo, seqState->stateOffb.table + seqState->stateOffb.state, sizeof(ZSTD_seqSymbol));\n#  else\n    const ZSTD_seqSymbol* const llDInfo = seqState->stateLL.table + seqState->stateLL.state;\n    const ZSTD_seqSymbol* const mlDInfo = seqState->stateML.table + seqState->stateML.state;\n    const ZSTD_seqSymbol* const ofDInfo = seqState->stateOffb.table + seqState->stateOffb.state;\n#  endif\n    (void)longOffsets;\n    seq.matchLength = mlDInfo->baseValue;\n    seq.litLength = llDInfo->baseValue;\n"
+    },
+    {
+      "path": "/home/passchaos/Work/zstd/lib/decompress/zstd_decompress_block.c",
+      "first_line": 1353,
+      "last_line": 1368,
+      "text": "    const ZSTD_seqSymbol* const llDInfo = seqState->stateLL.table + seqState->stateLL.state;\n    const ZSTD_seqSymbol* const mlDInfo = seqState->stateML.table + seqState->stateML.state;\n    const ZSTD_seqSymbol* const ofDInfo = seqState->stateOffb.table + seqState->stateOffb.state;\n    seq.matchLength = mlDInfo->baseValue;\n    seq.litLength = llDInfo->baseValue;\n    {   U32 const ofBase = ofDInfo->baseValue;\n        BYTE const llBits = llDInfo->nbAdditionalBits;\n        BYTE const mlBits = mlDInfo->nbAdditionalBits;\n        BYTE const ofBits = ofDInfo->nbAdditionalBits;\n        BYTE const totalBits = llBits+mlBits+ofBits;\n\n        assert(llBits <= MaxLLBits);\n        assert(mlBits <= MaxMLBits);\n        assert(ofBits <= MaxOff);\n        /* As GCC has better branch and block analyzers, sometimes it is only\n         * valuable to mark likeliness for Clang.\n"
+    },
+    {
+      "path": "/home/passchaos/Work/zstd/lib/decompress/zstd_decompress_block.c",
+      "first_line": 1428,
+      "last_line": 1439,
+      "text": "\n        if (!isLastSeq) {\n            /* Don't update FSE state for last sequence. */\n            ZSTD_updateFseStateWithDInfo(&seqState->stateLL, &seqState->DStream,\n                                         llDInfo->nextState, llDInfo->nbBits);    /* <=  9 bits */\n            ZSTD_updateFseStateWithDInfo(&seqState->stateML, &seqState->DStream,\n                                         mlDInfo->nextState, mlDInfo->nbBits);    /* <=  9 bits */\n            if (MEM_32bits()) BIT_reloadDStream(&seqState->DStream);    /* <= 18 bits */\n            ZSTD_updateFseStateWithDInfo(&seqState->stateOffb, &seqState->DStream,\n                                         ofDInfo->nextState, ofDInfo->nbBits);    /* <=  8 bits */\n            BIT_reloadDStream(&seqState->DStream);\n        }\n"
+    },
+    {
+      "path": "/home/passchaos/Work/zstd/lib/decompress/zstd_decompress_block.c",
+      "first_line": 800,
+      "last_line": 829,
+      "text": "/*! ZSTD_overlapCopy8() :\n *  Copies 8 bytes from ip to op and updates op and ip where ip <= op.\n *  If the offset is < 8 then the offset is spread to at least 8 bytes.\n *\n *  Precondition: *ip <= *op\n *  Postcondition: *op - *op >= 8\n */\nHINT_INLINE void ZSTD_overlapCopy8(BYTE** op, BYTE const** ip, size_t offset)\n{\n    assert(*ip <= *op);\n    if (offset < 8) {\n        /* close range match, overlap */\n        static const U32 dec32table[] = { 0, 1, 2, 1, 4, 4, 4, 4 };   /* added */\n        static const int dec64table[] = { 8, 8, 8, 7, 8, 9,10,11 };   /* subtracted */\n        int const sub2 = dec64table[offset];\n        (*op)[0] = (*ip)[0];\n        (*op)[1] = (*ip)[1];\n        (*op)[2] = (*ip)[2];\n        (*op)[3] = (*ip)[3];\n        *ip += dec32table[offset];\n        ZSTD_copy4(*op+4, *ip);\n        *ip -= sub2;\n    } else {\n        ZSTD_copy8(*op, *ip);\n    }\n    *ip += 8;\n    *op += 8;\n    assert(*op - *ip >= 8);\n}\n\n"
+    },
+    {
+      "path": "/home/passchaos/Work/zstd/lib/common/zstd_internal.h",
+      "first_line": 225,
+      "last_line": 230,
+      "text": "    if (ovtype == ZSTD_overlap_src_before_dst && diff < WILDCOPY_VECLEN) {\n        /* Handle short offset copies. */\n        do {\n            COPY8(op, ip);\n        } while (op < oend);\n    } else {\n"
+    },
+    {
+      "path": "/home/passchaos/project-z/vort-zstd-medium-prepared-20261215/src/zstd.zig",
+      "first_line": 15333,
+      "last_line": 15338,
+      "text": "    inline fn symbolWordUnchecked(self: *const SequenceFseTable, state: usize) u64 {\n        std.debug.assert(state < self.len);\n        const bytes: *const [8]u8 = @ptrCast(&self.entries[state]);\n        return std.mem.readInt(u64, bytes, .little);\n    }\n};\n"
+    },
+    {
+      "path": "/home/passchaos/project-z/vort-zstd-medium-prepared-20261215/src/zstd.zig",
+      "first_line": 15347,
+      "last_line": 15368,
+      "text": "    std.debug.assert(@sizeOf(SequenceSymbol) == @sizeOf(u64));\n    std.debug.assert(@offsetOf(SequenceSymbol, \"base\") == 0);\n    std.debug.assert(@offsetOf(SequenceSymbol, \"next_state\") == 4);\n    std.debug.assert(@offsetOf(SequenceSymbol, \"additional_bits\") == 6);\n    std.debug.assert(@offsetOf(SequenceSymbol, \"state_bits\") == 7);\n}\n\ninline fn sequenceSymbolBase(word: u64) usize {\n    return @intCast(@as(u32, @truncate(word)));\n}\n\ninline fn sequenceSymbolNextState(word: u64) usize {\n    return @intCast(@as(u16, @truncate(word >> 32)));\n}\n\ninline fn sequenceSymbolAdditionalBits(word: u64) u8 {\n    return @truncate(word >> 48);\n}\n\ninline fn sequenceSymbolStateBits(word: u64) u8 {\n    return @truncate(word >> 56);\n}\n"
+    },
+    {
+      "path": "/home/passchaos/project-z/vort-zstd-medium-prepared-20261215/src/zstd/sequence/dense_prepared.zig",
+      "first_line": 65,
+      "last_line": 84,
+      "text": "                const ll_entry = S.entry(&spec.literal_fse, ll_state);\n                const of_entry = S.entry(&spec.offset_fse, of_state);\n                const ml_entry = S.entry(&spec.match_fse, ml_state);\n                const literal_base_value = @as(usize, ll_entry.base);\n                const offset_base_value = @as(usize, of_entry.base);\n                const match_base_value = @as(usize, ml_entry.base);\n                const ll_additional_bits = ll_entry.additional_bits;\n                const of_additional_bits = of_entry.additional_bits;\n                const ml_additional_bits = ml_entry.additional_bits;\n                const ll_state_bits = ll_entry.state_bits;\n                const of_state_bits = of_entry.state_bits;\n                const ml_state_bits = ml_entry.state_bits;\n                const ll_next_state = @as(usize, ll_entry.next_state);\n                const of_next_state = @as(usize, of_entry.next_state);\n                const ml_next_state = @as(usize, ml_entry.next_state);\n                remaining -= 1;\n                const transition_bits: u8 = if (remaining == 0)\n                    0\n                else\n                    ll_state_bits + ml_state_bits + of_state_bits;\n"
+    }
+  ]
+}

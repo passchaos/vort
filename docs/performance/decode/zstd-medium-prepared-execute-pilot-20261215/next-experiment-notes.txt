@@ -1,0 +1,13 @@
+推荐下一轮先做 medium_packed_symbol_lifetime，单独验证三个8字节符号的读取与字段生命周期。
+
+参考源码：/home/passchaos/Work/zstd，HEAD 01b7154f1172432f8abe9b3bb9909e14a1176b7d；4个相关文件无本地修改。
+libzstd x86 在使用状态转换时读取 nextState/nbBits（zstd_decompress_block.c:1428-1439）；AArch64 GNU workaround 明确读取完整64位符号（:1244-1268）。Vort现有完整符号word读取和布局断言位于src/zstd.zig:15333-15368。
+当前 candidate 实际 IR225-261分别加载3个i32、3个i16、6个i8；ASM 0x12c1b1f-0x12c1bdc可见字段加载与提前保存base/nextState。这个观察只是结构差异，不能推断动态瓶颈或收益。
+
+实验仅覆盖现有x86_64/raw0xA8/four-stream/literals<=4096/空dictionary-history的private Medium路径，复用word读取，延后base/nextState提取；其余位流、检查、冷复制、即时repcodes和最终状态发布顺序逐项保持。实际CG未实现预期调度则先记录结果；不要继续重做noalias实验。
+
+主行NCI 64KiB/L19 cold+prepared；交错比较frozen mature Medium作为接受分母，同时prepared candidate作为增量对照。控制项含所有15contracts+11probes、large JSON、OldDense16K、Repeat/nonA8、portable/WASI、失败HUF/undefined state、各种错误/partial output/whole buffer guards/retained state。继续使用既有3% geomean、NCI repaired weak-row20%、所有控制0.98x及不变wire/errors gate。
+
+第二个独立备选是 medium_exact_short_distance8：仅distance8..15、match_len8..64，在原冷回调所有literal与match检查之后采用精确8字节复制和精确尾部。libzstd overlapCopy8/wildcopy说明该距离可以专门处理（block.c:800-829、1082-1101；zstd_internal.h:218-244），当前Medium offset<16总走generic seed/doubling memcpy（prepared-0.asm:0x12c1f08、0x12c2128/0x12c2157）。该备选必须先取得实际eligible分布；本次未解码，不声称NCI有足够短距离匹配。不能引入suffix overcopy，不能与第一项一起改动。
+
+不移植libzstd八序列lookahead或末尾检查位置：Vort当前terminal expectEnd在resolve/copy之前，部分进度与repcodes发布顺序要求保留。条件retained-table临时复制可单独留档，但不从static stack reservation归因NCI动态时间。

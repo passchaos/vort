@@ -1,0 +1,74 @@
+{
+  "actual_candidate": {
+    "contracts": {
+      "build_steps_passed": 5,
+      "exit_code": 0,
+      "tests_passed": 15
+    },
+    "emitted_llvm": {
+      "exit_code": 0,
+      "explicit_spec_state_noalias": true
+    },
+    "probe": {
+      "build_steps_passed": 11,
+      "exit_code": 0
+    }
+  },
+  "candidate_adopted": false,
+  "cross_platform_gate_completed": false,
+  "full144_completed": false,
+  "goal": "active",
+  "main_revision_before_docs_commit": "d8c9ecfdcd8a70ced5b6b22b1a0c8360b875f999",
+  "negative_tests": {
+    "exit_code": 0,
+    "passed": 22,
+    "unexpected_acceptances": 0
+  },
+  "notes": "Independent pure replay and hashes only for documentation handoff; candidate source remains isolated and not adopted.",
+  "pack": {
+    "exit_code": 0,
+    "raw_files": 885,
+    "raw_sha256": "a5425d73ca120d4b218c03ada6ec8a33f83c9126fb9bb406aaaf229bae8dea2c"
+  },
+  "post_rebase": [
+    {
+      "exit_code": 0,
+      "label": "post-rebase-replay"
+    },
+    {
+      "exit_code": 0,
+      "label": "post-rebase-negative"
+    }
+  ],
+  "production_source_changed": false,
+  "python_syntax": {
+    "exit_code": 0,
+    "scope": "all bundle and helper modules compile in memory"
+  },
+  "rebase": {
+    "command": [
+      "git",
+      "pull",
+      "--rebase"
+    ],
+    "exit_code": 0,
+    "result": "Already up to date."
+  },
+  "replay": {
+    "counts": {
+      "measured_inner_pairs": 4032,
+      "qualified_windows": 8,
+      "raw_children": 672,
+      "rejected_windows": 6,
+      "warmup_pairs": 1344,
+      "windows": 14
+    },
+    "exit_code": 0,
+    "screen_can_advance": false
+  },
+  "schema": "vort.zstd.medium-prepared-verification.v1",
+  "utc": "2026-12-14T17:37:55.106895+00:00",
+  "whitespace": {
+    "exit_code": 0
+  }
+}
