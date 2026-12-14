@@ -1,0 +1,83 @@
+{
+  "purpose": "static code audit; no dynamic instruction or performance claim",
+  "symbol": "zstd.decodeFourStreamHuffmanReservoirNative",
+  "binaries": {
+    "baseline": {
+      "path": "/tmp/vort-zstd-current-stages.oegXGY/candidate-build/candidate/bin/vort-zstd-source-sink-compare",
+      "sha256": "fb7f6fd34aada80b773736223c5fd9df906da08a640dc2f4cdb50e929e5ebf58",
+      "function_address": "0x136d180",
+      "function_bytes": 2919,
+      "function_sha256": "cd6e39fa8e6961ea5e61576d174513b3c870176a8ddbb0203015e316e85622c5"
+    },
+    "source": {
+      "path": "/tmp/vort-zstd-huffman-counted.6VsAoU/install/bin/vort-zstd-source-sink-compare",
+      "sha256": "e6d38f28ef80ddc29411fd9713d4613d500b3d1aa433f8ff6973ecaea118d1e4",
+      "function_address": "0x136d180",
+      "function_bytes": 3123,
+      "function_sha256": "35e41e3f738c27ef2efef31dc8ed2c64b2e755880401628999a4e5b404b983a7"
+    },
+    "native": {
+      "path": "/tmp/vort-zstd-huffman-counted.6VsAoU/install/bin/vort-decode-compare",
+      "sha256": "1c102356f6de18a59d9ed6d997dd8380f1e6e276377cf30e6b916716c7151531",
+      "function_address": "0x12b2480",
+      "function_bytes": 3123,
+      "function_sha256": "35e41e3f738c27ef2efef31dc8ed2c64b2e755880401628999a4e5b404b983a7"
+    }
+  },
+  "counts": {
+    "baseline": {
+      "whole_function": {
+        "instructions": 698,
+        "conditional_branches": 21,
+        "stack_references": 100,
+        "mulx": 0,
+        "calls": 0
+      },
+      "eight_body": {
+        "instructions": 284,
+        "conditional_branches": 1,
+        "stack_references": 27,
+        "mulx": 0,
+        "calls": 0,
+        "start": "0x136d42c",
+        "end": "0x136d8bf"
+      },
+      "five_body": {
+        "instructions": 171,
+        "conditional_branches": 1,
+        "stack_references": 13,
+        "mulx": 0,
+        "calls": 0,
+        "start": "0x136d96c",
+        "end": "0x136dc3f"
+      }
+    },
+    "source": {
+      "whole_function": {
+        "instructions": 749,
+        "conditional_branches": 14,
+        "stack_references": 113,
+        "mulx": 4,
+        "calls": 0
+      },
+      "eight_body": {
+        "instructions": 282,
+        "conditional_branches": 1,
+        "stack_references": 25,
+        "mulx": 0,
+        "calls": 0,
+        "start": "0x136d430",
+        "end": "0x136d8ac"
+      },
+      "five_body": {
+        "instructions": 169,
+        "conditional_branches": 1,
+        "stack_references": 15,
+        "mulx": 0,
+        "calls": 0,
+        "start": "0x136da20",
+        "end": "0x136dcfa"
+      }
+    }
+  }
+}
