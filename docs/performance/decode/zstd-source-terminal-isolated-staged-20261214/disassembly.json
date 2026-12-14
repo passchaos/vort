@@ -1,0 +1,208 @@
+{
+  "comparison": {
+    "append-history": [
+      {
+        "address_delta": 736,
+        "same_normalized_instructions": true,
+        "size_delta": 0,
+        "symbol": "zstd.decode.history_workspace.Binding.append"
+      }
+    ],
+    "literal-reservoir": [
+      {
+        "address_delta": 12928,
+        "same_normalized_instructions": true,
+        "size_delta": 0,
+        "symbol": "zstd.decodeFourStreamHuffmanReservoirNative"
+      }
+    ],
+    "memcpy": [
+      {
+        "address_delta": 12880,
+        "same_normalized_instructions": true,
+        "size_delta": 0,
+        "symbol": "compiler_rt.memcpy.memcpyFast"
+      }
+    ],
+    "resident-literals": [
+      {
+        "address_delta": 1056,
+        "same_normalized_instructions": true,
+        "size_delta": 0,
+        "symbol": "zstd.SourceHuffmanCodec.decodeResident"
+      }
+    ],
+    "staged-entry": [
+      {
+        "address_delta": 12880,
+        "same_normalized_instructions": true,
+        "size_delta": 0,
+        "symbol": "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeBufferedStagedBlock"
+      }
+    ],
+    "staged-prepare": [
+      {
+        "address_delta": 12880,
+        "same_normalized_instructions": true,
+        "size_delta": 0,
+        "symbol": "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed"
+      }
+    ],
+    "staged-replay": [
+      {
+        "address_delta": 736,
+        "same_normalized_instructions": true,
+        "size_delta": 0,
+        "symbol": "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).replayBufferedStagedBlock"
+      }
+    ],
+    "staged-sequences": [
+      {
+        "address_delta": 1024,
+        "same_normalized_instructions": true,
+        "size_delta": 0,
+        "symbol": "zstd.source.compressed_block.fused_wrap.execute__anon_76451"
+      }
+    ]
+  },
+  "probes": {
+    "baseline": {
+      "executable_sha256": "9be8db994ba67b1baa81148a7294a3a320c615df6f8c1e0612753047d572fcfa",
+      "symbols": {
+        "append-history": [
+          {
+            "address": "000000000134e070",
+            "bytes": 216,
+            "name": "zstd.decode.history_workspace.Binding.append",
+            "normalized_sha256": "c1072f06fe9984b293e749f026ec9e7899c2a03c489922bf4a6058d527ebd474"
+          }
+        ],
+        "literal-reservoir": [
+          {
+            "address": "000000000136b140",
+            "bytes": 2919,
+            "name": "zstd.decodeFourStreamHuffmanReservoirNative",
+            "normalized_sha256": "b558197cf20a3f072e1d9e9ffa61dc51575446a2501b70a341ce837d523244e1"
+          }
+        ],
+        "memcpy": [
+          {
+            "address": "0000000001365e10",
+            "bytes": 470,
+            "name": "compiler_rt.memcpy.memcpyFast",
+            "normalized_sha256": "b072833f1d5b2bca0c25627173fddf3497c8a4c60905d6ba1350f6febc2a18af"
+          }
+        ],
+        "resident-literals": [
+          {
+            "address": "0000000001359f80",
+            "bytes": 4134,
+            "name": "zstd.SourceHuffmanCodec.decodeResident",
+            "normalized_sha256": "c1026774927385e20c373b2f332f9615234f681bbf06b0abfe5feadff5d85921"
+          }
+        ],
+        "staged-entry": [
+          {
+            "address": "000000000136a265",
+            "bytes": 3790,
+            "name": "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeBufferedStagedBlock",
+            "normalized_sha256": "21e75edc6a34c924f33c34fa6dc527c61e990ad65e55cb6382c7a47c455e1b3c"
+          }
+        ],
+        "staged-prepare": [
+          {
+            "address": "0000000001367be0",
+            "bytes": 4353,
+            "name": "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed",
+            "normalized_sha256": "1bb88e733d214a2caeec6b94138612104a6cbbcb5b45fca132e61d918f056377"
+          }
+        ],
+        "staged-replay": [
+          {
+            "address": "0000000001357d90",
+            "bytes": 262,
+            "name": "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).replayBufferedStagedBlock",
+            "normalized_sha256": "576d324dff2673d370c0e534b7edb915c6e3abca31a5bebe8e0edc8a35e99ab3"
+          }
+        ],
+        "staged-sequences": [
+          {
+            "address": "00000000013583d0",
+            "bytes": 3054,
+            "name": "zstd.source.compressed_block.fused_wrap.execute__anon_76451",
+            "normalized_sha256": "74480644a80b569fb2ee9927367f3ea1d95e4dc504e273d4975a1c071023443c"
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "executable_sha256": "a4432f85a7584c7dae1d8852ce6502f08989d477521b8d4cf79005d8ebe916f2",
+      "symbols": {
+        "append-history": [
+          {
+            "address": "000000000134e350",
+            "bytes": 216,
+            "name": "zstd.decode.history_workspace.Binding.append",
+            "normalized_sha256": "c1072f06fe9984b293e749f026ec9e7899c2a03c489922bf4a6058d527ebd474"
+          }
+        ],
+        "literal-reservoir": [
+          {
+            "address": "000000000136e3c0",
+            "bytes": 2919,
+            "name": "zstd.decodeFourStreamHuffmanReservoirNative",
+            "normalized_sha256": "b558197cf20a3f072e1d9e9ffa61dc51575446a2501b70a341ce837d523244e1"
+          }
+        ],
+        "memcpy": [
+          {
+            "address": "0000000001369060",
+            "bytes": 470,
+            "name": "compiler_rt.memcpy.memcpyFast",
+            "normalized_sha256": "b072833f1d5b2bca0c25627173fddf3497c8a4c60905d6ba1350f6febc2a18af"
+          }
+        ],
+        "resident-literals": [
+          {
+            "address": "000000000135a3a0",
+            "bytes": 4134,
+            "name": "zstd.SourceHuffmanCodec.decodeResident",
+            "normalized_sha256": "c1026774927385e20c373b2f332f9615234f681bbf06b0abfe5feadff5d85921"
+          }
+        ],
+        "staged-entry": [
+          {
+            "address": "000000000136d4b5",
+            "bytes": 3790,
+            "name": "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeBufferedStagedBlock",
+            "normalized_sha256": "21e75edc6a34c924f33c34fa6dc527c61e990ad65e55cb6382c7a47c455e1b3c"
+          }
+        ],
+        "staged-prepare": [
+          {
+            "address": "000000000136ae30",
+            "bytes": 4353,
+            "name": "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).executeCompressed",
+            "normalized_sha256": "1bb88e733d214a2caeec6b94138612104a6cbbcb5b45fca132e61d918f056377"
+          }
+        ],
+        "staged-replay": [
+          {
+            "address": "0000000001358070",
+            "bytes": 262,
+            "name": "zstd.source.frame_executor.Executor(zstd.SourceHuffmanCodec,zstd.SourceSequenceCodec).replayBufferedStagedBlock",
+            "normalized_sha256": "576d324dff2673d370c0e534b7edb915c6e3abca31a5bebe8e0edc8a35e99ab3"
+          }
+        ],
+        "staged-sequences": [
+          {
+            "address": "00000000013587d0",
+            "bytes": 3054,
+            "name": "zstd.source.compressed_block.staged_sequences.execute__anon_76464",
+            "normalized_sha256": "74480644a80b569fb2ee9927367f3ea1d95e4dc504e273d4975a1c071023443c"
+          }
+        ]
+      }
+    }
+  }
+}
