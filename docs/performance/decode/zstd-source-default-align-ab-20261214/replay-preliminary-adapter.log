@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-source-default-align-ab-20261214/replay.py", line 329, in <module>
+    result = replay(load())
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-source-default-align-ab-20261214/replay.py", line 267, in replay
+    result = aggregate_scope['aggregate'](framework, plan)
+  File "original/run.py", line 122, in aggregate
+NameError: name 'json' is not defined

@@ -1,0 +1,23 @@
+{
+  "adopted": false,
+  "archive_bytes": 1218192,
+  "archive_files": 2033,
+  "archive_sha256": "7a1c3577a9dce132a46c3533f24fea3012fa4463be26c5aee441e676ba3e631b",
+  "complete_replay": true,
+  "eligible_to_prepare_fresh_acceptance": false,
+  "fresh_acceptance_started": false,
+  "full_root_gate_completed": false,
+  "measured_inner_pairs": 2304,
+  "original_direct_exit": 0,
+  "original_files_unchanged": 2033,
+  "original_queue_exit": 0,
+  "preliminary_adapter_exit": 1,
+  "pure_replay_exit": 0,
+  "qualified_windows": 8,
+  "raw_children": 384,
+  "rejected_windows": 0,
+  "schema": "vort.zstd.source-default-align-archive-verification.v1",
+  "source_or_probe_executions": 0,
+  "system_time": "2026-12-14T22:15:11+08:00",
+  "warmup_pairs": 768
+}
