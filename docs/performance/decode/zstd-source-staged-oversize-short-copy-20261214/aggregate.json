@@ -1,0 +1,196 @@
+{
+  "stability-staged-oversize-short-copy": {
+    "baseline_mib_s": 576.2473916520884,
+    "callback_delta_total": {
+      "read_bytes": 0,
+      "read_calls": 0,
+      "write_bytes": 0,
+      "write_calls": 0
+    },
+    "candidate_mib_s": 606.1246587251931,
+    "co_timed_reference_ratio": 0.9995574117920315,
+    "complete": true,
+    "conditional_ci95": [
+      1.0469676510644117,
+      1.0567760972903326
+    ],
+    "cpus": [
+      6,
+      11
+    ],
+    "decoder_deltas": [
+      0
+    ],
+    "geomean_ratio": 1.0518479866562975,
+    "geomean_ref_ratio": 0.626624887441454,
+    "low": [],
+    "rows": 5,
+    "wire_results": {
+      "default-full/65536/zstd/nci/full/19": {
+        "baseline_mib_s": 1663.664450949349,
+        "callback_delta": {
+          "read_bytes": 0,
+          "read_calls": 0,
+          "write_bytes": 0,
+          "write_calls": 0
+        },
+        "candidate_callbacks": {
+          "reference": {
+            "read_bytes": 1664984,
+            "read_calls": 26,
+            "write_bytes": 33553445,
+            "write_calls": 512
+          },
+          "vort": {
+            "read_bytes": 1664984,
+            "read_calls": 515,
+            "write_bytes": 33553445,
+            "write_calls": 512
+          }
+        },
+        "candidate_mib_s": 1666.0366411035232,
+        "cpu": 11,
+        "decoder_delta": 0,
+        "interval_95": [
+          0.9832869674390201,
+          1.0197559851647322
+        ],
+        "libzstd_ratio": 0.654199683449104,
+        "ratio": 1.0014258825767524,
+        "ref_process_ratio": 0.9990209827250393
+      },
+      "default-full/65536/zstd/ooffice/full/3": {
+        "baseline_mib_s": 556.0018501519764,
+        "callback_delta": {
+          "read_bytes": 0,
+          "read_calls": 0,
+          "write_bytes": 0,
+          "write_calls": 0
+        },
+        "candidate_callbacks": {
+          "reference": {
+            "read_bytes": 3126146,
+            "read_calls": 48,
+            "write_bytes": 6152192,
+            "write_calls": 108
+          },
+          "vort": {
+            "read_bytes": 3126146,
+            "read_calls": 245,
+            "write_bytes": 6152192,
+            "write_calls": 139
+          }
+        },
+        "candidate_mib_s": 576.0875511163669,
+        "cpu": 11,
+        "decoder_delta": 0,
+        "interval_95": [
+          1.027960941775545,
+          1.043804438363198
+        ],
+        "libzstd_ratio": 0.634688222027392,
+        "ratio": 1.0361252412359785,
+        "ref_process_ratio": 0.9966518908492474
+      },
+      "default-full/65536/zstd/sao/full/19": {
+        "baseline_mib_s": 408.89400250921597,
+        "callback_delta": {
+          "read_bytes": 0,
+          "read_calls": 0,
+          "write_bytes": 0,
+          "write_calls": 0
+        },
+        "candidate_callbacks": {
+          "reference": {
+            "read_bytes": 5000572,
+            "read_calls": 77,
+            "write_bytes": 7251944,
+            "write_calls": 132
+          },
+          "vort": {
+            "read_bytes": 5000620,
+            "read_calls": 1037,
+            "write_bytes": 7251944,
+            "write_calls": 160
+          }
+        },
+        "candidate_mib_s": 414.39592023607185,
+        "cpu": 6,
+        "decoder_delta": 0,
+        "interval_95": [
+          1.004291834135499,
+          1.0234836480405372
+        ],
+        "libzstd_ratio": 0.5139965898281066,
+        "ratio": 1.0134556087716942,
+        "ref_process_ratio": 0.997922730121087
+      },
+      "default-full/65536/zstd/x-ray/full/19": {
+        "baseline_mib_s": 294.92839364528635,
+        "callback_delta": {
+          "read_bytes": 0,
+          "read_calls": 0,
+          "write_bytes": 0,
+          "write_calls": 0
+        },
+        "candidate_callbacks": {
+          "reference": {
+            "read_bytes": 5129823,
+            "read_calls": 79,
+            "write_bytes": 8474240,
+            "write_calls": 135
+          },
+          "vort": {
+            "read_bytes": 5129880,
+            "read_calls": 782,
+            "write_bytes": 8474240,
+            "write_calls": 138
+          }
+        },
+        "candidate_mib_s": 320.11620018876346,
+        "cpu": 6,
+        "decoder_delta": 0,
+        "interval_95": [
+          1.0770672781053043,
+          1.0942024141499562
+        ],
+        "libzstd_ratio": 0.5487212084303662,
+        "ratio": 1.0854031252540934,
+        "ref_process_ratio": 1.0018626235793429
+      },
+      "default-full/65536/zstd/x-ray/full/3": {
+        "baseline_mib_s": 569.6073223320427,
+        "callback_delta": {
+          "read_bytes": 0,
+          "read_calls": 0,
+          "write_bytes": 0,
+          "write_calls": 0
+        },
+        "candidate_callbacks": {
+          "reference": {
+            "read_bytes": 6085208,
+            "read_calls": 93,
+            "write_bytes": 8474240,
+            "write_calls": 131
+          },
+          "vort": {
+            "read_bytes": 6085208,
+            "read_calls": 263,
+            "write_bytes": 8474240,
+            "write_calls": 131
+          }
+        },
+        "candidate_mib_s": 642.5598710727231,
+        "cpu": 6,
+        "decoder_delta": 0,
+        "interval_95": [
+          1.1206348236190113,
+          1.1351812231749083
+        ],
+        "libzstd_ratio": 0.8250028433826946,
+        "ratio": 1.1280751596415632,
+        "ref_process_ratio": 1.002341067920072
+      }
+    }
+  }
+}
