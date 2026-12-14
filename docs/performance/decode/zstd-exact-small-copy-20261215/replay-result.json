@@ -1,0 +1,422 @@
+{
+  "adopted": false,
+  "advance_to_full144": false,
+  "build_executions": 0,
+  "complete_replay": true,
+  "decode_executions": 0,
+  "early_nonoverlap_failures": {
+    "diagnostic-route-failure": {
+      "exit": 1,
+      "patch_sha256": "136483d0701af44099a7d46892261687b7888d50003ee2072b34800749fe48a2",
+      "source_identity_sha256": "70bb1bd43b20f75f4101fa2a4fd5627aab39f5c0e23e3e8bd563b42d9e79490e"
+    },
+    "initial-inplace-assumption-failure": {
+      "exit": 1,
+      "patch_sha256": "9bc02d0d725abf49a581fd3ff013ea8d6206dfad96cd458b8d71eb1b71861ccf",
+      "source_identity_sha256": "9221ff5392c247e79a5704a37dc82d6d289c9b66634c9e9c822b0bc1761301a9"
+    },
+    "initial-route-assumption-failure": {
+      "exit": 1,
+      "patch_sha256": "d00ab737e4a24b9742707c31ff7fe4fcc608b045efec1bf4d1335f5e75a5bc71",
+      "source_identity_sha256": "510c7f414b50ec998006e0be41f14d460878b8baf452306bb70dd76a9d054fd3"
+    }
+  },
+  "full144_completed": false,
+  "nonoverlap": {
+    "SMT_rejected_windows": [
+      "sao-full-cold-11-throughput",
+      "dickens-1m-prepared-11-throughput"
+    ],
+    "aggregate": {
+      "adopted": false,
+      "complete": true,
+      "control_geomean": 1.0102165312466576,
+      "full144_completed": false,
+      "rows": {
+        "dickens-1m-prepared": {
+          "candidate_over_baseline": 1.0012813920332417,
+          "cpu": 2,
+          "qualified": true,
+          "sibling_busy": 0.00922722029988466,
+          "throughput_ci95": [
+            0.9990284234560238,
+            1.0062516366322574
+          ],
+          "window": "dickens-1m-prepared-2-throughput"
+        },
+        "mozilla-full-prepared": {
+          "candidate_over_baseline": 0.9906733948394202,
+          "cpu": 11,
+          "qualified": true,
+          "sibling_busy": 0.007500635647088736,
+          "throughput_ci95": [
+            0.9889027153662101,
+            0.9956677633030526
+          ],
+          "window": "mozilla-full-prepared-11-throughput"
+        },
+        "nci-64k-cold": {
+          "candidate_over_baseline": 1.0231174275777875,
+          "cpu": 11,
+          "qualified": true,
+          "sibling_busy": 0.0,
+          "throughput_ci95": [
+            1.019525966789886,
+            1.0230109530947311
+          ],
+          "window": "nci-64k-cold-11-throughput"
+        },
+        "sao-full-cold": {
+          "candidate_over_baseline": 0.971210428418605,
+          "cpu": 2,
+          "qualified": true,
+          "sibling_busy": 0.004067796610169492,
+          "throughput_ci95": [
+            0.9652422718500099,
+            0.9736432616839189
+          ],
+          "window": "sao-full-cold-2-throughput"
+        },
+        "sao-full-prepared": {
+          "candidate_over_baseline": 0.9658905681647231,
+          "cpu": 11,
+          "qualified": true,
+          "sibling_busy": 0.008109794135995009,
+          "throughput_ci95": [
+            0.9628174099713764,
+            0.9725621161274431
+          ],
+          "window": "sao-full-prepared-11-throughput"
+        },
+        "x-ray-64k-prepared": {
+          "candidate_over_baseline": 1.0124431107548009,
+          "cpu": 11,
+          "qualified": true,
+          "sibling_busy": 0.0016181229773462784,
+          "throughput_ci95": [
+            1.0029919786640271,
+            1.013452106287224
+          ],
+          "window": "x-ray-64k-prepared-11-throughput"
+        },
+        "xml-64k-cold": {
+          "candidate_over_baseline": 0.9952846387739822,
+          "cpu": 11,
+          "qualified": true,
+          "sibling_busy": 0.006644518272425249,
+          "throughput_ci95": [
+            0.995365298208752,
+            0.9997785208893236
+          ],
+          "window": "xml-64k-cold-11-throughput"
+        }
+      },
+      "screen_can_advance": false,
+      "target_geomean": 0.9821593984721287,
+      "target_throughput_ci95": [
+        0.9808409331919403,
+        0.9849301378116185
+      ],
+      "target_time_bootstrap": {
+        "ci95": [
+          1.0153004376755743,
+          1.0195333067368126
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "seed": 539365908,
+        "throughput_ratio_geomean": 0.9828567228058226,
+        "time_ratio_geomean": 1.0174422952973627
+      }
+    },
+    "archived_timing_complete": true,
+    "child_reports_verified": 432,
+    "decision": "REJECT_PILOT",
+    "measurement_scope": "development-host observational baseline; no dedicated-host acceptance claim",
+    "qualified_windows": 7,
+    "target_bootstrap_strata": 32,
+    "windows_verified": 9
+  },
+  "overlap": {
+    "SMT_rejected_windows": [
+      "sao-full-cold-11-throughput",
+      "x-ray-64k-prepared-11-throughput"
+    ],
+    "aggregate": {
+      "adopted": false,
+      "complete": true,
+      "control_geomean": 1.0079351394371832,
+      "full144_completed": false,
+      "rows": {
+        "dickens-1m-prepared": {
+          "candidate_over_baseline": 0.9941076294233672,
+          "cpu": 11,
+          "qualified": true,
+          "sibling_busy": 0.004032258064516129,
+          "throughput_ci95": [
+            0.9955888703614568,
+            1.0002096188215404
+          ],
+          "window": "dickens-1m-prepared-11-throughput"
+        },
+        "mozilla-full-prepared": {
+          "candidate_over_baseline": 0.9908005193653859,
+          "cpu": 11,
+          "qualified": true,
+          "sibling_busy": 0.0036923860453272218,
+          "throughput_ci95": [
+            0.989052313405768,
+            0.9944541575522746
+          ],
+          "window": "mozilla-full-prepared-11-throughput"
+        },
+        "nci-64k-cold": {
+          "candidate_over_baseline": 1.0191139566735332,
+          "cpu": 11,
+          "qualified": true,
+          "sibling_busy": 0.00911854103343465,
+          "throughput_ci95": [
+            1.018660788147692,
+            1.0215260221022733
+          ],
+          "window": "nci-64k-cold-11-throughput"
+        },
+        "sao-full-cold": {
+          "candidate_over_baseline": 0.962429996696783,
+          "cpu": 2,
+          "qualified": true,
+          "sibling_busy": 0.0047489823609226595,
+          "throughput_ci95": [
+            0.9601281623314822,
+            0.9674205065751927
+          ],
+          "window": "sao-full-cold-2-throughput"
+        },
+        "sao-full-prepared": {
+          "candidate_over_baseline": 0.9573365811828957,
+          "cpu": 11,
+          "qualified": true,
+          "sibling_busy": 0.009993753903810118,
+          "throughput_ci95": [
+            0.9592385617108666,
+            0.9685616626307461
+          ],
+          "window": "sao-full-prepared-11-throughput"
+        },
+        "x-ray-64k-prepared": {
+          "candidate_over_baseline": 1.0006934672143735,
+          "cpu": 2,
+          "qualified": true,
+          "sibling_busy": 0.004807692307692308,
+          "throughput_ci95": [
+            0.9941793284889439,
+            1.0033449729983308
+          ],
+          "window": "x-ray-64k-prepared-2-throughput"
+        },
+        "xml-64k-cold": {
+          "candidate_over_baseline": 1.004093012202333,
+          "cpu": 11,
+          "qualified": true,
+          "sibling_busy": 0.003236245954692557,
+          "throughput_ci95": [
+            1.000620400954674,
+            1.0050639166533173
+          ],
+          "window": "xml-64k-cold-11-throughput"
+        }
+      },
+      "screen_can_advance": false,
+      "target_geomean": 0.9760304328743653,
+      "target_throughput_ci95": [
+        0.977377919861897,
+        0.9809306381872898
+      ],
+      "target_time_bootstrap": {
+        "ci95": [
+          1.0194400715711658,
+          1.0231456836484494
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "seed": 539365908,
+        "throughput_ratio_geomean": 0.9791845384558286,
+        "time_ratio_geomean": 1.0212579557036279
+      }
+    },
+    "archived_timing_complete": true,
+    "child_reports_verified": 432,
+    "decision": "REJECT_PILOT",
+    "initialized_reads_only": true,
+    "logical_write_extent_only": true,
+    "measurement_scope": "development-host observational baseline; no dedicated-host acceptance claim",
+    "only_production_file_changed": "src/zstd/sequence/match_copy.zig",
+    "qualified_windows": 7,
+    "scope": "complete-paired-screen",
+    "symbolic_extent_cases": 20,
+    "target_bootstrap_strata": 32,
+    "windows_verified": 9
+  },
+  "perf_executions": 0,
+  "predeclared_gate": {
+    "children_per_side": 3,
+    "cpu_choices": [
+      11,
+      2,
+      13,
+      4,
+      6
+    ],
+    "every_control_min": 0.98,
+    "every_row_min": 0.98,
+    "full_ci_excludes_parity": true,
+    "full_geomean_min": 1.03,
+    "full_rows": 144,
+    "measured": 6,
+    "no_performance_selected_retries": true,
+    "outer_rounds": 8,
+    "pilot_controls": [
+      "nci-64k-cold",
+      "x-ray-64k-prepared",
+      "xml-64k-cold"
+    ],
+    "pilot_targets": [
+      "sao-full-cold",
+      "sao-full-prepared",
+      "dickens-1m-prepared",
+      "mozilla-full-prepared"
+    ],
+    "resamples": 2000,
+    "sao_cold_and_prepared_min": 1.2,
+    "sibling_busy_max": 0.01,
+    "target_geomean_min": 1.03,
+    "target_time_ci_high_max": 1.0,
+    "warmup": 2
+  },
+  "raw_members_verified": 1167,
+  "schema": "vort.zstd-exact-small-copy-replay.v1",
+  "source_or_probe_executions": 0,
+  "sources": {
+    "nonoverlap": {
+      "boundaries": {
+        "dictionary_ring_seed_admission_unchanged": true,
+        "exact_small_allows_wildcopy": false,
+        "existing_kernel_bodies_unchanged": true,
+        "native_current_output_call": 1,
+        "original_append_unchanged": true,
+        "source_current_output_calls": 6
+      },
+      "changed_files": [
+        "src/zstd.zig",
+        "src/zstd/sequence/exact_small_fixtures/wide-unknown.frame.hex",
+        "src/zstd/sequence/exact_small_fixtures/wide.frame.hex",
+        "src/zstd/sequence/exact_small_fixtures/wide.manifest.json",
+        "src/zstd/sequence/exact_small_route_tests.zig",
+        "src/zstd/sequence/exact_small_wide_tests.zig",
+        "src/zstd/sequence/match_copy.zig",
+        "src/zstd/source/compressed_block/execute.zig",
+        "src/zstd/source/compressed_block/fused_wrap.zig",
+        "src/zstd/source/compressed_block/staged_match.zig",
+        "src/zstd/source/output_history.zig"
+      ],
+      "patch_reconstructed": true,
+      "patch_sha256": "f8c7099d7f963d137739048bbe6e35951d799b9ff71ce7483db161f9b62a2c9a",
+      "source_identity_count": 3319,
+      "source_identity_sha256": "3704e3871e6296c8857c8eb88a714b3eefd8ef0d95e579d32b691d6af22e17ef"
+    },
+    "overlap": {
+      "boundaries": {
+        "dictionary_ring_seed_admission_unchanged": true,
+        "exact_small_allows_wildcopy": false,
+        "existing_kernel_bodies_unchanged": true,
+        "native_current_output_call": 1,
+        "original_append_unchanged": true,
+        "source_current_output_calls": 6
+      },
+      "changed_files": [
+        "src/zstd.zig",
+        "src/zstd/sequence/exact_small_fixtures/wide-unknown.frame.hex",
+        "src/zstd/sequence/exact_small_fixtures/wide.frame.hex",
+        "src/zstd/sequence/exact_small_fixtures/wide.manifest.json",
+        "src/zstd/sequence/exact_small_route_tests.zig",
+        "src/zstd/sequence/exact_small_wide_tests.zig",
+        "src/zstd/sequence/match_copy.zig",
+        "src/zstd/source/compressed_block/execute.zig",
+        "src/zstd/source/compressed_block/fused_wrap.zig",
+        "src/zstd/source/compressed_block/staged_match.zig",
+        "src/zstd/source/output_history.zig"
+      ],
+      "patch_reconstructed": true,
+      "patch_sha256": "39efc9e9a7336c0fc2c91d2a06d6f73195422353bca0fd1575bdb87e0e7f7002",
+      "source_identity_count": 3319,
+      "source_identity_sha256": "418df03c1cf95ac192650d3135c7ea7b3c79973b3e72832804c7a2a185cc69ca"
+    }
+  },
+  "timing_executions": 0,
+  "validation": {
+    "nonoverlap": {
+      "contracts": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 14
+      },
+      "inplace-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 13
+      },
+      "probe-build": {
+        "exit": 0,
+        "steps": 11,
+        "tests": null
+      },
+      "real-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 39
+      },
+      "ring-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 12
+      },
+      "source-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 97
+      }
+    },
+    "overlap": {
+      "contracts": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 14
+      },
+      "inplace-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 13
+      },
+      "probe-build": {
+        "exit": 0,
+        "steps": 11,
+        "tests": null
+      },
+      "real-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 39
+      },
+      "ring-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 12
+      },
+      "source-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 97
+      }
+    }
+  }
+}

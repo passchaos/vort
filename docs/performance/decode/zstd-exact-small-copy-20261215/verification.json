@@ -1,0 +1,294 @@
+{
+  "schema": "vort.zstd-exact-small-publication.v1",
+  "raw_sha256": "ce2d6fc68f52ab4116ccaa88f1479ea281fd77f92ed2158c30181c32584f5016",
+  "replay_exit": 0,
+  "negative_check_exit": 0,
+  "semantic_mutations_rejected": 19,
+  "variants": {
+    "nonoverlap": {
+      "validation": {
+        "schema": "vort.zstd-exact-small-validation.v1",
+        "variant": "nonoverlap",
+        "stages": {
+          "contracts": {
+            "exit": 0,
+            "steps": 5,
+            "tests": 14
+          },
+          "ring-control": {
+            "exit": 0,
+            "steps": 5,
+            "tests": 12
+          },
+          "source-control": {
+            "exit": 0,
+            "steps": 5,
+            "tests": 97
+          },
+          "real-control": {
+            "exit": 0,
+            "steps": 5,
+            "tests": 39
+          },
+          "inplace-control": {
+            "exit": 0,
+            "steps": 5,
+            "tests": 13
+          },
+          "probe-build": {
+            "exit": 0,
+            "steps": 11,
+            "tests": null
+          }
+        },
+        "timing_complete": true,
+        "adopted": false
+      },
+      "aggregate": {
+        "complete": true,
+        "adopted": false,
+        "full144_completed": false,
+        "rows": {
+          "sao-full-cold": {
+            "qualified": true,
+            "window": "sao-full-cold-2-throughput",
+            "candidate_over_baseline": 0.971210428418605,
+            "throughput_ci95": [
+              0.9652422718500099,
+              0.9736432616839189
+            ],
+            "cpu": 2,
+            "sibling_busy": 0.004067796610169492
+          },
+          "sao-full-prepared": {
+            "qualified": true,
+            "window": "sao-full-prepared-11-throughput",
+            "candidate_over_baseline": 0.9658905681647231,
+            "throughput_ci95": [
+              0.9628174099713764,
+              0.9725621161274431
+            ],
+            "cpu": 11,
+            "sibling_busy": 0.008109794135995009
+          },
+          "dickens-1m-prepared": {
+            "qualified": true,
+            "window": "dickens-1m-prepared-2-throughput",
+            "candidate_over_baseline": 1.0012813920332417,
+            "throughput_ci95": [
+              0.9990284234560238,
+              1.0062516366322574
+            ],
+            "cpu": 2,
+            "sibling_busy": 0.00922722029988466
+          },
+          "mozilla-full-prepared": {
+            "qualified": true,
+            "window": "mozilla-full-prepared-11-throughput",
+            "candidate_over_baseline": 0.9906733948394202,
+            "throughput_ci95": [
+              0.9889027153662101,
+              0.9956677633030526
+            ],
+            "cpu": 11,
+            "sibling_busy": 0.007500635647088736
+          },
+          "nci-64k-cold": {
+            "qualified": true,
+            "window": "nci-64k-cold-11-throughput",
+            "candidate_over_baseline": 1.0231174275777875,
+            "throughput_ci95": [
+              1.019525966789886,
+              1.0230109530947311
+            ],
+            "cpu": 11,
+            "sibling_busy": 0.0
+          },
+          "x-ray-64k-prepared": {
+            "qualified": true,
+            "window": "x-ray-64k-prepared-11-throughput",
+            "candidate_over_baseline": 1.0124431107548009,
+            "throughput_ci95": [
+              1.0029919786640271,
+              1.013452106287224
+            ],
+            "cpu": 11,
+            "sibling_busy": 0.0016181229773462784
+          },
+          "xml-64k-cold": {
+            "qualified": true,
+            "window": "xml-64k-cold-11-throughput",
+            "candidate_over_baseline": 0.9952846387739822,
+            "throughput_ci95": [
+              0.995365298208752,
+              0.9997785208893236
+            ],
+            "cpu": 11,
+            "sibling_busy": 0.006644518272425249
+          }
+        },
+        "target_geomean": 0.9821593984721287,
+        "control_geomean": 1.0102165312466576,
+        "target_throughput_ci95": [
+          0.9808409331919403,
+          0.9849301378116185
+        ],
+        "screen_can_advance": false,
+        "target_time_bootstrap": {
+          "time_ratio_geomean": 1.0174422952973627,
+          "throughput_ratio_geomean": 0.9828567228058226,
+          "ci95": [
+            1.0153004376755743,
+            1.0195333067368126
+          ],
+          "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+          "seed": 539365908,
+          "resamples": 2000
+        }
+      }
+    },
+    "overlap": {
+      "validation": {
+        "schema": "vort.zstd-exact-small-validation.v1",
+        "variant": "overlap",
+        "stages": {
+          "contracts": {
+            "exit": 0,
+            "steps": 5,
+            "tests": 14
+          },
+          "ring-control": {
+            "exit": 0,
+            "steps": 5,
+            "tests": 12
+          },
+          "source-control": {
+            "exit": 0,
+            "steps": 5,
+            "tests": 97
+          },
+          "real-control": {
+            "exit": 0,
+            "steps": 5,
+            "tests": 39
+          },
+          "inplace-control": {
+            "exit": 0,
+            "steps": 5,
+            "tests": 13
+          },
+          "probe-build": {
+            "exit": 0,
+            "steps": 11,
+            "tests": null
+          }
+        },
+        "adopted": false
+      },
+      "aggregate": {
+        "complete": true,
+        "adopted": false,
+        "full144_completed": false,
+        "rows": {
+          "sao-full-cold": {
+            "qualified": true,
+            "window": "sao-full-cold-2-throughput",
+            "candidate_over_baseline": 0.962429996696783,
+            "throughput_ci95": [
+              0.9601281623314822,
+              0.9674205065751927
+            ],
+            "cpu": 2,
+            "sibling_busy": 0.0047489823609226595
+          },
+          "sao-full-prepared": {
+            "qualified": true,
+            "window": "sao-full-prepared-11-throughput",
+            "candidate_over_baseline": 0.9573365811828957,
+            "throughput_ci95": [
+              0.9592385617108666,
+              0.9685616626307461
+            ],
+            "cpu": 11,
+            "sibling_busy": 0.009993753903810118
+          },
+          "dickens-1m-prepared": {
+            "qualified": true,
+            "window": "dickens-1m-prepared-11-throughput",
+            "candidate_over_baseline": 0.9941076294233672,
+            "throughput_ci95": [
+              0.9955888703614568,
+              1.0002096188215404
+            ],
+            "cpu": 11,
+            "sibling_busy": 0.004032258064516129
+          },
+          "mozilla-full-prepared": {
+            "qualified": true,
+            "window": "mozilla-full-prepared-11-throughput",
+            "candidate_over_baseline": 0.9908005193653859,
+            "throughput_ci95": [
+              0.989052313405768,
+              0.9944541575522746
+            ],
+            "cpu": 11,
+            "sibling_busy": 0.0036923860453272218
+          },
+          "nci-64k-cold": {
+            "qualified": true,
+            "window": "nci-64k-cold-11-throughput",
+            "candidate_over_baseline": 1.0191139566735332,
+            "throughput_ci95": [
+              1.018660788147692,
+              1.0215260221022733
+            ],
+            "cpu": 11,
+            "sibling_busy": 0.00911854103343465
+          },
+          "x-ray-64k-prepared": {
+            "qualified": true,
+            "window": "x-ray-64k-prepared-2-throughput",
+            "candidate_over_baseline": 1.0006934672143735,
+            "throughput_ci95": [
+              0.9941793284889439,
+              1.0033449729983308
+            ],
+            "cpu": 2,
+            "sibling_busy": 0.004807692307692308
+          },
+          "xml-64k-cold": {
+            "qualified": true,
+            "window": "xml-64k-cold-11-throughput",
+            "candidate_over_baseline": 1.004093012202333,
+            "throughput_ci95": [
+              1.000620400954674,
+              1.0050639166533173
+            ],
+            "cpu": 11,
+            "sibling_busy": 0.003236245954692557
+          }
+        },
+        "target_geomean": 0.9760304328743653,
+        "control_geomean": 1.0079351394371832,
+        "target_throughput_ci95": [
+          0.977377919861897,
+          0.9809306381872898
+        ],
+        "screen_can_advance": false,
+        "target_time_bootstrap": {
+          "time_ratio_geomean": 1.0212579557036279,
+          "throughput_ratio_geomean": 0.9791845384558286,
+          "ci95": [
+            1.0194400715711658,
+            1.0231456836484494
+          ],
+          "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+          "seed": 539365908,
+          "resamples": 2000
+        }
+      }
+    }
+  },
+  "full144_run": false,
+  "adopted": false
+}

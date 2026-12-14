@@ -30,6 +30,14 @@ the Work library with HUF assembly is a separate build.
 
 ## Zstd caller-buffer baseline, 2026-12-14
 
+The [two exact-small-copy pilots](decode/zstd-exact-small-copy-20261215/README.md)
+complete seven matched rows each. Non-overlap routing has target GM0.98216,
+and short-overlap routing0.97603; both regress SAO and fail the unchanged gates.
+Each preserves nine windows and432 children, including two SMT rejects.
+Neither is adopted or advances to full144. A separate candidate should avoid
+the cold sequence/history call layers while retaining the old literal backing
+writes; generic history should stay on its original path.
+
 The [144-row refresh](decode/zstd-native-baseline-20261214/README.md)
 reruns the exact frozen wires on `170c8b2` against pinned libzstd 1.6.0.
 Cold throughput reaches 83.51% and prepared throughput reaches 85.55%.
