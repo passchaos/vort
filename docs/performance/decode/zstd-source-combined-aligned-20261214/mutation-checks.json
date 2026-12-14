@@ -1,0 +1,57 @@
+{
+  "cases": [
+    {
+      "name": "raw child digest drift",
+      "reason": "Raw digest mismatch: v2/stability-resident-history-resume-1/batches/01-wrapped-full/attempt-01/zstd_mr_full_19/AB/child0.stdout.json",
+      "rejected": true
+    },
+    {
+      "name": "missing raw child",
+      "reason": "Missing or extra raw archive member",
+      "rejected": true
+    },
+    {
+      "name": "full-byte validation disabled",
+      "reason": "Missing probe validation: output_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "guard validation disabled",
+      "reason": "Missing probe validation: guards_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "probe affinity moved to observer",
+      "reason": "Probe provenance cpu_affinity mismatch",
+      "rejected": true
+    },
+    {
+      "name": "executable identity changed",
+      "reason": "Probe provenance executable_sha256 mismatch",
+      "rejected": true
+    },
+    {
+      "name": "inner pair dropped",
+      "reason": "Dropped or extra pairs",
+      "rejected": true
+    },
+    {
+      "name": "callback output count changed",
+      "reason": "Wrong vort write byte count",
+      "rejected": true
+    },
+    {
+      "name": "rejected SMT window promoted despite unchanged raw ticks",
+      "reason": "Raw batch selection or isolation changed: stability-resident-history-resume-1",
+      "rejected": true
+    },
+    {
+      "name": "completed target ledger mutated",
+      "reason": "Completed target ledger changed",
+      "rejected": true
+    }
+  ],
+  "passed": 10,
+  "semantic_checks_bypass_outer_digest_gate": true,
+  "unexpected_acceptances": 0
+}

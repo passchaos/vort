@@ -1,0 +1,27 @@
+{
+  "schema": "vort.zstd.source-combined-aligned.readonly-diagnosis.v1",
+  "candidate_changed_or_sampled": false,
+  "failed_control": "wrapped-full/65536/zstd/osdb/full/19",
+  "facts": [
+    "Initial ratio 0.9464277995707432 on CPU 6; independent retime 0.9655284293217749 on CPU 7",
+    "Retimed CI95 [0.9489354997607722, 0.9814001323607763]; acceptance remains false",
+    "Raw reports use history-as-output and resident input/reference; callback delta and decoder delta are zero",
+    "driveSequences branches .wrapping to driveWrapped; short_vector is activated only for whole-page .staging with history",
+    "executeFusedHistory can call shared fused_wrap.execute through executeFusedHistory/raw contiguous literal routes",
+    "Archived baseline/candidate fused_wrap.zig differ only by adding align(32) to execute; function body is identical"
+  ],
+  "source_locations": [
+    {"path": "src/zstd/source/compressed_block/execute.zig", "line": 57, "fact": "Whole-page short-vector selector requires mode staging and nonempty history"},
+    {"path": "src/zstd/source/compressed_block/execute.zig", "line": 105, "fact": "Wrapping path branches to driveWrapped"},
+    {"path": "src/zstd/source/compressed_block/fused_wrap.zig", "line": 25, "fact": "Shared execute uses align(32)"},
+    {"path": "src/zstd/source/compressed_block.zig", "line": 344, "fact": "Contiguous fused execution calls shared helper"},
+    {"path": "src/zstd/source/frame_executor.zig", "line": 650, "fact": "Resident fused history selects literal storage and calls fused executor"}
+  ],
+  "single_measurable_next_candidate": {
+    "change": "Restore default alignment on shared fused_wrap.execute only; retain all other combined candidate source bytes",
+    "measure": "Compare wrapping/staging helper addresses and code sizes, structural fusion call counts, then full target/control end-to-end A/B for the new source candidate",
+    "dispatch_conditions": "Output history mode, literal mode and resident backing only; no corpus-name dispatch",
+    "not_an_unchanged_candidate_third_retime": true
+  },
+  "uncertainty": "No archived per-block route counters. The observed regression is a real acceptance failure, while attribution to alignment or any helper remains an unverified hypothesis."
+}

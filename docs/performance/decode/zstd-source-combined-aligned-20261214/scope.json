@@ -1,0 +1,28 @@
+{
+  "schema": "vort.zstd.source-combined-aligned.scope.v1",
+  "candidate_adopted": false,
+  "acceptance_complete": false,
+  "leadership_claim": false,
+  "decision": "Retimed resident osdb L19 remains below the 0.98 control floor; no third unchanged-candidate retime",
+  "joint_target_rows": 48,
+  "joint_outer_order_strata": 96,
+  "joint_geomean_ratio": 1.0564953693012453,
+  "joint_conditional_ci95": [1.0533814402180555, 1.0594629499563932],
+  "retimed_failed_control": "wrapped-full/65536/zstd/osdb/full/19",
+  "retimed_failed_control_ratio": 0.9655284293217749,
+  "retimed_failed_control_ci95": [0.9489354997607722, 0.9814001323607763],
+  "host_scope": "Development-host observational baseline; conditional fixed-row inference",
+  "gates": {
+    "original_full_exit_0": "campaign.py full target collection only",
+    "source_release_exit_0": "Distinct dual-page Source ReleaseSafe whole-repository gate; does not establish combined-aligned full gate success",
+    "noalias_debug_exit_1": "Unadopted mediumNoAlias Debug full gate explicitly canceled"
+  },
+  "archive_operations": {"source_edits": false, "builds": false, "sampling": false, "commits": false, "pushes": false},
+  "evidence_limits": [
+    "Historical executable/library/payload bytes omitted; replay uses raw metadata only",
+    "Recorded full-byte/guard/count validations replayed; decoder output is not regenerated",
+    "No per-block dispatch counters or causal alignment attribution",
+    "No combined-aligned full build gate success claim",
+    "No dedicated-performance-host leadership or acceptance claim"
+  ]
+}

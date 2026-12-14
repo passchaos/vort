@@ -1,0 +1,371 @@
+{
+  "archive_does_not_modify_inputs": true,
+  "original_protected": [
+    {
+      "archive_path": "original/buffered-history/batches.json",
+      "path": "buffered-history/batches.json",
+      "sha256": "2dfce5906fe403722fd79989aa98d56ec3524e8cee4827ec03aafa6489786e26",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/buffered-history/manifest.json",
+      "path": "buffered-history/manifest.json",
+      "sha256": "db79c982e2e1c3961e3b2d22539e1076afaf110f8401b6dbf23c784a5627241e",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/buffered-history/matrix.csv",
+      "path": "buffered-history/matrix.csv",
+      "sha256": "ff7ffd10e0b3262d358f3b18b009ea2b57b933537092b148cabcebe341640221",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/buffered-history/summary.json",
+      "path": "buffered-history/summary.json",
+      "sha256": "61e7958f6d11cc66f02545a7cdc50bde79798a9597fa5eb445c61d8174195416",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/campaign-report.py",
+      "path": "campaign-report.py",
+      "sha256": "f78cb873d8a32b7f6be6a856e24210cda61b32e9f23dd86cd5c82b02b6f46e39",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/campaign.py",
+      "path": "campaign.py",
+      "sha256": "6fcd4aaa99298483d3041e3e42519b816e63ade004a3a4da9c8a279a57de6b60",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/campaigns.json",
+      "path": "campaigns.json",
+      "sha256": "bb8762d96b224866e58596b8aedd011b47711b716ba02a27cf2cf66128e00ea1",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/control-ab.py",
+      "path": "control-ab.py",
+      "sha256": "f8402e538783caca9d5298b3f16f0d66c46386e41e4c56b7c47933b289c20e98",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/frozen.json",
+      "path": "frozen.json",
+      "sha256": "24a097ce9827b8f84c79e2992b7a42345d68c2965f1fc04266770322daa8cbb2",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/full.exit",
+      "path": "full.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/full.log",
+      "path": "full.log",
+      "sha256": "3e5cd7cf762f08a4b1de70351ab3f48b8388ae8f560afd9b5605045e26855fd0",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/isolate-bench.py",
+      "path": "isolate-bench.py",
+      "sha256": "3d400f95a7713bdafffd85e4074aa77567002aa79be3af96a5fa57bc07d1755b",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/ordinary-staged-prefix.json",
+      "path": "ordinary-staged-prefix.json",
+      "sha256": "8a436669cbbde3c4c158cb709d9a93a6f32c348fb31353c7087a487118a0ff41",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/ordinary-staged-resume-1/batches.json",
+      "path": "ordinary-staged-resume-1/batches.json",
+      "sha256": "cad95dc54cc6a8b5ae99891d61f7afd7832ea2661dc486d7e30175a9bd25f3ef",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/ordinary-staged-resume-1/manifest.json",
+      "path": "ordinary-staged-resume-1/manifest.json",
+      "sha256": "055c87c390ab04a1ba59bd0b0d52ee99ee28e6f6451cd07158f3c9de42864477",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/ordinary-staged-resume-1/matrix.csv",
+      "path": "ordinary-staged-resume-1/matrix.csv",
+      "sha256": "4873f0787c7a5c47cc4fe9abfa74d152279996d25dcc00c30dc4b019f23d1795",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/ordinary-staged-resume-1/summary.json",
+      "path": "ordinary-staged-resume-1/summary.json",
+      "sha256": "9bc35d88da1c50a08d0b6d5791789122eebb1bd18b402519c2b20bf69e97cc29",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/ordinary-staged/batches.json",
+      "path": "ordinary-staged/batches.json",
+      "sha256": "cc36883fc9dfc08d92fb6379d83fd1ead5b49ab93ab9e6e1514c523e6ac18826",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/ordinary-staged/manifest.json",
+      "path": "ordinary-staged/manifest.json",
+      "sha256": "75ad86a3391c1ec622c3d91cdf845c9065320101c18120581bcb76f7c50c7df9",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/queue.exit",
+      "path": "queue.exit",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/queue.log",
+      "path": "queue.log",
+      "sha256": "89ad6f12f8823ab53890bed55f1b3a1649b4661539684cc363f8efef5ed4ce37",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/queue.py",
+      "path": "queue.py",
+      "sha256": "e5b26c5d0abe7b46cc5551ede1019fb08841680049e28ed8c577a7dcb425a33f",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/resident_matrix.py",
+      "path": "resident_matrix.py",
+      "sha256": "2a1c89315a9132946f7821e9eb338f3f56403e4a276a132dbdc42c16e5fd5e7b",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/run-bench.sh",
+      "path": "run-bench.sh",
+      "sha256": "cafa230b962cccf18296073b3d212db24fe6641c3b4218e3a1b9b8f767e21ac4",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/scan-idle.py",
+      "path": "scan-idle.py",
+      "sha256": "9ad23cca10e6c2bfa0516d70d068f40f65612e7f591a497e1481b5ee0382bbb0",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/source.patch",
+      "path": "source.patch",
+      "sha256": "ccfc3d4812d77b5a549df0057ce3e07b75e63a1312a478dc90281389542ecf2f",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/stability-ab.py",
+      "path": "stability-ab.py",
+      "sha256": "81ef8cdda80bc0a165f333419f5644c8dca21b3ecfe53dae1905e2e60e274be0",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/target-result.json",
+      "path": "target-result.json",
+      "sha256": "80741f9ea855bda463822873265ff3b9503fa2cc1973ef0f718d90855867e26c",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/timing-prefix.py",
+      "path": "timing-prefix.py",
+      "sha256": "61d91bd98842f7222643ca3f5c667d06bd55f4ba7c29b60c1b12a3f9cbbf5862",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/wrap_source.py",
+      "path": "wrap_source.py",
+      "sha256": "1b5263e9ba0f5f12b9bc9f71c0839208d91c897b5e1fee01b5f9c2725978a484",
+      "unchanged": true
+    }
+  ],
+  "proof_scope": "Initial checkpoint hashes, exact ledger entries, raw row child hashes, and unchanged published target estimates",
+  "target_ledger_unchanged": true,
+  "target_rows": 48,
+  "target_samples_rerun": false,
+  "v1_protected": [
+    {
+      "archive_path": "original/repair-controls-queue-identity.json",
+      "path": "repair-controls-queue-identity.json",
+      "sha256": "a7176cf487b077d2a22c4ef688867ae284de55d63b329d70b1c93fee82ec2283",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/repair-controls-queue.log",
+      "path": "repair-controls-queue.log",
+      "sha256": "64a0614375743aeafd92413049ec6f838254d75cfd08d18ddc4cbd28e2e5ead7",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/repair-controls-queue.pid",
+      "path": "repair-controls-queue.pid",
+      "sha256": "037c10930db0826c162a809b6728105f7ea5968187e488e5ad0afd71306db6f0",
+      "unchanged": true
+    },
+    {
+      "archive_path": "original/repair-controls-queue.py",
+      "path": "repair-controls-queue.py",
+      "sha256": "0b6bac0045000c5ce6a06cabfdbbb004151bcd83773bf718cb78b7b641958c52",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/baseline-build",
+      "path": "repair-controls/baseline-build",
+      "symlink": "/tmp/vort-zstd-combined-aligned-current.Xv6BPt/baseline-build",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/buffered-history",
+      "path": "repair-controls/buffered-history",
+      "symlink": "/tmp/vort-zstd-combined-aligned-current.Xv6BPt/buffered-history",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/campaign.py",
+      "path": "repair-controls/campaign.py",
+      "sha256": "6fcd4aaa99298483d3041e3e42519b816e63ade004a3a4da9c8a279a57de6b60",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/campaigns.json",
+      "path": "repair-controls/campaigns.json",
+      "sha256": "bb8762d96b224866e58596b8aedd011b47711b716ba02a27cf2cf66128e00ea1",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/candidate-build",
+      "path": "repair-controls/candidate-build",
+      "symlink": "/tmp/vort-zstd-combined-aligned-current.Xv6BPt/candidate-build",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/checkpoint.json",
+      "path": "repair-controls/checkpoint.json",
+      "sha256": "c6fd004d081a2d06a7329451c7c248e69600c5504aeb0f6186b58c8fbef69811",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/control-ab.py",
+      "path": "repair-controls/control-ab.py",
+      "sha256": "f8402e538783caca9d5298b3f16f0d66c46386e41e4c56b7c47933b289c20e98",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/controls.exit",
+      "path": "repair-controls/controls.exit",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/controls.log",
+      "path": "repair-controls/controls.log",
+      "sha256": "ff4360d1f27e55835a49b681dfc0743809dd5ded26edabc44402e4da702a4968",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/frozen.json",
+      "path": "repair-controls/frozen.json",
+      "symlink": "/tmp/vort-zstd-combined-aligned-current.Xv6BPt/frozen.json",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/isolate-bench.py",
+      "path": "repair-controls/isolate-bench.py",
+      "sha256": "3d400f95a7713bdafffd85e4074aa77567002aa79be3af96a5fa57bc07d1755b",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/ordinary-prefixes-idle.json",
+      "path": "repair-controls/ordinary-prefixes-idle.json",
+      "sha256": "61e69c1e00d42a2e8c3a6d3a732f7695aa56a6d7c487f32ffe9e3e02018c18bd",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/ordinary-prefixes-idle.log",
+      "path": "repair-controls/ordinary-prefixes-idle.log",
+      "sha256": "ea94ec0199ff933eb42cdaca9c3faabfe18524fa4ce7441e0ef9ed707b9c574b",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/ordinary-prefixes-isolation.json",
+      "path": "repair-controls/ordinary-prefixes-isolation.json",
+      "sha256": "027f7f71066c66af3de473ec8097cafb633eadcba23a0b217773a46d433c1653",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/ordinary-prefixes-launch.log",
+      "path": "repair-controls/ordinary-prefixes-launch.log",
+      "sha256": "f356998faef98f6af55f497f4b9413d63b525ecbe05c58e530fae768b76d7ec9",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/ordinary-prefixes.log",
+      "path": "repair-controls/ordinary-prefixes.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/ordinary-staged",
+      "path": "repair-controls/ordinary-staged",
+      "symlink": "/tmp/vort-zstd-combined-aligned-current.Xv6BPt/ordinary-staged",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/ordinary-staged-prefix.json",
+      "path": "repair-controls/ordinary-staged-prefix.json",
+      "symlink": "/tmp/vort-zstd-combined-aligned-current.Xv6BPt/ordinary-staged-prefix.json",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/ordinary-staged-resume-1",
+      "path": "repair-controls/ordinary-staged-resume-1",
+      "symlink": "/tmp/vort-zstd-combined-aligned-current.Xv6BPt/ordinary-staged-resume-1",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/queue-state.json",
+      "path": "repair-controls/queue-state.json",
+      "sha256": "16c2c60a8461aeb4f92aadae2aa9878ef5c6f5ea16a0ceffd0aeba6efe84bb3a",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/resident_matrix.py",
+      "path": "repair-controls/resident_matrix.py",
+      "sha256": "2a1c89315a9132946f7821e9eb338f3f56403e4a276a132dbdc42c16e5fd5e7b",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/run-bench.sh",
+      "path": "repair-controls/run-bench.sh",
+      "sha256": "cafa230b962cccf18296073b3d212db24fe6641c3b4218e3a1b9b8f767e21ac4",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/scan-idle.py",
+      "path": "repair-controls/scan-idle.py",
+      "sha256": "9ad23cca10e6c2bfa0516d70d068f40f65612e7f591a497e1481b5ee0382bbb0",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/stability-ab.py",
+      "path": "repair-controls/stability-ab.py",
+      "sha256": "81ef8cdda80bc0a165f333419f5644c8dca21b3ecfe53dae1905e2e60e274be0",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/timing-prefix.py",
+      "path": "repair-controls/timing-prefix.py",
+      "sha256": "61d91bd98842f7222643ca3f5c667d06bd55f4ba7c29b60c1b12a3f9cbbf5862",
+      "unchanged": true
+    },
+    {
+      "archive_path": "v1/wrap_source.py",
+      "path": "repair-controls/wrap_source.py",
+      "sha256": "1b5263e9ba0f5f12b9bc9f71c0839208d91c897b5e1fee01b5f9c2725978a484",
+      "unchanged": true
+    }
+  ]
+}

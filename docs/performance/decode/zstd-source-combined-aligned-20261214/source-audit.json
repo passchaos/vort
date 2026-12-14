@@ -1,0 +1,56 @@
+[
+  {
+    "path": "src/zstd.zig",
+    "candidate_sha256": "5d607d4b23dd71f977fc6a4314898b1de61b0ac7eee63f56abadfb7001638964",
+    "baseline_sha256": "24faaefd3924aeca44e4a470db404ba385fc4a72fcefb2ccfcedc10b11b7e311",
+    "baseline_snapshot_present": true
+  },
+  {
+    "path": "src/zstd/source/compressed_block.zig",
+    "candidate_sha256": "1426cfab4268651ae6ac3f995eecf8a76d1b484901152c8942f3d62f9add35e6",
+    "baseline_sha256": "ca7dfc4d1bda1a033c03a388dae5cd371add783c3d7867cd0ec35f3af054fbeb",
+    "baseline_snapshot_present": true
+  },
+  {
+    "path": "src/zstd/source/compressed_block/execute.zig",
+    "candidate_sha256": "7d26bbb4a625dba3c8b5dd895af7454462d5dfd94b74e151eb1406e6ae08e10b",
+    "baseline_sha256": "ba3677c713fc2a4cd3f7e1608eeb80170d88e32c419f22085969dff5ac677814",
+    "baseline_snapshot_present": true
+  },
+  {
+    "path": "src/zstd/source/compressed_block/fused_wrap.zig",
+    "candidate_sha256": "53ed63dc8ec4fc8992b6c58e793e3f092594a85291308b86b9733e124030ca93",
+    "baseline_sha256": "2d394a6733d4998c874349c06aed113e97423a8c1d5bd7144af0b59398beb2f4",
+    "baseline_snapshot_present": true
+  },
+  {
+    "path": "src/zstd/source/compressed_block/oversize_literals.zig",
+    "candidate_sha256": "178af70316c1cb10fe5ebbd78dc76944c9ba5ccf99516c8ac3e2648b5ab4cf29",
+    "baseline_sha256": null,
+    "baseline_snapshot_present": false
+  },
+  {
+    "path": "src/zstd/source/compressed_block/oversize_sequences.zig",
+    "candidate_sha256": "67be4d05090d6f90a953a1d41082c9036d37db58d464083ea871f595f94df28d",
+    "baseline_sha256": null,
+    "baseline_snapshot_present": false
+  },
+  {
+    "path": "src/zstd/source/compressed_block/ring_match_tests.zig",
+    "candidate_sha256": "a852d4eecd4c6114425b0a24c288a305e03757705fd66ac0df813a92da82afa8",
+    "baseline_sha256": "121190e6e47283f139191369cd3554fea4db4041d95b591bbfbac54b78b64ef9",
+    "baseline_snapshot_present": true
+  },
+  {
+    "path": "src/zstd/source/frame_executor.zig",
+    "candidate_sha256": "3da69bcdf6d8fc3b5560448f2e2144b8c9aca0a65336fce6d5486d3d80a0cc73",
+    "baseline_sha256": "ecd2ba16c4147484dfc95d7e446fafebb8f81275be89d9c7930daab0c74825e1",
+    "baseline_snapshot_present": true
+  },
+  {
+    "path": "src/zstd/source/fused_wrap_tests.zig",
+    "candidate_sha256": "df1b9b749e4dce789db40a75207a4ebaf2f7b100a47cf456a3314e75a8682548",
+    "baseline_sha256": "62cea72bc090f048ee81a19f78c76a97366f7b52d3684034f19554e92712786f",
+    "baseline_snapshot_present": true
+  }
+]

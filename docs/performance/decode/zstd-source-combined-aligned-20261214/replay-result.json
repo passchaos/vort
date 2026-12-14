@@ -1,0 +1,311 @@
+{
+  "acceptance_complete": false,
+  "campaign_attempts": [
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "buffered-history",
+      "qualified_rows": 24,
+      "raw_windows": 6,
+      "rejected_reasons": [
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ]
+      ],
+      "rejected_windows": 2
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "buffered-prefixes",
+      "qualified_rows": 48,
+      "raw_windows": 12,
+      "rejected_reasons": [
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ]
+      ],
+      "rejected_windows": 4
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "buffered-staged",
+      "qualified_rows": 6,
+      "raw_windows": 4,
+      "rejected_reasons": [
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ]
+      ],
+      "rejected_windows": 3
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "buffered-staged-resume-1",
+      "qualified_rows": 18,
+      "raw_windows": 4,
+      "rejected_reasons": [
+        [
+          "SMT sibling busy fraction above 1%"
+        ]
+      ],
+      "rejected_windows": 1
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "ordinary-arena",
+      "qualified_rows": 24,
+      "raw_windows": 4,
+      "rejected_reasons": [],
+      "rejected_windows": 0
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "ordinary-prefixes",
+      "qualified_rows": 48,
+      "raw_windows": 11,
+      "rejected_reasons": [
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ]
+      ],
+      "rejected_windows": 3
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "ordinary-staged",
+      "qualified_rows": 18,
+      "raw_windows": 6,
+      "rejected_reasons": [
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ]
+      ],
+      "rejected_windows": 3
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "ordinary-staged-resume-1",
+      "qualified_rows": 6,
+      "raw_windows": 2,
+      "rejected_reasons": [
+        [
+          "SMT sibling busy fraction above 1%"
+        ]
+      ],
+      "rejected_windows": 1
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "resident-history",
+      "qualified_rows": 24,
+      "raw_windows": 7,
+      "rejected_reasons": [
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ]
+      ],
+      "rejected_windows": 3
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "stability-buffered-history",
+      "qualified_rows": 2,
+      "raw_windows": 2,
+      "rejected_reasons": [],
+      "rejected_windows": 0
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "stability-buffered-prefixes",
+      "qualified_rows": 1,
+      "raw_windows": 1,
+      "rejected_reasons": [],
+      "rejected_windows": 0
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "stability-ordinary-arena",
+      "qualified_rows": 0,
+      "raw_windows": 3,
+      "rejected_reasons": [
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ]
+      ],
+      "rejected_windows": 3
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "stability-ordinary-arena-resume-1",
+      "qualified_rows": 8,
+      "raw_windows": 11,
+      "rejected_reasons": [
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ]
+      ],
+      "rejected_windows": 3
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "stability-ordinary-prefixes",
+      "qualified_rows": 3,
+      "raw_windows": 4,
+      "rejected_reasons": [
+        [
+          "SMT sibling busy fraction above 1%"
+        ]
+      ],
+      "rejected_windows": 1
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "stability-resident-history",
+      "qualified_rows": 0,
+      "raw_windows": 3,
+      "rejected_reasons": [
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ],
+        [
+          "SMT sibling busy fraction above 1%"
+        ]
+      ],
+      "rejected_windows": 3
+    },
+    {
+      "all_recorded_windows_replayed": true,
+      "name": "stability-resident-history-resume-1",
+      "qualified_rows": 4,
+      "raw_windows": 5,
+      "rejected_reasons": [
+        [
+          "SMT sibling busy fraction above 1%"
+        ]
+      ],
+      "rejected_windows": 1
+    }
+  ],
+  "candidate_adopted": false,
+  "complete_evidence_replay": true,
+  "gate_scope": {
+    "noalias_debug_exit_1": "Canceled unadopted mediumNoAlias Debug gate",
+    "original_full_exit_0": "Target campaign.py full only",
+    "source_release_exit_0": "Distinct dual-page Source ReleaseSafe gate; not the combined-aligned candidate"
+  },
+  "joint_target": {
+    "complete": true,
+    "conditional_ci95": [
+      1.0533814402180555,
+      1.0594629499563932
+    ],
+    "cpus": [
+      5,
+      7,
+      15
+    ],
+    "geomean_ratio": 1.0564953693012453,
+    "lane_rows": {
+      "buffered-history": 24,
+      "ordinary-staged": 24
+    },
+    "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+    "outer_order_strata": 96,
+    "resamples": 2000,
+    "rows": 48,
+    "seed": 539365908
+  },
+  "leadership_claim": false,
+  "missing_raw_children": [],
+  "original_protected_files_verified": 30,
+  "osdb_retime": {
+    "baseline_mib_s": 965.9591409111206,
+    "callback_delta": {
+      "read_bytes": 0,
+      "read_calls": 0,
+      "write_bytes": 0,
+      "write_calls": 0
+    },
+    "candidate_callbacks": {
+      "reference": {
+        "read_bytes": 0,
+        "read_calls": 0,
+        "write_bytes": 10085684,
+        "write_calls": 158
+      },
+      "vort": {
+        "read_bytes": 262,
+        "read_calls": 87,
+        "write_bytes": 10085684,
+        "write_calls": 160
+      }
+    },
+    "candidate_mib_s": 932.6610121129265,
+    "cpu": 7,
+    "decoder_delta": 0,
+    "interval_95": [
+      0.9489354997607722,
+      0.9814001323607763
+    ],
+    "libzstd_ratio": 0.754593408532867,
+    "ratio": 0.9655284293217749,
+    "ref_process_ratio": 0.9741603879920319
+  },
+  "qualified_rows_including_controls_and_retimes": 234,
+  "raw_child_reports_verified": 1808,
+  "raw_windows": 85,
+  "rejected_windows": 31,
+  "target_outer_order_strata": 96,
+  "target_rows": 48,
+  "validation_scope": "Replayed recorded full-byte/guard/count reports and raw sidecar identities; no decoder execution or payload reopening"
+}
