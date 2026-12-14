@@ -51,8 +51,9 @@ the 0.98x floor.
 The full-file `x-ray` L3 pair moves from 296.38 to
 577.11 MiB/s and reaches 72.44% of libzstd.
 `x-ray` L19 moves from 233.26 to 358.84 MiB/s.
-Cross-lifecycle controls and portable verification
-continue. [Full-file estimates](full/aggregate.json)
+Seven of 168 cross-lifecycle controls stay below 0.98x
+after independent retiming. [Full-file estimates](full/aggregate.json)
+· [Cross-lifecycle controls](controls/README.md)
 
 ```sh
 epoch=docs/performance/decode/zstd-source-resident-staged-split-20261214
