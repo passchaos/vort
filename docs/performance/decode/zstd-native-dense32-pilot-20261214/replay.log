@@ -1,0 +1,1 @@
+{"written": "/home/passchaos/project-z/vort/docs/performance/decode/zstd-native-dense32-pilot-20261214/replay-result.json", "counts": {"raw_children": 528, "windows": 11, "qualified_windows": 7, "rejected_windows": 4, "measured_inner_pairs": 3168, "warmup_pairs": 1056}, "negative_tests": null}

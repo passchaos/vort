@@ -1,0 +1,78 @@
+{
+  "cases": [
+    {
+      "name": "raw digest drift",
+      "reason": "Raw digest drift: pilot/dense32/sao-full-cold-4-throughput/pair0-base-0.json",
+      "rejected": true
+    },
+    {
+      "name": "missing child",
+      "reason": "Missing or extra raw member",
+      "rejected": true
+    },
+    {
+      "name": "changed raw SMT tick",
+      "reason": "SMT fraction does not match original eight fields",
+      "rejected": true
+    },
+    {
+      "name": "forged scalar SMT qualification",
+      "reason": "SMT fraction does not match original eight fields",
+      "rejected": true
+    },
+    {
+      "name": "dropped eighth raw tick",
+      "reason": "Wrong raw SMT tick vector",
+      "rejected": true
+    },
+    {
+      "name": "SMT-rejected window promoted",
+      "reason": "SMT-rejected window promoted or extra retry after qualification",
+      "rejected": true
+    },
+    {
+      "name": "control promoted to target",
+      "reason": "Frozen targets/control classification changed",
+      "rejected": true
+    },
+    {
+      "name": "old wrong golden repcodes restored",
+      "reason": "Independent oracle records or golden repcodes differ",
+      "rejected": true
+    },
+    {
+      "name": "full-output validation disabled",
+      "reason": "Validation missing: full_output_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "guard validation disabled",
+      "reason": "Validation missing: guards_per_batch",
+      "rejected": true
+    },
+    {
+      "name": "observer CPU used for benchmark",
+      "reason": "Wrong benchmark CPU",
+      "rejected": true
+    },
+    {
+      "name": "wrong measured executable",
+      "reason": "Benchmark executable changed",
+      "rejected": true
+    },
+    {
+      "name": "changed winner",
+      "reason": "Window summary / least-delayed selection / bootstrap changed: sao-full-cold-4-throughput",
+      "rejected": true
+    },
+    {
+      "name": "changed bootstrap",
+      "reason": "Window summary / least-delayed selection / bootstrap changed: sao-full-cold-4-throughput",
+      "rejected": true
+    }
+  ],
+  "passed": 14,
+  "semantic_checks_bypass_outer_digest_gate": true,
+  "source_or_probe_executions": 0,
+  "unexpected_acceptances": 0
+}

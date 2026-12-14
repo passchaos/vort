@@ -1,0 +1,9 @@
+[
+  "/usr/bin/python3",
+  "-I",
+  "-B",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-native-dense32-pilot-20261214/replay.py",
+  "--negative-tests",
+  "--out",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-native-dense32-pilot-20261214/negative-tests.json"
+]

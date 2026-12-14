@@ -1,0 +1,26 @@
+{
+  "adopted": false,
+  "archive_bytes": 743584,
+  "archive_files": 643,
+  "archive_sha256": "6595679e7410478a9310b885d6156cf0ea2abaff0b5639866ed9c98ba81ae080",
+  "complete_replay": true,
+  "control_geomean": 0.9994410469248383,
+  "counts": {
+    "measured_inner_pairs": 3168,
+    "qualified_windows": 7,
+    "raw_children": 528,
+    "rejected_windows": 4,
+    "warmup_pairs": 1056,
+    "windows": 11
+  },
+  "full_144_completed": false,
+  "identity_files_before_after": 2605,
+  "negative_tests": 14,
+  "original_files_unchanged": 640,
+  "schema": "vort.zstd.native-dense32-final-verification.v1",
+  "screen_can_advance": false,
+  "source_bin_header_lib_fixture_all_unchanged": true,
+  "source_or_probe_executions": 0,
+  "system_time": "2026-12-14T22:41:04+08:00",
+  "target_geomean": 1.008828352610056
+}

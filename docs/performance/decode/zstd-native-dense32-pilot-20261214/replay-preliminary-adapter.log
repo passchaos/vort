@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-native-dense32-pilot-20261214/replay.py", line 379, in <module>
+    result = negative_tests(evidence) if args.negative_tests else verify(evidence)
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-native-dense32-pilot-20261214/replay.py", line 260, in verify
+    summary, children = window(raw, 'dense32', label, frozen, candidate, tasks[workload], plan, modules)
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-native-dense32-pilot-20261214/replay.py", line 114, in window
+    topology = json.loads((ROOT / 'identities.json').read_bytes())['topology']
+KeyError: 'topology'
