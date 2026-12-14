@@ -1,0 +1,133 @@
+{
+  "complete": true,
+  "adopted": false,
+  "reason": "target geometric mean is below 1.03x",
+  "target_geomean": 1.0125467242138582,
+  "control_geomean": 1.000233489070035,
+  "rows": {
+    "nci-64k-cold": {
+      "attempt": "nci-64k-cold-1-throughput",
+      "candidate_over_baseline": 1.0173372498862432,
+      "co_timed_reference_ratio": 0.9959758167658137,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9820815904766823,
+        "throughput_ratio_geomean": 1.018245336942545,
+        "ci95": [
+          0.9792333436176048,
+          0.9853013072604394
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 1,
+      "sibling": 9,
+      "sibling_busy": 0.006024096385542169
+    },
+    "nci-64k-prepared": {
+      "attempt": "nci-64k-prepared-11-throughput",
+      "candidate_over_baseline": 1.0188346975389004,
+      "co_timed_reference_ratio": 1.0010908166781463,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9829964338306076,
+        "throughput_ratio_geomean": 1.017297688561424,
+        "ci95": [
+          0.9808759885356519,
+          0.9849377084186941
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.009404388714733543
+    },
+    "osdb-64k-prepared": {
+      "attempt": "osdb-64k-prepared-7-throughput",
+      "candidate_over_baseline": 1.0015590175478464,
+      "co_timed_reference_ratio": 0.9990184299036866,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9982039949884464,
+        "throughput_ratio_geomean": 1.0017992364492334,
+        "ci95": [
+          0.9961090629221994,
+          1.0003778752179657
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 7,
+      "sibling": 15,
+      "sibling_busy": 0.005272407732864675
+    },
+    "mozilla-64k-prepared": {
+      "attempt": "mozilla-64k-prepared-13-throughput",
+      "candidate_over_baseline": 0.9960603578554394,
+      "co_timed_reference_ratio": 1.0022861251087878,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 1.0028393617482327,
+        "throughput_ratio_geomean": 0.9971686774008522,
+        "ci95": [
+          1.0005676344366525,
+          1.0050483590704986
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 13,
+      "sibling": 5,
+      "sibling_busy": 0.0036036036036036037
+    },
+    "x-ray-64k-prepared": {
+      "attempt": "x-ray-64k-prepared-11-throughput",
+      "candidate_over_baseline": 1.0058846717971306,
+      "co_timed_reference_ratio": 1.0021560597146628,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9956765279377235,
+        "throughput_ratio_geomean": 1.0043422456399884,
+        "ci95": [
+          0.9933237696361965,
+          0.9979872152588303
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.008025682182985553
+    },
+    "mozilla-full-prepared": {
+      "attempt": "mozilla-full-prepared-2-throughput",
+      "candidate_over_baseline": 0.9987811271088957,
+      "co_timed_reference_ratio": 1.0008872393376513,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 1.0019937412246898,
+        "throughput_ratio_geomean": 0.998010225870021,
+        "ci95": [
+          0.9997510048621021,
+          1.0041908394799155
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 2,
+      "sibling": 10,
+      "sibling_busy": 0.007630675314765357
+    }
+  },
+  "targets": [
+    "nci-64k-cold",
+    "nci-64k-prepared",
+    "osdb-64k-prepared"
+  ],
+  "controls": [
+    "mozilla-64k-prepared",
+    "x-ray-64k-prepared",
+    "mozilla-full-prepared"
+  ]
+}
