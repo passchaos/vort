@@ -1,0 +1,284 @@
+{
+  "baseline_revision": "8e9f46beab8d882ebae7aa49990653bcabe65f70",
+  "fixtures": {
+    "zstd_dickens_1048576_3_prepared": {
+      "codec": "zstd",
+      "encoded_bytes": 372119,
+      "encoded_input_path": "/tmp/vort-decode-current-20261210.mplc50q2/matrix/fixtures/dickens.1048576.zstd.3.wire",
+      "encoded_sha256": "63a08d72c5939521c35592fed3e28b1be9c93fd8a8d5769f1efe46960e3941e7",
+      "generator": {
+        "api": "ZSTD_compress",
+        "level": 3,
+        "version": "1.6.0"
+      },
+      "input_bytes": 1048576,
+      "input_first_byte": 42,
+      "input_path": "/tmp/vort-decode-current-20261210.mplc50q2/matrix/fixtures/dickens.1048576.plain",
+      "input_sha256": "afd479dd0e0339643530bf4ee3d10423265c515a06e7994bbe26ccba39aea9ab",
+      "key": "zstd/dickens/1048576/3",
+      "level": 3,
+      "name": "dickens",
+      "scope": "silesia",
+      "size": "1048576"
+    },
+    "zstd_sao_full_3_cold": {
+      "codec": "zstd",
+      "encoded_bytes": 5527504,
+      "encoded_input_path": "/tmp/vort-decode-current-20261210.mplc50q2/matrix/fixtures/sao.full.zstd.3.wire",
+      "encoded_sha256": "ec78b8b8e9b0beb9c61083f508f10a193555e99fc77e87b137434892eb47d9f8",
+      "generator": {
+        "api": "ZSTD_compress",
+        "level": 3,
+        "version": "1.6.0"
+      },
+      "input_bytes": 7251944,
+      "input_first_byte": 0,
+      "input_path": "/tmp/vort-decode-current-20261210.mplc50q2/matrix/fixtures/sao.full.plain",
+      "input_sha256": "c2d0ea2cc59d4c21b7fe43a71499342a00cbe530a1d5548770e91ecd6214adcc",
+      "key": "zstd/sao/full/3",
+      "level": 3,
+      "name": "sao",
+      "scope": "silesia",
+      "size": "full"
+    }
+  },
+  "main_revision": "d2f77398fbed7f8531c324fb74350663d9afcd78",
+  "native_draws": [
+    {
+      "child": 0,
+      "command": "native/zstd_sao_full_3_cold-branches-0.command.json",
+      "exit": "native/zstd_sao_full_3_cold-branches-0.exit",
+      "group": "branches",
+      "key": "zstd_sao_full_3_cold",
+      "lifecycle": "cold",
+      "report": "native/zstd_sao_full_3_cold-branches-0.json"
+    },
+    {
+      "child": 1,
+      "command": "native/zstd_sao_full_3_cold-branches-1.command.json",
+      "exit": "native/zstd_sao_full_3_cold-branches-1.exit",
+      "group": "branches",
+      "key": "zstd_sao_full_3_cold",
+      "lifecycle": "cold",
+      "report": "native/zstd_sao_full_3_cold-branches-1.json"
+    },
+    {
+      "child": 2,
+      "command": "native/zstd_sao_full_3_cold-branches-2.command.json",
+      "exit": "native/zstd_sao_full_3_cold-branches-2.exit",
+      "group": "branches",
+      "key": "zstd_sao_full_3_cold",
+      "lifecycle": "cold",
+      "report": "native/zstd_sao_full_3_cold-branches-2.json"
+    },
+    {
+      "child": 0,
+      "command": "native/zstd_sao_full_3_cold-branch-misses-0.command.json",
+      "exit": "native/zstd_sao_full_3_cold-branch-misses-0.exit",
+      "group": "branch-misses",
+      "key": "zstd_sao_full_3_cold",
+      "lifecycle": "cold",
+      "report": "native/zstd_sao_full_3_cold-branch-misses-0.json"
+    },
+    {
+      "child": 1,
+      "command": "native/zstd_sao_full_3_cold-branch-misses-1.command.json",
+      "exit": "native/zstd_sao_full_3_cold-branch-misses-1.exit",
+      "group": "branch-misses",
+      "key": "zstd_sao_full_3_cold",
+      "lifecycle": "cold",
+      "report": "native/zstd_sao_full_3_cold-branch-misses-1.json"
+    },
+    {
+      "child": 2,
+      "command": "native/zstd_sao_full_3_cold-branch-misses-2.command.json",
+      "exit": "native/zstd_sao_full_3_cold-branch-misses-2.exit",
+      "group": "branch-misses",
+      "key": "zstd_sao_full_3_cold",
+      "lifecycle": "cold",
+      "report": "native/zstd_sao_full_3_cold-branch-misses-2.json"
+    },
+    {
+      "child": 0,
+      "command": "native/zstd_dickens_1048576_3_prepared-branches-0.command.json",
+      "exit": "native/zstd_dickens_1048576_3_prepared-branches-0.exit",
+      "group": "branches",
+      "key": "zstd_dickens_1048576_3_prepared",
+      "lifecycle": "prepared",
+      "report": "native/zstd_dickens_1048576_3_prepared-branches-0.json"
+    },
+    {
+      "child": 1,
+      "command": "native/zstd_dickens_1048576_3_prepared-branches-1.command.json",
+      "exit": "native/zstd_dickens_1048576_3_prepared-branches-1.exit",
+      "group": "branches",
+      "key": "zstd_dickens_1048576_3_prepared",
+      "lifecycle": "prepared",
+      "report": "native/zstd_dickens_1048576_3_prepared-branches-1.json"
+    },
+    {
+      "child": 2,
+      "command": "native/zstd_dickens_1048576_3_prepared-branches-2.command.json",
+      "exit": "native/zstd_dickens_1048576_3_prepared-branches-2.exit",
+      "group": "branches",
+      "key": "zstd_dickens_1048576_3_prepared",
+      "lifecycle": "prepared",
+      "report": "native/zstd_dickens_1048576_3_prepared-branches-2.json"
+    },
+    {
+      "child": 0,
+      "command": "native/zstd_dickens_1048576_3_prepared-branch-misses-0.command.json",
+      "exit": "native/zstd_dickens_1048576_3_prepared-branch-misses-0.exit",
+      "group": "branch-misses",
+      "key": "zstd_dickens_1048576_3_prepared",
+      "lifecycle": "prepared",
+      "report": "native/zstd_dickens_1048576_3_prepared-branch-misses-0.json"
+    },
+    {
+      "child": 1,
+      "command": "native/zstd_dickens_1048576_3_prepared-branch-misses-1.command.json",
+      "exit": "native/zstd_dickens_1048576_3_prepared-branch-misses-1.exit",
+      "group": "branch-misses",
+      "key": "zstd_dickens_1048576_3_prepared",
+      "lifecycle": "prepared",
+      "report": "native/zstd_dickens_1048576_3_prepared-branch-misses-1.json"
+    },
+    {
+      "child": 2,
+      "command": "native/zstd_dickens_1048576_3_prepared-branch-misses-2.command.json",
+      "exit": "native/zstd_dickens_1048576_3_prepared-branch-misses-2.exit",
+      "group": "branch-misses",
+      "key": "zstd_dickens_1048576_3_prepared",
+      "lifecycle": "prepared",
+      "report": "native/zstd_dickens_1048576_3_prepared-branch-misses-2.json"
+    }
+  ],
+  "native_probe_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c",
+  "reference_draws": [
+    {
+      "child": 0,
+      "command": "reference/raw/zstd_dickens_1048576_3-prepared-branch-misses-0.command.json",
+      "exit": "reference/raw/zstd_dickens_1048576_3-prepared-branch-misses-0.exit",
+      "group": "branch-misses",
+      "key": "zstd_dickens_1048576_3_prepared",
+      "lifecycle": "prepared",
+      "report": "reference/raw/zstd_dickens_1048576_3-prepared-branch-misses-0.stdout.jsonl"
+    },
+    {
+      "child": 1,
+      "command": "reference/raw/zstd_dickens_1048576_3-prepared-branch-misses-1.command.json",
+      "exit": "reference/raw/zstd_dickens_1048576_3-prepared-branch-misses-1.exit",
+      "group": "branch-misses",
+      "key": "zstd_dickens_1048576_3_prepared",
+      "lifecycle": "prepared",
+      "report": "reference/raw/zstd_dickens_1048576_3-prepared-branch-misses-1.stdout.jsonl"
+    },
+    {
+      "child": 2,
+      "command": "reference/raw/zstd_dickens_1048576_3-prepared-branch-misses-2.command.json",
+      "exit": "reference/raw/zstd_dickens_1048576_3-prepared-branch-misses-2.exit",
+      "group": "branch-misses",
+      "key": "zstd_dickens_1048576_3_prepared",
+      "lifecycle": "prepared",
+      "report": "reference/raw/zstd_dickens_1048576_3-prepared-branch-misses-2.stdout.jsonl"
+    },
+    {
+      "child": 0,
+      "command": "reference/raw/zstd_dickens_1048576_3-prepared-branches-0.command.json",
+      "exit": "reference/raw/zstd_dickens_1048576_3-prepared-branches-0.exit",
+      "group": "branches",
+      "key": "zstd_dickens_1048576_3_prepared",
+      "lifecycle": "prepared",
+      "report": "reference/raw/zstd_dickens_1048576_3-prepared-branches-0.stdout.jsonl"
+    },
+    {
+      "child": 1,
+      "command": "reference/raw/zstd_dickens_1048576_3-prepared-branches-1.command.json",
+      "exit": "reference/raw/zstd_dickens_1048576_3-prepared-branches-1.exit",
+      "group": "branches",
+      "key": "zstd_dickens_1048576_3_prepared",
+      "lifecycle": "prepared",
+      "report": "reference/raw/zstd_dickens_1048576_3-prepared-branches-1.stdout.jsonl"
+    },
+    {
+      "child": 2,
+      "command": "reference/raw/zstd_dickens_1048576_3-prepared-branches-2.command.json",
+      "exit": "reference/raw/zstd_dickens_1048576_3-prepared-branches-2.exit",
+      "group": "branches",
+      "key": "zstd_dickens_1048576_3_prepared",
+      "lifecycle": "prepared",
+      "report": "reference/raw/zstd_dickens_1048576_3-prepared-branches-2.stdout.jsonl"
+    },
+    {
+      "child": 0,
+      "command": "reference/raw/zstd_sao_full_3-cold-branch-misses-0.command.json",
+      "exit": "reference/raw/zstd_sao_full_3-cold-branch-misses-0.exit",
+      "group": "branch-misses",
+      "key": "zstd_sao_full_3_cold",
+      "lifecycle": "cold",
+      "report": "reference/raw/zstd_sao_full_3-cold-branch-misses-0.stdout.jsonl"
+    },
+    {
+      "child": 1,
+      "command": "reference/raw/zstd_sao_full_3-cold-branch-misses-1.command.json",
+      "exit": "reference/raw/zstd_sao_full_3-cold-branch-misses-1.exit",
+      "group": "branch-misses",
+      "key": "zstd_sao_full_3_cold",
+      "lifecycle": "cold",
+      "report": "reference/raw/zstd_sao_full_3-cold-branch-misses-1.stdout.jsonl"
+    },
+    {
+      "child": 2,
+      "command": "reference/raw/zstd_sao_full_3-cold-branch-misses-2.command.json",
+      "exit": "reference/raw/zstd_sao_full_3-cold-branch-misses-2.exit",
+      "group": "branch-misses",
+      "key": "zstd_sao_full_3_cold",
+      "lifecycle": "cold",
+      "report": "reference/raw/zstd_sao_full_3-cold-branch-misses-2.stdout.jsonl"
+    },
+    {
+      "child": 0,
+      "command": "reference/raw/zstd_sao_full_3-cold-branches-0.command.json",
+      "exit": "reference/raw/zstd_sao_full_3-cold-branches-0.exit",
+      "group": "branches",
+      "key": "zstd_sao_full_3_cold",
+      "lifecycle": "cold",
+      "report": "reference/raw/zstd_sao_full_3-cold-branches-0.stdout.jsonl"
+    },
+    {
+      "child": 1,
+      "command": "reference/raw/zstd_sao_full_3-cold-branches-1.command.json",
+      "exit": "reference/raw/zstd_sao_full_3-cold-branches-1.exit",
+      "group": "branches",
+      "key": "zstd_sao_full_3_cold",
+      "lifecycle": "cold",
+      "report": "reference/raw/zstd_sao_full_3-cold-branches-1.stdout.jsonl"
+    },
+    {
+      "child": 2,
+      "command": "reference/raw/zstd_sao_full_3-cold-branches-2.command.json",
+      "exit": "reference/raw/zstd_sao_full_3-cold-branches-2.exit",
+      "group": "branches",
+      "key": "zstd_sao_full_3_cold",
+      "lifecycle": "cold",
+      "report": "reference/raw/zstd_sao_full_3-cold-branches-2.stdout.jsonl"
+    }
+  ],
+  "reference_sha256": "ff67de9643e7cc0ce88265af3a6f4503c09ef107c094186980484751914ac9c8",
+  "schema": "vort.zstd-pmu-gap-capture.v1",
+  "scope": "Same fixtures and codec CPU; separately sampled APIs with different wrappers and validation CPU; not adoption evidence",
+  "source_equivalence_command": [
+    "git",
+    "diff",
+    "--exit-code",
+    "8e9f46beab8d882ebae7aa49990653bcabe65f70",
+    "HEAD",
+    "--",
+    "src",
+    "tools",
+    "build.zig",
+    "build.zig.zon"
+  ],
+  "source_equivalence_exit": 0,
+  "source_equivalence_stdout": ""
+}

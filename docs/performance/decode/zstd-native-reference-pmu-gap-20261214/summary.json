@@ -1,0 +1,102 @@
+{
+  "adopted": false,
+  "complete": true,
+  "native_children": 12,
+  "reference_children": 12,
+  "schema": "vort.zstd-native-reference-pmu-gap.v1",
+  "scope": "Separate PMU draws with matched wire and API lifecycle; different validation CPU and C/Zig wrappers; diagnostic ratios only",
+  "tasks": {
+    "zstd_dickens_1048576_3_prepared": {
+      "branch-misses": {
+        "libzstd": {
+          "cycles_per_byte": 4.070995450019836,
+          "instructions_per_byte": 14.653385090827943,
+          "ipc": 3.5994609790969156,
+          "measured_batches": 18,
+          "third_event_per_byte": 0.0031356096267700197
+        },
+        "vort": {
+          "cycles_per_byte": 4.676414275169373,
+          "instructions_per_byte": 16.913844108581543,
+          "ipc": 3.616840425266365,
+          "measured_batches": 18,
+          "third_event_per_byte": 0.004065823554992676
+        },
+        "vort_over_libzstd": {
+          "cycles_per_byte": 1.1487151809876346,
+          "instructions_per_byte": 1.1542618994684375,
+          "ipc": 1.0048283468748174,
+          "third_event_per_byte": 1.2966612681250331
+        }
+      },
+      "branches": {
+        "libzstd": {
+          "cycles_per_byte": 4.051484489440918,
+          "instructions_per_byte": 14.653385066986084,
+          "ipc": 3.6167945390661598,
+          "measured_batches": 18,
+          "third_event_per_byte": 1.9260849952697754
+        },
+        "vort": {
+          "cycles_per_byte": 4.680043745040893,
+          "instructions_per_byte": 16.913844108581543,
+          "ipc": 3.6140355493037077,
+          "measured_batches": 18,
+          "third_event_per_byte": 2.187479543685913
+        },
+        "vort_over_libzstd": {
+          "cycles_per_byte": 1.155142950007125,
+          "instructions_per_byte": 1.1542619013464845,
+          "ipc": 0.9992371726586481,
+          "third_event_per_byte": 1.1357128834179644
+        }
+      }
+    },
+    "zstd_sao_full_3_cold": {
+      "branch-misses": {
+        "libzstd": {
+          "cycles_per_byte": 4.685515287349158,
+          "instructions_per_byte": 14.097348093835254,
+          "ipc": 3.0087081973913374,
+          "measured_batches": 18,
+          "third_event_per_byte": 0.027849487668410014
+        },
+        "vort": {
+          "cycles_per_byte": 6.945403101568353,
+          "instructions_per_byte": 19.420046824685905,
+          "ipc": 2.7961007579545107,
+          "measured_batches": 18,
+          "third_event_per_byte": 0.053036713328177935
+        },
+        "vort_over_libzstd": {
+          "cycles_per_byte": 1.4823136145390172,
+          "instructions_per_byte": 1.3775673761775278,
+          "ipc": 0.9293359722883179,
+          "third_event_per_byte": 1.904405350635519
+        }
+      },
+      "branches": {
+        "libzstd": {
+          "cycles_per_byte": 4.68861075733624,
+          "instructions_per_byte": 14.097348073151144,
+          "ipc": 3.0067217862996003,
+          "measured_batches": 18,
+          "third_event_per_byte": 1.157519745739901
+        },
+        "vort": {
+          "cycles_per_byte": 6.934995206113009,
+          "instructions_per_byte": 19.42034532395727,
+          "ipc": 2.8003401657467286,
+          "measured_batches": 18,
+          "third_event_per_byte": 2.157280103100631
+        },
+        "vort_over_libzstd": {
+          "cycles_per_byte": 1.4791151505297953,
+          "instructions_per_byte": 1.3775885523422626,
+          "ipc": 0.9313599211296275,
+          "third_event_per_byte": 1.8637091168770263
+        }
+      }
+    }
+  }
+}
