@@ -31,9 +31,12 @@ four AB and four BA outer pairs.
 The three history-output controls compare the new trial
 directly with `e6b0291` on CPU 15. They reach 0.99415x
 [0.99036, 0.99791] in geometric mean. Their lowest point
-is `sao` L3 at 0.98985x. Independent `dickens` and `mr`
-retimes are queued. The full control matrix
-remains outstanding. [Paired estimates](aggregate.json)
+is `sao` L3 at 0.98985x. On independent CPU 13,
+`dickens` L19 reaches 1.00224x [0.98713, 1.01725] and
+`mr` L19 reaches 1.00058x [0.99076, 1.01091]. Each
+co-timed libzstd estimate is within 0.2% of parity.
+The full control matrix remains outstanding.
+[Paired estimates](aggregate.json) · [Retimes](retime/aggregate.json)
 
 ```sh
 epoch=docs/performance/decode/zstd-source-staged-codegen-20261214
