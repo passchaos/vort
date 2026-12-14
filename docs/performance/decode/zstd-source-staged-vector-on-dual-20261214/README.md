@@ -25,7 +25,8 @@ The target retains identical callback counts, byte totals and
 workspace sizes. The Debug Source suite passes 130/130 tests.
 The ReleaseFast probe builds in 11/11 steps.
 
-Expanded cross-lifecycle controls are in progress.
+The [expanded controls](controls/README.md) reproduce buffered
+regressions. This version stays experimental.
 [Exact measurements](aggregate.json)
 
 ```sh
