@@ -1,0 +1,37 @@
+{
+  "baseline": "170c8b253781108e007f2b88034a3c97ad40e014",
+  "candidate": {
+    "checkout": "/home/passchaos/project-z/vort-zstd-native-medium-cold-tail-20261214",
+    "executable": "/tmp/vort-zstd-native-medium-cold-tail.6kX5b3/install/bin/vort-decode-compare",
+    "patch_sha256": "764c4eda7651953d7605fe0e7d36ee055701140dd1a018327f9aa374e9d8d66d",
+    "revision": "1cf2072f7feb5ea0b6203ce62c317801fef1ec40",
+    "sha256": "a2a7b1611d160a73a72bb65826243adf81739f9073e8e577908d6be490cdb08c"
+  },
+  "complete": true,
+  "groups": {
+    "cold": {
+      "candidate_over_baseline": 1.000426364952488,
+      "candidate_over_libzstd": 0.8350546900462524,
+      "rows": 72
+    },
+    "prepared": {
+      "candidate_over_baseline": 1.001832748620728,
+      "candidate_over_libzstd": 0.8562805957868546,
+      "rows": 72
+    }
+  },
+  "low_after_retime": [],
+  "qualified": 144,
+  "retests": {
+    "zstd_mr_full_19_prepared": {
+      "co_timed_libzstd": 0.9913455468380118,
+      "cpu": 13,
+      "speedup": 0.9990685321224831
+    },
+    "zstd_xml_65536_3_prepared": {
+      "co_timed_libzstd": 0.9992465843568851,
+      "cpu": 2,
+      "speedup": 0.9854317072415704
+    }
+  }
+}

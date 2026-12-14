@@ -41,8 +41,9 @@ the active executor and leave the cause of that process unresolved.
 The split-Huffman ReleaseSafe filter passes 13 tests each on native,
 i386 and WASI. The fixture checks exact output, a short output
 buffer and surplus reverse bits. The screen qualifies the focused
-target and four controls. Wider caller-buffer measurement follows.
-[Validated estimates](aggregate.json)
+target and four controls. The complete 144-row result is nearly
+neutral, and the candidate stays experimental.
+[Validated estimates](aggregate.json) · [Full matrix](full/README.md)
 
 ```sh
 epoch=docs/performance/decode/zstd-native-medium-separate-terminal-20261214
