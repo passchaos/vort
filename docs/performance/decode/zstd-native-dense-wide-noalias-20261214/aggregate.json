@@ -1,0 +1,153 @@
+{
+  "complete": true,
+  "adopted": false,
+  "reason": "target geometric mean below default 1.03x threshold",
+  "target_geomean": 1.0038168129313239,
+  "control_geomean": 1.002992613997167,
+  "rows": {
+    "sao-full-cold": {
+      "attempt": "sao-full-cold-13-throughput",
+      "candidate_over_baseline": 1.0037536574348105,
+      "co_timed_reference_ratio": 1.0029699379645756,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9980159153572403,
+        "throughput_ratio_geomean": 1.0019880290606884,
+        "ci95": [
+          0.9920841834048484,
+          1.0043647140079446
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 13,
+      "sibling": 5,
+      "sibling_busy": 0.007417397167902899
+    },
+    "sao-full-prepared": {
+      "attempt": "sao-full-prepared-11-throughput",
+      "candidate_over_baseline": 0.9974601218249936,
+      "co_timed_reference_ratio": 0.9923769583740187,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 1.00300284390847,
+        "throughput_ratio_geomean": 0.9970061461672745,
+        "ci95": [
+          0.9993277206658714,
+          1.006852038355256
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.009386733416770964
+    },
+    "mozilla-full-prepared": {
+      "attempt": "mozilla-full-prepared-11-throughput",
+      "candidate_over_baseline": 1.0067523356906574,
+      "co_timed_reference_ratio": 0.9999503616188966,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9945783794165176,
+        "throughput_ratio_geomean": 1.0054511747849004,
+        "ci95": [
+          0.9906088768700799,
+          0.9986796182940388
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.0069549822964087
+    },
+    "ooffice-full-prepared": {
+      "attempt": "ooffice-full-prepared-11-throughput",
+      "candidate_over_baseline": 1.0073317746523887,
+      "co_timed_reference_ratio": 0.9905878338315978,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.995636600961958,
+        "throughput_ratio_geomean": 1.004382521729139,
+        "ci95": [
+          0.9926816284505282,
+          0.9988977447091734
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.005742411812961444
+    },
+    "nci-64k-cold": {
+      "attempt": "nci-64k-cold-6-throughput",
+      "candidate_over_baseline": 0.9969693146125104,
+      "co_timed_reference_ratio": 1.0069970917200572,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 1.0030478282255146,
+        "throughput_ratio_geomean": 0.9969614328053463,
+        "ci95": [
+          1.0015058683618756,
+          1.0046455016869498
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 6,
+      "sibling": 14,
+      "sibling_busy": 0.0
+    },
+    "x-ray-64k-prepared": {
+      "attempt": "x-ray-64k-prepared-2-throughput",
+      "candidate_over_baseline": 1.006488300789428,
+      "co_timed_reference_ratio": 1.0045245510845453,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9956214872311312,
+        "throughput_ratio_geomean": 1.0043977684542,
+        "ci95": [
+          0.9916237193289574,
+          0.999762289935528
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 2,
+      "sibling": 10,
+      "sibling_busy": 0.00322061191626409
+    },
+    "xml-64k-cold": {
+      "attempt": "xml-64k-cold-11-throughput",
+      "candidate_over_baseline": 1.0055477118409215,
+      "co_timed_reference_ratio": 0.9994477524721387,
+      "paired_bootstrap": {
+        "time_ratio_geomean": 0.9971852484045792,
+        "throughput_ratio_geomean": 1.0028226967857017,
+        "ci95": [
+          0.992965682721982,
+          1.0020660239505055
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "seed": 539365908,
+        "resamples": 2000
+      },
+      "cpu": 11,
+      "sibling": 3,
+      "sibling_busy": 0.006644518272425249
+    }
+  },
+  "targets": [
+    "sao-full-cold",
+    "sao-full-prepared",
+    "mozilla-full-prepared",
+    "ooffice-full-prepared"
+  ],
+  "controls": [
+    "nci-64k-cold",
+    "x-ray-64k-prepared",
+    "xml-64k-cold"
+  ]
+}

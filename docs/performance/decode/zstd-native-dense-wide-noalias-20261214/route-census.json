@@ -1,0 +1,31 @@
+{
+  "kind": "static eligible route census",
+  "source_revision": "d995a5287e0fbb75043e1fedd96a1f80a76c5bbe",
+  "manifest": "/tmp/vort-decode-current-20261210.mplc50q2/matrix/manifest.json",
+  "fixture_validation": "every zstd wire sha256 and exact frame end checked",
+  "dense_blocks": 3481,
+  "wide_blocks": 786,
+  "medium_blocks": 1100,
+  "generic_allfse_blocks": 170,
+  "generic_mixed_blocks": 19,
+  "other_compressed_blocks": 1867,
+  "raw_rle_blocks": 177,
+  "dense_wide_sequences": 28083862,
+  "dense_wide_wires": 71,
+  "dense_wide_rows": 142,
+  "dense_wide_sequence_share": 0.9155774380058701,
+  "generic_allfse_sequences": 106092,
+  "generic_allfse_wires": 7,
+  "generic_allfse_rows": 14,
+  "generic_allfse_sequence_share": 0.003458763668362947,
+  "sao_full_L3": {
+    "wide_blocks": 109,
+    "wide_sequences": 232944,
+    "dense_blocks": 82,
+    "dense_sequences": 119059,
+    "generic_allfse_blocks": 115,
+    "generic_allfse_sequences": 77836,
+    "all_sequences": 429839
+  },
+  "performance_claim": false
+}

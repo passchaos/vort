@@ -1,0 +1,70 @@
+{
+  "baseline": {
+    "zstd.tryDecodeAllFseSplitDenseHuffmanSequencesNative__anon_55804": {
+      "address": "00000000012b8240",
+      "function_bytes": 1615,
+      "instructions": 359,
+      "stack_references": 109,
+      "calls": 4,
+      "asm_sha256": "e6f01773c66fc3ae583a365c6fa556ed5c94f4941f5ae7b0b32833bd005a5fd1"
+    },
+    "zstd.tryDecodeAllFseSplitDenseHuffmanSequencesNative__anon_57624": {
+      "address": "00000000012b88c0",
+      "function_bytes": 2204,
+      "instructions": 512,
+      "stack_references": 127,
+      "calls": 4,
+      "asm_sha256": "4ff30a61268f85891c36532866dea89ebc7db2a132c4a4b17f195f7865ab28f2"
+    },
+    "zstd.tryDecodeAllFseSplitWideHuffmanSequences__anon_55820": {
+      "address": "00000000012b6d40",
+      "function_bytes": 2857,
+      "instructions": 675,
+      "stack_references": 147,
+      "calls": 9,
+      "asm_sha256": "7f5bd56b0e0485b0d1ad31997f7804aca3e35681e640e01e34fda96ba34a7965"
+    },
+    "zstd.tryDecodeAllFseSplitWideHuffmanSequences__anon_57625": {
+      "address": "00000000012b7869",
+      "function_bytes": 2506,
+      "instructions": 587,
+      "stack_references": 127,
+      "calls": 4,
+      "asm_sha256": "69fa3c959e150df76eff2d6acc25705431e3a0b9c34dbd794418610c76791d3a"
+    }
+  },
+  "candidate": {
+    "zstd.tryDecodeAllFseSplitWideHuffmanSequencesNativeFast__anon_55829": {
+      "address": "00000000012b6d40",
+      "function_bytes": 2853,
+      "instructions": 676,
+      "stack_references": 150,
+      "calls": 9,
+      "asm_sha256": "d78af5ec6f5d4aeb3fd2bf2c6d9aca6bb4e75c8d6aadeb0d32c02575e7b3558d"
+    },
+    "zstd.tryDecodeAllFseSplitWideHuffmanSequencesNativeFast__anon_57636": {
+      "address": "00000000012b7865",
+      "function_bytes": 2332,
+      "instructions": 557,
+      "stack_references": 122,
+      "calls": 4,
+      "asm_sha256": "2c441509c1f8a457e584c360d170b2a39a17040087537211afc2a60121b54ee7"
+    },
+    "zstd.tryDecodeAllFseSplitDenseHuffmanSequencesNativeFast__anon_55810": {
+      "address": "00000000012b81c0",
+      "function_bytes": 1599,
+      "instructions": 356,
+      "stack_references": 108,
+      "calls": 4,
+      "asm_sha256": "80fa861055625919bf2be5f5a38f0441673e4040aee9061945ef3a850e1a1a70"
+    },
+    "zstd.tryDecodeAllFseSplitDenseHuffmanSequencesNativeFast__anon_57635": {
+      "address": "00000000012b8800",
+      "function_bytes": 2140,
+      "instructions": 496,
+      "stack_references": 125,
+      "calls": 4,
+      "asm_sha256": "c92f3b1462b7e8575dfb38b3fa400ce3b93175a84bae04902c6a16ff01a6dfec"
+    }
+  }
+}
