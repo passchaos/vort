@@ -29,8 +29,20 @@ capacities agree.
 The two [confirmed low rows](../zstd-source-staged-on-history-release-20261214/controls/README.md)
 from the previous candidate clear 0.98x here. This comparison
 covers the original weak rows and the largest target gain.
-The complete 24-file matrix and cross-lifecycle controls
-remain outstanding. [Exact paired results](aggregate.json)
+[Exact paired results](aggregate.json)
+
+## Full-file matrix
+
+The same binaries and frozen full-file Silesia L3/L19
+wires complete a 24-row buffered staged matrix. The
+geometric mean rises from 643.59 to 684.34 MiB/s, or
+1.06332x [1.05733, 1.06936], and reaches 59.57% of libzstd.
+The full `x-ray` L3 row improves 95.24% and reaches
+73.07% of libzstd. The previous `mozilla` L19 and
+`ooffice` L19 low rows reach 0.99862x and 1.01159x,
+respectively. The `mr` L3 and `nci` L19 initial points
+need independent retiming. The cross-lifecycle controls
+are in progress. [Full-file estimates](full/aggregate.json)
 
 ```sh
 epoch=docs/performance/decode/zstd-source-isolated-large-staging-20261214
@@ -39,4 +51,9 @@ copy=$(mktemp -d)
 tar -xJf "$epoch/raw.tar.xz" -C "$copy"
 bash "$copy/replay.sh"
 cmp "$copy/aggregate.json" "$epoch/aggregate.json"
+(cd "$epoch/full" && sha256sum -c SHA256SUMS)
+full=$(mktemp -d)
+tar -xJf "$epoch/full/raw.tar.xz" -C "$full"
+bash "$full/replay.sh"
+cmp "$full/aggregate.json" "$epoch/full/aggregate.json"
 ```
