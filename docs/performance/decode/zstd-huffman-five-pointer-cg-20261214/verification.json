@@ -1,0 +1,19 @@
+{
+  "archive_bytes": 762232,
+  "archive_files": 51,
+  "archive_sha256": "dd61cbc8caff251e6ffa764307a9d9cb5a0f69f34342904fb0b813bdc2e564c5",
+  "complete_replay": true,
+  "counts": {
+    "eight_controls": 210,
+    "focused_tests": 14,
+    "geometry_cases": 7168,
+    "static_ranges": 6
+  },
+  "independent_negative_test_framework_added": false,
+  "new_source_probe_build_record_signal_executions": 0,
+  "original_files_unchanged": 48,
+  "pure_replay_exit": 0,
+  "schema": "vort.zstd.static-cpu-evidence-verification.v1",
+  "scope": "zstd-huffman-five-pointer-cg-20261214",
+  "system_time": "2026-12-15T00:00:54+08:00"
+}

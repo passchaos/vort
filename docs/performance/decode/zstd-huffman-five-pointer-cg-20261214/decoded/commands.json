@@ -1,0 +1,92 @@
+[
+  {
+    "name": "baseline-whole",
+    "argv": [
+      "objdump",
+      "-d",
+      "-M",
+      "intel",
+      "--no-show-raw-insn",
+      "-w",
+      "--start-address=19604608",
+      "--stop-address=19607527",
+      "/tmp/vort-zstd-native-generic-grouped.EokMTQ/baseline/bin/vort-decode-compare"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "baseline-five_body",
+    "argv": [
+      "objdump",
+      "-d",
+      "-M",
+      "intel",
+      "--no-show-raw-insn",
+      "-w",
+      "--start-address=19606592",
+      "--stop-address=19607365",
+      "/tmp/vort-zstd-native-generic-grouped.EokMTQ/baseline/bin/vort-decode-compare"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "baseline-eight_body",
+    "argv": [
+      "objdump",
+      "-d",
+      "-M",
+      "intel",
+      "--no-show-raw-insn",
+      "-w",
+      "--start-address=19605248",
+      "--stop-address=19606469",
+      "/tmp/vort-zstd-native-generic-grouped.EokMTQ/baseline/bin/vort-decode-compare"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "candidate-whole",
+    "argv": [
+      "objdump",
+      "-d",
+      "-M",
+      "intel",
+      "--no-show-raw-insn",
+      "-w",
+      "--start-address=19604608",
+      "--stop-address=19607561",
+      "/dev/shm/vort-zstd-five-pointer-validation.fu453_4p/install/bin/vort-decode-compare"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "candidate-five_body",
+    "argv": [
+      "objdump",
+      "-d",
+      "-M",
+      "intel",
+      "--no-show-raw-insn",
+      "-w",
+      "--start-address=19606624",
+      "--stop-address=19607368",
+      "/dev/shm/vort-zstd-five-pointer-validation.fu453_4p/install/bin/vort-decode-compare"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "candidate-eight_body",
+    "argv": [
+      "objdump",
+      "-d",
+      "-M",
+      "intel",
+      "--no-show-raw-insn",
+      "-w",
+      "--start-address=19605232",
+      "--stop-address=19606453",
+      "/dev/shm/vort-zstd-five-pointer-validation.fu453_4p/install/bin/vort-decode-compare"
+    ],
+    "exit": 0
+  }
+]

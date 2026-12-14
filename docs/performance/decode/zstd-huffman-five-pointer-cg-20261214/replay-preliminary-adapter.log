@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-huffman-five-pointer-cg-20261214/replay.py", line 139, in <module>
+    result = replay(load())
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-huffman-five-pointer-cg-20261214/replay.py", line 121, in replay
+    require(all('[rbp-0x68]' in old[pc]['operands'] for pc in (0x12b2f2f, 0x12b2f37, 0x12b2f3b)), 'Removed old remaining-counter sequence differs')
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-huffman-five-pointer-cg-20261214/replay.py", line 15, in require
+    raise ValueError(message)
+ValueError: Removed old remaining-counter sequence differs

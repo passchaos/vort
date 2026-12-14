@@ -1,0 +1,64 @@
+{
+  "adopted": false,
+  "binary_identity": {
+    "baseline": "/tmp/vort-zstd-native-generic-grouped.EokMTQ/baseline/bin/vort-decode-compare",
+    "baseline_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c",
+    "candidate": "/dev/shm/vort-zstd-five-pointer-validation.fu453_4p/install/bin/vort-decode-compare",
+    "candidate_sha256": "5c57c576d0543a537720f57e0ec19ba1d70c1da6370c981cb011a3b7548436c4"
+  },
+  "common_induction_persists": true,
+  "complete_replay": true,
+  "counts": {
+    "baseline-eight_body": {
+      "calls": 0,
+      "conditional_branches": 5,
+      "instructions": 293,
+      "stack_refs": 28
+    },
+    "baseline-five_body": {
+      "calls": 0,
+      "conditional_branches": 5,
+      "instructions": 180,
+      "stack_refs": 14
+    },
+    "baseline-whole": {
+      "calls": 0,
+      "conditional_branches": 21,
+      "instructions": 698,
+      "stack_refs": 100
+    },
+    "candidate-eight_body": {
+      "calls": 0,
+      "conditional_branches": 5,
+      "instructions": 293,
+      "stack_refs": 28
+    },
+    "candidate-five_body": {
+      "calls": 0,
+      "conditional_branches": 5,
+      "instructions": 177,
+      "stack_refs": 10
+    },
+    "candidate-whole": {
+      "calls": 0,
+      "conditional_branches": 23,
+      "instructions": 721,
+      "stack_refs": 100
+    }
+  },
+  "decision": "REJECT_NO_TIMING",
+  "dynamic_or_causal_performance_claim": false,
+  "eight_body_byte_identity_claim": false,
+  "eight_control_cases": 210,
+  "focused_tests": 14,
+  "full_gate_completed": false,
+  "geometry_cases": 7168,
+  "new_end_limit_spill": true,
+  "probe_build_steps": 11,
+  "schema": "vort.zstd.five-pointer-static-replay.v1",
+  "source_files": 3,
+  "source_or_probe_executions": 0,
+  "source_patch_bytes": 48790,
+  "source_patch_sha256": "8f3a09fed0ce15909c5f210ab1b23314a6fdbc18671a1a918e7f6ff73668c75a",
+  "timing_started": false
+}

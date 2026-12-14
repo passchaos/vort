@@ -1,0 +1,145 @@
+{
+  "artifact_kind": "Huffman_five_pointer_CPU0_static_CG_audit",
+  "scope": "read-only CG; no build, timing, or new sampling",
+  "binary": {
+    "baseline": "/tmp/vort-zstd-native-generic-grouped.EokMTQ/baseline/bin/vort-decode-compare",
+    "baseline_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c",
+    "candidate": "/dev/shm/vort-zstd-five-pointer-validation.fu453_4p/install/bin/vort-decode-compare",
+    "candidate_sha256": "5c57c576d0543a537720f57e0ec19ba1d70c1da6370c981cb011a3b7548436c4"
+  },
+  "frozen_plan": {
+    "source": "/home/passchaos/project-z/vort-zstd-huffman-five-pointer-20261214",
+    "source_patch_sha256": "8f3a09fed0ce15909c5f210ab1b23314a6fdbc18671a1a918e7f6ff73668c75a",
+    "path": "/tmp/vort-zstd-five-pointer-validation.kor1xdiw/plan.json"
+  },
+  "validation": {
+    "contracts_exit": 0,
+    "probe_build_exit": 0,
+    "parent_reported": "14 tests including 7168 geometries, 210 eight-body controls and real X1; probe build 11/11"
+  },
+  "counting": {
+    "instructions_include_padding": true,
+    "conditional_branches_exclude_jmp": true,
+    "stack_refs": "instruction with explicit [rbp...] or [rsp...] memory operand",
+    "body_bounds": "loop entry through conditional backedge, excludes exit publication"
+  },
+  "whole": [
+    {
+      "symbol": "zstd.decodeFourStreamHuffmanReservoirNative",
+      "pc": "0x12b2480",
+      "bytes": 2919,
+      "size_hex": "0xb67",
+      "instructions": 698,
+      "conditional_branches": 21,
+      "stack_refs": 100,
+      "calls": 0,
+      "rsp_reservation": "0x38"
+    },
+    {
+      "symbol": "zstd.decodeFourStreamHuffmanReservoirNativeFivePointer",
+      "pc": "0x12b2480",
+      "bytes": 2953,
+      "size_hex": "0xb89",
+      "instructions": 721,
+      "conditional_branches": 23,
+      "stack_refs": 100,
+      "calls": 0,
+      "rsp_reservation": "0x38"
+    }
+  ],
+  "five_body": [
+    {
+      "variant": "baseline",
+      "start": "0x12b2c40",
+      "end_exclusive": "0x12b2f45",
+      "instructions": 180,
+      "conditional_branches": 5,
+      "stack_refs": 14,
+      "calls": 0
+    },
+    {
+      "variant": "candidate",
+      "start": "0x12b2c60",
+      "end_exclusive": "0x12b2f48",
+      "instructions": 177,
+      "conditional_branches": 5,
+      "stack_refs": 10,
+      "calls": 0
+    }
+  ],
+  "eight_body": [
+    {
+      "variant": "baseline",
+      "start": "0x12b2700",
+      "end_exclusive": "0x12b2bc5",
+      "instructions": 293,
+      "conditional_branches": 5,
+      "stack_refs": 28,
+      "calls": 0
+    },
+    {
+      "variant": "candidate",
+      "start": "0x12b26f0",
+      "end_exclusive": "0x12b2bb5",
+      "instructions": 293,
+      "conditional_branches": 5,
+      "stack_refs": 28,
+      "calls": 0
+    }
+  ],
+  "removed_remaining_counter": {
+    "stack_slot": "baseline [rbp-0x68]",
+    "loop_load": "0x12b2f2f",
+    "subtract_five": "0x12b2f33",
+    "store": "0x12b2f37",
+    "compare": "0x12b2f3b",
+    "gone_from_candidate_five_body": true
+  },
+  "folded_pointer_evidence": {
+    "common_induction": "RCX",
+    "representative_stores": [
+      "0x12b2c95: [rcx+rdi]",
+      "0x12b2cb3: [rcx+r15]",
+      "0x12b2cd2: [rcx+rsi]",
+      "0x12b2ceb: [rcx+r12]"
+    ],
+    "derive_stream3_pointer": "0x12b2f2f: lea rax,[rcx+r12]",
+    "advance_for_compare": "0x12b2f33: add rax,5",
+    "common_induction_update": "0x12b2f37: add rcx,5"
+  },
+  "new_limit_spill": {
+    "slot": "[rbp-0x88]",
+    "setup_store": "0x12b2c02",
+    "loop_compare_load": "0x12b2f3b",
+    "does_not_increase_whole_stack_ref_count": true
+  },
+  "other_spills": {
+    "candidate_loop_stream_bases": [
+      "0x12b2caf: load [rbp-0x40]",
+      "0x12b2cce: load [rbp-0x48]"
+    ],
+    "candidate_stream3_reader_remaining": [
+      "0x12b2c7e: cmp [rbp-0x38],7",
+      "0x12b2f11: load [rbp-0x38]",
+      "0x12b2f18: store [rbp-0x38]"
+    ],
+    "note": "these register/spill placements differ from baseline; no claim every memory operand is net-new"
+  },
+  "exit_updates": {
+    "stream_updates": [
+      "0x12b2f50",
+      "0x12b2f57",
+      "0x12b2f5e",
+      "0x12b2f65"
+    ],
+    "base_subtractions": [
+      "0x12b2f76",
+      "0x12b2f79",
+      "0x12b2f7c",
+      "0x12b2f7f"
+    ]
+  },
+  "eight_body_note": "source width<=7 eight-symbol branch retained at src/zstd.zig:14158-14179; generated register allocation and spill-slot mapping changed despite equal counts. No exact-byte/body-identity claim.",
+  "decision": "REJECT_NO_TIMING under original stop criterion: compiler retains common induction and adds end-limit spill; removed counter alone does not satisfy intended pointer mechanism",
+  "performance_claim": "none"
+}
