@@ -1,0 +1,83 @@
+{
+  "Office_promotion_or_gate_shrink_accepted": false,
+  "cases": [
+    {
+      "name": "SMT-unqualified Office promoted",
+      "reason": "Unqualified row was promoted or retries omitted",
+      "rejected": true
+    },
+    {
+      "name": "Office final required CPU retry dropped",
+      "reason": "Unqualified row was promoted or retries omitted",
+      "rejected": true
+    },
+    {
+      "name": "planned target dropped",
+      "reason": "Frozen targets/control classification changed",
+      "rejected": true
+    },
+    {
+      "name": "Office changed to control",
+      "reason": "Frozen targets/control classification changed",
+      "rejected": true
+    },
+    {
+      "name": "CPU retry order changed",
+      "reason": "CPU retry order changed",
+      "rejected": true
+    },
+    {
+      "name": "SMT threshold relaxed",
+      "reason": "Sampling plan changed",
+      "rejected": true
+    },
+    {
+      "name": "Sao row gate relaxed",
+      "reason": "Dense/Wide advancement gate changed",
+      "rejected": true
+    },
+    {
+      "name": "Full144 gate relaxed",
+      "reason": "Full acceptance bar changed",
+      "rejected": true
+    },
+    {
+      "name": "raw tick vector dropped",
+      "reason": "Wrong raw SMT tick vector",
+      "rejected": true
+    },
+    {
+      "name": "raw busy fraction forged",
+      "reason": "SMT fraction does not match original eight fields",
+      "rejected": true
+    },
+    {
+      "name": "raw report digest drift",
+      "reason": "Raw digest drift: pilot/generic-retain/ooffice-full-prepared-11-throughput/pair0-base-0.json",
+      "rejected": true
+    },
+    {
+      "name": "raw Office child dropped",
+      "reason": "Missing or extra raw member",
+      "rejected": true
+    },
+    {
+      "name": "partial Sao row minimum forged",
+      "reason": "Frozen partial row gate differs",
+      "rejected": true
+    },
+    {
+      "name": "source retention guard removed",
+      "reason": "Static audit hash differs: after-generic.zig_sha256",
+      "rejected": true
+    },
+    {
+      "name": "green test source hash changed",
+      "reason": "Red/green tests are not byte-identical",
+      "rejected": true
+    }
+  ],
+  "passed": 15,
+  "source_or_probe_executions": 0,
+  "unexpected_acceptances": 0
+}

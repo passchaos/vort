@@ -1,0 +1,37 @@
+{
+  "adopted": false,
+  "aligned_green_tests": 17,
+  "complete": false,
+  "corrected_replay_exit": 0,
+  "cross_platform_gate_executed": false,
+  "full144_executed": false,
+  "goal": "active",
+  "green_tests": {
+    "exit": 0,
+    "passed": 17,
+    "total": 17
+  },
+  "negative_exit": 0,
+  "original_tool_failure_preserved": true,
+  "pack_exit": 0,
+  "planned_rows": 8,
+  "post_rebase_negative_exit": 0,
+  "post_rebase_replay_exit": 0,
+  "probe_build_steps": 11,
+  "producer_exit": 1,
+  "production_source_changed": false,
+  "qualified_rows": 7,
+  "raw_sha256": "41bddd8823a150ce4f7a6ecb0ec9f46e6ec58ca9ca629cfe5889d00cc360bebe",
+  "red_tests": {
+    "contract_failures": 2,
+    "exit": 1,
+    "passed": 15,
+    "total": 17
+  },
+  "schema": "vort.generic-retention.partial-verification.v1",
+  "target_aggregate_or_CI_supplied": false,
+  "unqualified_rows": [
+    "ooffice-full-prepared"
+  ],
+  "utc": "2026-12-14T20:05:26.200877+00:00"
+}

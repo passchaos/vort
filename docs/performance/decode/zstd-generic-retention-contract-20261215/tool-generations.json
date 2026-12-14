@@ -1,0 +1,20 @@
+{
+  "schema": "vort.zstd.generic-retention-tool-generations.v1",
+  "initial": {
+    "path": "failed-replay-01",
+    "pack_exit": 0,
+    "replay_exit": 1,
+    "reason": "proof required non-Zstd reference/fixture watches outside active codec scope"
+  },
+  "current": {
+    "pack_receipt": "pack-02",
+    "pack_exit": 0,
+    "replay_receipt": "replay-02",
+    "replay_exit": 0,
+    "negative_exit": 0
+  },
+  "original_performance_runner_exit": 1,
+  "campaign_complete": false,
+  "Office_qualified": false,
+  "target_aggregate_computed": false
+}

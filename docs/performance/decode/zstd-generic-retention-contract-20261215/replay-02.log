@@ -1,0 +1,1 @@
+{"complete_replay": true, "campaign_complete": false, "counts": {"planned_rows": 8, "qualified_rows": 7, "unqualified_rows": 1, "windows": 13, "raw_children": 624, "rejected_windows": 6, "measured_inner_pairs": 3744, "warmup_pairs": 1248}, "negative_tests": null}

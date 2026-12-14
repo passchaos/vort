@@ -1,0 +1,10 @@
+[
+  "python3",
+  "-B",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-generic-retention-contract-20261215/replay.py",
+  "--bundle",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-generic-retention-contract-20261215",
+  "--out",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-generic-retention-contract-20261215/post-rebase-negative-result.json",
+  "--negative-tests"
+]
