@@ -26,6 +26,16 @@ binds matched sample IPs and supplements widths/admission/actual8/5 coverage.
 The plan is unimplemented, gates unchanged, full goalactive and main production
 unchanged. Reclamation touched only a verified terminal historical cache/o.
 
+## Zstd Wide match lookahead, 2026-12-15
+
+The [history census and lookahead screen](decode/zstd-match-lookahead-20261215/README.md)
+show 97.08% of SAO full L3 rolling eight-sequence windows draw their
+logical match ranges from committed history. The Wide prototype accepts
+126 of the first 128 observed SAO batch calls but reaches 0.968009x
+cold and 0.963449x prepared. The target GM is 0.983063x. The full
+screen qualifies seven rows and replays 672 child reports. The prototype
+stays outside production.
+
 ## Zstd retained Medium field window, 2026-12-15
 
 The [retained-window screen](decode/zstd-medium-retained-window-20261215/README.md)
