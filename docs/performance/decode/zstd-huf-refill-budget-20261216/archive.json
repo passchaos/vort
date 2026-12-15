@@ -1,0 +1,8 @@
+{
+  "schema": "vort.zstd-huf-refill-budget-archive.v1",
+  "members": 798,
+  "indexed_files": 797,
+  "uncompressed_file_bytes": 47778576,
+  "archive_bytes": 8279780,
+  "archive_sha256": "55070c5ef90a1aa90447e6ec45fc4c7a2e6ca1536c36d0193bafaafccc532d22"
+}

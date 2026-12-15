@@ -4,6 +4,24 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Huffman resident-bit budget and variable batches, 2026-12-16
+
+The [refill budget study](decode/zstd-huf-refill-budget-20261216/README.md)
+replays 307 original Huffman blocks and projects 24.41% fewer SAO refill
+loads for a bounded five-to-seven-symbol schedule. Exact GDB counts show
+304 staged calls per SAO decode, one each for X-ray, NCI and XML and
+zero for Dickens. The seven-row screen reaches 0.990715x inline target
+GM, conditional interval [0.989661, 0.994648]. SAO is 0.976706/0.983534x
+inline. X-ray reaches 1.040895x inline and 0.916040x libzstd. Two ReleaseSafe
+checks pass 13/13 each, and all 144 frozen public correctness cases pass.
+
+The staged loop adds ten conditional jumps. Exact PMU records 10.24–10.25%
+more branches and 0.53–2.99% more cycles on SAO against inline. X-ray
+cycles fall 4.01–4.02% on two cores. The tested schedule stays experimental.
+A fixed 16-byte window model on SAO width-9/10 streams projects 342,900
+refills and 5,486,400 loaded bytes, versus 887,664 and 7,101,312 stock.
+Use the fixed geometry to investigate a larger batch without extension tests.
+
 ## Zstd guarded early short-match source reads, 2026-12-16
 
 The [short-match load screen](decode/zstd-inline-short-match-loads-20261216/README.md)

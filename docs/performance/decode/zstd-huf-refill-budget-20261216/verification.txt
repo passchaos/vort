@@ -1,0 +1,7 @@
+sao-full-L3-cold 9 228 refills {'stock': 200630, 'six_if_safe': 167210, 'two_at_once': 171455, 'extend_sequential': 151137, 'extend_to_seven': 151229, 'oracle': 147013}
+sao-full-L3-cold 10 76 refills {'stock': 21286, 'six_if_safe': 17742, 'two_at_once': 19904, 'extend_sequential': 16399, 'extend_to_seven': 16403, 'oracle': 15557}
+sao-full-L3-cold 11 2 refills {'stock': 501, 'six_if_safe': 418, 'two_at_once': 495, 'extend_sequential': 394, 'extend_to_seven': 394, 'oracle': 366}
+x-ray-65536-L3-prepared 10 1 refills {'stock': 2851, 'six_if_safe': 2376, 'two_at_once': 2151, 'extend_sequential': 1944, 'extend_to_seven': 2045, 'oracle': 1842}
+{"sao-full-L3-cold": {"10": {"blocks": 76, "bulk_symbols": 421680, "bytes_loaded": 562240, "bytes_retreated": 402550, "loads_16_bytes": 35140, "symbols_per_lane_step": 12, "tail_symbols": 8159}, "9": {"blocks": 228, "bulk_symbols": 4000880, "bytes_loaded": 4924160, "bytes_retreated": 3849153, "loads_16_bytes": 307760, "symbols_per_lane_step": 13, "tail_symbols": 23948}}, "x-ray-65536-L3-prepared": {"10": {"blocks": 1, "bulk_symbols": 56928, "bytes_loaded": 75904, "bytes_retreated": 47314, "loads_16_bytes": 4744, "symbols_per_lane_step": 12, "tail_symbols": 149}}}
+Stock code bytes: 2919 cd6e39fa8e6961ea5e61576d174513b3c870176a8ddbb0203015e316e85622c5
+{'indexed_files': 797, 'windows': 9, 'children': 486, 'public': 144, 'qualified': 7, 'screen_exit': 0, 'pmu_windows': 8}
