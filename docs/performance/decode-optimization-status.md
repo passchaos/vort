@@ -26,6 +26,15 @@ binds matched sample IPs and supplements widths/admission/actual8/5 coverage.
 The plan is unimplemented, gates unchanged, full goalactive and main production
 unchanged. Reclamation touched only a verified terminal historical cache/o.
 
+## Zstd four-stream X1 vector gather, 2026-12-15
+
+The [AVX2 gather screen](decode/zstd-huffman-vector-five-20261215/README.md)
+confirms actual vector lookup on SAO and X-ray and replays 816 child
+reports. The four targets reach 0.502944x current Vort and the three
+controls reach 0.822232x. The one missing NCI qualifier was completed
+in a second epoch covering just that row. The prototype stays outside
+production.
+
 ## Zstd Wide single-sequence lookahead, 2026-12-15
 
 The [three-way pipeline screen](decode/zstd-wide-single-ahead-20261215/README.md)

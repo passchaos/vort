@@ -1,0 +1,14 @@
+{
+  "gather_instruction_count": 5,
+  "addresses": [
+    "12b28d6",
+    "12b2917",
+    "12b2959",
+    "12b299c",
+    "12b29df"
+  ],
+  "runtime_hits": {
+    "zstd_sao_full_3_cold": 128,
+    "zstd_x-ray_65536_3_prepared": 128
+  }
+}
