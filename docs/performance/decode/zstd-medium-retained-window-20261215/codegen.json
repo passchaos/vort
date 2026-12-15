@@ -1,0 +1,10 @@
+{
+  "packed": {
+    "instructions": 680,
+    "explicit_stack_operands": 142
+  },
+  "retained": {
+    "instructions": 743,
+    "explicit_stack_operands": 170
+  }
+}

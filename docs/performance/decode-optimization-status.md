@@ -26,6 +26,15 @@ binds matched sample IPs and supplements widths/admission/actual8/5 coverage.
 The plan is unimplemented, gates unchanged, full goalactive and main production
 unchanged. Reclamation touched only a verified terminal historical cache/o.
 
+## Zstd retained Medium field window, 2026-12-15
+
+The [retained-window screen](decode/zstd-medium-retained-window-20261215/README.md)
+reaches 0.985357x current Vort and 0.832038x the original packed Medium
+executable on the two NCI targets. The original packed executable was
+measured directly in a second A/B. Six current Vort controls reach
+1.001034x. All ten rows qualify with 816 archived reports. The candidate
+stays outside production, with the full matrix still required for adoption.
+
 ## Zstd staged 13-bit X2 screen, 2026-12-15
 
 The [private-staging experiment](decode/zstd-staged-x2-13-20261215/README.md)
