@@ -106,8 +106,18 @@ fn prefixMatches(input: []const u8, left: usize, right: usize, len: usize) bool 
 fn matchLength(input: []const u8, left: usize, right: usize, minimum: usize) usize {
     std.debug.assert(prefixMatches(input, left, right, minimum));
     var len = minimum;
-    while (len < input.len - right and input[left + len] == input[right + len])
-        len += 1;
+    // Compare sixteen bytes at a time; long repeated runs otherwise walk the
+    // whole match one byte per iteration. `left < right`, so the left window
+    // is always at least as long as the right one.
+    const limit = input.len - right;
+    const Vector = @Vector(16, u8);
+    while (len + 16 <= limit) : (len += 16) {
+        const lhs: Vector = input[left + len ..][0..16].*;
+        const rhs: Vector = input[right + len ..][0..16].*;
+        const differing: u16 = @bitCast(lhs != rhs);
+        if (differing != 0) return len + @ctz(differing);
+    }
+    while (len < limit and input[left + len] == input[right + len]) : (len += 1) {}
     return len;
 }
 

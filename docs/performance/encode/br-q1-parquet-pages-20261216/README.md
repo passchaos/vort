@@ -45,6 +45,18 @@ duplicates it again for the caller. Both copies are small (about 12 KiB per
 page) but mean the retained `PlannedStreamEncoder` state is not used on the
 q1 path.
 
+## Adopted: vectorized fragment match extension
+
+The q0/q1 fragment parser's `matchLength` extended matches one byte at a
+time. It now compares sixteen-byte vectors (`@Vector(16, u8)` with a
+differing-byte mask) and keeps the byte loop only for the remainder. Match
+lengths and the command plan are unchanged, so the Brotli wire is unchanged
+(the Parquet Brotli file keeps SHA-256 `865e3326...` and 32,754 bytes).
+Interleaved A/B pairs: encoder microbench 436-455 MB/s -> 492-495 MB/s
+(+8.6%...+13.4%, every optimized run faster); Boltha row write
+21.45M-22.85M -> 21.72M-23.58M rows/s (seven of eight pairs faster, one
+-3.0% host-noise pair).
+
 Next: a planner/emitter deep dive (command planning, entropy model reuse,
-candidate arbitration) rather than a matcher screen. Not attempted here; the
-screen exists so the next session does not repeat it.
+candidate arbitration) rather than a matcher screen. The screen exists so
+the next session does not repeat it.
