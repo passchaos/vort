@@ -4,6 +4,22 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Huffman word packing hardware diagnosis, 2026-12-16
+
+The [PMU diagnosis](decode/zstd-huffman-word-pmu-20261216/README.md)
+reproduces the word-packing regression with exact public decode-batch
+counters. A same-layout NOP/VZEROUPPER control cuts cycles by 4.5–5.2%
+on SAO prepared and 18.5–18.8% on X-ray prepared. The corrected word
+owner still needs 3.5–3.6% and 16.0–16.4% more cycles than frozen Vort
+in direct pairs. Its ELF passes 144 original API correctness checks.
+Lower-rate samples confirm lower store counts and higher port 5 and
+outstanding-load stall weights on the word loops. The first sampled
+epoch throttles and remains ineligible for attribution. The proposed
+fixed-width second lookup hits 51.23%/37.79% on actual SAO/X-ray pair
+starts and would add 19.51%/24.88% to bulk table accesses. Do not advance
+this predictor or the word owner. Investigate the SAO sequence ranges
+that together carry more sampled cycles than its five-symbol loop.
+
 ## Zstd guarded five-word Huffman packing, 2026-12-16
 
 The [word-packing screen](decode/zstd-huf-word-pack-20261216/README.md)

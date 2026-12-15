@@ -1,0 +1,34 @@
+{
+  "current_function_identities": 9,
+  "epochs": {
+    "low-rate": {
+      "children": 54,
+      "pmu_diagnostics_all_attempts": {},
+      "sampled_profiles": 54,
+      "windows": 27
+    },
+    "observations": {
+      "children": 76,
+      "pmu_diagnostics_all_attempts": {
+        "THROTTLE": 20802,
+        "UNTHROTTLE": 20795
+      },
+      "sampled_profiles": 66,
+      "windows": 38
+    },
+    "reset-vs-frozen": {
+      "children": 14,
+      "pmu_diagnostics_all_attempts": {},
+      "sampled_profiles": 0,
+      "windows": 7
+    },
+    "reset/observations": {
+      "children": 18,
+      "pmu_diagnostics_all_attempts": {},
+      "sampled_profiles": 0,
+      "windows": 9
+    }
+  },
+  "equal_layout_instruction_bytes": 3,
+  "reset_public_calls": 144
+}

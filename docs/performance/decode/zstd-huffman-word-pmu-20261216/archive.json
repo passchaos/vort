@@ -1,0 +1,8 @@
+{
+  "schema": "vort.zstd-huffman-word-pmu-archive.v1",
+  "members": 2541,
+  "indexed_files": 2540,
+  "uncompressed_file_bytes": 325349702,
+  "archive_bytes": 28866148,
+  "archive_sha256": "568863ea8395d837408516d5920688a2281ebb173236724ff0644d3c7aecb772"
+}
