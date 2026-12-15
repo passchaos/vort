@@ -8871,6 +8871,8 @@ const Q0OnePassPayloadWriter = struct {
     command_alphabet: *const command_plan.PrefixAlphabet,
     distance_alphabet: *const command_plan.PrefixAlphabetFor(64),
     literal_encoder: *const huffman.HuffmanTable(256).Encoder,
+    /// `codes | bits << 16` so the literal loop pays one load per symbol.
+    literal_packed: *const [256]u32,
     command_encoder: *const huffman.HuffmanTable(704).Encoder,
     distance_encoder: *const huffman.HuffmanTable(64).Encoder,
     last_distances: [4]usize,
@@ -8925,11 +8927,12 @@ const Q0OnePassPayloadWriter = struct {
                     return error.InvalidBlockPlan;
                 try self.writer.writeHuffmanBits(self.allocator, code.code, code.bits);
             } else {
-                const bits = self.literal_encoder.bits[literal];
+                const packed_code = self.literal_packed[literal];
+                const bits: u4 = @truncate(packed_code >> 16);
                 if (bits == 0) return error.InvalidBlockPlan;
                 try self.writer.writeHuffmanBits(
                     self.allocator,
-                    self.literal_encoder.codes[literal],
+                    @truncate(packed_code),
                     bits,
                 );
             }
@@ -9070,6 +9073,11 @@ fn encodeQ0OnePassMetaBlockCandidate(
             &entropy_state.distance_lengths,
             distance_alphabet.symbols[0..distance_alphabet.len],
         );
+    var literal_packed: [256]u32 = undefined;
+    for (0..256) |symbol| {
+        literal_packed[symbol] = @as(u32, literal_encoder.codes[symbol]) |
+            (@as(u32, literal_encoder.bits[symbol]) << 16);
+    }
     var payload_writer = Q0OnePassPayloadWriter{
         .allocator = allocator,
         .writer = &writer,
@@ -9077,6 +9085,7 @@ fn encodeQ0OnePassMetaBlockCandidate(
         .command_alphabet = &command_alphabet,
         .distance_alphabet = &distance_alphabet,
         .literal_encoder = &literal_encoder,
+        .literal_packed = &literal_packed,
         .command_encoder = &command_encoder,
         .distance_encoder = &distance_encoder,
         .last_distances = initial_wire_state.last_distances,
@@ -9109,6 +9118,8 @@ const Q1TwoPassPayloadWriter = struct {
     command_alphabet: *const command_plan.PrefixAlphabet,
     distance_alphabet: *const command_plan.PrefixAlphabetFor(64),
     literal_encoder: *const huffman.HuffmanTable(256).Encoder,
+    /// `codes | bits << 16` so the literal loop pays one load per symbol.
+    literal_packed: *const [256]u32,
     command_encoder: *const huffman.HuffmanTable(704).Encoder,
     distance_encoder: *const huffman.HuffmanTable(64).Encoder,
     last_distances: [4]usize,
@@ -9161,11 +9172,12 @@ const Q1TwoPassPayloadWriter = struct {
                     return error.InvalidBlockPlan;
                 try self.writer.writeHuffmanBits(self.allocator, code.code, code.bits);
             } else {
-                const bits = self.literal_encoder.bits[literal];
+                const packed_code = self.literal_packed[literal];
+                const bits: u4 = @truncate(packed_code >> 16);
                 if (bits == 0) return error.InvalidBlockPlan;
                 try self.writer.writeHuffmanBits(
                     self.allocator,
-                    self.literal_encoder.codes[literal],
+                    @truncate(packed_code),
                     bits,
                 );
             }
@@ -9286,6 +9298,11 @@ fn encodeQ1TwoPassMetaBlockCandidate(
             &distance_lengths,
             distance_alphabet.symbols[0..distance_alphabet.len],
         );
+    var literal_packed: [256]u32 = undefined;
+    for (0..256) |symbol| {
+        literal_packed[symbol] = @as(u32, literal_encoder.codes[symbol]) |
+            (@as(u32, literal_encoder.bits[symbol]) << 16);
+    }
     var payload_writer = Q1TwoPassPayloadWriter{
         .allocator = allocator,
         .writer = &writer,
@@ -9293,6 +9310,7 @@ fn encodeQ1TwoPassMetaBlockCandidate(
         .command_alphabet = &command_alphabet,
         .distance_alphabet = &distance_alphabet,
         .literal_encoder = &literal_encoder,
+        .literal_packed = &literal_packed,
         .command_encoder = &command_encoder,
         .distance_encoder = &distance_encoder,
         .last_distances = initial_wire_state.last_distances,

@@ -69,6 +69,17 @@ identical, so the candidate comparison and emitted bytes are unchanged
 Boltha row write 20.87M-21.63M -> 21.00M-22.84M rows/s (+0.4%...+7.7%, every
 optimized run faster). `test-br` scoped filters pass 25/25 and 128/128.
 
+## Adopted: packed literal code tables
+
+The q0 one-pass and q1 two-pass payload writers looked up each literal's code
+and width from two separate tables. Both writers now keep a local
+`codes | bits << 16` table built once per candidate, so the literal loop pays
+one load per symbol. Values are identical, so emitted bytes are unchanged
+(same fixture SHA-256). Interleaved A/B pairs: encoder microbench
+547-552 MB/s -> 567-571 MB/s (+3.4%...+3.7%, every optimized run faster);
+Boltha row write 24.00M-25.32M -> 24.36M-26.49M rows/s (+1.5%...+7.6%, every
+optimized run faster). Scoped `test-br` filters pass 128/128 and 55/55.
+
 ## Phase split of the q1 two-pass candidate
 
 The q1 path builds `encodeQ1TwoPassMetaBlockCandidate` and then also runs the
