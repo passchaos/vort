@@ -26,6 +26,17 @@ binds matched sample IPs and supplements widths/admission/actual8/5 coverage.
 The plan is unimplemented, gates unchanged, full goalactive and main production
 unchanged. Reclamation touched only a verified terminal historical cache/o.
 
+## Zstd staged 13-bit X2 screen, 2026-12-15
+
+The [private-staging experiment](decode/zstd-staged-x2-13-20261215/README.md)
+confirms actual X-ray L3 dispatch and matches decoded bytes across all
+12 X-ray fixtures. Its six X-ray L3 targets reach GM0.962587
+with conditional CI95 [0.961288, 0.964528]. The XML control falls to
+0.976228x. All ten rows qualify, retaining 576 child reports. The
+code-length census observes 16,664 ideal width-13 pair lookups out
+of 57,077 X-ray literals. The reduction in ideal lookup count did not
+translate to throughput. The experiment remains outside production.
+
 ## Zstd pointer reservoir screen, 2026-12-15
 
 The [pointer reservoir prototype](decode/zstd-pointer-reservoir-20261215/README.md)

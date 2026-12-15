@@ -1,0 +1,49 @@
+{
+  "x-ray-65536-L3-prepared": {
+    "literal_count": 57077,
+    "length_frequency": {
+      "3": 5446,
+      "4": 9016,
+      "5": 10113,
+      "6": 3354,
+      "7": 1000,
+      "8": 5292,
+      "9": 21503,
+      "10": 1353
+    },
+    "equal_width_sliding_windows_of_four": {
+      "6": 6,
+      "8": 2
+    },
+    "ideal_pair_lookups": {
+      "11": 1963,
+      "13": 16664,
+      "14": 24325
+    },
+    "scope": "Exact decoded code lengths of recorded X1 streams, ideal greedy pairs exclude dispatch and tail costs"
+  },
+  "sao-full-L3-cold": {
+    "literal_count": 4464797,
+    "length_frequency": {
+      "4": 313583,
+      "5": 103311,
+      "6": 183083,
+      "7": 443665,
+      "8": 2430742,
+      "9": 988160,
+      "10": 2239,
+      "11": 14
+    },
+    "equal_width_sliding_windows_of_four": {
+      "6": 38,
+      "7": 1239,
+      "8": 412469
+    },
+    "ideal_pair_lookups": {
+      "11": 239051,
+      "13": 419132,
+      "14": 610687
+    },
+    "scope": "Exact decoded code lengths of recorded X1 streams, ideal greedy pairs exclude dispatch and tail costs"
+  }
+}
