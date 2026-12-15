@@ -1,0 +1,8 @@
+{
+  "schema": "vort.zstd-inline-short-match-loads-archive.v1",
+  "members": 1220,
+  "indexed_files": 1219,
+  "uncompressed_file_bytes": 135855072,
+  "archive_bytes": 12865896,
+  "archive_sha256": "4b555e9df75ea291acd7f127cee8cf8b33b294697a7f1c5038bef3eed48cfcb5"
+}

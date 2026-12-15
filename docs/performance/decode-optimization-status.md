@@ -4,6 +4,24 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd guarded early short-match source reads, 2026-12-16
+
+The [short-match load screen](decode/zstd-inline-short-match-loads-20261216/README.md)
+binds 53,611 sampled IPs to the exact production, inline and reference
+ELFs. Precise retirement confirms whole prior-output sources for
+948/955 cold and 978/987 prepared SAO latency-filtered short-match
+loads. The guarded early load adds 200/240 bytes to the Wide/Dense bodies
+and reaches only 0.981402x the inline candidate on four targets, with
+conditional CI [0.979595, 0.984974]. SAO is 1.145784/1.135073x production
+and Dickens is 0.974085x. Both focused ReleaseSafe checks and 144 public
+checks pass. All 15 throughput windows and 810 children replay.
+
+On two eligible cores per condition, PMU counts increase SAO branches
+2.05–2.06% and Dickens branches 5.84% versus inline. The candidate
+stays experimental. Huffman reservoir refill lines on inline account
+for 8.69–9.27% of Zstd self periods. Measure the original width-9/10
+refill schedule before adding another decode lane.
+
 ## Zstd split Huffman short-copy fallthrough, 2026-12-16
 
 The [short-copy layout screen](decode/zstd-short-copy-layout-20261216/README.md)
