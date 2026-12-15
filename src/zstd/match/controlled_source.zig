@@ -94,25 +94,64 @@ pub const Source = struct {
         if (position < self.prefixLen()) return .history;
         return .block;
     }
+    /// Eight bytes of the virtual dictionary|history|block stream starting at
+    /// `position`. The caller proves `position + 8 <= totalLen`; the scalar
+    /// path only runs near a segment boundary.
+    fn readVirtualWord(self: Source, position: usize) u64 {
+        if (position < self.dictionary.len) {
+            if (self.dictionary.len - position >= 8)
+                return std.mem.readInt(u64, self.dictionary[position..][0..8], .little);
+        } else if (position < self.prefixLen()) {
+            const offset = position - self.dictionary.len;
+            if (self.history.len - offset >= 8)
+                return std.mem.readInt(u64, self.history[offset..][0..8], .little);
+        } else {
+            return std.mem.readInt(u64, self.block[position - self.prefixLen() ..][0..8], .little);
+        }
+        var value: u64 = 0;
+        inline for (0..8) |i| value |= @as(u64, self.byteAt(position + i)) << (i * 8);
+        return value;
+    }
     /// Input lookahead also proves overlapping copies: bytes beyond the match
     /// start must equal their earlier recurrence in the caller's immutable block.
+    /// Whole vectors (or eight-byte words across the virtual prefix) replace
+    /// the former byte loop, which dominated encode time on long matches.
     pub fn match(self: Source, block_position: usize, candidate: usize, minimum: usize) Match {
         if (block_position > self.block.len or minimum > self.block.len - block_position) return .{};
         const prefix = self.prefixLen();
         const position = prefix + block_position;
         if (candidate >= position or position - candidate > self.window_len) return .{};
+        const limit = self.block.len - block_position;
         var length: usize = 0;
         if (candidate >= prefix) {
             // Both sides live in the current block, so the three-way `byteAt`
-            // dispatch is redundant for every compared byte.
+            // dispatch is redundant and the comparison vectorizes.
             const candidate_block = candidate - prefix;
-            while (length < self.block.len - block_position and
-                self.block[candidate_block + length] == self.block[block_position + length]) : (length += 1)
-            {}
+            const compared = self.block[candidate_block..];
+            const lookahead = self.block[block_position..];
+            const Vector = @Vector(16, u8);
+            while (length + 16 <= limit) : (length += 16) {
+                const lhs: Vector = compared[length..][0..16].*;
+                const rhs: Vector = lookahead[length..][0..16].*;
+                const differing: u16 = @bitCast(lhs != rhs);
+                if (differing != 0) {
+                    length += @ctz(differing);
+                    break;
+                }
+            } else {
+                while (length < limit and compared[length] == lookahead[length]) : (length += 1) {}
+            }
         } else {
-            while (length < self.block.len - block_position and
-                self.byteAt(candidate + length) == self.block[block_position + length]) : (length += 1)
-            {}
+            while (length + 8 <= limit) : (length += 8) {
+                const diff = self.readVirtualWord(candidate + length) ^
+                    std.mem.readInt(u64, self.block[block_position + length ..][0..8], .little);
+                if (diff != 0) {
+                    length += @as(usize, @intCast(@ctz(diff) >> 3));
+                    break;
+                }
+            } else {
+                while (length < limit and self.byteAt(candidate + length) == self.block[block_position + length]) : (length += 1) {}
+            }
         }
         if (length < minimum) return .{};
         return .{ .length = length, .distance = position - candidate };

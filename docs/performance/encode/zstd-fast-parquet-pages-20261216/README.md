@@ -80,6 +80,30 @@ contracts (`Zstd external sequence encoding contracts`, `Zstd Huffman
 fallback`, `Zstd encode controls`) pass 48/48, and parquet-rs reads the
 optimized writer's zstd file.
 
+## Adopted: vectorized match extension
+
+`controlled_source.Source.match` extended matches one byte at a time. On the
+names page the parser finds a single match that covers the whole 128 KiB
+block, so that loop alone ran ~131k iterations; the ids page repeats every
+40 KiB. The extension now compares 16-byte vectors (`@Vector(16, u8)`,
+XOR plus `@ctz` of the differing mask) when both sides live in the current
+block, and eight-byte words through the virtual dictionary|history|block
+stream otherwise, keeping the byte loop only for the segment-boundary tail
+and the final `< 16`/`< 8` remainder. Match lengths and offsets are
+computed identically, so emitted bytes are unchanged (same fixture SHA-256:
+`ids` 23,106 B, `names` 97 B).
+
+Interleaved A/B pairs on top of the fallback bound:
+
+- encoder microbench, three pairs: 505-509 MB/s -> 563-567 MB/s
+  (+10.7%...+12.3%), identical 23,203 B per iteration.
+- Boltha Parquet zstd row write, three pairs: 26.77M-27.54M rows/s ->
+  28.14M-29.39M rows/s (+3.0%...+7.5%), identical 29,348 B files.
+
+Against the pre-optimization baseline the encoder moves from 462-464 MB/s to
+563-567 MB/s (+21.6%...+22.4%). Scoped ReleaseSafe encoder contracts pass
+48/48.
+
 ## Reproduction
 
 Build the microbench against this checkout:
