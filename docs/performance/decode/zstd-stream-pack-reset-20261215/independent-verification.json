@@ -1,0 +1,135 @@
+{
+  "CG_passed": true,
+  "all_negative_mutations_rejected": true,
+  "child_reports": 672,
+  "commands": [
+    {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-stream-pack-reset-independent-wm6ah816/replay.py"
+      ],
+      "exit_code": 0,
+      "label": "positive",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e9dc930a6a8486aff95c60af000d1c147663825f5022e098bfe3ea8a80cca524"
+    },
+    {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-stream-pack-reset-independent-wm6ah816/replay.py",
+        "--negative-tests"
+      ],
+      "exit_code": 0,
+      "label": "negative",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "5441ec4c932553e271e71730749b9d5e1c76f07406229f1a94a269b73bbd8b29"
+    },
+    {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-stream-pack-reset-independent-wm6ah816/replay.py",
+        "--check",
+        "/dev/shm/vort-zstd-stream-pack-reset-independent-wm6ah816/expected-positive.json"
+      ],
+      "exit_code": 0,
+      "label": "positive-check",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e9dc930a6a8486aff95c60af000d1c147663825f5022e098bfe3ea8a80cca524"
+    },
+    {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-stream-pack-reset-independent-wm6ah816/replay.py",
+        "--negative-tests",
+        "--check",
+        "/dev/shm/vort-zstd-stream-pack-reset-independent-wm6ah816/expected-negative.json"
+      ],
+      "exit_code": 0,
+      "label": "negative-check",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "5441ec4c932553e271e71730749b9d5e1c76f07406229f1a94a269b73bbd8b29"
+    }
+  ],
+  "complete": true,
+  "control_geomean": 0.955102757304707,
+  "decision": "REJECT_PERFORMANCE",
+  "independent_directory": "/dev/shm/vort-zstd-stream-pack-reset-independent-wm6ah816",
+  "indexed_members": 817,
+  "input_identities": {
+    "benchmark_support.py": {
+      "bytes": 10750,
+      "sha256": "e7b7bcb37ffc353ab770d5ed5c73118eacf8784490798c9b47f5c61900a38c64"
+    },
+    "negative_replay.py": {
+      "bytes": 9995,
+      "sha256": "fd8298c534accac107f6173df08d9b1b62cb14704de75c7e644094ea4c38f2af"
+    },
+    "performance_replay.py": {
+      "bytes": 15333,
+      "sha256": "73228f3d6b259cbd908f8857b4aa6dbd1055533e6be89c1fbf60c987b737dad3"
+    },
+    "raw.tar.xz": {
+      "bytes": 1015376,
+      "sha256": "6ed57003c26744bdd9f2b96e08729ab563cf0c3d251cc59d0e604c1c892357fd"
+    },
+    "replay.py": {
+      "bytes": 27380,
+      "sha256": "83850d8ba10a3c260cc9d1f7fac3c37cacbadbe6fd4e9a923d5d2825c316eb0a"
+    },
+    "replay_support.py": {
+      "bytes": 7098,
+      "sha256": "00bd0a384d586ce01bb5c592f32c0dc106e28d4fc3657ca95c25edcb0dc55e86"
+    }
+  },
+  "negative_check_equal": true,
+  "negative_mutations": 33,
+  "new_build_or_sampling_executions": 0,
+  "original_inputs_unchanged": true,
+  "partial_controls": [
+    {
+      "accepted": true,
+      "aggregate_totals_null": true,
+      "all_children_retained": true,
+      "case": "valid-producer-failure",
+      "qualified_rows": 6
+    },
+    {
+      "accepted": true,
+      "aggregate_totals_null": true,
+      "all_children_retained": true,
+      "case": "valid-producer-failure",
+      "qualified_rows": 6
+    }
+  ],
+  "positive_check_equal": true,
+  "qualified_rows": 7,
+  "raw_members": 818,
+  "schema": "vort.zstd-stream-pack-reset-independent-verification.v1",
+  "target_geomean": 0.9815062663902646,
+  "target_throughput_ci95": [
+    0.9789401663568253,
+    0.9828590280846974
+  ],
+  "uncompressed_bytes": 22975461,
+  "window_count": 14
+}

@@ -4,6 +4,28 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd per-stream packing reset complete screen, 2026-12-15
+
+The [four-PXOR control](decode/zstd-stream-pack-reset-20261215/README.md)
+passes correctness and original CG gates:624 complete instructions,
+19 conditional branches,33 explicit stack references,0 in both loops.
+All92 tests/11 probe steps end0. Packing, guards, GPR refill, original
+reference and publication retain their exact contracts.
+
+Fixed7 performance nevertheless fails:targetGM0.981506 with conditional
+CI95[0.978940,0.982859], controls0.955103, SAO0.972931/0.968021 and
+X-ray0.901166. All7 qualify;14 windows/672 children preserve7 SMT rejects.
+DecisionREJECT_PERFORMANCE, no adoption/full144. Originalf49+8e36 default
+ASM remain the denominators; cross-campaign ratios are not incremental proof.
+
+Bounded coverage audit finds historical same-wire SAO/Dickens/NCI widths
+statically outside eight, but currentfixed7/72wire eight execution counters
+and several widths remain missing. Whole-function old samples and synthetic
+contracts do not fill that gap. Stop microvariant retries; the next plan
+binds matched sample IPs and supplements widths/admission/actual8/5 coverage.
+The plan is unimplemented, gates unchanged, full goalactive and main production
+unchanged. Reclamation touched only a verified terminal historical cache/o.
+
 ## Zstd GPR refill complete screen, 2026-12-15
 
 The [single refill control](decode/zstd-gpr-refill-20261215/README.md) uses the

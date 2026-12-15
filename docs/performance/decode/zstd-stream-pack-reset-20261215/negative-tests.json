@@ -1,0 +1,187 @@
+{
+  "all_rejected": true,
+  "cases": [
+    {
+      "case": "source-patch-offset",
+      "reason": "patch new hunk range",
+      "rejected": true
+    },
+    {
+      "case": "source-preimage",
+      "reason": "three-file source patch reconstruction",
+      "rejected": true
+    },
+    {
+      "case": "previous-GPR-control",
+      "reason": "previous GPR-refill module identity",
+      "rejected": true
+    },
+    {
+      "case": "instruction-bytes",
+      "reason": "raw/symbolic/byte instruction agreement",
+      "rejected": true
+    },
+    {
+      "case": "eight-packing-opcode",
+      "reason": "raw/symbolic/byte instruction agreement",
+      "rejected": true
+    },
+    {
+      "case": "GPR-refill-dead-register",
+      "reason": "raw/symbolic/byte instruction agreement",
+      "rejected": true
+    },
+    {
+      "case": "CG-pass-falsified",
+      "reason": "CG pass permits only the later screen",
+      "rejected": true
+    },
+    {
+      "case": "whole-stack-count",
+      "reason": "complete operation counts, backedges and no calls",
+      "rejected": true
+    },
+    {
+      "case": "PXOR-placement-claim",
+      "reason": "four exact PXOR instruction positions after all guards and before each stream first lookup",
+      "rejected": true
+    },
+    {
+      "case": "PXOR-opcode",
+      "reason": "raw/symbolic/byte instruction agreement",
+      "rejected": true
+    },
+    {
+      "case": "five-phase-byte-identity",
+      "reason": "complete five phase machine bytes remain identical to previous GPR control",
+      "rejected": true
+    },
+    {
+      "case": "refill-transfer-claim",
+      "reason": "four PXOR control preserves GPR refill and bounds",
+      "rejected": true
+    },
+    {
+      "case": "missing-validation-exit",
+      "reason": "final validation exit",
+      "rejected": true
+    },
+    {
+      "case": "source-watch-identity",
+      "reason": "all source/108fixture/probe/library watches remain identical",
+      "rejected": true
+    },
+    {
+      "case": "ready-without-CG",
+      "reason": "all validation and independent CG passed before sampling",
+      "rejected": true
+    },
+    {
+      "case": "child-warmup-dropped",
+      "reason": "Dropped or extra warmup_pairs",
+      "rejected": true
+    },
+    {
+      "case": "child-reference-mixed",
+      "reason": "Reference version mismatch",
+      "rejected": true
+    },
+    {
+      "case": "child-measured-duration",
+      "reason": "Invalid raw duration",
+      "rejected": true
+    },
+    {
+      "case": "minimum-ratio-child-selection",
+      "reason": "child minimum combined time only",
+      "rejected": true
+    },
+    {
+      "case": "ABBA-order",
+      "reason": "outer AB/BA order",
+      "rejected": true
+    },
+    {
+      "case": "SMT-tick-value",
+      "reason": "exact physical sibling qualification",
+      "rejected": true
+    },
+    {
+      "case": "bootstrap-CI",
+      "reason": "window median GM and paired bootstrap separately replayed",
+      "rejected": true
+    },
+    {
+      "case": "performance-target-relaxed",
+      "reason": "unchanged fixed performance thresholds",
+      "rejected": true
+    },
+    {
+      "case": "advance-despite-regression",
+      "reason": "actual complete/partial aggregate with null totals for every partial screen",
+      "rejected": true
+    },
+    {
+      "case": "full144-claim",
+      "reason": "actual complete/partial aggregate with null totals for every partial screen",
+      "rejected": true
+    },
+    {
+      "case": "published-decision-promotion",
+      "reason": "decision binds actual complete/partial statistics, CG/screen distinction and preserved scope",
+      "rejected": true
+    },
+    {
+      "case": "published-positive-adoption",
+      "reason": "published replay result differs",
+      "rejected": true
+    },
+    {
+      "case": "published-negative-check-shape",
+      "reason": "published replay result differs",
+      "rejected": true
+    },
+    {
+      "case": "partial-target-GM-claim",
+      "reason": "actual complete/partial aggregate with null totals for every partial screen",
+      "rejected": true
+    },
+    {
+      "case": "partial-control-GM-claim",
+      "reason": "actual complete/partial aggregate with null totals for every partial screen",
+      "rejected": true
+    },
+    {
+      "case": "partial-target-bootstrap-claim",
+      "reason": "actual complete/partial aggregate with null totals for every partial screen",
+      "rejected": true
+    },
+    {
+      "case": "partial-screen-promotion",
+      "reason": "actual complete/partial aggregate with null totals for every partial screen",
+      "rejected": true
+    },
+    {
+      "case": "failed-row-selection",
+      "reason": "failed producer stops retries and cannot qualify",
+      "rejected": true
+    }
+  ],
+  "partial_controls": [
+    {
+      "accepted": true,
+      "aggregate_totals_null": true,
+      "all_children_retained": true,
+      "case": "valid-producer-failure",
+      "qualified_rows": 6
+    },
+    {
+      "accepted": true,
+      "aggregate_totals_null": true,
+      "all_children_retained": true,
+      "case": "valid-producer-failure",
+      "qualified_rows": 6
+    }
+  ],
+  "semantic_mutations": 33
+}
