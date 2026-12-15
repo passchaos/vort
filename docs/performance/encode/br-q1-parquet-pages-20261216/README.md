@@ -57,6 +57,18 @@ Interleaved A/B pairs: encoder microbench 436-455 MB/s -> 492-495 MB/s
 21.45M-22.85M -> 21.72M-23.58M rows/s (seven of eight pairs faster, one
 -3.0% host-noise pair).
 
+## Adopted: four-lane q1 literal histogram
+
+The q1 two-pass candidate's histogram collector counted literals with one
+byte-at-a-time loop; the ids page's 40 KiB literal run alone cost about
+52 us at that lane count. The collector now keeps four independent 1 KiB
+lanes and folds them into the exact histogram in `collect`. Sums are
+identical, so the candidate comparison and emitted bytes are unchanged
+(same fixture SHA-256). Interleaved A/B pairs: encoder microbench
+477-481 MB/s -> 516-521 MB/s (+7.3%...+9.2%, every optimized run faster);
+Boltha row write 20.87M-21.63M -> 21.00M-22.84M rows/s (+0.4%...+7.7%, every
+optimized run faster). `test-br` scoped filters pass 25/25 and 128/128.
+
 Next: a planner/emitter deep dive (command planning, entropy model reuse,
 candidate arbitration) rather than a matcher screen. The screen exists so
 the next session does not repeat it.

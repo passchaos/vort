@@ -271,6 +271,9 @@ pub fn walk(
 
 const HistogramCollector = struct {
     histograms: Histograms = .{},
+    // Four independent literal-count lanes cut the read-modify-write chain;
+    // `collect` folds them into `histograms.literals` with identical sums.
+    literal_lanes: [4][256]u32 = @splat(@splat(0)),
 
     fn event(self: *@This(), event_value: Event) !void {
         if (event_value.code < 64)
@@ -280,7 +283,11 @@ const HistogramCollector = struct {
     }
 
     fn literals(self: *@This(), bytes: []const u8) !void {
-        for (bytes) |byte| self.histograms.literals[byte] += 1;
+        var cursor: usize = 0;
+        while (cursor + 4 <= bytes.len) : (cursor += 4) {
+            inline for (0..4) |lane| self.literal_lanes[lane][bytes[cursor + lane]] += 1;
+        }
+        for (bytes[cursor..]) |byte| self.literal_lanes[0][byte] += 1;
     }
 
     fn distance(_: *@This(), _: usize, _: bool) !void {}
@@ -292,6 +299,11 @@ pub fn collect(
 ) !Histograms {
     var collector: HistogramCollector = .{};
     const result = try walk(input, commands, &collector);
+    for (0..256) |symbol| {
+        var total: u32 = 0;
+        inline for (0..4) |lane| total += collector.literal_lanes[lane][symbol];
+        collector.histograms.literals[symbol] = total;
+    }
     collector.histograms.literal_count = result.literal_count;
     collector.histograms.event_count = result.event_count;
     collector.histograms.explicit_distance_count = result.explicit_distance_count;
