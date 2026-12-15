@@ -4,6 +4,24 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd prepared Medium plus short copies, 2026-12-16
+
+The [packed short-copy screen](decode/zstd-medium-packed-short-copy-20261216/README.md)
+passes both NCI targets at 1.202646/1.225168x production and all six
+controls. The direct packed contrast is 1.026867x target GM. GDB
+counts 313 two-vector and 292 three-vector copies per cold NCI decode.
+The standalone copy oracle, 15/15 Medium tests and 144 public byte
+conditions pass. The separate PMU pass confirms 2.07–3.99% fewer NCI
+cycles versus original packed.
+
+Both production and candidate rebuild from `69b3e03`. The inline
+selector misses the SAO prepared control at 0.979393x. The outlined
+selector clears the initial eight and completes 144 timings, reaching
+1.203847/1.205175x NCI and 1.000910x overall. Four rows miss 0.98x.
+Only MR full L19 cold calls the prepared kernel among those rows.
+Three enter neither changed Medium symbol. Both control layouts
+remain bound to exact ELFs. The combination stays experimental.
+
 ## Zstd prepared Medium physical-word fields, 2026-12-16
 
 The [physical-field screen](decode/zstd-medium-physical-fields-20261216/README.md)

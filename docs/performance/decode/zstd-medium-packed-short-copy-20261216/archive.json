@@ -1,0 +1,8 @@
+{
+  "schema": "vort.zstd-medium-packed-short-copy-archive.v1",
+  "members": 879,
+  "indexed_files": 878,
+  "uncompressed_file_bytes": 40324677,
+  "archive_bytes": 7099884,
+  "archive_sha256": "1b2004a197687c211815141cefaf5f35c754d88530925e66e00eec587c3ad485"
+}
