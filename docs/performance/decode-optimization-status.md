@@ -4,6 +4,24 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd absolute bit cursors and NCI Medium profile, 2026-12-16
+
+The [bit-cursor screen](decode/zstd-huf-bit-cursors-20261216/README.md)
+compares absolute bit positions with the 5+7/5+6 width-specific loops.
+The model matches all 307 original blocks and the new code removes
+eight six-bit masks per loop. Explicit stack references fall 34 to
+24/22. The compiler still spills three first-phase counts at width 9.
+The 14/14 and 13/13 ReleaseSafe groups and all 144 public correctness
+rows pass. Nine timing windows and all 486 children replay.
+
+Cursor/width target GM is 1.002957x, interval [1.001662, 1.007532].
+SAO reaches 1.177800/1.184767x production, X-ray reaches 0.924248x
+libzstd, and XML is 0.979424x production. The candidate remains
+experimental. PMU confirms 0.88–1.63% fewer SAO cycles relative to
+width. New NCI CPU11 profiles put 75.94% of production Zstd self periods
+inside Medium, with 21.55% for mapped field reads and FSE indexing.
+Use that profile to select the next Medium sequence change.
+
 ## Zstd width-specific initial high word, 2026-12-16
 
 The [width-specific screen](decode/zstd-huf-width-batches-20261216/README.md)

@@ -1,0 +1,8 @@
+{
+  "schema": "vort.zstd-huf-bit-cursors-archive.v1",
+  "members": 859,
+  "indexed_files": 858,
+  "uncompressed_file_bytes": 67009127,
+  "archive_bytes": 10446624,
+  "archive_sha256": "e68595261ac0d3ead1e4f1d27ab6e15f0950ab8b7ff3e4e87c3f1124c8b7051c"
+}

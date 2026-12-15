@@ -1,0 +1,1 @@
+{'indexed_files': 858, 'original_blocks': 307, 'fixed_routes': 6, 'windows': 9, 'children': 486, 'public': 144, 'qualified': 7, 'screen_exit': 0, 'pmu_windows': 11, 'nci_profile': 11}
