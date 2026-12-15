@@ -1,0 +1,43 @@
+{
+  "Generic_pilot_gate_claim": false,
+  "base_revision": "604853a",
+  "build_executions": 0,
+  "checked_files": {
+    "build.zig": {
+      "bytes": 523335,
+      "sha256": "7440734c67d7ac7bb9e618a9991bb3c1bc96489ec88bdba4ccb1091e1e55daec"
+    },
+    "build/zstd_decode_coverage.zig": {
+      "bytes": 1231,
+      "sha256": "b1f6e8e31a7287764542fd1c9fa4e8e7a6d965b3843544274cbf15a8659ba3b5"
+    },
+    "src/zstd.zig": {
+      "bytes": 2569086,
+      "sha256": "4574790a06d5a7c0155ade338f11d55a86ada8fa1118d273c8b7b5ab2adc034a"
+    },
+    "src/zstd/decode/coverage.zig": {
+      "bytes": 5466,
+      "sha256": "b1986892e1942b2c8a45df185901c7d0e33b7fda90b6a87fa8825fa7290ed94d"
+    },
+    "src/zstd/decode/coverage_tests.zig": {
+      "bytes": 3303,
+      "sha256": "f5f427c35aff132836c9472deccfa5ae3cc0fcddce7b2a367c2954daea1c01d5"
+    },
+    "tools/zstd/decode_coverage.zig": {
+      "bytes": 12993,
+      "sha256": "b88622fa4bba853be116c62498854ba322b06f4d994a6498a7cb85001ff5ce4d"
+    },
+    "tools/zstd/decode_coverage/files.zig": {
+      "bytes": 2104,
+      "sha256": "84ab1d5a45e1c9eab5a344f14eb0094ed49932ac73d52173fd6b184ac5386f39"
+    }
+  },
+  "continuous_source_observation": false,
+  "full_source_dependency_audit": false,
+  "primary_raw_sha256": "4abec7a0562372fa565ea727781f0ea5738adf3699e02e29148b5ed846c8afc4",
+  "rebased_tree_gate_claim": false,
+  "schema": "vort.zstd-current-path-gate-sealing-source-proof.v1",
+  "source_mutations": 0,
+  "two_read_only_sealing_observations_match_frozen": true,
+  "unknown_or_additional_paths_claimed": false
+}

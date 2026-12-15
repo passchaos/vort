@@ -101,6 +101,38 @@ original wire/lifecycle correctness checks replay; production remains
 unchanged. The next independent candidate localizes repeat offsets while
 preserving resolver mutations on errors.
 
+## Zstd actual public paths and matched profiles, 2026-12-15
+
+The [execution-coverage evidence](decode/zstd-current-path-coverage-20261215/README.md)
+completes 144 original-wire cold/prepared diagnostic reports. All fixed7
+conditions execute zero eight-symbol batches. Across the whole diagnostic
+matrix, eight executes on 14 wires/28 lifecycle conditions, totaling 15,792
+batches; five totals 4,342,530. These are observed iterations, not inferred
+eligibility. Cold/prepared execution counts agree. Two original-wire header
+parsers bind 5,555 HUF calls to 7,423 compressed blocks, with no repeated
+LargeFour materialization in an observed block.
+
+Four original-f49/default-ASM profiles qualify on their first CPU11 window.
+All 29,100 target DSO sample IPs map to exact MMAP/PT_LOAD/ELF ranges. The
+five-symbol body/refill is 27.18%/27.24% of Native DSO self sampled periods
+on SAO cold/prepared and 59.59% on X-ray. SAO readModeSequence is
+15.18%/15.55%. Reference HUF execution is X1 ASM on SAO (35.89%/36.16%)
+and X2 ASM on X-ray (67.17%), each within its own libzstd DSO denominator.
+Three unsized PLT samples remain in their denominator. These whole-process
+self profiles include harness work and do not establish causal cycles or
+new throughput ratios. The separate full performance baseline remains
+Vort/reference GM0.828242.
+
+The new compile-time observer is enabled only by the diagnostic root;
+three selected ordinary-root functions retain exact original machine bytes.
+X2 internal reservoirs, other paths and Source-facade observer boundaries
+are outside the declared CLI scope. Original-wire SHA receipts and offline
+header witnesses have separate authentication scopes. Stop eight-loop
+microvariant retries; next study actual five-symbol/common-width HUF and
+X1/X2 build/selection structure, then executed sequence loops. A wider X2
+route is not yet implemented or shown faster. Full144 performance gates
+remain unchanged and the industry-best objective stays active.
+
 ## Zstd per-stream packing reset complete screen, 2026-12-15
 
 The [four-PXOR control](decode/zstd-stream-pack-reset-20261215/README.md)

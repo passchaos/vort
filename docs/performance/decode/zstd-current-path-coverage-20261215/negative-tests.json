@@ -1,0 +1,152 @@
+{
+  "all_rejected": true,
+  "cases": [
+    {
+      "case": "decoded-output-hash",
+      "reason": "decoded full-output hash and diagnostic executable identity",
+      "rejected": true
+    },
+    {
+      "case": "incomplete-observer",
+      "reason": "complete bounded observer without dropped/unfinished events",
+      "rejected": true
+    },
+    {
+      "case": "actual-eight-batch-count",
+      "reason": "eight/five original width/output/four-input admission guards",
+      "rejected": true
+    },
+    {
+      "case": "actual-five-position-count",
+      "reason": "four streams advance exactly eight/five times actual batches",
+      "rejected": true
+    },
+    {
+      "case": "Huffman-width",
+      "reason": "Huffman header width and four stream bounds",
+      "rejected": true
+    },
+    {
+      "case": "initial-five-guard",
+      "reason": "eight/five original width/output/four-input admission guards",
+      "rejected": true
+    },
+    {
+      "case": "reservoir-offset",
+      "reason": "exact reservoir offsets from initial reader bits",
+      "rejected": true
+    },
+    {
+      "case": "public-call-scope",
+      "reason": "diagnostic scope excludes X2 internal reservoirs and performance",
+      "rejected": true
+    },
+    {
+      "case": "prepared-priming-recorded",
+      "reason": "one recorded call; prepared priming excluded",
+      "rejected": true
+    },
+    {
+      "case": "input-guard-validation",
+      "reason": "full output/guards/input validation: prefix_guard_unchanged",
+      "rejected": true
+    },
+    {
+      "case": "diagnostic-provenance",
+      "reason": "exact diagnostic command and current target provenance",
+      "rejected": true
+    },
+    {
+      "case": "X2-null-reservoirs",
+      "reason": "X2 reservoirs/guards remain null and unobserved batch counts zero",
+      "rejected": true
+    },
+    {
+      "case": "fixed7-summary-promotion",
+      "reason": "actual coverage and fixed7/cold-prepared summary replayed",
+      "rejected": true
+    },
+    {
+      "case": "header-witness-byte",
+      "reason": "reparse every header and block extent",
+      "rejected": true
+    },
+    {
+      "case": "omitted-payload-authentication",
+      "reason": "live wire SHA receipt with explicit omitted-payload boundary",
+      "rejected": true
+    },
+    {
+      "case": "disabled-code-sized-range",
+      "reason": "complete sized function/nm range",
+      "rejected": true
+    },
+    {
+      "case": "SMT-eight-raw-ticks",
+      "reason": "raw SMT-only qualification",
+      "rejected": true
+    },
+    {
+      "case": "profile-scope",
+      "reason": "preserved attempt and fixed CPU order",
+      "rejected": true
+    },
+    {
+      "case": "profile-binary-identity",
+      "reason": "profile identity/full output validation and scope",
+      "rejected": true
+    },
+    {
+      "case": "original-IP-period",
+      "reason": "all attribution and linked raw samples independently replayed",
+      "rejected": true
+    },
+    {
+      "case": "original-IP-address",
+      "reason": "all attribution and linked raw samples independently replayed",
+      "rejected": true
+    },
+    {
+      "case": "MMAP-PT_LOAD-bias",
+      "reason": "Raw symbol disagrees at native 121ad73: crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round versus sort.block.block__anon_34943",
+      "rejected": true
+    },
+    {
+      "case": "nm-sized-function-range",
+      "reason": "ELF function and original nm disagree",
+      "rejected": true
+    },
+    {
+      "case": "machine-range-endpoint",
+      "reason": "all attribution and linked raw samples independently replayed",
+      "rejected": true
+    },
+    {
+      "case": "ELF-code-byte",
+      "reason": "original native and ordinary-root ELF identity",
+      "rejected": true
+    },
+    {
+      "case": "unsized-PLT-denominator-dropped",
+      "reason": "all attribution and linked raw samples independently replayed",
+      "rejected": true
+    },
+    {
+      "case": "goal-marked-complete",
+      "reason": "current diagnostic plan and preserved f49/default ASM reference",
+      "rejected": true
+    },
+    {
+      "case": "published-performance-claim",
+      "reason": "published replay result differs",
+      "rejected": true
+    },
+    {
+      "case": "negative-check-output-shape",
+      "reason": "published replay result differs",
+      "rejected": true
+    }
+  ],
+  "producer_or_archive_files_mutated": false,
+  "semantic_mutations": 29
+}

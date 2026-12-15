@@ -1,0 +1,204 @@
+{
+  "schema": "vort.zstd-current-path-gate-archive.v2",
+  "receipt_prefix": "full-gate-space-rerun",
+  "full_gate_exit": 0,
+  "full_gate_summary": "Build Summary: 573/573 steps succeeded; 6533/6535 tests passed (2 skipped)",
+  "receipts": {
+    "ReleaseSafe": {
+      "configuration": "ReleaseSafe",
+      "source_receipt_prefix": "full-gate-space-rerun",
+      "terminal_exit_code": 0,
+      "full_gate_summary": "Build Summary: 573/573 steps succeeded; 6533/6535 tests passed (2 skipped)",
+      "summary_line": 572,
+      "argv": [
+        "taskset",
+        "-c",
+        "1-5,7-15",
+        "zig",
+        "build",
+        "-j4",
+        "test",
+        "check",
+        "check-wasm",
+        "-Doptimize=ReleaseSafe",
+        "--cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/local",
+        "--global-cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/global",
+        "--prefix",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/install",
+        "--summary",
+        "all"
+      ],
+      "files": {
+        "command.json": {
+          "sha256": "7d3187b14ee7606692616d69439580484e1fc710cd9bc219d250b603491f6965",
+          "bytes": 397
+        },
+        "stdout": {
+          "sha256": "43cd49569f54bb7c5f182f9c499ffb2cda1b979ef5b2eb2a8fefbd0d42864c01",
+          "bytes": 215
+        },
+        "stderr": {
+          "sha256": "78f2577c528c7adc37e12592ae2c93d50d91726bc0c7e8da5c6195daff6e28bf",
+          "bytes": 263526
+        },
+        "exit": {
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        }
+      }
+    },
+    "default": {
+      "configuration": "default",
+      "source_receipt_prefix": "full-gate-default",
+      "terminal_exit_code": 0,
+      "full_gate_summary": "Build Summary: 573/573 steps succeeded; 6533/6535 tests passed (2 skipped)",
+      "summary_line": 708,
+      "argv": [
+        "taskset",
+        "-c",
+        "1-6,9-14",
+        "zig",
+        "build",
+        "-j8",
+        "test",
+        "check",
+        "check-wasm",
+        "--cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/local",
+        "--global-cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/global",
+        "--prefix",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/install-default",
+        "--summary",
+        "all"
+      ],
+      "files": {
+        "command.json": {
+          "sha256": "6cd3eeef6e9b896df6c08216347069e1effcbe7dcaa501b9100255af103bf5e8",
+          "bytes": 377
+        },
+        "command.argv": {
+          "sha256": "f33284afefb78509b0e4da0a7b96c0b5ac26109367aa8080082ff9742439f97b",
+          "bytes": 289
+        },
+        "stdout": {
+          "sha256": "f139f57c9a5d3e3ab1e04c29b56fdad84fcbb21739cb826371b46e6de416caf2",
+          "bytes": 215
+        },
+        "stderr": {
+          "sha256": "c98bfc26fff12d30f5a5e5b31638d9fd0f2bdd5b026e919f195e9508bda0e9e8",
+          "bytes": 266276
+        },
+        "exit": {
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        }
+      }
+    }
+  },
+  "history": {
+    "full-gate": {
+      "source_receipt_prefix": "full-gate",
+      "argv": [
+        "taskset",
+        "-c",
+        "6",
+        "zig",
+        "build",
+        "-j2",
+        "test",
+        "check",
+        "check-wasm",
+        "-Doptimize=ReleaseSafe",
+        "--cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/local",
+        "--global-cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/global",
+        "--prefix",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/install",
+        "--summary",
+        "all"
+      ],
+      "status": "missing_terminal_exit_receipt",
+      "terminal_exit_code": null,
+      "full_gate_summaries": [],
+      "adopted_as_success": false,
+      "files": {
+        "command.json": {
+          "sha256": "f7aa7ad42a13cf3d27d0ea3f9104222ad04eea59e97fc8e4813abb02fc5d86f9",
+          "bytes": 390
+        },
+        "stdout": {
+          "sha256": "43cd49569f54bb7c5f182f9c499ffb2cda1b979ef5b2eb2a8fefbd0d42864c01",
+          "bytes": 215
+        },
+        "stderr": {
+          "sha256": "e6a0b15807c4c4d0b4181ebfbd7143e53c26a44541e5436c30d1081f1a617bb2",
+          "bytes": 35814
+        }
+      }
+    },
+    "full-gate-rerun": {
+      "source_receipt_prefix": "full-gate-rerun",
+      "argv": [
+        "taskset",
+        "-c",
+        "1-5,7-15",
+        "zig",
+        "build",
+        "-j8",
+        "test",
+        "check",
+        "check-wasm",
+        "-Doptimize=ReleaseSafe",
+        "--cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/local",
+        "--global-cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/global",
+        "--prefix",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/install",
+        "--summary",
+        "all"
+      ],
+      "status": "terminal_failure",
+      "terminal_exit_code": 1,
+      "full_gate_summaries": [
+        "Build Summary: 568/573 steps succeeded (2 failed); 259/259 tests passed"
+      ],
+      "adopted_as_success": false,
+      "files": {
+        "command.json": {
+          "sha256": "0fec944d78f1237e084629d6600b1a40d1c1eb8e655417fd7ce69d642024e9ed",
+          "bytes": 397
+        },
+        "command.argv": {
+          "sha256": "1f0932e3bb5f18b488cf8402ed66d1093b5eedec83d4063cc5d57458e880175a",
+          "bytes": 304
+        },
+        "stdout": {
+          "sha256": "43cd49569f54bb7c5f182f9c499ffb2cda1b979ef5b2eb2a8fefbd0d42864c01",
+          "bytes": 215
+        },
+        "stderr": {
+          "sha256": "90579e2e78fe05ab7531a7403892efc3a63ce93ef6785fbded8f351794667032",
+          "bytes": 201847
+        },
+        "exit": {
+          "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+          "bytes": 2
+        }
+      }
+    }
+  },
+  "sha256": "2a27181c2c7a0d7a11255128db01a1341ae4da19d0bc720ce7344d34c716571b",
+  "bytes": 43860,
+  "members": 125,
+  "indexed_files": 124,
+  "uncompressed_bytes": 936023,
+  "source_scope": "Original 604853a plus observer, seven checked files; no Generic/rebased full-tree claim",
+  "build_executions": 0,
+  "codec_executions": 0,
+  "profile_capture_executions": 0
+}

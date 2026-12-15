@@ -1,0 +1,10 @@
+[
+  "taskset",
+  "-c",
+  "0",
+  "/usr/bin/python3",
+  "-B",
+  "docs/performance/decode/zstd-current-path-coverage-20261215/gate_replay.py",
+  "--check",
+  "docs/performance/decode/zstd-current-path-coverage-20261215/gate-verification/positive.stdout"
+]

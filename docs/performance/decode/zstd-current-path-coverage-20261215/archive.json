@@ -1,0 +1,9 @@
+{
+  "schema": "vort.zstd-current-path-archive.v1",
+  "archive_sha256": "4abec7a0562372fa565ea727781f0ea5738adf3699e02e29148b5ed846c8afc4",
+  "compressed_bytes": 8256792,
+  "uncompressed_bytes": 97567370,
+  "members": 970,
+  "indexed_files": 969,
+  "excludes": "Build verification is captured separately after its terminal exit. Original corpus payloads and build caches are excluded."
+}

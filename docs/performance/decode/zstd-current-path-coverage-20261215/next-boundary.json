@@ -1,0 +1,36 @@
+{
+  "schema": "vort.zstd-current-path-next-boundary.v1",
+  "current_xray": {
+    "regenerated_size": 57077,
+    "compressed_size": 47495,
+    "width": 10,
+    "sequence_count": 1649,
+    "stream_bytes": 47438,
+    "actual_route": "x1",
+    "base_ratio_budget": 0.66,
+    "sparse_ratio_budget": 0.55,
+    "kernel_supports_width10": true
+  },
+  "historical_gate_record": {
+    "path": "docs/performance/zstd-xray-huffman-gate-20261116.md",
+    "sha256": "f9745345069c60a0234f1f14b91068a40a39db3324e576b5228344b113b2fc09",
+    "current_source_result": false
+  },
+  "candidate_implemented": false,
+  "blind_threshold_or_eight_microvariant_retry": false,
+  "next_scope": "Investigate actual five-symbol kernel and X1/X2 table and decoding costs; require a distinct structural change and matched full144 evidence",
+  "goal_status": "active",
+  "performance_claim": false,
+  "prepared_pointer_prototype": {
+    "worktree": "/home/passchaos/project-z/vort-zstd-pointer-reservoir-20261215",
+    "branch": "perf/zstd-pointer-reservoir",
+    "primitive_contracts_exit": 0,
+    "phase_contracts_exit": 0,
+    "phase_tests_passed": 14,
+    "probe_build_exit": 0,
+    "probe_sha256": "81355ca305996d68c54ecd8a2220ba9689097489ce1b4113e5b2c116dcd91f63",
+    "performance_measured": false,
+    "adopted": false,
+    "codegen": "/tmp/vort-zstd-pointer-reservoir-20261215/codegen.json"
+  }
+}

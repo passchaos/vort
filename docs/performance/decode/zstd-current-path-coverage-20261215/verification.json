@@ -1,0 +1,217 @@
+{
+  "schema": "vort.zstd-current-path-coverage-verification.v1",
+  "complete": true,
+  "diagnostic_reports": 144,
+  "profiled_conditions": 4,
+  "mapped_target_samples": 29100,
+  "diagnostic_matrix_complete": true,
+  "original_headers_second_parser_verified": true,
+  "ordinary_selected_functions_code_equal": true,
+  "CLI_boundary_cases": 9,
+  "observer_contract_exit": 0,
+  "independent_replay": {
+    "complete": true,
+    "four_CLI_exits": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "semantic_negatives_rejected": 29,
+    "mapping_kernel_reused": true,
+    "additional_independent_mapping_audit": true,
+    "full_source_audit": false
+  },
+  "parent_replay_check_exit": 0,
+  "python_compile_exit": 0,
+  "current_source_snapshot_matches_frozen": true,
+  "full_gate": {
+    "status": "terminal_success_original_source",
+    "receipt_directory": "/tmp/vort-zstd-current-path-coverage-20261215/verification",
+    "initial": {
+      "exec_session_id": 61213,
+      "root_pid": 2205366,
+      "status": "historical_missing_terminal_exit_receipt",
+      "terminal_exit_code": null,
+      "archive_receipt": "records/history/full-gate/receipt.json"
+    },
+    "release_safe_rerun": {
+      "exec_session_id": 13667,
+      "root_pid": 2376472,
+      "receipt_prefix": "full-gate-rerun",
+      "sampling_suspension_resumed": true,
+      "status": "historical_terminal_failure",
+      "terminal_exit_code": 1,
+      "summary": "Build Summary: 568/573 steps succeeded (2 failed); 259/259 tests passed",
+      "archive_receipt": "records/history/full-gate-rerun/receipt.json"
+    },
+    "default_configuration": {
+      "exec_session_id": 18109,
+      "root_pid": 2413876,
+      "receipt_prefix": "full-gate-default",
+      "configuration": "default",
+      "source_receipt_prefix": "full-gate-default",
+      "terminal_exit_code": 0,
+      "full_gate_summary": "Build Summary: 573/573 steps succeeded; 6533/6535 tests passed (2 skipped)",
+      "summary_line": 708,
+      "argv": [
+        "taskset",
+        "-c",
+        "1-6,9-14",
+        "zig",
+        "build",
+        "-j8",
+        "test",
+        "check",
+        "check-wasm",
+        "--cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/local",
+        "--global-cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/global",
+        "--prefix",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/install-default",
+        "--summary",
+        "all"
+      ],
+      "files": {
+        "command.json": {
+          "sha256": "6cd3eeef6e9b896df6c08216347069e1effcbe7dcaa501b9100255af103bf5e8",
+          "bytes": 377
+        },
+        "command.argv": {
+          "sha256": "f33284afefb78509b0e4da0a7b96c0b5ac26109367aa8080082ff9742439f97b",
+          "bytes": 289
+        },
+        "stdout": {
+          "sha256": "f139f57c9a5d3e3ab1e04c29b56fdad84fcbb21739cb826371b46e6de416caf2",
+          "bytes": 215
+        },
+        "stderr": {
+          "sha256": "c98bfc26fff12d30f5a5e5b31638d9fd0f2bdd5b026e919f195e9508bda0e9e8",
+          "bytes": 266276
+        },
+        "exit": {
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        }
+      },
+      "status": "terminal_success",
+      "archive_receipt": "records/receipts/default/receipt.json"
+    },
+    "scope": "Original 604853a plus observer, exactly seven frozen source/build files; no Generic or rebased full-tree claim",
+    "receipt_archive": "gate-records.tar.xz",
+    "archive_sha256": "2a27181c2c7a0d7a11255128db01a1341ae4da19d0bc720ce7344d34c716571b",
+    "archive_indexed_files": 124,
+    "release_safe_space_rerun": {
+      "configuration": "ReleaseSafe",
+      "source_receipt_prefix": "full-gate-space-rerun",
+      "terminal_exit_code": 0,
+      "full_gate_summary": "Build Summary: 573/573 steps succeeded; 6533/6535 tests passed (2 skipped)",
+      "summary_line": 572,
+      "argv": [
+        "taskset",
+        "-c",
+        "1-5,7-15",
+        "zig",
+        "build",
+        "-j4",
+        "test",
+        "check",
+        "check-wasm",
+        "-Doptimize=ReleaseSafe",
+        "--cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/local",
+        "--global-cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/global",
+        "--prefix",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/install",
+        "--summary",
+        "all"
+      ],
+      "files": {
+        "command.json": {
+          "sha256": "7d3187b14ee7606692616d69439580484e1fc710cd9bc219d250b603491f6965",
+          "bytes": 397
+        },
+        "stdout": {
+          "sha256": "43cd49569f54bb7c5f182f9c499ffb2cda1b979ef5b2eb2a8fefbd0d42864c01",
+          "bytes": 215
+        },
+        "stderr": {
+          "sha256": "78f2577c528c7adc37e12592ae2c93d50d91726bc0c7e8da5c6195daff6e28bf",
+          "bytes": 263526
+        },
+        "exit": {
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        }
+      },
+      "status": "terminal_success",
+      "archive_receipt": "records/receipts/ReleaseSafe/receipt.json"
+    }
+  },
+  "commit": null,
+  "push": null,
+  "performance_claim": false,
+  "full144_timing_claim": false,
+  "goal_status": "active",
+  "parent_replay_initial_failure": "Package SHA256SUMS had not been generated; no raw/source mutation",
+  "completion_scope": "Original 604853a plus observer, exactly seven frozen source/build files; no Generic or rebased full-tree claim",
+  "current_source_snapshot_scope": "Seven files matched frozen identities at sealing; no audit or gate certification of other dependencies, later Generic pilot, or complete rebased tree",
+  "source_identity": {
+    "base_revision": "604853a",
+    "production_epoch": "8e9f46beab8d882ebae7aa49990653bcabe65f70",
+    "frozen_files": {
+      "build.zig": {
+        "bytes": 523335,
+        "sha256": "7440734c67d7ac7bb9e618a9991bb3c1bc96489ec88bdba4ccb1091e1e55daec"
+      },
+      "build/zstd_decode_coverage.zig": {
+        "bytes": 1231,
+        "sha256": "b1f6e8e31a7287764542fd1c9fa4e8e7a6d965b3843544274cbf15a8659ba3b5"
+      },
+      "src/zstd.zig": {
+        "bytes": 2569086,
+        "sha256": "4574790a06d5a7c0155ade338f11d55a86ada8fa1118d273c8b7b5ab2adc034a"
+      },
+      "src/zstd/decode/coverage.zig": {
+        "bytes": 5466,
+        "sha256": "b1986892e1942b2c8a45df185901c7d0e33b7fda90b6a87fa8825fa7290ed94d"
+      },
+      "src/zstd/decode/coverage_tests.zig": {
+        "bytes": 3303,
+        "sha256": "f5f427c35aff132836c9472deccfa5ae3cc0fcddce7b2a367c2954daea1c01d5"
+      },
+      "tools/zstd/decode_coverage.zig": {
+        "bytes": 12993,
+        "sha256": "b88622fa4bba853be116c62498854ba322b06f4d994a6498a7cb85001ff5ce4d"
+      },
+      "tools/zstd/decode_coverage/files.zig": {
+        "bytes": 2104,
+        "sha256": "84ab1d5a45e1c9eab5a344f14eb0094ed49932ac73d52173fd6b184ac5386f39"
+      }
+    },
+    "sealing_source_proof": "gate-verification/source-stability-proof.json",
+    "independent_full_source_audit": false,
+    "continuous_source_stability_independently_observed": false,
+    "Generic_pilot_gate_claim": false,
+    "rebased_tree_gate_claim": false
+  },
+  "independent_gate_replay": {
+    "complete": true,
+    "positive_exit": 0,
+    "negative_exit": 0,
+    "positive_check_exit": 0,
+    "negative_check_exit": 0,
+    "live_seven_source_check_exit": 0,
+    "indexed_members_verified": 124,
+    "negative_mutations_rejected": 12,
+    "positive_result": "gate-verification/positive.stdout",
+    "negative_result": "gate-verification/negative.stdout",
+    "independent_receipts": "gate-verification/sealing-verification.json",
+    "original_gate_commands_executed_again": false
+  },
+  "primary_positive_replay_check_exit": 0,
+  "primary_negative_replay_check_exit": 0,
+  "integration_status": "Original-stage verification sealed; commit/rebase/push and later integrated-source gates remain separate"
+}

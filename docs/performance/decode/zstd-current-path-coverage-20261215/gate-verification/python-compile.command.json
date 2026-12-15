@@ -1,0 +1,7 @@
+[
+  "/usr/bin/python3",
+  "-m",
+  "py_compile",
+  "docs/performance/decode/zstd-current-path-coverage-20261215/gate_package.py",
+  "docs/performance/decode/zstd-current-path-coverage-20261215/gate_replay.py"
+]

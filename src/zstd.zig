@@ -49,6 +49,9 @@ test "zstd ordinal retained capacity adoption" {
     try @import("zstd/encode/total_budget/ordinal_retained_tests.zig").check(@This());
 }
 const builtin = @import("builtin");
+const decode_coverage = @import("zstd/decode/coverage.zig");
+/// Diagnostic observer types; ordinary roots have no active callbacks.
+pub const DecodeCoverage = decode_coverage;
 const test_atomic_counter = if (builtin.is_test) @import("testing/atomic_counter.zig") else struct {};
 const core = @import("core.zig");
 const byte_source = @import("io/source.zig");
@@ -13966,6 +13969,14 @@ inline fn decodeLargeFourStreamHuffmanImpl(
         .four => |four| four,
         else => return false,
     };
+    if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .begin_four = .{
+        .width = huffman_tree.max_bit_count,
+        .regenerated_size = section.regenerated_size,
+        .compressed_size = section.compressed_size,
+        .sequence_count = section.sequence_count,
+        .stream_addresses = .{ @intFromPtr(streams[0].ptr), @intFromPtr(streams[1].ptr), @intFromPtr(streams[2].ptr), @intFromPtr(streams[3].ptr) },
+        .stream_lengths = .{ streams[0].len, streams[1].len, streams[2].len, streams[3].len },
+    } });
     const stream_bytes = streams[0].len + streams[1].len + streams[2].len + streams[3].len;
     const use_wide_x2 = huffman_tree.max_bit_count == 7 and
         section.regenerated_size >= 64 * 1024 and
@@ -13999,6 +14010,7 @@ inline fn decodeLargeFourStreamHuffmanImpl(
         switch (status) {
             .success => {
                 if (builtin.is_test) test_atomic_counter.add(&test_x2_huffman_decode_hits, 1);
+                if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .complete = if (use_wide_x2) .wide_x2 else .x2 });
                 return true;
             },
             .unsupported => {},
@@ -14007,9 +14019,13 @@ inline fn decodeLargeFourStreamHuffmanImpl(
         }
     }
     var lookup: CompleteHuffmanLiteralLookup = undefined;
-    if (!lookup.buildComplete(&huffman_tree)) return false;
+    if (!lookup.buildComplete(&huffman_tree)) {
+        if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .complete = .declined });
+        return false;
+    }
     if (dest.len != section.regenerated_size) return error.CorruptFrame;
     try decodeCompleteFourStreamHuffman(streams, &huffman_tree, &lookup, dest);
+    if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .complete = .x1 });
     return true;
 }
 
@@ -14035,6 +14051,11 @@ inline fn decodeCompleteFourStreamHuffman(
         dest.len,
     };
     const width = tree.max_bit_count;
+    if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .initial = .{
+        .reader_bits = .{ readers[0].remaining_bits, readers[1].remaining_bits, readers[2].remaining_bits, readers[3].remaining_bits },
+        .positions = positions,
+        .ends = ends,
+    } });
     if (readers[0].available() > 56 and
         readers[1].available() > 56 and
         readers[2].available() > 56 and
@@ -14042,8 +14063,10 @@ inline fn decodeCompleteFourStreamHuffman(
     {
         decodeFourStreamHuffmanReservoir(&readers, &positions, ends, width, lookup, dest);
     }
-    for (positions, ends, readers) |start, end, reader| {
+    for (positions, ends, readers, 0..) |start, end, reader, stream| {
+        if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .tail_begin = @intCast(stream) });
         try finishCompleteHuffmanStream(reader, tree, lookup, dest[start..end]);
+        if (comptime decode_coverage.enabled) decode_coverage.emit(.tail_end);
     }
 }
 
@@ -14059,6 +14082,7 @@ inline fn finishCompleteHuffmanStream(
     const total_bits: u6 = @as(u6, width) * 5;
     const mask = (@as(u64, 1) << width) - 1;
     while (dest.len - written >= 5 and cursor.reader.available() >= total_bits) {
+        if (comptime decode_coverage.enabled) decode_coverage.emit(.tail_batch_five);
         const bits = cursor.reader.peekBulkHuffmanFive(width);
         var consumed: u6 = 0;
         inline for (0..5) |index| {
@@ -14136,6 +14160,11 @@ inline fn decodeFourStreamHuffmanReservoirImpl(
         huffman_reservoir.Reservoir.init(readers[2]) orelse unreachable,
         huffman_reservoir.Reservoir.init(readers[3]) orelse unreachable,
     };
+    if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .begin_bulk = .{
+        .offsets = .{ reservoirs[0].byte_offset, reservoirs[1].byte_offset, reservoirs[2].byte_offset, reservoirs[3].byte_offset },
+        .initial_eight = width <= 7 and ends[3] - output_positions[3] >= 8 and reservoirs[0].canDecodeEight(width) and reservoirs[1].canDecodeEight(width) and reservoirs[2].canDecodeEight(width) and reservoirs[3].canDecodeEight(width),
+        .initial_five = ends[3] - output_positions[3] >= 5 and reservoirs[0].canDecodeFive(width) and reservoirs[1].canDecodeFive(width) and reservoirs[2].canDecodeFive(width) and reservoirs[3].canDecodeFive(width),
+    } });
     if (width <= 7) {
         while (ends[3] - output_positions[3] >= 8 and
             reservoirs[0].canDecodeEight(width) and
@@ -14143,6 +14172,7 @@ inline fn decodeFourStreamHuffmanReservoirImpl(
             reservoirs[2].canDecodeEight(width) and
             reservoirs[3].canDecodeEight(width))
         {
+            if (comptime decode_coverage.enabled) decode_coverage.emit(.batch_eight);
             for (0..4) |stream_index| {
                 var decoded: [8]u8 = undefined;
                 inline for (0..8) |symbol_index| {
@@ -14165,6 +14195,7 @@ inline fn decodeFourStreamHuffmanReservoirImpl(
         reservoirs[2].canDecodeFive(width) and
         reservoirs[3].canDecodeFive(width))
     {
+        if (comptime decode_coverage.enabled) decode_coverage.emit(.batch_five);
         inline for (0..5) |symbol_index| {
             inline for (0..4) |stream_index| {
                 // The complete 11-bit table already replicates every shorter
@@ -14182,6 +14213,10 @@ inline fn decodeFourStreamHuffmanReservoirImpl(
             output_positions[stream_index] += 5;
         }
     }
+    if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .end_bulk = .{
+        .reader_bits = .{ reservoirs[0].remainingBits(), reservoirs[1].remainingBits(), reservoirs[2].remainingBits(), reservoirs[3].remainingBits() },
+        .positions = output_positions,
+    } });
     inline for (0..4) |stream_index| {
         readers[stream_index].remaining_bits = reservoirs[stream_index].remainingBits();
         positions[stream_index] = output_positions[stream_index];
@@ -17143,6 +17178,7 @@ inline fn tryDecodeMediumSplitHuffmanSequencesImpl(
 
     var literals: [sequence_decode_policy.medium_split_literal_max + 16]u8 = undefined;
     if (!try decodeLargeFourStreamHuffman(section, literals[0..section.regenerated_size])) return false;
+    if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .sequence = .medium });
     @memset(literals[section.regenerated_size..][0..16], 0);
 
     const spec = state.spec;
@@ -17423,6 +17459,7 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
 
     var literals: [split_huffman_literal_capacity + 16]u8 = undefined;
     if (!try decodeLargeFourStreamHuffman(section, literals[0..section.regenerated_size])) return false;
+    if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .sequence = .dense });
     @memset(literals[section.regenerated_size..][0..16], 0);
     if (builtin.is_test) test_atomic_counter.add(&test_split_huffman_decode_hits, 1);
 
@@ -17628,6 +17665,7 @@ inline fn decodeAllFseSplitHuffmanSequences(
     const spec = state.spec;
     var literals: [literal_capacity + 16]u8 = undefined;
     if (!try decodeLargeFourStreamHuffman(section, literals[0..section.regenerated_size])) return false;
+    if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .sequence = if (use_wide_copies) .wide else .compact });
     @memset(literals[section.regenerated_size..][0..16], 0);
     if (builtin.is_test) test_atomic_counter.add(&test_split_huffman_decode_hits, 1);
     var literal_offset: usize = 0;
@@ -18231,6 +18269,7 @@ noinline fn tryDecodeGenericSplitHuffmanSequences(
 
     var literals: [split_wide_huffman_literal_capacity]u8 = undefined;
     if (!try decodeLargeFourStreamHuffman(section, literals[0..section.regenerated_size])) return false;
+    if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .sequence = .generic });
     var literal_offset: usize = 0;
     while (state.remaining != 0) {
         const sequence = try readModeSequence(state);

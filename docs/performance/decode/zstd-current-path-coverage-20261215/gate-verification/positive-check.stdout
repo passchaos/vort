@@ -1,0 +1,250 @@
+{
+  "CLI_frozen_source_restoration_verified": true,
+  "Generic_pilot_gate_claim": false,
+  "build_executions": 0,
+  "codec_executions": 0,
+  "complete": true,
+  "history": {
+    "full-gate": {
+      "adopted_as_success": false,
+      "argv": [
+        "taskset",
+        "-c",
+        "6",
+        "zig",
+        "build",
+        "-j2",
+        "test",
+        "check",
+        "check-wasm",
+        "-Doptimize=ReleaseSafe",
+        "--cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/local",
+        "--global-cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/global",
+        "--prefix",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/install",
+        "--summary",
+        "all"
+      ],
+      "files": {
+        "command.json": {
+          "bytes": 390,
+          "sha256": "f7aa7ad42a13cf3d27d0ea3f9104222ad04eea59e97fc8e4813abb02fc5d86f9"
+        },
+        "stderr": {
+          "bytes": 35814,
+          "sha256": "e6a0b15807c4c4d0b4181ebfbd7143e53c26a44541e5436c30d1081f1a617bb2"
+        },
+        "stdout": {
+          "bytes": 215,
+          "sha256": "43cd49569f54bb7c5f182f9c499ffb2cda1b979ef5b2eb2a8fefbd0d42864c01"
+        }
+      },
+      "full_gate_summaries": [],
+      "source_receipt_prefix": "full-gate",
+      "status": "missing_terminal_exit_receipt",
+      "terminal_exit_code": null
+    },
+    "full-gate-rerun": {
+      "adopted_as_success": false,
+      "argv": [
+        "taskset",
+        "-c",
+        "1-5,7-15",
+        "zig",
+        "build",
+        "-j8",
+        "test",
+        "check",
+        "check-wasm",
+        "-Doptimize=ReleaseSafe",
+        "--cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/local",
+        "--global-cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/global",
+        "--prefix",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/install",
+        "--summary",
+        "all"
+      ],
+      "files": {
+        "command.argv": {
+          "bytes": 304,
+          "sha256": "1f0932e3bb5f18b488cf8402ed66d1093b5eedec83d4063cc5d57458e880175a"
+        },
+        "command.json": {
+          "bytes": 397,
+          "sha256": "0fec944d78f1237e084629d6600b1a40d1c1eb8e655417fd7ce69d642024e9ed"
+        },
+        "exit": {
+          "bytes": 2,
+          "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+        },
+        "stderr": {
+          "bytes": 201847,
+          "sha256": "90579e2e78fe05ab7531a7403892efc3a63ce93ef6785fbded8f351794667032"
+        },
+        "stdout": {
+          "bytes": 215,
+          "sha256": "43cd49569f54bb7c5f182f9c499ffb2cda1b979ef5b2eb2a8fefbd0d42864c01"
+        }
+      },
+      "full_gate_summaries": [
+        "Build Summary: 568/573 steps succeeded (2 failed); 259/259 tests passed"
+      ],
+      "source_receipt_prefix": "full-gate-rerun",
+      "status": "terminal_failure",
+      "terminal_exit_code": 1
+    }
+  },
+  "independent_full_source_audit": false,
+  "indexed_members_verified": 124,
+  "observer_contract_exit": 0,
+  "performance_claim": false,
+  "primary_raw_sha256": "4abec7a0562372fa565ea727781f0ea5738adf3699e02e29148b5ed846c8afc4",
+  "primary_source_files_verified": 7,
+  "profile_capture_executions": 0,
+  "rebased_tree_gate_claim": false,
+  "receipts": {
+    "ReleaseSafe": {
+      "argv": [
+        "taskset",
+        "-c",
+        "1-5,7-15",
+        "zig",
+        "build",
+        "-j4",
+        "test",
+        "check",
+        "check-wasm",
+        "-Doptimize=ReleaseSafe",
+        "--cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/local",
+        "--global-cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/global",
+        "--prefix",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/install",
+        "--summary",
+        "all"
+      ],
+      "configuration": "ReleaseSafe",
+      "files": {
+        "command.json": {
+          "bytes": 397,
+          "sha256": "7d3187b14ee7606692616d69439580484e1fc710cd9bc219d250b603491f6965"
+        },
+        "exit": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "stderr": {
+          "bytes": 263526,
+          "sha256": "78f2577c528c7adc37e12592ae2c93d50d91726bc0c7e8da5c6195daff6e28bf"
+        },
+        "stdout": {
+          "bytes": 215,
+          "sha256": "43cd49569f54bb7c5f182f9c499ffb2cda1b979ef5b2eb2a8fefbd0d42864c01"
+        }
+      },
+      "full_gate_summary": "Build Summary: 573/573 steps succeeded; 6533/6535 tests passed (2 skipped)",
+      "source_receipt_prefix": "full-gate-space-rerun",
+      "summary_line": 572,
+      "terminal_exit_code": 0
+    },
+    "default": {
+      "argv": [
+        "taskset",
+        "-c",
+        "1-6,9-14",
+        "zig",
+        "build",
+        "-j8",
+        "test",
+        "check",
+        "check-wasm",
+        "--cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/local",
+        "--global-cache-dir",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/global",
+        "--prefix",
+        "/dev/shm/vort-zstd-decode-coverage-cache-20261215/install-default",
+        "--summary",
+        "all"
+      ],
+      "configuration": "default",
+      "files": {
+        "command.argv": {
+          "bytes": 289,
+          "sha256": "f33284afefb78509b0e4da0a7b96c0b5ac26109367aa8080082ff9742439f97b"
+        },
+        "command.json": {
+          "bytes": 377,
+          "sha256": "6cd3eeef6e9b896df6c08216347069e1effcbe7dcaa501b9100255af103bf5e8"
+        },
+        "exit": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "stderr": {
+          "bytes": 266276,
+          "sha256": "c98bfc26fff12d30f5a5e5b31638d9fd0f2bdd5b026e919f195e9508bda0e9e8"
+        },
+        "stdout": {
+          "bytes": 215,
+          "sha256": "f139f57c9a5d3e3ab1e04c29b56fdad84fcbb21739cb826371b46e6de416caf2"
+        }
+      },
+      "full_gate_summary": "Build Summary: 573/573 steps succeeded; 6533/6535 tests passed (2 skipped)",
+      "source_receipt_prefix": "full-gate-default",
+      "summary_line": 708,
+      "terminal_exit_code": 0
+    }
+  },
+  "schema": "vort.zstd-current-path-gate-replay.v1",
+  "source_scope": {
+    "Generic_pilot_gate_claim": false,
+    "base_revision": "604853a",
+    "checked_files": {
+      "build.zig": {
+        "bytes": 523335,
+        "sha256": "7440734c67d7ac7bb9e618a9991bb3c1bc96489ec88bdba4ccb1091e1e55daec"
+      },
+      "build/zstd_decode_coverage.zig": {
+        "bytes": 1231,
+        "sha256": "b1f6e8e31a7287764542fd1c9fa4e8e7a6d965b3843544274cbf15a8659ba3b5"
+      },
+      "src/zstd.zig": {
+        "bytes": 2569086,
+        "sha256": "4574790a06d5a7c0155ade338f11d55a86ada8fa1118d273c8b7b5ab2adc034a"
+      },
+      "src/zstd/decode/coverage.zig": {
+        "bytes": 5466,
+        "sha256": "b1986892e1942b2c8a45df185901c7d0e33b7fda90b6a87fa8825fa7290ed94d"
+      },
+      "src/zstd/decode/coverage_tests.zig": {
+        "bytes": 3303,
+        "sha256": "f5f427c35aff132836c9472deccfa5ae3cc0fcddce7b2a367c2954daea1c01d5"
+      },
+      "tools/zstd/decode_coverage.zig": {
+        "bytes": 12993,
+        "sha256": "b88622fa4bba853be116c62498854ba322b06f4d994a6498a7cb85001ff5ce4d"
+      },
+      "tools/zstd/decode_coverage/files.zig": {
+        "bytes": 2104,
+        "sha256": "84ab1d5a45e1c9eab5a344f14eb0094ed49932ac73d52173fd6b184ac5386f39"
+      }
+    },
+    "checked_worktree": "/home/passchaos/project-z/vort-zstd-decode-coverage-20261215",
+    "current_seven_files_match_frozen": true,
+    "full_program_byte_identity_claim": false,
+    "full_source_dependency_audit": false,
+    "production_epoch": "8e9f46beab8d882ebae7aa49990653bcabe65f70",
+    "rebased_tree_gate_claim": false,
+    "schema": "vort.zstd-current-path-gate-source-scope.v1",
+    "scope": "Original 604853a plus observer stage; exactly seven frozen source/build files. Temporal stability is a recorded producer receipt, not continuous independent observation. Other dependencies, later Generic pilot and rebased full tree are outside this gate identity.",
+    "source_stability_receipt_verified": true
+  },
+  "temporal_stability_independently_observed": false,
+  "terminal_gate_successes": 2
+}

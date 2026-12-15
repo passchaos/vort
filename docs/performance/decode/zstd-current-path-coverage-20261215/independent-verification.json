@@ -1,0 +1,132 @@
+{
+  "all_eight_batches": 15792,
+  "all_five_batches": 4342530,
+  "all_negative_mutations_rejected": true,
+  "commands": [
+    {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-current-path-coverage-independent-l3a_s0eb/replay.py"
+      ],
+      "exit_code": 0,
+      "label": "positive",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "3302e532859f2993a3944b27bfa5895a872b63c5538399b4d583945deee416b7"
+    },
+    {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-current-path-coverage-independent-l3a_s0eb/replay.py",
+        "--negative-tests"
+      ],
+      "exit_code": 0,
+      "label": "negative",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "68947f4e5da9a4093e88f9b7344015d692541d25e205a1fe38327b2dcf923fb7"
+    },
+    {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-current-path-coverage-independent-l3a_s0eb/replay.py",
+        "--check",
+        "/dev/shm/vort-zstd-current-path-coverage-independent-l3a_s0eb/expected-positive.json"
+      ],
+      "exit_code": 0,
+      "label": "positive-check",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "3302e532859f2993a3944b27bfa5895a872b63c5538399b4d583945deee416b7"
+    },
+    {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-current-path-coverage-independent-l3a_s0eb/replay.py",
+        "--negative-tests",
+        "--check",
+        "/dev/shm/vort-zstd-current-path-coverage-independent-l3a_s0eb/expected-negative.json"
+      ],
+      "exit_code": 0,
+      "label": "negative-check",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "68947f4e5da9a4093e88f9b7344015d692541d25e205a1fe38327b2dcf923fb7"
+    }
+  ],
+  "complete": true,
+  "diagnostic_reports": 144,
+  "fixed7_all_eight_batches": 0,
+  "full144_timing_claim": false,
+  "goal_status": "active",
+  "independent_directory": "/dev/shm/vort-zstd-current-path-coverage-independent-l3a_s0eb",
+  "independent_full_source_audit": false,
+  "indexed_members": 969,
+  "input_identities": {
+    "archive_support.py": {
+      "bytes": 7487,
+      "sha256": "ca35c35760bcf893316033b611f0cb890540a77434b45950d1dc23dab69c8592"
+    },
+    "attribution_replay.py": {
+      "bytes": 8261,
+      "sha256": "61c9e2a3242175357bd6dcfce365ba07bd01f7421afd73fcd5fe18d96a0a0343"
+    },
+    "benchmark_support.py": {
+      "bytes": 10750,
+      "sha256": "e7b7bcb37ffc353ab770d5ed5c73118eacf8784490798c9b47f5c61900a38c64"
+    },
+    "coverage_replay.py": {
+      "bytes": 14601,
+      "sha256": "17623a3daa01ec0e92e12b91055c3ecb78780b0f532581435b1e39bd7fa0f8c6"
+    },
+    "mapping_kernel.py": {
+      "bytes": 5227,
+      "sha256": "d9a3958c92a15e35b9dd63835e6591333e9542316466e6601535335ffc537a80"
+    },
+    "negative_replay.py": {
+      "bytes": 6400,
+      "sha256": "637b8984f79f9208de840d28e7b731a344faa99f0a18f4d839745070b06cff26"
+    },
+    "profile_audit.py": {
+      "bytes": 12681,
+      "sha256": "1735f5235b58cb14205009af7d006a8fa105ca1951fde006f48f245958b02a80"
+    },
+    "raw.tar.xz": {
+      "bytes": 8256792,
+      "sha256": "4abec7a0562372fa565ea727781f0ea5738adf3699e02e29148b5ed846c8afc4"
+    },
+    "replay.py": {
+      "bytes": 8007,
+      "sha256": "5704654683a78a00bff74c3a8a8a8762700bc1035e5c0486e0951cb081f8a6e1"
+    }
+  },
+  "mapping_kernel_reused": true,
+  "negative_check_equal": true,
+  "negative_mutations": 29,
+  "new_build_codec_profile_sampling_executions": 0,
+  "omitted_original_payloads_independently_authenticated": false,
+  "original_inputs_unchanged": true,
+  "performance_claim": false,
+  "positive_check_equal": true,
+  "profile_target_IPs_verified": 29100,
+  "raw_members": 970,
+  "schema": "vort.zstd-current-path-coverage-independent-verification.v1",
+  "uncompressed_bytes": 97567370,
+  "unsized_target_samples_retained": 3
+}

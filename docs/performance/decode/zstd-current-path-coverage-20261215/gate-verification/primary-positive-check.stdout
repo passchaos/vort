@@ -1,0 +1,1425 @@
+{
+  "adopted": false,
+  "build_executions": 0,
+  "codec_executions": 0,
+  "complete_replay": true,
+  "diagnostic_coverage": {
+    "all_eight_batches": 15792,
+    "all_five_batches": 4342530,
+    "cold_prepared_counts_equal": true,
+    "complete": true,
+    "eight_active_rows": 28,
+    "eight_active_wires": 14,
+    "fixed7": {
+      "dickens-1048576-L3-prepared": {
+        "eight_batches": 0,
+        "five_batches": 2142,
+        "key": "dickens-1048576-L3-prepared",
+        "lifecycle": "prepared",
+        "record_count": 8,
+        "sequence_paths": {
+          "compact": 0,
+          "dense": 7,
+          "generic": 0,
+          "medium": 0,
+          "wide": 1
+        },
+        "widths": {
+          "11": 8
+        }
+      },
+      "mozilla-full-L3-prepared": {
+        "eight_batches": 0,
+        "five_batches": 451678,
+        "key": "mozilla-full-L3-prepared",
+        "lifecycle": "prepared",
+        "record_count": 942,
+        "sequence_paths": {
+          "compact": 0,
+          "dense": 468,
+          "generic": 38,
+          "medium": 253,
+          "wide": 183
+        },
+        "widths": {
+          "10": 241,
+          "11": 483,
+          "8": 5,
+          "9": 213
+        }
+      },
+      "nci-65536-L19-cold": {
+        "eight_batches": 0,
+        "five_batches": 105,
+        "key": "nci-65536-L19-cold",
+        "lifecycle": "cold",
+        "record_count": 1,
+        "sequence_paths": {
+          "compact": 0,
+          "dense": 0,
+          "generic": 0,
+          "medium": 1,
+          "wide": 0
+        },
+        "widths": {
+          "9": 1
+        }
+      },
+      "sao-full-L3-cold": {
+        "eight_batches": 0,
+        "five_batches": 222417,
+        "key": "sao-full-L3-cold",
+        "lifecycle": "cold",
+        "record_count": 306,
+        "sequence_paths": {
+          "compact": 0,
+          "dense": 82,
+          "generic": 115,
+          "medium": 0,
+          "wide": 109
+        },
+        "widths": {
+          "10": 76,
+          "11": 2,
+          "9": 228
+        }
+      },
+      "sao-full-L3-prepared": {
+        "eight_batches": 0,
+        "five_batches": 222417,
+        "key": "sao-full-L3-prepared",
+        "lifecycle": "prepared",
+        "record_count": 306,
+        "sequence_paths": {
+          "compact": 0,
+          "dense": 82,
+          "generic": 115,
+          "medium": 0,
+          "wide": 109
+        },
+        "widths": {
+          "10": 76,
+          "11": 2,
+          "9": 228
+        }
+      },
+      "x-ray-65536-L3-prepared": {
+        "eight_batches": 0,
+        "five_batches": 2851,
+        "key": "x-ray-65536-L3-prepared",
+        "lifecycle": "prepared",
+        "record_count": 1,
+        "sequence_paths": {
+          "compact": 0,
+          "dense": 0,
+          "generic": 0,
+          "medium": 0,
+          "wide": 1
+        },
+        "widths": {
+          "10": 1
+        }
+      },
+      "xml-65536-L19-cold": {
+        "eight_batches": 0,
+        "five_batches": 147,
+        "key": "xml-65536-L19-cold",
+        "lifecycle": "cold",
+        "record_count": 1,
+        "sequence_paths": {
+          "compact": 0,
+          "dense": 1,
+          "generic": 0,
+          "medium": 0,
+          "wide": 0
+        },
+        "widths": {
+          "9": 1
+        }
+      }
+    },
+    "performance_claim": false,
+    "reports": 144,
+    "schema": "vort.zstd-current-path-coverage-summary.v1"
+  },
+  "full144_timing_claim": false,
+  "goal_status": "active",
+  "independent_full_source_audit": false,
+  "mapping_kernel_reused": true,
+  "performance_claim": false,
+  "profile_attribution": {
+    "identities": {
+      "libzstd": "8e36d14e2cae38855a61a5ffdbd645d3bf24ec5c6e29ea7216ec3e112c676e2b",
+      "native": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c"
+    },
+    "machine_ranges": [
+      {
+        "code_sha256": "59b5ba96a682fdc23cbf63c2ad199aa53e0936b5657b494b3ce25f8d2ddc17f1",
+        "end": 19605292,
+        "function": "zstd.decodeFourStreamHuffmanReservoirNative",
+        "name": "eight_guards",
+        "role": "native",
+        "start": 19605248
+      },
+      {
+        "code_sha256": "289c69857c3eb0606048070a4fe7103e3eb5ffd100b053f4a318bc897ea7237c",
+        "end": 19606469,
+        "function": "zstd.decodeFourStreamHuffmanReservoirNative",
+        "name": "eight_body_and_refill",
+        "role": "native",
+        "start": 19605292
+      },
+      {
+        "code_sha256": "42b3f28eedd82962aa1b840729454d699ddd0b29190ded10de37ebbbfcad0a8c",
+        "end": 19606636,
+        "function": "zstd.decodeFourStreamHuffmanReservoirNative",
+        "name": "five_guards",
+        "role": "native",
+        "start": 19606592
+      },
+      {
+        "code_sha256": "1317d843b0d47e95ecd4e9fb7f08261b3b0b7a9c7cb5c0c1ec04c0e5adae77e5",
+        "end": 19607365,
+        "function": "zstd.decodeFourStreamHuffmanReservoirNative",
+        "name": "five_body_and_refill",
+        "role": "native",
+        "start": 19606636
+      },
+      {
+        "aliases": [
+          "HUF_decompress4X1_usingDTable_internal_fast_asm_loop",
+          "_HUF_decompress4X1_usingDTable_internal_fast_asm_loop"
+        ],
+        "code_sha256": "2ad5e86209996d34c689f686461158e32c45f792f0cb3f37fd7c8f15e8d48560",
+        "end": 678653,
+        "endpoint": "last disassembled return, excludes alignment padding",
+        "function": "HUF_decompress4X1_usingDTable_internal_fast_asm_loop",
+        "name": "HUF_decompress4X1_usingDTable_internal_fast_asm_loop",
+        "role": "libzstd",
+        "start": 677504
+      },
+      {
+        "aliases": [
+          "HUF_decompress4X2_usingDTable_internal_fast_asm_loop",
+          "_HUF_decompress4X2_usingDTable_internal_fast_asm_loop"
+        ],
+        "code_sha256": "00933a9b47d97b4ac90e7845469b6a4b0e3d76357432bf6e86f65d7bd215c425",
+        "end": 679922,
+        "endpoint": "last disassembled return, excludes alignment padding",
+        "function": "HUF_decompress4X2_usingDTable_internal_fast_asm_loop",
+        "name": "HUF_decompress4X2_usingDTable_internal_fast_asm_loop",
+        "role": "libzstd",
+        "start": 678653
+      }
+    ],
+    "performance_claim": false,
+    "rows": {
+      "nci-64k-L19-cold": {
+        "dso": [
+          {
+            "fraction": 0.6407004563374262,
+            "name": "/tmp/vort-zstd-native-generic-grouped.EokMTQ/baseline/bin/vort-decode-compare",
+            "period": 966924288,
+            "samples": 201
+          },
+          {
+            "fraction": 0.35605920414377973,
+            "name": "/home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib/libzstd.so.1.6.0",
+            "period": 537352969,
+            "samples": 110
+          },
+          {
+            "fraction": 0.0031743574446719855,
+            "name": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+            "period": 4790637,
+            "samples": 5
+          },
+          {
+            "fraction": 6.598207412198982e-05,
+            "name": "[unknown]",
+            "period": 99578,
+            "samples": 1
+          }
+        ],
+        "mapped_target_samples": 311,
+        "native_zstd_symbol_self_period": 816354587,
+        "period": 1509167472,
+        "profile": "nci-64k-L19-cold-11",
+        "samples": 317,
+        "sibling_busy": 0.00980392156862745,
+        "targets": {
+          "libzstd": {
+            "functions": [
+              {
+                "fraction": 0.781110209144485,
+                "name": "ZSTD_decompressSequences_default.constprop.0",
+                "period": 419731890,
+                "samples": 86
+              },
+              {
+                "fraction": 0.10941888180020459,
+                "name": "ZSTD_buildFSETable_body_default.constprop.0",
+                "period": 58796561,
+                "samples": 12
+              },
+              {
+                "fraction": 0.02738280394613396,
+                "name": "FSE_readNCount_body_default",
+                "period": 14714231,
+                "samples": 3
+              },
+              {
+                "fraction": 0.027315609751474176,
+                "name": "HUF_decompress4X1_usingDTable_internal_fast_asm_loop",
+                "period": 14678124,
+                "samples": 3
+              },
+              {
+                "fraction": 0.01849057058061961,
+                "name": "ZSTD_safecopy",
+                "period": 9935963,
+                "samples": 2
+              },
+              {
+                "fraction": 0.018336001787309375,
+                "name": "FSE_decompress_wksp_bmi2",
+                "period": 9852905,
+                "samples": 2
+              },
+              {
+                "fraction": 0.009052427883765913,
+                "name": "HUF_readStats_wksp",
+                "period": 4864349,
+                "samples": 1
+              },
+              {
+                "fraction": 0.008893495106007314,
+                "name": "HUF_decompress4X1_usingDTable_internal",
+                "period": 4778946,
+                "samples": 1
+              }
+            ],
+            "machine_ranges": [
+              {
+                "fraction": 0.027315609751474176,
+                "name": "HUF_decompress4X1_usingDTable_internal_fast_asm_loop",
+                "period": 14678124,
+                "samples": 3
+              }
+            ],
+            "no_sized_function_samples": 0,
+            "period": 537352969,
+            "samples": 110
+          },
+          "native": {
+            "functions": [
+              {
+                "fraction": 0.6398343445066094,
+                "name": "zstd.tryDecodeMediumSplitHuffmanSequencesNative",
+                "period": 618671368,
+                "samples": 128
+              },
+              {
+                "fraction": 0.12602976314935632,
+                "name": "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+                "period": 121861239,
+                "samples": 26
+              },
+              {
+                "fraction": 0.07952984525712938,
+                "name": "zstd.sequence.large.fse_table.buildNoLowProbabilityAssumeValid__anon_56779",
+                "period": 76899339,
+                "samples": 16
+              },
+              {
+                "fraction": 0.04988919566782048,
+                "name": "zstd.decodeFourStreamHuffmanReservoirNative",
+                "period": 48239075,
+                "samples": 10
+              },
+              {
+                "fraction": 0.019853282452658796,
+                "name": "zstd.decodeLinearZstdHuffmanTree",
+                "period": 19196621,
+                "samples": 4
+              },
+              {
+                "fraction": 0.01973823621648441,
+                "name": "compiler_rt.memcpy.memcpyFast",
+                "period": 19085380,
+                "samples": 4
+              },
+              {
+                "fraction": 0.015028679267181672,
+                "name": "zstd.decodeLargeFourStreamHuffmanNative",
+                "period": 14531595,
+                "samples": 3
+              },
+              {
+                "fraction": 0.010071564155393313,
+                "name": "zstd.sequence.normalized_counts.parse",
+                "period": 9738440,
+                "samples": 2
+              },
+              {
+                "fraction": 0.010047682244175874,
+                "name": "zstd.readUngroupedSequenceFields",
+                "period": 9715348,
+                "samples": 2
+              },
+              {
+                "fraction": 0.0051447782021171035,
+                "name": "zstd.buildFseTable",
+                "period": 4974611,
+                "samples": 1
+              },
+              {
+                "fraction": 0.005091796804673914,
+                "name": "zstd.readInitialSequenceState",
+                "period": 4923382,
+                "samples": 1
+              },
+              {
+                "fraction": 0.005040158842302242,
+                "name": "mem.swap__anon_14407",
+                "period": 4873452,
+                "samples": 1
+              },
+              {
+                "fraction": 0.0049121012461319,
+                "name": "compiler_rt.memset",
+                "period": 4749630,
+                "samples": 1
+              },
+              {
+                "fraction": 0.0049020311712347844,
+                "name": "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_55463",
+                "period": 4739893,
+                "samples": 1
+              },
+              {
+                "fraction": 0.00488654081673042,
+                "name": "zstd.parseLiteralsSection",
+                "period": 4724915,
+                "samples": 1
+              }
+            ],
+            "machine_ranges": [
+              {
+                "fraction": 0.04988919566782048,
+                "name": "five_body_and_refill",
+                "period": 48239075,
+                "samples": 10
+              }
+            ],
+            "no_sized_function_samples": 0,
+            "period": 966924288,
+            "samples": 201
+          }
+        },
+        "unmapped_target_samples": 0
+      },
+      "sao-full-L3-cold": {
+        "dso": [
+          {
+            "fraction": 0.6077462013749603,
+            "name": "/tmp/vort-zstd-native-generic-grouped.EokMTQ/baseline/bin/vort-decode-compare",
+            "period": 41097718680,
+            "samples": 8519
+          },
+          {
+            "fraction": 0.38977235937058186,
+            "name": "/home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib/libzstd.so.1.6.0",
+            "period": 26357638663,
+            "samples": 5482
+          },
+          {
+            "fraction": 0.0023368082288665825,
+            "name": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+            "period": 158022357,
+            "samples": 33
+          },
+          {
+            "fraction": 0.0001446137238266643,
+            "name": "[unknown]",
+            "period": 9779237,
+            "samples": 3
+          },
+          {
+            "fraction": 1.730176463431628e-08,
+            "name": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+            "period": 1170,
+            "samples": 4
+          }
+        ],
+        "mapped_target_samples": 14001,
+        "native_zstd_symbol_self_period": 37775057281,
+        "period": 67623160107,
+        "profile": "sao-full-L3-cold-11",
+        "samples": 14041,
+        "sibling_busy": 0.0033377837116154874,
+        "targets": {
+          "libzstd": {
+            "functions": [
+              {
+                "fraction": 0.5078164913456079,
+                "name": "ZSTD_decompressSequences_default.constprop.0",
+                "period": 13384843586,
+                "samples": 2783
+              },
+              {
+                "fraction": 0.3589103808179784,
+                "name": "HUF_decompress4X1_usingDTable_internal_fast_asm_loop",
+                "period": 9460030130,
+                "samples": 1969
+              },
+              {
+                "fraction": 0.05460960480578085,
+                "name": "ZSTD_buildFSETable_body_default.constprop.0",
+                "period": 1439380231,
+                "samples": 299
+              },
+              {
+                "fraction": 0.017891019147400624,
+                "name": "FSE_decompress_wksp_bmi2",
+                "period": 471565018,
+                "samples": 98
+              },
+              {
+                "fraction": 0.015841096630030086,
+                "name": "HUF_readDTableX1_wksp",
+                "period": 417533901,
+                "samples": 87
+              },
+              {
+                "fraction": 0.014042125690096764,
+                "name": "FSE_readNCount_body_default",
+                "period": 370117275,
+                "samples": 77
+              },
+              {
+                "fraction": 0.008570167870048852,
+                "name": "HUF_readStats_wksp",
+                "period": 225889388,
+                "samples": 47
+              },
+              {
+                "fraction": 0.008233574288452563,
+                "name": "ZSTD_decompressSequencesSplitLitBuffer_default.constprop.0",
+                "period": 217017576,
+                "samples": 45
+              },
+              {
+                "fraction": 0.003683293417944979,
+                "name": "FSE_buildDTable_internal",
+                "period": 97082917,
+                "samples": 20
+              },
+              {
+                "fraction": 0.0027183915796137113,
+                "name": "HUF_DecompressFastArgs_init",
+                "period": 71650383,
+                "samples": 15
+              },
+              {
+                "fraction": 0.00255717508923193,
+                "name": "HUF_decompress4X1_usingDTable_internal",
+                "period": 67401097,
+                "samples": 14
+              },
+              {
+                "fraction": 0.0010945475567391498,
+                "name": "ZSTD_buildSeqTable.constprop.0",
+                "period": 28849689,
+                "samples": 6
+              },
+              {
+                "fraction": 0.0009345136836774763,
+                "name": "ZSTD_decodeSeqHeaders",
+                "period": 24631574,
+                "samples": 5
+              },
+              {
+                "fraction": 0.0009198116458752821,
+                "name": "ZSTD_decodeLiteralsBlock",
+                "period": 24244063,
+                "samples": 5
+              },
+              {
+                "fraction": 0.0005524347300670786,
+                "name": "ZSTD_decompressMultiFrame",
+                "period": 14560875,
+                "samples": 3
+              },
+              {
+                "fraction": 0.00037040912977174764,
+                "name": "ZSTD_getcBlockSize",
+                "period": 9763110,
+                "samples": 2
+              },
+              {
+                "fraction": 0.00035507653472531406,
+                "name": "<no-sized-ELF-function>",
+                "period": 9358979,
+                "samples": 2
+              },
+              {
+                "fraction": 0.00035458035977704915,
+                "name": "ZSTD_initFseState",
+                "period": 9345901,
+                "samples": 2
+              },
+              {
+                "fraction": 0.00018709638837725498,
+                "name": "ZSTD_safecopy",
+                "period": 4931419,
+                "samples": 1
+              },
+              {
+                "fraction": 0.00017932095740559928,
+                "name": "ZSTD_decompressBlock_internal",
+                "period": 4726477,
+                "samples": 1
+              },
+              {
+                "fraction": 0.00017888833139741264,
+                "name": "HUF_decompress4X_hufOnly_wksp",
+                "period": 4715074,
+                "samples": 1
+              }
+            ],
+            "machine_ranges": [
+              {
+                "fraction": 0.3589103808179784,
+                "name": "HUF_decompress4X1_usingDTable_internal_fast_asm_loop",
+                "period": 9460030130,
+                "samples": 1969
+              }
+            ],
+            "no_sized_function_samples": 2,
+            "period": 26357638663,
+            "samples": 5482
+          },
+          "native": {
+            "functions": [
+              {
+                "fraction": 0.2801498917895654,
+                "name": "zstd.decodeFourStreamHuffmanReservoirNative",
+                "period": 11513521441,
+                "samples": 2384
+              },
+              {
+                "fraction": 0.2129509484247606,
+                "name": "zstd.tryDecodeAllFseSplitWideHuffmanSequences__anon_57625",
+                "period": 8751798171,
+                "samples": 1812
+              },
+              {
+                "fraction": 0.1517767339002088,
+                "name": "zstd.readModeSequence",
+                "period": 6237677512,
+                "samples": 1292
+              },
+              {
+                "fraction": 0.10455615678957682,
+                "name": "zstd.tryDecodeAllFseSplitDenseHuffmanSequencesNative__anon_57624",
+                "period": 4297019518,
+                "samples": 891
+              },
+              {
+                "fraction": 0.05977785404900241,
+                "name": "compiler_rt.memcpy.memcpyFast",
+                "period": 2456733429,
+                "samples": 509
+              },
+              {
+                "fraction": 0.03691978113954037,
+                "name": "zstd.sequence.large.fse_table.buildNoLowProbabilityAssumeValid__anon_56779",
+                "period": 1517318779,
+                "samples": 314
+              },
+              {
+                "fraction": 0.03030224104886982,
+                "name": "zstd.tryDecodeGenericSplitHuffmanSequences",
+                "period": 1245352978,
+                "samples": 258
+              },
+              {
+                "fraction": 0.029842648141850583,
+                "name": "zstd.decodeLinearZstdHuffmanTree",
+                "period": 1226464758,
+                "samples": 254
+              },
+              {
+                "fraction": 0.018191992281163766,
+                "name": "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_55463",
+                "period": 747649381,
+                "samples": 155
+              },
+              {
+                "fraction": 0.011299180512079947,
+                "name": "zstd.sequence.normalized_counts.parse",
+                "period": 464370542,
+                "samples": 96
+              },
+              {
+                "fraction": 0.011216988528960362,
+                "name": "compiler_rt.memset",
+                "period": 460992639,
+                "samples": 100
+              },
+              {
+                "fraction": 0.009725734684015799,
+                "name": "zstd.decodeLargeFourStreamHuffmanNative",
+                "period": 399705508,
+                "samples": 83
+              },
+              {
+                "fraction": 0.008928083669485082,
+                "name": "zstd.sequence.small.compact_no_low.buildAssumeValid__anon_56765",
+                "period": 366923871,
+                "samples": 76
+              },
+              {
+                "fraction": 0.006920139514663688,
+                "name": "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+                "period": 284401947,
+                "samples": 61
+              },
+              {
+                "fraction": 0.006220637257036185,
+                "name": "zstd.sequence.fse_builder.buildMapped__anon_56796",
+                "period": 255654000,
+                "samples": 53
+              },
+              {
+                "fraction": 0.006091661874210873,
+                "name": "zstd.readHuffmanLiteralSymbolFromCursor",
+                "period": 250353406,
+                "samples": 52
+              },
+              {
+                "fraction": 0.0031849892939118246,
+                "name": "zstd.buildFseTable",
+                "period": 130895794,
+                "samples": 27
+              },
+              {
+                "fraction": 0.0028148076271760593,
+                "name": "mem.eqlBytes",
+                "period": 115682172,
+                "samples": 24
+              },
+              {
+                "fraction": 0.0021053639904861014,
+                "name": "zstd.readFseSequenceTableInto__anon_56619",
+                "period": 86525657,
+                "samples": 18
+              },
+              {
+                "fraction": 0.001417177421780921,
+                "name": "zstd.nextBlockMayUsePreviousSequenceTables",
+                "period": 58242759,
+                "samples": 12
+              },
+              {
+                "fraction": 0.0009383904809968883,
+                "name": "zstd.parseLiteralsSection",
+                "period": 38565708,
+                "samples": 8
+              },
+              {
+                "fraction": 0.0008127989842963225,
+                "name": "zstd.decodeLiteralOnlyCompressedBlockIntoBuffer__anon_55145",
+                "period": 33404184,
+                "samples": 7
+              },
+              {
+                "fraction": 0.0007116721788801733,
+                "name": "zstd.readInitialSequenceState",
+                "period": 29248103,
+                "samples": 6
+              },
+              {
+                "fraction": 0.0007037112747105893,
+                "name": "zstd.parseLiteralsHeader",
+                "period": 28920928,
+                "samples": 6
+              },
+              {
+                "fraction": 0.0006941647107503145,
+                "name": "zstd.decodeRawOrRleFrameIntoWithOptionsInternal",
+                "period": 28528586,
+                "samples": 6
+              },
+              {
+                "fraction": 0.0005962520496770308,
+                "name": "zstd.readUngroupedSequenceFields",
+                "period": 24504599,
+                "samples": 5
+              },
+              {
+                "fraction": 0.0005871425416063994,
+                "name": "zstd.parseSequenceModeSpecInto",
+                "period": 24130219,
+                "samples": 5
+              },
+              {
+                "fraction": 0.0003390113477705084,
+                "name": "zstd.sequence.bit_reader.Reader.readSmall",
+                "period": 13932593,
+                "samples": 3
+              },
+              {
+                "fraction": 0.00011804090727694864,
+                "name": "mem.swap__anon_14407",
+                "period": 4851212,
+                "samples": 1
+              },
+              {
+                "fraction": 0.00010580358568944294,
+                "name": "zstd.readHuffmanLiteralSymbolFromCursorCold",
+                "period": 4348286,
+                "samples": 1
+              }
+            ],
+            "machine_ranges": [
+              {
+                "fraction": 0.2718328742037124,
+                "name": "five_body_and_refill",
+                "period": 11171710992,
+                "samples": 2313
+              },
+              {
+                "fraction": 0.0073904478583092,
+                "name": "five_guards",
+                "period": 303730547,
+                "samples": 63
+              }
+            ],
+            "no_sized_function_samples": 0,
+            "period": 41097718680,
+            "samples": 8519
+          }
+        },
+        "unmapped_target_samples": 0
+      },
+      "sao-full-L3-prepared": {
+        "dso": [
+          {
+            "fraction": 0.6090501234330045,
+            "name": "/tmp/vort-zstd-native-generic-grouped.EokMTQ/baseline/bin/vort-decode-compare",
+            "period": 41209005707,
+            "samples": 8521
+          },
+          {
+            "fraction": 0.38787309992915947,
+            "name": "/home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib/libzstd.so.1.6.0",
+            "period": 26243923404,
+            "samples": 5440
+          },
+          {
+            "fraction": 0.0028168177379394046,
+            "name": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+            "period": 190589007,
+            "samples": 40
+          },
+          {
+            "fraction": 0.00018949753448998483,
+            "name": "[unknown]",
+            "period": 12821613,
+            "samples": 4
+          },
+          {
+            "fraction": 7.046136540666107e-05,
+            "name": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+            "period": 4767494,
+            "samples": 5
+          }
+        ],
+        "mapped_target_samples": 13961,
+        "native_zstd_symbol_self_period": 37999275114,
+        "period": 67661107225,
+        "profile": "sao-full-L3-prepared-11",
+        "samples": 14010,
+        "sibling_busy": 0.0033377837116154874,
+        "targets": {
+          "libzstd": {
+            "functions": [
+              {
+                "fraction": 0.5104445418385203,
+                "name": "ZSTD_decompressSequences_default.constprop.0",
+                "period": 13396067458,
+                "samples": 2777
+              },
+              {
+                "fraction": 0.3616475065063408,
+                "name": "HUF_decompress4X1_usingDTable_internal_fast_asm_loop",
+                "period": 9491049460,
+                "samples": 1967
+              },
+              {
+                "fraction": 0.056868617318572325,
+                "name": "ZSTD_buildFSETable_body_default.constprop.0",
+                "period": 1492455637,
+                "samples": 309
+              },
+              {
+                "fraction": 0.014687626315097745,
+                "name": "HUF_readDTableX1_wksp",
+                "period": 385460940,
+                "samples": 80
+              },
+              {
+                "fraction": 0.013598595701799892,
+                "name": "FSE_decompress_wksp_bmi2",
+                "period": 356880504,
+                "samples": 74
+              },
+              {
+                "fraction": 0.01124722852814801,
+                "name": "FSE_readNCount_body_default",
+                "period": 295171404,
+                "samples": 61
+              },
+              {
+                "fraction": 0.010486847250821217,
+                "name": "HUF_readStats_wksp",
+                "period": 275216016,
+                "samples": 57
+              },
+              {
+                "fraction": 0.006258596036557766,
+                "name": "ZSTD_decompressSequencesSplitLitBuffer_default.constprop.0",
+                "period": 164250115,
+                "samples": 34
+              },
+              {
+                "fraction": 0.004398182551561909,
+                "name": "FSE_buildDTable_internal",
+                "period": 115425566,
+                "samples": 24
+              },
+              {
+                "fraction": 0.004196755542397787,
+                "name": "HUF_decompress4X1_usingDTable_internal",
+                "period": 110139331,
+                "samples": 23
+              },
+              {
+                "fraction": 0.0014446954602154196,
+                "name": "HUF_decompress4X_hufOnly_wksp",
+                "period": 37914477,
+                "samples": 8
+              },
+              {
+                "fraction": 0.0014246819511103005,
+                "name": "HUF_DecompressFastArgs_init",
+                "period": 37389244,
+                "samples": 8
+              },
+              {
+                "fraction": 0.000924716728760957,
+                "name": "ZSTD_decompressBlock_internal",
+                "period": 24268195,
+                "samples": 5
+              },
+              {
+                "fraction": 0.000723656471162592,
+                "name": "ZSTD_buildSeqTable.constprop.0",
+                "period": 18991585,
+                "samples": 4
+              },
+              {
+                "fraction": 0.0005550806476511694,
+                "name": "ZSTD_decompressMultiFrame",
+                "period": 14567494,
+                "samples": 3
+              },
+              {
+                "fraction": 0.0005540747004993812,
+                "name": "ZSTD_decodeLiteralsBlock",
+                "period": 14541094,
+                "samples": 3
+              },
+              {
+                "fraction": 0.00035713737826911394,
+                "name": "ZSTD_initFseState",
+                "period": 9372686,
+                "samples": 2
+              },
+              {
+                "fraction": 0.0001814590725133028,
+                "name": "ZSTD_decodeSeqHeaders",
+                "period": 4762198,
+                "samples": 1
+              }
+            ],
+            "machine_ranges": [
+              {
+                "fraction": 0.3616475065063408,
+                "name": "HUF_decompress4X1_usingDTable_internal_fast_asm_loop",
+                "period": 9491049460,
+                "samples": 1967
+              }
+            ],
+            "no_sized_function_samples": 0,
+            "period": 26243923404,
+            "samples": 5440
+          },
+          "native": {
+            "functions": [
+              {
+                "fraction": 0.2782231809114588,
+                "name": "zstd.decodeFourStreamHuffmanReservoirNative",
+                "period": 11465300650,
+                "samples": 2369
+              },
+              {
+                "fraction": 0.21109393414756286,
+                "name": "zstd.tryDecodeAllFseSplitWideHuffmanSequences__anon_57625",
+                "period": 8698971137,
+                "samples": 1797
+              },
+              {
+                "fraction": 0.15546274330301935,
+                "name": "zstd.readModeSequence",
+                "period": 6406465076,
+                "samples": 1324
+              },
+              {
+                "fraction": 0.10621458646978464,
+                "name": "zstd.tryDecodeAllFseSplitDenseHuffmanSequencesNative__anon_57624",
+                "period": 4376997500,
+                "samples": 904
+              },
+              {
+                "fraction": 0.05666317250171745,
+                "name": "compiler_rt.memcpy.memcpyFast",
+                "period": 2335032999,
+                "samples": 483
+              },
+              {
+                "fraction": 0.03758889105487148,
+                "name": "zstd.sequence.large.fse_table.buildNoLowProbabilityAssumeValid__anon_56779",
+                "period": 1549000826,
+                "samples": 320
+              },
+              {
+                "fraction": 0.033674443539516874,
+                "name": "zstd.tryDecodeGenericSplitHuffmanSequences",
+                "period": 1387690336,
+                "samples": 287
+              },
+              {
+                "fraction": 0.029915833028472928,
+                "name": "zstd.decodeLinearZstdHuffmanTree",
+                "period": 1232801734,
+                "samples": 255
+              },
+              {
+                "fraction": 0.01937254705139348,
+                "name": "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_55463",
+                "period": 798323402,
+                "samples": 165
+              },
+              {
+                "fraction": 0.011455947453733599,
+                "name": "compiler_rt.memset",
+                "period": 472088204,
+                "samples": 102
+              },
+              {
+                "fraction": 0.010180806932906279,
+                "name": "zstd.sequence.normalized_counts.parse",
+                "period": 419540931,
+                "samples": 87
+              },
+              {
+                "fraction": 0.009301407117786637,
+                "name": "zstd.decodeLargeFourStreamHuffmanNative",
+                "period": 383301739,
+                "samples": 79
+              },
+              {
+                "fraction": 0.0068416359522139245,
+                "name": "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+                "period": 281937015,
+                "samples": 59
+              },
+              {
+                "fraction": 0.006828302094952072,
+                "name": "zstd.sequence.small.compact_no_low.buildAssumeValid__anon_56765",
+                "period": 281387540,
+                "samples": 58
+              },
+              {
+                "fraction": 0.005430830668209599,
+                "name": "zstd.sequence.fse_builder.buildMapped__anon_56796",
+                "period": 223799132,
+                "samples": 46
+              },
+              {
+                "fraction": 0.005389274145051141,
+                "name": "zstd.readHuffmanLiteralSymbolFromCursor",
+                "period": 222086629,
+                "samples": 46
+              },
+              {
+                "fraction": 0.003705461449026463,
+                "name": "zstd.buildFseTable",
+                "period": 152698382,
+                "samples": 32
+              },
+              {
+                "fraction": 0.0029283010577346178,
+                "name": "mem.eqlBytes",
+                "period": 120672375,
+                "samples": 25
+              },
+              {
+                "fraction": 0.0017458212049940155,
+                "name": "zstd.decodeLiteralOnlyCompressedBlockIntoBuffer__anon_55145",
+                "period": 71943556,
+                "samples": 15
+              },
+              {
+                "fraction": 0.0014099962375488722,
+                "name": "zstd.readFseSequenceTableInto__anon_56619",
+                "period": 58104543,
+                "samples": 12
+              },
+              {
+                "fraction": 0.001051075832985761,
+                "name": "zstd.parseLiteralsSection",
+                "period": 43313790,
+                "samples": 9
+              },
+              {
+                "fraction": 0.0009433454492059386,
+                "name": "zstd.readUngroupedSequenceFields",
+                "period": 38874328,
+                "samples": 8
+              },
+              {
+                "fraction": 0.0009362898312648677,
+                "name": "zstd.nextBlockMayUsePreviousSequenceTables",
+                "period": 38583573,
+                "samples": 8
+              },
+              {
+                "fraction": 0.0009356456031515092,
+                "name": "zstd.readInitialSequenceState",
+                "period": 38557025,
+                "samples": 8
+              },
+              {
+                "fraction": 0.000819899592827611,
+                "name": "zstd.readHuffmanLiteralSymbolFromCursorCold",
+                "period": 33787247,
+                "samples": 7
+              },
+              {
+                "fraction": 0.0007092459402638603,
+                "name": "zstd.parseSequenceModeSpecInto",
+                "period": 29227320,
+                "samples": 6
+              },
+              {
+                "fraction": 0.0004764368046051871,
+                "name": "zstd.parseLiteralsHeader",
+                "period": 19633487,
+                "samples": 4
+              },
+              {
+                "fraction": 0.0004649943300317251,
+                "name": "zstd.decodeRawOrRleZstandardFrameIntoBufferWithSequenceWorkspace",
+                "period": 19161954,
+                "samples": 4
+              },
+              {
+                "fraction": 0.00012047521930762512,
+                "name": "zstd.executeSplitHuffmanSequenceCold",
+                "period": 4964664,
+                "samples": 1
+              },
+              {
+                "fraction": 0.00011547507440082871,
+                "name": "zstd.sequence.bit_reader.Reader.readSmall",
+                "period": 4758613,
+                "samples": 1
+              }
+            ],
+            "machine_ranges": [
+              {
+                "fraction": 0.2723515746484885,
+                "name": "five_body_and_refill",
+                "period": 11223337594,
+                "samples": 2319
+              },
+              {
+                "fraction": 0.005409342768057483,
+                "name": "five_guards",
+                "period": 222913637,
+                "samples": 46
+              }
+            ],
+            "no_sized_function_samples": 0,
+            "period": 41209005707,
+            "samples": 8521
+          }
+        },
+        "unmapped_target_samples": 0
+      },
+      "x-ray-64k-L3-prepared": {
+        "dso": [
+          {
+            "fraction": 0.5445725438335315,
+            "name": "/tmp/vort-zstd-native-generic-grouped.EokMTQ/baseline/bin/vort-decode-compare",
+            "period": 2179617010,
+            "samples": 452
+          },
+          {
+            "fraction": 0.4532665136843509,
+            "name": "/home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib/libzstd.so.1.6.0",
+            "period": 1814170425,
+            "samples": 375
+          },
+          {
+            "fraction": 0.0012183129042895213,
+            "name": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+            "period": 4876220,
+            "samples": 1
+          },
+          {
+            "fraction": 0.0009253181225384947,
+            "name": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+            "period": 3703527,
+            "samples": 5
+          },
+          {
+            "fraction": 1.731145528963262e-05,
+            "name": "[unknown]",
+            "period": 69288,
+            "samples": 1
+          }
+        ],
+        "mapped_target_samples": 827,
+        "native_zstd_symbol_self_period": 2000565680,
+        "period": 4002436470,
+        "profile": "x-ray-64k-L3-prepared-11",
+        "samples": 834,
+        "sibling_busy": 0.0,
+        "targets": {
+          "libzstd": {
+            "functions": [
+              {
+                "fraction": 0.6716974349308996,
+                "name": "HUF_decompress4X2_usingDTable_internal_fast_asm_loop",
+                "period": 1218573621,
+                "samples": 252
+              },
+              {
+                "fraction": 0.2694079025127973,
+                "name": "ZSTD_decompressSequences_default.constprop.0",
+                "period": 488751849,
+                "samples": 101
+              },
+              {
+                "fraction": 0.018880000758473393,
+                "name": "ZSTD_buildFSETable_body_default.constprop.0",
+                "period": 34251539,
+                "samples": 7
+              },
+              {
+                "fraction": 0.013374406652010106,
+                "name": "HUF_decompress4X2_usingDTable_internal_fast",
+                "period": 24263453,
+                "samples": 5
+              },
+              {
+                "fraction": 0.010609396854212305,
+                "name": "FSE_decompress_wksp_bmi2",
+                "period": 19247254,
+                "samples": 4
+              },
+              {
+                "fraction": 0.005337930145124045,
+                "name": "HUF_readDTableX2_wksp",
+                "period": 9683915,
+                "samples": 2
+              },
+              {
+                "fraction": 0.002739360057641773,
+                "name": "HUF_readStats_wksp",
+                "period": 4969666,
+                "samples": 1
+              },
+              {
+                "fraction": 0.002682800873021618,
+                "name": "<no-sized-ELF-function>",
+                "period": 4867058,
+                "samples": 1
+              },
+              {
+                "fraction": 0.002679434596118499,
+                "name": "ZSTD_decompressMultiFrame",
+                "period": 4860951,
+                "samples": 1
+              },
+              {
+                "fraction": 0.0025913326197013714,
+                "name": "FSE_buildDTable_internal",
+                "period": 4701119,
+                "samples": 1
+              }
+            ],
+            "machine_ranges": [
+              {
+                "fraction": 0.6716974349308996,
+                "name": "HUF_decompress4X2_usingDTable_internal_fast_asm_loop",
+                "period": 1218573621,
+                "samples": 252
+              }
+            ],
+            "no_sized_function_samples": 1,
+            "period": 1814170425,
+            "samples": 375
+          },
+          "native": {
+            "functions": [
+              {
+                "fraction": 0.6156642730550171,
+                "name": "zstd.decodeFourStreamHuffmanReservoirNative",
+                "period": 1341912322,
+                "samples": 277
+              },
+              {
+                "fraction": 0.27775337603921524,
+                "name": "zstd.tryDecodeAllFseSplitWideHuffmanSequences__anon_57625",
+                "period": 605395983,
+                "samples": 125
+              },
+              {
+                "fraction": 0.057864429586186795,
+                "name": "crypto.sha2.Sha2x32(.{ 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 },256).round",
+                "period": 126122295,
+                "samples": 28
+              },
+              {
+                "fraction": 0.01538343334914605,
+                "name": "compiler_rt.memcpy.memcpyFast",
+                "period": 33529993,
+                "samples": 7
+              },
+              {
+                "fraction": 0.011063935493878348,
+                "name": "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_55463",
+                "period": 24115142,
+                "samples": 5
+              },
+              {
+                "fraction": 0.008900206738614138,
+                "name": "compiler_rt.memset",
+                "period": 19399042,
+                "samples": 4
+              },
+              {
+                "fraction": 0.004449364707426283,
+                "name": "zstd.decodeLargeFourStreamHuffmanNative",
+                "period": 9697911,
+                "samples": 2
+              },
+              {
+                "fraction": 0.002259844723821457,
+                "name": "zstd.readHuffmanLiteralSymbolFromCursor",
+                "period": 4925596,
+                "samples": 1
+              },
+              {
+                "fraction": 0.0022288580873205794,
+                "name": "zstd.decodeRawOrRleZstandardFrameIntoBufferWithSequenceWorkspace",
+                "period": 4858057,
+                "samples": 1
+              },
+              {
+                "fraction": 0.002223251597765793,
+                "name": "zstd.readHuffmanLiteralSymbolFromCursorCold",
+                "period": 4845837,
+                "samples": 1
+              },
+              {
+                "fraction": 0.0022090266216081697,
+                "name": "zstd.executeSplitHuffmanSequenceCold",
+                "period": 4814832,
+                "samples": 1
+              }
+            ],
+            "machine_ranges": [
+              {
+                "fraction": 0.5958852995921518,
+                "name": "five_body_and_refill",
+                "period": 1298801735,
+                "samples": 268
+              },
+              {
+                "fraction": 0.019778973462865387,
+                "name": "five_guards",
+                "period": 43110587,
+                "samples": 9
+              }
+            ],
+            "no_sized_function_samples": 0,
+            "period": 2179617010,
+            "samples": 452
+          }
+        },
+        "unmapped_target_samples": 0
+      }
+    },
+    "schema": "vort.zstd-current-path-profile-attribution.v1",
+    "scope": "Self sample periods within each exact DSO; entire process includes startup, IO, validation and both codecs. Period weights are sampled events, not causal per-operation cycles, throughput or total runtime calls."
+  },
+  "profile_capture_executions": 0,
+  "profile_mapping_audit": {
+    "independent_ELF_tables_verified": true,
+    "independent_MMAP_bias_IP_function_ranges_verified": true,
+    "independent_full_source_audit": false,
+    "mapping_kernel_reused": true,
+    "scope": "Reused producer mapping kernel, plus separate bounded ELF/PT_LOAD parser and every archived target IP/period/function/range check; producer perf.data decoding is a receipt; no new profiling or codec execution",
+    "target_IPs_verified": 29100,
+    "unsized_target_samples_retained": 3
+  },
+  "raw_members_verified": 969,
+  "sampling_executions": 0,
+  "schema": "vort.zstd-current-path-coverage-replay.v1",
+  "sources": {
+    "archived_source_files": 7,
+    "exact_source_identities_verified": true,
+    "scope": "Source byte identities and three complete ordinary-root function machine-code equivalences; no claim of an independent full source audit or full-program byte identity",
+    "selected_function_code": {
+      "zstd.decodeFourStreamHuffmanReservoirNative": {
+        "bytes": 2919,
+        "sha256": "cd6e39fa8e6961ea5e61576d174513b3c870176a8ddbb0203015e316e85622c5"
+      },
+      "zstd.decodeLargeFourStreamHuffmanNative": {
+        "bytes": 2670,
+        "sha256": "fd9198305dd77dff7f79753657f78599b330680dbbb714fc9b2e867d13e5e93e"
+      },
+      "zstd.tryDecodeGenericSplitHuffmanSequences": {
+        "bytes": 1210,
+        "sha256": "e8fa2cc5938cfd83701f25993ea07d11cdf744dcc9d133adc2d08b635bdf5267"
+      }
+    }
+  },
+  "validation_execution_scope": "Report hashes, exact counts and guard declarations checked semantically; omitted original input/output payloads are not re-decoded or independently authenticated",
+  "wire_headers": {
+    "compressed_blocks": 7423,
+    "omitted_payloads_independently_authenticated": false,
+    "original_payload_bytes_archived": false,
+    "recorded_huffman_calls": 5555,
+    "repeated_materializations": 0,
+    "scope": "Archived headers and recorded call offsets replayed; original full-wire SHA validation is a producer receipt, not offline authentication of omitted payloads",
+    "wires": 72
+  }
+}

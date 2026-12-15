@@ -1,0 +1,11 @@
+[
+  "taskset",
+  "-c",
+  "0",
+  "/usr/bin/python3",
+  "-B",
+  "docs/performance/decode/zstd-current-path-coverage-20261215/replay.py",
+  "--negative-tests",
+  "--check",
+  "docs/performance/decode/zstd-current-path-coverage-20261215/negative-replay-result.json"
+]

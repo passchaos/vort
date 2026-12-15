@@ -1,0 +1,261 @@
+{
+  "build_executions": 0,
+  "codec_executions": 0,
+  "commands": {
+    "live-source": {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "docs/performance/decode/zstd-current-path-coverage-20261215/gate_replay.py",
+        "--source-root",
+        "."
+      ],
+      "exit_code": 0,
+      "files": {
+        "command.json": {
+          "bytes": 167,
+          "sha256": "bd1e573503cbc8871309da821b2453c66f12c59a766650f645d48765a06a8b58"
+        },
+        "exit": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 8354,
+          "sha256": "d841e8fe0bb76e4e6d6c55322035aa27d170052f2b8af6c8fc958b16e1f3ef91"
+        }
+      }
+    },
+    "negative": {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "docs/performance/decode/zstd-current-path-coverage-20261215/gate_replay.py",
+        "--negative-tests"
+      ],
+      "exit_code": 0,
+      "files": {
+        "command.json": {
+          "bytes": 163,
+          "sha256": "d5ba300c83e779917b46cd06e43b522235b331a0cf0642665733fa8ce5e433b0"
+        },
+        "exit": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 10709,
+          "sha256": "e2747bf3c49559d90aab63eb3d9e14b4c1b294175e96c23e37cb6cffc4013516"
+        }
+      }
+    },
+    "negative-check": {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "docs/performance/decode/zstd-current-path-coverage-20261215/gate_replay.py",
+        "--negative-tests",
+        "--check",
+        "docs/performance/decode/zstd-current-path-coverage-20261215/gate-verification/negative.stdout"
+      ],
+      "exit_code": 0,
+      "files": {
+        "command.json": {
+          "bytes": 275,
+          "sha256": "ac134f7b8372928f5134bfcbac243c9836eb6b288497e5618ad7651055420687"
+        },
+        "exit": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 10709,
+          "sha256": "e2747bf3c49559d90aab63eb3d9e14b4c1b294175e96c23e37cb6cffc4013516"
+        }
+      }
+    },
+    "positive": {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "docs/performance/decode/zstd-current-path-coverage-20261215/gate_replay.py"
+      ],
+      "exit_code": 0,
+      "files": {
+        "command.json": {
+          "bytes": 141,
+          "sha256": "70c86b522f008f0de5d11d93c29fd271f5a3939b50f93ad16811154100d62c35"
+        },
+        "exit": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 8308,
+          "sha256": "0054d04bd737340d8f1599d9364093ef614b027c6e9773c6c64375250b73d43a"
+        }
+      }
+    },
+    "positive-check": {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "docs/performance/decode/zstd-current-path-coverage-20261215/gate_replay.py",
+        "--check",
+        "docs/performance/decode/zstd-current-path-coverage-20261215/gate-verification/positive.stdout"
+      ],
+      "exit_code": 0,
+      "files": {
+        "command.json": {
+          "bytes": 253,
+          "sha256": "595f791858b05cf1ddc08a2fb20d75c35bdef6bed33029343b35e7510a903e2d"
+        },
+        "exit": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 8308,
+          "sha256": "0054d04bd737340d8f1599d9364093ef614b027c6e9773c6c64375250b73d43a"
+        }
+      }
+    },
+    "primary-negative-check": {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "docs/performance/decode/zstd-current-path-coverage-20261215/replay.py",
+        "--negative-tests",
+        "--check",
+        "docs/performance/decode/zstd-current-path-coverage-20261215/negative-replay-result.json"
+      ],
+      "exit_code": 0,
+      "files": {
+        "command.json": {
+          "bytes": 264,
+          "sha256": "564282650862463f2e9511fc41c74c33e89442a567a864657f99c318835bfdcf"
+        },
+        "exit": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 56605,
+          "sha256": "68947f4e5da9a4093e88f9b7344015d692541d25e205a1fe38327b2dcf923fb7"
+        }
+      }
+    },
+    "primary-positive-check": {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "docs/performance/decode/zstd-current-path-coverage-20261215/replay.py",
+        "--check",
+        "docs/performance/decode/zstd-current-path-coverage-20261215/replay-result.json"
+      ],
+      "exit_code": 0,
+      "files": {
+        "command.json": {
+          "bytes": 233,
+          "sha256": "11ab4a8f0b980d3e6e32cbe228b37b54774b5482f3f26d182835f822e84e0bac"
+        },
+        "exit": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 48916,
+          "sha256": "3302e532859f2993a3944b27bfa5895a872b63c5538399b4d583945deee416b7"
+        }
+      }
+    },
+    "python-compile": {
+      "argv": [
+        "/usr/bin/python3",
+        "-m",
+        "py_compile",
+        "docs/performance/decode/zstd-current-path-coverage-20261215/gate_package.py",
+        "docs/performance/decode/zstd-current-path-coverage-20261215/gate_replay.py"
+      ],
+      "exit_code": 0,
+      "files": {
+        "command.json": {
+          "bytes": 210,
+          "sha256": "42877cf2210744363e29d88a52476b6029f81de7b73826b364a00981ff6e01cc"
+        },
+        "exit": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  },
+  "complete": true,
+  "gate_archive_sha256": "2a27181c2c7a0d7a11255128db01a1341ae4da19d0bc720ce7344d34c716571b",
+  "gate_negative_mutations_rejected": 12,
+  "indexed_gate_members_verified": 124,
+  "primary_negative_mutations_rejected": 29,
+  "profile_capture_executions": 0,
+  "schema": "vort.zstd-current-path-independent-gate-sealing.v1",
+  "scope": "Original 604853a plus observer, exactly seven frozen source/build files; no Generic or rebased full-tree claim",
+  "source_files_verified": 7,
+  "source_stability_proof": "gate-verification/source-stability-proof.json",
+  "terminal_gate_successes": 2
+}
