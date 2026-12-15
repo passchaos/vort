@@ -4,6 +4,19 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd shared split Huffman copy admission, 2026-12-16
+
+The [shared-copy screen](decode/zstd-split-copy-proof-20261216/README.md)
+adds 1.005926x target GM over the Generic bulk-tail candidate. SAO
+cold/prepared are 0.996458/1.003028x against bulk and below 1.20x against
+production. The combined X-ray control drops to 0.962346x. The candidate
+stays experimental. GDB sees 60,648 old duplicate length checks per SAO
+decode and 172,296 new unconditional short-path joins. PMU confirms
+1.79–1.80% more retired branches than bulk. Three focused tests each pass
+13/13, all 144 original API conditions pass and 486 timing children replay.
+The mapped FSE fallback sees 57 tables/1,076 normalized values per SAO
+decode, 24/623 on Dickens and 1,397/41,080 on Mozilla.
+
 ## Zstd Generic FSE bulk body and checked tail, 2026-12-16
 
 The [bulk-tail screen](decode/zstd-generic-bulk-tail-20261216/README.md)

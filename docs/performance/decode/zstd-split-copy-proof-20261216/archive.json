@@ -1,0 +1,8 @@
+{
+  "schema": "vort.zstd-split-copy-proof-archive.v1",
+  "members": 784,
+  "indexed_files": 783,
+  "uncompressed_file_bytes": 41203616,
+  "archive_bytes": 7115848,
+  "archive_sha256": "8b2cf322e476a99dbaa5918dd68ab39c4d894d26bae7a46dd985796fdf679af7"
+}
