@@ -1,0 +1,25 @@
+[
+  {
+    "argv": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/usr/bin/python3",
+      "-X",
+      "pycache_prefix=/tmp/vort-zstd-medium-no-empty-write-20261215/pycache",
+      "-m",
+      "py_compile",
+      "docs/performance/decode/zstd-medium-no-empty-write-20261215/replay.py"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

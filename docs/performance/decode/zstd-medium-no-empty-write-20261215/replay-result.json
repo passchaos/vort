@@ -1,0 +1,34 @@
+{
+  "windows": 9,
+  "public_rows": 144,
+  "children": 486,
+  "contrasts": {
+    "omit_empty_over_current": {
+      "target_geomean": 1.060990146862908,
+      "target_ci95": [
+        1.0612608615502046,
+        1.0638668963070685
+      ],
+      "control_geomean": 0.9994485248159973,
+      "can_advance": false
+    },
+    "packed_over_current": {
+      "target_geomean": 1.187107040778691,
+      "target_ci95": [
+        1.1854030160991789,
+        1.1896101156245178
+      ],
+      "control_geomean": 1.0011152886016303,
+      "can_advance": false
+    },
+    "omit_empty_over_packed": {
+      "target_geomean": 0.8937611440388259,
+      "target_ci95": [
+        0.8929858959093274,
+        0.8966458992522965
+      ],
+      "control_geomean": 0.998335093066093,
+      "can_advance": false
+    }
+  }
+}

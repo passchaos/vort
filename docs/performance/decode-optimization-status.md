@@ -4,6 +4,17 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd packed Medium empty-literal write screen, 2026-12-15
+
+The [three-way write screen](decode/zstd-medium-no-empty-write-20261215/README.md)
+confirms elimination of 499 actual zero-literal stores per NCI decode, but
+throughput falls to 0.893761x the original packed kernel. The candidate
+reaches 1.060990x current Vort, versus 1.187107x for original packed.
+Both miss each-target 20% improvement. All 486 child reports and 144
+original wire/lifecycle correctness checks replay; production remains
+unchanged. The next independent candidate localizes repeat offsets while
+preserving resolver mutations on errors.
+
 ## Zstd per-stream packing reset complete screen, 2026-12-15
 
 The [four-PXOR control](decode/zstd-stream-pack-reset-20261215/README.md)
