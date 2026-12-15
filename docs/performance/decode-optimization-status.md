@@ -4,6 +4,26 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd prepared Medium same-layout controls, 2026-12-16
+
+The [same-layout controls](decode/zstd-medium-layout-controls-20261216/README.md)
+derive two exact one-byte controls from outlined Medium, disabling
+the prepared executor or just short copies. Both pass 144 public
+conditions. Six rows, ten windows and 480 children replay. The four
+prior below-floor rows now reach 0.992252–0.996751x baseline. MR
+combined/disabled prepared is 1.001032x, conditional interval
+[0.992923, 1.012190]. PMU records 0.09–0.16% fewer MR cycles at the
+same layout. Dense accounts for 76.58% of combined MR Zstd self
+periods and prepared Medium for 2.18%.
+
+NCI L3 retires essentially identical instructions and branches in
+the rebuilt baseline and outlined image. Cycles rise 0.64–1.66%.
+The 2,204-byte sampled Dense body moves 512 bytes, with only two
+call displacements and eight same-address LEAs changing. Huffman is
+byte-identical after the same displacement. Independent controls
+identify no persistent 2% MR loss. Keep the earlier 144-row rejection
+and confirm repeatability with declared multiple-window aggregation.
+
 ## Zstd prepared Medium plus short copies, 2026-12-16
 
 The [packed short-copy screen](decode/zstd-medium-packed-short-copy-20261216/README.md)
