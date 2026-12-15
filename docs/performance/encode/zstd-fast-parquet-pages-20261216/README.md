@@ -147,6 +147,16 @@ unfused build in three interleaved pairs: one pair faster, two slower. The
 compiler already merges the two adjacent loads, and the extra remainder branch
 cost more than it saved, so the fusion was reverted.
 
+## Adopted: bulk history seeding
+
+`seedRangeHistory` now runs positions whose full history word is available
+through a tight loop that skips the per-position bounds branch, falling back
+to `insertHistory` only for the last few positions. Byte-identical (same
+fixture SHA-256). Encoder microbench, three pairs: 713-730 MB/s -> 725-735
+MB/s (+0.7%...+1.7%), every optimized run faster; the row-level effect is
+within host noise, so the change is recorded here rather than in the Boltha
+benchmark.
+
 ## Related: Snappy match extension on the same pages
 
 vort's Snappy `countMatch` also extended matches one byte at a time, and the

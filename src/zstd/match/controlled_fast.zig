@@ -214,10 +214,29 @@ fn Tables(comptime dual: bool) type {
         }
         fn seedRangeHistory(self: *Self, source: Source, start: usize, end: usize, step: usize, profile: ?*controls.Profile) void {
             var position = start;
-            while (position < end) {
+            // Positions with a complete history word use the direct pair
+            // insert without the per-position bounds branch; only the last
+            // few positions fall back to `insertHistory`.
+            const needed: usize = if (dual) 8 else 4;
+            const prefix = source.dictionary.len + source.history.len;
+            const bulk_end = @min(end, prefix -| needed);
+            if (comptime dual) {
+                while (position < bulk_end) : (position += @min(step, bulk_end - position)) {
+                    const offset = position - source.dictionary.len;
+                    self.short[hash4History(source.history, offset)] = @intCast(position);
+                    self.long[hash8History(source.history, offset)] = @intCast(position);
+                    noteSeed(profile, .history);
+                }
+            } else {
+                while (position < bulk_end) : (position += @min(step, bulk_end - position)) {
+                    const offset = position - source.dictionary.len;
+                    self.short[hash4History(source.history, offset)] = @intCast(position);
+                    noteSeed(profile, .history);
+                }
+            }
+            while (position < end) : (position += @min(step, end - position)) {
                 self.insertHistory(source, position);
                 noteSeed(profile, .history);
-                position += @min(step, end - position);
             }
         }
         fn seedSegment(self: *Self, source: Source, start: usize, end: usize, step: usize, profile: ?*controls.Profile) void {
