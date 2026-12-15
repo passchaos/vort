@@ -98,9 +98,12 @@ two-pass wire exactly as before and the emitted bytes are unchanged (the
 Parquet Brotli fixture keeps SHA-256 `865e3326...` and 32,754 bytes).
 Interleaved A/B pairs: encoder microbench 551-557 MB/s -> 693-699 MB/s
 (+24.4%...+26.6%, every optimized run faster), output identical at
-23,300 B/iteration. `test-br` scoped filters pass 128/128, 55/55, and
-25/25; the Boltha Debug suite passes 1728/1728 and the dictionary/codec
-interop matrix stays green.
+23,300 B/iteration. On the Boltha 16,384-row `id:Int32?`, `name:Utf8?` row
+fixture the write measured 30.28M-30.85M rows/s at the same 32,754-byte
+files (three interleaved pairs against arrow-rs 28.99M-33.89M, `0.90x`-`1.06x`
+under shared host load; the low arrow-rs pair is load noise). `test-br`
+scoped filters pass 128/128, 55/55, and 25/25; the Boltha Debug suite passes
+1728/1728 and the dictionary/codec interop matrix stays green.
 
 ## Phase split of the q1 two-pass candidate
 
