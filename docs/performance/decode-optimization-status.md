@@ -26,6 +26,16 @@ binds matched sample IPs and supplements widths/admission/actual8/5 coverage.
 The plan is unimplemented, gates unchanged, full goalactive and main production
 unchanged. Reclamation touched only a verified terminal historical cache/o.
 
+## Zstd Wide single-sequence lookahead, 2026-12-15
+
+The [three-way pipeline screen](decode/zstd-wide-single-ahead-20261215/README.md)
+isolates one prefetch instruction with an equal-length NOP. Prefetch
+raises target throughput to 1.004609x the same-layout NOP control.
+The prefetch and NOP pipelines reach 0.909847x and 0.905673x current
+Vort. Both SAO lifecycles fall below 0.85x in the prefetch pipeline.
+All seven rows qualify and all 432 child reports replay. The
+pipeline stays outside production.
+
 ## Zstd Wide match lookahead, 2026-12-15
 
 The [history census and lookahead screen](decode/zstd-match-lookahead-20261215/README.md)

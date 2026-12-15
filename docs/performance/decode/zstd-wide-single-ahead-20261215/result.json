@@ -1,0 +1,197 @@
+{
+  "complete": true,
+  "rows": {
+    "zstd_sao_full_3_cold": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.004514672686230248,
+          "ratios": {
+            "prefetch_over_current": 0.847774968049477,
+            "without_prefetch_over_current": 0.8389865230799799,
+            "prefetch_over_without_prefetch": 1.0104750728739171
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.004514672686230248,
+        "ratios": {
+          "prefetch_over_current": 0.847774968049477,
+          "without_prefetch_over_current": 0.8389865230799799,
+          "prefetch_over_without_prefetch": 1.0104750728739171
+        }
+      }
+    },
+    "zstd_sao_full_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.007828810020876827,
+          "ratios": {
+            "prefetch_over_current": 0.8489232887539588,
+            "without_prefetch_over_current": 0.840664250993242,
+            "prefetch_over_without_prefetch": 1.009824418905596
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.007828810020876827,
+        "ratios": {
+          "prefetch_over_current": 0.8489232887539588,
+          "without_prefetch_over_current": 0.840664250993242,
+          "prefetch_over_without_prefetch": 1.009824418905596
+        }
+      }
+    },
+    "zstd_dickens_1048576_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.0030045067601402104,
+          "ratios": {
+            "prefetch_over_current": 0.9983938090122818,
+            "without_prefetch_over_current": 0.9987478536472483,
+            "prefetch_over_without_prefetch": 0.9996455114935432
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.0030045067601402104,
+        "ratios": {
+          "prefetch_over_current": 0.9983938090122818,
+          "without_prefetch_over_current": 0.9987478536472483,
+          "prefetch_over_without_prefetch": 0.9996455114935432
+        }
+      }
+    },
+    "zstd_mozilla_full_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.009631537686191063,
+          "ratios": {
+            "prefetch_over_current": 0.953724715778372,
+            "without_prefetch_over_current": 0.9551058107646004,
+            "prefetch_over_without_prefetch": 0.9985539874528426
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.009631537686191063,
+        "ratios": {
+          "prefetch_over_current": 0.953724715778372,
+          "without_prefetch_over_current": 0.9551058107646004,
+          "prefetch_over_without_prefetch": 0.9985539874528426
+        }
+      }
+    },
+    "zstd_nci_65536_19_cold": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.0022675736961451248,
+          "ratios": {
+            "prefetch_over_current": 1.003182943565445,
+            "without_prefetch_over_current": 1.0069499471382766,
+            "prefetch_over_without_prefetch": 0.9962589962057822
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.0022675736961451248,
+        "ratios": {
+          "prefetch_over_current": 1.003182943565445,
+          "without_prefetch_over_current": 1.0069499471382766,
+          "prefetch_over_without_prefetch": 0.9962589962057822
+        }
+      }
+    },
+    "zstd_x-ray_65536_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.004143646408839779,
+          "ratios": {
+            "prefetch_over_current": 1.0027868379965883,
+            "without_prefetch_over_current": 1.006038372214108,
+            "prefetch_over_without_prefetch": 0.996767981910706
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.004143646408839779,
+        "ratios": {
+          "prefetch_over_current": 1.0027868379965883,
+          "without_prefetch_over_current": 1.006038372214108,
+          "prefetch_over_without_prefetch": 0.996767981910706
+        }
+      }
+    },
+    "zstd_xml_65536_19_cold": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.02689486552567237,
+          "ratios": {
+            "prefetch_over_current": 0.9950310655010293,
+            "without_prefetch_over_current": 0.998228120826955,
+            "prefetch_over_without_prefetch": 0.996797269823177
+          }
+        },
+        {
+          "cpu": 2,
+          "sibling_busy": 0.0049504950495049506,
+          "ratios": {
+            "prefetch_over_current": 0.991990543745111,
+            "without_prefetch_over_current": 0.9904741721731881,
+            "prefetch_over_without_prefetch": 1.001530955187449
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 2,
+        "sibling_busy": 0.0049504950495049506,
+        "ratios": {
+          "prefetch_over_current": 0.991990543745111,
+          "without_prefetch_over_current": 0.9904741721731881,
+          "prefetch_over_without_prefetch": 1.001530955187449
+        }
+      }
+    }
+  },
+  "contrasts": {
+    "prefetch_over_current": {
+      "target_geomean": 0.9098472535507006,
+      "target_ci95": [
+        0.9077923455246399,
+        0.9126163712680162
+      ],
+      "control_geomean": 0.9993066226403814,
+      "can_advance": false
+    },
+    "without_prefetch_over_current": {
+      "target_geomean": 0.9056725973437546,
+      "target_ci95": [
+        0.9042257929140047,
+        0.9085961847750388
+      ],
+      "control_geomean": 1.0011255106288879,
+      "can_advance": false
+    },
+    "prefetch_over_without_prefetch": {
+      "target_geomean": 1.0046094540335988,
+      "target_ci95": [
+        1.0022873358682505,
+        1.006096823729312
+      ],
+      "control_geomean": 0.9981831568877274,
+      "can_advance": false
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "instructions": 1368,
+  "explicit_stack_operands": 601,
+  "prefetch_instructions": 1,
+  "layout": "zstd.sequence.wide_pipeline.run__anon_57652"
+}

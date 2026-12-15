@@ -1,0 +1,22 @@
+{
+  "prefetch": {
+    "path": "/tmp/vort-zstd-wide-single-ahead-20261215/install/bin/vort-decode-compare",
+    "sha256": "7e94701c668e3805152a6efb31beb9b09dc52307fe9c55076b625c1b3179c27e"
+  },
+  "nop": {
+    "path": "/tmp/vort-zstd-wide-single-ahead-20261215/install/bin/vort-decode-compare-nop",
+    "sha256": "9cf6375b84d822afc95ae6afd33c42d8177ba642bf212262c68f17ef020a1e19"
+  },
+  "symbol": "zstd.sequence.wide_pipeline.run__anon_57652",
+  "address": "0x126d7bb",
+  "offset": 2541499,
+  "instruction": "0f180c11",
+  "same_length_nop": "0f1f4000",
+  "binary_length": 10292176,
+  "disassembly_command": [
+    "objdump",
+    "-dw",
+    "--disassemble=zstd.sequence.wide_pipeline.run__anon_57652"
+  ],
+  "symbol_layout_equal": true
+}
