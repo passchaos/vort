@@ -69,6 +69,22 @@ identical, so the candidate comparison and emitted bytes are unchanged
 Boltha row write 20.87M-21.63M -> 21.00M-22.84M rows/s (+0.4%...+7.7%, every
 optimized run faster). `test-br` scoped filters pass 25/25 and 128/128.
 
+## Phase split of the q1 two-pass candidate
+
+The q1 path builds `encodeQ1TwoPassMetaBlockCandidate` and then also runs the
+general writer candidates, keeping the smaller wire. A temporary phase timer
+on the fixture (512 iterations, four 64 KiB meta-blocks per iteration,
+377 us/iteration total) measured per call: histogram collect 4.4 us, tree
+lengths and header 4.4 us, payload emission 25.4 us — 137 us/iteration, or
+36% of Brotli encode, and the two-pass wire loses to the general writer on
+this data. Emission dominates, and the walk's per-symbol table lookups are
+most of it, so the next structural step is an exact size-only estimator for
+the two-pass candidate: count code and extra bits without writing the wire,
+compare against the general candidate, and emit the two-pass wire only when
+it wins. That changes no emitted bytes if the estimator is exact, but it is
+a gated project (complete-wire goldens plus decoder checks) rather than a
+local edit.
+
 Next: a planner/emitter deep dive (command planning, entropy model reuse,
 candidate arbitration) rather than a matcher screen. The screen exists so
 the next session does not repeat it.
