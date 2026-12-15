@@ -4,6 +4,23 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd width-specific initial high word, 2026-12-16
+
+The [width-specific screen](decode/zstd-huf-width-batches-20261216/README.md)
+tests 5+7 and 5+6 stages for widths 9 and 10. Both loops remove four
+variable cross-word shifts and reach 34 explicit stack references per
+group. GDB confirms 228 width-9 and 76 width-10 entries per SAO decode.
+The 14/14 and 13/13 ReleaseSafe groups and 144 correctness rows pass.
+Thirteen timing windows and all 702 children replay.
+
+Width/inline target GM is 1.004525x with interval [1.001826, 1.008078].
+SAO is 1.182865/1.181065x production and 0.771937/0.767954x upstream.
+XML is 0.974793x production. PMU records 0.99–1.40% fewer SAO cycles
+and 1.56–1.81% fewer X-ray cycles versus the prior fixed window.
+The candidate stays experimental. Width 9 still carries four first-phase
+shift counts across the second phase, with eight stack references and
+eight six-bit masks. Shorten that lifetime in the next comparison.
+
 ## Zstd fixed 16-byte Huffman window, 2026-12-16
 
 The [fixed-window screen](decode/zstd-huf-fixed-window-20261216/README.md)

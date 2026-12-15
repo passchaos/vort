@@ -1,0 +1,8 @@
+{
+  "schema": "vort.zstd-huf-width-batches-archive.v1",
+  "members": 1021,
+  "indexed_files": 1020,
+  "uncompressed_file_bytes": 59539253,
+  "archive_bytes": 10337888,
+  "archive_sha256": "13d7f36a7a31dd1d6270c6896e28ce3c5739651fc99497e86a17df74eb63bd58"
+}
