@@ -4,6 +4,27 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd GPR refill complete screen, 2026-12-15
+
+The [single refill control](decode/zstd-gpr-refill-20261215/README.md) uses the
+dead bits register as byte-count temporary afterBSF, retaining the remainder
+inRAX. It removes8 ctz GP/XMM round-trip instructions per batch while leaving
+guards, packing, registers/clobbers, table and publication intact. Independent
+CG passes:620 complete instructions,19 conditional branches,33 explicit
+stack references and0 in both loops. All92 tests and11 probe steps end0.
+
+The fixed7-row matched screen ends0 with targetGM0.980442, conditional
+CI95[0.978143,0.982694] and controls0.954025. SAO cold/prepared reach
+0.967025/0.969153, X-ray0.896849 and XML0.978462. All7 qualify;14 windows,
+672 children and7 SMT rejects preserve the first-qualified CPU policy.
+The candidate remains REJECT_PERFORMANCE, unadopted, with no full144 run.
+Comparisons use originalf49 and defaultASM8e36; cross-campaign ratios are
+not incremental proof. Main production and the industry-best goal are intact.
+
+Next, a static equivalence audit permits only four per-stream PXOR clears
+beforeeight first lookups to redefine sharedXMM6. The control is unimplemented,
+keeps original bounds/stores/refill and all gates, and predicts no benefit.
+
 ## Zstd whole X1 ASM complete screen, 2026-12-15
 
 The [shared eight/five ASM experiment](decode/zstd-whole-x1-asm-20261215/README.md)

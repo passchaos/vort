@@ -1,0 +1,135 @@
+{
+  "CG_passed": true,
+  "all_negative_mutations_rejected": true,
+  "child_reports": 672,
+  "commands": [
+    {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-gpr-refill-independent-kdkvb5ay/replay.py"
+      ],
+      "exit_code": 0,
+      "label": "positive",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a9f93d9be631c3cbb0e49b6af24354680da648d4ada26cc5dc84a57793e38c53"
+    },
+    {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-gpr-refill-independent-kdkvb5ay/replay.py",
+        "--negative-tests"
+      ],
+      "exit_code": 0,
+      "label": "negative",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "89d7e2cc37430420aa143c8774c229253455edc0a0426dda889c1cbd39350493"
+    },
+    {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-gpr-refill-independent-kdkvb5ay/replay.py",
+        "--check",
+        "/dev/shm/vort-zstd-gpr-refill-independent-kdkvb5ay/expected-positive.json"
+      ],
+      "exit_code": 0,
+      "label": "positive-check",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a9f93d9be631c3cbb0e49b6af24354680da648d4ada26cc5dc84a57793e38c53"
+    },
+    {
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-gpr-refill-independent-kdkvb5ay/replay.py",
+        "--negative-tests",
+        "--check",
+        "/dev/shm/vort-zstd-gpr-refill-independent-kdkvb5ay/expected-negative.json"
+      ],
+      "exit_code": 0,
+      "label": "negative-check",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "89d7e2cc37430420aa143c8774c229253455edc0a0426dda889c1cbd39350493"
+    }
+  ],
+  "complete": true,
+  "control_geomean": 0.9540247701842722,
+  "decision": "REJECT_PERFORMANCE",
+  "independent_directory": "/dev/shm/vort-zstd-gpr-refill-independent-kdkvb5ay",
+  "indexed_members": 812,
+  "input_identities": {
+    "benchmark_support.py": {
+      "bytes": 10750,
+      "sha256": "e7b7bcb37ffc353ab770d5ed5c73118eacf8784490798c9b47f5c61900a38c64"
+    },
+    "negative_replay.py": {
+      "bytes": 9637,
+      "sha256": "5c8e6bec00a238796542141e5eb9eab500d405353fb94acfcb46a6db41e44d7c"
+    },
+    "performance_replay.py": {
+      "bytes": 15319,
+      "sha256": "0448912c4a8ecdd086db5519293142350d952517dc174ac93f3013f8b6336ec7"
+    },
+    "raw.tar.xz": {
+      "bytes": 832840,
+      "sha256": "cb986d405f2e57756bc1e72b981386c61c91f011cd9e0af7c7a73383e41987a3"
+    },
+    "replay.py": {
+      "bytes": 26373,
+      "sha256": "b8ff4867dbb51cbe3966be9a0333c75350e95c874d61afe0faa70c7114d1801d"
+    },
+    "replay_support.py": {
+      "bytes": 7098,
+      "sha256": "00bd0a384d586ce01bb5c592f32c0dc106e28d4fc3657ca95c25edcb0dc55e86"
+    }
+  },
+  "negative_check_equal": true,
+  "negative_mutations": 31,
+  "new_build_or_sampling_executions": 0,
+  "original_inputs_unchanged": true,
+  "partial_controls": [
+    {
+      "accepted": true,
+      "aggregate_totals_null": true,
+      "all_children_retained": true,
+      "case": "valid-five-CPU-exhaustion",
+      "qualified_rows": 6
+    },
+    {
+      "accepted": true,
+      "aggregate_totals_null": true,
+      "all_children_retained": true,
+      "case": "valid-producer-failure",
+      "qualified_rows": 6
+    }
+  ],
+  "positive_check_equal": true,
+  "qualified_rows": 7,
+  "raw_members": 813,
+  "schema": "vort.zstd-gpr-refill-independent-verification.v1",
+  "target_geomean": 0.9804416086103872,
+  "target_throughput_ci95": [
+    0.9781427463881381,
+    0.9826939401857264
+  ],
+  "uncompressed_bytes": 22066940,
+  "window_count": 14
+}
