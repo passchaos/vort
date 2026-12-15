@@ -196,8 +196,8 @@ and `build.zig` is
 `7440734c67d7ac7bb9e618a9991bb3c1bc96489ec88bdba4ccb1091e1e55daec`.
 The proof does not audit every dependency or independently observe source
 continuously during the gates. It does not certify a later Generic pilot
-or the complete rebased tree. Commit/push and subsequent integration
-verification remain separate decisions in `verification.json`.
+or the complete rebased tree. The original-stage scope stays separate from
+the post-rebase integration receipts below.
 
 The independent `gate_replay.py` checks all gate member hashes and extents,
 the two exact final summaries and exits, original commands, historical
@@ -219,3 +219,36 @@ sha256sum --check SHA256SUMS
 
 The primary raw archive and its seven source files remain byte-stable.
 The checksum inventory includes the final gate and replay artifacts.
+
+## Post-rebase integration
+
+Revision `cc7e73ce9a2997272a44a749c10527322a154761`, based on
+`41428c0410734b8164b000bb56c62bda04613877`, preserves all seven frozen
+source/build/tool identities. The intervening production-code change from
+the original gate base is `src/snappy/match_copy.zig`; its diff is retained.
+The post-rebase ReleaseSafe observer tests and ReleaseFast diagnostic tool
+build ended with exit 0: **16/16 steps succeeded; 12/12 tests passed**.
+Seven format, evidence-replay, checksum and whitespace checks also ended 0.
+
+The freshly built tool decoded SAO full L3, X-ray 64 KiB L3 and NCI 64 KiB
+L19 in both cold and prepared lifecycles. All six reports ended 0, passed
+full output, size, input-snapshot and destination-guard checks, and matched
+every original execution record except process-dependent stream addresses.
+SAO retains 306 LargeFour records and sequence counts `[0,0,82,109,115]`;
+X-ray retains one record and `[0,0,0,1,0]`; NCI retains one and `[1,0,0,0,0]`.
+This is integration evidence, with no timing or performance claim.
+
+`integration-records.tar.xz` retains 42 indexed files: commands, terminal
+receipts, reports, source identities and the intervening code diff. The
+archive is 51,376 bytes, SHA256
+`0e2a12ccb4682cf32b25707b1fe73be4f8f211c2f60d74c36426e6350c9147b5`.
+`integration_replay.py` verifies its identities, source equality, exact build
+summary and all six report comparisons against the original raw archive:
+
+```sh
+/usr/bin/python3 -I -B integration_replay.py --check integration-verification.json
+```
+
+Offline replay authenticates archived receipts; the original corpus payloads
+are omitted and are not decoded again. The original full gates were not
+repeated after rebase, and their scope remains the original source stage.

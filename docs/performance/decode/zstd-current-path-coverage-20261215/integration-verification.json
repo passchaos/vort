@@ -1,0 +1,94 @@
+{
+  "archive": {
+    "bytes": 51376,
+    "sha256": "0e2a12ccb4682cf32b25707b1fe73be4f8f211c2f60d74c36426e6350c9147b5"
+  },
+  "base_revision": "41428c0410734b8164b000bb56c62bda04613877",
+  "cli_reports": [
+    {
+      "exit_code": 0,
+      "key": "sao-full-L3-cold",
+      "record_count": 306,
+      "sequence_counts": [
+        0,
+        0,
+        82,
+        109,
+        115
+      ]
+    },
+    {
+      "exit_code": 0,
+      "key": "sao-full-L3-prepared",
+      "record_count": 306,
+      "sequence_counts": [
+        0,
+        0,
+        82,
+        109,
+        115
+      ]
+    },
+    {
+      "exit_code": 0,
+      "key": "x-ray-65536-L3-cold",
+      "record_count": 1,
+      "sequence_counts": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "exit_code": 0,
+      "key": "x-ray-65536-L3-prepared",
+      "record_count": 1,
+      "sequence_counts": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "exit_code": 0,
+      "key": "nci-65536-L19-cold",
+      "record_count": 1,
+      "sequence_counts": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "exit_code": 0,
+      "key": "nci-65536-L19-prepared",
+      "record_count": 1,
+      "sequence_counts": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "executable_sha256": "a07bcba746c1a7c20b5f576c8f977c559ca0cd4cb157b92e7bc790eea508067b",
+  "indexed_members": 42,
+  "observer_tests_passed": 12,
+  "offline_codec_executions": 0,
+  "original_full_gates_reexecuted": false,
+  "original_payloads_archived": false,
+  "performance_claim": false,
+  "post_rebase_build_steps": 16,
+  "post_rebase_checks_passed": 7,
+  "rebased_whole_tree_gate_claim": false,
+  "schema": "vort.zstd-current-path-integration.v1",
+  "source_files_verified": 7,
+  "tested_revision": "cc7e73ce9a2997272a44a749c10527322a154761"
+}

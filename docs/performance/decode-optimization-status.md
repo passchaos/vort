@@ -133,6 +133,13 @@ X1/X2 build/selection structure, then executed sequence loops. A wider X2
 route is not yet implemented or shown faster. Full144 performance gates
 remain unchanged and the industry-best objective stays active.
 
+Both original observer-stage full gates ended0:573/573 steps,6533/6535
+tests passed,2skipped. Rebase preserves seven source identities; the relevant
+integration build ends0 with16/16steps and12/12tests. Six new SAO/X-ray/NCI
+cold/prepared CLI reports retain exact bytes/guards and original route counts.
+Independent gate and integration replay retain the original full-gate scope;
+these receipts do not assert a full gate for the entire rebased tree.
+
 ## Zstd per-stream packing reset complete screen, 2026-12-15
 
 The [four-PXOR control](decode/zstd-stream-pack-reset-20261215/README.md)
