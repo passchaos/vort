@@ -4,6 +4,22 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd packed Medium scalar-repeat target rejection, 2026-12-15
+
+The [scalar-field screen](decode/zstd-medium-scalar-repcodes-20261215/README.md)
+removes the local-array byte-vector lowering but reaches only 1.126527x
+current Vort and 0.949434x packed on the two qualified NCI targets.
+Both miss 20%. Native16/x8613 contracts and all144 bytes pass; all810
+children replay. SAO prepared has no eligible window, so control aggregates
+remain null and the performance screen stays explicitly partial.
+Production remains unchanged.
+
+The [next structural audit](decode/zstd-medium-scalar-repcodes-20261215/next-audit.md)
+targets Complete11 preparation during canonical fill. SAO has306 distinct
+tree descriptions and zero four-slot FIFO hits; lifting the512KiB cache
+bypass is unsupported. A bounded caller-owned table/borrow pilot needs exact
+lookup/error/resource equivalence and matched E2E evidence before adoption.
+
 ## Zstd packed Medium local-repeat regression, 2026-12-15
 
 The [local-array screen](decode/zstd-medium-local-repcodes-20261215/README.md)

@@ -1,0 +1,347 @@
+{
+  "complete": false,
+  "rows": {
+    "zstd_nci_65536_19_cold": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.00228310502283105,
+          "ratios": {
+            "scalar_reps_over_current": 1.126421547494755,
+            "packed_over_current": 1.1844898724252835,
+            "scalar_reps_over_packed": 0.950976089975652
+          },
+          "vs_libzstd": {
+            "current": 0.6298700298740142,
+            "packed": 0.748008268078603,
+            "scalar_reps": 0.7158833547264812
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.00228310502283105,
+        "ratios": {
+          "scalar_reps_over_current": 1.126421547494755,
+          "packed_over_current": 1.1844898724252835,
+          "scalar_reps_over_packed": 0.950976089975652
+        },
+        "vs_libzstd": {
+          "current": 0.6298700298740142,
+          "packed": 0.748008268078603,
+          "scalar_reps": 0.7158833547264812
+        }
+      }
+    },
+    "zstd_nci_65536_19_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.004728132387706856,
+          "ratios": {
+            "scalar_reps_over_current": 1.126632573278121,
+            "packed_over_current": 1.188562554595032,
+            "scalar_reps_over_packed": 0.9478950593912899
+          },
+          "vs_libzstd": {
+            "current": 0.7411852587452842,
+            "packed": 0.8852795455111658,
+            "scalar_reps": 0.8395388808230353
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.004728132387706856,
+        "ratios": {
+          "scalar_reps_over_current": 1.126632573278121,
+          "packed_over_current": 1.188562554595032,
+          "scalar_reps_over_packed": 0.9478950593912899
+        },
+        "vs_libzstd": {
+          "current": 0.7411852587452842,
+          "packed": 0.8852795455111658,
+          "scalar_reps": 0.8395388808230353
+        }
+      }
+    },
+    "zstd_sao_full_3_cold": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.004656577415599534,
+          "ratios": {
+            "scalar_reps_over_current": 1.0012543636437605,
+            "packed_over_current": 1.0038944738712152,
+            "scalar_reps_over_packed": 0.9973701317258238
+          },
+          "vs_libzstd": {
+            "current": 0.6564004986165081,
+            "packed": 0.6558258553804007,
+            "scalar_reps": 0.6519809958175502
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.004656577415599534,
+        "ratios": {
+          "scalar_reps_over_current": 1.0012543636437605,
+          "packed_over_current": 1.0038944738712152,
+          "scalar_reps_over_packed": 0.9973701317258238
+        },
+        "vs_libzstd": {
+          "current": 0.6564004986165081,
+          "packed": 0.6558258553804007,
+          "scalar_reps": 0.6519809958175502
+        }
+      }
+    },
+    "zstd_sao_full_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.014523937600860678,
+          "ratios": {
+            "scalar_reps_over_current": 1.0017556149990634,
+            "packed_over_current": 1.0033772221420936,
+            "scalar_reps_over_packed": 0.998383850951322
+          },
+          "vs_libzstd": {
+            "current": 0.6510645444685154,
+            "packed": 0.6541303470223018,
+            "scalar_reps": 0.6528539540579884
+          }
+        },
+        {
+          "cpu": 2,
+          "sibling_busy": 0.022933333333333333,
+          "ratios": {
+            "scalar_reps_over_current": 1.0119016911669105,
+            "packed_over_current": 1.0069715257567249,
+            "scalar_reps_over_packed": 1.0048960325928589
+          },
+          "vs_libzstd": {
+            "current": 0.6509399228293185,
+            "packed": 0.6502702075226465,
+            "scalar_reps": 0.656490542524787
+          }
+        },
+        {
+          "cpu": 13,
+          "sibling_busy": 0.010242587601078167,
+          "ratios": {
+            "scalar_reps_over_current": 0.9993475617972181,
+            "packed_over_current": 0.9963480171382793,
+            "scalar_reps_over_packed": 1.0030105390961224
+          },
+          "vs_libzstd": {
+            "current": 0.6544972604195141,
+            "packed": 0.6512109504800612,
+            "scalar_reps": 0.6496797750975212
+          }
+        },
+        {
+          "cpu": 4,
+          "sibling_busy": 0.0299625468164794,
+          "ratios": {
+            "scalar_reps_over_current": 0.9989555161155917,
+            "packed_over_current": 0.9919294471818886,
+            "scalar_reps_over_packed": 1.0070832345522804
+          },
+          "vs_libzstd": {
+            "current": 0.6520359781056795,
+            "packed": 0.6471997396708281,
+            "scalar_reps": 0.6499256021670071
+          }
+        },
+        {
+          "cpu": 6,
+          "sibling_busy": 0.023429179978700747,
+          "ratios": {
+            "scalar_reps_over_current": 0.9986069204536082,
+            "packed_over_current": 0.9921941962576759,
+            "scalar_reps_over_packed": 1.006463174467377
+          },
+          "vs_libzstd": {
+            "current": 0.6556362776416699,
+            "packed": 0.6504028245059941,
+            "scalar_reps": 0.6593653842102057
+          }
+        }
+      ],
+      "selected": null
+    },
+    "zstd_dickens_1048576_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.023715415019762844,
+          "ratios": {
+            "scalar_reps_over_current": 0.9959745114994351,
+            "packed_over_current": 0.9899070926832558,
+            "scalar_reps_over_packed": 1.0061292810820588
+          },
+          "vs_libzstd": {
+            "current": 0.8602939710791747,
+            "packed": 0.8567834656990386,
+            "scalar_reps": 0.8564015047566405
+          }
+        },
+        {
+          "cpu": 2,
+          "sibling_busy": 0.02696078431372549,
+          "ratios": {
+            "scalar_reps_over_current": 1.0090642820882654,
+            "packed_over_current": 1.0090849888488427,
+            "scalar_reps_over_packed": 0.9999794796664243
+          },
+          "vs_libzstd": {
+            "current": 0.8502881040984492,
+            "packed": 0.8647749064671248,
+            "scalar_reps": 0.859670740257508
+          }
+        },
+        {
+          "cpu": 13,
+          "sibling_busy": 0.009387351778656126,
+          "ratios": {
+            "scalar_reps_over_current": 1.0019838481469028,
+            "packed_over_current": 1.0002086413890883,
+            "scalar_reps_over_packed": 1.0017748364534713
+          },
+          "vs_libzstd": {
+            "current": 0.8578650456512809,
+            "packed": 0.8566877161458948,
+            "scalar_reps": 0.8596317936686579
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 13,
+        "sibling_busy": 0.009387351778656126,
+        "ratios": {
+          "scalar_reps_over_current": 1.0019838481469028,
+          "packed_over_current": 1.0002086413890883,
+          "scalar_reps_over_packed": 1.0017748364534713
+        },
+        "vs_libzstd": {
+          "current": 0.8578650456512809,
+          "packed": 0.8566877161458948,
+          "scalar_reps": 0.8596317936686579
+        }
+      }
+    },
+    "zstd_mozilla_full_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.00853932584269663,
+          "ratios": {
+            "scalar_reps_over_current": 1.0029619397326277,
+            "packed_over_current": 1.0018409083600113,
+            "scalar_reps_over_packed": 1.0011189714487219
+          },
+          "vs_libzstd": {
+            "current": 0.7898603284183244,
+            "packed": 0.7889384230843209,
+            "scalar_reps": 0.7878354103094739
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.00853932584269663,
+        "ratios": {
+          "scalar_reps_over_current": 1.0029619397326277,
+          "packed_over_current": 1.0018409083600113,
+          "scalar_reps_over_packed": 1.0011189714487219
+        },
+        "vs_libzstd": {
+          "current": 0.7898603284183244,
+          "packed": 0.7889384230843209,
+          "scalar_reps": 0.7878354103094739
+        }
+      }
+    },
+    "zstd_x-ray_65536_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.005547850208044383,
+          "ratios": {
+            "scalar_reps_over_current": 1.0026267503818413,
+            "packed_over_current": 0.9956705491537786,
+            "scalar_reps_over_packed": 1.0069864487143612
+          },
+          "vs_libzstd": {
+            "current": 0.8936824878770413,
+            "packed": 0.8818530398946668,
+            "scalar_reps": 0.8884237327557373
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.005547850208044383,
+        "ratios": {
+          "scalar_reps_over_current": 1.0026267503818413,
+          "packed_over_current": 0.9956705491537786,
+          "scalar_reps_over_packed": 1.0069864487143612
+        },
+        "vs_libzstd": {
+          "current": 0.8936824878770413,
+          "packed": 0.8818530398946668,
+          "scalar_reps": 0.8884237327557373
+        }
+      }
+    },
+    "zstd_xml_65536_19_cold": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.033734939759036145,
+          "ratios": {
+            "scalar_reps_over_current": 0.9927118759581597,
+            "packed_over_current": 0.9864368718111183,
+            "scalar_reps_over_packed": 1.0063612830444186
+          },
+          "vs_libzstd": {
+            "current": 0.7913012038711708,
+            "packed": 0.7865340708988212,
+            "scalar_reps": 0.7879048276348655
+          }
+        },
+        {
+          "cpu": 2,
+          "sibling_busy": 0.009852216748768473,
+          "ratios": {
+            "scalar_reps_over_current": 0.9973693791533527,
+            "packed_over_current": 1.0009995745613145,
+            "scalar_reps_over_packed": 0.9963734296195353
+          },
+          "vs_libzstd": {
+            "current": 0.788089471272946,
+            "packed": 0.7896331869423852,
+            "scalar_reps": 0.788192178914505
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 2,
+        "sibling_busy": 0.009852216748768473,
+        "ratios": {
+          "scalar_reps_over_current": 0.9973693791533527,
+          "packed_over_current": 1.0009995745613145,
+          "scalar_reps_over_packed": 0.9963734296195353
+        },
+        "vs_libzstd": {
+          "current": 0.788089471272946,
+          "packed": 0.7896331869423852,
+          "scalar_reps": 0.788192178914505
+        }
+      }
+    }
+  },
+  "contrasts": {}
+}

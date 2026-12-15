@@ -1,0 +1,45 @@
+{
+  "windows": 15,
+  "public_rows": 144,
+  "children": 810,
+  "performance_complete": false,
+  "qualified_rows": [
+    "zstd_nci_65536_19_cold",
+    "zstd_nci_65536_19_prepared",
+    "zstd_sao_full_3_cold",
+    "zstd_dickens_1048576_3_prepared",
+    "zstd_mozilla_full_3_prepared",
+    "zstd_x-ray_65536_3_prepared",
+    "zstd_xml_65536_19_cold"
+  ],
+  "decision": "REJECT_TARGET_GAIN",
+  "contrasts": {
+    "scalar_reps_over_current": {
+      "target_geomean": 1.1265270554451585,
+      "target_ci95": [
+        1.1183275912715214,
+        1.1275354366546528
+      ],
+      "control_geomean": null,
+      "can_advance": false
+    },
+    "packed_over_current": {
+      "target_geomean": 1.1865244661033074,
+      "target_ci95": [
+        1.1776600609514902,
+        1.1873564330139394
+      ],
+      "control_geomean": null,
+      "can_advance": false
+    },
+    "scalar_reps_over_packed": {
+      "target_geomean": 0.9494343248941273,
+      "target_ci95": [
+        0.9462323960861604,
+        0.9528921187354978
+      ],
+      "control_geomean": null,
+      "can_advance": false
+    }
+  }
+}
