@@ -4,6 +4,25 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd split Huffman short-copy fallthrough, 2026-12-16
+
+The [short-copy layout screen](decode/zstd-short-copy-layout-20261216/README.md)
+compares two ways to remove the short-literal jump. Outlining long literals
+clears the X-ray control at 0.981950x production and falls to 0.992932x
+target GM against bulk-tail. Inlining the copier with a fixed 16-byte
+`@memcpy` yields one vector load/store and reaches 1.082565x production
+target GM, conditional 95% interval [1.079764, 1.085280], and 1.010318x
+bulk-tail. All controls clear 0.98x. SAO cold/prepared reach
+1.162738/1.163169x production and 0.761220/0.762662x libzstd 1.6.0.
+Both candidates miss the 1.20x SAO requirement and stay experimental.
+
+Paired PMU runs on two eligible cores per inline condition confirm
+0.78–1.43% fewer SAO cycles against bulk-tail and 0.70–1.47% more X-ray
+cycles. Each candidate passes three 13/13 ReleaseSafe checks and all
+144 frozen public byte/guard checks. The archive replays 23 windows and
+1,242 timing children. Profile the measured inline ELF to locate the
+remaining SAO cost before changing copy layout again.
+
 ## Zstd shared split Huffman copy admission, 2026-12-16
 
 The [shared-copy screen](decode/zstd-split-copy-proof-20261216/README.md)
