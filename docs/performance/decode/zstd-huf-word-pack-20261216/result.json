@@ -1,0 +1,315 @@
+{
+  "complete": false,
+  "rows": {
+    "zstd_sao_full_3_cold": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.008670520231213872,
+          "ratios": {
+            "combined_over_current": 1.0172334932120883,
+            "word_over_current": 0.9268757604905811,
+            "combined_over_word": 1.0974863477643244
+          },
+          "vs_libzstd": {
+            "current": 0.6543888094069905,
+            "word": 0.6054798483562588,
+            "combined": 0.664937193683325
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.008670520231213872,
+        "ratios": {
+          "combined_over_current": 1.0172334932120883,
+          "word_over_current": 0.9268757604905811,
+          "combined_over_word": 1.0974863477643244
+        },
+        "vs_libzstd": {
+          "current": 0.6543888094069905,
+          "word": 0.6054798483562588,
+          "combined": 0.664937193683325
+        }
+      }
+    },
+    "zstd_sao_full_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.025080042689434364,
+          "ratios": {
+            "combined_over_current": 1.0147648433873913,
+            "word_over_current": 0.9149933410954119,
+            "combined_over_word": 1.109040686757933
+          },
+          "vs_libzstd": {
+            "current": 0.6550476964855465,
+            "word": 0.6031863719252883,
+            "combined": 0.6673663380942693
+          }
+        },
+        {
+          "cpu": 2,
+          "sibling_busy": 0.006974248927038627,
+          "ratios": {
+            "combined_over_current": 1.0143542285223044,
+            "word_over_current": 0.9213755845911382,
+            "combined_over_word": 1.1009128584326724
+          },
+          "vs_libzstd": {
+            "current": 0.6567044281098297,
+            "word": 0.5991901769472578,
+            "combined": 0.6619471946385416
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 2,
+        "sibling_busy": 0.006974248927038627,
+        "ratios": {
+          "combined_over_current": 1.0143542285223044,
+          "word_over_current": 0.9213755845911382,
+          "combined_over_word": 1.1009128584326724
+        },
+        "vs_libzstd": {
+          "current": 0.6567044281098297,
+          "word": 0.5991901769472578,
+          "combined": 0.6619471946385416
+        }
+      }
+    },
+    "zstd_dickens_1048576_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.00894187779433681,
+          "ratios": {
+            "combined_over_current": 1.0023285651229141,
+            "word_over_current": 1.0073380165576378,
+            "combined_over_word": 0.9950270402264354
+          },
+          "vs_libzstd": {
+            "current": 0.8547822942462902,
+            "word": 0.8600449306953101,
+            "combined": 0.8596442295011126
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.00894187779433681,
+        "ratios": {
+          "combined_over_current": 1.0023285651229141,
+          "word_over_current": 1.0073380165576378,
+          "combined_over_word": 0.9950270402264354
+        },
+        "vs_libzstd": {
+          "current": 0.8547822942462902,
+          "word": 0.8600449306953101,
+          "combined": 0.8596442295011126
+        }
+      }
+    },
+    "zstd_mozilla_full_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.006287189850679241,
+          "ratios": {
+            "combined_over_current": 0.9695933022300214,
+            "word_over_current": 0.9631494087290645,
+            "combined_over_word": 1.006690440177355
+          },
+          "vs_libzstd": {
+            "current": 0.7882181534473693,
+            "word": 0.760761808161089,
+            "combined": 0.7651980414115599
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.006287189850679241,
+        "ratios": {
+          "combined_over_current": 0.9695933022300214,
+          "word_over_current": 0.9631494087290645,
+          "combined_over_word": 1.006690440177355
+        },
+        "vs_libzstd": {
+          "current": 0.7882181534473693,
+          "word": 0.760761808161089,
+          "combined": 0.7651980414115599
+        }
+      }
+    },
+    "zstd_nci_65536_19_cold": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.04856512141280353,
+          "ratios": {
+            "combined_over_current": 1.005100545952414,
+            "word_over_current": 1.0044200615897647,
+            "combined_over_word": 1.0006774898159365
+          },
+          "vs_libzstd": {
+            "current": 0.6371489091255428,
+            "word": 0.6374699581176559,
+            "combined": 0.6336551203100721
+          }
+        },
+        {
+          "cpu": 2,
+          "sibling_busy": 0.0045351473922902496,
+          "ratios": {
+            "combined_over_current": 0.9940029906180715,
+            "word_over_current": 1.0060139656134806,
+            "combined_over_word": 0.9880608267817786
+          },
+          "vs_libzstd": {
+            "current": 0.6350934451792604,
+            "word": 0.6362351024447807,
+            "combined": 0.6312813042910284
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 2,
+        "sibling_busy": 0.0045351473922902496,
+        "ratios": {
+          "combined_over_current": 0.9940029906180715,
+          "word_over_current": 1.0060139656134806,
+          "combined_over_word": 0.9880608267817786
+        },
+        "vs_libzstd": {
+          "current": 0.6350934451792604,
+          "word": 0.6362351024447807,
+          "combined": 0.6312813042910284
+        }
+      }
+    },
+    "zstd_x-ray_65536_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.05527638190954774,
+          "ratios": {
+            "combined_over_current": 0.7067783350549008,
+            "word_over_current": 0.7050376742503686,
+            "combined_over_word": 1.0024688904835943
+          },
+          "vs_libzstd": {
+            "current": 0.8811051927869081,
+            "word": 0.6226318322590191,
+            "combined": 0.6242456146823728
+          }
+        },
+        {
+          "cpu": 2,
+          "sibling_busy": 0.05269761606022585,
+          "ratios": {
+            "combined_over_current": 0.6995208223102166,
+            "word_over_current": 0.6990785828516168,
+            "combined_over_word": 1.000632603357402
+          },
+          "vs_libzstd": {
+            "current": 0.8841009746287732,
+            "word": 0.6222868890523298,
+            "combined": 0.6215801023879353
+          }
+        },
+        {
+          "cpu": 13,
+          "sibling_busy": 0.04380475594493116,
+          "ratios": {
+            "combined_over_current": 0.703837135143034,
+            "word_over_current": 0.7022564991790982,
+            "combined_over_word": 1.0022507957787268
+          },
+          "vs_libzstd": {
+            "current": 0.8859841752597861,
+            "word": 0.6237967364055118,
+            "combined": 0.6204313456986184
+          }
+        },
+        {
+          "cpu": 4,
+          "sibling_busy": 0.012642225031605562,
+          "ratios": {
+            "combined_over_current": 0.7007323007342906,
+            "word_over_current": 0.7028901320825641,
+            "combined_over_word": 0.9969300588388114
+          },
+          "vs_libzstd": {
+            "current": 0.8850282331050288,
+            "word": 0.6182456921537123,
+            "combined": 0.6195656563580687
+          }
+        },
+        {
+          "cpu": 6,
+          "sibling_busy": 0.031446540880503145,
+          "ratios": {
+            "combined_over_current": 0.7005340367379096,
+            "word_over_current": 0.698527308384065,
+            "combined_over_word": 1.0028727987148949
+          },
+          "vs_libzstd": {
+            "current": 0.8890839430764634,
+            "word": 0.6177685838637805,
+            "combined": 0.6217012194224659
+          }
+        }
+      ],
+      "selected": null
+    },
+    "zstd_xml_65536_19_cold": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.01488833746898263,
+          "ratios": {
+            "combined_over_current": 0.9988253533613258,
+            "word_over_current": 0.9944118861094283,
+            "combined_over_word": 1.004438268803448
+          },
+          "vs_libzstd": {
+            "current": 0.7917151873366446,
+            "word": 0.7845737171207892,
+            "combined": 0.7848753251280132
+          }
+        },
+        {
+          "cpu": 2,
+          "sibling_busy": 0.0024752475247524753,
+          "ratios": {
+            "combined_over_current": 0.9982843762908671,
+            "word_over_current": 0.9926070926696161,
+            "combined_over_word": 1.005719567856383
+          },
+          "vs_libzstd": {
+            "current": 0.7868411282433888,
+            "word": 0.7802281304165676,
+            "combined": 0.7871896358693768
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 2,
+        "sibling_busy": 0.0024752475247524753,
+        "ratios": {
+          "combined_over_current": 0.9982843762908671,
+          "word_over_current": 0.9926070926696161,
+          "combined_over_word": 1.005719567856383
+        },
+        "vs_libzstd": {
+          "current": 0.7868411282433888,
+          "word": 0.7802281304165676,
+          "combined": 0.7871896358693768
+        }
+      }
+    }
+  },
+  "contrasts": {}
+}

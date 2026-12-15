@@ -1,0 +1,6 @@
+[
+  "/usr/bin/python3",
+  "-I",
+  "-B",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-huf-word-pack-20261216/replay.py"
+]

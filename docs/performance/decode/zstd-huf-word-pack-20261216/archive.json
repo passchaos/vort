@@ -1,0 +1,27 @@
+{
+  "archive_sha256": "88b98d2f66483e0b14d70be60bb79041779f185e7cf58744b88368167944ec4a",
+  "benchmark_executions": 0,
+  "build_executions": 0,
+  "codec_executions": 0,
+  "compressed_bytes": 7604848,
+  "excludes": "Active package/, Python bytecode caches, root install/, root diagnostic-install/, combined/install/ duplicate installations; diagnostic ELF is not a performance sample",
+  "full_gate_claim": false,
+  "global_parity_or_leadership_claim": false,
+  "includes": "Frozen root receipts/scripts and all screen, coverage, public-api, reproduction, codegen, history and combined records; all three performance ELFs and reference",
+  "indexed_files": 1184,
+  "members": 1185,
+  "performance_adopted": false,
+  "producer_files_byte_stable_during_sealing": true,
+  "result_identity": {
+    "bytes": 9483,
+    "sha256": "77efc2f89905abd9685f73251a6e5fb8e8deb6fc14d9e56c875a0a5be5c64ee3"
+  },
+  "schema": "vort.zstd-huf-word-pack-archive.v1",
+  "screen_complete": false,
+  "screen_terminal_exit": 2,
+  "statistics_support_identity": {
+    "bytes": 6237,
+    "sha256": "cc46ee36122573d357adb8caf18574a3cd2986feec465298fd62b7474a5683a7"
+  },
+  "uncompressed_bytes": 48185289
+}

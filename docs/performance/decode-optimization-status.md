@@ -4,6 +4,24 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd guarded five-word Huffman packing, 2026-12-16
+
+The [word-packing screen](decode/zstd-huf-word-pack-20261216/README.md)
+retains 14 windows/756 children and ends2: six rows qualify; all five X-ray
+prepared windows fail the original 1% SMT gate. Whole aggregates remain empty.
+Qualified word-only SAO cold/prepared are 0.926876/0.921376x current Vort;
+the direct word+field combination reaches 1.017233/1.014354x. Mozilla is
+0.963149/0.969593x. Both candidates remain outside production; no additional
+sampling or full144 performance run follows these failures.
+
+The private 4KiB count-low table preserves global lookup layout and admits
+only stable disjoint buffers with canonical output quarters and >=16KiB
+literals. Actual five loops have 20 lookups,16 PINSRW,4 MOVD initializers,
+4 shuffles,8 exact stores and no count SHR/stack references/calls. Word-only
+and combined contracts pass; each probe passes 144 original public calls.
+Exact entry observations confirm 109 SAO calls/decode, one X-ray and zero NCI.
+Fewer stores and static instructions did not establish an end-to-end gain.
+
 ## Zstd Generic bounded per-field reads, 2026-12-15/16
 
 The [field-wide screen](decode/zstd-generic-field-wide-20261215/README.md)

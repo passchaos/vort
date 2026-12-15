@@ -1,0 +1,77 @@
+{
+  "aggregate_contrasts": {},
+  "all_indexed_files_match_frozen_producer": true,
+  "archive_indexed_files_verified": 1184,
+  "archive_sha256": "88b98d2f66483e0b14d70be60bb79041779f185e7cf58744b88368167944ec4a",
+  "benchmark_executions": 0,
+  "build_executions": 0,
+  "direct_root_relative_layout": true,
+  "duplicate_installations_excluded": true,
+  "full_gate_claim": false,
+  "global_parity_or_leadership_claim": false,
+  "independent_replay_copied_byte_exact": true,
+  "independent_replay_exit": 0,
+  "independent_replay_sha256": "70a70de1b471237c54e7fca28e8013d89a9c4cadf562be1d67dc2a5857497525",
+  "independent_replay_source": "/tmp/vort-zstd-huf-word-pack-20261216/package/replay.py",
+  "original_screen_complete": false,
+  "replay_contrasts": {},
+  "replay_decisions": {
+    "combined": {
+      "candidate": "REJECT",
+      "full144_confirmation_required": true,
+      "missing_qualified_rows": [
+        "zstd_x-ray_65536_3_prepared"
+      ],
+      "producer_complete": false,
+      "qualification": "INCOMPLETE",
+      "qualified_row_regressions": {
+        "zstd_mozilla_full_3_prepared": 0.9695933022300214
+      },
+      "qualified_target_ratios": {
+        "zstd_dickens_1048576_3_prepared": 1.0023285651229141,
+        "zstd_mozilla_full_3_prepared": 0.9695933022300214,
+        "zstd_sao_full_3_cold": 1.0172334932120883,
+        "zstd_sao_full_3_prepared": 1.0143542285223044
+      },
+      "reasons": [
+        "REJECT_TARGET_GAIN",
+        "REJECT_ROW_REGRESSION"
+      ]
+    },
+    "word": {
+      "candidate": "REJECT",
+      "full144_confirmation_required": true,
+      "missing_qualified_rows": [
+        "zstd_x-ray_65536_3_prepared"
+      ],
+      "producer_complete": false,
+      "qualification": "INCOMPLETE",
+      "qualified_row_regressions": {
+        "zstd_mozilla_full_3_prepared": 0.9631494087290645,
+        "zstd_sao_full_3_cold": 0.9268757604905811,
+        "zstd_sao_full_3_prepared": 0.9213755845911382
+      },
+      "qualified_target_ratios": {
+        "zstd_dickens_1048576_3_prepared": 1.0073380165576378,
+        "zstd_mozilla_full_3_prepared": 0.9631494087290645,
+        "zstd_sao_full_3_cold": 0.9268757604905811,
+        "zstd_sao_full_3_prepared": 0.9213755845911382
+      },
+      "reasons": [
+        "REJECT_TARGET_GAIN",
+        "REJECT_ROW_REGRESSION"
+      ]
+    }
+  },
+  "replay_qualified_rows": 6,
+  "replay_scope": "Offline independent semantic checks of frozen records, within Vort checkout with pinned local support; no codec, build, benchmark or sampling execution",
+  "replay_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "replay_stdout_sha256": "cead2a69c5c78d3344fb3a8df1ebd28d30cc1efe5ec91e2805ce952bf193a306",
+  "replay_validated_children": 756,
+  "replay_validated_public_conditions": 288,
+  "replay_validated_windows": 14,
+  "reproduction_performance_ELFs_and_reference_retained": true,
+  "result_byte_exact": true,
+  "schema": "vort.zstd-huf-word-pack-packaging-verification.v1",
+  "screen_complete": false
+}
