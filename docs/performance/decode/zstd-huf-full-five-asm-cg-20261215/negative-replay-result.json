@@ -1,0 +1,221 @@
+{
+  "negative_tests": {
+    "all_rejected": true,
+    "cases": [
+      {
+        "case": "full-source-patch-changed",
+        "reason": "patch new hunk range",
+        "rejected": true
+      },
+      {
+        "case": "old-reference-body-changed",
+        "reason": "complete three-file patch reconstruction",
+        "rejected": true
+      },
+      {
+        "case": "count-low-table-substitution",
+        "reason": "complete three-file patch reconstruction",
+        "rejected": true
+      },
+      {
+        "case": "instruction-byte-mismatch",
+        "reason": "raw instruction byte/op/operand records agree",
+        "rejected": true
+      },
+      {
+        "case": "instruction-PC-gap",
+        "reason": "raw instruction byte/op/operand records agree",
+        "rejected": true
+      },
+      {
+        "case": "guard-operand-changed",
+        "reason": "raw instruction byte/op/operand records agree",
+        "rejected": true
+      },
+      {
+        "case": "machine-code-byte-changed",
+        "reason": "all machine bytes contiguous, no gaps or overlaps",
+        "rejected": true
+      },
+      {
+        "case": "whole-stack-underreported",
+        "reason": "whole counts include init/eight/constraints/refill/publication",
+        "rejected": true
+      },
+      {
+        "case": "five-range-shortened",
+        "reason": "exact complete five/eight half-open ranges",
+        "rejected": true
+      },
+      {
+        "case": "unaccounted-frame-alias",
+        "reason": "no unaccounted own-frame aliases",
+        "rejected": true
+      },
+      {
+        "case": "missing-final-exit",
+        "reason": "final stage exit: inplace-control",
+        "rejected": true
+      },
+      {
+        "case": "final-test-count-changed",
+        "reason": "complete test/step counts",
+        "rejected": true
+      },
+      {
+        "case": "relaxed-whole-gate",
+        "reason": "frozen plan unchanged",
+        "rejected": true
+      },
+      {
+        "case": "timing-claim",
+        "reason": "failed CG never advances to timing/adoption/full144",
+        "rejected": true
+      },
+      {
+        "case": "adoption-claim",
+        "reason": "failed CG never advances to timing/adoption/full144",
+        "rejected": true
+      },
+      {
+        "case": "future-plan-implemented-claim",
+        "reason": "unimplemented next plan does not change gates or claim gains",
+        "rejected": true
+      },
+      {
+        "case": "published-full144-claim",
+        "reason": "published replay result differs",
+        "rejected": true
+      }
+    ],
+    "semantic_mutations": 17
+  },
+  "result": {
+    "adopted": false,
+    "advance_to_timing": false,
+    "build_executions": 0,
+    "codec_executions": 0,
+    "codegen": {
+      "failed_checks": [
+        "eight_loop_stack_references",
+        "complete_operation_stack_references"
+      ],
+      "five_output_base_stack_loads": 0,
+      "five_source_sequence_equal": true,
+      "own_frame_indirect_references": 0,
+      "ranges": {
+        "eight": {
+          "counts": {
+            "byte_stores": 32,
+            "calls": 0,
+            "conditional_branches": 5,
+            "instructions": 289,
+            "stack_references": 23,
+            "table_entry_word_loads": 32
+          },
+          "end_exclusive": "0x12b2b83",
+          "start_inclusive": "0x12b26e0"
+        },
+        "five": {
+          "counts": {
+            "byte_stores": 20,
+            "calls": 0,
+            "conditional_branches": 5,
+            "instructions": 177,
+            "stack_references": 0,
+            "table_entry_word_loads": 20
+          },
+          "end_exclusive": "0x12b2ed2",
+          "start_inclusive": "0x12b2c1b"
+        }
+      },
+      "whole": {
+        "baseline": {
+          "asm_sha256": "52b33929ed3518020b08f25b6bd6362dfdd78ebb7846f1a7cdfa3217f4fa5652",
+          "code_sha256": "cd6e39fa8e6961ea5e61576d174513b3c870176a8ddbb0203015e316e85622c5",
+          "complete_bytes": 2919,
+          "counts": {
+            "byte_stores": 52,
+            "calls": 0,
+            "conditional_branches": 21,
+            "instructions": 698,
+            "stack_references": 100,
+            "table_entry_word_loads": 52
+          },
+          "recorded_executable_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c"
+        },
+        "candidate": {
+          "asm_sha256": "de840929c7c73555551f025f7440bf4608d72b742662933db57520c66cc9e55e",
+          "code_sha256": "b7e2ab2532fd1ec6ddd94a04cc97b5ec4dce3d7c5ade840c392edadd0b2c024e",
+          "complete_bytes": 2798,
+          "counts": {
+            "byte_stores": 52,
+            "calls": 0,
+            "conditional_branches": 21,
+            "instructions": 698,
+            "stack_references": 79,
+            "table_entry_word_loads": 52
+          },
+          "recorded_executable_sha256": "aae359c352784279a0bdf4bfb76b180f5e257b08e067a3f013d29943e057124f"
+        }
+      }
+    },
+    "complete_replay": true,
+    "decision": "REJECT_NO_TIMING",
+    "full144_completed": false,
+    "next_plan_implemented": false,
+    "raw_members_verified": 61,
+    "schema": "vort.zstd-huf-full-five-asm-replay.v1",
+    "sources": {
+      "baseline_sources": 3314,
+      "candidate_sources": 3316,
+      "changed_sources": [
+        "src/zstd.zig",
+        "src/zstd/literals/huffman_full_five_asm.zig",
+        "src/zstd/literals/huffman_full_five_asm_tests.zig"
+      ],
+      "count_high_table": true,
+      "original_reference_and_eight_unchanged": true,
+      "patch_reconstructed": true
+    },
+    "timing_executions": 0,
+    "validation": {
+      "final": {
+        "contracts": {
+          "exit": 0,
+          "steps": 5,
+          "tests": 14
+        },
+        "inplace-control": {
+          "exit": 0,
+          "steps": 5,
+          "tests": 13
+        },
+        "probe-build": {
+          "exit": 0,
+          "steps": 11,
+          "tests": null
+        },
+        "real-control": {
+          "exit": 0,
+          "steps": 5,
+          "tests": 39
+        },
+        "reservoir-control": {
+          "exit": 0,
+          "steps": 5,
+          "tests": 12
+        },
+        "source-control": {
+          "exit": 0,
+          "steps": 5,
+          "tests": 14
+        }
+      },
+      "functional_RED_claim": false,
+      "preflight_AST_exit": 1,
+      "preflight_inventory_exit": 1,
+      "production_modified_for_inventory_repair": false
+    }
+  }
+}

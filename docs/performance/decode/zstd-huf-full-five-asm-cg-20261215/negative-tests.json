@@ -1,0 +1,91 @@
+{
+  "all_rejected": true,
+  "cases": [
+    {
+      "case": "full-source-patch-changed",
+      "reason": "patch new hunk range",
+      "rejected": true
+    },
+    {
+      "case": "old-reference-body-changed",
+      "reason": "complete three-file patch reconstruction",
+      "rejected": true
+    },
+    {
+      "case": "count-low-table-substitution",
+      "reason": "complete three-file patch reconstruction",
+      "rejected": true
+    },
+    {
+      "case": "instruction-byte-mismatch",
+      "reason": "raw instruction byte/op/operand records agree",
+      "rejected": true
+    },
+    {
+      "case": "instruction-PC-gap",
+      "reason": "raw instruction byte/op/operand records agree",
+      "rejected": true
+    },
+    {
+      "case": "guard-operand-changed",
+      "reason": "raw instruction byte/op/operand records agree",
+      "rejected": true
+    },
+    {
+      "case": "machine-code-byte-changed",
+      "reason": "all machine bytes contiguous, no gaps or overlaps",
+      "rejected": true
+    },
+    {
+      "case": "whole-stack-underreported",
+      "reason": "whole counts include init/eight/constraints/refill/publication",
+      "rejected": true
+    },
+    {
+      "case": "five-range-shortened",
+      "reason": "exact complete five/eight half-open ranges",
+      "rejected": true
+    },
+    {
+      "case": "unaccounted-frame-alias",
+      "reason": "no unaccounted own-frame aliases",
+      "rejected": true
+    },
+    {
+      "case": "missing-final-exit",
+      "reason": "final stage exit: inplace-control",
+      "rejected": true
+    },
+    {
+      "case": "final-test-count-changed",
+      "reason": "complete test/step counts",
+      "rejected": true
+    },
+    {
+      "case": "relaxed-whole-gate",
+      "reason": "frozen plan unchanged",
+      "rejected": true
+    },
+    {
+      "case": "timing-claim",
+      "reason": "failed CG never advances to timing/adoption/full144",
+      "rejected": true
+    },
+    {
+      "case": "adoption-claim",
+      "reason": "failed CG never advances to timing/adoption/full144",
+      "rejected": true
+    },
+    {
+      "case": "future-plan-implemented-claim",
+      "reason": "unimplemented next plan does not change gates or claim gains",
+      "rejected": true
+    },
+    {
+      "case": "published-full144-claim",
+      "reason": "published replay result differs",
+      "rejected": true
+    }
+  ],
+  "semantic_mutations": 17
+}

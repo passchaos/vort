@@ -4,6 +4,31 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd complete-five ASM CG screen, 2026-12-15
+
+The [complete-five ASM experiment](decode/zstd-huf-full-five-asm-cg-20261215/README.md)
+owns the original five guard, twenty count-high lookups/stores, independent
+stream bounds, refill and backedge. Its five loop now has zero stack references,
+but the complete Native function retains79 against its fixed75 limit and
+the original eight phase retains23 against17. Complete instruction count
+stays698, with21 conditional branches and no calls. Independent ELF/code/ASM
+and frame-pointer audit confirms both failures. The decision is
+`REJECT_NO_TIMING`: no sampling, full144 candidate matrix or adoption.
+
+All terminal correctness/build stages pass:14 contracts,14 Source controls,
+12 reservoir controls,39 real native controls,13 in-place controls and11 probe
+steps. New tests include6,048 resumable checkpoint states and2,781 alias
+success/error comparisons with full backing, Reader and position checks.
+The Source borrowed-table path is included because it calls the shared Native
+wrapper on supported targets. The original reference, eight body and portable
+paths remain intact. Both preflight tooling failures and full source preimages
+are preserved. Main production remains unchanged and the goal stays active.
+
+The next recorded hypothesis is an unimplemented complete original
+eight-then-five ASM control retaining the four independent bounds, both
+checkpoints, original store/refill order and final publication. It keeps the
+same whole-operation CG and full144 performance gates and claims no gain.
+
 ## Zstd default-ASM caller-buffer baseline, 2026-12-15
 
 The [complete matched ASM baseline](decode/zstd-default-asm-baseline-20261215/README.md)

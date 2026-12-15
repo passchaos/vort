@@ -1,0 +1,89 @@
+{
+  "all_negative_mutations_rejected": true,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-full-five-asm-independent-pwkitfap/replay.py"
+      ],
+      "exit_code": 0,
+      "label": "positive",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a1f62a622e5d38b5e38629f7a9591c737a901d40ed34067a58f5e74964c9328a"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-full-five-asm-independent-pwkitfap/replay.py",
+        "--negative-tests"
+      ],
+      "exit_code": 0,
+      "label": "negative",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6d8c9ed6106fa4e7f5290e285fa7e667284d36ee351cb0886ffce096ad234b84"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-full-five-asm-independent-pwkitfap/replay.py",
+        "--check",
+        "/dev/shm/vort-zstd-full-five-asm-independent-pwkitfap/expected-positive.json"
+      ],
+      "exit_code": 0,
+      "label": "positive-check",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a1f62a622e5d38b5e38629f7a9591c737a901d40ed34067a58f5e74964c9328a"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-full-five-asm-independent-pwkitfap/replay.py",
+        "--negative-tests",
+        "--check",
+        "/dev/shm/vort-zstd-full-five-asm-independent-pwkitfap/expected-negative.json"
+      ],
+      "exit_code": 0,
+      "label": "negative-check",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6d8c9ed6106fa4e7f5290e285fa7e667284d36ee351cb0886ffce096ad234b84"
+    }
+  ],
+  "complete": true,
+  "decision": "REJECT_NO_TIMING",
+  "failed_checks": [
+    "eight_loop_stack_references",
+    "complete_operation_stack_references"
+  ],
+  "independent_directory": "/dev/shm/vort-zstd-full-five-asm-independent-pwkitfap",
+  "indexed_members": 61,
+  "input_identities": {
+    "raw.tar.xz": {
+      "bytes": 502704,
+      "sha256": "797df9ca3da80f665143860af3cdedbb7679910b3047a6b48f0e5d7a9695461e"
+    },
+    "replay.py": {
+      "bytes": 26909,
+      "sha256": "f46c2819bf695903dcea6d45f97720ac6118a17acc057c0adbfc54ddd7fc64fa"
+    },
+    "replay_support.py": {
+      "bytes": 7098,
+      "sha256": "00bd0a384d586ce01bb5c592f32c0dc106e28d4fc3657ca95c25edcb0dc55e86"
+    }
+  },
+  "negative_check_equal": true,
+  "negative_mutations": 17,
+  "new_build_or_sampling_executions": 0,
+  "original_inputs_unchanged": true,
+  "positive_check_equal": true,
+  "raw_members": 62,
+  "schema": "vort.zstd-full-five-asm-independent-verification.v1",
+  "uncompressed_bytes": 7389352
+}

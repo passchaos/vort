@@ -1,0 +1,122 @@
+{
+  "adopted": false,
+  "archive_inventory_and_member_checksums_exit": 0,
+  "baseline_executable_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c",
+  "baseline_source_fingerprints": 3314,
+  "candidate_complete": {
+    "asm_sha256": "de840929c7c73555551f025f7440bf4608d72b742662933db57520c66cc9e55e",
+    "code_sha256": "b7e2ab2532fd1ec6ddd94a04cc97b5ec4dce3d7c5ade840c392edadd0b2c024e",
+    "complete_bytes": 2798,
+    "counts": {
+      "byte_stores": 52,
+      "calls": 0,
+      "conditional_branches": 21,
+      "instructions": 698,
+      "stack_references": 79,
+      "table_entry_word_loads": 52
+    },
+    "recorded_executable_sha256": "aae359c352784279a0bdf4bfb76b180f5e257b08e067a3f013d29943e057124f"
+  },
+  "candidate_executable_sha256": "aae359c352784279a0bdf4bfb76b180f5e257b08e067a3f013d29943e057124f",
+  "candidate_ranges": {
+    "eight": {
+      "counts": {
+        "byte_stores": 32,
+        "calls": 0,
+        "conditional_branches": 5,
+        "instructions": 289,
+        "stack_references": 23,
+        "table_entry_word_loads": 32
+      },
+      "end_exclusive": "0x12b2b83",
+      "start_inclusive": "0x12b26e0"
+    },
+    "five": {
+      "counts": {
+        "byte_stores": 20,
+        "calls": 0,
+        "conditional_branches": 5,
+        "instructions": 177,
+        "stack_references": 0,
+        "table_entry_word_loads": 20
+      },
+      "end_exclusive": "0x12b2ed2",
+      "start_inclusive": "0x12b2c1b"
+    }
+  },
+  "candidate_source_fingerprints": 3316,
+  "candidate_source_identity_after_packing_exit": 0,
+  "codec_executions_during_replay": 0,
+  "complete_patch_reconstructed": true,
+  "decision": "REJECT_NO_TIMING",
+  "failed_checks": [
+    "eight_loop_stack_references",
+    "complete_operation_stack_references"
+  ],
+  "five_output_base_stack_loads": 0,
+  "full144_candidate_completed": false,
+  "goal_status": "active",
+  "independent_cli_checks": {
+    "negative": {
+      "exit": 0,
+      "stdout_sha256": "6d8c9ed6106fa4e7f5290e285fa7e667284d36ee351cb0886ffce096ad234b84"
+    },
+    "negative-check": {
+      "exit": 0,
+      "stdout_sha256": "6d8c9ed6106fa4e7f5290e285fa7e667284d36ee351cb0886ffce096ad234b84"
+    },
+    "positive": {
+      "exit": 0,
+      "stdout_sha256": "a1f62a622e5d38b5e38629f7a9591c737a901d40ed34067a58f5e74964c9328a"
+    },
+    "positive-check": {
+      "exit": 0,
+      "stdout_sha256": "a1f62a622e5d38b5e38629f7a9591c737a901d40ed34067a58f5e74964c9328a"
+    }
+  },
+  "indexed_members": 61,
+  "main_source_equivalence_exit": 0,
+  "next_kernel_status": "unimplemented",
+  "own_frame_indirect_references": 0,
+  "production_changed": false,
+  "raw_bytes": 502704,
+  "raw_members": 62,
+  "raw_sha256": "797df9ca3da80f665143860af3cdedbb7679910b3047a6b48f0e5d7a9695461e",
+  "schema": "vort.zstd-full-five-asm-publication.v1",
+  "script_syntax_check_exit": 0,
+  "semantic_mutations_rejected": 17,
+  "terminal_validation": {
+    "contracts": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 14
+    },
+    "inplace-control": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 13
+    },
+    "probe-build": {
+      "exit": 0,
+      "steps": 11,
+      "tests": null
+    },
+    "real-control": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 39
+    },
+    "reservoir-control": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 12
+    },
+    "source-control": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 14
+    }
+  },
+  "timing_executions": 0,
+  "uncompressed_bytes": 7389352
+}
