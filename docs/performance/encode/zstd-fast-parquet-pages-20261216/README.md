@@ -124,6 +124,20 @@ Interleaved A/B pairs against the vectorized-match build:
 Against the pre-optimization baseline (462-464 MB/s) the encoder is now
 713-733 MB/s (+54%...+58%). Scoped ReleaseSafe encoder contracts pass 48/48.
 
+## Adopted: eight frequency counter lanes
+
+The whole-block and literal Huffman plans count symbol frequencies through
+`addBytesToSmallHuffmanFrequencies`. Four independent lanes left a
+read-modify-write chain on full-alphabet literals; eight lanes halve the
+count on the Parquet page mix (isolated 40 KiB count: 19.5 us -> 10.3 us,
+in-process, same binary). Sums are identical, so emitted bytes are unchanged
+(same fixture SHA-256). Each encode iteration counts twice (candidate
+literals and the ids block's fallback), so the row-level effect is about 2-5%
+and host noise dominates single pairs: six of eight interleaved row pairs
+measured 1.2%-10.7% faster, two measured 5.2% and 6.1% slower, mean +2.5%.
+The isolated counter and plan measurements are unambiguous; the row result is
+recorded as measured.
+
 ## Reproduction
 
 Build the microbench against this checkout:
