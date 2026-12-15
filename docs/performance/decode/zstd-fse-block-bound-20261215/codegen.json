@@ -1,0 +1,27 @@
+{
+  "zstd.tryDecodeAllFseSplitDenseHuffmanSequencesWidthProven__anon_56528": {
+    "bytes": 1651,
+    "address": "0x12b9f40",
+    "explicit_stack_operands": 116
+  },
+  "zstd.tryDecodeAllFseSplitDenseHuffmanSequencesWidthProven__anon_57660": {
+    "bytes": 2208,
+    "address": "0x12baf40",
+    "explicit_stack_operands": 142
+  },
+  "zstd.tryDecodeAllFseSplitWideHuffmanSequencesWidthProven__anon_56508": {
+    "bytes": 2831,
+    "address": "0x12b78d7",
+    "explicit_stack_operands": 153
+  },
+  "zstd.tryDecodeAllFseSplitWideHuffmanSequencesWidthProven__anon_57655": {
+    "bytes": 2420,
+    "address": "0x12b8e5c",
+    "explicit_stack_operands": 130
+  },
+  "zstd.tryDecodeMediumSplitHuffmanSequencesWidthProven": {
+    "bytes": 3277,
+    "address": "0x12c3f00",
+    "explicit_stack_operands": 188
+  }
+}

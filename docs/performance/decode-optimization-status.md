@@ -26,6 +26,14 @@ binds matched sample IPs and supplements widths/admission/actual8/5 coverage.
 The plan is unimplemented, gates unchanged, full goalactive and main production
 unchanged. Reclamation touched only a verified terminal historical cache/o.
 
+## Zstd FSE block-width proof, 2026-12-15
+
+The [block-width experiment](decode/zstd-fse-block-bound-20261215/README.md)
+proves the grouped width during FSE table construction and reaches
+1.002771x current Vort on four targets. The XML 64 KiB L19 cold control
+falls to 0.967416x. The screen replays 912 original child reports and
+144 public byte checks. The candidate stays outside production.
+
 ## Zstd four-stream X1 vector gather, 2026-12-15
 
 The [AVX2 gather screen](decode/zstd-huffman-vector-five-20261215/README.md)
