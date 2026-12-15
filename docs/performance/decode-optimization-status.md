@@ -4,6 +4,16 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd packed Medium local-repeat regression, 2026-12-15
+
+The [local-array screen](decode/zstd-medium-local-repcodes-20261215/README.md)
+reaches 0.911601x current Vort and 0.769439x packed Medium. The generated
+kernel doubles to 5,724 bytes because local offsets become XMM byte fragments
+with repeated reconstruction. All 144 byte checks, exact-entry observations
+and 1,080 children replay, including the separate epoch that supplements the
+one missing qualifier. Production remains unchanged; the next candidate
+uses independent scalar fields with reference state/error comparisons.
+
 ## Zstd packed Medium empty-literal write screen, 2026-12-15
 
 The [three-way write screen](decode/zstd-medium-no-empty-write-20261215/README.md)

@@ -1,0 +1,616 @@
+{
+  "complete": true,
+  "rows": {
+    "zstd_nci_65536_19_cold": {
+      "epochs": [
+        {
+          "directory": "screen",
+          "attempts": [
+            {
+              "cpu": 11,
+              "sibling_busy": 0.020089285714285716,
+              "ratios": {
+                "local_reps_over_current": 0.9256104769869216,
+                "packed_over_current": 1.1732265309447687,
+                "local_reps_over_packed": 0.7889443790889656
+              },
+              "vs_libzstd": {
+                "current": 0.6343897833363473,
+                "packed": 0.7495311203672277,
+                "local_reps": 0.5845733617205573
+              }
+            },
+            {
+              "cpu": 2,
+              "sibling_busy": 0.006787330316742082,
+              "ratios": {
+                "local_reps_over_current": 0.9253472114379123,
+                "packed_over_current": 1.1819992550626628,
+                "local_reps_over_packed": 0.7828661545043493
+              },
+              "vs_libzstd": {
+                "current": 0.6347214478469585,
+                "packed": 0.7523115517710826,
+                "local_reps": 0.5890266802366148
+              }
+            }
+          ],
+          "selected": {
+            "cpu": 2,
+            "sibling_busy": 0.006787330316742082,
+            "ratios": {
+              "local_reps_over_current": 0.9253472114379123,
+              "packed_over_current": 1.1819992550626628,
+              "local_reps_over_packed": 0.7828661545043493
+            },
+            "vs_libzstd": {
+              "current": 0.6347214478469585,
+              "packed": 0.7523115517710826,
+              "local_reps": 0.5890266802366148
+            }
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 2,
+        "sibling_busy": 0.006787330316742082,
+        "ratios": {
+          "local_reps_over_current": 0.9253472114379123,
+          "packed_over_current": 1.1819992550626628,
+          "local_reps_over_packed": 0.7828661545043493
+        },
+        "vs_libzstd": {
+          "current": 0.6347214478469585,
+          "packed": 0.7523115517710826,
+          "local_reps": 0.5890266802366148
+        }
+      }
+    },
+    "zstd_nci_65536_19_prepared": {
+      "epochs": [
+        {
+          "directory": "screen",
+          "attempts": [
+            {
+              "cpu": 11,
+              "sibling_busy": 0.04838709677419355,
+              "ratios": {
+                "local_reps_over_current": 0.8973628540809251,
+                "packed_over_current": 1.1753171196089316,
+                "local_reps_over_packed": 0.7635070051387566
+              },
+              "vs_libzstd": {
+                "current": 0.7420529402624644,
+                "packed": 0.8831329033300791,
+                "local_reps": 0.6715236587319728
+              }
+            },
+            {
+              "cpu": 2,
+              "sibling_busy": 0.011682242990654205,
+              "ratios": {
+                "local_reps_over_current": 0.8888982775861609,
+                "packed_over_current": 1.1804893007924644,
+                "local_reps_over_packed": 0.7529913883924589
+              },
+              "vs_libzstd": {
+                "current": 0.7473433506356648,
+                "packed": 0.8835265907739626,
+                "local_reps": 0.6686414943324056
+              }
+            },
+            {
+              "cpu": 13,
+              "sibling_busy": 0.05963302752293578,
+              "ratios": {
+                "local_reps_over_current": 0.8947565083305238,
+                "packed_over_current": 1.1928186656938649,
+                "local_reps_over_packed": 0.750119472526901
+              },
+              "vs_libzstd": {
+                "current": 0.7434182107621968,
+                "packed": 0.8851189071641481,
+                "local_reps": 0.6695075406006836
+              }
+            },
+            {
+              "cpu": 4,
+              "sibling_busy": 0.01179245283018868,
+              "ratios": {
+                "local_reps_over_current": 0.8969801182403796,
+                "packed_over_current": 1.1921248583006243,
+                "local_reps_over_packed": 0.7524212854004454
+              },
+              "vs_libzstd": {
+                "current": 0.7459508223189323,
+                "packed": 0.8844906837636379,
+                "local_reps": 0.6692022384066706
+              }
+            },
+            {
+              "cpu": 6,
+              "sibling_busy": 0.029953917050691243,
+              "ratios": {
+                "local_reps_over_current": 0.893675541652191,
+                "packed_over_current": 1.1832324909402532,
+                "local_reps_over_packed": 0.7552831320090218
+              },
+              "vs_libzstd": {
+                "current": 0.7405298455278235,
+                "packed": 0.8848423200281509,
+                "local_reps": 0.668463316391856
+              }
+            }
+          ],
+          "selected": null
+        },
+        {
+          "directory": "screen-epoch2",
+          "attempts": [
+            {
+              "cpu": 11,
+              "sibling_busy": 0.016355140186915886,
+              "ratios": {
+                "local_reps_over_current": 0.9020501065163806,
+                "packed_over_current": 1.1879170495475466,
+                "local_reps_over_packed": 0.7593544573334924
+              },
+              "vs_libzstd": {
+                "current": 0.7405083139967819,
+                "packed": 0.8818103700019105,
+                "local_reps": 0.6668561662979854
+              }
+            },
+            {
+              "cpu": 2,
+              "sibling_busy": 0.009345794392523364,
+              "ratios": {
+                "local_reps_over_current": 0.8980598411008167,
+                "packed_over_current": 1.1875294447618718,
+                "local_reps_over_packed": 0.7562421673518159
+              },
+              "vs_libzstd": {
+                "current": 0.7465358130138481,
+                "packed": 0.885000731842167,
+                "local_reps": 0.6690515371009428
+              }
+            }
+          ],
+          "selected": {
+            "cpu": 2,
+            "sibling_busy": 0.009345794392523364,
+            "ratios": {
+              "local_reps_over_current": 0.8980598411008167,
+              "packed_over_current": 1.1875294447618718,
+              "local_reps_over_packed": 0.7562421673518159
+            },
+            "vs_libzstd": {
+              "current": 0.7465358130138481,
+              "packed": 0.885000731842167,
+              "local_reps": 0.6690515371009428
+            }
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 2,
+        "sibling_busy": 0.009345794392523364,
+        "ratios": {
+          "local_reps_over_current": 0.8980598411008167,
+          "packed_over_current": 1.1875294447618718,
+          "local_reps_over_packed": 0.7562421673518159
+        },
+        "vs_libzstd": {
+          "current": 0.7465358130138481,
+          "packed": 0.885000731842167,
+          "local_reps": 0.6690515371009428
+        }
+      }
+    },
+    "zstd_sao_full_3_cold": {
+      "epochs": [
+        {
+          "directory": "screen",
+          "attempts": [
+            {
+              "cpu": 11,
+              "sibling_busy": 0.009259259259259259,
+              "ratios": {
+                "local_reps_over_current": 0.9866268297193296,
+                "packed_over_current": 0.9970826312186178,
+                "local_reps_over_packed": 0.9895136058217068
+              },
+              "vs_libzstd": {
+                "current": 0.6602129416917248,
+                "packed": 0.6530608603663071,
+                "local_reps": 0.6526533676388326
+              }
+            }
+          ],
+          "selected": {
+            "cpu": 11,
+            "sibling_busy": 0.009259259259259259,
+            "ratios": {
+              "local_reps_over_current": 0.9866268297193296,
+              "packed_over_current": 0.9970826312186178,
+              "local_reps_over_packed": 0.9895136058217068
+            },
+            "vs_libzstd": {
+              "current": 0.6602129416917248,
+              "packed": 0.6530608603663071,
+              "local_reps": 0.6526533676388326
+            }
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.009259259259259259,
+        "ratios": {
+          "local_reps_over_current": 0.9866268297193296,
+          "packed_over_current": 0.9970826312186178,
+          "local_reps_over_packed": 0.9895136058217068
+        },
+        "vs_libzstd": {
+          "current": 0.6602129416917248,
+          "packed": 0.6530608603663071,
+          "local_reps": 0.6526533676388326
+        }
+      }
+    },
+    "zstd_sao_full_3_prepared": {
+      "epochs": [
+        {
+          "directory": "screen",
+          "attempts": [
+            {
+              "cpu": 11,
+              "sibling_busy": 0.008090614886731391,
+              "ratios": {
+                "local_reps_over_current": 1.0091579250482672,
+                "packed_over_current": 1.0009234028167198,
+                "local_reps_over_packed": 1.0082269254653997
+              },
+              "vs_libzstd": {
+                "current": 0.6488346002848505,
+                "packed": 0.64893894965446,
+                "local_reps": 0.655362512332141
+              }
+            }
+          ],
+          "selected": {
+            "cpu": 11,
+            "sibling_busy": 0.008090614886731391,
+            "ratios": {
+              "local_reps_over_current": 1.0091579250482672,
+              "packed_over_current": 1.0009234028167198,
+              "local_reps_over_packed": 1.0082269254653997
+            },
+            "vs_libzstd": {
+              "current": 0.6488346002848505,
+              "packed": 0.64893894965446,
+              "local_reps": 0.655362512332141
+            }
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.008090614886731391,
+        "ratios": {
+          "local_reps_over_current": 1.0091579250482672,
+          "packed_over_current": 1.0009234028167198,
+          "local_reps_over_packed": 1.0082269254653997
+        },
+        "vs_libzstd": {
+          "current": 0.6488346002848505,
+          "packed": 0.64893894965446,
+          "local_reps": 0.655362512332141
+        }
+      }
+    },
+    "zstd_dickens_1048576_3_prepared": {
+      "epochs": [
+        {
+          "directory": "screen",
+          "attempts": [
+            {
+              "cpu": 11,
+              "sibling_busy": 0.005973120955699353,
+              "ratios": {
+                "local_reps_over_current": 1.0039734637751954,
+                "packed_over_current": 1.0004895710048622,
+                "local_reps_over_packed": 1.0034821879920588
+              },
+              "vs_libzstd": {
+                "current": 0.8557433433556968,
+                "packed": 0.8584016311537973,
+                "local_reps": 0.8577151938084916
+              }
+            }
+          ],
+          "selected": {
+            "cpu": 11,
+            "sibling_busy": 0.005973120955699353,
+            "ratios": {
+              "local_reps_over_current": 1.0039734637751954,
+              "packed_over_current": 1.0004895710048622,
+              "local_reps_over_packed": 1.0034821879920588
+            },
+            "vs_libzstd": {
+              "current": 0.8557433433556968,
+              "packed": 0.8584016311537973,
+              "local_reps": 0.8577151938084916
+            }
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.005973120955699353,
+        "ratios": {
+          "local_reps_over_current": 1.0039734637751954,
+          "packed_over_current": 1.0004895710048622,
+          "local_reps_over_packed": 1.0034821879920588
+        },
+        "vs_libzstd": {
+          "current": 0.8557433433556968,
+          "packed": 0.8584016311537973,
+          "local_reps": 0.8577151938084916
+        }
+      }
+    },
+    "zstd_mozilla_full_3_prepared": {
+      "epochs": [
+        {
+          "directory": "screen",
+          "attempts": [
+            {
+              "cpu": 11,
+              "sibling_busy": 0.007496922904777889,
+              "ratios": {
+                "local_reps_over_current": 0.989598005001679,
+                "packed_over_current": 1.006876350908966,
+                "local_reps_over_packed": 0.9828396546490651
+              },
+              "vs_libzstd": {
+                "current": 0.7890581048149732,
+                "packed": 0.7905219661735184,
+                "local_reps": 0.7801651813818201
+              }
+            }
+          ],
+          "selected": {
+            "cpu": 11,
+            "sibling_busy": 0.007496922904777889,
+            "ratios": {
+              "local_reps_over_current": 0.989598005001679,
+              "packed_over_current": 1.006876350908966,
+              "local_reps_over_packed": 0.9828396546490651
+            },
+            "vs_libzstd": {
+              "current": 0.7890581048149732,
+              "packed": 0.7905219661735184,
+              "local_reps": 0.7801651813818201
+            }
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.007496922904777889,
+        "ratios": {
+          "local_reps_over_current": 0.989598005001679,
+          "packed_over_current": 1.006876350908966,
+          "local_reps_over_packed": 0.9828396546490651
+        },
+        "vs_libzstd": {
+          "current": 0.7890581048149732,
+          "packed": 0.7905219661735184,
+          "local_reps": 0.7801651813818201
+        }
+      }
+    },
+    "zstd_x-ray_65536_3_prepared": {
+      "epochs": [
+        {
+          "directory": "screen",
+          "attempts": [
+            {
+              "cpu": 11,
+              "sibling_busy": 0.01510989010989011,
+              "ratios": {
+                "local_reps_over_current": 0.9983488363890047,
+                "packed_over_current": 1.0032682496230465,
+                "local_reps_over_packed": 0.9950966122610876
+              },
+              "vs_libzstd": {
+                "current": 0.8849589356186435,
+                "packed": 0.8866177623965948,
+                "local_reps": 0.8832660246246733
+              }
+            },
+            {
+              "cpu": 2,
+              "sibling_busy": 0.02197802197802198,
+              "ratios": {
+                "local_reps_over_current": 1.003798102232144,
+                "packed_over_current": 0.997283286523193,
+                "local_reps_over_packed": 1.006532562810376
+              },
+              "vs_libzstd": {
+                "current": 0.8855625166543369,
+                "packed": 0.8844688369586495,
+                "local_reps": 0.8915399290813297
+              }
+            },
+            {
+              "cpu": 13,
+              "sibling_busy": 0.039780521262002745,
+              "ratios": {
+                "local_reps_over_current": 0.9949197482646226,
+                "packed_over_current": 1.0016971786764983,
+                "local_reps_over_packed": 0.9932340526097614
+              },
+              "vs_libzstd": {
+                "current": 0.8847420945634363,
+                "packed": 0.883374147072381,
+                "local_reps": 0.8800848015675578
+              }
+            },
+            {
+              "cpu": 4,
+              "sibling_busy": 0.030095759233926128,
+              "ratios": {
+                "local_reps_over_current": 0.9819687541118866,
+                "packed_over_current": 0.9995347257384819,
+                "local_reps_over_packed": 0.9824258515744743
+              },
+              "vs_libzstd": {
+                "current": 0.888216393904056,
+                "packed": 0.8930179132459946,
+                "local_reps": 0.8834943783901248
+              }
+            },
+            {
+              "cpu": 6,
+              "sibling_busy": 0.008298755186721992,
+              "ratios": {
+                "local_reps_over_current": 1.0043064496175405,
+                "packed_over_current": 1.004878696451206,
+                "local_reps_over_packed": 0.999430531430623
+              },
+              "vs_libzstd": {
+                "current": 0.8865087837489499,
+                "packed": 0.8909011099102663,
+                "local_reps": 0.883766534683593
+              }
+            }
+          ],
+          "selected": {
+            "cpu": 6,
+            "sibling_busy": 0.008298755186721992,
+            "ratios": {
+              "local_reps_over_current": 1.0043064496175405,
+              "packed_over_current": 1.004878696451206,
+              "local_reps_over_packed": 0.999430531430623
+            },
+            "vs_libzstd": {
+              "current": 0.8865087837489499,
+              "packed": 0.8909011099102663,
+              "local_reps": 0.883766534683593
+            }
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 6,
+        "sibling_busy": 0.008298755186721992,
+        "ratios": {
+          "local_reps_over_current": 1.0043064496175405,
+          "packed_over_current": 1.004878696451206,
+          "local_reps_over_packed": 0.999430531430623
+        },
+        "vs_libzstd": {
+          "current": 0.8865087837489499,
+          "packed": 0.8909011099102663,
+          "local_reps": 0.883766534683593
+        }
+      }
+    },
+    "zstd_xml_65536_19_cold": {
+      "epochs": [
+        {
+          "directory": "screen",
+          "attempts": [
+            {
+              "cpu": 11,
+              "sibling_busy": 0.01485148514851485,
+              "ratios": {
+                "local_reps_over_current": 1.002820338786567,
+                "packed_over_current": 1.0012368805660306,
+                "local_reps_over_packed": 1.0015815020913346
+              },
+              "vs_libzstd": {
+                "current": 0.7868958360571132,
+                "packed": 0.7911033904036601,
+                "local_reps": 0.7904597154031168
+              }
+            },
+            {
+              "cpu": 2,
+              "sibling_busy": 0.009900990099009901,
+              "ratios": {
+                "local_reps_over_current": 0.9917866137816552,
+                "packed_over_current": 0.9932295328222744,
+                "local_reps_over_packed": 0.9985472451302176
+              },
+              "vs_libzstd": {
+                "current": 0.7907162705247589,
+                "packed": 0.787115605319688,
+                "local_reps": 0.7889867332532805
+              }
+            }
+          ],
+          "selected": {
+            "cpu": 2,
+            "sibling_busy": 0.009900990099009901,
+            "ratios": {
+              "local_reps_over_current": 0.9917866137816552,
+              "packed_over_current": 0.9932295328222744,
+              "local_reps_over_packed": 0.9985472451302176
+            },
+            "vs_libzstd": {
+              "current": 0.7907162705247589,
+              "packed": 0.787115605319688,
+              "local_reps": 0.7889867332532805
+            }
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 2,
+        "sibling_busy": 0.009900990099009901,
+        "ratios": {
+          "local_reps_over_current": 0.9917866137816552,
+          "packed_over_current": 0.9932295328222744,
+          "local_reps_over_packed": 0.9985472451302176
+        },
+        "vs_libzstd": {
+          "current": 0.7907162705247589,
+          "packed": 0.787115605319688,
+          "local_reps": 0.7889867332532805
+        }
+      }
+    }
+  },
+  "contrasts": {
+    "local_reps_over_current": {
+      "target_geomean": 0.9116014313651638,
+      "target_ci95": [
+        0.9098102805751738,
+        0.9124364402598314
+      ],
+      "control_geomean": 0.9975383460397415,
+      "can_advance": false
+    },
+    "packed_over_current": {
+      "target_geomean": 1.184761123211557,
+      "target_ci95": [
+        1.1827517208126983,
+        1.1870380244891015
+      ],
+      "control_geomean": 1.0005696547568752,
+      "can_advance": false
+    },
+    "local_reps_over_packed": {
+      "target_geomean": 0.7694390147560434,
+      "target_ci95": [
+        0.7675915016153493,
+        0.7704229811998233
+      ],
+      "control_geomean": 0.9969704170991769,
+      "can_advance": false
+    }
+  }
+}
