@@ -1,9 +1,9 @@
 # Zstd fast encoder screen on Parquet-like pages, 2026-12-16
 
-Diagnostic only: production encode paths are unchanged. This note records
-where `FrameOptions{ .strategy = .fast, .fast_acceleration = 2 }` spends time
-on the page payloads a Parquet writer feeds it, so a future encode project
-does not repeat the measurement.
+This note records where `FrameOptions{ .strategy = .fast, .fast_acceleration
+= 2 }` spends time on the page payloads a Parquet writer feeds it, and the
+first optimization adopted from that screen: the exact literal-fallback lower
+bound that skips a discarded fallback plan (see below).
 
 ## Fixture
 
@@ -48,6 +48,37 @@ reuse in this flow (`previous_huffman_plan` only feeds the fallback plan),
 which is the first hypothesis worth a bounded screen. Changing entropy
 decisions changes emitted bytes, so any candidate needs the full
 complete-wire and decoder-contract gates.
+
+## Adopted: exact fallback lower bound
+
+`writePreparedRecordBlockTo` used to prepare the complete literal-only
+fallback plan (whole-block Huffman frequencies, tree, FSE search and stream
+sizes) before comparing it with the sequence candidate. On this fixture that
+plan was 29% of encode time and was discarded whenever the candidate won,
+which is every block of both pages.
+
+For a non-RLE block the fallback wire is at least its 3-byte block header, a
+3-byte literals header, one bit per literal byte across the entropy streams,
+and the trailing sequence-count byte; a raw fallback is `3 + block.len`.
+When the sequence candidate already fits under `min(3 + block.len, 7 +
+ceil((block.len + 1) / 8))`, the exact size comparison must pick it, so
+preparing the fallback only produces a discarded plan. RLE blocks keep the
+old path because their raw fallback is a 4-byte RLE block.
+
+The candidate and state updates are identical on that branch, so emitted
+bytes are unchanged: both fixture frames keep byte-identical sizes and
+SHA-256 hashes (`ids` 23,106 B, `names` 97 B) before and after. Interleaved
+A/B pairs:
+
+- encoder microbench, three pairs: 462-464 MB/s -> 554-558 MB/s
+  (+19.7%...+20.1%), identical 23,203 B per iteration.
+- Boltha Parquet zstd row write, three pairs: 26.27M-26.68M rows/s ->
+  29.41M-29.99M rows/s (+11.9%...+13.4%), identical 29,348 B files.
+
+Every optimized run beat every baseline run. Scoped ReleaseSafe encoder
+contracts (`Zstd external sequence encoding contracts`, `Zstd Huffman
+fallback`, `Zstd encode controls`) pass 48/48, and parquet-rs reads the
+optimized writer's zstd file.
 
 ## Reproduction
 

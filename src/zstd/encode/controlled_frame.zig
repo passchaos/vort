@@ -127,6 +127,21 @@ pub fn Encoder(comptime Codec: type) type {
         pub fn writePreparedRecordBlockTo(allocator: std.mem.Allocator, out_allocator: std.mem.Allocator, out: *std.ArrayList(u8), block: []const u8, last: bool, state: *Codec.State, records: []const source_mod.Record, scratch: *Codec.SequenceScratch, block_scratch: *Codec.BlockScratch) Codec.Error!bool {
             const prepared = try prepareRecordCandidate(allocator, block, last, state, records, scratch, block_scratch);
             const candidate = block_scratch.candidate.items;
+            // Exact lower bound on any fallback wire for a non-RLE block: a
+            // literal-only fallback spends its 3-byte block header, a 3-byte
+            // literals header, at least one bit per literal byte across the
+            // entropy streams, and the trailing sequence-count byte; a raw
+            // fallback spends 3 + block.len. A sequence candidate already at
+            // or under that bound must win the exact size comparison, so
+            // preparing the fallback would only be discarded. RLE blocks keep
+            // the old path because their raw fallback is a 4-byte RLE block.
+            if (prepared.ready and !Codec.rle(block) and
+                candidate.len <= @min(3 + block.len, 7 + (block.len + 8) / 8))
+            {
+                try Codec.commitSequencesPrepared(out_allocator, out, candidate, last, state, prepared.final_offsets);
+                state.previous_huffman_plan = null;
+                return true;
+            }
             const plan = try Codec.prepareFallback(block, if (state.previous_huffman_plan) |*previous| previous else null);
             if (prepared.ready and candidate.len <= plan.wireBytes()) {
                 try Codec.commitSequencesPrepared(out_allocator, out, candidate, last, state, prepared.final_offsets);
