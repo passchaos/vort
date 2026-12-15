@@ -1,0 +1,88 @@
+{
+  "rows": 7,
+  "children": 384,
+  "public_rows": 144,
+  "target_geomean": 1.0012059758851286,
+  "target_ci95": [
+    0.9984460396362221,
+    1.0029550061818029
+  ],
+  "control_geomean": 0.9973643767266273,
+  "can_advance": false,
+  "census": {
+    "current": {
+      "zstd_sao_full_3_cold": {
+        "decodes": 2,
+        "complete_builds_per_decode": 306,
+        "large_calls_per_decode": 306
+      },
+      "zstd_sao_full_3_prepared": {
+        "decodes": 3,
+        "complete_builds_per_decode": 306,
+        "large_calls_per_decode": 306
+      },
+      "zstd_nci_65536_19_cold": {
+        "decodes": 2,
+        "complete_builds_per_decode": 1,
+        "large_calls_per_decode": 1
+      },
+      "zstd_xml_65536_19_cold": {
+        "decodes": 2,
+        "complete_builds_per_decode": 1,
+        "large_calls_per_decode": 1
+      }
+    },
+    "canonical": {
+      "zstd_sao_full_3_cold": {
+        "decodes": 2,
+        "complete_builds_per_decode": 0,
+        "large_calls_per_decode": 306
+      },
+      "zstd_sao_full_3_prepared": {
+        "decodes": 3,
+        "complete_builds_per_decode": 0,
+        "large_calls_per_decode": 306
+      },
+      "zstd_nci_65536_19_cold": {
+        "decodes": 2,
+        "complete_builds_per_decode": 0,
+        "large_calls_per_decode": 1
+      },
+      "zstd_xml_65536_19_cold": {
+        "decodes": 2,
+        "complete_builds_per_decode": 0,
+        "large_calls_per_decode": 1
+      }
+    }
+  },
+  "matched_reference": {
+    "sao-full-cold": {
+      "base": 0.6622979697136686,
+      "trial": 0.6560055167316907
+    },
+    "sao-full-prepared": {
+      "base": 0.6526395382354299,
+      "trial": 0.6550536430004014
+    },
+    "dickens-1m-prepared": {
+      "base": 0.8570301261353007,
+      "trial": 0.8578615129383186
+    },
+    "mozilla-full-prepared": {
+      "base": 0.7896659284657311,
+      "trial": 0.7912075364896248
+    },
+    "nci-64k-cold": {
+      "base": 0.6334797586081291,
+      "trial": 0.6342566760710733
+    },
+    "x-ray-64k-prepared": {
+      "base": 0.8818845035580805,
+      "trial": 0.8833149436848513
+    },
+    "xml-64k-cold": {
+      "base": 0.7882353647650883,
+      "trial": 0.7888148294681632
+    }
+  }
+}

@@ -4,6 +4,19 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd canonical Complete11 preparation screen, 2026-12-15
+
+The [canonical-fill screen](decode/zstd-canonical-complete11-20261215/README.md)
+eliminates306 standalone Complete11 builds per SAO decode while retaining
+all306 large-decoder calls. It reaches only1.001206x on four targets, with
+CI95[0.998446,1.002955], controls0.997364x and SAO0.996112/1.004843x.
+All384 children and144 final byte checks replay; the candidate stays outside
+production. A shared loop avoids the first prototype's duplicate decode body.
+
+The next independent OF256 capacity pilot preserves LL/ML512 and symbol8B.
+It targets2048B of unused OF storage per spec/state and8192B across four
+cache slots, with actual layout/copy and E2E verification still required.
+
 ## Zstd packed Medium scalar-repeat target rejection, 2026-12-15
 
 The [scalar-field screen](decode/zstd-medium-scalar-repcodes-20261215/README.md)

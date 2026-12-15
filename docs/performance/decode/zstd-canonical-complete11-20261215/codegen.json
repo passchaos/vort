@@ -1,0 +1,47 @@
+{
+  "candidate_sha256": "6a73f47986f113273a9c49cbd62b04ff0aaafae65f747c041ca425605c0a9707",
+  "identities": {
+    "current": {
+      "probe": "/tmp/vort-zstd-native-generic-grouped.EokMTQ/baseline/bin/vort-decode-compare",
+      "sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c",
+      "functions": {
+        "complete_builder": {
+          "address": "0x124d090",
+          "size": 313,
+          "symbol": "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_55463"
+        },
+        "large": {
+          "address": "0x12b1a00",
+          "size": 2670,
+          "symbol": "zstd.decodeLargeFourStreamHuffmanNative"
+        },
+        "tree": {
+          "address": "0x12befa0",
+          "size": 6682,
+          "symbol": "zstd.decodeLinearZstdHuffmanTree"
+        }
+      }
+    },
+    "canonical": {
+      "probe": "/tmp/vort-zstd-canonical-complete11-20261215/install/bin/vort-decode-compare",
+      "sha256": "6a73f47986f113273a9c49cbd62b04ff0aaafae65f747c041ca425605c0a9707",
+      "functions": {
+        "complete_builder": {
+          "address": "0x124e450",
+          "size": 313,
+          "symbol": "zstd.literals.huffman_lookup.CompleteTable(11).buildComplete__anon_55539"
+        },
+        "large": {
+          "address": "0x12b3000",
+          "size": 2718,
+          "symbol": "zstd.decodeLargeFourStreamHuffmanNative"
+        },
+        "tree": {
+          "address": "0x12c05e0",
+          "size": 7236,
+          "symbol": "zstd.decodeLinearZstdHuffmanTreePrepared"
+        }
+      }
+    }
+  }
+}
