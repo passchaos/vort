@@ -1,0 +1,43 @@
+{
+  "wire_count": 72,
+  "max_group_bits": 71,
+  "total_sequences": 30673388,
+  "all_fse_blocks": 6968,
+  "all_fse_sequences": 30643009,
+  "bounded_blocks": 6040,
+  "bounded_sequences": 25702440,
+  "examples": {
+    "dickens-1048576-L3": {
+      "total_sequences": 122409,
+      "all_fse_blocks": 8,
+      "all_fse_sequences": 122409,
+      "bounded_blocks": 7,
+      "bounded_sequences": 108055,
+      "max_group_bits": 58
+    },
+    "mozilla-full-L3": {
+      "total_sequences": 3305011,
+      "all_fse_blocks": 1131,
+      "all_fse_sequences": 3297591,
+      "bounded_blocks": 685,
+      "bounded_sequences": 1122954,
+      "max_group_bits": 69
+    },
+    "nci-65536-L19": {
+      "total_sequences": 1342,
+      "all_fse_blocks": 1,
+      "all_fse_sequences": 1342,
+      "bounded_blocks": 1,
+      "bounded_sequences": 1342,
+      "max_group_bits": 52
+    },
+    "sao-full-L3": {
+      "total_sequences": 429839,
+      "all_fse_blocks": 306,
+      "all_fse_sequences": 429839,
+      "bounded_blocks": 306,
+      "bounded_sequences": 429839,
+      "max_group_bits": 51
+    }
+  }
+}
