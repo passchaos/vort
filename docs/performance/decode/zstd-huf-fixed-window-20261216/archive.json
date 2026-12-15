@@ -1,0 +1,8 @@
+{
+  "schema": "vort.zstd-huf-fixed-window-archive.v1",
+  "members": 905,
+  "indexed_files": 904,
+  "uncompressed_file_bytes": 58755477,
+  "archive_bytes": 10299240,
+  "archive_sha256": "d413d86b47c16fe2a5d6c00c4f9b46ed597a8e4038e3e912dc93a2b9a6a96ceb"
+}

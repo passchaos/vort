@@ -4,6 +4,25 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd fixed 16-byte Huffman window, 2026-12-16
+
+The [fixed-window screen](decode/zstd-huf-fixed-window-20261216/README.md)
+tests private width-9/10 staging with two six-symbol phases. Geometry
+uses 368,536 SAO windows and emits two 64-bit input loads each. The
+loop has five conditional branches and 47 static stack
+references per twelve-symbol group. GDB confirms 304 SAO entries per
+decode. The bridge and split contracts pass 14/14 and 13/13, and 144
+public correctness cases pass. Seven throughput rows replay across
+11 windows and 594 children.
+
+Fixed/inline target GM is 0.999210x, conditional interval
+[0.998946, 1.004441]. Fixed/production SAO is 1.159090/1.162841x
+and XML is 0.978185x. Four-role PMU measures 5.03% fewer branches
+and 1.12% more instructions on SAO against inline. SAO cycles fall
+1.18–2.13% versus variable. The fixed candidate stays experimental.
+The next alignment model needs 371,728 SAO windows by decoding five
+codes from the uncombined high word before a fixed seven or six.
+
 ## Zstd Huffman resident-bit budget and variable batches, 2026-12-16
 
 The [refill budget study](decode/zstd-huf-refill-budget-20261216/README.md)
