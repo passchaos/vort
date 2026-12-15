@@ -34720,10 +34720,13 @@ noinline fn emitLongHuffmanStream(
     const max_payload_bits = std.math.mul(usize, block.len, @as(usize, plan.max_bit_count)) catch return error.IntegerOverflow;
     const max_stream_bits = std.math.add(usize, max_payload_bits, 1) catch return error.IntegerOverflow;
     const max_stream_bytes = std.math.add(usize, max_stream_bits, 7) catch return error.IntegerOverflow;
-    try out.ensureUnusedCapacity(allocator, max_stream_bytes / 8);
+    // Eight extra bytes let the four-symbol loop store a whole u64 per group
+    // and discard the unearned high bytes instead of appending byte by byte.
+    try out.ensureUnusedCapacity(allocator, max_stream_bytes / 8 + 8);
     comptime std.debug.assert(7 + 4 * 11 <= @bitSizeOf(usize));
     var accumulator: usize = 0;
     var bit_count: u6 = 0;
+    var cursor = out.items.len;
     var i = block.len;
     while (i >= 4) {
         const first_symbol = block[i - 1];
@@ -34748,20 +34751,16 @@ noinline fn emitLongHuffmanStream(
         accumulator |= third_code << third_shift;
         accumulator |= fourth_code << fourth_shift;
         bit_count = fourth_shift + @as(u6, @intCast(fourth_bits));
-        if (bit_count >= 32) {
-            var bytes: [4]u8 = undefined;
-            std.mem.writeInt(u32, &bytes, @truncate(accumulator), .little);
-            out.appendSliceAssumeCapacity(&bytes);
-            accumulator >>= 32;
-            bit_count -= 32;
-        }
-        while (bit_count >= 8) {
-            out.appendAssumeCapacity(@truncate(accumulator));
-            accumulator >>= 8;
-            bit_count -= 8;
-        }
+        // One unconditional eight-byte store per four symbols: only the
+        // complete accumulator bytes are consumed and the slack is overwritten
+        // by the next store or the final tail.
+        std.mem.writeInt(u64, out.items.ptr[cursor..][0..8], @truncate(accumulator), .little);
+        cursor += bit_count >> 3;
+        accumulator >>= @intCast(bit_count & ~@as(u6, 7));
+        bit_count &= 7;
         i -= 4;
     }
+    out.items.len = cursor;
     while (i > 0) {
         i -= 1;
         const bits = lookup.bit_counts[block[i]];

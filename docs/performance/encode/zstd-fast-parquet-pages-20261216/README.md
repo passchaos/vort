@@ -104,6 +104,26 @@ Against the pre-optimization baseline the encoder moves from 462-464 MB/s to
 563-567 MB/s (+21.6%...+22.4%). Scoped ReleaseSafe encoder contracts pass
 48/48.
 
+## Adopted: wide-store Huffman stream flush
+
+The four-symbol literal loop flushed with an optional u32 store plus a
+byte-at-a-time `while (bit_count >= 8)` loop. It now keeps `bit_count < 8` at
+the top of each group, stores a whole u64 of the accumulator unconditionally,
+advances the output cursor by `bit_count / 8`, and keeps the remaining
+`bit_count & 7` bits. The reservation grows by eight slack bytes; the
+unearned high bytes are overwritten by the next store or the tail. Emitted
+bytes are unchanged (same fixture SHA-256).
+
+Interleaved A/B pairs against the vectorized-match build:
+
+- encoder microbench, three pairs: 602-612 MB/s -> 713-733 MB/s
+  (+18.4%...+19.7%), identical 23,203 B per iteration.
+- Boltha Parquet zstd row write, three pairs: 25.49M-28.08M rows/s ->
+  26.98M-30.59M rows/s (+4.0%...+19.7%), identical 29,348 B files.
+
+Against the pre-optimization baseline (462-464 MB/s) the encoder is now
+713-733 MB/s (+54%...+58%). Scoped ReleaseSafe encoder contracts pass 48/48.
+
 ## Reproduction
 
 Build the microbench against this checkout:
