@@ -105,6 +105,33 @@ under shared host load; the low arrow-rs pair is load noise). `test-br`
 scoped filters pass 128/128, 55/55, and 25/25; the Boltha Debug suite passes
 1728/1728 and the dictionary/codec interop matrix stays green.
 
+## Adopted: packed literal runs in the standard writer
+
+After the estimator, `sample` attributed 54% of encode self time to
+`encodeCommandPlanWithStandardWrite`; a temporary phase timer inside it split
+the standard writer into histogram 10 us, trees+header 1 us, encoder setup
+1 us, and payload 26 us per 64 KiB call. A temporary command census showed
+the fixture's insert runs average about 1,430 literals (about 7 commands per
+49 KiB block), so the plain literal path now packs each run through a 32-bit
+reservoir (`writePackedLiteralRun`) and stores whole words, instead of
+calling `writeHuffmanBits`' capacity-checked byte loop once per literal.
+Only the plain path is batched; split/context trees and generic (counting)
+writers keep the per-literal calls. Output bytes and bit positions are
+unchanged (the Parquet Brotli fixture keeps SHA-256 `865e3326...` and
+32,754 bytes). Interleaved A/B pairs: encoder microbench 685-702 MB/s ->
+1085-1099 MB/s (+54.6%...+60.4%, every optimized run faster), output
+identical at 23,300 B/iteration. Interleaved old/new Boltha row binaries:
+29.16M-30.64M -> 35.16M-36.99M rows/s (+18.5%...+24.5%, every optimized run
+faster, identical 32,754-byte files). Scoped `test-br` filters pass 128/128,
+55/55, and 25/25; the Boltha Debug suite passes 1728/1728 and the interop
+matrix stays green.
+
+Rejected with evidence: packing the standard writer's literal code tables
+into a `codes | bits << 16` array (the q0/q1 trick) made the encoder slower
+here, 720-725 MB/s -> 684-686 MB/s in every interleaved pair; the extra
+256-entry table build and unpacking cost outweighed the saved load once the
+per-literal call overhead was already small.
+
 ## Phase split of the q1 two-pass candidate
 
 The q1 path builds `encodeQ1TwoPassMetaBlockCandidate` and then also runs the
