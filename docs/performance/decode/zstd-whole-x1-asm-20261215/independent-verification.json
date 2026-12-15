@@ -1,0 +1,99 @@
+{
+  "CG_passed": true,
+  "all_negative_mutations_rejected": true,
+  "child_reports": 528,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-whole-x1-independent-hyao4q0j/replay.py"
+      ],
+      "exit_code": 0,
+      "label": "positive",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "88c70221dbcd2e13037489d9d2192290e58daaf72e01570bd2d7d251d5a4bc9d"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-whole-x1-independent-hyao4q0j/replay.py",
+        "--negative-tests"
+      ],
+      "exit_code": 0,
+      "label": "negative",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c616bf5ef718bd9d2d315d5d06af188130923e55c6f472dfa86c6857ce3cf1cb"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-whole-x1-independent-hyao4q0j/replay.py",
+        "--check",
+        "/dev/shm/vort-zstd-whole-x1-independent-hyao4q0j/expected-positive.json"
+      ],
+      "exit_code": 0,
+      "label": "positive-check",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "88c70221dbcd2e13037489d9d2192290e58daaf72e01570bd2d7d251d5a4bc9d"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-whole-x1-independent-hyao4q0j/replay.py",
+        "--negative-tests",
+        "--check",
+        "/dev/shm/vort-zstd-whole-x1-independent-hyao4q0j/expected-negative.json"
+      ],
+      "exit_code": 0,
+      "label": "negative-check",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c616bf5ef718bd9d2d315d5d06af188130923e55c6f472dfa86c6857ce3cf1cb"
+    }
+  ],
+  "complete": true,
+  "control_geomean": 0.9273573660974372,
+  "decision": "REJECT_PERFORMANCE",
+  "independent_directory": "/dev/shm/vort-zstd-whole-x1-independent-hyao4q0j",
+  "indexed_members": 660,
+  "input_identities": {
+    "benchmark_support.py": {
+      "bytes": 10750,
+      "sha256": "e7b7bcb37ffc353ab770d5ed5c73118eacf8784490798c9b47f5c61900a38c64"
+    },
+    "raw.tar.xz": {
+      "bytes": 904376,
+      "sha256": "60f9b8a1fdcca135d9f93b4f75111f00836537531132d188918563d211ff9cbe"
+    },
+    "replay.py": {
+      "bytes": 37538,
+      "sha256": "71dbf4d55a0513875b21b81a6d11903b1e29deeeef7d5715ad274efc958c5441"
+    },
+    "replay_support.py": {
+      "bytes": 7098,
+      "sha256": "00bd0a384d586ce01bb5c592f32c0dc106e28d4fc3657ca95c25edcb0dc55e86"
+    }
+  },
+  "negative_check_equal": true,
+  "negative_mutations": 18,
+  "new_build_or_sampling_executions": 0,
+  "original_inputs_unchanged": true,
+  "positive_check_equal": true,
+  "qualified_rows": 7,
+  "raw_members": 661,
+  "schema": "vort.zstd-whole-x1-independent-verification.v1",
+  "target_geomean": 0.9536712737245997,
+  "target_throughput_ci95": [
+    0.951232845780541,
+    0.9554273370915116
+  ],
+  "uncompressed_bytes": 18832869,
+  "window_count": 11
+}

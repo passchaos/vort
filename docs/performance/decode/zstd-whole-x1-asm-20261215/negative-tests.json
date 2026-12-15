@@ -1,0 +1,96 @@
+{
+  "all_rejected": true,
+  "cases": [
+    {
+      "case": "source-patch-offset",
+      "reason": "patch new hunk range",
+      "rejected": true
+    },
+    {
+      "case": "instruction-bytes",
+      "reason": "raw/symbolic/byte instruction agreement",
+      "rejected": true
+    },
+    {
+      "case": "eight-packing-opcode",
+      "reason": "raw/symbolic/byte instruction agreement",
+      "rejected": true
+    },
+    {
+      "case": "CG-pass-falsified",
+      "reason": "CG pass permits only the later screen",
+      "rejected": true
+    },
+    {
+      "case": "whole-stack-count",
+      "reason": "complete operation counts, backedges and no calls",
+      "rejected": true
+    },
+    {
+      "case": "missing-validation-exit",
+      "reason": "final validation exit",
+      "rejected": true
+    },
+    {
+      "case": "source-watch-identity",
+      "reason": "all source/108fixture/probe/library watches remain identical",
+      "rejected": true
+    },
+    {
+      "case": "ready-without-CG",
+      "reason": "all validation and independent CG passed before sampling",
+      "rejected": true
+    },
+    {
+      "case": "child-warmup-dropped",
+      "reason": "child stdout/report/hash/exit binding",
+      "rejected": true
+    },
+    {
+      "case": "minimum-ratio-child-selection",
+      "reason": "child minimum combined time only",
+      "rejected": true
+    },
+    {
+      "case": "ABBA-order",
+      "reason": "outer AB/BA order",
+      "rejected": true
+    },
+    {
+      "case": "SMT-tick-value",
+      "reason": "exact physical sibling qualification",
+      "rejected": true
+    },
+    {
+      "case": "qualified-window-replaced",
+      "reason": "first qualified CPU chosen",
+      "rejected": true
+    },
+    {
+      "case": "bootstrap-CI",
+      "reason": "window median GM and paired bootstrap separately replayed",
+      "rejected": true
+    },
+    {
+      "case": "performance-target-relaxed",
+      "reason": "unchanged fixed performance thresholds",
+      "rejected": true
+    },
+    {
+      "case": "advance-despite-regression",
+      "reason": "complete screen rejects measured performance under unchanged gates",
+      "rejected": true
+    },
+    {
+      "case": "full144-claim",
+      "reason": "complete screen rejects measured performance under unchanged gates",
+      "rejected": true
+    },
+    {
+      "case": "published-adoption",
+      "reason": "published replay result differs",
+      "rejected": true
+    }
+  ],
+  "semantic_mutations": 18
+}

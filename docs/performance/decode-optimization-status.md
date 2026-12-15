@@ -4,6 +4,30 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd whole X1 ASM complete screen, 2026-12-15
+
+The [shared eight/five ASM experiment](decode/zstd-whole-x1-asm-20261215/README.md)
+passes all original CG gates:628 complete instructions,19 conditional
+branches,33 explicit stack references,0 in both loops and no calls. Original
+initialization, reference, Source/portable tails and X2 routing remain intact.
+All92 tests and11 probe steps end0. The original byte/store/refill ordering
+and complete backing/state checks remain required.
+
+The fixed seven-row matched default-ASM screen nevertheless regresses:
+target GM0.953671, conditional CI95[0.951233,0.955427], controls0.927357.
+SAO cold/prepared reach0.931366/0.926058 and X-ray control0.838690. All7 rows
+qualify;11 windows and528 children preserve4 SMT rejects and the first-qualified
+CPU rule. No codec failures or performance-selected retries occur.
+Decision is REJECT_PERFORMANCE, with no full144 run or adoption; main
+production and the complete leadership objective remain unchanged.
+
+Independent static follow-up finds the only direct caller's2,670 bytes
+identical, falsifying new caller spill/reload at that boundary. New batches
+have13 GP/XMM MOVQ transfers, including four ctz saves/restores; eight adds32
+PINSRB operations on one register. These facts do not establish causal cycles.
+The next unimplemented control uses the dead bits GPR as refill byte-count
+temporary, keeping RAX remainder, all registers/clobbers and the same gates.
+
 ## Zstd complete-five ASM CG screen, 2026-12-15
 
 The [complete-five ASM experiment](decode/zstd-huf-full-five-asm-cg-20261215/README.md)

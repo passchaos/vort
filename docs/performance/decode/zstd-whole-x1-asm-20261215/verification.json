@@ -1,0 +1,326 @@
+{
+  "CG_passed": true,
+  "adopted": false,
+  "archive_inventory_and_member_checksums_exit": 0,
+  "codegen": {
+    "CG_passed": true,
+    "own_frame_indirect_references": 0,
+    "ranges": {
+      "eight": {
+        "counts": {
+          "byte_stores": 0,
+          "calls": 0,
+          "conditional_branches": 5,
+          "instructions": 253,
+          "stack_references": 0,
+          "table_entry_word_loads": 32
+        },
+        "end_exclusive": "0x12b2b0c",
+        "start_inclusive": "0x12b26cd"
+      },
+      "five": {
+        "counts": {
+          "byte_stores": 20,
+          "calls": 0,
+          "conditional_branches": 5,
+          "instructions": 177,
+          "stack_references": 0,
+          "table_entry_word_loads": 20
+        },
+        "end_exclusive": "0x12b2dc3",
+        "start_inclusive": "0x12b2b0c"
+      }
+    },
+    "source_ASM_instructions": 433,
+    "whole": {
+      "baseline": {
+        "bytes": 2919,
+        "code_sha256": "cd6e39fa8e6961ea5e61576d174513b3c870176a8ddbb0203015e316e85622c5",
+        "counts": {
+          "byte_stores": 52,
+          "calls": 0,
+          "conditional_branches": 21,
+          "instructions": 698,
+          "stack_references": 100,
+          "table_entry_word_loads": 52
+        },
+        "executable_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c"
+      },
+      "candidate": {
+        "bytes": 2520,
+        "code_sha256": "49ebbf86a4a279d3a73e59d57086979d62c3690c38bb97b9839fbc583b4dd69b",
+        "counts": {
+          "byte_stores": 20,
+          "calls": 0,
+          "conditional_branches": 19,
+          "instructions": 628,
+          "stack_references": 33,
+          "table_entry_word_loads": 52
+        },
+        "executable_sha256": "f96107fc723349271192c92b323d48fa6049249a39847362a7e1341c96fc726b"
+      }
+    }
+  },
+  "decision": "REJECT_PERFORMANCE",
+  "full144_candidate_completed": false,
+  "goal_status": "active",
+  "independent_cli_checks": {
+    "negative": {
+      "exit": 0,
+      "stdout_sha256": "c616bf5ef718bd9d2d315d5d06af188130923e55c6f472dfa86c6857ce3cf1cb"
+    },
+    "negative-check": {
+      "exit": 0,
+      "stdout_sha256": "c616bf5ef718bd9d2d315d5d06af188130923e55c6f472dfa86c6857ce3cf1cb"
+    },
+    "positive": {
+      "exit": 0,
+      "stdout_sha256": "88c70221dbcd2e13037489d9d2192290e58daaf72e01570bd2d7d251d5a4bc9d"
+    },
+    "positive-check": {
+      "exit": 0,
+      "stdout_sha256": "88c70221dbcd2e13037489d9d2192290e58daaf72e01570bd2d7d251d5a4bc9d"
+    }
+  },
+  "indexed_members": 660,
+  "main_source_equivalence_exit": 0,
+  "new_sampling_during_replay": false,
+  "next_kernel_implemented": false,
+  "performance": {
+    "SMT_rejected_windows": [
+      "sao-full-cold-11-throughput",
+      "x-ray-64k-prepared-11-throughput",
+      "xml-64k-cold-11-throughput",
+      "xml-64k-cold-2-throughput"
+    ],
+    "aggregate": {
+      "adopted": false,
+      "complete": true,
+      "control_geomean": 0.9273573660974372,
+      "full144_completed": false,
+      "planned_rows": 7,
+      "rows": {
+        "dickens-1m-prepared": {
+          "candidate_over_baseline": 0.9925602540126913,
+          "conditional_throughput_ci95": [
+            0.9874013039425042,
+            0.9955329625367935
+          ],
+          "cpu": 11,
+          "paired_log_bootstrap": {
+            "ci95": [
+              1.004487081424028,
+              1.0127594484706386
+            ],
+            "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+            "resamples": 2000,
+            "seed": 539365908,
+            "throughput_ratio_geomean": 0.9915007720279586,
+            "time_ratio_geomean": 1.008572084068737
+          },
+          "qualified": true,
+          "sibling_busy": 0.0022471910112359553,
+          "window": "dickens-1m-prepared-11-throughput"
+        },
+        "mozilla-full-prepared": {
+          "candidate_over_baseline": 0.9662273551052326,
+          "conditional_throughput_ci95": [
+            0.9629724822390104,
+            0.9681192690660548
+          ],
+          "cpu": 11,
+          "paired_log_bootstrap": {
+            "ci95": [
+              1.0329305819568084,
+              1.0384512729531967
+            ],
+            "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+            "resamples": 2000,
+            "seed": 539365908,
+            "throughput_ratio_geomean": 0.9656224974085545,
+            "time_ratio_geomean": 1.0356013894495049
+          },
+          "qualified": true,
+          "sibling_busy": 0.0056803837414794245,
+          "window": "mozilla-full-prepared-11-throughput"
+        },
+        "nci-64k-cold": {
+          "candidate_over_baseline": 0.9945165758665901,
+          "conditional_throughput_ci95": [
+            0.9894650117218815,
+            0.9955416235045106
+          ],
+          "cpu": 11,
+          "paired_log_bootstrap": {
+            "ci95": [
+              1.0044783426330233,
+              1.0106471559411538
+            ],
+            "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+            "resamples": 2000,
+            "seed": 539365908,
+            "throughput_ratio_geomean": 0.9924844760530684,
+            "time_ratio_geomean": 1.0075724347617199
+          },
+          "qualified": true,
+          "sibling_busy": 0.007692307692307693,
+          "window": "nci-64k-cold-11-throughput"
+        },
+        "sao-full-cold": {
+          "candidate_over_baseline": 0.9313656292856917,
+          "conditional_throughput_ci95": [
+            0.9250752895504676,
+            0.9344788645064608
+          ],
+          "cpu": 2,
+          "paired_log_bootstrap": {
+            "ci95": [
+              1.0701151604195391,
+              1.0809930946117277
+            ],
+            "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+            "resamples": 2000,
+            "seed": 539365908,
+            "throughput_ratio_geomean": 0.9296486403020199,
+            "time_ratio_geomean": 1.0756752138906207
+          },
+          "qualified": true,
+          "sibling_busy": 0.0032552083333333335,
+          "window": "sao-full-cold-2-throughput"
+        },
+        "sao-full-prepared": {
+          "candidate_over_baseline": 0.9260584277266193,
+          "conditional_throughput_ci95": [
+            0.9224656531661352,
+            0.9332365606943717
+          ],
+          "cpu": 11,
+          "paired_log_bootstrap": {
+            "ci95": [
+              1.0715396739878613,
+              1.084051201871579
+            ],
+            "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+            "resamples": 2000,
+            "seed": 539365908,
+            "throughput_ratio_geomean": 0.9278588761180518,
+            "time_ratio_geomean": 1.0777501037482877
+          },
+          "qualified": true,
+          "sibling_busy": 0.006630500301386378,
+          "window": "sao-full-prepared-11-throughput"
+        },
+        "x-ray-64k-prepared": {
+          "candidate_over_baseline": 0.8386898289276489,
+          "conditional_throughput_ci95": [
+            0.833256070417873,
+            0.8398238848404526
+          ],
+          "cpu": 2,
+          "paired_log_bootstrap": {
+            "ci95": [
+              1.1907258391323048,
+              1.2001112689146158
+            ],
+            "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+            "resamples": 2000,
+            "seed": 539365908,
+            "throughput_ratio_geomean": 0.8365538866061614,
+            "time_ratio_geomean": 1.1953802570410947
+          },
+          "qualified": true,
+          "sibling_busy": 0.004545454545454545,
+          "window": "x-ray-64k-prepared-2-throughput"
+        },
+        "xml-64k-cold": {
+          "candidate_over_baseline": 0.956154284982352,
+          "conditional_throughput_ci95": [
+            0.9541043094013834,
+            0.956870913997734
+          ],
+          "cpu": 13,
+          "paired_log_bootstrap": {
+            "ci95": [
+              1.0450730452471126,
+              1.0481034307741595
+            ],
+            "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+            "resamples": 2000,
+            "seed": 539365908,
+            "throughput_ratio_geomean": 0.9555613379466927,
+            "time_ratio_geomean": 1.0465052951480822
+          },
+          "qualified": true,
+          "sibling_busy": 0.008333333333333333,
+          "window": "xml-64k-cold-13-throughput"
+        }
+      },
+      "scope": "fixed seven-row filter; complete whole/full144 3percent and all floors stillrequired",
+      "screen_can_advance": false,
+      "target_geomean": 0.9536712737245997,
+      "target_throughput_ci95": [
+        0.951232845780541,
+        0.9554273370915116
+      ],
+      "target_time_bootstrap": {
+        "ci95": [
+          1.0466520698938502,
+          1.051267315290656
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "seed": 539365908,
+        "throughput_ratio_geomean": 0.9532905751787278,
+        "time_ratio_geomean": 1.0489980977862021
+      }
+    },
+    "child_reports_verified": 528,
+    "decision": "REJECT_PERFORMANCE",
+    "qualified_rows": 7,
+    "target_strata": 32,
+    "windows_verified": 11
+  },
+  "production_changed": false,
+  "raw_bytes": 904376,
+  "raw_members": 661,
+  "raw_sha256": "60f9b8a1fdcca135d9f93b4f75111f00836537531132d188918563d211ff9cbe",
+  "schema": "vort.zstd-whole-x1-asm-publication.v1",
+  "script_syntax_check_exit": 0,
+  "semantic_mutations_rejected": 18,
+  "source_fingerprints": 3316,
+  "source_or_input_changed_during_sampling": false,
+  "source_patch_reconstructed": true,
+  "uncompressed_bytes": 18832869,
+  "validation": {
+    "contracts": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 14
+    },
+    "inplace-control": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 13
+    },
+    "probe-build": {
+      "exit": 0,
+      "steps": 11,
+      "tests": null
+    },
+    "real-control": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 39
+    },
+    "reservoir-control": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 12
+    },
+    "source-control": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 14
+    }
+  }
+}
