@@ -4,6 +4,29 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd parser-proven FSE reader screen, 2026-12-15
+
+The [parser-owned fresh-table experiment](decode/zstd-parser-proven-fse-20261215/README.md)
+removes repeated symbol-index checks and the out-of-line ordinary reader on
+the proven compressed Generic path, preserving the original private checked
+entry, field order, copies and ABI. The complete seven-row screen has target
+GM1.016969 and conditional CI95 [1.013941, 1.018550], with control GM0.999949.
+SAO cold/retained reach1.030372/1.033515. Every qualified row clears0.98, but
+the 3% GM and both20% SAO gates fail. No adoption or full144 run follows.
+
+All final validation is terminal0: 14/12/39/14/13 tests and11 probe steps.
+Twelve windows and576 children preserve five SMT rejects and the fixed first
+qualified CPU selection. The new function has no readMode call or indexed
+lookup conditional, but still performs ordinary field reads and existing copy
+callbacks. No causal performance claim comes from its static code counts.
+
+The paired reference-profile replay now maps all library sample IPs using
+recorded MMAPs and a code-identical debug companion. Six draws confirm the
+actual HUF fast C path. Original CMake commands explicitly disable ASM, so the
+existing libzstd1.6.0 comparison is that pinned build. A separate ASM-enabled
+matched baseline is required for the complete leadership objective; ratios
+from different reference builds must remain separate.
+
 ## Zstd X1 complete-phase boundary CG screen, 2026-12-15
 
 The [complete-phase experiment](decode/zstd-huf-phases-cg-20261215/README.md)

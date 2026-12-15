@@ -1,0 +1,5 @@
+{
+  "reason": "Add exact ELF program-header evidence requested by independent reference verifier before final publication.",
+  "original_inputs_modified": false,
+  "performance_repeated": false
+}

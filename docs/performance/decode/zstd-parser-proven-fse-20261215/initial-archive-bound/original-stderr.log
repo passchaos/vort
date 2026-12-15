@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-parser-proven-fse-20261215/replay_support.py", line 80, in read_archive
+    require(0 <= member.size <= 16 * 1024 * 1024 and total <= 256 * 1024 * 1024
+  File "/home/passchaos/project-z/vort/docs/performance/decode/zstd-parser-proven-fse-20261215/replay_support.py", line 23, in require
+    raise ValueError(message)
+ValueError: unpacked archive bound

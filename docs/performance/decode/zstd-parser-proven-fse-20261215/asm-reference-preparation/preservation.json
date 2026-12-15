@@ -1,0 +1,14 @@
+{
+  "schema": "vort.zstd-default-asm-reference-preparation.v1",
+  "archive_members": 130,
+  "indexed_members": 129,
+  "raw_sha256": "5562e8f3a9e63a47aaa63194220eff8d7e030e48742c91727c4bfdcd69e16fa7",
+  "original_inputs_unchanged": true,
+  "excluded_binaries": [
+    "__pycache__/run_stage.cpython-310.pyc",
+    "artifacts/libzstd.so.1.6.0"
+  ],
+  "benchmark_executions": 0,
+  "candidate_A_B_uses_this_reference": false,
+  "library_sha256": "8e36d14e2cae38855a61a5ffdbd645d3bf24ec5c6e29ea7216ec3e112c676e2b"
+}

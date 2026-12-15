@@ -1,0 +1,445 @@
+{
+  "negative_tests": {
+    "all_rejected": true,
+    "candidate": {
+      "all_rejected": true,
+      "cases": [
+        {
+          "case": "checked-reader-modified",
+          "reason": "legacy reader/Generic/ABI/builder unchanged: fn readModeSequence(",
+          "rejected": true
+        },
+        {
+          "case": "fresh-proof-accepts-predefined",
+          "reason": "fresh proof records original modes before Repeat resolution",
+          "rejected": true
+        },
+        {
+          "case": "kernel-field-order",
+          "reason": "OF/ML/LL order, repeat offsets, remaining, transitions and terminal publication unchanged",
+          "rejected": true
+        },
+        {
+          "case": "counter-counts-attempts",
+          "reason": "test-only counter counts completed successful kernels and never attempts/errors",
+          "rejected": true
+        },
+        {
+          "case": "initial-AST-failure-forged",
+          "reason": "original Error-alias AST failure",
+          "rejected": true
+        },
+        {
+          "case": "initial-contract-error-forged",
+          "reason": "first helper error preserved, not a production pass",
+          "rejected": true
+        },
+        {
+          "case": "test-tool-fix-OF31-base",
+          "reason": "test-tool repair exact unified patch proof",
+          "rejected": true
+        },
+        {
+          "case": "missing-final-exit",
+          "reason": "final build exit: contracts",
+          "rejected": true
+        },
+        {
+          "case": "wrong-final-test-count",
+          "reason": "complete final test/step counts",
+          "rejected": true
+        },
+        {
+          "case": "fresh-static-call-count",
+          "reason": "complete static counts/calls/ranges",
+          "rejected": true
+        },
+        {
+          "case": "fresh-branch-map-dropped",
+          "reason": "all 73 fresh branch addresses have source mapping",
+          "rejected": true
+        },
+        {
+          "case": "checked-lookup-branch-claim",
+          "reason": "no checked symbol-index branch remains",
+          "rejected": true
+        },
+        {
+          "case": "wrong-selected-child",
+          "reason": "least-delayed child uses combined Vort+reference time",
+          "rejected": true
+        },
+        {
+          "case": "raw-SMT-tick-change",
+          "reason": "SMT busy fraction recomputed from raw ticks",
+          "rejected": true
+        },
+        {
+          "case": "SMT-reject-selected",
+          "reason": "first qualified window selected",
+          "rejected": true
+        },
+        {
+          "case": "warmup-pair-omitted",
+          "reason": "Dropped or extra warmup_pairs",
+          "rejected": true
+        },
+        {
+          "case": "threshold-relaxed",
+          "reason": "unchanged predeclared source/CG/performance plan",
+          "rejected": true
+        },
+        {
+          "case": "full144-claim",
+          "reason": "declared complete pilot rejects advance/full144/adoption",
+          "rejected": true
+        },
+        {
+          "case": "invented-callback-cost",
+          "reason": "published replay result differs",
+          "rejected": true
+        }
+      ],
+      "semantic_mutations": 19
+    },
+    "reference": {
+      "all_rejected": true,
+      "mutations": 10,
+      "results": [
+        {
+          "mutation": "mmap_bias",
+          "reason": "Rebased library IP absent from source address plan",
+          "rejected": true
+        },
+        {
+          "mutation": "linked_ip",
+          "reason": "Linked library IP rows/summary differ",
+          "rejected": true
+        },
+        {
+          "mutation": "tuple_period",
+          "reason": "Decoded sample tuple/order differs",
+          "rejected": true
+        },
+        {
+          "mutation": "tuple_order",
+          "reason": "Decoded sample tuple/order differs",
+          "rejected": true
+        },
+        {
+          "mutation": "code_bytes",
+          "reason": "Executable code differs",
+          "rejected": true
+        },
+        {
+          "mutation": "source_frame",
+          "reason": "Source frames differ from addr2line",
+          "rejected": true
+        },
+        {
+          "mutation": "source_projection",
+          "reason": "Source projection/DSO denominator differs",
+          "rejected": true
+        },
+        {
+          "mutation": "lbr_call_source",
+          "reason": "LBR direct-call source differs",
+          "rejected": true
+        },
+        {
+          "mutation": "DSO_denominator",
+          "reason": "Source projection/DSO denominator differs",
+          "rejected": true
+        },
+        {
+          "mutation": "lbr_sample_order",
+          "reason": "LBR original native sample tuple/order differs",
+          "rejected": true
+        }
+      ],
+      "terminal": true
+    },
+    "semantic_mutations": 29
+  },
+  "result": {
+    "adopted": false,
+    "build_executions": 0,
+    "codegen": {
+      "dynamic_function_sum_claim": false,
+      "fresh_readMode_calls": 0,
+      "fresh_reader_inlined": true,
+      "functions": {
+        "baseline": {
+          "generic": {
+            "asm_sha256": "622e95700fd379732f5cb2a1a419692e973bff4ce86fc11fa74a518c320690c2",
+            "code_sha256": "e8fa2cc5938cfd83701f25993ea07d11cdf744dcc9d133adc2d08b635bdf5267",
+            "counts": {
+              "calls": 11,
+              "conditional_branches": 25,
+              "instructions": 283,
+              "stack_references": 62
+            },
+            "size": 1210
+          },
+          "reader": {
+            "asm_sha256": "6e52316f1c753d27089052b913da515106ff7c3ed094286b640a2af57c37ab8b",
+            "code_sha256": "6acdd2a8f07446e9afe8790228a15ede5460a49a1d7bdc94dc9222e6b63aded6",
+            "counts": {
+              "calls": 7,
+              "conditional_branches": 73,
+              "instructions": 599,
+              "stack_references": 55
+            },
+            "size": 2293
+          }
+        },
+        "candidate": {
+          "fresh": {
+            "asm_sha256": "417f76140d6d6b1474f1beffca4cf02c9870ff57699b74d460e58d54170c4e03",
+            "code_sha256": "0b6b118c7206a3bb2db6f235f3f0ab9a6a565b5e73e548ac26342f4d37561dd0",
+            "counts": {
+              "calls": 16,
+              "conditional_branches": 73,
+              "instructions": 750,
+              "stack_references": 129
+            },
+            "size": 3017
+          },
+          "generic": {
+            "asm_sha256": "7180e17c57e60b7373aa75307e4b6999c57fa019331d3402b1c655c9ea7dc2f3",
+            "code_sha256": "39ba5a8da06cda2db88593ccb6768ee7ac0c2ea0c14c1c1854fc5e57de5f6627",
+            "counts": {
+              "calls": 11,
+              "conditional_branches": 25,
+              "instructions": 283,
+              "stack_references": 62
+            },
+            "size": 1210
+          },
+          "reader": {
+            "asm_sha256": "119c4aa3232487bccc80e37baa9b0d85774e4f458d9f154c4577a73c44c53938",
+            "code_sha256": "2dfa64eb43d8b5d10ab54a52e9d8ca0739eb4df3824dfc3aa733dcc9ec494ad7",
+            "counts": {
+              "calls": 7,
+              "conditional_branches": 73,
+              "instructions": 599,
+              "stack_references": 55
+            },
+            "size": 2293
+          }
+        }
+      },
+      "independent_callback_cost_claim": false,
+      "mapped_conditional_branches": 73,
+      "static_callback_count": 16,
+      "symbol_lookup_conditional_branches": 0
+    },
+    "complete_replay": true,
+    "decode_executions": 0,
+    "full144_completed": false,
+    "perf_capture_executions": 0,
+    "pilot": {
+      "SMT_rejected_windows": [
+        "sao-full-cold-11-throughput",
+        "sao-full-cold-2-throughput",
+        "dickens-1m-prepared-11-throughput",
+        "xml-64k-cold-11-throughput",
+        "xml-64k-cold-2-throughput"
+      ],
+      "aggregate": {
+        "adopted": false,
+        "complete": true,
+        "control_geomean": 0.9999488660446855,
+        "full144_completed": false,
+        "rows": {
+          "dickens-1m-prepared": {
+            "candidate_over_baseline": 1.001311642246792,
+            "cpu": 2,
+            "qualified": true,
+            "sibling_busy": 0.0057306590257879654,
+            "throughput_ci95": [
+              0.9989171395882223,
+              1.0048855526922937
+            ],
+            "window": "dickens-1m-prepared-2-throughput"
+          },
+          "mozilla-full-prepared": {
+            "candidate_over_baseline": 1.0031157627352216,
+            "cpu": 11,
+            "qualified": true,
+            "sibling_busy": 0.008790928780736399,
+            "throughput_ci95": [
+              0.9975410844300475,
+              1.0050748162250585
+            ],
+            "window": "mozilla-full-prepared-11-throughput"
+          },
+          "nci-64k-cold": {
+            "candidate_over_baseline": 0.993856724971774,
+            "cpu": 11,
+            "qualified": true,
+            "sibling_busy": 0.003003003003003003,
+            "throughput_ci95": [
+              0.9903865857851827,
+              0.997358632334611
+            ],
+            "window": "nci-64k-cold-11-throughput"
+          },
+          "sao-full-cold": {
+            "candidate_over_baseline": 1.0303717693848127,
+            "cpu": 13,
+            "qualified": true,
+            "sibling_busy": 0.0034223134839151265,
+            "throughput_ci95": [
+              1.025309246612179,
+              1.0319141179708202
+            ],
+            "window": "sao-full-cold-13-throughput"
+          },
+          "sao-full-prepared": {
+            "candidate_over_baseline": 1.03351527668463,
+            "cpu": 11,
+            "qualified": true,
+            "sibling_busy": 0.008855154965211892,
+            "throughput_ci95": [
+              1.0257011400376033,
+              1.040526688753414
+            ],
+            "window": "sao-full-prepared-11-throughput"
+          },
+          "x-ray-64k-prepared": {
+            "candidate_over_baseline": 1.010221266819482,
+            "cpu": 11,
+            "qualified": true,
+            "sibling_busy": 0.007987220447284345,
+            "throughput_ci95": [
+              1.004349429422921,
+              1.0124654161464088
+            ],
+            "window": "x-ray-64k-prepared-11-throughput"
+          },
+          "xml-64k-cold": {
+            "candidate_over_baseline": 0.9958480770399014,
+            "cpu": 13,
+            "qualified": true,
+            "sibling_busy": 0.009900990099009901,
+            "throughput_ci95": [
+              0.9920152261675167,
+              0.9958442761884115
+            ],
+            "window": "xml-64k-cold-13-throughput"
+          }
+        },
+        "screen_can_advance": false,
+        "target_geomean": 1.0169691836223318,
+        "target_throughput_ci95": [
+          1.0139406808351443,
+          1.018549568481789
+        ],
+        "target_time_bootstrap": {
+          "ci95": [
+            0.9817882515924696,
+            0.9862509897288451
+          ],
+          "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+          "resamples": 2000,
+          "seed": 539365908,
+          "throughput_ratio_geomean": 1.0161620812146395,
+          "time_ratio_geomean": 0.9840949770578719
+        }
+      },
+      "archived_timing_complete": true,
+      "child_reports_verified": 576,
+      "measurement_scope": "development-host observational baseline; no dedicated-host acceptance claim",
+      "qualified_windows": 7,
+      "screen_can_advance": false,
+      "target_bootstrap_strata": 32,
+      "windows_verified": 12
+    },
+    "raw_members_verified": 904,
+    "reference": {
+      "DSO_denominators_preserved": true,
+      "causal_cycles_or_total_calls_inferred": false,
+      "identical_executable_sections": 6,
+      "linked_library_samples": 33739,
+      "new_producer_executions": 0,
+      "original_profiles": 6,
+      "parent_members": 234,
+      "parent_raw_sha256": "b475fa51941bbdb2cbdf2809f0672ff0858f1640091d704408816e6d6466b7d1",
+      "sampled_direct_generic_relations": 7755,
+      "schema": "vort.zstd-reference-pure-verification.v1",
+      "source_ips": 1159,
+      "verified": true,
+      "whole_ELFs_identical": false
+    },
+    "reference_helper_sha256": "5f7110a13bbaf888ccb6ef422c5c01aadfcc7fa907e73de976ae5a1d02b49b99",
+    "reference_profile_scope": "separately verified DSO evidence; no cross-DSO ratio or causal cost inference",
+    "repairs": {
+      "OF31_base": 2147483645,
+      "OF31_max_offset": 4294967292,
+      "counter_fix_test_only": true,
+      "initial_alias_ast_exit": 1,
+      "initial_contract_exit": 1,
+      "intermediate_contract_exit": 0,
+      "source_audit_epoch": "final-successful-counter",
+      "test_fix_exact_patch": true
+    },
+    "schema": "vort.zstd-parser-proven-fse-replay.v1",
+    "sources": {
+      "changed_files": [
+        "src/zstd.zig",
+        "src/zstd/sequence/parser_proven_fse.zig",
+        "src/zstd/sequence/parser_proven_fse_tests.zig",
+        "src/zstd/sequence/testdata/libzstd-parser-proven-generic.frame.hex",
+        "src/zstd/sequence/testdata/libzstd-parser-proven-generic.provenance.json"
+      ],
+      "patch_sha256": "99043346b9ac366d557cd6b59af2ff579f62e2917017c11a4190be2a9c27aae4",
+      "proofs": {
+        "Spec_State_FseTable_ABI_unchanged": true,
+        "cache_original_nonRepeat_only": true,
+        "counter_scope": "successful completed proven kernel in tests only",
+        "kernel_lines": 96,
+        "legacy_reader_and_Generic_unchanged": true,
+        "parser_before_Repeat": true,
+        "public_and_cached_success_counter_source": true,
+        "reader_order_and_publication_unchanged": true,
+        "test_lines": 533
+      },
+      "source_identity_count": 3318,
+      "source_identity_sha256": "93dfb260882c3fc6a687e0c0566e4a73fc5c07e4540627cb4de5dd03a746432f"
+    },
+    "timing_executions": 0,
+    "validation": {
+      "contracts": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 14
+      },
+      "inplace-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 13
+      },
+      "probe-build": {
+        "exit": 0,
+        "steps": 11,
+        "tests": null
+      },
+      "real-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 39
+      },
+      "reservoir-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 12
+      },
+      "source-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 14
+      }
+    }
+  }
+}

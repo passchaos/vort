@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "python3",
+    "-B",
+    "-"
+  ],
+  "stdin": "from pathlib import Path\nimport importlib.util,json\nfile=Path('docs/performance/decode/zstd-parser-proven-fse-20261215/replay.py');compile(file.read_bytes(),str(file),'exec');sp=importlib.util.spec_from_file_location('r',file);r=importlib.util.module_from_spec(sp);sp.loader.exec_module(r)\nb=r.s.read_archive((file.parent/'raw.tar.xz').read_bytes());x=r.verify(b);print(json.dumps({'complete_replay':x['complete_replay'],'members':x['raw_members_verified'],'GM':x['pilot']['aggregate']['target_geomean'],'CI':x['pilot']['aggregate']['target_throughput_ci95'],'controlGM':x['pilot']['aggregate']['control_geomean'],'negatives':r.negative_tests(b,x)},sort_keys=True))\n",
+  "cwd": "/home/passchaos/project-z/vort",
+  "scope": "pure replayer loading bound; no codec or sampling execution",
+  "source_snapshot_method": "Reconstruct initial generator source before only archive-cap update and reference integration."
+}

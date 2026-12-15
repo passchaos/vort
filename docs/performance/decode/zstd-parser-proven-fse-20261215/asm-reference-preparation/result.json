@@ -1,0 +1,107 @@
+{
+  "revision": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+  "library_path": "/home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib/libzstd.so.1.6.0",
+  "checksums_sha256": {
+    "/home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib/libzstd.so.1.6.0": "8e36d14e2cae38855a61a5ffdbd645d3bf24ec5c6e29ea7216ec3e112c676e2b",
+    "/home/passchaos/Work/zstd/lib/zstd.h": "17d279cd45a6881e87eb1801e08d2d29be200ff47811a1ff3168947cad2029bd",
+    "/home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib/zstd.h": "17d279cd45a6881e87eb1801e08d2d29be200ff47811a1ff3168947cad2029bd"
+  },
+  "compile_unit_count": 31,
+  "link_count": 1,
+  "build_exit_code": 0,
+  "static_evidence_exit_code": 0,
+  "build_id": "8024fa7600a46cb0828b945b686d039db29233d1",
+  "ASM_enabled_static_proof": true,
+  "compileThreads": 1,
+  "compile_cpu": 6,
+  "codecExecutionCount": 0,
+  "decoderThreads": "not measured",
+  "performanceSamplingCount": 0,
+  "ratiosProduced": false,
+  "library_threading_compile_policy": "ZSTD_MULTITHREAD enabled for dynamic library per standard upstream Make; this enables compression workers, and is distinct from compileThreads and unmeasured decoderThreads",
+  "source_clean_before_and_after": true,
+  "tree_tracked_sources_clean_before_and_after": true,
+  "source_flags": [
+    "-O3",
+    "-DNDEBUG",
+    "-march=skylake",
+    "-fPIC",
+    "-fvisibility=hidden",
+    "-DXXH_NAMESPACE=ZSTD_",
+    "-DDEBUGLEVEL=0",
+    "-DZSTD_LEGACY_SUPPORT=0",
+    "-DZSTD_MULTITHREAD"
+  ],
+  "actual_make_switch": "ZSTD_NO_ASM=0",
+  "requested_make_variable": "ZSTD_DISABLE_ASM=0 passed as an unused Make variable, never as a CPP definition; !defined(ZSTD_DISABLE_ASM) is required upstream",
+  "build_command": {
+    "name": "build",
+    "argv": [
+      "/usr/bin/taskset",
+      "-c",
+      "6",
+      "/usr/bin/make",
+      "-C",
+      "/home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib",
+      "-j1",
+      "V=1",
+      "libzstd-release",
+      "ZSTD_NO_ASM=0",
+      "ZSTD_DISABLE_ASM=0",
+      "ZSTD_LEGACY_SUPPORT=0",
+      "DEBUGLEVEL=0"
+    ],
+    "shell_display": "/usr/bin/taskset -c 6 /usr/bin/make -C /home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib -j1 V=1 libzstd-release ZSTD_NO_ASM=0 ZSTD_DISABLE_ASM=0 ZSTD_LEGACY_SUPPORT=0 DEBUGLEVEL=0",
+    "cwd": "/tmp/vort-zstd-default-asm-reference-20261215._t9twaai",
+    "env_overrides": {
+      "CC": "/tmp/vort-zstd-default-asm-reference-20261215._t9twaai/gcc_capture.py",
+      "CXX": "/usr/bin/g++",
+      "CFLAGS": "-O3 -DNDEBUG -march=skylake"
+    },
+    "start_utc": "2026-12-15T01:28:40.435621+00:00",
+    "exit_code": 0,
+    "end_utc": "2026-12-15T01:28:59.587709+00:00"
+  },
+  "library_artifact_copy": "/tmp/vort-zstd-default-asm-reference-20261215._t9twaai/artifacts/libzstd.so.1.6.0",
+  "default_huf_dispatch": {
+    "X1_loop_address": "0xa5680",
+    "X1_selection": "0x92ec0 lea / 0x92ec7 cmove / 0x92f1c indirect call",
+    "X2_loop_address": "0xa5afd",
+    "X2_selection": "0x98ecf lea / 0x98ed6 cmove / 0x98f29 call fast / 0x8f3ba indirect call",
+    "condition": "HUF_flags_disableAsm bit 0x10 clear, HUF_flags_disableFast bit 0x20 clear, valid fast-loop input prerequisites"
+  },
+  "runtime_dispatch_observed": false,
+  "macro_evidence": {
+    "__BMI2__": 1,
+    "DYNAMIC_BMI2": 0,
+    "ZSTD_ENABLE_ASM_X86_64_BMI2": 1,
+    "HUF_ENABLE_FAST_DECODE": 1,
+    "ZSTD_DISABLE_ASM": "undefined"
+  },
+  "prior_reference_mutated": false,
+  "orchestration_corrections": [
+    {
+      "command": [
+        "/usr/bin/taskset",
+        "-c",
+        "6",
+        "/usr/bin/taskset",
+        "-p",
+        "0"
+      ],
+      "exit_code": 1,
+      "reason": "invalid affinity query PID 0; replaced with Python sched_getaffinity under taskset"
+    },
+    {
+      "command": [
+        "/usr/bin/rg",
+        "-n",
+        "define ZSTD_VERSION_(MAJOR|MINOR|RELEASE|NUMBER|STRING)",
+        "/home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib/zstd.h"
+      ],
+      "exit_code": null,
+      "reason": "executable is on PATH but not /usr/bin; corrected to rg and terminal exit 0"
+    }
+  ],
+  "final_time_asia_shanghai": "2026-12-15 09:30:56 CST"
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "vort.zstd-reference-pure-verification.v1",
+  "verified": true,
+  "parent_raw_sha256": "b475fa51941bbdb2cbdf2809f0672ff0858f1640091d704408816e6d6466b7d1",
+  "parent_members": 234,
+  "original_profiles": 6,
+  "linked_library_samples": 33739,
+  "source_ips": 1159,
+  "identical_executable_sections": 6,
+  "sampled_direct_generic_relations": 7755,
+  "whole_ELFs_identical": false,
+  "DSO_denominators_preserved": true,
+  "causal_cycles_or_total_calls_inferred": false,
+  "new_producer_executions": 0
+}

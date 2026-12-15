@@ -1,0 +1,27 @@
+[
+  {
+    "label": "positive",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/dev/shm/vort-zstd-parser-proven-standalone-uy27zxt1/replay.py",
+      "--check",
+      "/dev/shm/vort-zstd-parser-proven-standalone-uy27zxt1/expected-positive.json"
+    ],
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "label": "negative",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/dev/shm/vort-zstd-parser-proven-standalone-uy27zxt1/replay.py",
+      "--negative-tests",
+      "--check",
+      "/dev/shm/vort-zstd-parser-proven-standalone-uy27zxt1/expected-negative.json"
+    ],
+    "exit": 0,
+    "stderr": ""
+  }
+]

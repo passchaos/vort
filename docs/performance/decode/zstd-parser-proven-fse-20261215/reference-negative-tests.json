@@ -1,0 +1,57 @@
+{
+  "terminal": true,
+  "mutations": 10,
+  "all_rejected": true,
+  "results": [
+    {
+      "mutation": "mmap_bias",
+      "rejected": true,
+      "reason": "Rebased library IP absent from source address plan"
+    },
+    {
+      "mutation": "linked_ip",
+      "rejected": true,
+      "reason": "Linked library IP rows/summary differ"
+    },
+    {
+      "mutation": "tuple_period",
+      "rejected": true,
+      "reason": "Decoded sample tuple/order differs"
+    },
+    {
+      "mutation": "tuple_order",
+      "rejected": true,
+      "reason": "Decoded sample tuple/order differs"
+    },
+    {
+      "mutation": "code_bytes",
+      "rejected": true,
+      "reason": "Executable code differs"
+    },
+    {
+      "mutation": "source_frame",
+      "rejected": true,
+      "reason": "Source frames differ from addr2line"
+    },
+    {
+      "mutation": "source_projection",
+      "rejected": true,
+      "reason": "Source projection/DSO denominator differs"
+    },
+    {
+      "mutation": "lbr_call_source",
+      "rejected": true,
+      "reason": "LBR direct-call source differs"
+    },
+    {
+      "mutation": "DSO_denominator",
+      "rejected": true,
+      "reason": "Source projection/DSO denominator differs"
+    },
+    {
+      "mutation": "lbr_sample_order",
+      "rejected": true,
+      "reason": "LBR original native sample tuple/order differs"
+    }
+  ]
+}

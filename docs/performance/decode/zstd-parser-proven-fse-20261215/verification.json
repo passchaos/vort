@@ -1,0 +1,46 @@
+{
+  "schema": "vort.zstd-parser-proven-fse-publication.v1",
+  "raw_sha256": "b6561147daff10f89e7a9dd70417d578c6b7178f88c17ca380c6ebe2f3f403eb",
+  "raw_members": 905,
+  "indexed_members": 904,
+  "source_identity_count": 3318,
+  "candidate_executable_sha256": "1215739a79f455ea8b0557c16a5dfaaa7b1fcdc526bf2baff6e321784ca432b5",
+  "independent_directory_cli_exit": 0,
+  "semantic_mutations_rejected": 29,
+  "candidate_semantic_mutations": 19,
+  "reference_semantic_mutations": 10,
+  "target_geomean": 1.0169691836223318,
+  "target_throughput_ci95": [
+    1.0139406808351443,
+    1.018549568481789
+  ],
+  "control_geomean": 0.9999488660446855,
+  "adopted": false,
+  "full144_completed": false,
+  "source_or_timing_changed_during_replay": false,
+  "production_changed": false,
+  "default_ASM_reference_prepared": true,
+  "default_ASM_reference_benchmark_executions": 0,
+  "default_ASM_reference_used_in_candidate_screen": false,
+  "goal_status": "active",
+  "formal_cli_checks": {
+    "replay": {
+      "exit": 0,
+      "complete_structure_equal": true
+    },
+    "negative": {
+      "exit": 0,
+      "complete_structure_equal": true
+    }
+  },
+  "post_rebase_checks": {
+    "replay": {
+      "exit": 0,
+      "complete_structure_equal": true
+    },
+    "negative": {
+      "exit": 0,
+      "complete_structure_equal": true
+    }
+  }
+}
