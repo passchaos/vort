@@ -1,0 +1,19 @@
+{
+  "schema": "vort.zstd-huf-phases-followup-audit.v1",
+  "build_executions": 0,
+  "timing_executions": 0,
+  "production_edits": 0,
+  "decisions": {
+    "generic_match_source_prefetch": "DO_NOT_START: insufficient lead time on short literals; bulk-literal coverage unmeasured; an earlier independent prefetch trial also regressed.",
+    "wide_Group_to_ShiftingGroup": "WITHDRAW: earlier main-path neutral result cannot be excluded by the preserved scope.",
+    "six_symbol_HUF_width_at_most_nine": "WITHDRAW: the mechanism and width scope have an explicit earlier regression; exact historical patch unavailable."
+  },
+  "evidence": {
+    "old_prefetch": "../../zstd-pair-shifting-fields-x86.md:78",
+    "old_main_path_shifting": "../../zstd-serial-entropy-wall-20261116.md:64",
+    "old_six_width_nine": "../../zstd-sequence-fields.md:636",
+    "old_six_width_ten": "../../zstd-large-json-followups-x86.md:238"
+  },
+  "scope_limit": "These records establish prior mechanisms and outcomes; missing historical patches do not establish identical routing or machine bytes.",
+  "goal_status": "active"
+}

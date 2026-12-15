@@ -1,0 +1,194 @@
+{
+  "adopted": false,
+  "advance_to_timing": false,
+  "build_executions": 0,
+  "codegen": {
+    "checks": {
+      "complete_operation_conditional_branches": true,
+      "complete_operation_stack_references": false,
+      "eight_loop_stack_references": false,
+      "exact_table_loads_and_no_last_lookup": true,
+      "five_loop_stack_references": true,
+      "five_output_base_stack_loads": true,
+      "no_calls_inside_loops": true,
+      "only_two_driver_phase_calls": true,
+      "two_machine_phase_functions": true
+    },
+    "failed_checks": [
+      "eight_loop_stack_references",
+      "complete_operation_stack_references"
+    ],
+    "output_base_stack_loads": 0,
+    "ranges": {
+      "eight": {
+        "counts": {
+          "byte_stores": 32,
+          "calls": 0,
+          "conditional_branches": 5,
+          "instructions": 295,
+          "stack_references": 22,
+          "table_entry_word_loads": 32
+        },
+        "end_exclusive": "0x124da72",
+        "start_inclusive": "0x124d5d0"
+      },
+      "five": {
+        "counts": {
+          "byte_stores": 20,
+          "calls": 0,
+          "conditional_branches": 5,
+          "instructions": 177,
+          "stack_references": 8,
+          "table_entry_word_loads": 20
+        },
+        "end_exclusive": "0x124d4f9",
+        "start_inclusive": "0x124d210"
+      }
+    },
+    "variants": {
+      "baseline": {
+        "complete_bytes": 2919,
+        "complete_operation": {
+          "byte_stores": 52,
+          "calls": 0,
+          "conditional_branches": 21,
+          "instructions": 698,
+          "stack_references": 100,
+          "table_entry_word_loads": 52
+        },
+        "functions": {
+          "driver": {
+            "asm_sha256": "52b33929ed3518020b08f25b6bd6362dfdd78ebb7846f1a7cdfa3217f4fa5652",
+            "code_sha256": "cd6e39fa8e6961ea5e61576d174513b3c870176a8ddbb0203015e316e85622c5",
+            "counts": {
+              "byte_stores": 52,
+              "calls": 0,
+              "conditional_branches": 21,
+              "instructions": 698,
+              "stack_references": 100,
+              "table_entry_word_loads": 52
+            },
+            "size": 2919
+          }
+        },
+        "recorded_executable_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c"
+      },
+      "candidate": {
+        "complete_bytes": 3038,
+        "complete_operation": {
+          "byte_stores": 52,
+          "calls": 2,
+          "conditional_branches": 21,
+          "instructions": 768,
+          "stack_references": 79,
+          "table_entry_word_loads": 52
+        },
+        "functions": {
+          "driver": {
+            "asm_sha256": "9ce510f5c5292a7949ea30cc3cd929b64998fef5afa792cb0533de10db0fe5ec",
+            "code_sha256": "8f41ee7abf9d6bacc090be231919fdb4f5d3a84c3f1b7436409f753569c8bfca",
+            "counts": {
+              "byte_stores": 0,
+              "calls": 2,
+              "conditional_branches": 9,
+              "instructions": 177,
+              "stack_references": 29,
+              "table_entry_word_loads": 0
+            },
+            "size": 679
+          },
+          "eight": {
+            "asm_sha256": "1fe59f602792b0b7fd99b19a3fa087c7851a9a3c5fbce85205e3e4b56b274213",
+            "code_sha256": "cd60c4fa313144d54e42ba6bf81b71617da968fa9e98bc11e4c0437e215f6b68",
+            "counts": {
+              "byte_stores": 32,
+              "calls": 0,
+              "conditional_branches": 6,
+              "instructions": 355,
+              "stack_references": 32,
+              "table_entry_word_loads": 32
+            },
+            "size": 1400
+          },
+          "five": {
+            "asm_sha256": "a29415d23aff65952773724d09944af806e52776831268e1f9d38f62e085a1e6",
+            "code_sha256": "e5121eb99029d4806be226710552ca23696b90efd1a6c44537c1fc8f61c976ff",
+            "counts": {
+              "byte_stores": 20,
+              "calls": 0,
+              "conditional_branches": 6,
+              "instructions": 236,
+              "stack_references": 18,
+              "table_entry_word_loads": 20
+            },
+            "size": 959
+          }
+        },
+        "recorded_executable_sha256": "588f5762648e89062ec795cb13d4633f394fce6ab892d1bf2eac15f651a01670"
+      }
+    }
+  },
+  "complete_replay": true,
+  "decision": "REJECT_NO_TIMING",
+  "decode_executions": 0,
+  "dynamic_performance_claim": false,
+  "full144_completed": false,
+  "pure_helper_sha256": "00bd0a384d586ce01bb5c592f32c0dc106e28d4fc3657ca95c25edcb0dc55e86",
+  "raw_members_verified": 87,
+  "schema": "vort.zstd-huf-phases-cg-replay.v1",
+  "sources": {
+    "changed_sources": [
+      "src/zstd.zig",
+      "src/zstd/literals/huffman_four_phase_tests.zig",
+      "src/zstd/literals/huffman_four_phases.zig"
+    ],
+    "default_table_layout_preserved": true,
+    "original_loops_normalized_equal": true,
+    "patch_reconstructed": true,
+    "patch_sha256": "3ca5ddcbff876370e2bdb6b2a2e4b96f2b77ae7a496ac9be0852e74f5afa07f5",
+    "source_audits": 10,
+    "source_identity_count": 3316,
+    "source_identity_sha256": "95ed0e730c1c9760e49ce7fae0c65389ce50a44ec1e11ccfa1a81ddfddd86a16"
+  },
+  "stack_high_water_measured": false,
+  "timing_executions": 0,
+  "validation": {
+    "final": {
+      "contracts": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 14
+      },
+      "inplace-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 13
+      },
+      "probe-build": {
+        "exit": 0,
+        "steps": 11,
+        "tests": null
+      },
+      "real-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 39
+      },
+      "reservoir-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 12
+      },
+      "source-control": {
+        "exit": 0,
+        "steps": 5,
+        "tests": 14
+      }
+    },
+    "initial_failures": {
+      "comptime_annotation_exit": 1,
+      "missing_test_exit": 1,
+      "production_and_assertions_preserved": true
+    }
+  }
+}

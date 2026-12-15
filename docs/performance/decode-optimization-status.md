@@ -4,6 +4,29 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd X1 complete-phase boundary CG screen, 2026-12-15
+
+The [complete-phase experiment](decode/zstd-huf-phases-cg-20261215/README.md)
+implements the previously declared eight/five machine-function boundary with
+the original table, guards, schedule and one final reader publication. Actual
+machine separation holds and the five loop drops from 14 to 8 stack references,
+but the eight loop has 22 against its limit of 17. Driver plus both phases have
+79 against the complete limit of 75, including prologues and handoff. The
+complete static instruction count grows from 698 to 768. The candidate remains
+unadopted and untimed; no count/end/cursor follow-up or full144 runs.
+
+ReleaseSafe phase/reservoir/real/Source/in-place checks finish 14/12/39/14/13
+tests and the ReleaseFast probe finishes 11 steps, all terminal exit 0. The
+archive retains the initial missing-test dependency failure and the one-type
+test compilation repair. This closes the declared phase-boundary CG hypothesis.
+A subsequent read-only audit finds too little independent work before the
+sampled match loads to justify a generic prefetch hint. A legal bulk-literal
+advance point has unmeasured coverage. Wide Group-to-ShiftingGroup and
+width-at-most-nine six-symbol HUF batches were also found among earlier
+neutral/regressing mechanisms and withdrawn. Further work must identify
+additional executed work before selecting a new implementation; no prefetch,
+field-extraction or six-symbol gain is claimed.
+
 ## Zstd X1 layout CG screens, 2026-12-15
 
 The [simple CompleteEntry byte swap](decode/zstd-huf-entry-layout-cg-20261215/README.md)
@@ -23,7 +46,8 @@ identical machine bytes and 27 five-loop stack references. Fixed-register
 assembly produces a 120-instruction body with zero stack references, but the
 complete five loop still has 25 and fails the unchanged surrounding-operation
 gates. All three pass 21 routing/kernel contracts and probe builds; none was
-timed or adopted. The next work should address batch state/pointer lifetimes.
+timed or adopted. The complete-phase boundary above now tests the proposed
+batch state/pointer lifetime hypothesis and also fails its declared CG gates.
 The three exact-small-copy strategies below complete the separate Native cold
 and Source current-arena routing hypothesis without meeting its gates.
 The pinned reference uses fast C;
@@ -47,9 +71,9 @@ but the gain, confidence and 1.20x SAO gates fail. Twelve windows and 576
 children preserve all five SMT rejects. Correctness and probe-build gates
 finish successfully. This third strategy remains unadopted, with no full144
 run. Each campaign is paired independently against frozen f49; cross-campaign
-ratios do not establish an incremental benefit. Further work should reduce
-measured decoder cursor/register lifetimes and state materialization rather
-than add another short-copy branch.
+ratios do not establish an incremental benefit. The complete-phase boundary
+above tests the independent lifetime hypothesis; no further short-copy branch
+is justified by these three campaigns.
 
 The [144-row refresh](decode/zstd-native-baseline-20261214/README.md)
 reruns the exact frozen wires on `170c8b2` against pinned libzstd 1.6.0.

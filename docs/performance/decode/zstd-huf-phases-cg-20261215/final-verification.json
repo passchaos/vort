@@ -1,0 +1,46 @@
+{
+  "schema": "vort.zstd-huf-phases-validation.v1",
+  "stages": {
+    "contracts": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 14
+    },
+    "reservoir-control": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 12
+    },
+    "real-control": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 39
+    },
+    "source-control": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 14
+    },
+    "inplace-control": {
+      "exit": 0,
+      "steps": 5,
+      "tests": 13
+    },
+    "probe-build": {
+      "exit": 0,
+      "steps": 11,
+      "tests": null
+    }
+  },
+  "source_identity_count": 3316,
+  "source_identity_sha256": "95ed0e730c1c9760e49ce7fae0c65389ce50a44ec1e11ccfa1a81ddfddd86a16",
+  "source_patch_sha256": "3ca5ddcbff876370e2bdb6b2a2e4b96f2b77ae7a496ac9be0852e74f5afa07f5",
+  "initial_probe_exit": 1,
+  "initial_contract_compile_exit": 1,
+  "production_changed_for_repairs": false,
+  "generated_code_decision": "REJECT_NO_TIMING",
+  "adopted": false,
+  "timing_executions": 0,
+  "full144_completed": false,
+  "goal_status": "active"
+}

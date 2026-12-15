@@ -1,0 +1,19 @@
+{
+  "schema": "vort.zstd-huf-phases-source-audit.v1",
+  "facts": {
+    "eight_loop_original": true,
+    "five_loop_original": true,
+    "original_impl_unchanged": true,
+    "decodeCompleteFourStreamHuffman_unchanged": true,
+    "finishCompleteHuffmanStream_unchanged": true,
+    "decodeFourStreamHuffmanReservoirPortable_unchanged": true,
+    "root_only_support_import_native_selection": true,
+    "one_call_per_phase": true,
+    "no_new_reader_initialization": true,
+    "no_lookup_noalias": true
+  },
+  "root_sha256": "f3b7eedd6c58dc2e147ddf25a296d3600dc96db1b24f91e31c199c23bbcf7d4f",
+  "module_sha256": "a946bd05b57b753b09c4d8d8e2c0f8ce3d382b14cd248cff322a0f5446c8c6aa",
+  "module_lines": 106,
+  "scope": "Production source comparison; no generated-code or throughput claims"
+}

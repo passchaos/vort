@@ -1,0 +1,73 @@
+{
+  "schema": "vort.zstd-huf-phases-cg-screen.v1",
+  "decision": "REJECT_NO_TIMING",
+  "advance_to_timing": false,
+  "adopted": false,
+  "full144_completed": false,
+  "predeclared_plan_sha256": "523d14c301fc956a7073eeff96e423fce9ad4cafb3856c52c2596eb60cd7565e",
+  "checks": {
+    "five_loop_stack_references": true,
+    "eight_loop_stack_references": false,
+    "five_output_base_stack_loads": true,
+    "complete_operation_stack_references": false,
+    "complete_operation_conditional_branches": true,
+    "two_machine_phase_functions": true,
+    "only_two_driver_phase_calls": true,
+    "exact_table_loads_and_no_last_lookup": true,
+    "no_calls_inside_loops": true
+  },
+  "failed_checks": [
+    "eight_loop_stack_references",
+    "complete_operation_stack_references"
+  ],
+  "ranges": {
+    "five": {
+      "start_inclusive": "0x124d210",
+      "end_exclusive": "0x124d4f9",
+      "counts": {
+        "instructions": 177,
+        "conditional_branches": 5,
+        "stack_references": 8,
+        "calls": 0,
+        "table_entry_word_loads": 20,
+        "byte_stores": 20
+      }
+    },
+    "eight": {
+      "start_inclusive": "0x124d5d0",
+      "end_exclusive": "0x124da72",
+      "counts": {
+        "instructions": 295,
+        "conditional_branches": 5,
+        "stack_references": 22,
+        "calls": 0,
+        "table_entry_word_loads": 32,
+        "byte_stores": 32
+      }
+    }
+  },
+  "baseline_complete": {
+    "instructions": 698,
+    "conditional_branches": 21,
+    "stack_references": 100,
+    "calls": 0,
+    "table_entry_word_loads": 52,
+    "byte_stores": 52
+  },
+  "candidate_complete": {
+    "instructions": 768,
+    "conditional_branches": 21,
+    "stack_references": 79,
+    "calls": 2,
+    "table_entry_word_loads": 52,
+    "byte_stores": 52
+  },
+  "candidate_complete_bytes": 3038,
+  "baseline_complete_bytes": 2919,
+  "five_output_base_audit": "five-output-base-audit.json",
+  "candidate_executable_sha256": "588f5762648e89062ec795cb13d4633f394fce6ab892d1bf2eac15f651a01670",
+  "baseline_executable_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c",
+  "scope": "Static complete-operation CG screen, not dynamic performance or measured stack high water",
+  "timing_executions": 0,
+  "goal_status": "active"
+}

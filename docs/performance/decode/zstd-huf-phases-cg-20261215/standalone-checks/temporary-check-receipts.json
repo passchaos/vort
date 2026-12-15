@@ -1,0 +1,48 @@
+[
+  {
+    "stage": "positive-produce",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/dev/shm/vort-zstd-huf-phases-standalone-lv4za8q6/replay.py"
+    ],
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "stage": "positive-check",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/dev/shm/vort-zstd-huf-phases-standalone-lv4za8q6/replay.py",
+      "--check",
+      "/dev/shm/vort-zstd-huf-phases-standalone-lv4za8q6/expected-positive.json"
+    ],
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "stage": "negative-produce",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/dev/shm/vort-zstd-huf-phases-standalone-lv4za8q6/replay.py",
+      "--negative-tests"
+    ],
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "stage": "negative-check",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/dev/shm/vort-zstd-huf-phases-standalone-lv4za8q6/replay.py",
+      "--negative-tests",
+      "--check",
+      "/dev/shm/vort-zstd-huf-phases-standalone-lv4za8q6/expected-negative.json"
+    ],
+    "exit": 0,
+    "stderr": ""
+  }
+]

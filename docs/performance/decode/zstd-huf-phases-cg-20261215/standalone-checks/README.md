@@ -1,0 +1,1 @@
+The first temporary receipt reused mutable argv lists, so later --check arguments appeared in the earlier producer entries. Actual decoder/build/timing work was never run. The original receipt is preserved; all four standalone producer/check operations were rerun with copied argv lists and terminal exit 0. The replayer, helper and frozen raw bytes were unchanged.
