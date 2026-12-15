@@ -4,6 +4,19 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd original packed with OF256 composition, 2026-12-15
+
+The [matched combination](decode/zstd-packed-of256-20261215/README.md)
+reaches1.182619x current and0.995981x original packed on NCI targets.
+Its17.31%/19.22% rows miss20%; all8 rows/756 reports/144 public byte checks
+replay. Core2920B remains unchanged in size, while OF/state copy constants
+shrink0x1010->0x810 and0x3054->0x2854, stack0x3158->0x2958.
+Native Medium15 and OF25615 contracts pass; production stays unchanged.
+The [next bounded audit](decode/zstd-packed-of256-20261215/next-audit.md)
+finds an explicit Generic Spec/State/local-publication boundary absent from
+the reviewed known-allFSE/grouped/parser-proven records; exact all-return
+state semantics and measured throughput remain unproven.
+
 ## Zstd packed Medium raw entropy staging, 2026-12-15
 
 The [eight-record staging screen](decode/zstd-medium-entropy-batch-20261215/README.md)
