@@ -1,0 +1,118 @@
+{
+  "all_negative_mutations_rejected": true,
+  "attempted_windows": 207,
+  "child_reports": 621,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-default-asm-independent-98etaak9/replay.py"
+      ],
+      "exit_code": 0,
+      "label": "positive",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 76882,
+      "stdout_sha256": "54ab663c816be0d7a14dfeab47a6ab4c90a5910c22283e1ca3e07b59857947e1"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-default-asm-independent-98etaak9/replay.py",
+        "--negative-tests"
+      ],
+      "exit_code": 0,
+      "label": "negative",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 87933,
+      "stdout_sha256": "e80f823ba8d6a50a392351af1fff53b087355f0b030d22bbc565a6cce51a1f56"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-default-asm-independent-98etaak9/replay.py",
+        "--check",
+        "/dev/shm/vort-zstd-default-asm-independent-98etaak9/expected-positive.json"
+      ],
+      "exit_code": 0,
+      "label": "positive-check",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 76882,
+      "stdout_sha256": "54ab663c816be0d7a14dfeab47a6ab4c90a5910c22283e1ca3e07b59857947e1"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/dev/shm/vort-zstd-default-asm-independent-98etaak9/replay.py",
+        "--negative-tests",
+        "--check",
+        "/dev/shm/vort-zstd-default-asm-independent-98etaak9/expected-negative.json"
+      ],
+      "exit_code": 0,
+      "label": "negative-check",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 87933,
+      "stdout_sha256": "e80f823ba8d6a50a392351af1fff53b087355f0b030d22bbc565a6cce51a1f56"
+    }
+  ],
+  "complete": true,
+  "independent_directory": "/dev/shm/vort-zstd-default-asm-independent-98etaak9",
+  "indexed_members": 3356,
+  "input_identities": {
+    "benchmark_support.py": {
+      "bytes": 10750,
+      "sha256": "e7b7bcb37ffc353ab770d5ed5c73118eacf8784490798c9b47f5c61900a38c64"
+    },
+    "raw.tar.xz": {
+      "bytes": 703040,
+      "sha256": "2dd92ab4da0bc3bc7e1ed58ca8e83576bcd99e26f135284f7fe6305b020804d4"
+    },
+    "replay.py": {
+      "bytes": 21811,
+      "sha256": "64ccfd003867dfd8f3a77f660db60f5d1aedf2a4a281e3602b8b4a084faa37c0"
+    },
+    "replay_support.py": {
+      "bytes": 7098,
+      "sha256": "c8ba693416439fc590a3be45c9fbf2303daf6690533982027d0bdff05f47f0e3"
+    }
+  },
+  "negative_mutations": 21,
+  "negative_wrapper_equal_on_check": true,
+  "new_build_or_sampling_executions": 0,
+  "original_inputs_unchanged": true,
+  "pack_rerun": false,
+  "positive_result_equal_on_check": true,
+  "published_output_matches_checked_bytes": true,
+  "published_outputs": {
+    "negative-replay-result.json": {
+      "bytes": 87933,
+      "sha256": "e80f823ba8d6a50a392351af1fff53b087355f0b030d22bbc565a6cce51a1f56",
+      "structure": "full negative stdout wrapper"
+    },
+    "negative-tests.json": {
+      "bytes": 2970,
+      "sha256": "be2b3095474b22c4b288e4f74f2fac2e4ca72583c2764b511adb7fe0f2f352da",
+      "structure": "semantic negative case results"
+    },
+    "replay-result.json": {
+      "bytes": 76882,
+      "sha256": "54ab663c816be0d7a14dfeab47a6ab4c90a5910c22283e1ca3e07b59857947e1",
+      "structure": "positive result"
+    }
+  },
+  "qualified_rows": 144,
+  "raw_members": 3357,
+  "readme_check_files": {
+    "negative": "negative-replay-result.json",
+    "positive": "replay-result.json"
+  },
+  "schema": "vort.zstd-default-asm-baseline-independent-verification.v1",
+  "uncompressed_bytes": 16528310
+}

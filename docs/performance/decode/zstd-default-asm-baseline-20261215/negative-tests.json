@@ -1,0 +1,111 @@
+{
+  "all_rejected": true,
+  "cases": [
+    {
+      "case": "wrong-reference-library",
+      "reason": "immutable first-epoch root artifacts unchanged",
+      "rejected": true
+    },
+    {
+      "case": "dropped-matrix-task",
+      "reason": "immutable first-epoch root artifacts unchanged",
+      "rejected": true
+    },
+    {
+      "case": "wrong-lifecycle-config",
+      "reason": "immutable first-epoch root artifacts unchanged",
+      "rejected": true
+    },
+    {
+      "case": "source-equivalence-failed",
+      "reason": "source-equivalent baseline receipt",
+      "rejected": true
+    },
+    {
+      "case": "SMT-tick-mutation",
+      "reason": "SMT qualification from raw ticks only",
+      "rejected": true
+    },
+    {
+      "case": "host-policy-changed",
+      "reason": "matched immutable per-window host snapshots",
+      "rejected": true
+    },
+    {
+      "case": "wrong-selected-child",
+      "reason": "least-delayed child, never minimum ratio or RSS",
+      "rejected": true
+    },
+    {
+      "case": "whole-RSS-misattributed",
+      "reason": "RSS whole-child scope",
+      "rejected": true
+    },
+    {
+      "case": "missing-child-exit",
+      "reason": "raw child/report/terminal receipt",
+      "rejected": true
+    },
+    {
+      "case": "RSS-unit-value-changed",
+      "reason": "measured whole-child peak RSS in KiB",
+      "rejected": true
+    },
+    {
+      "case": "omitted-warmup-pair",
+      "reason": "Dropped or extra warmup_pairs",
+      "rejected": true
+    },
+    {
+      "case": "failed-output-validation",
+      "reason": "Validation missing: full_output_per_batch",
+      "rejected": true
+    },
+    {
+      "case": "mixed-library-closure",
+      "reason": "Mixed reference library closure",
+      "rejected": true
+    },
+    {
+      "case": "median-omits-a-sample",
+      "reason": "Median does not include every sample",
+      "rejected": true
+    },
+    {
+      "case": "median-GM-replaced-by-bootstrap",
+      "reason": "separate equal-row median and conditioned paired results",
+      "rejected": true
+    },
+    {
+      "case": "conditioned-CI-reversed",
+      "reason": "separate equal-row median and conditioned paired results",
+      "rejected": true
+    },
+    {
+      "case": "leadership-claim",
+      "reason": "separate equal-row median and conditioned paired results",
+      "rejected": true
+    },
+    {
+      "case": "undeclared-extra-completion",
+      "reason": "one predeclared completion for missing rows only",
+      "rejected": true
+    },
+    {
+      "case": "completion-remeasures-qualified-rows",
+      "reason": "one predeclared completion for missing rows only",
+      "rejected": true
+    },
+    {
+      "case": "first-epoch-byte-changed",
+      "reason": "first epoch snapshots retain every original byte",
+      "rejected": true
+    },
+    {
+      "case": "cross-campaign-gain-claim",
+      "reason": "published replay result differs",
+      "rejected": true
+    }
+  ],
+  "semantic_mutations": 21
+}

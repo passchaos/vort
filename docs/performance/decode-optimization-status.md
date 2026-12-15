@@ -4,6 +4,34 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd default-ASM caller-buffer baseline, 2026-12-15
+
+The [complete matched ASM baseline](decode/zstd-default-asm-baseline-20261215/README.md)
+uses unmodified f49 Vort source, the same 72 compressed wires and all 144
+cold/prepared rows against upstream Make's default ASM-enabled libzstd1.6.0.
+Overall Vort/reference GM is0.828242, with cold0.817561 and prepared0.839062.
+The conditioned throughput CI95 is [0.827410,0.829166] overall,
+[0.816621,0.818934] cold and [0.837519,0.840328] prepared. The weakest cold
+row remains NCI64KiBL19 at0.631104; the weakest prepared row remains full
+SAOL3 at0.658947. These are development-host caller-buffer observations.
+
+All144 rows now qualify. The original141-qualified epoch remains intact
+with exit2,204 windows and612 children. One predeclared completion epoch
+only fills its three SMT failures, adding three windows and nine children
+with exit0. The union retains207 windows,621 children and63 SMT rejects;
+all141 original qualified selections are unchanged. No codec failures or
+performance-selected retries occurred. The archive binds3,314 source
+fingerprints and110 protected inputs/probe/library identities.
+
+One separate fixed full-SAO draw observes the reference ASM X1 loop at
+runtime; it does not prove routing across all144 rows or causal cycle
+savings. This baseline is separate from the earlier ASM-disabled fast-C
+campaigns and their ratios do not establish incremental gains. Production
+code remains unchanged, no candidate is adopted, and the full objective
+remains active. The next recorded, unimplemented hypothesis is a whole-five
+ASM control covering original guards,20 lookups/stores, refill and backedge,
+subject to the unchanged complete-operation CG and full144 performance gates.
+
 ## Zstd parser-proven FSE reader screen, 2026-12-15
 
 The [parser-owned fresh-table experiment](decode/zstd-parser-proven-fse-20261215/README.md)

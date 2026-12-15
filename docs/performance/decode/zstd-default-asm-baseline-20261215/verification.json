@@ -1,0 +1,139 @@
+{
+  "SMT_rejected_windows": 63,
+  "adopted": false,
+  "all144_ASM_dispatch_inferred": false,
+  "archive_inventory_and_checksums_exit": 0,
+  "attempted_windows": 207,
+  "child_reports": 621,
+  "codec_failures": 0,
+  "codec_owned_RSS_claim": false,
+  "completion_epoch": {
+    "children_added": 9,
+    "exit": 0,
+    "maximum_epochs": 1,
+    "original_qualified_rows_preserved": true,
+    "qualified_rows_added": 3,
+    "windows_added": 3
+  },
+  "cross_campaign_increment_claim": false,
+  "dedicated_host_leadership_claim": false,
+  "first_epoch": {
+    "children": 612,
+    "exit": 2,
+    "original_bytes_preserved": true,
+    "qualified_rows": 141,
+    "windows": 204
+  },
+  "fixed_SAO_ASM_runtime_observed": true,
+  "full144_baseline_completed": true,
+  "full144_optimization_candidate_completed": false,
+  "goal_status": "active",
+  "groups": {
+    "all": {
+      "conditional_throughput_ci95": [
+        0.8274104091883576,
+        0.8291660140182281
+      ],
+      "paired_time_bootstrap": {
+        "ci95": [
+          1.206031100037364,
+          1.2085900647309271
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "seed": 539365909,
+        "throughput_ratio_geomean": 0.8282513482192648,
+        "time_ratio_geomean": 1.2073629607123413
+      },
+      "reference_mib_per_second": 1446.4018955256538,
+      "rows": 144,
+      "vort_mib_per_second": 1197.970911871085,
+      "vort_over_reference": 0.8282420782058755,
+      "weakest_ratio": 0.6311036759297465,
+      "weakest_row": "zstd_nci_65536_19_cold"
+    },
+    "cold": {
+      "conditional_throughput_ci95": [
+        0.8166212809464658,
+        0.8189342626446368
+      ],
+      "paired_time_bootstrap": {
+        "ci95": [
+          1.2210992330088084,
+          1.224557849926465
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "seed": 539365910,
+        "throughput_ratio_geomean": 0.8177454293498144,
+        "time_ratio_geomean": 1.2228744595920216
+      },
+      "reference_mib_per_second": 1445.9539729698631,
+      "rows": 72,
+      "vort_mib_per_second": 1182.1559201173168,
+      "vort_over_reference": 0.8175612379205072,
+      "weakest_ratio": 0.6311036759297465,
+      "weakest_row": "zstd_nci_65536_19_cold"
+    },
+    "prepared": {
+      "conditional_throughput_ci95": [
+        0.8375188112029504,
+        0.840327757529846
+      ],
+      "paired_time_bootstrap": {
+        "ci95": [
+          1.1900118626802387,
+          1.1940030320795705
+        ],
+        "method": "order-stratified paired log-ratio bootstrap; fixed rows",
+        "resamples": 2000,
+        "seed": 539365911,
+        "throughput_ratio_geomean": 0.8388922410394463,
+        "time_ratio_geomean": 1.1920482167780333
+      },
+      "reference_mib_per_second": 1446.8499568373245,
+      "rows": 72,
+      "vort_mib_per_second": 1213.9974780541784,
+      "vort_over_reference": 0.8390624558664399,
+      "weakest_ratio": 0.6589473594281755,
+      "weakest_row": "zstd_sao_full_3_prepared"
+    }
+  },
+  "independent_CLI_checks": {
+    "negative": {
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stdout_sha256": "e80f823ba8d6a50a392351af1fff53b087355f0b030d22bbc565a6cce51a1f56"
+    },
+    "negative-check": {
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stdout_sha256": "e80f823ba8d6a50a392351af1fff53b087355f0b030d22bbc565a6cce51a1f56"
+    },
+    "positive": {
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stdout_sha256": "54ab663c816be0d7a14dfeab47a6ab4c90a5910c22283e1ca3e07b59857947e1"
+    },
+    "positive-check": {
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stdout_sha256": "54ab663c816be0d7a14dfeab47a6ab4c90a5910c22283e1ca3e07b59857947e1"
+    }
+  },
+  "indexed_members": 3356,
+  "next_kernel_status": "unimplemented",
+  "production_changed": false,
+  "production_source_equivalence_exit": 0,
+  "protected_input_identities": 110,
+  "qualified_rows": 144,
+  "raw_bytes": 703040,
+  "raw_members": 3357,
+  "raw_sha256": "2dd92ab4da0bc3bc7e1ed58ca8e83576bcd99e26f135284f7fe6305b020804d4",
+  "schema": "vort.zstd-default-asm-baseline-publication.v1",
+  "script_syntax_check_exit": 0,
+  "semantic_mutations_rejected": 21,
+  "source_fingerprints": 3314,
+  "source_or_timing_changed_during_replay": false,
+  "uncompressed_bytes": 16528310
+}
