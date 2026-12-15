@@ -4,6 +4,27 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd staged X1 native-width tables, 2026-12-16
+
+The [native-width trial](decode/zstd-x1-native-width-20261216/README.md)
+builds Complete9/10 for private staged four-stream X1 while keeping the
+stock five-symbol schedule. The same outlined Medium base is in both
+images. On SAO, the actual 228 width-9 and 76 width-10 builds save
+428,032 populated entries per decode. The 13/13 ReleaseSafe contracts
+and all 144 public correctness conditions pass.
+
+SAO reaches 1.006848x cold and 1.014360x prepared, with target GM
+1.010597x and conditional interval [1.001684, 1.019217]. All five
+aggregate controls meet 0.98x. Fourteen qualified windows and 120
+total children replay across 20 attempts. The candidate misses both
+target thresholds and stays experimental.
+
+The earlier 1.177800x/1.184767x cursor-versus-stock numbers include
+the Generic bulk and shared wildcopy overlays. The cursor/width
+comparison isolates the cursor change on that shared experimental
+stack. Measure the cursor change on the same source base before
+using it to plan a combined repair.
+
 ## Zstd prepared Medium two-window confirmation, 2026-12-16
 
 The [two-window repeat](decode/zstd-medium-two-window-20261216/README.md)

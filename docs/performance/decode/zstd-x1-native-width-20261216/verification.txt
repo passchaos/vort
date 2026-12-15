@@ -1,0 +1,11 @@
+Fresh extraction: PASS
+Exhaustive SHA256 verification: PASS
+python3 -B native_width.py replay: exit 0
+Replay stderr: empty
+verified 24 public conditions
+verified 48 public conditions
+verified 72 public conditions
+verified 96 public conditions
+verified 120 public conditions
+verified 144 public conditions
+{'complete': True, 'attempted_windows': 20, 'qualified_windows': 14, 'target_gm': 1.0105970787077716, 'target_ci95': [1.0016837206353448, 1.0192165163556595], 'regressions': [], 'performance_pass': False}
