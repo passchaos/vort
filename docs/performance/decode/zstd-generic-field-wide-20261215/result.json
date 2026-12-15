@@ -1,0 +1,272 @@
+{
+  "complete": true,
+  "rows": {
+    "zstd_sao_full_3_cold": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.004107981220657277,
+          "ratios": {
+            "field_wide_over_current": 1.092846212935048,
+            "object_over_current": 1.0262855425222772,
+            "field_wide_over_object": 1.0648558979494012
+          },
+          "vs_libzstd": {
+            "current": 0.6596758314686044,
+            "object": 0.6752476220341681,
+            "field_wide": 0.7235180833573549
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.004107981220657277,
+        "ratios": {
+          "field_wide_over_current": 1.092846212935048,
+          "object_over_current": 1.0262855425222772,
+          "field_wide_over_object": 1.0648558979494012
+        },
+        "vs_libzstd": {
+          "current": 0.6596758314686044,
+          "object": 0.6752476220341681,
+          "field_wide": 0.7235180833573549
+        }
+      }
+    },
+    "zstd_sao_full_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.006024096385542169,
+          "ratios": {
+            "field_wide_over_current": 1.1092956920441106,
+            "object_over_current": 1.0315170736880357,
+            "field_wide_over_object": 1.0754021628338049
+          },
+          "vs_libzstd": {
+            "current": 0.6576566830754919,
+            "object": 0.6727524249372795,
+            "field_wide": 0.7273642599476807
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.006024096385542169,
+        "ratios": {
+          "field_wide_over_current": 1.1092956920441106,
+          "object_over_current": 1.0315170736880357,
+          "field_wide_over_object": 1.0754021628338049
+        },
+        "vs_libzstd": {
+          "current": 0.6576566830754919,
+          "object": 0.6727524249372795,
+          "field_wide": 0.7273642599476807
+        }
+      }
+    },
+    "zstd_dickens_1048576_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.003493013972055888,
+          "ratios": {
+            "field_wide_over_current": 0.9991091345390626,
+            "object_over_current": 0.9975309393000849,
+            "field_wide_over_object": 1.0015821015437227
+          },
+          "vs_libzstd": {
+            "current": 0.8579045811720556,
+            "object": 0.8555566988654933,
+            "field_wide": 0.8572144240371629
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.003493013972055888,
+        "ratios": {
+          "field_wide_over_current": 0.9991091345390626,
+          "object_over_current": 0.9975309393000849,
+          "field_wide_over_object": 1.0015821015437227
+        },
+        "vs_libzstd": {
+          "current": 0.8579045811720556,
+          "object": 0.8555566988654933,
+          "field_wide": 0.8572144240371629
+        }
+      }
+    },
+    "zstd_mozilla_full_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.013870094722598106,
+          "ratios": {
+            "field_wide_over_current": 1.0052082122607524,
+            "object_over_current": 1.00596574594186,
+            "field_wide_over_object": 0.9992469587715449
+          },
+          "vs_libzstd": {
+            "current": 0.7895733236650031,
+            "object": 0.7914760768173505,
+            "field_wide": 0.7895251371580798
+          }
+        },
+        {
+          "cpu": 2,
+          "sibling_busy": 0.006202074875958503,
+          "ratios": {
+            "field_wide_over_current": 1.0051698600878463,
+            "object_over_current": 0.9996886177207011,
+            "field_wide_over_object": 1.0054829496605078
+          },
+          "vs_libzstd": {
+            "current": 0.7866080937449542,
+            "object": 0.7892914015153207,
+            "field_wide": 0.791627495861108
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 2,
+        "sibling_busy": 0.006202074875958503,
+        "ratios": {
+          "field_wide_over_current": 1.0051698600878463,
+          "object_over_current": 0.9996886177207011,
+          "field_wide_over_object": 1.0054829496605078
+        },
+        "vs_libzstd": {
+          "current": 0.7866080937449542,
+          "object": 0.7892914015153207,
+          "field_wide": 0.791627495861108
+        }
+      }
+    },
+    "zstd_nci_65536_19_cold": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.0045351473922902496,
+          "ratios": {
+            "field_wide_over_current": 0.9910551860239606,
+            "object_over_current": 1.0017762719815242,
+            "field_wide_over_object": 0.9892979238404627
+          },
+          "vs_libzstd": {
+            "current": 0.6352826586088575,
+            "object": 0.6407836410152767,
+            "field_wide": 0.6329027139209065
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.0045351473922902496,
+        "ratios": {
+          "field_wide_over_current": 0.9910551860239606,
+          "object_over_current": 1.0017762719815242,
+          "field_wide_over_object": 0.9892979238404627
+        },
+        "vs_libzstd": {
+          "current": 0.6352826586088575,
+          "object": 0.6407836410152767,
+          "field_wide": 0.6329027139209065
+        }
+      }
+    },
+    "zstd_x-ray_65536_3_prepared": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.0027662517289073307,
+          "ratios": {
+            "field_wide_over_current": 1.0018138964416503,
+            "object_over_current": 0.9943376568974035,
+            "field_wide_over_object": 1.0075188136468396
+          },
+          "vs_libzstd": {
+            "current": 0.889026448263131,
+            "object": 0.8856918027940308,
+            "field_wide": 0.8897776461605514
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.0027662517289073307,
+        "ratios": {
+          "field_wide_over_current": 1.0018138964416503,
+          "object_over_current": 0.9943376568974035,
+          "field_wide_over_object": 1.0075188136468396
+        },
+        "vs_libzstd": {
+          "current": 0.889026448263131,
+          "object": 0.8856918027940308,
+          "field_wide": 0.8897776461605514
+        }
+      }
+    },
+    "zstd_xml_65536_19_cold": {
+      "attempts": [
+        {
+          "cpu": 11,
+          "sibling_busy": 0.007389162561576354,
+          "ratios": {
+            "field_wide_over_current": 1.003331155528256,
+            "object_over_current": 1.001528765153845,
+            "field_wide_over_object": 1.001799639148791
+          },
+          "vs_libzstd": {
+            "current": 0.7908107874512912,
+            "object": 0.7846665602044397,
+            "field_wide": 0.787125111145136
+          }
+        }
+      ],
+      "selected": {
+        "cpu": 11,
+        "sibling_busy": 0.007389162561576354,
+        "ratios": {
+          "field_wide_over_current": 1.003331155528256,
+          "object_over_current": 1.001528765153845,
+          "field_wide_over_object": 1.001799639148791
+        },
+        "vs_libzstd": {
+          "current": 0.7908107874512912,
+          "object": 0.7846665602044397,
+          "field_wide": 0.787125111145136
+        }
+      }
+    }
+  },
+  "contrasts": {
+    "field_wide_over_current": {
+      "target_geomean": 1.050424134126096,
+      "target_ci95": [
+        1.0482099859674248,
+        1.0526728527189673
+      ],
+      "control_geomean": 0.9987184265325367,
+      "can_advance": false
+    },
+    "object_over_current": {
+      "target_geomean": 1.0136404625890711,
+      "target_ci95": [
+        1.010367515776823,
+        1.0147152335705023
+      ],
+      "control_geomean": 0.9992082666254095,
+      "can_advance": false
+    },
+    "field_wide_over_object": {
+      "target_geomean": 1.036288677193362,
+      "target_ci95": [
+        1.0349841417477157,
+        1.039530222838849
+      ],
+      "control_geomean": 0.999509771777082,
+      "can_advance": false
+    }
+  }
+}

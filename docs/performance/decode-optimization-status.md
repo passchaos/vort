@@ -4,6 +4,22 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Generic bounded per-field reads, 2026-12-15/16
+
+The [field-wide screen](decode/zstd-generic-field-wide-20261215/README.md)
+reaches 1.050424x current Vort on four targets, CI95 [1.048210,1.052673],
+and 1.036289x the directly measured object-boundary probe. SAO cold/prepared
+1.092846/1.109296x miss 20%; controls 0.998718x all clear 0.98. All eight
+windows/432 children, 144 public byte checks and six diagnostics replay.
+SAO admits 332,007/332,524 nonzero fields; its original spans require 45,833
+padding gathers. Native/32-bit contracts each pass 13/13. The shared cold
+reader keeps per-field error progress without a hot Reader pointer boundary;
+final kernel is 4,003 bytes. Seven current-source identities, four complete
+function-body equivalences and five ELF images verify the declared bridge.
+Initial wrong-cache and inline-cold prototypes remain unmeasured history.
+No candidate full-library/full144 performance gate follows the rejection;
+production remains unchanged and the industry-best objective stays active.
+
 ## Zstd Generic explicit Spec/State boundary, 2026-12-15
 
 The [Generic kernel](decode/zstd-generic-state-boundary-20261215/README.md)

@@ -1,0 +1,9 @@
+[
+  "taskset",
+  "-c",
+  "0",
+  "/usr/bin/python3",
+  "-I",
+  "-B",
+  "/home/passchaos/project-z/vort/docs/performance/decode/zstd-generic-field-wide-20261215/replay.py"
+]

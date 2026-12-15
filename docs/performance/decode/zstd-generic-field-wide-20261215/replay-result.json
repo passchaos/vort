@@ -1,0 +1,729 @@
+{
+  "baseline_production_gap_paths": [
+    "build.zig",
+    "build/zstd_decode_coverage.zig",
+    "src/snappy/match_copy.zig",
+    "src/zstd.zig",
+    "src/zstd/decode/coverage.zig",
+    "src/zstd/decode/coverage_tests.zig",
+    "tools/zstd/decode_coverage.zig",
+    "tools/zstd/decode_coverage/files.zig"
+  ],
+  "census": {
+    "performance_claim": false,
+    "report_sha256": {
+      "nci-65536-L19-cold": "6257d56ef14cf64c6bd206e7401b0174ac37456286839157605069ab75ba3899",
+      "nci-65536-L19-prepared": "d07ea196787eb306640f10a3e4dc8860fcf9778d0c05359f2ec210b7d2e1485b",
+      "sao-full-L3-cold": "d640bef5d812458426090d478900efe7211306f2e401da3a76664e492f05a5cb",
+      "sao-full-L3-prepared": "d2d5eb3f16183c8d6f4b8227d8f5204cdc1981c0ff3e6564a27cc3219dd230d7",
+      "x-ray-65536-L3-cold": "a55191fb871665b8daf47133bddd469df4d622d0c7c8b29f180a465506c0790d",
+      "x-ray-65536-L3-prepared": "b99a2ea46e99d814e6e862f3485cea517ae14e883305487fcb3522435e1d409d"
+    },
+    "reports": [
+      {
+        "census": {
+          "fields": [
+            233508,
+            233163
+          ],
+          "original_byte_spans": [
+            [
+              0,
+              23992,
+              29578,
+              45584,
+              249,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              177679,
+              55442,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "physical_tail": [
+            161,
+            356
+          ],
+          "truncated": [
+            0,
+            0
+          ],
+          "wide": [
+            99242,
+            232765
+          ],
+          "width_fallback": [
+            0,
+            0
+          ],
+          "zero": [
+            134105,
+            42
+          ]
+        },
+        "executable_sha256": "78f2e6ea1c3ed35996ef3999c1d8df67344d1c32ea647565033adc0f0e038da1",
+        "key": "sao-full-L3-cold",
+        "sequence_counts": [
+          0,
+          0,
+          82,
+          109,
+          115
+        ]
+      },
+      {
+        "census": {
+          "fields": [
+            233508,
+            233163
+          ],
+          "original_byte_spans": [
+            [
+              0,
+              23992,
+              29578,
+              45584,
+              249,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              177679,
+              55442,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "physical_tail": [
+            161,
+            356
+          ],
+          "truncated": [
+            0,
+            0
+          ],
+          "wide": [
+            99242,
+            232765
+          ],
+          "width_fallback": [
+            0,
+            0
+          ],
+          "zero": [
+            134105,
+            42
+          ]
+        },
+        "executable_sha256": "78f2e6ea1c3ed35996ef3999c1d8df67344d1c32ea647565033adc0f0e038da1",
+        "key": "sao-full-L3-prepared",
+        "sequence_counts": [
+          0,
+          0,
+          82,
+          109,
+          115
+        ]
+      },
+      {
+        "census": {
+          "fields": [
+            0,
+            0
+          ],
+          "original_byte_spans": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "physical_tail": [
+            0,
+            0
+          ],
+          "truncated": [
+            0,
+            0
+          ],
+          "wide": [
+            0,
+            0
+          ],
+          "width_fallback": [
+            0,
+            0
+          ],
+          "zero": [
+            0,
+            0
+          ]
+        },
+        "executable_sha256": "78f2e6ea1c3ed35996ef3999c1d8df67344d1c32ea647565033adc0f0e038da1",
+        "key": "x-ray-65536-L3-cold",
+        "sequence_counts": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "census": {
+          "fields": [
+            0,
+            0
+          ],
+          "original_byte_spans": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "physical_tail": [
+            0,
+            0
+          ],
+          "truncated": [
+            0,
+            0
+          ],
+          "wide": [
+            0,
+            0
+          ],
+          "width_fallback": [
+            0,
+            0
+          ],
+          "zero": [
+            0,
+            0
+          ]
+        },
+        "executable_sha256": "78f2e6ea1c3ed35996ef3999c1d8df67344d1c32ea647565033adc0f0e038da1",
+        "key": "x-ray-65536-L3-prepared",
+        "sequence_counts": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "census": {
+          "fields": [
+            0,
+            0
+          ],
+          "original_byte_spans": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "physical_tail": [
+            0,
+            0
+          ],
+          "truncated": [
+            0,
+            0
+          ],
+          "wide": [
+            0,
+            0
+          ],
+          "width_fallback": [
+            0,
+            0
+          ],
+          "zero": [
+            0,
+            0
+          ]
+        },
+        "executable_sha256": "78f2e6ea1c3ed35996ef3999c1d8df67344d1c32ea647565033adc0f0e038da1",
+        "key": "nci-65536-L19-cold",
+        "sequence_counts": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "census": {
+          "fields": [
+            0,
+            0
+          ],
+          "original_byte_spans": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "physical_tail": [
+            0,
+            0
+          ],
+          "truncated": [
+            0,
+            0
+          ],
+          "wide": [
+            0,
+            0
+          ],
+          "width_fallback": [
+            0,
+            0
+          ],
+          "zero": [
+            0,
+            0
+          ]
+        },
+        "executable_sha256": "78f2e6ea1c3ed35996ef3999c1d8df67344d1c32ea647565033adc0f0e038da1",
+        "key": "nci-65536-L19-prepared",
+        "sequence_counts": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "children": 432,
+  "codegen": {
+    "current_wrapper": {
+      "asm_sha256": "9f989c87906063bbb408dfede48f7b5e62a42056b94f3562ee30a3d7f2cbe75d",
+      "bytes": 1210,
+      "code_sha256": "e8fa2cc5938cfd83701f25993ea07d11cdf744dcc9d133adc2d08b635bdf5267",
+      "conditional_branches": 25,
+      "elf_byte_binding": true,
+      "explicit_stack_refs": 69,
+      "instructions": 283
+    },
+    "field_cold": {
+      "asm_sha256": "522ebbf5d059e0c18cd32335d2b695461341561225fa5f7f6c8b7c0b7b035cf5",
+      "bytes": 249,
+      "code_sha256": "74c0430e0cbeecd30827597f0a2e47b606cb9c27430cd53159e8d03580803b5f",
+      "conditional_branches": 5,
+      "elf_byte_binding": true,
+      "explicit_stack_refs": 14,
+      "instructions": 72
+    },
+    "field_kernel": {
+      "asm_sha256": "41aefeee3eae8cf54d0b7e002a482002814eb0c779b0b303267598c2f4ca09b2",
+      "bytes": 4003,
+      "code_sha256": "7c073134fd64218d020be9bd7c261fd5a1c4416ce12e1ff6a6797b52637a2f35",
+      "conditional_branches": 87,
+      "elf_byte_binding": true,
+      "explicit_stack_refs": 264,
+      "instructions": 914
+    },
+    "field_wrapper": {
+      "asm_sha256": "651ddbe56964adbbae212f1eb50677156293fbaeb91288d075521d9a7f419ba1",
+      "bytes": 194,
+      "code_sha256": "c8c780881fa1342ddd992867cdad6c0ce578688c4fbd5dfa9bb0800c5292e488",
+      "conditional_branches": 4,
+      "elf_byte_binding": true,
+      "explicit_stack_refs": 19,
+      "instructions": 63
+    },
+    "frozen_decodeFourStreamHuffmanReservoirNative": {
+      "asm_sha256": "496c1cad93472f183752419e34a662a9b29593c6ee0e7e5cb0ef00b1dd9c0a3c",
+      "bytes": 2919,
+      "code_sha256": "cd6e39fa8e6961ea5e61576d174513b3c870176a8ddbb0203015e316e85622c5",
+      "conditional_branches": 21,
+      "elf_byte_binding": true,
+      "explicit_stack_refs": 105,
+      "instructions": 698
+    },
+    "frozen_decodeLargeFourStreamHuffmanNative": {
+      "asm_sha256": "ea6b925eb9679ef8724b6607957b9ce8723402d95c8a7c268df0de18bd4f337c",
+      "bytes": 2670,
+      "code_sha256": "fd9198305dd77dff7f79753657f78599b330680dbbb714fc9b2e867d13e5e93e",
+      "conditional_branches": 46,
+      "elf_byte_binding": true,
+      "explicit_stack_refs": 189,
+      "instructions": 599
+    },
+    "frozen_readModeSequence": {
+      "asm_sha256": "1cbf5a26eecca7882a8f4f70e7ebd8767d6a261401e863d21f81f8d898e530b8",
+      "bytes": 2293,
+      "code_sha256": "6acdd2a8f07446e9afe8790228a15ede5460a49a1d7bdc94dc9222e6b63aded6",
+      "conditional_branches": 73,
+      "elf_byte_binding": true,
+      "explicit_stack_refs": 60,
+      "instructions": 599
+    },
+    "frozen_tryDecodeGenericSplitHuffmanSequences": {
+      "asm_sha256": "9f989c87906063bbb408dfede48f7b5e62a42056b94f3562ee30a3d7f2cbe75d",
+      "bytes": 1210,
+      "code_sha256": "e8fa2cc5938cfd83701f25993ea07d11cdf744dcc9d133adc2d08b635bdf5267",
+      "conditional_branches": 25,
+      "elf_byte_binding": true,
+      "explicit_stack_refs": 69,
+      "instructions": 283
+    },
+    "live_decodeFourStreamHuffmanReservoirNative": {
+      "asm_sha256": "4cd4ca097e701c369afe768d8be50af3bab3b602231bc4eeb876d95a5007f895",
+      "bytes": 2919,
+      "code_sha256": "cd6e39fa8e6961ea5e61576d174513b3c870176a8ddbb0203015e316e85622c5",
+      "conditional_branches": 21,
+      "elf_byte_binding": true,
+      "explicit_stack_refs": 105,
+      "instructions": 698
+    },
+    "live_decodeLargeFourStreamHuffmanNative": {
+      "asm_sha256": "2077fc50851b17c2420b8213e05ae732fbb6d7c95bf2049675122035e72d3a0a",
+      "bytes": 2670,
+      "code_sha256": "fd9198305dd77dff7f79753657f78599b330680dbbb714fc9b2e867d13e5e93e",
+      "conditional_branches": 46,
+      "elf_byte_binding": true,
+      "explicit_stack_refs": 189,
+      "instructions": 599
+    },
+    "live_readModeSequence": {
+      "asm_sha256": "db9ac75ad0ef88013af5f5a8e0f0ee66e6ce4996a5e9f6c3576b11782aef4318",
+      "bytes": 2293,
+      "code_sha256": "6acdd2a8f07446e9afe8790228a15ede5460a49a1d7bdc94dc9222e6b63aded6",
+      "conditional_branches": 73,
+      "elf_byte_binding": true,
+      "explicit_stack_refs": 60,
+      "instructions": 599
+    },
+    "live_tryDecodeGenericSplitHuffmanSequences": {
+      "asm_sha256": "5c74d657195357ff8ab8b2b62933dc227f0bd6ca5e94b1c5bffa217a644df46c",
+      "bytes": 1210,
+      "code_sha256": "e8fa2cc5938cfd83701f25993ea07d11cdf744dcc9d133adc2d08b635bdf5267",
+      "conditional_branches": 25,
+      "elf_byte_binding": true,
+      "explicit_stack_refs": 69,
+      "instructions": 283
+    },
+    "object_kernel": {
+      "asm_sha256": "cc457b4fd8391a8a82cf248d6d598cb6cbf164a5ecad5c29ad8164952f3b348f",
+      "bytes": 3896,
+      "code_sha256": "16a20b02cf304c3a24c3324dd05d7eb7ceab93ee31dc3d5e5df4b3196bcae30b",
+      "conditional_branches": 91,
+      "elf_byte_binding": true,
+      "explicit_stack_refs": 213,
+      "instructions": 929
+    },
+    "object_wrapper": {
+      "asm_sha256": "ef2bb796e903ea5b92aa82c9e070a87e11f1f86ae2919f29e12082608ac188ed",
+      "bytes": 194,
+      "code_sha256": "1fcf9965fd477d2d39edcaa1d44a74af5adf0c1dff52c7dd6a77557fbab894eb",
+      "conditional_branches": 4,
+      "elf_byte_binding": true,
+      "explicit_stack_refs": 19,
+      "instructions": 63
+    }
+  },
+  "contrasts": {
+    "field_wide_over_current": {
+      "can_advance": false,
+      "control_geomean": 0.9987184265325367,
+      "target_ci95": [
+        1.0482099859674248,
+        1.0526728527189673
+      ],
+      "target_geomean": 1.050424134126096
+    },
+    "field_wide_over_object": {
+      "can_advance": false,
+      "control_geomean": 0.999509771777082,
+      "target_ci95": [
+        1.0349841417477157,
+        1.039530222838849
+      ],
+      "target_geomean": 1.036288677193362
+    },
+    "object_over_current": {
+      "can_advance": false,
+      "control_geomean": 0.9992082666254095,
+      "target_ci95": [
+        1.010367515776823,
+        1.0147152335705023
+      ],
+      "target_geomean": 1.0136404625890711
+    }
+  },
+  "current_source_bridge": {
+    "current_build_exit": "0",
+    "current_build_stderr_sha256": "be62214757e9a5f5422bb3ad4496b35e4bd64bad6ffa6f915264be3c3dca9b17",
+    "current_build_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "current_build_verified": true,
+    "current_source_files": {
+      "build.zig": "7440734c67d7ac7bb9e618a9991bb3c1bc96489ec88bdba4ccb1091e1e55daec",
+      "build/zstd_decode_coverage.zig": "b1f6e8e31a7287764542fd1c9fa4e8e7a6d965b3843544274cbf15a8659ba3b5",
+      "src/zstd.zig": "4574790a06d5a7c0155ade338f11d55a86ada8fa1118d273c8b7b5ab2adc034a",
+      "src/zstd/decode/coverage.zig": "b1986892e1942b2c8a45df185901c7d0e33b7fda90b6a87fa8825fa7290ed94d",
+      "src/zstd/decode/coverage_tests.zig": "f5f427c35aff132836c9472deccfa5ae3cc0fcddce7b2a367c2954daea1c01d5",
+      "tools/zstd/decode_coverage.zig": "b88622fa4bba853be116c62498854ba322b06f4d994a6498a7cb85001ff5ce4d",
+      "tools/zstd/decode_coverage/files.zig": "84ab1d5a45e1c9eab5a344f14eb0094ed49932ac73d52173fd6b184ac5386f39"
+    },
+    "current_source_files_verified": true,
+    "current_source_root": "/home/passchaos/project-z/vort",
+    "current_source_sha256": "99e9fc1799876db6f70abf79d6563e3cc7d3dace1f47480334e39d16d38b17bc",
+    "elf_images_verified": [
+      "current",
+      "diagnostic",
+      "field",
+      "frozen",
+      "object"
+    ],
+    "full_program_equivalence_claim": false,
+    "functions": {
+      "decodeFourStreamHuffmanReservoirNative": {
+        "bytes": 2919,
+        "current_sha256": "cd6e39fa8e6961ea5e61576d174513b3c870176a8ddbb0203015e316e85622c5",
+        "equal": true,
+        "frozen_sha256": "cd6e39fa8e6961ea5e61576d174513b3c870176a8ddbb0203015e316e85622c5"
+      },
+      "decodeLargeFourStreamHuffmanNative": {
+        "bytes": 2670,
+        "current_sha256": "fd9198305dd77dff7f79753657f78599b330680dbbb714fc9b2e867d13e5e93e",
+        "equal": true,
+        "frozen_sha256": "fd9198305dd77dff7f79753657f78599b330680dbbb714fc9b2e867d13e5e93e"
+      },
+      "readModeSequence": {
+        "bytes": 2293,
+        "current_sha256": "6acdd2a8f07446e9afe8790228a15ede5460a49a1d7bdc94dc9222e6b63aded6",
+        "equal": true,
+        "frozen_sha256": "6acdd2a8f07446e9afe8790228a15ede5460a49a1d7bdc94dc9222e6b63aded6"
+      },
+      "tryDecodeGenericSplitHuffmanSequences": {
+        "bytes": 1210,
+        "current_sha256": "e8fa2cc5938cfd83701f25993ea07d11cdf744dcc9d133adc2d08b635bdf5267",
+        "equal": true,
+        "frozen_sha256": "e8fa2cc5938cfd83701f25993ea07d11cdf744dcc9d133adc2d08b635bdf5267"
+      }
+    },
+    "machine_code_equivalence_verified": true,
+    "scope": "four selected decoder full-function machine-code bodies only",
+    "verified": true
+  },
+  "decision": {
+    "candidate": "REJECT_TARGET_GAIN",
+    "full144_confirmation_required": true,
+    "missing_qualified_rows": [],
+    "producer_complete": true,
+    "qualified_target_ratios": {
+      "zstd_sao_full_3_cold": 1.092846212935048,
+      "zstd_sao_full_3_prepared": 1.1092956920441106
+    }
+  },
+  "producer_result_sha256": "381208500c4e7c943a6fb250b487282a00ceb6f51d17554434b4eb03fbdbbdbb",
+  "public144": 144,
+  "qualified_rows": {
+    "zstd_dickens_1048576_3_prepared": {
+      "cpu": 11,
+      "ratios": {
+        "field_wide_over_current": 0.9991091345390626,
+        "field_wide_over_object": 1.0015821015437227,
+        "object_over_current": 0.9975309393000849
+      },
+      "sibling_busy": 0.003493013972055888,
+      "vs_libzstd": {
+        "current": 0.8579045811720556,
+        "field_wide": 0.8572144240371629,
+        "object": 0.8555566988654933
+      }
+    },
+    "zstd_mozilla_full_3_prepared": {
+      "cpu": 2,
+      "ratios": {
+        "field_wide_over_current": 1.0051698600878463,
+        "field_wide_over_object": 1.0054829496605078,
+        "object_over_current": 0.9996886177207011
+      },
+      "sibling_busy": 0.006202074875958503,
+      "vs_libzstd": {
+        "current": 0.7866080937449542,
+        "field_wide": 0.791627495861108,
+        "object": 0.7892914015153207
+      }
+    },
+    "zstd_nci_65536_19_cold": {
+      "cpu": 11,
+      "ratios": {
+        "field_wide_over_current": 0.9910551860239606,
+        "field_wide_over_object": 0.9892979238404627,
+        "object_over_current": 1.0017762719815242
+      },
+      "sibling_busy": 0.0045351473922902496,
+      "vs_libzstd": {
+        "current": 0.6352826586088575,
+        "field_wide": 0.6329027139209065,
+        "object": 0.6407836410152767
+      }
+    },
+    "zstd_sao_full_3_cold": {
+      "cpu": 11,
+      "ratios": {
+        "field_wide_over_current": 1.092846212935048,
+        "field_wide_over_object": 1.0648558979494012,
+        "object_over_current": 1.0262855425222772
+      },
+      "sibling_busy": 0.004107981220657277,
+      "vs_libzstd": {
+        "current": 0.6596758314686044,
+        "field_wide": 0.7235180833573549,
+        "object": 0.6752476220341681
+      }
+    },
+    "zstd_sao_full_3_prepared": {
+      "cpu": 11,
+      "ratios": {
+        "field_wide_over_current": 1.1092956920441106,
+        "field_wide_over_object": 1.0754021628338049,
+        "object_over_current": 1.0315170736880357
+      },
+      "sibling_busy": 0.006024096385542169,
+      "vs_libzstd": {
+        "current": 0.6576566830754919,
+        "field_wide": 0.7273642599476807,
+        "object": 0.6727524249372795
+      }
+    },
+    "zstd_x-ray_65536_3_prepared": {
+      "cpu": 11,
+      "ratios": {
+        "field_wide_over_current": 1.0018138964416503,
+        "field_wide_over_object": 1.0075188136468396,
+        "object_over_current": 0.9943376568974035
+      },
+      "sibling_busy": 0.0027662517289073307,
+      "vs_libzstd": {
+        "current": 0.889026448263131,
+        "field_wide": 0.8897776461605514,
+        "object": 0.8856918027940308
+      }
+    },
+    "zstd_xml_65536_19_cold": {
+      "cpu": 11,
+      "ratios": {
+        "field_wide_over_current": 1.003331155528256,
+        "field_wide_over_object": 1.001799639148791,
+        "object_over_current": 1.001528765153845
+      },
+      "sibling_busy": 0.007389162561576354,
+      "vs_libzstd": {
+        "current": 0.7908107874512912,
+        "field_wide": 0.787125111145136,
+        "object": 0.7846665602044397
+      }
+    }
+  },
+  "windows": 8
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "vort.zstd-generic-field-wide-archive.v1",
+  "bytes": 10748952,
+  "sha256": "26c225e35fc47425d2d13a21f55342318bc1b4ca9ba623fc36cb5ca0523e3c68",
+  "indexed_files": 925,
+  "uncompressed_bytes": 69805148,
+  "corpus_payloads_archived": false,
+  "elf_images_archived": 5,
+  "producer_result_sha256": "381208500c4e7c943a6fb250b487282a00ceb6f51d17554434b4eb03fbdbbdbb"
+}
