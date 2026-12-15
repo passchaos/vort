@@ -4,6 +4,17 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Generic explicit Spec/State boundary, 2026-12-15
+
+The [Generic kernel](decode/zstd-generic-state-boundary-20261215/README.md)
+reaches1.016676x four-target GM,CI95[1.013892,1.017675],controls0.998571x;
+SAO cold/prepared1.030205/1.035541x miss20%. All7rows/432children/144public
+byte checks replay,native13/x8613 state-error/alias contracts pass. Exact
+SAO115 wrapper/kernel calls confirm execution. Five local cursor fields
+publish on every return; reps remain direct and Generic ordering is unchanged.
+The candidate stays outside production, with mode/index/reader/copy checks
+intact. No raw-staging or prior known-allFSE result is substituted as evidence.
+
 ## Zstd original packed with OF256 composition, 2026-12-15
 
 The [matched combination](decode/zstd-packed-of256-20261215/README.md)

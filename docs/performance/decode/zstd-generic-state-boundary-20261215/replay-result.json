@@ -1,0 +1,93 @@
+{
+  "can_advance": false,
+  "census": {
+    "zstd_nci_65536_19_cold": {
+      "decodes": 2,
+      "kernel_per_decode": 0,
+      "wrapper_per_decode": 0
+    },
+    "zstd_sao_full_3_cold": {
+      "decodes": 2,
+      "kernel_per_decode": 115,
+      "wrapper_per_decode": 115
+    },
+    "zstd_sao_full_3_prepared": {
+      "decodes": 3,
+      "kernel_per_decode": 115,
+      "wrapper_per_decode": 115
+    },
+    "zstd_xml_65536_19_cold": {
+      "decodes": 2,
+      "kernel_per_decode": 0,
+      "wrapper_per_decode": 0
+    }
+  },
+  "children": 432,
+  "codegen": {
+    "current": {
+      "reader": {
+        "asm_sha256": "ef0894bbdf38e88671e66fd1d509f91c5660d6331c1eb488c6f980e5dd4bc67b",
+        "bytes": 2293
+      },
+      "wrapper": {
+        "asm_sha256": "0bb49197b585562c7d269df7d59ad82f72ed3c974604042c115e66952426d52f",
+        "bytes": 1210
+      }
+    },
+    "generic": {
+      "kernel": {
+        "asm_sha256": "abb81eca5f6f5751b9da7609198dc7cc7fd4f0364943f802498b45bc91f13a2a",
+        "bytes": 3896
+      },
+      "reader": {
+        "asm_sha256": "8a53b447186ff9c1fe98d0460ce1b02a9975e7bf74e206cb24660e95b8d5def2",
+        "bytes": 2293
+      },
+      "wrapper": {
+        "asm_sha256": "b37bb626f2fe107e2a33551e8b9a4501bcd6110db52869aff43e78bf342c48c6",
+        "bytes": 194
+      }
+    }
+  },
+  "control_geomean": 0.9985707453794813,
+  "decision": "REJECT_TARGET_GAIN",
+  "matched_reference": {
+    "dickens-1m-prepared": {
+      "base": 0.8558892573297173,
+      "trial": 0.8574589675037919
+    },
+    "mozilla-full-prepared": {
+      "base": 0.787371752905771,
+      "trial": 0.7897781021909953
+    },
+    "nci-64k-cold": {
+      "base": 0.6353106728158975,
+      "trial": 0.6369504518897675
+    },
+    "sao-full-cold": {
+      "base": 0.6542345807433952,
+      "trial": 0.6785028022147621
+    },
+    "sao-full-prepared": {
+      "base": 0.6549440632855156,
+      "trial": 0.6748733177616549
+    },
+    "x-ray-64k-prepared": {
+      "base": 0.8861399261288089,
+      "trial": 0.8896583385268575
+    },
+    "xml-64k-cold": {
+      "base": 0.7898249480721834,
+      "trial": 0.7840254119757256
+    }
+  },
+  "producer_result_sha256": "019822815aa8f506ea6298af38ee97c6d0b64eee7532579fc0d4642ca9647cba",
+  "public_rows": 144,
+  "rows": 7,
+  "target_ci95": [
+    1.0138922452190304,
+    1.017675499932773
+  ],
+  "target_geomean": 1.0166759065775193,
+  "windows": 9
+}
