@@ -4,6 +4,24 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd isolated Huffman bit cursors, 2026-12-16
+
+The [isolated cursor screen](decode/zstd-huf-cursor-only-20261216/README.md)
+reuses the archived bit-cursor modules on outlined Medium base
+`5222512`. The source delta selects the cursor in private Dense,
+Wide and Generic staging. The two ReleaseSafe filters pass 14/14
+and 13/13, all 144 public conditions pass and GDB confirms the
+228/76 width-9/10 calls per SAO decode.
+
+The independent contrast reaches 1.017591x SAO cold, 1.027978x
+prepared and 1.056954x X-ray. Target GM is 1.022771x with
+conditional 95% interval [1.018023, 1.027545]. Every control meets
+0.98x. All 21 windows and 126 children replay. SAO falls short of
+the repair gate, and the candidate stays experimental. The cursor
+and native-width trials both use `5222512` as baseline. Combine
+them with the Generic bulk body only after freezing exact
+current-source controls.
+
 ## Zstd staged X1 native-width tables, 2026-12-16
 
 The [native-width trial](decode/zstd-x1-native-width-20261216/README.md)
