@@ -1,0 +1,8 @@
+{
+  "schema": "vort.zstd-medium-physical-fields-archive.v1",
+  "members": 901,
+  "indexed_files": 900,
+  "uncompressed_file_bytes": 40282650,
+  "archive_bytes": 7084120,
+  "archive_sha256": "9c6990326f36abf7bbeb5112bd250f8213cff5baef9d24f559b7c53cb3acf488"
+}

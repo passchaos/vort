@@ -4,6 +4,23 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd prepared Medium physical-word fields, 2026-12-16
+
+The [physical-field screen](decode/zstd-medium-physical-fields-20261216/README.md)
+reaches 0.873400x original packed NCI throughput, conditional 95%
+interval [0.872655, 0.875139]. The same windows put original packed
+at 1.183021x production. The new machine body removes four SHLX and
+six conditional jumps, but the dynamic NCI paths retire 3.14–3.62%
+more instructions and take 14.43–16.11% more cycles. All eight rows,
+594 children, 144 correctness cases and the exact test receipts replay.
+
+The packed common group entry observes zero width in 626 OF, 700 ML
+and 1,318 LL fields out of 1,339 grouped sequences each. The first
+branch-specific capture missed LLVM's alternate copies of the later
+tests. Its raw receipt and the corrected entry count are preserved.
+The candidate remains experimental. Keep those skips and directly
+test composing the Medium-only 17–48 byte copy with original packed.
+
 ## Zstd absolute bit cursors and NCI Medium profile, 2026-12-16
 
 The [bit-cursor screen](decode/zstd-huf-bit-cursors-20261216/README.md)
