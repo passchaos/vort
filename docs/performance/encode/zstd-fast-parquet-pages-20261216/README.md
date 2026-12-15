@@ -138,6 +138,15 @@ measured 1.2%-10.7% faster, two measured 5.2% and 6.1% slower, mean +2.5%.
 The isolated counter and plan measurements are unambiguous; the row result is
 recorded as measured.
 
+## Rejected: fused dual hash loads
+
+Reading one u64 per position and deriving both the short and long hash keys
+(history seeding, block inserts, and the planDouble short/long lookup) was
+byte-identical but measured 692/714/727 MB/s against 717/724/720 MB/s for the
+unfused build in three interleaved pairs: one pair faster, two slower. The
+compiler already merges the two adjacent loads, and the extra remainder branch
+cost more than it saved, so the fusion was reverted.
+
 ## Reproduction
 
 Build the microbench against this checkout:
