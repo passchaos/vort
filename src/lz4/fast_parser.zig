@@ -190,6 +190,23 @@ pub fn encodeLinkedBlockInto(
     return out.items.len - out_start;
 }
 
+fn matchLength(input: []const u8, candidate_start: usize, index: usize) usize {
+    // Compare sixteen bytes at a time; long repeated runs otherwise walk the
+    // whole match one byte per iteration. `candidate_start < index`, so the
+    // candidate window is always at least as long as the current one.
+    var match_len: usize = 4;
+    const limit = input.len - index;
+    const Vector = @Vector(16, u8);
+    while (match_len + 16 <= limit) : (match_len += 16) {
+        const lhs: Vector = input[candidate_start + match_len ..][0..16].*;
+        const rhs: Vector = input[index + match_len ..][0..16].*;
+        const differing: u16 = @bitCast(lhs != rhs);
+        if (differing != 0) return match_len + @ctz(differing);
+    }
+    while (match_len < limit and input[candidate_start + match_len] == input[index + match_len]) : (match_len += 1) {}
+    return match_len;
+}
+
 pub fn insertAndFindBest(
     input: []const u8,
     index: usize,
@@ -214,10 +231,7 @@ pub fn insertAndFindBest(
             input[candidate_start + 2] == input[index + 2] and
             input[candidate_start + 3] == input[index + 3])
         {
-            var match_len: usize = 4;
-            while (index + match_len < input.len and input[candidate_start + match_len] == input[index + match_len]) {
-                match_len += 1;
-            }
+            const match_len = matchLength(input, candidate_start, index);
             if (match_len > best.len) {
                 best = .{ .start = candidate_start, .len = match_len };
                 if (match_len >= good_match_len) break;
