@@ -4,6 +4,18 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd modern OF256 capacity screen, 2026-12-15
+
+The [OF256 pilot](decode/zstd-of256-tables-20261215/README.md)
+saves8192B of native entropy workspace (56344->48152) and2048B per
+spec/state. Native15/FSE64/Source14/dictionary13/memory44 tests and all144
+byte checks pass; emitted OF/state copy sizes shrink to0x810/0x2854.
+The frozen480-child screen nevertheless reaches only1.000127x targets,
+CI95[0.998516,1.003109], controls1.005423x and SAO0.997870/1.000705x.
+The candidate remains outside production; memory savings do not waive
+throughput/weak-row gates. Next:bounded raw entropy/copy stage separation
+against original packed Medium, including exact queued-error/alias contracts.
+
 ## Zstd canonical Complete11 preparation screen, 2026-12-15
 
 The [canonical-fill screen](decode/zstd-canonical-complete11-20261215/README.md)

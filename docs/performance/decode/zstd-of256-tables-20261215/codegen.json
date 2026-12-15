@@ -1,0 +1,29 @@
+{
+  "candidate_sha256": "c7a8933775e4d5eeef166e658bcdb204713173e40fdd9beb370cd7b170662751",
+  "layout": {
+    "table": {
+      "current": 4112,
+      "of256": 2064
+    },
+    "spec": {
+      "current": 12384,
+      "of256": 10336
+    },
+    "tables": {
+      "current": 12376,
+      "of256": 10328
+    },
+    "frame": {
+      "current": 13440,
+      "of256": 11392
+    },
+    "cache": {
+      "current": 50672,
+      "of256": 42480
+    },
+    "workspace": {
+      "current": 56344,
+      "of256": 48152
+    }
+  }
+}

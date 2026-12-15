@@ -1,0 +1,26 @@
+{
+  "table": {
+    "current": 4112,
+    "of256": 2064
+  },
+  "spec": {
+    "current": 12384,
+    "of256": 10336
+  },
+  "tables": {
+    "current": 12376,
+    "of256": 10328
+  },
+  "frame": {
+    "current": 13440,
+    "of256": 11392
+  },
+  "cache": {
+    "current": 50672,
+    "of256": 42480
+  },
+  "workspace": {
+    "current": 56344,
+    "of256": 48152
+  }
+}
