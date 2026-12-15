@@ -1,0 +1,50 @@
+# Brotli q1 encoder screen on Parquet-like pages, 2026-12-16
+
+Diagnostic only: production encode paths are unchanged. This note records
+where `PlannedStreamEncoder.encodeWithOptionsAlloc(..., .{ .quality = 1 })`
+spends time on the page payloads a Parquet writer feeds it.
+
+## Fixture
+
+The same page mix as `zstd-fast-parquet-pages-20261216`: 61,680 B of Int32
+values (`i % 10_000`, little-endian) and 137,130 B of `u32`-length-prefixed
+names from an eight-name palette, encoded with one reusable
+`PlannedStreamEncoder` per iteration (128 iterations, ReleaseFast, macOS
+arm64):
+
+```
+brotli q1: 456 MB/s, out/iter 23300
+```
+
+The Boltha Brotli row benchmark measures 20.6M-22.1M rows/s write
+(`0.65x-0.67x` arrow-rs 31.6M-33.4M in the same interleaved pairs) at
+32,754 versus 34,470 file bytes, so this encoder is the remaining write gap.
+
+## Profile
+
+`sample <pid> 1 1` over a 2048-iteration run (4,462 ticks; optimized binary,
+inlined frames, statistical only). Self time above two percent:
+
+- 11.7% `br.PlannedStreamEncoder.encodeWithOptionsAlloc`
+- 11.7% `br.PlannedStreamEncoder.encodeChunksWithOptionsAlloc`
+- 11.6% `br.writeRegularPlannedStreamMetaBlock`
+- 9.8% `br.PlannedStreamEncoder.encodeChunksScratchWithOptions`
+- 9.3% `br.considerPlannedMetaBlockCommands`
+- 4.6% `br.considerRegularMetaBlockCommands`
+- 4.0% `br.encodePlannedMetaBlockCandidate`
+- 3.7% `br.encodeCommandPlanWithStandardWrite`
+- 2.2% `br.considerPlannedMetaBlockPolicy`
+- 32 ticks `_platform_memmove`, 13 `__bzero`
+
+No matcher/hash/probe frames appear: unlike the Zstd and Snappy fast paths,
+q1 is planner and emitter bound, not match-finder bound. Two structural notes
+from reading the path: `quality != null` routes `encodeScratchWithOptions`
+through the one-shot `encodePlannedStreamWithOptionsAlloc` and then copies
+the result into the retained output, and `encodeChunksWithOptionsAlloc`
+duplicates it again for the caller. Both copies are small (about 12 KiB per
+page) but mean the retained `PlannedStreamEncoder` state is not used on the
+q1 path.
+
+Next: a planner/emitter deep dive (command planning, entropy model reuse,
+candidate arbitration) rather than a matcher screen. Not attempted here; the
+screen exists so the next session does not repeat it.
