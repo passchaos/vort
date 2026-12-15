@@ -80,6 +80,28 @@ one load per symbol. Values are identical, so emitted bytes are unchanged
 Boltha row write 24.00M-25.32M -> 24.36M-26.49M rows/s (+1.5%...+7.6%, every
 optimized run faster). Scoped `test-br` filters pass 128/128 and 55/55.
 
+## Adopted: q1 two-pass size estimator
+
+The q1 two-pass candidate cost 36% of Brotli encode (see the phase split
+below) and lost to the general writer on every input, so its wire is now
+measured instead of emitted. `Q1TwoPassPlan` factors the shared histogram,
+alphabet, tree-length, and encoder setup out of
+`encodeQ1TwoPassMetaBlockCandidate`; `measureQ1TwoPassMetaBlockCandidate`
+writes the header into the scratch wire to count its bits, then walks the
+command plan with `Q1TwoPassSizeVisitor`, which mirrors the payload writer's
+accounting exactly (command/distance/literal code widths plus extra bits)
+and fails with `InvalidBlockPlan` on the same inactive-symbol cases.
+`considerRegularMetaBlockCommands` returns the measured bit count;
+`considerPlannedMetaBlockCommands` emits the two-pass wire only when
+`bits <= best.bit_count` after the base64-split candidate, so ties keep the
+two-pass wire exactly as before and the emitted bytes are unchanged (the
+Parquet Brotli fixture keeps SHA-256 `865e3326...` and 32,754 bytes).
+Interleaved A/B pairs: encoder microbench 551-557 MB/s -> 693-699 MB/s
+(+24.4%...+26.6%, every optimized run faster), output identical at
+23,300 B/iteration. `test-br` scoped filters pass 128/128, 55/55, and
+25/25; the Boltha Debug suite passes 1728/1728 and the dictionary/codec
+interop matrix stays green.
+
 ## Phase split of the q1 two-pass candidate
 
 The q1 path builds `encodeQ1TwoPassMetaBlockCandidate` and then also runs the
@@ -88,23 +110,18 @@ on the fixture (512 iterations, four 64 KiB meta-blocks per iteration,
 377 us/iteration total) measured per call: histogram collect 4.4 us, tree
 lengths and header 4.4 us, payload emission 25.4 us — 137 us/iteration, or
 36% of Brotli encode, and the two-pass wire loses to the general writer on
-this data. Emission dominates, and the walk's per-symbol table lookups are
-most of it, so the next structural step is an exact size-only estimator for
-the two-pass candidate: count code and extra bits without writing the wire,
-compare against the general candidate, and emit the two-pass wire only when
-it wins. That changes no emitted bytes if the estimator is exact, but it is
-a gated project (complete-wire goldens plus decoder checks) rather than a
-local edit. Implementation constraints found while scoping it:
-`retainSmallerMetaBlockCandidate` compares `bit_count`, not wire bytes, and
-replaces only on a strict decrease, so a tie keeps the earlier candidate
-(the two-pass writer runs before the general writer today). A deferred
-two-pass emission must therefore compare with `<=` against the final best
-and must run after the base64-split candidate in
+this data. Emission dominated, so the adopted estimator above keeps only the
+header write plus a bit-counting walk. Constraints that made the deferred
+emission byte-identical: `retainSmallerMetaBlockCandidate` compares
+`bit_count`, not wire bytes, and replaces only on a strict decrease, so a tie
+keeps the earlier candidate (the two-pass writer ran before the general
+writer). The deferred two-pass emission therefore compares with `<=` against
+the final best and runs after the base64-split candidate in
 `considerPlannedMetaBlockCommands`, because that candidate is considered
-after `considerRegularMetaBlockCommands` and currently loses ties to the
-two-pass writer. The counting visitor must mirror the payload writer's bit
-accounting exactly (command/distance/literal code widths plus extra bits)
-and fail with `InvalidBlockPlan` for the same inactive-symbol cases.
+after `considerRegularMetaBlockCommands` and lost ties to the two-pass writer.
+The counting visitor mirrors the payload writer's bit accounting exactly
+(command/distance/literal code widths plus extra bits) and fails with
+`InvalidBlockPlan` for the same inactive-symbol cases.
 
 Next: a planner/emitter deep dive (command planning, entropy model reuse,
 candidate arbitration) rather than a matcher screen. The screen exists so
