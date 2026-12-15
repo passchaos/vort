@@ -1,0 +1,52 @@
+{
+  "schema": "vort.zstd-pointer-reservoir-machine-code.v1",
+  "candidate_sha256": "81355ca305996d68c54ecd8a2220ba9689097489ce1b4113e5b2c116dcd91f63",
+  "original_sha256": "f49ded7f1bac72493c86eb47368d47cc3f9dd62c6436b62fa535dec92415989c",
+  "whole_original": {
+    "instructions": 698,
+    "conditional_branches": 21,
+    "explicit_stack_address_operands": 100,
+    "calls": 0
+  },
+  "whole_candidate": {
+    "instructions": 711,
+    "conditional_branches": 22,
+    "explicit_stack_address_operands": 110,
+    "calls": 0
+  },
+  "candidate_native_bytes": 2990,
+  "original_native_bytes": 2919,
+  "candidate_instruction_bytes_verified": true,
+  "performance_claim": false,
+  "scope": "Complete function static counts with one declared operand regex; no timing, causal cycles or older ASM-CG gate claim",
+  "five_phase": {
+    "original_guards": {
+      "start": "0x12b2c40",
+      "end": "0x12b2c6c",
+      "instructions": 9,
+      "stack_address_operands": 1,
+      "conditional_branches": 4
+    },
+    "original_body": {
+      "start": "0x12b2c6c",
+      "end": "0x12b2f45",
+      "instructions": 171,
+      "stack_address_operands": 13,
+      "conditional_branches": 1
+    },
+    "candidate_guards": {
+      "start": "0x12b2130",
+      "end": "0x12b215b",
+      "instructions": 8,
+      "stack_address_operands": 4,
+      "conditional_branches": 4
+    },
+    "candidate_body": {
+      "start": "0x12b215b",
+      "end": "0x12b2433",
+      "instructions": 171,
+      "stack_address_operands": 11,
+      "conditional_branches": 1
+    }
+  }
+}

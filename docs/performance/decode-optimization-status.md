@@ -26,6 +26,16 @@ binds matched sample IPs and supplements widths/admission/actual8/5 coverage.
 The plan is unimplemented, gates unchanged, full goalactive and main production
 unchanged. Reclamation touched only a verified terminal historical cache/o.
 
+## Zstd pointer reservoir screen, 2026-12-15
+
+The [pointer reservoir prototype](decode/zstd-pointer-reservoir-20261215/README.md)
+passes its primitive and 14 whole-stage contracts. The same-wire seven-row
+screen qualifies all rows and records a target GM of 1.003628x with conditional
+CI95 [1.002196, 1.006399]. SAO cold and prepared reach 1.001583x and 1.004930x.
+The control GM is 0.999619x. All 432 child reports and both SMT-rejected
+windows replay. The candidate falls short of the target and SAO acceptance
+gates and stays out of production.
+
 ## Zstd GPR refill complete screen, 2026-12-15
 
 The [single refill control](decode/zstd-gpr-refill-20261215/README.md) uses the
