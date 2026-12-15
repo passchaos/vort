@@ -94,7 +94,17 @@ the two-pass candidate: count code and extra bits without writing the wire,
 compare against the general candidate, and emit the two-pass wire only when
 it wins. That changes no emitted bytes if the estimator is exact, but it is
 a gated project (complete-wire goldens plus decoder checks) rather than a
-local edit.
+local edit. Implementation constraints found while scoping it:
+`retainSmallerMetaBlockCandidate` compares `bit_count`, not wire bytes, and
+replaces only on a strict decrease, so a tie keeps the earlier candidate
+(the two-pass writer runs before the general writer today). A deferred
+two-pass emission must therefore compare with `<=` against the final best
+and must run after the base64-split candidate in
+`considerPlannedMetaBlockCommands`, because that candidate is considered
+after `considerRegularMetaBlockCommands` and currently loses ties to the
+two-pass writer. The counting visitor must mirror the payload writer's bit
+accounting exactly (command/distance/literal code widths plus extra bits)
+and fail with `InvalidBlockPlan` for the same inactive-symbol cases.
 
 Next: a planner/emitter deep dive (command planning, entropy model reuse,
 candidate arbitration) rather than a matcher screen. The screen exists so
