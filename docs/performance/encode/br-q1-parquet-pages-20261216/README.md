@@ -132,6 +132,13 @@ here, 720-725 MB/s -> 684-686 MB/s in every interleaved pair; the extra
 256-entry table build and unpacking cost outweighed the saved load once the
 per-literal call overhead was already small.
 
+Measured for future work: reusing one `PlannedStreamEncoder` across many
+pages removes the per-encoder allocation churn and moved the microbench
+1140-1158 MB/s -> 1328-1351 MB/s (+16%...+18%, every run faster, identical
+output), but a lifetime of only two pages (the Boltha row shape) showed no
+gain (1124-1153 MB/s), so this needs caller-level reuse across a whole file
+before it pays off.
+
 ## Phase split of the q1 two-pass candidate
 
 The q1 path builds `encodeQ1TwoPassMetaBlockCandidate` and then also runs the
