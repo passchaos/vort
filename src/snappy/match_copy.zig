@@ -26,6 +26,25 @@ pub fn copy(
         @memset(destination, output[written - 1]);
         return;
     }
+    // Distances that evenly divide a machine word repeat an offset-sized
+    // pattern. Load that pattern once and issue independent stores instead of
+    // serializing a store-to-load forwarding chain through the destination.
+    // This covers the common 2/4/8/16-byte numeric and text repetitions
+    // without changing bytewise overlap semantics.
+    inline for (.{ 2, 4, 8, 16 }) |period| {
+        if (offset == period) {
+            var pattern: [period]u8 = undefined;
+            @memcpy(&pattern, output[written - period ..][0..period]);
+            var copied: usize = 0;
+            while (copied + period <= len) : (copied += period) {
+                destination[copied..][0..period].* = pattern;
+            }
+            if (copied < len) {
+                @memcpy(destination[copied..][0 .. len - copied], pattern[0 .. len - copied]);
+            }
+            return;
+        }
+    }
     // Reference encoders overwhelmingly emit COPY_2 length 60 for repeated
     // text records. A fixed seven-word body plus exact four-byte tail avoids
     // the generic length-threshold chain while retaining distance-eight
