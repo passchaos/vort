@@ -26,6 +26,15 @@ binds matched sample IPs and supplements widths/admission/actual8/5 coverage.
 The plan is unimplemented, gates unchanged, full goalactive and main production
 unchanged. Reclamation touched only a verified terminal historical cache/o.
 
+## Zstd end-relative FSE field extraction, 2026-12-15
+
+The [three-way field extraction screen](decode/zstd-fse-end-fields-20261215/README.md)
+places the end-relative candidate at 0.987388x current Vort and
+0.982766x the block-width-only candidate. Both candidates execute
+proven Dense on XML 64 KiB L19 cold, where the end-relative candidate
+reaches 0.910767x current Vort. All eight rows and 540 child reports
+replay. The candidates stay outside production.
+
 ## Zstd FSE block-width proof, 2026-12-15
 
 The [block-width experiment](decode/zstd-fse-block-bound-20261215/README.md)
