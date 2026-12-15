@@ -1,0 +1,8 @@
+{
+  "schema": "vort.zstd-generic-bulk-tail-archive.v1",
+  "members": 913,
+  "indexed_files": 912,
+  "uncompressed_file_bytes": 41907680,
+  "archive_bytes": 7122808,
+  "archive_sha256": "f649de9e5291c5da9082679edd8d6d1abcbf9a7bca3a1c1d9b08d33fb570ff9e"
+}

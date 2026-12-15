@@ -4,6 +4,19 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Generic FSE bulk body and checked tail, 2026-12-16
+
+The [bulk-tail screen](decode/zstd-generic-bulk-tail-20261216/README.md)
+records 1.150916/1.146508x on SAO cold/prepared and 1.036816/1.051761x
+over the old grouped comparator in the same windows. The four-target
+GM is 1.070261x (95% CI [1.068132,1.073115]). Every row clears 0.98,
+and both SAO rows miss 1.20. All 12 windows and 648 children replay.
+Focused tests pass 13/13 each and 144 frozen wire/lifecycle conditions
+pass. Debugger counters identify 115 bulk entries per SAO decode.
+Separate batch PMU observations confirm about 11.13% fewer instructions
+and 19.28% fewer branches. The private parser proof and checked tail
+remain experimental. Continue with Dense/Wide execution costs.
+
 ## Zstd Huffman word packing hardware diagnosis, 2026-12-16
 
 The [PMU diagnosis](decode/zstd-huffman-word-pmu-20261216/README.md)
