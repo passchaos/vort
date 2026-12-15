@@ -4,6 +4,17 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd packed Medium raw entropy staging, 2026-12-15
+
+The [eight-record staging screen](decode/zstd-medium-entropy-batch-20261215/README.md)
+reaches0.832255x current and0.700965x packed on NCI targets, with direct CI
+[0.697971,0.701599]. All8 rows/756 children/144 public byte checks replay.
+The native path makes168 fills per decode, materializing Raw and publishing
+Cursor each batch while retaining serial FSE recurrence. Native16 error/
+alias/boundary contracts pass; production remains unchanged. No raw-staging
+or history-lookahead retry is justified without stronger architectural proof.
+Original packed+OF256 remains untested; preserve all current throughput gates.
+
 ## Zstd modern OF256 capacity screen, 2026-12-15
 
 The [OF256 pilot](decode/zstd-of256-tables-20261215/README.md)
