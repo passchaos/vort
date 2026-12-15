@@ -1,0 +1,10 @@
+{
+  "archive": {
+    "bytes": 5080968,
+    "sha256": "06bdf5ac5db6de21d2e343bd177973cdf260b2cbb183eda44832dbbc821a21a8"
+  },
+  "indexed_files": 3025,
+  "members": 3026,
+  "schema": "vort.zstd-medium-two-window-archive.v1",
+  "uncompressed_file_bytes": 38480073
+}

@@ -4,6 +4,24 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd prepared Medium two-window confirmation, 2026-12-16
+
+The [two-window repeat](decode/zstd-medium-two-window-20261216/README.md)
+uses the exact earlier production and outlined images with two qualified
+physical cores per row. All 144 rows, 429 attempted windows and 2,574
+children replay. The NCI 64 KiB L19 gains are 1.203449x cold and
+1.224065x prepared. Target GM is 1.213713x with conditional interval
+[1.211598, 1.215491]. The 142 aggregate controls reach 0.98x and the
+four prior low controls do not recur. Thirteen controls have one
+selected window below 0.98x. The outlined candidate meets the
+declared performance gate and can proceed to production verification.
+
+Production reaches 82.8203% of libzstd 1.6.0 with upstream ASM.
+The candidate reaches 83.0252%, with 1.002486x GM against production.
+Both trail libzstd on all 144 rows. SAO full L3 remains around 65% of
+upstream in both images. The first full matrix and the same-layout
+diagnostics retain their original measurements.
+
 ## Zstd prepared Medium same-layout controls, 2026-12-16
 
 The [same-layout controls](decode/zstd-medium-layout-controls-20261216/README.md)

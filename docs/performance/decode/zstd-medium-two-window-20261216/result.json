@@ -1,0 +1,7700 @@
+{
+  "children": 2574,
+  "complete": true,
+  "controls_with_below_floor_window": [
+    "zstd_dickens_65536_3_prepared",
+    "zstd_mozilla_65536_19_cold",
+    "zstd_mozilla_1048576_3_cold",
+    "zstd_mr_65536_19_cold",
+    "zstd_nci_1048576_3_cold",
+    "zstd_nci_full_19_cold",
+    "zstd_reymont_65536_3_cold",
+    "zstd_reymont_65536_19_prepared",
+    "zstd_reymont_full_19_cold",
+    "zstd_samba_65536_19_cold",
+    "zstd_sao_full_19_cold",
+    "zstd_x-ray_65536_3_prepared",
+    "zstd_x-ray_full_19_cold"
+  ],
+  "missing": [],
+  "overall_ci95": [
+    1.0017420240058919,
+    1.0032620216339503
+  ],
+  "overall_gm": 1.0024857746710438,
+  "overall_vs_libzstd": {
+    "combined": 0.8302521601971193,
+    "current": 0.8282030006725367
+  },
+  "performance_pass": true,
+  "prior_control_rows": {
+    "zstd_mr_full_19_cold": {
+      "new_ratio": 0.9962817312625158,
+      "prior_ratio": 0.9795343799060942
+    },
+    "zstd_nci_65536_3_cold": {
+      "new_ratio": 0.9876856657427819,
+      "prior_ratio": 0.9682309771297484
+    },
+    "zstd_webster_65536_3_prepared": {
+      "new_ratio": 1.001388751270326,
+      "prior_ratio": 0.9783234640384906
+    },
+    "zstd_x-ray_full_3_prepared": {
+      "new_ratio": 1.001996978139009,
+      "prior_ratio": 0.9779421023164425
+    }
+  },
+  "regressions": [],
+  "rows": {
+    "zstd_dickens_1048576_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.005050505050505051,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0005586514389908,
+      "vs_libzstd": {
+        "combined": 0.8575134941960271,
+        "current": 0.854961886351262
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.002409955802398,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8596213557897159,
+            "current": 0.8546868518112692
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9987107661635786,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8554108012506835,
+            "current": 0.8552370093961827
+          }
+        }
+      ]
+    },
+    "zstd_dickens_1048576_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.005025125628140704,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.005,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0022228313952704,
+      "vs_libzstd": {
+        "combined": 0.8613612340854474,
+        "current": 0.853103306855274
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9979287102985709,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8663789956733298,
+            "current": 0.8533542156436862
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0065354302407334,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8563725336030149,
+            "current": 0.8528524718407051
+          }
+        }
+      ]
+    },
+    "zstd_dickens_1048576_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0015755243516618,
+      "vs_libzstd": {
+        "combined": 0.8602258127641634,
+        "current": 0.8571891386482675
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.007868728994493,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8636959691708267,
+            "current": 0.8597583581116099
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9953216149300603,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8567695987468553,
+            "current": 0.8546275967940912
+          }
+        }
+      ]
+    },
+    "zstd_dickens_1048576_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.009569377990430622,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.009523809523809525,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0066228150500673,
+      "vs_libzstd": {
+        "combined": 0.8527392163847798,
+        "current": 0.8537754079194557
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0192362625548073,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8568597464614172,
+            "current": 0.8540404656905719
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9941654638929555,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.848638501415787,
+            "current": 0.8535104324109779
+          }
+        }
+      ]
+    },
+    "zstd_dickens_65536_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.011627906976744186,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.011764705882352941,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.011764705882352941,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0001757914678624,
+      "vs_libzstd": {
+        "combined": 0.864524744105306,
+        "current": 0.8646858180051645
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.001095561241396,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8629974241865143,
+            "current": 0.8667930491065875
+          }
+        },
+        {
+          "cpu": 4,
+          "epoch": 0,
+          "ratio": 0.9992568667449602,
+          "sibling": 12,
+          "vs_libzstd": {
+            "combined": 0.8660547670520199,
+            "current": 0.8625837097216037
+          }
+        }
+      ]
+    },
+    "zstd_dickens_65536_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.997560086687846,
+      "vs_libzstd": {
+        "combined": 0.9037144023399799,
+        "current": 0.9066618865135759
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9931476581490272,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.900221068704371,
+            "current": 0.9082261708236107
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0019921190846113,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.9072212919567959,
+            "current": 0.9051002964502841
+          }
+        }
+      ]
+    },
+    "zstd_dickens_65536_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.02564102564102564,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0029965820923163,
+      "vs_libzstd": {
+        "combined": 0.8501593646615354,
+        "current": 0.8477049510562156
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9929290415556814,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.845445323620485,
+            "current": 0.8504568472077841
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0131661997847348,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8548996902916844,
+            "current": 0.8449619594510138
+          }
+        }
+      ]
+    },
+    "zstd_dickens_65536_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.980435854252145,
+      "vs_libzstd": {
+        "combined": 0.8934392040440085,
+        "current": 0.8962207679531135
+      },
+      "window_below_floor": 1,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9820038774780713,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8949136835908795,
+            "current": 0.8965147366469646
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9788703347809323,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8919671538821988,
+            "current": 0.8959268956520928
+          }
+        }
+      ]
+    },
+    "zstd_dickens_full_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0056179775280898875,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.011428571428571429,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.005714285714285714,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0129488420484196,
+      "vs_libzstd": {
+        "combined": 0.8640569071228559,
+        "current": 0.8385751352210332
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0158296151962662,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8638084497824539,
+            "current": 0.8395240124199832
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.010076238433933,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8643054359270761,
+            "current": 0.8376273304963965
+          }
+        }
+      ]
+    },
+    "zstd_dickens_full_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.06701030927835051,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.005235602094240838,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9897799728806993,
+      "vs_libzstd": {
+        "combined": 0.8287887233753836,
+        "current": 0.8532475754120458
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9981070766542092,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8295883120054659,
+            "current": 0.8533912438095849
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9815223412699229,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8279899054191019,
+            "current": 0.8531039312010782
+          }
+        }
+      ]
+    },
+    "zstd_dickens_full_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.005291005291005291,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0056330747910267,
+      "vs_libzstd": {
+        "combined": 0.8558529786884695,
+        "current": 0.8637881436921826
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9978830197698637,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8525482531380876,
+            "current": 0.8647524497802425
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0134433205877027,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8591705143184255,
+            "current": 0.862824912924848
+          }
+        }
+      ]
+    },
+    "zstd_dickens_full_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.004761904761904762,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0028982627472505,
+      "vs_libzstd": {
+        "combined": 0.8623035463386776,
+        "current": 0.8534583191395213
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9981917953692325,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8522768511745746,
+            "current": 0.8526885232873782
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0076269210862472,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8724482015480115,
+            "current": 0.854228809953116
+          }
+        }
+      ]
+    },
+    "zstd_mozilla_1048576_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0707070707070707,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9963513704444168,
+      "vs_libzstd": {
+        "combined": 0.7314836979077229,
+        "current": 0.7285744144877317
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.004740443310842,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7331879547745906,
+            "current": 0.7335621000141391
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9880323420795608,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.729783402496372,
+            "current": 0.7236206415733717
+          }
+        }
+      ]
+    },
+    "zstd_mozilla_1048576_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.01020408163265306,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0009589625289659,
+      "vs_libzstd": {
+        "combined": 0.7244360292177803,
+        "current": 0.7284106237151445
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0044237299789183,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7201350281158158,
+            "current": 0.7297311101084158
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9975061468212153,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.7287627180168528,
+            "current": 0.7270925268106736
+          }
+        }
+      ]
+    },
+    "zstd_mozilla_1048576_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.011764705882352941,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.011764705882352941,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.011904761904761904,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.18478260869565216,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 6,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.989320280398986,
+      "vs_libzstd": {
+        "combined": 0.7152670630222757,
+        "current": 0.7156263408319883
+      },
+      "window_below_floor": 1,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.978725069301381,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7146918221545187,
+            "current": 0.7158752818384745
+          }
+        },
+        {
+          "cpu": 6,
+          "epoch": 0,
+          "ratio": 1.0000301902017983,
+          "sibling": 14,
+          "vs_libzstd": {
+            "combined": 0.7158427668896721,
+            "current": 0.7153774863931296
+          }
+        }
+      ]
+    },
+    "zstd_mozilla_1048576_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0030295464567225,
+      "vs_libzstd": {
+        "combined": 0.7226602156399968,
+        "current": 0.7127387398398529
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9928181966404312,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7130221225602401,
+            "current": 0.7210815277738973
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0133459222137382,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7324285891630593,
+            "current": 0.7044924765120167
+          }
+        }
+      ]
+    },
+    "zstd_mozilla_65536_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9816584747058587,
+      "vs_libzstd": {
+        "combined": 0.8410123724985269,
+        "current": 0.8437566034040881
+      },
+      "window_below_floor": 1,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9851988580336767,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8409228703173276,
+            "current": 0.844169398532585
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9781308140015046,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8411018842057371,
+            "current": 0.8433440101305961
+          }
+        }
+      ]
+    },
+    "zstd_mozilla_65536_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0086257970533898,
+      "vs_libzstd": {
+        "combined": 0.9273933701925668,
+        "current": 0.9238684790450594
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0198520214123563,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.9442584855517135,
+            "current": 0.9259380245080948
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9975231475961852,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.9108294775604906,
+            "current": 0.9218035591814812
+          }
+        }
+      ]
+    },
+    "zstd_mozilla_65536_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.03389830508474576,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.034482758620689655,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9973100792032096,
+      "vs_libzstd": {
+        "combined": 0.8096468241077042,
+        "current": 0.8152163746086737
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9953414861619957,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8076434257454951,
+            "current": 0.814198001381809
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9992825657408926,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8116551919959067,
+            "current": 0.8162360215847092
+          }
+        }
+      ]
+    },
+    "zstd_mozilla_65536_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.995035369241458,
+      "vs_libzstd": {
+        "combined": 0.894983671113944,
+        "current": 0.8950621226364672
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9979406660568962,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8947367423268199,
+            "current": 0.8918593060031994
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9921385305937975,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8952306680482928,
+            "current": 0.898276441122457
+          }
+        }
+      ]
+    },
+    "zstd_mozilla_full_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.010893246187363835,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0033259423503325942,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.004424778761061947,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0092718990966327,
+      "vs_libzstd": {
+        "combined": 0.7968819146385173,
+        "current": 0.7871776557433865
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0072316188517594,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7984259062289235,
+            "current": 0.7855224381176608
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0113163121977427,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7953409088104877,
+            "current": 0.7888363611694035
+          }
+        }
+      ]
+    },
+    "zstd_mozilla_full_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.004016064257028112,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.010967098703888335,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.003015075376884422,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0036609985423586,
+      "vs_libzstd": {
+        "combined": 0.7947042158119496,
+        "current": 0.7884067720568905
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0057090622566471,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8002541938921299,
+            "current": 0.7866125473160513
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.001617105581954,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.7891927283225411,
+            "current": 0.7902050893365934
+          }
+        }
+      ]
+    },
+    "zstd_mozilla_full_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0036719706242350062,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.006112469437652812,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9978944979268864,
+      "vs_libzstd": {
+        "combined": 0.7915960465712475,
+        "current": 0.7916922848015832
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9979719608197236,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7914641732384752,
+            "current": 0.7918439082709328
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.997817041046743,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7917279418766832,
+            "current": 0.7915406903653248
+          }
+        }
+      ]
+    },
+    "zstd_mozilla_full_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0022346368715083797,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.013348164627363738,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0033444816053511705,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9944052181567005,
+      "vs_libzstd": {
+        "combined": 0.7874686220395133,
+        "current": 0.7914464414268869
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9973500852155963,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7836364723647292,
+            "current": 0.7943169505724629
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9914690463815601,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.7913195117444617,
+            "current": 0.7885863057509304
+          }
+        }
+      ]
+    },
+    "zstd_mr_1048576_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0049504950495049506,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0097646153841568,
+      "vs_libzstd": {
+        "combined": 0.7910926749930335,
+        "current": 0.7897408557410209
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.011170377628624,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7882915434679079,
+            "current": 0.789295710760952
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0083608074764976,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7939037601170352,
+            "current": 0.7901862517728194
+          }
+        }
+      ]
+    },
+    "zstd_mr_1048576_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0049261083743842365,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9975197519640642,
+      "vs_libzstd": {
+        "combined": 0.7903815824128422,
+        "current": 0.7912419896817207
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9974279432075225,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7861078295186561,
+            "current": 0.7914739925082765
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.997611569171189,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7946785699869472,
+            "current": 0.7910100548615832
+          }
+        }
+      ]
+    },
+    "zstd_mr_1048576_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.005434782608695652,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0106951871657754,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.037037037037037035,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.010810810810810811,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.010638297872340425,
+          "cpu": 6,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0106951871657754,
+          "cpu": 2,
+          "epoch": 1,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 1,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9939475058409529,
+      "vs_libzstd": {
+        "combined": 0.8421638148964409,
+        "current": 0.8433811534155979
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.992000363827182,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8399735525625328,
+            "current": 0.8457560644024659
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 1,
+          "ratio": 0.995898469790844,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.844359788420989,
+            "current": 0.8410129112572883
+          }
+        }
+      ]
+    },
+    "zstd_mr_1048576_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0010650909716052,
+      "vs_libzstd": {
+        "combined": 0.8496686958066764,
+        "current": 0.8490451584062497
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0010760459858605,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8527902333495108,
+            "current": 0.8502200739882173
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0010541360772331,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8465585842819296,
+            "current": 0.8478718664352353
+          }
+        }
+      ]
+    },
+    "zstd_mr_65536_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0547945205479452,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.013888888888888888,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9920074957153305,
+      "vs_libzstd": {
+        "combined": 0.8109853421006221,
+        "current": 0.8193993889532044
+      },
+      "window_below_floor": 1,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0047072595775255,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8121833386247252,
+            "current": 0.8193156443126288
+          }
+        },
+        {
+          "cpu": 4,
+          "epoch": 0,
+          "ratio": 0.9794682602066616,
+          "sibling": 12,
+          "vs_libzstd": {
+            "combined": 0.8097891126598898,
+            "current": 0.8194831421535638
+          }
+        }
+      ]
+    },
+    "zstd_mr_65536_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.014492753623188406,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.05555555555555555,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0066937254423818,
+      "vs_libzstd": {
+        "combined": 0.8765950027278581,
+        "current": 0.884403432369095
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0174659902149306,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8789986955883305,
+            "current": 0.8862341627370777
+          }
+        },
+        {
+          "cpu": 4,
+          "epoch": 0,
+          "ratio": 0.9960355103672636,
+          "sibling": 12,
+          "vs_libzstd": {
+            "combined": 0.8741978829594691,
+            "current": 0.8825764838161463
+          }
+        }
+      ]
+    },
+    "zstd_mr_65536_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.07142857142857142,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9963544866653637,
+      "vs_libzstd": {
+        "combined": 0.8349821363708382,
+        "current": 0.8351751985339074
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9832926963998062,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8342506238501446,
+            "current": 0.833773477000005
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0095897861673533,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8357142903181639,
+            "current": 0.836579276611059
+          }
+        }
+      ]
+    },
+    "zstd_mr_65536_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.014705882352941176,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0092230635754922,
+      "vs_libzstd": {
+        "combined": 0.897314862753999,
+        "current": 0.8993552252387308
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9893884238481913,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.890775312336457,
+            "current": 0.8958007666138414
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0294553357428229,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.9039024227190343,
+            "current": 0.9029237876427048
+          }
+        }
+      ]
+    },
+    "zstd_mr_full_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.02717391304347826,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.005555555555555556,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.01675977653631285,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0056179775280898875,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9962817312625158,
+      "vs_libzstd": {
+        "combined": 0.7905406004175204,
+        "current": 0.7984786077097367
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9948107635464507,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7850271722559538,
+            "current": 0.7870548696912097
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.997754874011362,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.7960927506656174,
+            "current": 0.810068156010801
+          }
+        }
+      ]
+    },
+    "zstd_mr_full_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.010362694300518135,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.004975124378109453,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.010256410256410256,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0131045537943086,
+      "vs_libzstd": {
+        "combined": 0.8063743751813603,
+        "current": 0.8013149534693308
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0151024374729618,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8076474852895089,
+            "current": 0.7908580946198428
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0111106022697378,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8051032719009144,
+            "current": 0.8119100746666937
+          }
+        }
+      ]
+    },
+    "zstd_mr_full_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.005747126436781609,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.005714285714285714,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.001583827688214,
+      "vs_libzstd": {
+        "combined": 0.8462566906250204,
+        "current": 0.8347238401809821
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0057153632023346,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.847480829096766,
+            "current": 0.8313357370280304
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9974692647553318,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.845034320352562,
+            "current": 0.8381257515253343
+          }
+        }
+      ]
+    },
+    "zstd_mr_full_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.010526315789473684,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.03626943005181347,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.010526315789473684,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.02617801047120419,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.06701030927835051,
+          "cpu": 6,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.005291005291005291,
+          "cpu": 11,
+          "epoch": 1,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.005291005291005291,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9956198460007517,
+      "vs_libzstd": {
+        "combined": 0.8494534167539712,
+        "current": 0.847896432257248
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 1,
+          "ratio": 0.9860911170638185,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8395085190801798,
+            "current": 0.8499427056716815
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0052406523061779,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8595161226304127,
+            "current": 0.8458550853335751
+          }
+        }
+      ]
+    },
+    "zstd_nci_1048576_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.010101010101010102,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0105818754704203,
+      "vs_libzstd": {
+        "combined": 0.846189677054184,
+        "current": 0.8533283217553124
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.008438523332646,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8447477688188252,
+            "current": 0.8513309395424921
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0127297831247486,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8476340464968237,
+            "current": 0.8553303902017919
+          }
+        }
+      ]
+    },
+    "zstd_nci_1048576_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9961909652503698,
+      "vs_libzstd": {
+        "combined": 0.8497339693061862,
+        "current": 0.853939746184043
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9956780069167278,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8478286221150144,
+            "current": 0.8546585539123988
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.99670418785243,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8516435984333814,
+            "current": 0.8532215430065315
+          }
+        }
+      ]
+    },
+    "zstd_nci_1048576_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9913837566991648,
+      "vs_libzstd": {
+        "combined": 0.8580595225453271,
+        "current": 0.8740257040812595
+      },
+      "window_below_floor": 1,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0182228692081636,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8779875051056741,
+            "current": 0.8671131425069581
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9652520904497759,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8385838522179174,
+            "current": 0.8809933720830568
+          }
+        }
+      ]
+    },
+    "zstd_nci_1048576_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.017391304347826087,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.008695652173913044,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.008849557522123894,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9933599881283076,
+      "vs_libzstd": {
+        "combined": 0.8596907594249005,
+        "current": 0.8694789994491225
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9991584750781334,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8634336775847236,
+            "current": 0.8653652622278857
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9875951519473498,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8559640665255864,
+            "current": 0.8736122923824546
+          }
+        }
+      ]
+    },
+    "zstd_nci_65536_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.2034488621632653,
+      "vs_libzstd": {
+        "combined": 0.7682785618841748,
+        "current": 0.6369139026326645
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.2004729916467243,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7677729383005937,
+            "current": 0.6398344208869181
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.2064321096098938,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.768784518450589,
+            "current": 0.6340067150567785
+          }
+        }
+      ]
+    },
+    "zstd_nci_65536_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.224065289340992,
+      "vs_libzstd": {
+        "combined": 0.9244043526536722,
+        "current": 0.7458770736275487
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.1975487278994819,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.9214421639319293,
+            "current": 0.7463367641173297
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.2511689901734102,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.9273760640154315,
+            "current": 0.7454176662744918
+          }
+        }
+      ]
+    },
+    "zstd_nci_65536_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9876856657427819,
+      "vs_libzstd": {
+        "combined": 0.8038592981664784,
+        "current": 0.8159906871242778
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9940011998869948,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8092463249492905,
+            "current": 0.8177014829156215
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9814102582820492,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7985081319821813,
+            "current": 0.8142834706614553
+          }
+        }
+      ]
+    },
+    "zstd_nci_65536_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9944109689398483,
+      "vs_libzstd": {
+        "combined": 0.9253526323423611,
+        "current": 0.9332853690558272
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9997648969873718,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.930215836333001,
+            "current": 0.9319522013170827
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9890857121785684,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.9205148533682934,
+            "current": 0.9346204439054913
+          }
+        }
+      ]
+    },
+    "zstd_nci_full_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.017595307917888565,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.031791907514450865,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.005917159763313609,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.983388292773443,
+      "vs_libzstd": {
+        "combined": 0.8376951519822772,
+        "current": 0.849184755853584
+      },
+      "window_below_floor": 1,
+      "windows": [
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9774177382381073,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8287025383187765,
+            "current": 0.8438045525940719
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9893953184306591,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8467853484294205,
+            "current": 0.8545992639613275
+          }
+        }
+      ]
+    },
+    "zstd_nci_full_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.005449591280653951,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.005479452054794521,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0024177685470013,
+      "vs_libzstd": {
+        "combined": 0.8508817110857312,
+        "current": 0.8411214423056319
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.02361701962047,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8544057492981298,
+            "current": 0.8351371290453141
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9816575569164705,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8473722079409309,
+            "current": 0.8471486371526401
+          }
+        }
+      ]
+    },
+    "zstd_nci_full_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.005208333333333333,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.002638522427440633,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.00022907335994,
+      "vs_libzstd": {
+        "combined": 0.8773935585449544,
+        "current": 0.879305579458118
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9978990899099309,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8708858276275898,
+            "current": 0.8744347439883514
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0025644970623075,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8839499187548729,
+            "current": 0.8842035467845917
+          }
+        }
+      ]
+    },
+    "zstd_nci_full_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0024330900243309003,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.004842615012106538,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0071654739481606,
+      "vs_libzstd": {
+        "combined": 0.879118623365357,
+        "current": 0.8628372608220214
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0031650876502403,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8846397065563781,
+            "current": 0.8633308849348104
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.011181812845239,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8736319975465023,
+            "current": 0.8623439189472121
+          }
+        }
+      ]
+    },
+    "zstd_ooffice_1048576_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.006944444444444444,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0034602076124567475,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.001979480742439,
+      "vs_libzstd": {
+        "combined": 0.8543093941401089,
+        "current": 0.8514790635688442
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0031688763342106,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8498668958207583,
+            "current": 0.8507884223439455
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0007914953438133,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8587751146739199,
+            "current": 0.852170265432897
+          }
+        }
+      ]
+    },
+    "zstd_ooffice_1048576_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0034482758620689655,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.003436426116838488,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9957705649970934,
+      "vs_libzstd": {
+        "combined": 0.8488837562159635,
+        "current": 0.852747601577485
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9914727931283124,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8519805226973357,
+            "current": 0.8511477403037657
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0000869665682364,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8457982458166079,
+            "current": 0.8543504700331234
+          }
+        }
+      ]
+    },
+    "zstd_ooffice_1048576_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9970844516866672,
+      "vs_libzstd": {
+        "combined": 0.8207692297733642,
+        "current": 0.8273037538857697
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9983948413930755,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8247855852515757,
+            "current": 0.8282353492769944
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9957757818621247,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8167724322404124,
+            "current": 0.8263732063488459
+          }
+        }
+      ]
+    },
+    "zstd_ooffice_1048576_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.004291845493562232,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.004310344827586207,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9928270633564806,
+      "vs_libzstd": {
+        "combined": 0.8281624014147045,
+        "current": 0.8281388701260848
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9832918279486769,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.828419544028676,
+            "current": 0.82467343207127
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0024547644104924,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8279053386181691,
+            "current": 0.8316188706251894
+          }
+        }
+      ]
+    },
+    "zstd_ooffice_65536_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.009900990099009901,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.01020408163265306,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.01020408163265306,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.03,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.010101010101010102,
+          "cpu": 6,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.01020408163265306,
+          "cpu": 2,
+          "epoch": 1,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 1,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.998838148697253,
+      "vs_libzstd": {
+        "combined": 0.8572959394592571,
+        "current": 0.8589408732538678
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0021078657491096,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8581531930135645,
+            "current": 0.8553249622371748
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 1,
+          "ratio": 0.9955791002070996,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8564395422598085,
+            "current": 0.862572070638968
+          }
+        }
+      ]
+    },
+    "zstd_ooffice_65536_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9967510112332695,
+      "vs_libzstd": {
+        "combined": 0.8887251540673319,
+        "current": 0.8986333557986056
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0014799010178785,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.9024193541586429,
+            "current": 0.8930430031116261
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9920444508020226,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8752387632559047,
+            "current": 0.9042587034892478
+          }
+        }
+      ]
+    },
+    "zstd_ooffice_65536_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.02666666666666667,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.013333333333333334,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9950042400635389,
+      "vs_libzstd": {
+        "combined": 0.804288256379127,
+        "current": 0.8035455645247445
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9851194684229285,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8080550874490025,
+            "current": 0.8037067205503695
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0049881963345613,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8005389847758393,
+            "current": 0.8033844408134748
+          }
+        }
+      ]
+    },
+    "zstd_ooffice_65536_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0006137333149923,
+      "vs_libzstd": {
+        "combined": 0.8544621784992255,
+        "current": 0.8590023737548755
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0054538163013145,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8535456135886904,
+            "current": 0.8603322615361778
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9957969496617023,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8553797276468321,
+            "current": 0.8576745416927296
+          }
+        }
+      ]
+    },
+    "zstd_ooffice_full_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.006993006993006993,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.006993006993006993,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.995391748839701,
+      "vs_libzstd": {
+        "combined": 0.831983559023071,
+        "current": 0.8326765949775902
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9928268936935573,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8362225797457757,
+            "current": 0.8416806959872961
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9979632299968468,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8277660269531757,
+            "current": 0.8237688177108184
+          }
+        }
+      ]
+    },
+    "zstd_ooffice_full_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.006369426751592357,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9954269994567627,
+      "vs_libzstd": {
+        "combined": 0.8250394511748868,
+        "current": 0.8356463763440227
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0032753649107047,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.823238810657377,
+            "current": 0.8299871307503899
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9876400297496445,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8268440301683664,
+            "current": 0.8413442093560654
+          }
+        }
+      ]
+    },
+    "zstd_ooffice_full_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.008,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9966168170868637,
+      "vs_libzstd": {
+        "combined": 0.8295580557820319,
+        "current": 0.8343625967960957
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9929074435818875,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8224560678361347,
+            "current": 0.8283093062460072
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.000340048330432,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8367213700829239,
+            "current": 0.8404601248383958
+          }
+        }
+      ]
+    },
+    "zstd_ooffice_full_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.07042253521126761,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.036231884057971016,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.014598540145985401,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.014925373134328358,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 6,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0072992700729927005,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0126400423319233,
+      "vs_libzstd": {
+        "combined": 0.8264851685046941,
+        "current": 0.8260632198018787
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 6,
+          "epoch": 0,
+          "ratio": 1.0117362023848997,
+          "sibling": 14,
+          "vs_libzstd": {
+            "combined": 0.82354906481307,
+            "current": 0.8288807069935606
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0135446897291973,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.829431739945304,
+            "current": 0.8232553096627307
+          }
+        }
+      ]
+    },
+    "zstd_osdb_1048576_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.007048530173891,
+      "vs_libzstd": {
+        "combined": 0.8273023136267311,
+        "current": 0.8275624755004845
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.014356479618931,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.830177499557458,
+            "current": 0.8279355842196372
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9997932309816608,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8244370854389454,
+            "current": 0.8271895349225723
+          }
+        }
+      ]
+    },
+    "zstd_osdb_1048576_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.04142011834319527,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.011904761904761904,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9885720898679266,
+      "vs_libzstd": {
+        "combined": 0.8275847711986292,
+        "current": 0.8313935483233316
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9882614867323319,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.826292548053586,
+            "current": 0.8380178054146028
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9888827906237454,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8288790152267852,
+            "current": 0.8248216538211697
+          }
+        }
+      ]
+    },
+    "zstd_osdb_1048576_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.006666666666666667,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0003403847867471,
+      "vs_libzstd": {
+        "combined": 0.8262765556494659,
+        "current": 0.8320493857549291
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9989386844906573,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8220697264771842,
+            "current": 0.8292161657569804
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0017440519340066,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8305049126935506,
+            "current": 0.8348922861424896
+          }
+        }
+      ]
+    },
+    "zstd_osdb_1048576_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0064516129032258064,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.006535947712418301,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9958083371515255,
+      "vs_libzstd": {
+        "combined": 0.8332393460004773,
+        "current": 0.829318991455126
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0060900577382323,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.829903137991641,
+            "current": 0.82010739697584
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9856316904370929,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8365889655550335,
+            "current": 0.8386340522281728
+          }
+        }
+      ]
+    },
+    "zstd_osdb_65536_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.05714285714285714,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.014925373134328358,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.014705882352941176,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9978355743387476,
+      "vs_libzstd": {
+        "combined": 0.8254370340902604,
+        "current": 0.8188915455026095
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9966689621811777,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8269859358717687,
+            "current": 0.8117872999162075
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9990035520288844,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8238910333214835,
+            "current": 0.8260579629231325
+          }
+        }
+      ]
+    },
+    "zstd_osdb_65536_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.029850746268656716,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0070807775378892,
+      "vs_libzstd": {
+        "combined": 0.8917283207888194,
+        "current": 0.8933404616442551
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0109806871730933,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8800312223819329,
+            "current": 0.8876239322836621
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0031959120032854,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.9035808933512365,
+            "current": 0.8990938069431548
+          }
+        }
+      ]
+    },
+    "zstd_osdb_65536_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.016129032258064516,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.010272848115169,
+      "vs_libzstd": {
+        "combined": 0.8027303670971675,
+        "current": 0.8024282290325665
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0209735123212378,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8001538902961817,
+            "current": 0.7988369411590864
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9996843359023394,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8053151400931561,
+            "current": 0.8060356620639952
+          }
+        }
+      ]
+    },
+    "zstd_osdb_65536_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0063557452343834,
+      "vs_libzstd": {
+        "combined": 0.8775600540434546,
+        "current": 0.878729736444836
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9947254600467381,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.875335949671688,
+            "current": 0.8805056758133804
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0181220111915765,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8797898095486613,
+            "current": 0.8769573790641509
+          }
+        }
+      ]
+    },
+    "zstd_osdb_full_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.012269938650306749,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.037037037037037035,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.012738853503184714,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0015380243597674,
+      "vs_libzstd": {
+        "combined": 0.8181317930180688,
+        "current": 0.8193933716067398
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 4,
+          "epoch": 0,
+          "ratio": 0.9893578441726901,
+          "sibling": 12,
+          "vs_libzstd": {
+            "combined": 0.8040738605248569,
+            "current": 0.8222360848119684
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.01386815715526,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8324355057507413,
+            "current": 0.816560486501392
+          }
+        }
+      ]
+    },
+    "zstd_osdb_full_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.011627906976744186,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0058823529411764705,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.987655513323403,
+      "vs_libzstd": {
+        "combined": 0.8346476061075122,
+        "current": 0.8332797540840867
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.989841978771183,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8448093834841602,
+            "current": 0.8303151695031263
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9854738775668836,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.824608059522178,
+            "current": 0.836254923515307
+          }
+        }
+      ]
+    },
+    "zstd_osdb_full_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.00641025641025641,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0019304910777487,
+      "vs_libzstd": {
+        "combined": 0.8481041671338545,
+        "current": 0.8366555647872865
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9914523559976611,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8319513051379189,
+            "current": 0.8324400089530029
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0125193640204195,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8645706471853762,
+            "current": 0.8408924685995637
+          }
+        }
+      ]
+    },
+    "zstd_osdb_full_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.005917159763313609,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0021695802223312,
+      "vs_libzstd": {
+        "combined": 0.838436927814311,
+        "current": 0.8435248233273657
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.005538454387391,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.845910086247703,
+            "current": 0.8375577039519753
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.998811992858975,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8310297906967521,
+            "current": 0.8495344550138149
+          }
+        }
+      ]
+    },
+    "zstd_reymont_1048576_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.011111111111111112,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0031321143462701,
+      "vs_libzstd": {
+        "combined": 0.8241995974893003,
+        "current": 0.825476634707653
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9990794861694501,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8212746941556356,
+            "current": 0.830115957446931
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0072011814504898,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8271349176293906,
+            "current": 0.8208632400514171
+          }
+        }
+      ]
+    },
+    "zstd_reymont_1048576_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.005555555555555556,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0063756849105892,
+      "vs_libzstd": {
+        "combined": 0.8226622743705089,
+        "current": 0.818041421291251
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.008488290283488,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8239820160709288,
+            "current": 0.8176896257424332
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0042675050739156,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8213446464518485,
+            "current": 0.8183933681934726
+          }
+        }
+      ]
+    },
+    "zstd_reymont_1048576_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.005263157894736842,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.997312621347686,
+      "vs_libzstd": {
+        "combined": 0.8570652688798628,
+        "current": 0.8654080178302788
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9962408524538328,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8539789800394966,
+            "current": 0.8704127149707738
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9983855432644843,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8601627115999249,
+            "current": 0.8604320966865463
+          }
+        }
+      ]
+    },
+    "zstd_reymont_1048576_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.005291005291005291,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0147321129058198,
+      "vs_libzstd": {
+        "combined": 0.8644146422543993,
+        "current": 0.8481967836314844
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0127058228977115,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8622876043177878,
+            "current": 0.8458512556041003
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0167624572514307,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8665469270371456,
+            "current": 0.8505488157595491
+          }
+        }
+      ]
+    },
+    "zstd_reymont_65536_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0136986301369863,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.013888888888888888,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0136986301369863,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0021351169925379,
+      "vs_libzstd": {
+        "combined": 0.8334307659969163,
+        "current": 0.8329323278622061
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0112538540118596,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8382872293596488,
+            "current": 0.835418168185477
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9930986059785835,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8286024376642399,
+            "current": 0.8304538843161997
+          }
+        }
+      ]
+    },
+    "zstd_reymont_65536_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9821566839466598,
+      "vs_libzstd": {
+        "combined": 0.8804363584747437,
+        "current": 0.8885259568133665
+      },
+      "window_below_floor": 1,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9868229132383148,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8793794617641788,
+            "current": 0.8890373955322853
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9775125190958585,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8814945254340526,
+            "current": 0.8880148123110516
+          }
+        }
+      ]
+    },
+    "zstd_reymont_65536_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.014285714285714285,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.987134589856011,
+      "vs_libzstd": {
+        "combined": 0.850599574366236,
+        "current": 0.8492627611829003
+      },
+      "window_below_floor": 1,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9792049292742694,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8506128424282728,
+            "current": 0.8510731714351998
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9951284653074514,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8505863065111576,
+            "current": 0.8474562020510353
+          }
+        }
+      ]
+    },
+    "zstd_reymont_65536_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.028985507246376812,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.985655199176756,
+      "vs_libzstd": {
+        "combined": 0.8997892467922018,
+        "current": 0.908060949979423
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9834899445006712,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8937148812080113,
+            "current": 0.90441129669841
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9878252208846123,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.905904898381612,
+            "current": 0.9117253310387379
+          }
+        }
+      ]
+    },
+    "zstd_reymont_full_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.026785714285714284,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.00909090909090909,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.01818181818181818,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.009174311926605505,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9845978710551705,
+      "vs_libzstd": {
+        "combined": 0.8079897435886927,
+        "current": 0.8168576647830592
+      },
+      "window_below_floor": 1,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9922037349454143,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8187993649017852,
+            "current": 0.8196435666402928
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9770503108816732,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.7973228286795634,
+            "current": 0.8140812319797828
+          }
+        }
+      ]
+    },
+    "zstd_reymont_full_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.01694915254237288,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.00847457627118644,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9956946023269754,
+      "vs_libzstd": {
+        "combined": 0.8102062677976776,
+        "current": 0.8237843746252429
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9842836261929193,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.814516126680222,
+            "current": 0.8221302214527397
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0072378679483975,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8059192137227718,
+            "current": 0.82544185600859
+          }
+        }
+      ]
+    },
+    "zstd_reymont_full_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9968042120515573,
+      "vs_libzstd": {
+        "combined": 0.8554703114609313,
+        "current": 0.8570911788445943
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0053962334533113,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8491008215153832,
+            "current": 0.8600169356921303
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9882856172544712,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8618875818362451,
+            "current": 0.8541753753512025
+          }
+        }
+      ]
+    },
+    "zstd_reymont_full_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.007751937984496124,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9981902316189963,
+      "vs_libzstd": {
+        "combined": 0.8523211841572277,
+        "current": 0.8549638778876159
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0067518577370915,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8571524596414635,
+            "current": 0.8499373800482362
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9897014153410049,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8475171397945293,
+            "current": 0.8600201022469984
+          }
+        }
+      ]
+    },
+    "zstd_samba_1048576_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.023952095808383235,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.018072289156626505,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.006097560975609756,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0102045840894607,
+      "vs_libzstd": {
+        "combined": 0.7541570008606306,
+        "current": 0.7443917734279362
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.018030530338723,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.7481851298945194,
+            "current": 0.7492452828248982
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0024387985454732,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7601765381614642,
+            "current": 0.7395697044070517
+          }
+        }
+      ]
+    },
+    "zstd_samba_1048576_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.006024096385542169,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.017964071856287425,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0140981489973515,
+      "vs_libzstd": {
+        "combined": 0.7609877654536932,
+        "current": 0.7484798562795348
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0050801198690633,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7568976198427189,
+            "current": 0.7413234734187584
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0231970919232076,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.7651000135137708,
+            "current": 0.7557053234435694
+          }
+        }
+      ]
+    },
+    "zstd_samba_1048576_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.006711409395973154,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.05405405405405406,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.006308746869556,
+      "vs_libzstd": {
+        "combined": 0.817901315642325,
+        "current": 0.8073954041498275
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0117012094677422,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8167245776343709,
+            "current": 0.808415802936071
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0009450266041855,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8190797490961825,
+            "current": 0.8063762933315816
+          }
+        }
+      ]
+    },
+    "zstd_samba_1048576_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.05405405405405406,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9999224249462858,
+      "vs_libzstd": {
+        "combined": 0.8115950669532076,
+        "current": 0.8114008215322952
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0074920402257868,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8163538828521235,
+            "current": 0.8088427529309141
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9924096826476045,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8068639918775248,
+            "current": 0.8139669803526288
+          }
+        }
+      ]
+    },
+    "zstd_samba_65536_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.013157894736842105,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.013333333333333334,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.013157894736842105,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.05194805194805195,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.04,
+          "cpu": 6,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.013157894736842105,
+          "cpu": 11,
+          "epoch": 1,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 1,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.012658227848101266,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9863067133130943,
+      "vs_libzstd": {
+        "combined": 0.8645164005371576,
+        "current": 0.858877328993338
+      },
+      "window_below_floor": 1,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 1,
+          "ratio": 0.9948935185633068,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8683318499456628,
+            "current": 0.8572679716116567
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9777940197371758,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8607177162101012,
+            "current": 0.8604897076370609
+          }
+        }
+      ]
+    },
+    "zstd_samba_65536_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.05405405405405406,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0021951813780565,
+      "vs_libzstd": {
+        "combined": 0.9062149272666049,
+        "current": 0.9118523568861822
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9839205606881999,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.9045222523773915,
+            "current": 0.9142759304746105
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0208092215034867,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.9079107697376806,
+            "current": 0.9094352077356536
+          }
+        }
+      ]
+    },
+    "zstd_samba_65536_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.04285714285714286,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0037506080006786,
+      "vs_libzstd": {
+        "combined": 0.8524933924999287,
+        "current": 0.8545160825514108
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0101896241688593,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8558174141909152,
+            "current": 0.8532205351899859
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9973526345518272,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8491822814134928,
+            "current": 0.8558135970982191
+          }
+        }
+      ]
+    },
+    "zstd_samba_65536_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.058823529411764705,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.014705882352941176,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.04411764705882353,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 6,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9892936457997922,
+      "vs_libzstd": {
+        "combined": 0.8944366052413616,
+        "current": 0.9139315158846845
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9823050895173134,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.9024062032915001,
+            "current": 0.9155710140355271
+          }
+        },
+        {
+          "cpu": 6,
+          "epoch": 0,
+          "ratio": 0.9963319217869071,
+          "sibling": 14,
+          "vs_libzstd": {
+            "combined": 0.8865373906757882,
+            "current": 0.9122949535565639
+          }
+        }
+      ]
+    },
+    "zstd_samba_full_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0034482758620689655,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.006896551724137931,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0018080220932513,
+      "vs_libzstd": {
+        "combined": 0.7668212127573918,
+        "current": 0.7642998090198241
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9980767344101206,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7570597382636292,
+            "current": 0.7640210518221104
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.005553259112434,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7767085510099522,
+            "current": 0.7645786679236033
+          }
+        }
+      ]
+    },
+    "zstd_samba_full_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.009287925696594427,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.006349206349206349,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.009772666122994,
+      "vs_libzstd": {
+        "combined": 0.7744631417964569,
+        "current": 0.7799964611327853
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0186581000549695,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7776142356789943,
+            "current": 0.781465491595443
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.000964737034062,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7713248169608338,
+            "current": 0.7785301922130536
+          }
+        }
+      ]
+    },
+    "zstd_samba_full_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.010101010101010102,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0034602076124567475,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9978569963689876,
+      "vs_libzstd": {
+        "combined": 0.8349812667011868,
+        "current": 0.828959249620423
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0044814845853978,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8447207400118004,
+            "current": 0.8364181361446809
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9912761962093538,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8253540877097193,
+            "current": 0.8215668788563784
+          }
+        }
+      ]
+    },
+    "zstd_samba_full_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.006230529595015576,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.009345794392523364,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.008777472224918,
+      "vs_libzstd": {
+        "combined": 0.8303598954612401,
+        "current": 0.8344740525619079
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0070981631802791,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.824822711590589,
+            "current": 0.8303904156521734
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0104595814721296,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8359342514475309,
+            "current": 0.8385777717005509
+          }
+        }
+      ]
+    },
+    "zstd_sao_1048576_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0078125,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.00390625,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.002618703887116,
+      "vs_libzstd": {
+        "combined": 0.7623196703029342,
+        "current": 0.7670680458896785
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0007568267882665,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7590850847601323,
+            "current": 0.7673033768484468
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0044840449506751,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7655680389431039,
+            "current": 0.7668327871066125
+          }
+        }
+      ]
+    },
+    "zstd_sao_1048576_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.00390625,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0038910505836575876,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9967242600899375,
+      "vs_libzstd": {
+        "combined": 0.7710032191963051,
+        "current": 0.7733120574585088
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9913164863841334,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7707752532929142,
+            "current": 0.7763171399031839
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0021615339774241,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.77123125252331,
+            "current": 0.7703186075284791
+          }
+        }
+      ]
+    },
+    "zstd_sao_1048576_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.007692307692307693,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.007722007722007722,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0090682058195204,
+      "vs_libzstd": {
+        "combined": 0.668596282260206,
+        "current": 0.6625303754410491
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9992754766635574,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.6626014272893307,
+            "current": 0.6671941631976713
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0189569020501905,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.6746453753969556,
+            "current": 0.6578991882637464
+          }
+        }
+      ]
+    },
+    "zstd_sao_1048576_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.007633587786259542,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0018817986495807,
+      "vs_libzstd": {
+        "combined": 0.6685569577742628,
+        "current": 0.6689158960624898
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.006806595695741,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.6701199770289993,
+            "current": 0.6668090569946815
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9969810912608078,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.6669975841789224,
+            "current": 0.6710293918648027
+          }
+        }
+      ]
+    },
+    "zstd_sao_65536_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.021505376344086023,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9964400871030835,
+      "vs_libzstd": {
+        "combined": 0.8488116208038063,
+        "current": 0.8535006932889522
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9996506982789436,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8525270109636146,
+            "current": 0.8547471206124609
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9932397875532147,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8451124226518313,
+            "current": 0.8522560835569104
+          }
+        }
+      ]
+    },
+    "zstd_sao_65536_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.022222222222222223,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.011627906976744186,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.011363636363636364,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.011494252873563218,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.011494252873563218,
+          "cpu": 6,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 1,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.011363636363636364,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9894904424126436,
+      "vs_libzstd": {
+        "combined": 0.8972225727589945,
+        "current": 0.9034309363939077
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 1,
+          "ratio": 0.9876668397836355,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8984883905410335,
+            "current": 0.9023341769593711
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9913174120946039,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8959585382995607,
+            "current": 0.9045290289057986
+          }
+        }
+      ]
+    },
+    "zstd_sao_65536_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0125,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0062721955755636,
+      "vs_libzstd": {
+        "combined": 0.8075193238606878,
+        "current": 0.7971137826789514
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9993405187558309,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8084601562744553,
+            "current": 0.8089353433376871
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0132519522465895,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8065795863254049,
+            "current": 0.7854649790861036
+          }
+        }
+      ]
+    },
+    "zstd_sao_65536_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.02564102564102564,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.012987012987012988,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.012987012987012988,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.012987012987012988,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.05128205128205128,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.01282051282051282,
+          "cpu": 6,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.02564102564102564,
+          "cpu": 11,
+          "epoch": 1,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 1,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.016968137917836,
+      "vs_libzstd": {
+        "combined": 0.8637467107665707,
+        "current": 0.859194560705276
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0181231507855817,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8671788927716805,
+            "current": 0.8602031769380429
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 1,
+          "ratio": 1.0158144353579086,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8603281128943481,
+            "current": 0.858187127107882
+          }
+        }
+      ]
+    },
+    "zstd_sao_full_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9978715796757714,
+      "vs_libzstd": {
+        "combined": 0.778789282291729,
+        "current": 0.7774034610382468
+      },
+      "window_below_floor": 1,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0225385912921778,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.789630044246702,
+            "current": 0.7822644593476544
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9737996179354924,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7680973522114048,
+            "current": 0.7725726690155772
+          }
+        }
+      ]
+    },
+    "zstd_sao_full_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.005747126436781609,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0011195259256391,
+      "vs_libzstd": {
+        "combined": 0.777699546160425,
+        "current": 0.7688706667199399
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9936695473395631,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7740531257921744,
+            "current": 0.7765019867759485
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0086253602849764,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7813631441371097,
+            "current": 0.7613143458871
+          }
+        }
+      ]
+    },
+    "zstd_sao_full_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.006134969325153374,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9994070956996395,
+      "vs_libzstd": {
+        "combined": 0.654613742401128,
+        "current": 0.6503129582804625
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9958800953449288,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.6541007029955395,
+            "current": 0.653490116408872
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0029465872483807,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.6551271842056599,
+            "current": 0.6471512469560972
+          }
+        }
+      ]
+    },
+    "zstd_sao_full_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.011049723756906077,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9927139597235026,
+      "vs_libzstd": {
+        "combined": 0.6459706598519056,
+        "current": 0.65141351126453
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9964474414844988,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.6441818726614272,
+            "current": 0.6471921393588183
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9889944665438197,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.6477644142104286,
+            "current": 0.6556624174675277
+          }
+        }
+      ]
+    },
+    "zstd_webster_1048576_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.011627906976744186,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.062146892655367235,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.005813953488372093,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9966993008078661,
+      "vs_libzstd": {
+        "combined": 0.8515609576145233,
+        "current": 0.8504415924080447
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.006120009555184,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8549824182772641,
+            "current": 0.8461941667009294
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.987366801968371,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8481531889211334,
+            "current": 0.8547103378380408
+          }
+        }
+      ]
+    },
+    "zstd_webster_1048576_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0053871062669348,
+      "vs_libzstd": {
+        "combined": 0.8470885429601864,
+        "current": 0.8391409353429575
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.003441370493129,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.844369472561197,
+            "current": 0.8396145992510826
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0073366149444825,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8498163694121539,
+            "current": 0.8386675386496927
+          }
+        }
+      ]
+    },
+    "zstd_webster_1048576_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.01639344262295082,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.010810810810810811,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.021621621621621623,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 6,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0066364111254318,
+      "vs_libzstd": {
+        "combined": 0.85269728461883,
+        "current": 0.8527317318822797
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0067438433946527,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8509417783215734,
+            "current": 0.8622294229145887
+          }
+        },
+        {
+          "cpu": 6,
+          "epoch": 0,
+          "ratio": 1.0065289903205894,
+          "sibling": 14,
+          "vs_libzstd": {
+            "combined": 0.85445641255324,
+            "current": 0.843338660493592
+          }
+        }
+      ]
+    },
+    "zstd_webster_1048576_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.010810810810810811,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.010810810810810811,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.005405405405405406,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0037741124036559,
+      "vs_libzstd": {
+        "combined": 0.8510612664129985,
+        "current": 0.8409524591957861
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0002674861192773,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8477978047364296,
+            "current": 0.8361901190633235
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0072930318276885,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8543372902618859,
+            "current": 0.8457419222073884
+          }
+        }
+      ]
+    },
+    "zstd_webster_65536_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.013157894736842105,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.013157894736842105,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9935670149988792,
+      "vs_libzstd": {
+        "combined": 0.8498116158642525,
+        "current": 0.8474591471661924
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0030368620360977,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8475682243741915,
+            "current": 0.8499032239119835
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.9841865744494007,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8520609452897302,
+            "current": 0.8450220988807852
+          }
+        }
+      ]
+    },
+    "zstd_webster_65536_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.04054054054054054,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.013513513513513514,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.001694947094338,
+      "vs_libzstd": {
+        "combined": 0.8887411602205821,
+        "current": 0.8940043097943009
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0052865214456252,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.891633758055326,
+            "current": 0.8878921971330339
+          }
+        },
+        {
+          "cpu": 4,
+          "epoch": 0,
+          "ratio": 0.9981162043149913,
+          "sibling": 12,
+          "vs_libzstd": {
+            "combined": 0.8858579464206597,
+            "current": 0.9001584972945006
+          }
+        }
+      ]
+    },
+    "zstd_webster_65536_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.04225352112676056,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0030303021196356,
+      "vs_libzstd": {
+        "combined": 0.8228388044348458,
+        "current": 0.8192574069729835
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.998936232568441,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8206147920806721,
+            "current": 0.8278692605220801
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0071411509255448,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8250688442589106,
+            "current": 0.810735137643386
+          }
+        }
+      ]
+    },
+    "zstd_webster_65536_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.056338028169014086,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.001388751270326,
+      "vs_libzstd": {
+        "combined": 0.87507200561544,
+        "current": 0.8883169866251719
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0105450555746758,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8775473687359493,
+            "current": 0.8827275058793346
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 0.992315410024428,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8726036249357613,
+            "current": 0.8939418602808256
+          }
+        }
+      ]
+    },
+    "zstd_webster_full_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.011326860841423949,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.004878048780487805,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.011164274322169059,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.009771986970684038,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0054372036492905,
+      "vs_libzstd": {
+        "combined": 0.8516263852085817,
+        "current": 0.8499222381008206
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0076454016589522,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8496430990240736,
+            "current": 0.8393268902674332
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0032338447808997,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8536143008946937,
+            "current": 0.860651337630969
+          }
+        }
+      ]
+    },
+    "zstd_webster_full_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.008915304606240713,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0058997050147492625,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9959223515885354,
+      "vs_libzstd": {
+        "combined": 0.8450538909058175,
+        "current": 0.8436424096356009
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9959068631615402,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8454016362552742,
+            "current": 0.8451639261769269
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9959378402564079,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8447062885970444,
+            "current": 0.8421236322227609
+          }
+        }
+      ]
+    },
+    "zstd_webster_full_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0030581039755351682,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.003076923076923077,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9973665187975734,
+      "vs_libzstd": {
+        "combined": 0.86093806358367,
+        "current": 0.8580632429370382
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9984273764175795,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8615372480795563,
+            "current": 0.8536248199524279
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9963067883691052,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8603392958104045,
+            "current": 0.8625247435057695
+          }
+        }
+      ]
+    },
+    "zstd_webster_full_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.009681881051175657,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.009695290858725761,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0007193384898827,
+      "vs_libzstd": {
+        "combined": 0.8613359594697908,
+        "current": 0.8568086367444429
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0008329618846201,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8610465776363939,
+            "current": 0.8597977482030607
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0006057279946763,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.861625438559071,
+            "current": 0.8538299170172883
+          }
+        }
+      ]
+    },
+    "zstd_x-ray_1048576_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.002631578947368421,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.010443864229765013,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0026246719160104987,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0021896205580911,
+      "vs_libzstd": {
+        "combined": 0.7862350609646583,
+        "current": 0.7889343386015502
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.004383275943487,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.782798587345234,
+            "current": 0.785355838100779
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0000007562958304,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.7896866206498062,
+            "current": 0.7925291446611684
+          }
+        }
+      ]
+    },
+    "zstd_x-ray_1048576_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.002617801047120419,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.007772020725388601,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9929950600267309,
+      "vs_libzstd": {
+        "combined": 0.7846194354567676,
+        "current": 0.7901080263935574
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9871717797373656,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7844409104798119,
+            "current": 0.7908748316981203
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9988526915749394,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7847980010628733,
+            "current": 0.7893419645573051
+          }
+        }
+      ]
+    },
+    "zstd_x-ray_1048576_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.008264462809917356,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.004166666666666667,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0003625276521841,
+      "vs_libzstd": {
+        "combined": 0.8541348616779744,
+        "current": 0.853555042554132
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9935202899848526,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.849875713693587,
+            "current": 0.8608150476135952
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0072518868697933,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8584153543616638,
+            "current": 0.8463562674576085
+          }
+        }
+      ]
+    },
+    "zstd_x-ray_1048576_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.004016064257028112,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.004032258064516129,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0029542791557788,
+      "vs_libzstd": {
+        "combined": 0.8516412288596499,
+        "current": 0.8547862783856013
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0075756420882536,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8535419448304428,
+            "current": 0.853814032259015
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9983541126421748,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8497447455117803,
+            "current": 0.8557596316180619
+          }
+        }
+      ]
+    },
+    "zstd_x-ray_65536_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.011088502863707,
+      "vs_libzstd": {
+        "combined": 0.8199025781347529,
+        "current": 0.8142305507794111
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0191935242375072,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8251103215401729,
+            "current": 0.8125453491788976
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0030479357568423,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8147277037780755,
+            "current": 0.8159192474518455
+          }
+        }
+      ]
+    },
+    "zstd_x-ray_65536_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.014492753623188406,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.007246376811594203,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0072992700729927005,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9983792340316902,
+      "vs_libzstd": {
+        "combined": 0.8382335503440131,
+        "current": 0.8475540818100368
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9969571080624569,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8439885102962905,
+            "current": 0.8405867758897719
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9998033886160523,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8325178321155842,
+            "current": 0.8545791370944111
+          }
+        }
+      ]
+    },
+    "zstd_x-ray_65536_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.014285714285714285,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.015941745841532,
+      "vs_libzstd": {
+        "combined": 0.8515987566304877,
+        "current": 0.8387901787577332
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0113775144563963,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8446262169621898,
+            "current": 0.832777602496279
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0205265750824033,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8586288558540655,
+            "current": 0.8448461652564361
+          }
+        }
+      ]
+    },
+    "zstd_x-ray_65536_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.014492753623188406,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.995363111622807,
+      "vs_libzstd": {
+        "combined": 0.8868150066709636,
+        "current": 0.8870706317390041
+      },
+      "window_below_floor": 1,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9775674175815131,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.886021670981537,
+            "current": 0.8879034906558256
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.013482759511903,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8876090527059006,
+            "current": 0.8862385540489518
+          }
+        }
+      ]
+    },
+    "zstd_x-ray_full_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0045662100456621,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0045662100456621,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9922853891644106,
+      "vs_libzstd": {
+        "combined": 0.790852579880859,
+        "current": 0.790012835887145
+      },
+      "window_below_floor": 1,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9743632341266717,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.792073254278384,
+            "current": 0.792618178845011
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0105371991295387,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7896337866805297,
+            "current": 0.7874160567146037
+          }
+        }
+      ]
+    },
+    "zstd_x-ray_full_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.008264462809917356,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.004149377593360996,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0061394107222943,
+      "vs_libzstd": {
+        "combined": 0.7881367941573805,
+        "current": 0.7892516942128127
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0114193240262281,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7889408636285439,
+            "current": 0.786720576712195
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0008870601550364,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7873335441743996,
+            "current": 0.7917909550822345
+          }
+        }
+      ]
+    },
+    "zstd_x-ray_full_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.011299435028248588,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.005714285714285714,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.005681818181818182,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.003661816172741,
+      "vs_libzstd": {
+        "combined": 0.8696830056990702,
+        "current": 0.8608479304915877
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9979075117211318,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8642706221210191,
+            "current": 0.8630018717362512
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0094493020758704,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8751292836329472,
+            "current": 0.8586993652061631
+          }
+        }
+      ]
+    },
+    "zstd_x-ray_full_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.010362694300518135,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.001996978139009,
+      "vs_libzstd": {
+        "combined": 0.8550710455810783,
+        "current": 0.8580841826379931
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0125857537985083,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8583555965019908,
+            "current": 0.8518227477865844
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9915189310469881,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8517990631979561,
+            "current": 0.8643916429876647
+          }
+        }
+      ]
+    },
+    "zstd_xml_1048576_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9907302130765188,
+      "vs_libzstd": {
+        "combined": 0.8384180544218423,
+        "current": 0.8422760398569031
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9960080475053193,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8382410794319972,
+            "current": 0.8409691163773915
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9854803458276297,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8385950667758153,
+            "current": 0.8435849943848184
+          }
+        }
+      ]
+    },
+    "zstd_xml_1048576_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.017857142857142856,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.00909090909090909,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0031290013268104,
+      "vs_libzstd": {
+        "combined": 0.8458158804743263,
+        "current": 0.8420781116692043
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.018166737041727,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8558750203606171,
+            "current": 0.83953368818383
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9883133642988814,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8358749661383142,
+            "current": 0.8446302466865446
+          }
+        }
+      ]
+    },
+    "zstd_xml_1048576_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.008,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9889926107647062,
+      "vs_libzstd": {
+        "combined": 0.8514140682125539,
+        "current": 0.848892230176448
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9895713995057975,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8615817253724515,
+            "current": 0.8528330742956792
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9884141605503821,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8413664011233332,
+            "current": 0.8449695962472764
+          }
+        }
+      ]
+    },
+    "zstd_xml_1048576_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.007874015748031496,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0030925005566564,
+      "vs_libzstd": {
+        "combined": 0.846245839864464,
+        "current": 0.8473855710574255
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0115242868986851,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8455613821749954,
+            "current": 0.8475227255669882
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.994730999250626,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8469308516028029,
+            "current": 0.8472484387435621
+          }
+        }
+      ]
+    },
+    "zstd_xml_65536_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9946327343562851,
+      "vs_libzstd": {
+        "combined": 0.7880645798362889,
+        "current": 0.7899414221164746
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9989983865182381,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.795762107133668,
+            "current": 0.7891619593960442
+          }
+        },
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9902861602219408,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7804415118854441,
+            "current": 0.7907216547195955
+          }
+        }
+      ]
+    },
+    "zstd_xml_65536_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.03125,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0079272898377487,
+      "vs_libzstd": {
+        "combined": 0.9468078781094269,
+        "current": 0.9483004239754043
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9973376261293857,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.9487712076255799,
+            "current": 0.9521285142419201
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0186293938817794,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.9448486113881375,
+            "current": 0.9444877247772887
+          }
+        }
+      ]
+    },
+    "zstd_xml_65536_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.02631578947368421,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.013310273417076,
+      "vs_libzstd": {
+        "combined": 0.8033380271044972,
+        "current": 0.7990471856797046
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.006498097197028,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8079504491680476,
+            "current": 0.7971763988353641
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0201685557797804,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.7987519364048494,
+            "current": 0.800922362823886
+          }
+        }
+      ]
+    },
+    "zstd_xml_65536_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.027777777777777776,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9953001751772027,
+      "vs_libzstd": {
+        "combined": 0.9234266382435466,
+        "current": 0.9312511511421481
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.988954310066041,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.9265617342714466,
+            "current": 0.9405300407015671
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0016867600704606,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.9203021500647955,
+            "current": 0.9220638033599504
+          }
+        }
+      ]
+    },
+    "zstd_xml_full_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.014285714285714285,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.013888888888888888,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.056338028169014086,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 6,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 1.0081351465552766,
+      "vs_libzstd": {
+        "combined": 0.7781504357925209,
+        "current": 0.7776118199145786
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 1.0202169514646044,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7737896178085717,
+            "current": 0.775277546761328
+          }
+        },
+        {
+          "cpu": 6,
+          "epoch": 0,
+          "ratio": 0.996196419066548,
+          "sibling": 14,
+          "vs_libzstd": {
+            "combined": 0.782535829879653,
+            "current": 0.7799531213007206
+          }
+        }
+      ]
+    },
+    "zstd_xml_full_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.025974025974025976,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9976958291644872,
+      "vs_libzstd": {
+        "combined": 0.7787077838526527,
+        "current": 0.7806759662621426
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 1.0070204626921155,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.7769857545719252,
+            "current": 0.7828563633559897
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.988457538262104,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.7804336296574622,
+            "current": 0.7785016419700372
+          }
+        }
+      ]
+    },
+    "zstd_xml_full_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.012987012987012988,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.012987012987012988,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.02631578947368421,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.012987012987012988,
+          "cpu": 4,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 6,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9977765915164625,
+      "vs_libzstd": {
+        "combined": 0.8522809683291842,
+        "current": 0.8523897085948354
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 6,
+          "epoch": 0,
+          "ratio": 1.008989537764145,
+          "sibling": 14,
+          "vs_libzstd": {
+            "combined": 0.8549320284945062,
+            "current": 0.8574166140745106
+          }
+        },
+        {
+          "cpu": 11,
+          "epoch": 0,
+          "ratio": 0.9866882552462353,
+          "sibling": 3,
+          "vs_libzstd": {
+            "combined": 0.8496381288407884,
+            "current": 0.8473922751107884
+          }
+        }
+      ]
+    },
+    "zstd_xml_full_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.023809523809523808,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "pass_index": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.012195121951219513,
+          "cpu": 11,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "pass_index": 1,
+          "qualifies": true
+        }
+      ],
+      "ratio": 0.9970695952131241,
+      "vs_libzstd": {
+        "combined": 0.8540694997405487,
+        "current": 0.8493294063377498
+      },
+      "window_below_floor": 0,
+      "windows": [
+        {
+          "cpu": 2,
+          "epoch": 0,
+          "ratio": 0.9939781955857278,
+          "sibling": 10,
+          "vs_libzstd": {
+            "combined": 0.8483070951714369,
+            "current": 0.8583066539413746
+          }
+        },
+        {
+          "cpu": 13,
+          "epoch": 0,
+          "ratio": 1.0001706094897136,
+          "sibling": 5,
+          "vs_libzstd": {
+            "combined": 0.8598710473353491,
+            "current": 0.8404460540501717
+          }
+        }
+      ]
+    }
+  },
+  "rows_complete": 144,
+  "scope": {
+    "aggregation": "geometric mean of the two selected window ratios, equal weight",
+    "children_per_role": 3,
+    "completion_attempts_per_pass": 1,
+    "cpus": [
+      11,
+      2,
+      13,
+      4,
+      6
+    ],
+    "floor": 0.98,
+    "max_sibling": 0.01,
+    "per_window": "least total paired Vort/reference time, separately per role",
+    "roles": [
+      "current",
+      "combined"
+    ],
+    "rows": 144,
+    "sampling": "conditional paired-log resampling inside all selected windows, equal weight",
+    "second_pass": "reverse rows and starting role; skip the selected first-pass physical core",
+    "target_gm_min": 1.03,
+    "target_min": 1.2,
+    "targets": [
+      "zstd_nci_65536_19_cold",
+      "zstd_nci_65536_19_prepared"
+    ],
+    "windows_per_row": 2
+  },
+  "selected_windows": 288,
+  "target_ci95": [
+    1.211597975298272,
+    1.2154907797649206
+  ],
+  "target_gm": 1.2137133020903104,
+  "target_pass": true,
+  "windows": 429
+}
