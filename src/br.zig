@@ -15127,6 +15127,59 @@ fn writeCommandPlan(allocator: std.mem.Allocator, writer: *BitWriter, input: []c
     );
 }
 
+/// Emits one insert run of plain literals. Consecutive Huffman codes share a
+/// 32-bit reservoir so the run pays one store per two-to-four symbols instead
+/// of a capacity-checked byte loop per symbol; the resulting bytes and bit
+/// position match `BitWriter.writeHuffmanBits` exactly. Every literal in the
+/// run was recorded by the frequency pass, so its code width is non-zero.
+fn writePackedLiteralRun(
+    allocator: std.mem.Allocator,
+    writer: *BitWriter,
+    bytes: []const u8,
+    literal_encoder: *const huffman.HuffmanTable(256).Encoder,
+) Error!void {
+    if (bytes.len == 0) return;
+    if (writer.bounded) {
+        for (bytes) |literal|
+            try writer.writeHuffmanBits(allocator, literal_encoder.codes[literal], literal_encoder.bits[literal]);
+        return;
+    }
+    // Literal code widths are capped at 15 bits; one spare byte covers the
+    // partial byte the reservoir starts from.
+    try writer.out.ensureUnusedCapacity(allocator, (7 + 15 * bytes.len) / 8 + 1);
+    const partial = writer.bit_index != 0;
+    var cursor = writer.out.items.len - @intFromBool(partial);
+    var acc: u64 = if (partial) writer.out.items[cursor] else 0;
+    var acc_bits: u32 = writer.bit_index;
+    for (bytes) |literal| {
+        const bits = literal_encoder.bits[literal];
+        std.debug.assert(bits != 0);
+        acc |= @as(u64, literal_encoder.codes[literal]) << @intCast(acc_bits);
+        acc_bits += bits;
+        if (acc_bits >= 32) {
+            writer.out.items.len = cursor + 4;
+            std.mem.writeInt(u32, writer.out.items[cursor..][0..4], @truncate(acc), .little);
+            cursor += 4;
+            acc >>= 32;
+            acc_bits -= 32;
+        }
+    }
+    while (acc_bits >= 8) {
+        writer.out.items.len = cursor + 1;
+        writer.out.items[cursor] = @truncate(acc);
+        cursor += 1;
+        acc >>= 8;
+        acc_bits -= 8;
+    }
+    if (acc_bits != 0) {
+        writer.out.items.len = cursor + 1;
+        writer.out.items[cursor] = @truncate(acc);
+        cursor += 1;
+    }
+    writer.out.items.len = cursor;
+    writer.bit_index = @truncate(acc_bits);
+}
+
 // Keep the standard 79-symbol writer's large fixed scratch out of the public
 // dispatcher frame. Large Window and wide/adaptive calls return above without
 // ever needing this specialization's stack storage.
@@ -16506,7 +16559,18 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
             } else try writer.writeHuffmanBits(allocator, active_command_encoder.codes[encoding.symbol], active_command_encoder.bits[encoding.symbol]);
         }
         try writeCommandLengthExtras(allocator, writer, encoding, command.insert_len, command.copy_len);
-        for (input[command.insert_start..][0..command.insert_len], command.insert_start..) |literal, position| {
+        if (options.literal_split == null and adaptive_literal_split == null and context_candidate == null) {
+            // The plain path depends only on the literal bytes, so one insert
+            // run shares a single reservoir instead of a capacity-checked
+            // byte loop per symbol.
+            if (literal_alphabet.len > 1) {
+                if (comptime @TypeOf(writer.*) == BitWriter) {
+                    try writePackedLiteralRun(allocator, writer, input[command.insert_start..][0..command.insert_len], &literal_encoder);
+                } else for (input[command.insert_start..][0..command.insert_len]) |literal| {
+                    try writer.writeHuffmanBits(allocator, literal_encoder.codes[literal], literal_encoder.bits[literal]);
+                }
+            }
+        } else for (input[command.insert_start..][0..command.insert_len], command.insert_start..) |literal, position| {
             if (options.literal_split) |split| {
                 for (0..split.regionCount() - 1) |boundary_index|
                     if (literal_index == split.boundary(boundary_index))
