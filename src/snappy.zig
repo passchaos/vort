@@ -1045,9 +1045,18 @@ fn equal4(a: *const [4]u8, b: *const [4]u8) bool {
 
 fn countMatch(input: []const u8, candidate: usize, ip: usize) usize {
     var len: usize = min_match_len;
-    while (ip + len < input.len and input[candidate + len] == input[ip + len]) {
-        len += 1;
+    // Compare sixteen bytes at a time; long repeated runs otherwise walk the
+    // whole match one byte per iteration. `candidate < ip`, so the candidate
+    // window is always at least as long as the current one.
+    const limit = input.len - ip;
+    const Vector = @Vector(16, u8);
+    while (len + 16 <= limit) : (len += 16) {
+        const lhs: Vector = input[candidate + len ..][0..16].*;
+        const rhs: Vector = input[ip + len ..][0..16].*;
+        const differing: u16 = @bitCast(lhs != rhs);
+        if (differing != 0) return len + @ctz(differing);
     }
+    while (len < limit and input[candidate + len] == input[ip + len]) : (len += 1) {}
     return len;
 }
 

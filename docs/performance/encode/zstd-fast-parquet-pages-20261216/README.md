@@ -147,6 +147,18 @@ unfused build in three interleaved pairs: one pair faster, two slower. The
 compiler already merges the two adjacent loads, and the extra remainder branch
 cost more than it saved, so the fusion was reverted.
 
+## Related: Snappy match extension on the same pages
+
+vort's Snappy `countMatch` also extended matches one byte at a time, and the
+names page's long repeated runs walk most of the block. The extension now
+compares sixteen-byte vectors (`@Vector(16, u8)` plus a differing-byte mask)
+and keeps the byte loop only for the final remainder. Match lengths are
+identical, so the compressed block is unchanged (the Parquet Snappy file
+keeps SHA-256 `0e72d2ec...` and 55,063 bytes). Interleaved A/B pairs on the
+Boltha Snappy row write: 52.63M-55.00M -> 57.79M-63.48M rows/s
+(+9.8%...+15.4%), every optimized run faster. `zig test src/snappy.zig`
+passes 76/76.
+
 ## Reproduction
 
 Build the microbench against this checkout:
