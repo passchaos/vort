@@ -9199,6 +9199,173 @@ fn q1TreeLengths(
     return huffman.treeCodeLengths(alphabet_size, frequencies, max_bits);
 }
 
+const Q1TwoPassPlan = struct {
+    histograms: fast_fragment_two_pass.Histograms,
+    literal_alphabet: command_plan.PrefixAlphabetFor(256) = undefined,
+    compact_command_alphabet: command_plan.PrefixAlphabetFor(64) = undefined,
+    distance_alphabet: command_plan.PrefixAlphabetFor(64) = undefined,
+    command_alphabet: command_plan.PrefixAlphabet = undefined,
+    literal_lengths: [256]u4 = undefined,
+    compact_command_lengths: [64]u4 = undefined,
+    command_lengths: [704]u4 = undefined,
+    distance_lengths: [64]u4 = undefined,
+    literal_encoder: huffman.HuffmanTable(256).Encoder = .{},
+    command_encoder: huffman.HuffmanTable(704).Encoder = .{},
+    distance_encoder: huffman.HuffmanTable(64).Encoder = .{},
+};
+
+fn buildQ1TwoPassPlan(
+    plan: *Q1TwoPassPlan,
+    input: []const u8,
+    commands: []const command_plan.Command,
+) Error!void {
+    plan.histograms = fast_fragment_two_pass.collect(input, commands) catch
+        return error.InvalidBlockPlan;
+    if (plan.histograms.literal_count == 0) return error.InvalidBlockPlan;
+    try command_plan.alphabetFromFrequenciesInto(256, &plan.literal_alphabet, &plan.histograms.literals);
+    try command_plan.alphabetFromFrequenciesInto(64, &plan.compact_command_alphabet, &plan.histograms.commands);
+    try command_plan.alphabetFromFrequenciesInto(64, &plan.distance_alphabet, &plan.histograms.distances);
+    plan.command_alphabet = fast_fragment_two_pass.expandCommandAlphabet(&plan.compact_command_alphabet);
+    plan.literal_lengths = try q1TreeLengths(256, &plan.histograms.literals, &plan.literal_alphabet, 8);
+    plan.compact_command_lengths = try q1TreeLengths(64, &plan.histograms.commands, &plan.compact_command_alphabet, 15);
+    plan.command_lengths = fast_fragment_two_pass.expandCommandLengths(&plan.compact_command_lengths);
+    plan.distance_lengths = try q1TreeLengths(64, &plan.histograms.distances, &plan.distance_alphabet, 14);
+    plan.literal_encoder = if (plan.literal_alphabet.len <= 4)
+        huffman.HuffmanTable(256).Encoder{}
+    else if (plan.literal_alphabet.len <= 64)
+        try huffman.HuffmanTable(256).Encoder.initSparseTrusted(
+            &plan.literal_lengths,
+            plan.literal_alphabet.symbols[0..plan.literal_alphabet.len],
+        )
+    else
+        try huffman.HuffmanTable(256).Encoder.init(&plan.literal_lengths);
+    plan.command_encoder = if (plan.command_alphabet.len <= 4)
+        huffman.HuffmanTable(704).Encoder{}
+    else
+        try huffman.HuffmanTable(704).Encoder.initSparseTrusted(
+            &plan.command_lengths,
+            plan.command_alphabet.symbols[0..plan.command_alphabet.len],
+        );
+    plan.distance_encoder = if (plan.distance_alphabet.len <= 4)
+        huffman.HuffmanTable(64).Encoder{}
+    else
+        try huffman.HuffmanTable(64).Encoder.initSparseTrusted(
+            &plan.distance_lengths,
+            plan.distance_alphabet.symbols[0..plan.distance_alphabet.len],
+        );
+}
+
+fn writeQ1TwoPassHeader(
+    allocator: std.mem.Allocator,
+    writer: *BitWriter,
+    large_window: bool,
+    input_len: usize,
+    plan: *const Q1TwoPassPlan,
+) Error!void {
+    try writeCompressedMetaBlockHeader(allocator, writer, input_len, false);
+    try writeCompactPlannedCompressedHeader(
+        allocator,
+        writer,
+        large_window,
+        &plan.literal_alphabet,
+        &plan.command_alphabet,
+        &plan.distance_alphabet,
+        &plan.literal_lengths,
+        &plan.command_lengths,
+        &plan.distance_lengths,
+    );
+}
+
+/// Exact bit accounting for the q1 two-pass candidate without writing the
+/// wire: mirrors `Q1TwoPassPayloadWriter` code widths plus extra bits and
+/// fails on the same inactive-symbol cases.
+const Q1TwoPassSizeVisitor = struct {
+    bits: usize = 0,
+    plan: *const Q1TwoPassPlan,
+
+    pub fn event(self: *@This(), value: fast_fragment_two_pass.Event) Error!void {
+        if (value.code < 64) {
+            const symbol = fast_fragment_two_pass.commandSymbol(@intCast(value.code));
+            if (self.plan.command_alphabet.len > 1) {
+                if (self.plan.command_alphabet.len <= 4) {
+                    const code = self.plan.command_alphabet.simpleCode(symbol) orelse
+                        return error.InvalidBlockPlan;
+                    self.bits += code.bits;
+                } else {
+                    const bits = self.plan.command_encoder.bits[symbol];
+                    if (bits == 0) return error.InvalidBlockPlan;
+                    self.bits += bits;
+                }
+            }
+        } else {
+            const symbol: u6 = @intCast(value.code - 64);
+            if (self.plan.distance_alphabet.len > 1) {
+                if (self.plan.distance_alphabet.len <= 4) {
+                    const code = self.plan.distance_alphabet.simpleCode(symbol) orelse
+                        return error.InvalidBlockPlan;
+                    self.bits += code.bits;
+                } else {
+                    const bits = self.plan.distance_encoder.bits[symbol];
+                    if (bits == 0) return error.InvalidBlockPlan;
+                    self.bits += bits;
+                }
+            }
+        }
+        self.bits += value.extraBits();
+    }
+
+    pub fn literals(self: *@This(), bytes: []const u8) Error!void {
+        if (self.plan.literal_alphabet.len <= 1) return;
+        for (bytes) |literal| {
+            if (self.plan.literal_alphabet.len <= 4) {
+                const code = self.plan.literal_alphabet.simpleCode(literal) orelse
+                    return error.InvalidBlockPlan;
+                self.bits += code.bits;
+            } else {
+                const bits = self.plan.literal_encoder.bits[literal];
+                if (bits == 0) return error.InvalidBlockPlan;
+                self.bits += bits;
+            }
+        }
+    }
+
+    pub fn distance(_: *@This(), _: usize, _: bool) Error!void {}
+};
+
+fn measureQ1TwoPassMetaBlockCandidate(
+    allocator: std.mem.Allocator,
+    bytes: *std.ArrayList(u8),
+    start_byte: u8,
+    start_bit_index: u3,
+    input: []const u8,
+    commands: []const command_plan.Command,
+    large_window: bool,
+) Error!usize {
+    bytes.clearRetainingCapacity();
+    if (start_bit_index != 0) try bytes.append(allocator, start_byte);
+    var writer = BitWriter{ .out = bytes, .bit_index = start_bit_index };
+    const start_bit_position = writer.bitPosition();
+    var plan: Q1TwoPassPlan = undefined;
+    try buildQ1TwoPassPlan(&plan, input, commands);
+    try writeQ1TwoPassHeader(allocator, &writer, large_window, input.len, &plan);
+    const header_bits: usize = @intCast(try bit_count_math.toLocal(writer.bitPosition() - start_bit_position));
+    var visitor: Q1TwoPassSizeVisitor = .{ .plan = &plan };
+    const walked = fast_fragment_two_pass.walk(input, commands, &visitor) catch |err| switch (err) {
+        error.OutOfMemory => return error.OutOfMemory,
+        error.IntegerOverflow => return error.IntegerOverflow,
+        else => return error.InvalidBlockPlan,
+    };
+    if (walked.event_count != plan.histograms.event_count or
+        walked.literal_count != plan.histograms.literal_count or
+        walked.explicit_distance_count != plan.histograms.explicit_distance_count)
+    {
+        return error.InvalidBlockPlan;
+    }
+    if (builtin.is_test) test_q1_two_pass_writer_hits += 1;
+    bytes.clearRetainingCapacity();
+    return std.math.add(usize, header_bits, visitor.bits) catch error.IntegerOverflow;
+}
+
 fn encodeQ1TwoPassMetaBlockCandidate(
     allocator: std.mem.Allocator,
     bytes: *std.ArrayList(u8),
@@ -9214,105 +9381,24 @@ fn encodeQ1TwoPassMetaBlockCandidate(
     if (start_bit_index != 0) try bytes.append(allocator, start_byte);
     var writer = BitWriter{ .out = bytes, .bit_index = start_bit_index };
     const start_bit_position = writer.bitPosition();
-    const histograms = fast_fragment_two_pass.collect(input, commands) catch
-        return error.InvalidBlockPlan;
-    if (histograms.literal_count == 0) return error.InvalidBlockPlan;
-
-    var literal_alphabet: command_plan.PrefixAlphabetFor(256) = undefined;
-    try command_plan.alphabetFromFrequenciesInto(
-        256,
-        &literal_alphabet,
-        &histograms.literals,
-    );
-    var compact_command_alphabet: command_plan.PrefixAlphabetFor(64) = undefined;
-    try command_plan.alphabetFromFrequenciesInto(
-        64,
-        &compact_command_alphabet,
-        &histograms.commands,
-    );
-    var distance_alphabet: command_plan.PrefixAlphabetFor(64) = undefined;
-    try command_plan.alphabetFromFrequenciesInto(
-        64,
-        &distance_alphabet,
-        &histograms.distances,
-    );
-    const command_alphabet = fast_fragment_two_pass.expandCommandAlphabet(
-        &compact_command_alphabet,
-    );
-
-    const literal_lengths = try q1TreeLengths(
-        256,
-        &histograms.literals,
-        &literal_alphabet,
-        8,
-    );
-    const compact_command_lengths = try q1TreeLengths(
-        64,
-        &histograms.commands,
-        &compact_command_alphabet,
-        15,
-    );
-    const command_lengths = fast_fragment_two_pass.expandCommandLengths(
-        &compact_command_lengths,
-    );
-    const distance_lengths = try q1TreeLengths(
-        64,
-        &histograms.distances,
-        &distance_alphabet,
-        14,
-    );
-
-    try writeCompressedMetaBlockHeader(allocator, &writer, input.len, false);
-    try writeCompactPlannedCompressedHeader(
-        allocator,
-        &writer,
-        large_window,
-        &literal_alphabet,
-        &command_alphabet,
-        &distance_alphabet,
-        &literal_lengths,
-        &command_lengths,
-        &distance_lengths,
-    );
-
-    const literal_encoder = if (literal_alphabet.len <= 4)
-        huffman.HuffmanTable(256).Encoder{}
-    else if (literal_alphabet.len <= 64)
-        try huffman.HuffmanTable(256).Encoder.initSparseTrusted(
-            &literal_lengths,
-            literal_alphabet.symbols[0..literal_alphabet.len],
-        )
-    else
-        try huffman.HuffmanTable(256).Encoder.init(&literal_lengths);
-    const command_encoder = if (command_alphabet.len <= 4)
-        huffman.HuffmanTable(704).Encoder{}
-    else
-        try huffman.HuffmanTable(704).Encoder.initSparseTrusted(
-            &command_lengths,
-            command_alphabet.symbols[0..command_alphabet.len],
-        );
-    const distance_encoder = if (distance_alphabet.len <= 4)
-        huffman.HuffmanTable(64).Encoder{}
-    else
-        try huffman.HuffmanTable(64).Encoder.initSparseTrusted(
-            &distance_lengths,
-            distance_alphabet.symbols[0..distance_alphabet.len],
-        );
+    var plan: Q1TwoPassPlan = undefined;
+    try buildQ1TwoPassPlan(&plan, input, commands);
+    try writeQ1TwoPassHeader(allocator, &writer, large_window, input.len, &plan);
     var literal_packed: [256]u32 = undefined;
     for (0..256) |symbol| {
-        literal_packed[symbol] = @as(u32, literal_encoder.codes[symbol]) |
-            (@as(u32, literal_encoder.bits[symbol]) << 16);
+        literal_packed[symbol] = @as(u32, plan.literal_encoder.codes[symbol]) |
+            (@as(u32, plan.literal_encoder.bits[symbol]) << 16);
     }
     var payload_writer = Q1TwoPassPayloadWriter{
         .allocator = allocator,
         .writer = &writer,
-        .literal_alphabet = &literal_alphabet,
-        .command_alphabet = &command_alphabet,
-        .distance_alphabet = &distance_alphabet,
-        .literal_encoder = &literal_encoder,
+        .literal_alphabet = &plan.literal_alphabet,
+        .command_alphabet = &plan.command_alphabet,
+        .distance_alphabet = &plan.distance_alphabet,
+        .literal_encoder = &plan.literal_encoder,
         .literal_packed = &literal_packed,
-        .command_encoder = &command_encoder,
-        .distance_encoder = &distance_encoder,
+        .command_encoder = &plan.command_encoder,
+        .distance_encoder = &plan.distance_encoder,
         .last_distances = initial_wire_state.last_distances,
     };
     const emitted = fast_fragment_two_pass.walk(
@@ -9324,9 +9410,9 @@ fn encodeQ1TwoPassMetaBlockCandidate(
         error.IntegerOverflow => return error.IntegerOverflow,
         else => return error.InvalidBlockPlan,
     };
-    if (emitted.event_count != histograms.event_count or
-        emitted.literal_count != histograms.literal_count or
-        emitted.explicit_distance_count != histograms.explicit_distance_count)
+    if (emitted.event_count != plan.histograms.event_count or
+        emitted.literal_count != plan.histograms.literal_count or
+        emitted.explicit_distance_count != plan.histograms.explicit_distance_count)
     {
         return error.InvalidBlockPlan;
     }
@@ -9733,23 +9819,55 @@ fn considerPlannedMetaBlockCommands(
     candidate_wire: *std.ArrayList(u8),
     best_wire: *std.ArrayList(u8),
 ) Error!void {
-    try considerRegularMetaBlockCommands(allocator, state, input, commands, policy, window_bits, compound_dictionary_size, start_byte, start_bit_index, wire_state, best, candidate_wire, best_wire);
-    const split = (try chooseBase64LiteralSplit(allocator, input, commands, state.base64, policy.base64_regions)) orelse return;
-    defer split.deinit(allocator);
-    const candidate = encodePlannedMetaBlockCandidate(allocator, candidate_wire, start_byte, start_bit_index, input, commands, wire_state, .{
-        .adaptive_literal_split = &split,
-        .large_window = state.large_window,
-        .use_recent_distances = policy.use_recent_distances,
-        .window_bits = window_bits,
-        .compound_dictionary_size = compound_dictionary_size,
-        .initial_previous = state.context_previous,
-    }) catch |err| switch (err) {
-        error.InvalidBlockPlan => return,
-        else => return err,
-    };
-    try retainSmallerMetaBlockCandidate(allocator, best, candidate_wire, best_wire, candidate);
+    const q1_two_pass_bits = try considerRegularMetaBlockCommands(allocator, state, input, commands, policy, window_bits, compound_dictionary_size, start_byte, start_bit_index, wire_state, best, candidate_wire, best_wire);
+    if (try chooseBase64LiteralSplit(allocator, input, commands, state.base64, policy.base64_regions)) |split| {
+        defer split.deinit(allocator);
+        const candidate = encodePlannedMetaBlockCandidate(allocator, candidate_wire, start_byte, start_bit_index, input, commands, wire_state, .{
+            .adaptive_literal_split = &split,
+            .large_window = state.large_window,
+            .use_recent_distances = policy.use_recent_distances,
+            .window_bits = window_bits,
+            .compound_dictionary_size = compound_dictionary_size,
+            .initial_previous = state.context_previous,
+        }) catch |err| switch (err) {
+            error.InvalidBlockPlan => null,
+            else => return err,
+        };
+        if (candidate) |value| {
+            try retainSmallerMetaBlockCandidate(allocator, best, candidate_wire, best_wire, value);
+        }
+    }
+    // Emit the measured two-pass wire last so a tie keeps it, matching the
+    // original order where the two-pass candidate ran before every other
+    // candidate and later ties never displaced it.
+    if (q1_two_pass_bits) |bits| {
+        if (best.* == null or bits <= best.*.?.bit_count) {
+            const candidate = encodeQ1TwoPassMetaBlockCandidate(
+                allocator,
+                candidate_wire,
+                start_byte,
+                start_bit_index,
+                input,
+                commands,
+                wire_state,
+                state.large_window,
+            ) catch |err| switch (err) {
+                // The measure pass already validated this exact plan.
+                error.InvalidBlockPlan => return,
+                else => return err,
+            };
+            std.debug.assert(candidate.bit_count == bits);
+            best_wire.clearRetainingCapacity();
+            try best_wire.appendSlice(allocator, candidate_wire.items);
+            candidate_wire.clearRetainingCapacity();
+            best.* = candidate;
+        }
+    }
 }
 
+/// Returns the exact bit count of the q1 two-pass candidate when it was
+/// measured but not emitted; `considerPlannedMetaBlockCommands` emits it
+/// after the base64-split candidate so ties keep the two-pass wire.
 fn considerRegularMetaBlockCommands(
     allocator: std.mem.Allocator,
     state: *IncrementalPlannedEncoderCodec.State,
@@ -9764,7 +9882,8 @@ fn considerRegularMetaBlockCommands(
     best: *?PlannedMetaBlockCandidate,
     candidate_wire: *std.ArrayList(u8),
     best_wire: *std.ArrayList(u8),
-) Error!void {
+) Error!?usize {
+    var q1_two_pass_bits: ?usize = null;
     if (policy.fragment_variant == .q0 and !state.adaptive_blocks) {
         if (encodeQ0OnePassMetaBlockCandidate(
             allocator,
@@ -9785,7 +9904,7 @@ fn considerRegularMetaBlockCommands(
                 candidate.meta_block,
             );
             state.q0_entropy_state = candidate.next_entropy_state;
-            return;
+            return q1_two_pass_bits;
         } else |err| switch (err) {
             // Compound-dictionary commands retain the general writer and do
             // not perturb q0's learned local-LZ tree state.
@@ -9794,33 +9913,24 @@ fn considerRegularMetaBlockCommands(
         }
     }
     if (policy.fragment_variant == .q1) {
-        if (encodeQ1TwoPassMetaBlockCandidate(
+        // Measure the two-pass wire without emitting it: it lost to the
+        // general writer on every Silesia input, by up to 17% on binary
+        // blocks, which made q1 exceed q0 by up to 14%, so the bytes are
+        // only produced when the candidate actually wins.
+        q1_two_pass_bits = measureQ1TwoPassMetaBlockCandidate(
             allocator,
             candidate_wire,
             start_byte,
             start_bit_index,
             input,
             commands,
-            wire_state,
             state.large_window,
-        )) |candidate| {
-            try retainSmallerMetaBlockCandidate(
-                allocator,
-                best,
-                candidate_wire,
-                best_wire,
-                candidate,
-            );
-
-            // The general writer candidates below also run for q1. The
-            // two-pass writer lost to them on every Silesia input, by up to
-            // 17% on binary blocks, which made q1 exceed q0 by up to 14%.
-        } else |err| switch (err) {
+        ) catch |err| switch (err) {
             // Compound-dictionary command plans and any future command source
             // outside q1's local LZ subset retain the complete general writer.
-            error.InvalidBlockPlan => {},
+            error.InvalidBlockPlan => null,
             else => return err,
-        }
+        };
     }
     const q23_mode: ?Q23EntropyMode = if (policy.quality) |quality| switch (quality) {
         .q2 => .q2_fast,
@@ -9848,7 +9958,7 @@ fn considerRegularMetaBlockCommands(
                 best_wire,
                 candidate,
             );
-            return;
+            return q1_two_pass_bits;
         } else |err| switch (err) {
             // Static/compound dictionary command sources retain the complete
             // general writer and its out-of-window distance handling.
@@ -9884,7 +9994,7 @@ fn considerRegularMetaBlockCommands(
         !policy.split.distance and !policy.split.adaptive_literal and
         !policy.split.adaptive_command and !policy.split.adaptive_distance and
         !policy.font_distance_candidate and !policy.search_distance_parameters)
-        return;
+        return q1_two_pass_bits;
 
     const literal_context_candidate = if (policy.context.literal_contexts)
         if (policy.context.cluster_contexts)
@@ -10078,6 +10188,7 @@ fn considerRegularMetaBlockCommands(
             }
         }
     }
+    return q1_two_pass_bits;
 }
 
 fn plannedPolicySupportsStandardLongDistance(policy: PlannedMetaBlockPolicy) bool {
