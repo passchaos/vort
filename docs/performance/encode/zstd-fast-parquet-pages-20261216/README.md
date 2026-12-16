@@ -157,6 +157,23 @@ MB/s (+0.7%...+1.7%), every optimized run faster; the row-level effect is
 within host noise, so the change is recorded here rather than in the Boltha
 benchmark.
 
+## Adopted: halved fast-parser seed density
+
+The fast parser reseeded the whole dictionary/history window at the parse
+acceleration step before every block. Halving that density
+(`seed_stride_scale = 2`) keeps the same candidate rules but stores half the
+seed positions. Ratio screens on five 200 KB corpora (JSON text, random,
+repeated phrase, source-like text, structured records) measure 15181->15167,
+200015->200015, 88->89, 124->124, and 67657->67581 bytes, so the density cut
+is ratio-neutral to slightly smaller; the Parquet zstd row file stays 29,348
+bytes. Interleaved row pairs: 34.36M-35.92M -> 37.50M-39.45M rows/s
+(+6.3%...+14.8%, every pair faster), and the encoder microbench measures
+826 -> 976 MB/s on the same pages. One archived-wire fixture
+(`dictionary_incremental_exact`) encoded different sequence bits at the same
+length and was regenerated; the complete zstd suite passes 1611/1611,
+`check-wasm` compiles 226/226 steps, the Boltha Debug suite passes 1728/1728,
+and the arrow-rs interop matrix decodes the new frames in both directions.
+
 ## Adopted: packed literal lookup in the Huffman emitter
 
 `emitLongHuffmanStream` (16% of encode self time) read two tables per literal:
