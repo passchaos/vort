@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/verify.py", line 80, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/verify.py", line 74, in main
+    root,manifest,_=unpack(package,temporary,metadata);result=payload(root,manifest,metadata,dependency)
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/verify.py", line 45, in payload
+    result.update(public_verify.verify(c));result.update(timing_verify.verify(c))
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/timing_verify.py", line 73, in verify
+    require(ast.dump(normalized,include_attributes=False)==ast.dump(original,include_attributes=False),'Only two allowed window adapters')
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/archive_io.py", line 6, in require
+    raise ValueError(message)
+ValueError: Only two allowed window adapters

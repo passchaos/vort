@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "/usr/bin/python3",
+    "-B",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/verify.py",
+    "--base-only"
+  ],
+  "codec_processes_launched": 0,
+  "fullgate_examined": false,
+  "returncode": 1,
+  "stderr_sha256": "a09c5097a06ba5dd404a9122adcabbd7a6e373627fdd5989a1043c4fcfdfcde1",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "waited_terminal": true
+}

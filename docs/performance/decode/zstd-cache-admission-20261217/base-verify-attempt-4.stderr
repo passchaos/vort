@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/verify.py", line 80, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/verify.py", line 74, in main
+    root,manifest,_=unpack(package,temporary,metadata);result=payload(root,manifest,metadata,dependency)
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/verify.py", line 45, in payload
+    result.update(public_verify.verify(c));result.update(timing_verify.verify(c))
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/timing_verify.py", line 78, in verify
+    replayed=ns['collect'](plan,frozen,True);require(replayed==result,'Exact original collect replay result')
+  File "sampling.py", line 74, in collect
+  File "sampling.py", line 24, in window
+  File "screen.py", line 67, in verified_child
+ModuleNotFoundError: No module named 'row_config'

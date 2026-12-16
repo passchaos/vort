@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "/usr/bin/python3",
+    "-B",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/pack.py"
+  ],
+  "input_files_after": {
+    "pack.py": "a76813ffc3c80a7693314008c5779fc02e6f75ff0b1c17b22468b03668521d0b",
+    "pilot-dependency.py": "4f116c5d928261401e64f6169b81fed3d25db3be155bcb326d8f95e89503d0ae"
+  },
+  "input_files_before": {
+    "pack.py": "a76813ffc3c80a7693314008c5779fc02e6f75ff0b1c17b22468b03668521d0b",
+    "pilot-dependency.py": "4f116c5d928261401e64f6169b81fed3d25db3be155bcb326d8f95e89503d0ae"
+  },
+  "input_files_equal": true,
+  "native_processes_launched": 0,
+  "returncode": 0,
+  "scope": "docs-only pack; package and supplied canonical archive only",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "17c80069c1125cdabe67ed54ab3bb09cff6c945816371295e96a0b6440b0ac06",
+  "waited_terminal": true
+}

@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/verify.py", line 80, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/verify.py", line 74, in main
+    root,manifest,_=unpack(package,temporary,metadata);result=payload(root,manifest,metadata,dependency)
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/verify.py", line 43, in payload
+    result=producer(c)
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/producer_verify.py", line 18, in verify
+    require(t['recorder_sha256']==c.sha('producer/verify_build.py'),'Producer recorder identity')
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-cache-admission-20261217/archive_io.py", line 6, in require
+    raise ValueError(message)
+ValueError: Producer recorder identity

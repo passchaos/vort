@@ -4,6 +4,60 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd bounded cache admission incomplete pilot, 2026-12-17
+
+The [admission evidence](decode/zstd-cache-admission-20261217/README.md)
+adds an eight-byte capacity hint to the frozen Ring cache. An unknown frame may
+fill the cache while its observed fresh-table budget fits. Crossing the table,
+description or record capacity disables further attempts and discards entries;
+only a successfully verified frame publishes the next hint. A completed blocked
+frame suppresses Ring work in the next frame while required parsing still learns
+its capacity. Fresh occurrences are counted conservatively, including hits.
+The complete workspace remains 56,352 bytes. Small, stateless, dictionary and
+options routes retain their established behavior and do not publish this hint.
+
+Both final ReleaseSafe targets pass 34/34 tests with the same 19 named cache
+contracts. Nine integration contracts pass with a 256 KiB stack cap, and the
+unique ReleaseFast probe builds with 11/11 steps. NCI retains its first six
+stores and subsequent six hits per frame. Dickens and Mozilla perform only
+seven and eight bounded first-frame stores, respectively, followed by zero
+additional Ring lookups or stores in the two checked frames. Full output,
+ordinary Repeat, once-per-frame OOM fallback and error recovery match the
+reference paths. Source, Vail, ELF and immutable inputs remain equal.
+
+The candidate passes 144 fresh public conditions and six fresh short-condition
+checks; a single read-only replay also verifies the 288 original Main/Ring
+controls. Prepared runs always include the native tool's one prime outside
+timing. A short condition uses one iteration, zero warmup and six recorded
+pairs: seven Vort decodes in total. The earlier unprimed description is preserved
+as inert pre-correction metadata and is corrected before any native execution.
+The metadata-only first-frame design was superseded before compilation to avoid
+delayed FSE population; its exact source bytes remain archived.
+
+The sole three-role 14-condition pilot consumes its original budget and returns
+actual exit 2. All 1,260 native attempts pass their guards; 140 complete windows
+and 21 qualifying windows remain. There are no foreign waits, native overlap
+events or external signals. Seven conditions lack the two required qualified
+physical cores: NCI 64 KiB L19 cold, Dickens 1 MiB L3 prepared, SAO full L3 cold
+and prepared, XML full L19 prepared, X-ray 64 KiB L3 prepared, and NCI 1 MiB L19
+prepared short. A single read-only collect reproduces result.json exactly.
+
+Seven completed row estimates meet 0.98x against both controls. NCI 1 MiB L19
+prepared measures 1.049013x Main; Mozilla 1 MiB L3 prepared measures 1.076804x
+Ring and 1.021970x Main. Their retained ratios against pinned default-ASM libzstd
+1.6.0 are 0.898464x and 0.722972x. These are individual completed-row estimates
+on the i7-10700K development host with ReleaseFast Skylake features and a single
+thread. The original algorithm produces no complete contrast GM or CI for the
+incomplete scope. Both adoption gates remain unevaluable; this candidate is not
+adopted and industry leadership remains unproven.
+
+The first two narrow builds returned 33/34 because the lookup-count test included
+predefined, RLE and Repeat calls rejected inside Ring. The corrected Choice
+filters those modes before calling Ring. The exact failed source, executables,
+logs and subsequent passing source are preserved separately. Full-library
+Native/WASI verification is in progress on the admission source; the older
+Medium gate does not validate this candidate.
+
 ## Zstd ring sequence cache interrupted pilot, 2026-12-17
 
 The [ring-cache evidence](decode/zstd-ring-cache-20261217/README.md) preserves
