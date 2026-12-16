@@ -130,7 +130,11 @@ Rejected with evidence: packing the standard writer's literal code tables
 into a `codes | bits << 16` array (the q0/q1 trick) made the encoder slower
 here, 720-725 MB/s -> 684-686 MB/s in every interleaved pair; the extra
 256-entry table build and unpacking cost outweighed the saved load once the
-per-literal call overhead was already small.
+per-literal call overhead was already small. Counting the standard writer's
+literals into a zeroed dense histogram (instead of the sparse seen-bitmap
+collector) also lost every interleaved pair, 1123-1175 MB/s -> 1071-1140
+MB/s; the plain counter increment did not beat the bitmap check on this
+literal mix.
 
 Measured for future work: reusing one `PlannedStreamEncoder` across many
 pages removes the per-encoder allocation churn and moved the microbench
@@ -138,6 +142,28 @@ pages removes the per-encoder allocation churn and moved the microbench
 output), but a lifetime of only two pages (the Boltha row shape) showed no
 gain (1124-1153 MB/s), so this needs caller-level reuse across a whole file
 before it pays off.
+
+## Adopted: shared literal histogram from the q1 two-pass measure
+
+The q1 two-pass measure already collects the block's literal histogram with
+the four-lane collector, and the general writer that follows recounted the
+same literals with the sparse seen-bitmap loop. The measure now fills a
+caller-owned `Q1TwoPassPlan`, and `considerRegularMetaBlockCommands` passes
+`histograms.literals` to the general candidate as
+`CommandPlanEncodeOptions.prepared_literal_histogram`. The plain literal path
+memcpys the dense histogram and builds the alphabet with
+`alphabetFromFrequenciesInto`, which produces exactly the
+(frequency desc, symbol asc) order `sortByFrequencies` normalizes the sparse
+collector to, so the emitted bytes are unchanged (the Parquet Brotli fixture
+keeps SHA-256 `865e3326...` and 32,754 bytes). Split, context, prepared-cache,
+and literal-model paths keep their own collection. Interleaved A/B pairs:
+encoder microbench 1178-1184 MB/s -> 1349-1528 MB/s (+14.0%...+29.2%, every
+optimized run faster), output identical at 23,300 B/iteration. Interleaved
+old/new Boltha row binaries: 36.40M-37.74M -> 40.67M-41.68M rows/s
+(+9.9%...+13.2%, five pairs, every optimized run faster, identical
+32,754-byte files). Scoped `test-br` filters pass 128/128, 55/55, and 25/25;
+the Boltha Debug suite passes 1728/1728; `check-wasm` compiles 226/226 steps
+and the interop matrix stays green.
 
 ## Phase split of the q1 two-pass candidate
 
