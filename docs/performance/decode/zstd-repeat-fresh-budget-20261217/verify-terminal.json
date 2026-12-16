@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "/usr/bin/python3",
+    "-B",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-repeat-fresh-budget-20261217/.build/fresh/package/verify.py",
+    "--package",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-repeat-fresh-budget-20261217/.build/fresh/package",
+    "--output",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-repeat-fresh-budget-20261217/.build/fresh/verification.json"
+  ],
+  "cwd": "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-repeat-fresh-budget-20261217/.build/fresh/package",
+  "decoder_rerun": false,
+  "exit_code": 0,
+  "fresh_standalone": true,
+  "input_sha256_after": {
+    "manifest.json": "d08cba8bf18cfca28e835382aed6790903fc244448ad157807826996852a0599",
+    "raw.tar.xz": "9619f6bfe35b77f382cbe6006884ec22f1ae276b53f8dc5089f4133d77a13336",
+    "verify.py": "5ea9c71534ab728ff4801d7e009d92ac180951ab3eedf77b48bae02f3d4021ea"
+  },
+  "input_sha256_before": {
+    "manifest.json": "d08cba8bf18cfca28e835382aed6790903fc244448ad157807826996852a0599",
+    "raw.tar.xz": "9619f6bfe35b77f382cbe6006884ec22f1ae276b53f8dc5089f4133d77a13336",
+    "verify.py": "5ea9c71534ab728ff4801d7e009d92ac180951ab3eedf77b48bae02f3d4021ea"
+  },
+  "inputs_unchanged": true,
+  "native_execution": false,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "b587205223e176db9cbcdea46449dc7c71f2b61465972b981aeb7ea4ad4219f6"
+}

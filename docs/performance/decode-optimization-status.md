@@ -58,6 +58,17 @@ logs and subsequent passing source are preserved separately. Full-library
 Native/WASI verification is in progress on the admission source; the older
 Medium gate does not validate this candidate.
 
+The [repeated-fresh-key compatibility repro](decode/zstd-repeat-fresh-budget-20261217/README.md)
+preserves a valid 1 MiB frame with sixteen identical fresh descriptions. Pinned
+libzstd 1.6.0 and the frozen admission probe both return the exact reference
+output. All sixteen blocks have the same positive count 1,342 and 64-byte full
+descriptor; a single exact key requires 4,352 table bytes. The archived
+occurrence model exceeds the bounded capacity even though this one key fits.
+The standalone offline verifier checks the exact wire, metadata and original
+decode receipts without launching a decoder. These records support a new
+distinct-key budget experiment; their durations are ineligible and they make
+no measured cache-hit or performance claim.
+
 ## Zstd ring sequence cache interrupted pilot, 2026-12-17
 
 The [ring-cache evidence](decode/zstd-ring-cache-20261217/README.md) preserves
