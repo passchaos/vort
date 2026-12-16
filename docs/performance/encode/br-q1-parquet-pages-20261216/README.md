@@ -147,7 +147,31 @@ Rejected with evidence: widening the fragment parser's match extension from
 sixteen-byte to thirty-two-byte vectors lost every long-run pair,
 1534-1540 MB/s -> 1481-1513 MB/s; unrolling two sixteen-byte compares per
 iteration was inside noise (1490-1504 MB/s base versus 1492-1505 MB/s,
-one pair each way), so the single sixteen-byte loop stays.
+one pair each way), so the single sixteen-byte loop stays. Swapping the
+candidate wire buffers in `retainSmallerMetaBlockCandidate` instead of
+copying the winner violates the warmed-stream retained-capacity contract
+(the incremental tests require exact capacity stability and zero allocation
+on a warmed stream, and the alternating scratch buffer regrew), so the
+copy stays.
+
+## Adopted: histogram-weighted literal bits in the measure
+
+The two-pass size visitor added one code-width lookup per literal byte while
+walking the block, even though `plan.histograms.literals` already holds the
+exact per-symbol counts. The visitor's literal callback is now empty and the
+literal payload bits are added once as
+`sum(frequency * code_width)` over the 256-symbol histogram, with the same
+inactive-symbol rejection (width zero with non-zero frequency). Command,
+distance, extra-bit, and count validation accounting is unchanged, so the
+measured bit count and every emitted byte are identical (the Parquet Brotli
+fixture keeps SHA-256 `865e3326...` and 32,754 bytes). Interleaved long-run
+pairs: 1470-1525 MB/s -> 1585-1632 MB/s (+6.2%...+10.1%, every pair faster),
+output identical at 23,300 B/iteration. Interleaved old/new Boltha row
+binaries: 39.24M-41.49M -> 41.99M-42.19M rows/s (five pairs, every optimized
+run faster, identical 32,754-byte files; one cold first-run pair excluded
+from the ratio). Scoped `test-br` filters pass 128/128, 55/55, 65/65, and
+25/25; `check-wasm` compiles 226/226 steps; the Boltha Debug suite passes
+1728/1728 and the interop matrix stays green.
 
 ## Adopted: shared literal histogram from the q1 two-pass measure
 
