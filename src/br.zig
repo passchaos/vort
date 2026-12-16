@@ -9220,6 +9220,7 @@ const Q1TwoPassPlan = struct {
 };
 
 fn buildQ1TwoPassPlan(
+    comptime with_encoders: bool,
     plan: *Q1TwoPassPlan,
     input: []const u8,
     commands: []const command_plan.Command,
@@ -9235,6 +9236,7 @@ fn buildQ1TwoPassPlan(
     plan.compact_command_lengths = try q1TreeLengths(64, &plan.histograms.commands, &plan.compact_command_alphabet, 15);
     plan.command_lengths = fast_fragment_two_pass.expandCommandLengths(&plan.compact_command_lengths);
     plan.distance_lengths = try q1TreeLengths(64, &plan.histograms.distances, &plan.distance_alphabet, 14);
+    if (!with_encoders) return;
     plan.literal_encoder = if (plan.literal_alphabet.len <= 4)
         huffman.HuffmanTable(256).Encoder{}
     else if (plan.literal_alphabet.len <= 64)
@@ -9297,7 +9299,7 @@ const Q1TwoPassSizeVisitor = struct {
                         return error.InvalidBlockPlan;
                     self.bits += code.bits;
                 } else {
-                    const bits = self.plan.command_encoder.bits[symbol];
+                    const bits = self.plan.command_lengths[symbol];
                     if (bits == 0) return error.InvalidBlockPlan;
                     self.bits += bits;
                 }
@@ -9310,7 +9312,7 @@ const Q1TwoPassSizeVisitor = struct {
                         return error.InvalidBlockPlan;
                     self.bits += code.bits;
                 } else {
-                    const bits = self.plan.distance_encoder.bits[symbol];
+                    const bits = self.plan.distance_lengths[symbol];
                     if (bits == 0) return error.InvalidBlockPlan;
                     self.bits += bits;
                 }
@@ -9343,7 +9345,7 @@ fn measureQ1TwoPassMetaBlockCandidate(
     if (start_bit_index != 0) try bytes.append(allocator, start_byte);
     var writer = BitWriter{ .out = bytes, .bit_index = start_bit_index };
     const start_bit_position = writer.bitPosition();
-    try buildQ1TwoPassPlan(plan, input, commands);
+    try buildQ1TwoPassPlan(false, plan, input, commands);
     try writeQ1TwoPassHeader(allocator, &writer, large_window, input.len, plan);
     const header_bits: usize = @intCast(try bit_count_math.toLocal(writer.bitPosition() - start_bit_position));
     var visitor: Q1TwoPassSizeVisitor = .{ .plan = plan };
@@ -9400,7 +9402,7 @@ fn encodeQ1TwoPassMetaBlockCandidate(
     var writer = BitWriter{ .out = bytes, .bit_index = start_bit_index };
     const start_bit_position = writer.bitPosition();
     var plan: Q1TwoPassPlan = undefined;
-    try buildQ1TwoPassPlan(&plan, input, commands);
+    try buildQ1TwoPassPlan(true, &plan, input, commands);
     try writeQ1TwoPassHeader(allocator, &writer, large_window, input.len, &plan);
     var literal_packed: [256]u32 = undefined;
     for (0..256) |symbol| {
