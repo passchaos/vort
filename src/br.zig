@@ -9319,20 +9319,10 @@ const Q1TwoPassSizeVisitor = struct {
         self.bits += value.extraBits();
     }
 
-    pub fn literals(self: *@This(), bytes: []const u8) Error!void {
-        if (self.plan.literal_alphabet.len <= 1) return;
-        for (bytes) |literal| {
-            if (self.plan.literal_alphabet.len <= 4) {
-                const code = self.plan.literal_alphabet.simpleCode(literal) orelse
-                    return error.InvalidBlockPlan;
-                self.bits += code.bits;
-            } else {
-                const bits = self.plan.literal_encoder.bits[literal];
-                if (bits == 0) return error.InvalidBlockPlan;
-                self.bits += bits;
-            }
-        }
-    }
+    /// The literal payload bits are a histogram-weighted sum of code widths,
+    /// added once after the walk; visiting every literal here would repeat
+    /// the same lookup per byte.
+    pub fn literals(_: *@This(), _: []const u8) Error!void {}
 
     pub fn distance(_: *@This(), _: usize, _: bool) Error!void {}
 };
@@ -9367,6 +9357,27 @@ fn measureQ1TwoPassMetaBlockCandidate(
         walked.explicit_distance_count != plan.histograms.explicit_distance_count)
     {
         return error.InvalidBlockPlan;
+    }
+    // Literal payload bits: the histogram is exact for these commands, so the
+    // per-symbol width times frequency equals the per-literal accounting the
+    // visitor used to repeat for every byte, including the inactive-symbol
+    // rejection.
+    if (plan.literal_alphabet.len > 4) {
+        for (plan.histograms.literals, plan.literal_lengths) |frequency, length| {
+            if (frequency == 0) continue;
+            if (length == 0) return error.InvalidBlockPlan;
+            visitor.bits += @as(usize, frequency) * length;
+        }
+    } else if (plan.literal_alphabet.len > 1) {
+        var widths: [256]u4 = @splat(0);
+        for (plan.literal_alphabet.symbols[0..plan.literal_alphabet.len]) |symbol| {
+            widths[symbol] = plan.literal_alphabet.simpleCode(symbol).?.bits;
+        }
+        for (plan.histograms.literals, widths) |frequency, width| {
+            if (frequency == 0) continue;
+            if (width == 0) return error.InvalidBlockPlan;
+            visitor.bits += @as(usize, frequency) * width;
+        }
     }
     if (builtin.is_test) test_q1_two_pass_writer_hits += 1;
     bytes.clearRetainingCapacity();
