@@ -1,0 +1,17 @@
+test-zstd
++- run test vort-zstd-tests w
+ring differential: stores=4096 evictions=4089 table_wraps=233 description_wraps=513 oracle_relocated_tables=70893792 oracle_relocated_descriptions=3141469 ring_relocated=0
+ring exhaustive: table_starts=49152 descriptor_starts=1024 widths=5,7 max_symbol_scratch=7
+ring_cache_bytes=50432 compact_oracle_bytes=50400 old_cache_bytes=50672 test_diagnostics_bytes=24
+compact_cache_bytes=50432 old_cache_bytes=50672 workspace_bytes=56352
+ring real NCI: forced_LL_OF_ML_wraps=3 prime_fresh=6 warm_hits=12 ordinary_Repeat=2 warm_heap_allocations=0
+failed command: ./experiment/final-baseline/cache/o/49b89f80bafe34fa8ed646f8f0c9794b/vort-zstd-tests --cache-dir=./experiment/final-baseline/cache --seed=0x9a42f34d --listen=-
+
+Build Summary: 5/5 steps succeeded; 28/28 tests passed
+test-zstd success
++- run test vort-zstd-tests 28 pass (28 total) 744ms MaxRSS:12M
+   +- compile test vort-zstd-tests ReleaseSafe x86_64-linux-gnu success 37s MaxRSS:756M
+      +- WriteFile success
+      +- compile obj vort-zstd-huffman-x2 ReleaseSafe x86_64-linux-gnu success 11s MaxRSS:369M
+      +- compile obj vort-zstd-huffman-x2 ReleaseSafe x86_64-linux-gnu (reused)
+

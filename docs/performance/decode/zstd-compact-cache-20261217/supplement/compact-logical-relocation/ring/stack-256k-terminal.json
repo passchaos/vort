@@ -1,0 +1,58 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0,8",
+    "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/final-skylake/cache/o/659a6254d7d4e0c392b298aeaa70a5b4/vort-zstd-tests",
+    "--listen=-"
+  ],
+  "controls_unchanged": true,
+  "exit_code": 0,
+  "release_elf_unchanged": true,
+  "scope": "existing ReleaseSafe Skylake test ELF; complete real 1MiB NCI wrap/warm decode plus SmallLargeSmall/OOM/rawRLE/malformed reuse under a 256KiB Linux main-thread stack cap; no maximum observed stack-depth claim",
+  "selected_indices": [
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "source_digest": "55f8a8a303fcc26e601195fa6b5005fc7d5d2275d416b3a55a940bba346d9681",
+  "source_equal": true,
+  "stack_soft_limit_bytes": 262144,
+  "stderr_sha256": "aee66dd2965e584d3a1c34920b83705be51af9d76aa7f24a853c738d8c5c8a8d",
+  "stdout_sha256": "bc398ee6f1f881cd72db8fc151af327ceb492da737ce9ea5d012e50202df622e",
+  "test_elf_unchanged": true,
+  "tests": [
+    {
+      "flags": 0,
+      "index": 9,
+      "name": "zstd.test.Zstd ring decode cache real NCI forced LL OF ML wraps retain full output and warmed zero allocations",
+      "status": 0
+    },
+    {
+      "flags": 0,
+      "index": 10,
+      "name": "zstd.test.Zstd compact decode cache real NCI keeps six fresh entries and ordinary Repeat",
+      "status": 0
+    },
+    {
+      "flags": 0,
+      "index": 11,
+      "name": "zstd.test.Zstd compact decode cache Small Large Small keeps counters and OOM fallback",
+      "status": 0
+    },
+    {
+      "flags": 0,
+      "index": 12,
+      "name": "zstd.test.Zstd compact decode cache raw and RLE large frames allocate nothing",
+      "status": 0
+    },
+    {
+      "flags": 0,
+      "index": 13,
+      "name": "zstd.test.Zstd compact decode cache preserves malformed frame errors and reuse",
+      "status": 0
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-compact-cache-20261217/verify.py", line 171, in <module>
+    raise SystemExit(main())
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-compact-cache-20261217/verify.py", line 165, in main
+    require(dependency['verification']['fixture_records'] == 108, 'Canonical full fixture scope')
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-compact-cache-20261217/verify.py", line 18, in require
+    raise ValueError(message)
+ValueError: Canonical full fixture scope

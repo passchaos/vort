@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0,8",
+    "zig",
+    "build",
+    "-j2",
+    "test-zstd",
+    "-Dtarget=x86_64-linux-gnu",
+    "-Dcpu=x86_64",
+    "-Doptimize=ReleaseSafe",
+    "-Dzstd-test-filter=decode cache",
+    "--cache-dir",
+    "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/final-baseline/cache",
+    "--global-cache-dir",
+    "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/final-baseline/global",
+    "--summary",
+    "all"
+  ],
+  "dependency_files": 18,
+  "exit_code": 0,
+  "immutable_inputs_equal": true,
+  "source_digest": "55f8a8a303fcc26e601195fa6b5005fc7d5d2275d416b3a55a940bba346d9681",
+  "source_equal": true,
+  "stderr_sha256": "e07b631d4a228a4e9cf794a57c847ea7f543ed3e8d0c9f326b7412d9dc41fabb",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

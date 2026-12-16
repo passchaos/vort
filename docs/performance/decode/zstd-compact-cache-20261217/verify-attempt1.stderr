@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-compact-cache-20261217/verify.py", line 171, in <module>
+    raise SystemExit(main())
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-compact-cache-20261217/verify.py", line 158, in main
+    result = verifier.verify_payload(root, manifest, shared)
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-compact-cache-20261217/verify-compact.py", line 82, in verify_payload
+    require(hashlib.sha256(json.dumps(state['sha256'], sort_keys=True).encode()).hexdigest()
+  File "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-compact-cache-20261217/verify-compact.py", line 15, in require
+    raise ValueError(message)
+ValueError: Source inventory digest mismatch

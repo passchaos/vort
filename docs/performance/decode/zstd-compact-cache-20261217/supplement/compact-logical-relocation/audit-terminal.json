@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "/usr/bin/python3",
+    "-B",
+    "/tmp/vort-zstd-cache-relocation-audit-20261217/audit.py"
+  ],
+  "cpu_affinity": [
+    0
+  ],
+  "exit_code": 0,
+  "native_codec_execution": false,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "e7b0200d5cac14634cd29b5a335d3de733d98ed6b2eebef3ac8e51caab717308",
+  "timing_execution": false
+}

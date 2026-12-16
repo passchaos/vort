@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0,8",
+    "zig",
+    "build",
+    "-j2",
+    "test-zstd",
+    "-Dtarget=x86_64-linux-gnu",
+    "-Dcpu=skylake+pku+sgx",
+    "-Doptimize=ReleaseSafe",
+    "-Dzstd-test-filter=decode cache",
+    "--cache-dir",
+    "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/final-skylake/cache",
+    "--global-cache-dir",
+    "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/final-skylake/global",
+    "--summary",
+    "all"
+  ],
+  "dependency_files": 18,
+  "exit_code": 0,
+  "immutable_inputs_equal": true,
+  "source_digest": "55f8a8a303fcc26e601195fa6b5005fc7d5d2275d416b3a55a940bba346d9681",
+  "source_equal": true,
+  "stderr_sha256": "0500987442bee2bcd2c13a9e658d3a08257dba5fb39dc5fdbd3c2e22d038283d",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

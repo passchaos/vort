@@ -1,0 +1,209 @@
+
+SOURCE src/zstd.zig lines 10485-10493
+10485:     fn sequenceWorkspace(self: *NativeFrameDecoder) ?*SequenceDecodeWorkspace {
+10486:         if (self.sequence_workspace == null) {
+10487:             const workspace = self.allocator.create(SequenceDecodeWorkspace) catch return null;
+10488:             workspace.* = .{};
+10489:             self.sequence_workspace = workspace;
+10490:         }
+10491:         return self.sequence_workspace;
+10492:     }
+10493: 
+
+SOURCE src/zstd.zig lines 13540-13610
+13540:     offset: *usize,
+13541:     output: []u8,
+13542:     written: *usize,
+13543:     decoder: *NativeFrameDecoder,
+13544: ) linksection(reusable_decode_text_section) Error!void {
+13545:     const header = try parseRawOrRleFrameHeaderWithOptions(frame, offset, true);
+13546:     const dictionary_history = try validateNativeDictionary(header, null);
+13547:     const frame_out_start = written.*;
+13548:     if (header.content_size) |size| {
+13549:         const needed = try checkedU64ToUsize(size);
+13550:         if (output.len - written.* < needed) return error.OutputTooSmall;
+13551:     }
+13552:     const frame_output = if (header.content_size) |size| blk: {
+13553:         const frame_end = std.math.add(usize, frame_out_start, try checkedU64ToUsize(size)) catch return error.IntegerOverflow;
+13554:         break :blk output[0..frame_end];
+13555:     } else output;
+13556:     var frame_state: SequenceFrameState = .{};
+13557:     const sequence_cache_kind = decode_cache_choice.frameKind(header.content_size);
+13558:     const use_sequence_cache = sequence_cache_kind != .ordinary;
+13559:     var sequence_workspace: ?*SequenceDecodeWorkspace = if (use_sequence_cache) decoder.sequence_workspace else null;
+13560:     var workspace_attempted = sequence_workspace != null;
+13561:     if (sequence_workspace) |workspace| workspace.sequence.select(sequence_cache_kind);
+13562: 
+13563:     while (true) {
+13564:         if (frame.len - offset.* < 3) return error.TruncatedFrame;
+13565:         const block_header = std.mem.readInt(u24, frame[offset.*..][0..3], .little);
+13566:         offset.* += 3;
+13567:         const last = (block_header & 0x1) != 0;
+13568:         const block_type = (block_header >> 1) & 0x3;
+13569:         const block_len: usize = @intCast(block_header >> 3);
+13570:         try validateBlockSize(header, block_type, block_len);
+13571: 
+13572:         switch (block_type) {
+13573:             0 => {
+13574:                 if (frame.len - offset.* < block_len) return error.TruncatedFrame;
+13575:                 if (output.len - written.* < block_len) return error.OutputTooSmall;
+13576:                 @memcpy(output[written.*..][0..block_len], frame[offset.*..][0..block_len]);
+13577:                 written.* += block_len;
+13578:                 offset.* += block_len;
+13579:             },
+13580:             1 => {
+13581:                 if (frame.len - offset.* < 1) return error.TruncatedFrame;
+13582:                 if (output.len - written.* < block_len) return error.OutputTooSmall;
+13583:                 const byte = frame[offset.*];
+13584:                 offset.* += 1;
+13585:                 @memset(output[written.*..][0..block_len], byte);
+13586:                 written.* += block_len;
+13587:             },
+13588:             2 => {
+13589:                 if (frame.len - offset.* < block_len) return error.TruncatedFrame;
+13590:                 frame_state.retain_sequence_tables = !last and
+13591:                     nextBlockMayUsePreviousSequenceTables(frame, offset.* + block_len);
+13592:                 if (use_sequence_cache and !workspace_attempted) {
+13593:                     workspace_attempted = true;
+13594:                     sequence_workspace = decoder.sequenceWorkspace();
+13595:                     if (sequence_workspace) |workspace| workspace.sequence.select(sequence_cache_kind);
+13596:                 }
+13597:                 if (sequence_workspace) |workspace| {
+13598:                     decodeLiteralOnlyCompressedBlockIntoBufferWithSequenceWorkspaceSelected(
+13599:                         frame[offset.*..][0..block_len],
+13600:                         frame_output,
+13601:                         written,
+13602:                         header.block_size_max,
+13603:                         frame_out_start,
+13604:                         dictionary_history,
+13605:                         &frame_state,
+13606:                         sequence_continuation.forLastBlock(last),
+13607:                         workspace,
+13608:                         header.content_size != null,
+13609:                     ) catch |err| switch (err) {
+13610:                         error.OutputTooSmall => if (header.content_size != null) return error.SizeMismatch else return err,
+
+SOURCE src/zstd.zig lines 13752-13800
+13752:             workspace,
+13753:         )) return;
+13754:     }
+13755:     var prepared_narrow: PreparedNarrowHuffmanLookup = .{};
+13756:     const section = try parseLiteralsSectionWithPreviousTreeAndCache(
+13757:         block,
+13758:         &frame_state.previous_huffman_tree,
+13759:         &workspace.huffman,
+13760:         if (prepare_narrow) &prepared_narrow else null,
+13761:     );
+13762:     if (section.regenerated_size > block_size_max) return error.CorruptFrame;
+13763:     try validateSupportedLiteralSection(section);
+13764:     if (section.sequence_count >= 2 and section.sequence_count <= 256 and
+13765:         !continuation.retainsState() and dictionary_history.len == 0 and
+13766:         (section.kind == .compressed or section.kind == .treeless) and
+13767:         section.huffman_tree.?.max_bit_count > 0 and
+13768:         section.huffman_tree.?.max_bit_count <= NarrowHuffmanLiteralLookup.bit_width and
+13769:         section.sequence_payload_offset < block.len and block[section.sequence_payload_offset] == 0x20)
+13770:     {
+13771:         return decodeSmallHuffmanBlockWithSequenceWorkspace(
+13772:             block,
+13773:             &section,
+13774:             output,
+13775:             written,
+13776:             frame_output_start,
+13777:             frame_state.repeated_offsets,
+13778:             workspace,
+13779:             if (prepared_narrow.complete) &prepared_narrow.table else null,
+13780:         );
+13781:     }
+13782:     if (section.sequence_count != 0) return try decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
+13783:         block,
+13784:         section,
+13785:         output,
+13786:         written,
+13787:         frame_output_start,
+13788:         dictionary_history,
+13789:         frame_state,
+13790:         continuation,
+13791:         workspace,
+13792:         allow_wildcopy,
+13793:     );
+13794:     try expectConsumedBlock(section.sequence_payload_offset, block.len);
+13795:     if (section.regenerated_size >= 16 * 1024 and section.huffman_streams == .four) {
+13796:         if (output.len - written.* < section.regenerated_size) return error.OutputTooSmall;
+13797:         if (try decodeLargeFourStreamHuffman(section, output[written.*..][0..section.regenerated_size])) {
+13798:             written.* += section.regenerated_size;
+13799:             return;
+13800:         }
+
+SOURCE src/zstd.zig lines 16427-16472
+16427: noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
+16428:     block: []const u8,
+16429:     section: LiteralOnlySection,
+16430:     output: []u8,
+16431:     written: *usize,
+16432:     frame_output_start: usize,
+16433:     dictionary_history: []const u8,
+16434:     frame_state: *SequenceFrameState,
+16435:     continuation: sequence_continuation.Context,
+16436:     workspace: *SequenceDecodeWorkspace,
+16437:     comptime allow_wildcopy: bool,
+16438: ) linksection(reusable_decode_text_section) Error!void {
+16439:     if (frame_output_start > written.*) return error.CorruptFrame;
+16440:     const description_start = section.sequence_payload_offset;
+16441:     if (section.sequence_count == 1 and
+16442:         description_start < block.len and
+16443:         sequence_predefined.isModeByte(block[description_start]))
+16444:     {
+16445:         return try decodeSinglePredefinedSequence(
+16446:             block,
+16447:             section,
+16448:             description_start + 1,
+16449:             output,
+16450:             written,
+16451:             frame_output_start,
+16452:             dictionary_history,
+16453:             frame_state,
+16454:             continuation,
+16455:         );
+16456:     }
+16457: 
+16458:     var offset = description_start;
+16459:     var spec: SequenceModeSpec = undefined;
+16460:     if (workspace.sequence.findInto(&spec, block, description_start, section.sequence_count) != null) {
+16461:         offset = block.len;
+16462:     } else {
+16463:         try parseSequenceModeSpecInto(&spec, block, &offset, section.sequence_count);
+16464:         const has_repeat = spec.ll_mode == .repeat or spec.of_mode == .repeat or spec.ml_mode == .repeat;
+16465:         if (has_repeat) spec = try resolveSequenceModeSpec(spec, frame_state.previous_tables);
+16466:         if (!has_repeat)
+16467:             workspace.sequence.store(block, description_start, section.sequence_count, &spec);
+16468:     }
+16469:     try expectConsumedBlock(offset, block.len);
+16470:     const bit_reader = try ReverseBitReader.init(block[spec.bitstream_offset..]);
+16471: 
+16472:     if (comptime allow_wildcopy) {
+
+SOURCE src/zstd.zig lines 51116-51139
+51116: /// A terminal block can borrow its resolved offset table until execution ends;
+51117: /// it does not need to copy the cached table or retain it as continuation state.
+51118: noinline fn decodeSmallHuffmanBlockWithSequenceWorkspace(
+51119:     block: []const u8,
+51120:     section: *const LiteralOnlySection,
+51121:     output: []u8,
+51122:     written: *usize,
+51123:     frame_output_start: usize,
+51124:     repeated_offsets: [3]usize,
+51125:     workspace: *SequenceDecodeWorkspace,
+51126:     prepared_lookup: ?*const NarrowHuffmanLiteralLookup,
+51127: ) linksection(small_sequence_decode_text_section) Error!void {
+51128:     const description_start = section.sequence_payload_offset;
+51129:     if (workspace.sequence.find(block, description_start, section.sequence_count)) |cached| {
+51130:         return decodePredefinedOffsetFsePredefinedHuffmanPrepared(block, section, description_start + cached.description_len, &cached.spec.offset_fse, output, written, frame_output_start, repeated_offsets, null, prepared_lookup, true);
+51131:     }
+51132:     var spec: SequenceModeSpec = undefined;
+51133:     var offset = description_start;
+51134:     try parseSequenceModeSpecInto(&spec, block, &offset, section.sequence_count);
+51135:     workspace.sequence.store(block, description_start, section.sequence_count, &spec);
+51136:     return decodePredefinedOffsetFsePredefinedHuffmanPrepared(block, section, spec.bitstream_offset, &spec.offset_fse, output, written, frame_output_start, repeated_offsets, null, prepared_lookup, true);
+51137: }
+51138: 
+51139: const decodePredefinedOffsetFsePredefinedHuffmanPrepared = if (builtin.target.ofmt == .wasm)

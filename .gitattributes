@@ -15,3 +15,7 @@ src/br/encoder/literal_model/testdata/*.plain binary
 
 # Original objdump output retains exact trailing bytes and archived checksums.
 /docs/performance/decode/zstd-huffman-five-pointer-cg-20261214/decoded/*.asm binary
+
+# Frozen cache audit logs and source excerpts retain original whitespace.
+/docs/performance/decode/zstd-compact-cache-20261217/supplement/compact-logical-relocation/ring/*-stderr binary
+/docs/performance/decode/zstd-compact-cache-20261217/supplement/compact-logical-relocation/source/workspace-caller-excerpts.txt binary

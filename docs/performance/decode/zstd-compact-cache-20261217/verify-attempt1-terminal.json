@@ -1,0 +1,25 @@
+{
+  "action": "verify",
+  "argv": [
+    "/usr/bin/python3",
+    "-B",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-compact-cache-20261217/verify.py",
+    "--package",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-compact-cache-20261217",
+    "--scratch",
+    "/tmp"
+  ],
+  "codec_samples_launched": 0,
+  "cpu_affinity": [
+    0
+  ],
+  "external_signals_sent": 0,
+  "native_processes_launched": 0,
+  "recorder_sha256": "ea9a251a63dda02ba1798fa943e5bbab65c84f2c3052a0e07c85c0b616468108",
+  "returncode": 1,
+  "schema": "vort.compact-cache-offline-terminal.v1",
+  "script_sha256": "c45c6392c014b04131667d1f5d092b769c651441d3b1edd00dbb0a08fa4b015a",
+  "stderr_sha256": "0e7115ddf2acdcf94ea7869c2bccbf6bd5508fc9d5dabec05de30ffbbf8711fd",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "waited_terminal": true
+}

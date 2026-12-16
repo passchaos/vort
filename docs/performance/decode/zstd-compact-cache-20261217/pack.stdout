@@ -1,0 +1,1 @@
+{"archive": {"bytes": 7206852, "sha256": "f03375f2fc6b088cd3342fba0bb6ddc626099b9aca9b5fd5af2ae219104e8801"}, "indexed_members": 499, "local_blob_bytes": 43666383, "local_blobs": 498, "logical_files": 710, "packed": true, "regular_tar_members": 500, "scratch_whole": "/tmp/vort-compact-delta-f03375f2fc6b.tar.xz", "shared_blobs": 3596}

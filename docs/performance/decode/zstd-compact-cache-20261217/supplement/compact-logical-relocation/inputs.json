@@ -1,0 +1,107 @@
+{
+  "config": {
+    "children": 3,
+    "cpu": 11,
+    "iterations": {
+      "1048576": 20,
+      "65536": 100,
+      "full": 1
+    },
+    "lifecycles": [
+      "cold",
+      "prepared"
+    ],
+    "rounds": 6,
+    "sizes": [
+      "65536",
+      "1048576",
+      "full"
+    ],
+    "target_cpu": "skylake+pku+sgx",
+    "warmup": 2
+  },
+  "fixtures": [
+    {
+      "codec": "zstd",
+      "encoded_bytes": 70518,
+      "encoded_input_path": "/home/passchaos/project-z/.vort-zstd-frozen-fixtures-20261216/fixtures/nci.1048576.zstd.19.wire",
+      "encoded_sha256": "52ed7ac2f3989673dba5116890c7b13ee07a0eef93cb0cb005ddd24a16a80e6c",
+      "generator": {
+        "api": "ZSTD_compress",
+        "level": 19,
+        "version": "1.6.0"
+      },
+      "input_bytes": 1048576,
+      "input_first_byte": 49,
+      "input_path": "/home/passchaos/project-z/.vort-zstd-frozen-fixtures-20261216/fixtures/nci.1048576.plain",
+      "input_sha256": "3d234780bf0ef1a8f13459589904c5f6b0abe8da8c3e2119f20201c6bea6010d",
+      "key": "zstd/nci/1048576/19",
+      "level": 19,
+      "name": "nci",
+      "scope": "silesia",
+      "size": "1048576"
+    },
+    {
+      "codec": "zstd",
+      "encoded_bytes": 372119,
+      "encoded_input_path": "/home/passchaos/project-z/.vort-zstd-frozen-fixtures-20261216/fixtures/dickens.1048576.zstd.3.wire",
+      "encoded_sha256": "63a08d72c5939521c35592fed3e28b1be9c93fd8a8d5769f1efe46960e3941e7",
+      "generator": {
+        "api": "ZSTD_compress",
+        "level": 3,
+        "version": "1.6.0"
+      },
+      "input_bytes": 1048576,
+      "input_first_byte": 42,
+      "input_path": "/home/passchaos/project-z/.vort-zstd-frozen-fixtures-20261216/fixtures/dickens.1048576.plain",
+      "input_sha256": "afd479dd0e0339643530bf4ee3d10423265c515a06e7994bbe26ccba39aea9ab",
+      "key": "zstd/dickens/1048576/3",
+      "level": 3,
+      "name": "dickens",
+      "scope": "silesia",
+      "size": "1048576"
+    },
+    {
+      "codec": "zstd",
+      "encoded_bytes": 656529,
+      "encoded_input_path": "/home/passchaos/project-z/.vort-zstd-frozen-fixtures-20261216/fixtures/mozilla.1048576.zstd.3.wire",
+      "encoded_sha256": "7b9c06a9a419ed0171ad4e2876d4083ea8635c0ab910b02a5e7368282440599a",
+      "generator": {
+        "api": "ZSTD_compress",
+        "level": 3,
+        "version": "1.6.0"
+      },
+      "input_bytes": 1048576,
+      "input_first_byte": 109,
+      "input_path": "/home/passchaos/project-z/.vort-zstd-frozen-fixtures-20261216/fixtures/mozilla.1048576.plain",
+      "input_sha256": "d307112d2151eef3c035e308b0478e831f6039bdd9770bb753207b02e1fd579d",
+      "key": "zstd/mozilla/1048576/3",
+      "level": 3,
+      "name": "mozilla",
+      "scope": "silesia",
+      "size": "1048576"
+    },
+    {
+      "codec": "zstd",
+      "encoded_bytes": 5527504,
+      "encoded_input_path": "/home/passchaos/project-z/.vort-zstd-frozen-fixtures-20261216/fixtures/sao.full.zstd.3.wire",
+      "encoded_sha256": "ec78b8b8e9b0beb9c61083f508f10a193555e99fc77e87b137434892eb47d9f8",
+      "generator": {
+        "api": "ZSTD_compress",
+        "level": 3,
+        "version": "1.6.0"
+      },
+      "input_bytes": 7251944,
+      "input_first_byte": 0,
+      "input_path": "/home/passchaos/project-z/.vort-zstd-frozen-fixtures-20261216/fixtures/sao.full.plain",
+      "input_sha256": "c2d0ea2cc59d4c21b7fe43a71499342a00cbe530a1d5548770e91ecd6214adcc",
+      "key": "zstd/sao/full/3",
+      "level": 3,
+      "name": "sao",
+      "scope": "silesia",
+      "size": "full"
+    }
+  ],
+  "original_manifest_path": "/tmp/vort-zstd-compact-cache-pilot-20261216/native-frozen.json",
+  "original_manifest_sha256": "de729edc223893a2c3feca0328c9d8c9c2ff85499caf6fad15434f4f10ccca51"
+}

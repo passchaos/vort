@@ -1,0 +1,11 @@
+{
+  "deterministic_metadata_replay_exit_code": 0,
+  "deterministic_metadata_replay_stdout_sha256": "e7b0200d5cac14634cd29b5a335d3de733d98ed6b2eebef3ac8e51caab717308",
+  "independent_ring_differential_receipts_checked": 2,
+  "independent_ring_terminal_receipts_checked": 4,
+  "native_codec_execution": false,
+  "original_census_prefix_rows_exactly_agreed": 322,
+  "performance_claim": false,
+  "schema": "vort.compact12-relocation-audit-verification.v1",
+  "timing_execution": false
+}

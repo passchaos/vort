@@ -1,0 +1,213 @@
+{
+  "native_execution_by_this_audit": false,
+  "performance_claim": false,
+  "receipts": [
+    {
+      "differential_counts": {
+        "description_wraps": 513,
+        "evictions": 4089,
+        "oracle_relocated_descriptions": 3141469,
+        "oracle_relocated_tables": 70893792,
+        "ring_relocated": 0,
+        "stores": 4096,
+        "table_wraps": 233
+      },
+      "differential_receipt_line_3": "ring differential: stores=4096 evictions=4089 table_wraps=233 description_wraps=513 oracle_relocated_tables=70893792 oracle_relocated_descriptions=3141469 ring_relocated=0",
+      "exit_code": 0,
+      "original_path": "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/final-baseline/terminal.json",
+      "sha256": "975ca0341baa4e4098d226a0debfec18806a0f47b22fc5dc76f7f6708159f5f7",
+      "source_after_sha256": "63876f2c243d47653e55262326c9e548aeaf8faca13d829db1d0018ca48851d5",
+      "source_before_sha256": "63876f2c243d47653e55262326c9e548aeaf8faca13d829db1d0018ca48851d5",
+      "source_digest": "55f8a8a303fcc26e601195fa6b5005fc7d5d2275d416b3a55a940bba346d9681",
+      "stderr_path": "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/final-baseline/stderr",
+      "stderr_sha256": "e07b631d4a228a4e9cf794a57c847ea7f543ed3e8d0c9f326b7412d9dc41fabb",
+      "terminal": {
+        "argv": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "build",
+          "-j2",
+          "test-zstd",
+          "-Dtarget=x86_64-linux-gnu",
+          "-Dcpu=x86_64",
+          "-Doptimize=ReleaseSafe",
+          "-Dzstd-test-filter=decode cache",
+          "--cache-dir",
+          "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/final-baseline/cache",
+          "--global-cache-dir",
+          "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/final-baseline/global",
+          "--summary",
+          "all"
+        ],
+        "dependency_files": 18,
+        "exit_code": 0,
+        "immutable_inputs_equal": true,
+        "source_digest": "55f8a8a303fcc26e601195fa6b5005fc7d5d2275d416b3a55a940bba346d9681",
+        "source_equal": true,
+        "stderr_sha256": "e07b631d4a228a4e9cf794a57c847ea7f543ed3e8d0c9f326b7412d9dc41fabb",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "differential_counts": {
+        "description_wraps": 513,
+        "evictions": 4089,
+        "oracle_relocated_descriptions": 3141469,
+        "oracle_relocated_tables": 70893792,
+        "ring_relocated": 0,
+        "stores": 4096,
+        "table_wraps": 233
+      },
+      "differential_receipt_line_3": "ring differential: stores=4096 evictions=4089 table_wraps=233 description_wraps=513 oracle_relocated_tables=70893792 oracle_relocated_descriptions=3141469 ring_relocated=0",
+      "exit_code": 0,
+      "original_path": "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/final-skylake/terminal.json",
+      "sha256": "20cc57723263d5821ce182ad8d413e9943062ccf1353371b72f225831468df0b",
+      "source_after_sha256": "63876f2c243d47653e55262326c9e548aeaf8faca13d829db1d0018ca48851d5",
+      "source_before_sha256": "63876f2c243d47653e55262326c9e548aeaf8faca13d829db1d0018ca48851d5",
+      "source_digest": "55f8a8a303fcc26e601195fa6b5005fc7d5d2275d416b3a55a940bba346d9681",
+      "stderr_path": "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/final-skylake/stderr",
+      "stderr_sha256": "0500987442bee2bcd2c13a9e658d3a08257dba5fb39dc5fdbd3c2e22d038283d",
+      "terminal": {
+        "argv": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "build",
+          "-j2",
+          "test-zstd",
+          "-Dtarget=x86_64-linux-gnu",
+          "-Dcpu=skylake+pku+sgx",
+          "-Doptimize=ReleaseSafe",
+          "-Dzstd-test-filter=decode cache",
+          "--cache-dir",
+          "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/final-skylake/cache",
+          "--global-cache-dir",
+          "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/final-skylake/global",
+          "--summary",
+          "all"
+        ],
+        "dependency_files": 18,
+        "exit_code": 0,
+        "immutable_inputs_equal": true,
+        "source_digest": "55f8a8a303fcc26e601195fa6b5005fc7d5d2275d416b3a55a940bba346d9681",
+        "source_equal": true,
+        "stderr_sha256": "0500987442bee2bcd2c13a9e658d3a08257dba5fb39dc5fdbd3c2e22d038283d",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "exit_code": 0,
+      "original_path": "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/release/terminal.json",
+      "sha256": "00baadea46e644f052763876bb3408a5943d32d5ef4880dbd9d23955eb221d23",
+      "source_digest": "55f8a8a303fcc26e601195fa6b5005fc7d5d2275d416b3a55a940bba346d9681",
+      "terminal": {
+        "argv": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "build",
+          "-j2",
+          "build-decode-compare",
+          "-Dtarget=x86_64-linux-gnu",
+          "-Dcpu=skylake+pku+sgx",
+          "-Doptimize=ReleaseFast",
+          "--cache-dir",
+          "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/release/cache",
+          "--global-cache-dir",
+          "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/release/global",
+          "--summary",
+          "all",
+          "--prefix",
+          "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/release/install"
+        ],
+        "dependency_files": 18,
+        "elf": {
+          "bytes": 10257152,
+          "path": "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/release/install/bin/vort-decode-compare",
+          "sha256": "d78607bfd69bc27be25de86b883863a0b59415dd9a46c569c64d52bb2bc9a24e"
+        },
+        "exit_code": 0,
+        "immutable_inputs_equal": true,
+        "source_digest": "55f8a8a303fcc26e601195fa6b5005fc7d5d2275d416b3a55a940bba346d9681",
+        "source_equal": true,
+        "stderr_sha256": "c8f7a1bc9e285303fc51c8a546516fba60f3430e758184bf5cadba02f59eacf6",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "exit_code": 0,
+      "original_path": "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/stack-256k/terminal.json",
+      "sha256": "0b75dc9e5ef198f48f380864197c1324c1f042d6a957519c0c27642493d575a5",
+      "source_digest": "55f8a8a303fcc26e601195fa6b5005fc7d5d2275d416b3a55a940bba346d9681",
+      "terminal": {
+        "argv": [
+          "taskset",
+          "-c",
+          "0,8",
+          "/home/passchaos/project-z/vort-zstd-ring-cache-20261217/experiment/final-skylake/cache/o/659a6254d7d4e0c392b298aeaa70a5b4/vort-zstd-tests",
+          "--listen=-"
+        ],
+        "controls_unchanged": true,
+        "exit_code": 0,
+        "release_elf_unchanged": true,
+        "scope": "existing ReleaseSafe Skylake test ELF; complete real 1MiB NCI wrap/warm decode plus SmallLargeSmall/OOM/rawRLE/malformed reuse under a 256KiB Linux main-thread stack cap; no maximum observed stack-depth claim",
+        "selected_indices": [
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "source_digest": "55f8a8a303fcc26e601195fa6b5005fc7d5d2275d416b3a55a940bba346d9681",
+        "source_equal": true,
+        "stack_soft_limit_bytes": 262144,
+        "stderr_sha256": "aee66dd2965e584d3a1c34920b83705be51af9d76aa7f24a853c738d8c5c8a8d",
+        "stdout_sha256": "bc398ee6f1f881cd72db8fc151af327ceb492da737ce9ea5d012e50202df622e",
+        "test_elf_unchanged": true,
+        "tests": [
+          {
+            "flags": 0,
+            "index": 9,
+            "name": "zstd.test.Zstd ring decode cache real NCI forced LL OF ML wraps retain full output and warmed zero allocations",
+            "status": 0
+          },
+          {
+            "flags": 0,
+            "index": 10,
+            "name": "zstd.test.Zstd compact decode cache real NCI keeps six fresh entries and ordinary Repeat",
+            "status": 0
+          },
+          {
+            "flags": 0,
+            "index": 11,
+            "name": "zstd.test.Zstd compact decode cache Small Large Small keeps counters and OOM fallback",
+            "status": 0
+          },
+          {
+            "flags": 0,
+            "index": 12,
+            "name": "zstd.test.Zstd compact decode cache raw and RLE large frames allocate nothing",
+            "status": 0
+          },
+          {
+            "flags": 0,
+            "index": 13,
+            "name": "zstd.test.Zstd compact decode cache preserves malformed frame errors and reuse",
+            "status": 0
+          }
+        ]
+      }
+    }
+  ],
+  "scope": "Independent existing correctness/build/256KiB-stack receipts; not a performance measurement or a result of this metadata simulator",
+  "source_digest": "55f8a8a303fcc26e601195fa6b5005fc7d5d2275d416b3a55a940bba346d9681",
+  "source_root": "/home/passchaos/project-z/vort-zstd-ring-cache-20261217",
+  "source_sha256": {
+    "src/zstd/sequence/ring_decode_cache.zig": "190762b34c209b2170f8c4e3cb9c9da10a8f25ad22d1feae94c6fefc11d2bb05",
+    "src/zstd/sequence/ring_decode_cache_tests.zig": "136d6a75c8cf372e977ee73b8772facf18322bac17c0e742b59d5565b6eda0e0"
+  }
+}
