@@ -232,6 +232,19 @@ long-run pairs (40,960 iterations): 1501-1532 MB/s -> 1517-1551 MB/s
 25/25; `check-wasm` compiles 226/226 steps; the Boltha Debug suite passes
 1728/1728 and the interop matrix stays green.
 
+## Adopted: reassociated fragment hash multiply
+
+`hashAt` shifted the assembled anchor word left before multiplying by the
+mix constant. Because `(value << shift) *% mul == value *% (mul << shift)`
+modulo 2^64, the shifted constant is loop-invariant and the parser now pays
+one multiply per position without the per-position shift; hash values, table
+slots, and emitted bytes are identical (the Parquet Brotli fixture keeps
+SHA-256 `865e3326...` and 32,754 bytes). Interleaved long-run pairs:
+1703-1756 MB/s -> 1736-1770 MB/s (+0.4%...+2.3%, six of six pairs faster,
+mean about +1.1%). Scoped `test-br` filters pass 128/128, 55/55, 25/25, and
+65/65; `check-wasm` compiles 226/226 steps; the Boltha Debug suite passes
+1728/1728 and the interop matrix stays green.
+
 ## Adopted: eight-lane q1 literal histogram
 
 The q1 two-pass collector counted literals in four lanes; the zstd literal
