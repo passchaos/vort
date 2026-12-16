@@ -4,6 +4,19 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd constant-time Wide admission screen, 2026-12-16
+
+The [four-role comparison](decode/zstd-wide-constant-time-20261216/README.md)
+replaces the outlined proof's table scan with parsed width metadata.
+All 144 public conditions and both 13-test ReleaseSafe suites pass.
+The replay retains 39 attempted windows, 624 children and 13 qualified
+windows. Mozilla full L3 prepared has one qualified core. The completed
+SAO rows reach 1.196266x cold and 1.200257x prepared over the rebased Medium
+baseline, and 1.007770x and 1.010919x over the exact-scan Wide owner in the
+same screen. The constant-time image reaches 78.05% and 78.11% of pinned
+libzstd 1.6.0 on those rows. Cold SAO misses 1.20x and the incomplete
+Mozilla control prevents an aggregate gate result.
+
 ## Zstd Wide independent nonterminal owner, 2026-12-16
 
 The [outlined four-role screen](decode/zstd-wide-outlined-20261216/README.md)
