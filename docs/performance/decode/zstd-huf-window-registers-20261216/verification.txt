@@ -1,0 +1,6 @@
+Prototype archive replay: actual exit_code=0
+382 indexed archive members verified
+288 public raw reports replayed
+Four linked entry and post-guard witnesses verified
+228 width9 entries per Vort decode in both images
+No timing artifacts; timing_eligible=false; adopted=false

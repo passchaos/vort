@@ -4,6 +4,22 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd width9 complete-window register prototype, 2026-12-16
+
+The [unmeasured register prototype](decode/zstd-huf-window-registers-20261216/README.md)
+owns the complete four-stream 12-symbol window, retaining the 241-bit and
+12-byte guards and the frozen scalar fallback. Both BMI2 and generic x86_64
+named contract suites pass. Two new ReleaseFast probes pass all 144 public
+conditions each, and offline replay verifies 382 archive members and 288
+reports. Four actual GDB runs show 228 native entries per SAO full L3 decode,
+matching the old cursor owner, with a post-guard body witness.
+
+The repeated loop has 425 instructions versus the earlier cursor report's
+401 and no explicit stack-address operands. No throughput result is available.
+The prepared three-role pilot compares registers/cursor and registers/current
+Medium separately, with all controls, attempted windows and terminal statuses.
+The prototype remains unmerged and all public/GDB durations stay ineligible.
+
 ## Zstd Generic metadata complete timing, 2026-12-16
 
 The [complete three-role comparison](decode/zstd-generic-metadata-20261216/README.md)

@@ -1,0 +1,9 @@
+{
+  "adopted": false,
+  "archive_bytes": 5170412,
+  "archive_sha256": "774b9617aedfdf67f7c6be3e9ff9e7a7460ebf9800b630518ea20a230108147d",
+  "files": 382,
+  "schema": "vort.huf-window-registers-prototype-archive.v1",
+  "scope": "prototype source, native/fallback tests, public validation, linked entries and unexecuted pilot",
+  "timing_eligible": false
+}
