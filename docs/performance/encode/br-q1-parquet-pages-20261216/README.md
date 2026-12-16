@@ -143,6 +143,12 @@ output), but a lifetime of only two pages (the Boltha row shape) showed no
 gain (1124-1153 MB/s), so this needs caller-level reuse across a whole file
 before it pays off.
 
+Rejected with evidence: widening the fragment parser's match extension from
+sixteen-byte to thirty-two-byte vectors lost every long-run pair,
+1534-1540 MB/s -> 1481-1513 MB/s; unrolling two sixteen-byte compares per
+iteration was inside noise (1490-1504 MB/s base versus 1492-1505 MB/s,
+one pair each way), so the single sixteen-byte loop stays.
+
 ## Adopted: shared literal histogram from the q1 two-pass measure
 
 The q1 two-pass measure already collects the block's literal histogram with
