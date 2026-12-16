@@ -157,7 +157,10 @@ eight-byte read was inside noise (832-836 MB/s base versus 829-833 MB/s
 candidate); the seed loop is store-bound, not load-bound. Fusing the zstd
 literal gather with its eight-lane frequency count also lost every pair
 (815-819 MB/s -> 810-817 MB/s); the separate count pass runs from a hot L1
-buffer and beats sharing the copy loop's critical path.
+buffer and beats sharing the copy loop's critical path. Making the q1
+literal reservoir store one word per literal instead of one per completed
+thirty-two-bit group lost every pair as well (1762-1785 MB/s ->
+1612-1623 MB/s): the extra store traffic outweighed the removed branch.
 
 ## Adopted: histogram-weighted literal bits in the measure
 

@@ -189,8 +189,14 @@ and keeps the byte loop only for the final remainder. Match lengths are
 identical, so the compressed block is unchanged (the Parquet Snappy file
 keeps SHA-256 `0e72d2ec...` and 55,063 bytes). Interleaved A/B pairs on the
 Boltha Snappy row write: 52.63M-55.00M -> 57.79M-63.48M rows/s
-(+9.8%...+15.4%), every optimized run faster. `zig test src/snappy.zig`
-passes 76/76.
+(+9.8%...+15.4%), every optimized run faster. The raw block encoder also
+reserved Snappy's official worst-case bound (32 + n + n/6) once instead of
+growing the output list through the emit loops; long-run A/B pairs
+(163,840 iterations) measure 720-826 MB/s -> 784-862 MB/s (+4.4%...+10.2%,
+every pair faster) with identical block bytes. A reusable `snappy.Encoder`
+was screened and rejected: keeping the hash table across calls was 3-4%
+slower than the one-shot API on this fixture, so the per-call table stays.
+`zig test src/snappy.zig` passes 76/76.
 
 ## Reproduction
 

@@ -10,6 +10,13 @@ differing-byte mask) and keeps the byte loop only for the remainder. Match
 lengths are identical, so the emitted block is unchanged (the Parquet
 LZ4_RAW file keeps SHA-256 `d76e9285...` and 55,366 bytes).
 
+Screened on the same fixture: replacing the parser's four byte comparisons
+with one unaligned u32 load per side lost every pair (1467-1487 MB/s ->
+1399-1455 MB/s; LLVM already merges the byte compares), and a preset sweep
+(depth 1/2/4, acceleration 1/2/3) found no faster point than the current
+depth 2, acceleration 2 (depth 2 acceleration 1 was 2.5x slower, depth 2
+acceleration 3 was 1-2% slower with 0.02% smaller output).
+
 Interleaved A/B pairs with the Boltha LZ4 preset (`chain_depth = 2`,
 `acceleration = 2`):
 
