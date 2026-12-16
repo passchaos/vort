@@ -116,7 +116,10 @@ fn hashAt(input: []const u8, position: usize, anchor_len: usize, table_bits: u6)
     if (anchor_len >= 5) value |= @as(u64, input[position + 4]) << 32;
     if (anchor_len == 6) value |= @as(u64, input[position + 5]) << 40;
     const shift: u6 = @intCast((8 - anchor_len) * 8);
-    const mixed = (value << shift) *% hash_mul;
+    // (value << shift) *% mul equals value *% (mul << shift) modulo 2^64,
+    // and the shifted constant is loop-invariant, so the hot loop pays one
+    // multiply without the per-position shift.
+    const mixed = value *% (hash_mul << shift);
     const final_shift: u6 = @intCast(@as(usize, 64) - table_bits);
     return @intCast(mixed >> final_shift);
 }
