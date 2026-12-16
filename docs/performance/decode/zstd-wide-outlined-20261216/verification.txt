@@ -1,0 +1,7 @@
+Fresh extraction and all member SHA256 checks: PASS
+Four-role replay: matched original exit 2
+current verified 144 public conditions
+composition verified 144 public conditions
+wide_inline verified 144 public conditions
+outlined verified 144 public conditions
+{'complete': False, 'attempted_windows': 79, 'qualified_windows': 12, 'children': 1264}

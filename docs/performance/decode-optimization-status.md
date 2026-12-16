@@ -4,6 +4,19 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Wide independent nonterminal owner, 2026-12-16
+
+The [outlined four-role screen](decode/zstd-wide-outlined-20261216/README.md)
+preserves the checked Wide bodies' normalized instructions and modulo-64
+positions. GDB confirms all 109 SAO Wide blocks use the proved owner and
+X-ray uses the checked owner. Four images pass 144 public conditions each.
+
+The replayable timing capture has 79 attempted windows and 12 qualified
+windows. NCI cold and X-ray prepared each have one qualified window
+instead of two, so the full screen stays incomplete. The completed
+SAO rows reach 1.185947x cold and 1.193637x prepared against baseline,
+below the 1.20x repair requirement. Interrupted attempts remain separate.
+
 ## Zstd Generic metadata-first admission, 2026-12-16
 
 The [Generic wire study](decode/zstd-generic-metadata-20261216/README.md)
