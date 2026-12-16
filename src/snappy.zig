@@ -224,6 +224,11 @@ fn encodeBlockAppendWithTable(allocator: std.mem.Allocator, out: *std.ArrayList(
     }
 
     if (table.len < hash_table_len) return error.InputTooSmall;
+    // Snappy's official worst case (32 + n + n/6) fits the whole block, so
+    // one reservation keeps the emit loops free of growth reallocations.
+    const bound = std.math.add(usize, 32, input.len) catch return error.OutputLimitExceeded;
+    const worst = std.math.add(usize, bound, input.len / 6) catch return error.OutputLimitExceeded;
+    try out.ensureUnusedCapacity(allocator, worst);
     @memset(table, invalid_pos);
 
     var ip: usize = 0;
