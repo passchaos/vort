@@ -4,6 +4,34 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Medium expanded current-source matrix, 2026-12-16
+
+The [expanded current-source matrix](decode/zstd-medium-adoption-20261216/README.md)
+finishes with actual exit 2 and is **not adopted**. It retains all 717 complete
+windows and 4,302 timing children. Of the fixed 144 rows, 139 have two qualified
+windows on distinct physical cores; five remain incomplete under the original
+SMT and completion-epoch budgets.
+
+NCI 64 KiB L19 reaches 1.201448x cold and 1.224494x prepared. The target GM is
+1.212916x with conditional 95% interval [1.209693, 1.215929], passing its declared
+target gate. MR 64 KiB L19 cold reaches 0.979177x and OSDB full L19 cold reaches
+0.970945x, both below the 0.98x aggregate control floor. The original algorithm
+does not compute a whole-matrix GM or CI for an incomplete result.
+
+This current-source rejection is the adoption decision for the Medium slice.
+The earlier two-window confirmation remains historical evidence, including
+its positive results. Matching all 49 allocated ELF sections and four load
+layouts between the current and earlier images does not override the current
+negative observations. Both NCI targets still trail pinned default-ASM
+libzstd 1.6.0: 0.765956x cold and 0.911743x prepared.
+
+The original full ReleaseSafe `test check check-wasm` gate remains unreturned
+on handle 13147; no successful full-gate result is claimed. Preserve the raw
+attempts and unchanged statistical rules. Huffman whole-window and active-table
+publication prototypes require separate comparisons before any production
+adoption.
+
+
 ## Zstd width9 complete-window register prototype, 2026-12-16
 
 The [unmeasured register prototype](decode/zstd-huf-window-registers-20261216/README.md)

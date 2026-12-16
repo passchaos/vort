@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "/usr/bin/python3",
+    "-B",
+    "/home/passchaos/project-z/vort-zstd-generic-admission-20261216/docs/performance/decode/zstd-medium-adoption-20261216/archive.py",
+    "replay",
+    "/home/passchaos/project-z/vort-zstd-generic-admission-20261216/docs/performance/decode/zstd-medium-adoption-20261216",
+    "--scratch",
+    "/tmp"
+  ],
+  "codec_samples_launched": 0,
+  "original_matrix_returncode": 2,
+  "pid": 1514923,
+  "returncode": 0,
+  "schema": "vort.medium-archive-verifier-terminal.v1",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "43a9dc7eaf551b7c43e18d16ef7463f4c8074f86310b7d6393e1d484c63d5480",
+  "verifier_sha256": "a2f78d87239dbbd5f00818943bf1a2860b0c151ce707d82579d4c9dedbfc7840",
+  "waited_terminal": true
+}

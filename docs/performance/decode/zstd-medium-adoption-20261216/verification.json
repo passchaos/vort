@@ -1,0 +1,147 @@
+{
+  "adopted": false,
+  "children": 4302,
+  "declared_rows": 144,
+  "distribution": {
+    "canonical_sha256": "c61cd6d8907e34e9625bd7d559e35fbe687472ec23e3e1bd27603f318341e386",
+    "part_max_bytes": 67108864,
+    "parts": [
+      {
+        "bytes": 67108864,
+        "name": "raw.tar.xz.part000",
+        "sha256": "dfe4d8c196b72306b5b0a9b88c4462d43bc793b6f316c1da7e8fbae7dadd17c5"
+      },
+      {
+        "bytes": 67108864,
+        "name": "raw.tar.xz.part001",
+        "sha256": "6fe7dd88576af7eeb64cfe9c0b9ff08917b13a8ec94f8376f6ee98d42e0ec3a0"
+      },
+      {
+        "bytes": 67108864,
+        "name": "raw.tar.xz.part002",
+        "sha256": "504b4b0792d0fefae055f787d3766e8a14d1b30b720be3c5ac53b696cc64082b"
+      },
+      {
+        "bytes": 21239936,
+        "name": "raw.tar.xz.part003",
+        "sha256": "9aa44a12ae0536e0f46c3309949d1ce38ba7b3767c6e191a07c724f11f8214ff"
+      }
+    ],
+    "parts_verified": true,
+    "whole_and_parts_actual_replay_returncode": 0
+  },
+  "full_gate": {
+    "exit_code": null,
+    "observation_utc": "2026-12-16T13:39:04.064170+00:00",
+    "session_id": 13147,
+    "status": "live_observed",
+    "terminal_verified": false
+  },
+  "images": {
+    "combined": {
+      "accepted_sha256": "562f0cab36852ae74dbfd1e664fbf3e3553dc61c73eca78c9455aa6b279be86e",
+      "current_sha256": "104c485888bf73143a81dd98fffd7d7d33a0f605fb1255ba1c55aa237b261052",
+      "runtime_layout_and_contents_equal": true
+    },
+    "current": {
+      "accepted_sha256": "46425d05842e26cbfb416d9d58fcf8e2f933767e0bf9af3f2e51c5d43c64ac5f",
+      "current_sha256": "826521879408888ba24e5fca1d328d1d19299c886b2ae739fa9376694a4370b0",
+      "runtime_layout_and_contents_equal": true
+    }
+  },
+  "inputs": {
+    "blobs": 3445,
+    "fixture_records": 72,
+    "original_paths": 6773,
+    "source_files": {
+      "combined": 3322,
+      "current": 3319
+    }
+  },
+  "management": {
+    "counters": {
+      "empty_argv_startup_failures": 1,
+      "foreign_guard_failures": 30,
+      "guard_snapshots": 14991,
+      "immutable_input_checks": 849,
+      "inherited_window_file_hashes": 70896,
+      "leased_runs": 62,
+      "linked_manager_attempts": 62,
+      "managed_runs": 63,
+      "no_loan_foreign_refusals": 1,
+      "original_resume_actions": 186,
+      "previous_terminals": 30,
+      "quarantined_draws": 108,
+      "queue_attempts": 63,
+      "queue_events": 1521,
+      "queue_foreign_preflights": 240,
+      "queue_runs": 2,
+      "resumed_processes": 186,
+      "resumed_threads": 1736,
+      "stopped_process_checks": 44973,
+      "stopped_thread_checks": 419748,
+      "terminal_output_hashes": 318,
+      "terminals": 159,
+      "window_continuations": 31
+    },
+    "final_complete_windows": 717,
+    "final_managed_actual_returncode": 2,
+    "final_managed_run": "20261216T131926.875697Z-1445950-timing",
+    "foreign_signals_sent": 0,
+    "full_gate_handle": 13147,
+    "full_gate_returncode": null,
+    "integrity_verified": true,
+    "managed_actual_returncodes": {
+      "0": 31,
+      "1": 31,
+      "2": 1
+    },
+    "matrix_complete": false,
+    "matrix_rows_complete": 139,
+    "matrix_scope_rows": 144,
+    "partial_conditions": [
+      "Frozen matrix is partial: 139 of 144 rows complete; actual terminal 2.",
+      "Original full-gate handle 13147 has no verified terminal; no exit code is inferred."
+    ],
+    "queue_actual_returncodes": {
+      "20261216T120123.527848Z-1296212": 1,
+      "20261216T130554.099129Z-1417944": 1
+    },
+    "schema": "vort.medium-management-verification.v1",
+    "source_bytes_complete": true,
+    "unique_foreign_identities": 228,
+    "unverifiable_sources": [],
+    "verified_source_identities": 18
+  },
+  "matrix_actual_returncode": 2,
+  "missing": [
+    "zstd_dickens_full_19_cold",
+    "zstd_reymont_1048576_19_prepared",
+    "zstd_webster_65536_3_prepared",
+    "zstd_webster_1048576_3_prepared",
+    "zstd_xml_full_3_cold"
+  ],
+  "original_matrix_replay": {
+    "actual_original_algorithm_returncode": 2,
+    "codec_processes_launched": 0,
+    "historical_public_argv_preserved": true,
+    "public_reports": 288,
+    "windows_selection_ci_decision_recomputed": true
+  },
+  "performance_pass": false,
+  "regressions": [
+    "zstd_mr_65536_19_cold",
+    "zstd_osdb_full_19_cold"
+  ],
+  "rows_complete": 139,
+  "schema": "vort.zstd-medium-adoption-archive.v2",
+  "selected_windows": 283,
+  "target_ci95": [
+    1.2096929854634526,
+    1.2159293786193113
+  ],
+  "target_gm": 1.2129157975226066,
+  "target_pass": true,
+  "verified": true,
+  "windows": 717
+}
