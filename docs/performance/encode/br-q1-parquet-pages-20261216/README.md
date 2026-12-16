@@ -165,6 +165,26 @@ old/new Boltha row binaries: 36.40M-37.74M -> 40.67M-41.68M rows/s
 the Boltha Debug suite passes 1728/1728; `check-wasm` compiles 226/226 steps
 and the interop matrix stays green.
 
+## Adopted: generation-stamped fragment hash table
+
+`fast_fragment.Scratch.prepare` cleared the whole fixed-hash table with
+`@memset` at every q0/q1 block start; on the fixture that is 917 KiB of
+zeroing per iteration for a table the parser writes only tens of times.
+Entries now carry a per-block generation stamp,
+`(generation << 24) | (position + 1)`, so an entry from another generation
+reads as empty and `prepare` only resizes the table. The 24-bit position
+field covers the complete 16 MiB meta-block limit; the 8-bit generation
+falls back to one real clear per 255 blocks, amortizing to a fraction of a
+byte per input byte. Lookups and candidate selection are unchanged, so the
+emitted bytes are identical (the Parquet Brotli fixture keeps SHA-256
+`865e3326...` and 32,754 bytes). Short 2048-iteration pairs are within noise
+(4/5 faster, one -0.2% pair), so the adoption evidence is six interleaved
+long-run pairs (40,960 iterations): 1501-1532 MB/s -> 1517-1551 MB/s
+(+0.1%...+3.3%, every pair faster, mean about +1.2%), identical output at
+23,300 B/iteration. Scoped `test-br` filters pass 128/128, 55/55, 65/65, and
+25/25; `check-wasm` compiles 226/226 steps; the Boltha Debug suite passes
+1728/1728 and the interop matrix stays green.
+
 ## Phase split of the q1 two-pass candidate
 
 The q1 path builds `encodeQ1TwoPassMetaBlockCandidate` and then also runs the
