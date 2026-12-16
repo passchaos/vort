@@ -34637,15 +34637,19 @@ fn emitSmallHuffmanStream(allocator: std.mem.Allocator, out: *std.ArrayList(u8),
             const second_symbol = block[i - 2];
             const third_symbol = block[i - 3];
             const fourth_symbol = block[i - 4];
-            const first_bits = lookup.bit_counts[first_symbol];
-            const second_bits = lookup.bit_counts[second_symbol];
-            const third_bits = lookup.bit_counts[third_symbol];
-            const fourth_bits = lookup.bit_counts[fourth_symbol];
+            const first_packed = lookup.entries[first_symbol];
+            const second_packed = lookup.entries[second_symbol];
+            const third_packed = lookup.entries[third_symbol];
+            const fourth_packed = lookup.entries[fourth_symbol];
+            const first_bits = first_packed >> 16;
+            const second_bits = second_packed >> 16;
+            const third_bits = third_packed >> 16;
+            const fourth_bits = fourth_packed >> 16;
             if (first_bits == 0 or second_bits == 0 or third_bits == 0 or fourth_bits == 0) return error.CorruptFrame;
-            const first_code: usize = lookup.codes[first_symbol];
-            const second_code: usize = lookup.codes[second_symbol];
-            const third_code: usize = lookup.codes[third_symbol];
-            const fourth_code: usize = lookup.codes[fourth_symbol];
+            const first_code: usize = first_packed & 0xffff;
+            const second_code: usize = second_packed & 0xffff;
+            const third_code: usize = third_packed & 0xffff;
+            const fourth_code: usize = fourth_packed & 0xffff;
             const second_shift: std.math.Log2Int(usize) = bit_count + @as(std.math.Log2Int(usize), @intCast(first_bits));
             const third_shift: std.math.Log2Int(usize) = second_shift + @as(std.math.Log2Int(usize), @intCast(second_bits));
             const fourth_shift: std.math.Log2Int(usize) = third_shift + @as(std.math.Log2Int(usize), @intCast(third_bits));
@@ -34666,12 +34670,14 @@ fn emitSmallHuffmanStream(allocator: std.mem.Allocator, out: *std.ArrayList(u8),
         while (i >= 2) {
             const first_symbol = block[i - 1];
             const second_symbol = block[i - 2];
-            const first_bits = lookup.bit_counts[first_symbol];
-            const second_bits = lookup.bit_counts[second_symbol];
+            const first_packed = lookup.entries[first_symbol];
+            const second_packed = lookup.entries[second_symbol];
+            const first_bits = first_packed >> 16;
+            const second_bits = second_packed >> 16;
             if (first_bits == 0 or second_bits == 0) return error.CorruptFrame;
             const second_shift: std.math.Log2Int(usize) = bit_count + @as(std.math.Log2Int(usize), @intCast(first_bits));
-            accumulator |= @as(usize, lookup.codes[first_symbol]) << bit_count;
-            accumulator |= @as(usize, lookup.codes[second_symbol]) << second_shift;
+            accumulator |= @as(usize, first_packed & 0xffff) << bit_count;
+            accumulator |= @as(usize, second_packed & 0xffff) << second_shift;
             bit_count = second_shift + @as(std.math.Log2Int(usize), @intCast(second_bits));
             while (bit_count >= 8) {
                 out.appendAssumeCapacity(@truncate(accumulator));
@@ -34683,9 +34689,10 @@ fn emitSmallHuffmanStream(allocator: std.mem.Allocator, out: *std.ArrayList(u8),
     }
     while (i > 0) {
         i -= 1;
-        const bits = lookup.bit_counts[block[i]];
+        const entry = lookup.entries[block[i]];
+        const bits = entry >> 16;
         if (bits == 0) return error.CorruptFrame;
-        accumulator |= lookup.codes[block[i]] << bit_count;
+        accumulator |= @as(usize, entry & 0xffff) << bit_count;
         bit_count += @intCast(bits);
         while (bit_count >= 8) {
             out.appendAssumeCapacity(@truncate(accumulator));
@@ -34736,16 +34743,20 @@ noinline fn emitLongHuffmanStream(
         const second_symbol = block[i - 2];
         const third_symbol = block[i - 3];
         const fourth_symbol = block[i - 4];
-        const first_bits = lookup.bit_counts[first_symbol];
-        const second_bits = lookup.bit_counts[second_symbol];
-        const third_bits = lookup.bit_counts[third_symbol];
-        const fourth_bits = lookup.bit_counts[fourth_symbol];
+        const first_packed = lookup.entries[first_symbol];
+        const second_packed = lookup.entries[second_symbol];
+        const third_packed = lookup.entries[third_symbol];
+        const fourth_packed = lookup.entries[fourth_symbol];
+        const first_bits = first_packed >> 16;
+        const second_bits = second_packed >> 16;
+        const third_bits = third_packed >> 16;
+        const fourth_bits = fourth_packed >> 16;
         if (comptime !known_active)
             if (first_bits == 0 or second_bits == 0 or third_bits == 0 or fourth_bits == 0) return error.CorruptFrame;
-        const first_code: usize = lookup.codes[first_symbol];
-        const second_code: usize = lookup.codes[second_symbol];
-        const third_code: usize = lookup.codes[third_symbol];
-        const fourth_code: usize = lookup.codes[fourth_symbol];
+        const first_code: usize = first_packed & 0xffff;
+        const second_code: usize = second_packed & 0xffff;
+        const third_code: usize = third_packed & 0xffff;
+        const fourth_code: usize = fourth_packed & 0xffff;
         const second_shift: u6 = bit_count + @as(u6, @intCast(first_bits));
         const third_shift: u6 = second_shift + @as(u6, @intCast(second_bits));
         const fourth_shift: u6 = third_shift + @as(u6, @intCast(third_bits));
@@ -34766,9 +34777,10 @@ noinline fn emitLongHuffmanStream(
     out.items.len = cursor;
     while (i > 0) {
         i -= 1;
-        const bits = lookup.bit_counts[block[i]];
+        const entry = lookup.entries[block[i]];
+        const bits = entry >> 16;
         if (comptime !known_active) if (bits == 0) return error.CorruptFrame;
-        accumulator |= lookup.codes[block[i]] << bit_count;
+        accumulator |= @as(usize, entry & 0xffff) << bit_count;
         bit_count += @intCast(bits);
         while (bit_count >= 8) {
             out.appendAssumeCapacity(@truncate(accumulator));
@@ -34814,15 +34826,16 @@ fn emitSmallHuffmanStreamCheckedAppendReference(allocator: std.mem.Allocator, ou
 }
 
 const SmallHuffmanLiteralLookup = struct {
-    codes: [256]usize = [_]usize{0} ** 256,
-    bit_counts: [256]u8 = [_]u8{0} ** 256,
+    /// `code | bits << 16` so each emitted symbol pays one table load instead
+    /// of two; the format caps literal codes at 11 bits.
+    entries: [256]u32 = [_]u32{0} ** 256,
 };
 
 fn smallHuffmanLiteralLookup(plan: *const SmallHuffmanLiteralPlan) Error!SmallHuffmanLiteralLookup {
     var lookup: SmallHuffmanLiteralLookup = .{};
     for (plan.symbols[0..plan.len]) |symbol| {
-        lookup.codes[symbol] = plan.codes[symbol];
-        lookup.bit_counts[symbol] = smallHuffmanBitCount(plan, symbol) orelse return error.CorruptFrame;
+        const bits = smallHuffmanBitCount(plan, symbol) orelse return error.CorruptFrame;
+        lookup.entries[symbol] = @as(u32, plan.codes[symbol]) | (@as(u32, bits) << 16);
     }
     return lookup;
 }
