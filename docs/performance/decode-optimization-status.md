@@ -4,6 +4,19 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Generic metadata complete timing, 2026-12-16
+
+The [complete three-role comparison](decode/zstd-generic-metadata-20261216/README.md)
+replays 32 attempted windows, 288 children and two qualified physical cores
+for all eight conditions. Metadata-first Generic reaches 1.002902x target
+GM over constant-time Wide, conditional interval [1.000731, 1.006691].
+All four aggregate controls meet 0.98x, but the incremental GM misses 1.03x.
+The combined experimental stack reaches 1.190568x SAO cold and 1.204710x
+prepared against its Medium baseline. Cold misses the 1.20x repair gate.
+The experimental overlays remain unmerged. Eliminating 115 exact table
+scans per SAO decode does not yield enough whole-operation improvement
+to justify this adoption; optimize the fused execution loop next.
+
 ## Zstd constant-time Wide admission screen, 2026-12-16
 
 The [four-role comparison](decode/zstd-wide-constant-time-20261216/README.md)

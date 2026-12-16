@@ -73,8 +73,54 @@ entries match the frozen wire study on eight conditions.
 The eight conditions use both linked images with 16 GDB receipts.
 The archive binds the breakpoint addresses to the ELF symbols and
 checks the raw public probe reports, including original wire hashes.
-These entry counts measure work removed. Matched throughput timing
-is a separate pending comparison.
+These entry counts measure work removed. The complete timing comparison
+below measures the resulting throughput on the same experimental stack.
+
+## Complete matched throughput comparison
+
+The metadata shortcut does not meet the declared performance gate. Across
+the four SAO/Mozilla targets its incremental GM over constant-time Wide is
+**1.002902x**, conditional 95% interval **[1.000731, 1.006691]**, below
+the required 1.03x. All four aggregate controls clear 0.98x. The combined
+stack also misses the 1.20x SAO cold repair threshold.
+
+| Frozen condition | Generic / Wide | Generic / experimental baseline | Generic / libzstd |
+| --- | ---: | ---: | ---: |
+| SAO full L3 cold | 0.996838 | 1.190568 | 0.781982 |
+| SAO full L3 prepared | 1.006371 | 1.204710 | 0.782488 |
+| Mozilla full L3 cold | 1.006171 | 1.005114 | 0.796954 |
+| Mozilla full L3 prepared | 1.002261 | 1.001559 | 0.790044 |
+| XML full L19 prepared | 1.000612 | 1.019674 | 0.790398 |
+| Dickens 1 MiB L3 prepared | 1.002703 | 1.004387 | 0.866279 |
+| NCI 64 KiB L19 cold | 1.012927 | 1.011974 | 0.767338 |
+| X-ray 64 KiB L3 prepared | 0.999625 | 1.054421 | 0.929724 |
+
+The terminal capture retains 32 attempted windows, 288 fresh children
+and 16 qualified windows. Every row has two qualified windows on distinct
+physical cores. Each window rotates three roles across nine children.
+Each child records two warmups and six interleaved Vort/reference pairs.
+The selected child minimizes combined Vort and reference elapsed time.
+The first window with at most 1% SMT sibling activity qualifies; the
+second pass reverses row/role order and excludes the first physical core.
+Both passes allow one further epoch for unqualified rows. Conditional
+intervals resample paired log times 2,000 times with seed `0x20261216`.
+
+These are development-host whole-buffer measurements on i7-10700K,
+Zig 0.16.0 ReleaseFast, `x86_64-linux-gnu`, `skylake+pku+sgx`, one codec
+thread and pinned default-ASM libzstd 1.6.0. Cold pairs `decodeFrameInto`
+with `ZSTD_decompress`; prepared retains both decoder contexts and pairs
+`decodeIntoSlice` with `ZSTD_decompressDCtx`. Allocation/RSS are outside
+the timing scope. Compressed/plaintext sizes and hashes remain in the
+frozen manifest and individual reports.
+
+The experimental baseline is `242a27be5843f0ce497023e433466acf93fc488d`
+from the earlier Medium composition. Generic and Wide also include the
+unmerged Generic bulk, private Huffman batching and Wide owner overlays.
+The Generic/Wide contrast isolates metadata admission; the combined
+baseline contrast includes those overlays. These observations establish
+neither a current-main ranking nor a production adoption decision.
+The candidate stays experimental because its incremental gain is too small
+and the combined SAO cold row misses the target.
 
 ## Offline replay
 
@@ -105,4 +151,15 @@ cmp result.json "$scratch/wire-census.json"
 cmp linked-result.json "$scratch/linked/result.json"
 (cd "$scratch" && sha256sum -c SHA256SUMS)
 taskset -c 0 python3 -B "$scratch/verify_linked.py"
+```
+
+The separate timing archive includes every child/window, the original
+terminal receipts, the three ELF images, the reference ELF and the exact
+source delta. Replay checks the archive inventory and hashes, 144 public
+conditions, commands, raw samples, selections, SMT qualification, intervals
+and gate decisions. Run from this directory:
+
+```sh
+sha256sum -c SHA256SUMS
+taskset -c 0 python3 -B verify_timing.py
 ```

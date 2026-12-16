@@ -1,0 +1,1940 @@
+{
+  "attempted_windows": 32,
+  "children": 288,
+  "complete": true,
+  "contrasts": {
+    "generic/current": {
+      "controls_below_floor": [],
+      "target_ci95": [
+        1.094027995400072,
+        1.1005856061032195
+      ],
+      "target_gm": 1.0961806818071163
+    },
+    "generic/wide": {
+      "controls_below_floor": [],
+      "target_ci95": [
+        1.0007308418879424,
+        1.0066914756702494
+      ],
+      "target_gm": 1.0029024053584208
+    },
+    "wide/current": {
+      "controls_below_floor": [],
+      "target_ci95": [
+        1.0895022011593671,
+        1.097146771377805
+      ],
+      "target_gm": 1.0930083285774546
+    }
+  },
+  "incremental_pass": false,
+  "qualified_windows": 16,
+  "rows": {
+    "zstd_dickens_1048576_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.006269592476489028,
+          "cpu": 11,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.04938271604938271,
+          "cpu": 2,
+          "epoch": 0,
+          "phase": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.006289308176100629,
+          "cpu": 13,
+          "epoch": 0,
+          "phase": 1,
+          "qualifies": true
+        }
+      ],
+      "chosen": [
+        {
+          "after": [
+            19872594,
+            799547,
+            1759625,
+            296444554,
+            76698,
+            0,
+            582,
+            0
+          ],
+          "before": [
+            19872593,
+            799547,
+            1759624,
+            296444237,
+            76698,
+            0,
+            582,
+            0
+          ],
+          "busy": 0.006269592476489028,
+          "combined_ns": {
+            "current": [
+              233480195,
+              234571362,
+              228302302
+            ],
+            "generic": [
+              231107875,
+              232993552,
+              228080566
+            ],
+            "wide": [
+              233443655,
+              228848158,
+              228596454
+            ]
+          },
+          "cpu": 11,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "current",
+              "wide",
+              "generic"
+            ],
+            [
+              "wide",
+              "generic",
+              "current"
+            ],
+            [
+              "generic",
+              "current",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.0071203908611082,
+            "generic/wide": 1.0057787613331943,
+            "wide/current": 1.0013339211161463
+          },
+          "selected": {
+            "current": 2,
+            "generic": 2,
+            "wide": 2
+          },
+          "sibling": 3,
+          "vs_libzstd": {
+            "current": 0.85171057105095,
+            "generic": 0.8613336847977343,
+            "wide": 0.8571795767349374
+          }
+        },
+        {
+          "after": [
+            23894740,
+            941360,
+            2025548,
+            292042807,
+            76612,
+            0,
+            275,
+            0
+          ],
+          "before": [
+            23894739,
+            941360,
+            2025547,
+            292042491,
+            76612,
+            0,
+            275,
+            0
+          ],
+          "busy": 0.006289308176100629,
+          "combined_ns": {
+            "current": [
+              229388015,
+              228914292,
+              228683928
+            ],
+            "generic": [
+              229802522,
+              232899520,
+              229071344
+            ],
+            "wide": [
+              229123425,
+              232047106,
+              228268073
+            ]
+          },
+          "cpu": 13,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 13,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 13,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "generic",
+              "wide",
+              "current"
+            ],
+            [
+              "wide",
+              "current",
+              "generic"
+            ],
+            [
+              "current",
+              "generic",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.0016611986890969,
+            "generic/wide": 0.9996372897592889,
+            "wide/current": 1.0020246432886626
+          },
+          "selected": {
+            "current": 2,
+            "generic": 2,
+            "wide": 2
+          },
+          "sibling": 5,
+          "vs_libzstd": {
+            "current": 0.862983310901236,
+            "generic": 0.8712527395638527,
+            "wide": 0.8622890777985038
+          }
+        }
+      ],
+      "ratios": {
+        "generic/current": 1.0043870857065862,
+        "generic/wide": 1.0027033235591518,
+        "wide/current": 1.0016792226652425
+      },
+      "vs_libzstd": {
+        "current": 0.8573284134654183,
+        "generic": 0.8662790154209289,
+        "wide": 0.8597305314634819
+      }
+    },
+    "zstd_mozilla_full_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.08460365853658537,
+          "cpu": 11,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.035516969218626675,
+          "cpu": 2,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.02433281004709576,
+          "cpu": 13,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.03534956794972506,
+          "cpu": 4,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.007142857142857143,
+          "cpu": 6,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.003996802557953637,
+          "cpu": 11,
+          "epoch": 0,
+          "phase": 1,
+          "qualifies": true
+        }
+      ],
+      "chosen": [
+        {
+          "after": [
+            24449042,
+            1010502,
+            2042042,
+            291399612,
+            70223,
+            0,
+            185,
+            0
+          ],
+          "before": [
+            24449039,
+            1010502,
+            2042036,
+            291398361,
+            70223,
+            0,
+            185,
+            0
+          ],
+          "busy": 0.007142857142857143,
+          "combined_ns": {
+            "current": [
+              534493783,
+              526268516,
+              526955786
+            ],
+            "generic": [
+              523888085,
+              561207781,
+              533626584
+            ],
+            "wide": [
+              524894680,
+              533673146,
+              525855146
+            ]
+          },
+          "cpu": 6,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 6,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 6,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "current",
+              "wide",
+              "generic"
+            ],
+            [
+              "wide",
+              "generic",
+              "current"
+            ],
+            [
+              "generic",
+              "current",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.0073659993579531,
+            "generic/wide": 1.005093738629818,
+            "wide/current": 1.0022607450835708
+          },
+          "selected": {
+            "current": 1,
+            "generic": 0,
+            "wide": 0
+          },
+          "sibling": 14,
+          "vs_libzstd": {
+            "current": 0.7906558923771112,
+            "generic": 0.7976941854933498,
+            "wide": 0.790749617760587
+          }
+        },
+        {
+          "after": [
+            19872748,
+            799547,
+            1759654,
+            296450361,
+            76699,
+            0,
+            582,
+            0
+          ],
+          "before": [
+            19872746,
+            799547,
+            1759651,
+            296449115,
+            76699,
+            0,
+            582,
+            0
+          ],
+          "busy": 0.003996802557953637,
+          "combined_ns": {
+            "current": [
+              530115496,
+              526262984,
+              529605809
+            ],
+            "generic": [
+              531173322,
+              526228346,
+              525341472
+            ],
+            "wide": [
+              528179080,
+              531355393,
+              527702373
+            ]
+          },
+          "cpu": 11,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "generic",
+              "wide",
+              "current"
+            ],
+            [
+              "wide",
+              "current",
+              "generic"
+            ],
+            [
+              "current",
+              "generic",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.002866150012418,
+            "generic/wide": 1.0072489425091362,
+            "wide/current": 0.9956487494682297
+          },
+          "selected": {
+            "current": 1,
+            "generic": 2,
+            "wide": 2
+          },
+          "sibling": 3,
+          "vs_libzstd": {
+            "current": 0.7937999148744109,
+            "generic": 0.7962153219980749,
+            "wide": 0.7887898025937536
+          }
+        }
+      ],
+      "ratios": {
+        "generic/current": 1.0051135564847997,
+        "generic/wide": 1.0061707635175245,
+        "wide/current": 0.9989492767320838
+      },
+      "vs_libzstd": {
+        "current": 0.7922263439597943,
+        "generic": 0.7969544107153054,
+        "wide": 0.7897691022662634
+      }
+    },
+    "zstd_mozilla_full_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.006545454545454545,
+          "cpu": 11,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.013138686131386862,
+          "cpu": 2,
+          "epoch": 0,
+          "phase": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.007304601899196494,
+          "cpu": 13,
+          "epoch": 0,
+          "phase": 1,
+          "qualifies": true
+        }
+      ],
+      "chosen": [
+        {
+          "after": [
+            19872592,
+            799547,
+            1759624,
+            296444119,
+            76698,
+            0,
+            582,
+            0
+          ],
+          "before": [
+            19872589,
+            799547,
+            1759618,
+            296442753,
+            76698,
+            0,
+            582,
+            0
+          ],
+          "busy": 0.006545454545454545,
+          "combined_ns": {
+            "current": [
+              537140015,
+              533422891,
+              525871005
+            ],
+            "generic": [
+              526276089,
+              530775750,
+              525354092
+            ],
+            "wide": [
+              532360532,
+              528073396,
+              532814488
+            ]
+          },
+          "cpu": 11,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "current",
+              "wide",
+              "generic"
+            ],
+            [
+              "wide",
+              "generic",
+              "current"
+            ],
+            [
+              "generic",
+              "current",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.0013559413246986,
+            "generic/wide": 1.0060078807292194,
+            "wide/current": 0.9953758419853045
+          },
+          "selected": {
+            "current": 2,
+            "generic": 2,
+            "wide": 1
+          },
+          "sibling": 3,
+          "vs_libzstd": {
+            "current": 0.7909953672233561,
+            "generic": 0.7903047397071167,
+            "wide": 0.7893945774705806
+          }
+        },
+        {
+          "after": [
+            23894752,
+            941360,
+            2025563,
+            292045646,
+            76612,
+            0,
+            275,
+            0
+          ],
+          "before": [
+            23894747,
+            941360,
+            2025558,
+            292044287,
+            76612,
+            0,
+            275,
+            0
+          ],
+          "busy": 0.007304601899196494,
+          "combined_ns": {
+            "current": [
+              529757758,
+              528070468,
+              527070813
+            ],
+            "generic": [
+              527191426,
+              529287799,
+              527530119
+            ],
+            "wide": [
+              527823121,
+              528158348,
+              526525057
+            ]
+          },
+          "cpu": 13,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 13,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 13,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "generic",
+              "wide",
+              "current"
+            ],
+            [
+              "wide",
+              "current",
+              "generic"
+            ],
+            [
+              "current",
+              "generic",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.0017626451011712,
+            "generic/wide": 0.9985271719304258,
+            "wide/current": 1.003240245495263
+          },
+          "selected": {
+            "current": 2,
+            "generic": 0,
+            "wide": 2
+          },
+          "sibling": 5,
+          "vs_libzstd": {
+            "current": 0.7908525428988499,
+            "generic": 0.7897837710526708,
+            "wide": 0.7920056828438498
+          }
+        }
+      ],
+      "ratios": {
+        "generic/current": 1.0015592725691291,
+        "generic/wide": 1.0022605470057517,
+        "wide/current": 0.9993003072517245
+      },
+      "vs_libzstd": {
+        "current": 0.7909239518372172,
+        "generic": 0.7900442124379408,
+        "wide": 0.7906990523345905
+      }
+    },
+    "zstd_nci_65536_19_cold": {
+      "attempts": [
+        {
+          "busy": 0.0,
+          "cpu": 11,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.16071428571428573,
+          "cpu": 2,
+          "epoch": 0,
+          "phase": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 13,
+          "epoch": 0,
+          "phase": 1,
+          "qualifies": true
+        }
+      ],
+      "chosen": [
+        {
+          "after": [
+            19872594,
+            799547,
+            1759626,
+            296444609,
+            76698,
+            0,
+            582,
+            0
+          ],
+          "before": [
+            19872594,
+            799547,
+            1759626,
+            296444555,
+            76698,
+            0,
+            582,
+            0
+          ],
+          "busy": 0.0,
+          "combined_ns": {
+            "current": [
+              20213104,
+              20335136,
+              20253891
+            ],
+            "generic": [
+              20333752,
+              20294808,
+              20636226
+            ],
+            "wide": [
+              20478079,
+              20378891,
+              20311697
+            ]
+          },
+          "cpu": 11,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "current",
+              "wide",
+              "generic"
+            ],
+            [
+              "wide",
+              "generic",
+              "current"
+            ],
+            [
+              "generic",
+              "current",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 0.993386820165739,
+            "generic/wide": 1.0028228195648727,
+            "wide/current": 0.9905905617472606
+          },
+          "selected": {
+            "current": 0,
+            "generic": 1,
+            "wide": 2
+          },
+          "sibling": 3,
+          "vs_libzstd": {
+            "current": 0.7714531966293403,
+            "generic": 0.7693672440268053,
+            "wide": 0.7595462290470831
+          }
+        },
+        {
+          "after": [
+            23894737,
+            941360,
+            2025546,
+            292042167,
+            76612,
+            0,
+            275,
+            0
+          ],
+          "before": [
+            23894737,
+            941360,
+            2025546,
+            292042114,
+            76612,
+            0,
+            275,
+            0
+          ],
+          "busy": 0.0,
+          "combined_ns": {
+            "current": [
+              20336316,
+              20309720,
+              20273729
+            ],
+            "generic": [
+              19814935,
+              20249354,
+              20471191
+            ],
+            "wide": [
+              20400951,
+              20208462,
+              20246251
+            ]
+          },
+          "cpu": 13,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 13,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 13,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "generic",
+              "wide",
+              "current"
+            ],
+            [
+              "wide",
+              "current",
+              "generic"
+            ],
+            [
+              "current",
+              "generic",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.0309083838900979,
+            "generic/wide": 1.0231319778437862,
+            "wide/current": 1.0076005893811473
+          },
+          "selected": {
+            "current": 2,
+            "generic": 0,
+            "wide": 1
+          },
+          "sibling": 5,
+          "vs_libzstd": {
+            "current": 0.7559766877376981,
+            "generic": 0.7653150933786942,
+            "wide": 0.7613226077055333
+          }
+        }
+      ],
+      "ratios": {
+        "generic/current": 1.011973715743045,
+        "generic/wide": 1.0129265002004295,
+        "wide/current": 0.9990593745378408
+      },
+      "vs_libzstd": {
+        "current": 0.7636757376874742,
+        "generic": 0.7673384938896805,
+        "wide": 0.7604338996724368
+      }
+    },
+    "zstd_sao_full_3_cold": {
+      "attempts": [
+        {
+          "busy": 0.011857707509881422,
+          "cpu": 11,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 2,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.00819672131147541,
+          "cpu": 11,
+          "epoch": 0,
+          "phase": 1,
+          "qualifies": true
+        }
+      ],
+      "chosen": [
+        {
+          "after": [
+            21924329,
+            1000971,
+            1927423,
+            294024803,
+            81325,
+            0,
+            198,
+            0
+          ],
+          "before": [
+            21924329,
+            1000971,
+            1927423,
+            294024554,
+            81325,
+            0,
+            198,
+            0
+          ],
+          "busy": 0.0,
+          "combined_ns": {
+            "current": [
+              109658416,
+              112028493,
+              108820274
+            ],
+            "generic": [
+              98154237,
+              98005361,
+              98065843
+            ],
+            "wide": [
+              99320802,
+              98338425,
+              98275862
+            ]
+          },
+          "cpu": 2,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 2,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 2,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "current",
+              "wide",
+              "generic"
+            ],
+            [
+              "wide",
+              "generic",
+              "current"
+            ],
+            [
+              "generic",
+              "current",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.1788933353705515,
+            "generic/wide": 0.9993071290718629,
+            "wide/current": 1.1797107226338763
+          },
+          "selected": {
+            "current": 2,
+            "generic": 1,
+            "wide": 2
+          },
+          "sibling": 10,
+          "vs_libzstd": {
+            "current": 0.6561558232603919,
+            "generic": 0.7778299724650449,
+            "wide": 0.7729600788386224
+          }
+        },
+        {
+          "after": [
+            19872750,
+            799547,
+            1759657,
+            296450867,
+            76699,
+            0,
+            582,
+            0
+          ],
+          "before": [
+            19872749,
+            799547,
+            1759656,
+            296450625,
+            76699,
+            0,
+            582,
+            0
+          ],
+          "busy": 0.00819672131147541,
+          "combined_ns": {
+            "current": [
+              109675743,
+              107470201,
+              107223166
+            ],
+            "generic": [
+              99097373,
+              96650652,
+              96830747
+            ],
+            "wide": [
+              97081922,
+              95724474,
+              96199285
+            ]
+          },
+          "cpu": 11,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "generic",
+              "wide",
+              "current"
+            ],
+            [
+              "wide",
+              "current",
+              "generic"
+            ],
+            [
+              "current",
+              "generic",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.2023587948699537,
+            "generic/wide": 0.9943741153197262,
+            "wide/current": 1.2091613974518567
+          },
+          "selected": {
+            "current": 2,
+            "generic": 1,
+            "wide": 1
+          },
+          "sibling": 3,
+          "vs_libzstd": {
+            "current": 0.6499888685775986,
+            "generic": 0.7861557104076529,
+            "wide": 0.7832947968530587
+          }
+        }
+      ],
+      "ratios": {
+        "generic/current": 1.190568255076691,
+        "generic/wide": 0.9968375707222963,
+        "wide/current": 1.1943452875818272
+      },
+      "vs_libzstd": {
+        "current": 0.6530650665681215,
+        "generic": 0.7819817610274695,
+        "wide": 0.7781102800563832
+      }
+    },
+    "zstd_sao_full_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.003703703703703704,
+          "cpu": 11,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.003787878787878788,
+          "cpu": 2,
+          "epoch": 0,
+          "phase": 1,
+          "qualifies": true
+        }
+      ],
+      "chosen": [
+        {
+          "after": [
+            19870403,
+            799514,
+            1759272,
+            296420796,
+            76685,
+            0,
+            582,
+            0
+          ],
+          "before": [
+            19870403,
+            799514,
+            1759271,
+            296420527,
+            76685,
+            0,
+            582,
+            0
+          ],
+          "busy": 0.003703703703703704,
+          "combined_ns": {
+            "current": [
+              108976155,
+              108931585,
+              109530122
+            ],
+            "generic": [
+              97266408,
+              97922560,
+              100225838
+            ],
+            "wide": [
+              98178869,
+              100952497,
+              97611747
+            ]
+          },
+          "cpu": 11,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "current",
+              "wide",
+              "generic"
+            ],
+            [
+              "wide",
+              "generic",
+              "current"
+            ],
+            [
+              "generic",
+              "current",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.2101413791589481,
+            "generic/wide": 1.0103348147012114,
+            "wide/current": 1.197762723357035
+          },
+          "selected": {
+            "current": 1,
+            "generic": 0,
+            "wide": 2
+          },
+          "sibling": 3,
+          "vs_libzstd": {
+            "current": 0.6491802084672909,
+            "generic": 0.7783888307803687,
+            "wide": 0.7724855091946352
+          }
+        },
+        {
+          "after": [
+            21934035,
+            1000971,
+            1927873,
+            294047541,
+            81337,
+            0,
+            198,
+            0
+          ],
+          "before": [
+            21934035,
+            1000971,
+            1927872,
+            294047279,
+            81336,
+            0,
+            198,
+            0
+          ],
+          "busy": 0.003787878787878788,
+          "combined_ns": {
+            "current": [
+              112022496,
+              110282754,
+              106352905
+            ],
+            "generic": [
+              96871343,
+              95837528,
+              95691562
+            ],
+            "wide": [
+              96706863,
+              95965732,
+              95940098
+            ]
+          },
+          "cpu": 2,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 2,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 2,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "generic",
+              "wide",
+              "current"
+            ],
+            [
+              "wide",
+              "current",
+              "generic"
+            ],
+            [
+              "current",
+              "generic",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.1993028663513492,
+            "generic/wide": 1.0024220492911187,
+            "wide/current": 1.1964051141926282
+          },
+          "selected": {
+            "current": 2,
+            "generic": 2,
+            "wide": 2
+          },
+          "sibling": 10,
+          "vs_libzstd": {
+            "current": 0.6542740884240719,
+            "generic": 0.7866090166549378,
+            "wide": 0.7804226751496914
+          }
+        }
+      ],
+      "ratios": {
+        "generic/current": 1.2047099338495144,
+        "generic/wide": 1.0063706550883482,
+        "wide/current": 1.1970837263172724
+      },
+      "vs_libzstd": {
+        "current": 0.6517221717249503,
+        "generic": 0.7824881294660849,
+        "wide": 0.7764439500698352
+      }
+    },
+    "zstd_x-ray_65536_3_prepared": {
+      "attempts": [
+        {
+          "busy": 0.019230769230769232,
+          "cpu": 11,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.04854368932038835,
+          "cpu": 2,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.019230769230769232,
+          "cpu": 13,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.019230769230769232,
+          "cpu": 4,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.07547169811320754,
+          "cpu": 6,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": false
+        },
+        {
+          "busy": 0.009615384615384616,
+          "cpu": 11,
+          "epoch": 1,
+          "phase": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.019230769230769232,
+          "cpu": 2,
+          "epoch": 0,
+          "phase": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.08653846153846154,
+          "cpu": 13,
+          "epoch": 0,
+          "phase": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.028846153846153848,
+          "cpu": 4,
+          "epoch": 0,
+          "phase": 1,
+          "qualifies": false
+        },
+        {
+          "busy": 0.0,
+          "cpu": 6,
+          "epoch": 0,
+          "phase": 1,
+          "qualifies": true
+        }
+      ],
+      "chosen": [
+        {
+          "after": [
+            19872599,
+            799547,
+            1759629,
+            296445234,
+            76698,
+            0,
+            582,
+            0
+          ],
+          "before": [
+            19872598,
+            799547,
+            1759629,
+            296445131,
+            76698,
+            0,
+            582,
+            0
+          ],
+          "busy": 0.009615384615384616,
+          "combined_ns": {
+            "current": [
+              62286472,
+              60867314,
+              62772388
+            ],
+            "generic": [
+              59321328,
+              59433574,
+              59559700
+            ],
+            "wide": [
+              59751845,
+              59388985,
+              60758601
+            ]
+          },
+          "cpu": 11,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "current",
+              "wide",
+              "generic"
+            ],
+            [
+              "wide",
+              "generic",
+              "current"
+            ],
+            [
+              "generic",
+              "current",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.0479630218359806,
+            "generic/wide": 1.0012773272362612,
+            "wide/current": 1.0466261377640316
+          },
+          "selected": {
+            "current": 1,
+            "generic": 0,
+            "wide": 1
+          },
+          "sibling": 3,
+          "vs_libzstd": {
+            "current": 0.8851766181327738,
+            "generic": 0.9328237906254778,
+            "wide": 0.930822443298037
+          }
+        },
+        {
+          "after": [
+            24449098,
+            1010502,
+            2042064,
+            291402461,
+            70223,
+            0,
+            185,
+            0
+          ],
+          "before": [
+            24449098,
+            1010502,
+            2042064,
+            291402358,
+            70223,
+            0,
+            185,
+            0
+          ],
+          "busy": 0.0,
+          "combined_ns": {
+            "current": [
+              61819453,
+              62096101,
+              62064842
+            ],
+            "generic": [
+              60422518,
+              60994947,
+              59332926
+            ],
+            "wide": [
+              59415560,
+              60316094,
+              59303418
+            ]
+          },
+          "cpu": 6,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 6,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 6,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "generic",
+              "wide",
+              "current"
+            ],
+            [
+              "wide",
+              "current",
+              "generic"
+            ],
+            [
+              "current",
+              "generic",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.0609184236763518,
+            "generic/wide": 0.9979744952587841,
+            "wide/current": 1.063071680405265
+          },
+          "selected": {
+            "current": 0,
+            "generic": 2,
+            "wide": 2
+          },
+          "sibling": 14,
+          "vs_libzstd": {
+            "current": 0.8981759129994821,
+            "generic": 0.926633715719041,
+            "wide": 0.9319062940519427
+          }
+        }
+      ],
+      "ratios": {
+        "generic/current": 1.0544208254759266,
+        "generic/wide": 0.9996245471489144,
+        "wide/current": 1.054816859473189
+      },
+      "vs_libzstd": {
+        "current": 0.8916525764877249,
+        "generic": 0.9297236015173581,
+        "wide": 0.9313642110121304
+      }
+    },
+    "zstd_xml_full_19_prepared": {
+      "attempts": [
+        {
+          "busy": 0.008695652173913044,
+          "cpu": 11,
+          "epoch": 0,
+          "phase": 0,
+          "qualifies": true
+        },
+        {
+          "busy": 0.008620689655172414,
+          "cpu": 2,
+          "epoch": 0,
+          "phase": 1,
+          "qualifies": true
+        }
+      ],
+      "chosen": [
+        {
+          "after": [
+            19872593,
+            799547,
+            1759624,
+            296444235,
+            76698,
+            0,
+            582,
+            0
+          ],
+          "before": [
+            19872592,
+            799547,
+            1759624,
+            296444121,
+            76698,
+            0,
+            582,
+            0
+          ],
+          "busy": 0.008695652173913044,
+          "combined_ns": {
+            "current": [
+              23007671,
+              23112049,
+              23225705
+            ],
+            "generic": [
+              22644702,
+              22675107,
+              22648457
+            ],
+            "wide": [
+              22741623,
+              22575967,
+              22888792
+            ]
+          },
+          "cpu": 11,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 11,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "current",
+              "wide",
+              "generic"
+            ],
+            [
+              "wide",
+              "generic",
+              "current"
+            ],
+            [
+              "generic",
+              "current",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.0141660209507,
+            "generic/wide": 0.9931069869732557,
+            "wide/current": 1.0212052017090596
+          },
+          "selected": {
+            "current": 0,
+            "generic": 0,
+            "wide": 1
+          },
+          "sibling": 3,
+          "vs_libzstd": {
+            "current": 0.7826756799464919,
+            "generic": 0.7853132680292827,
+            "wide": 0.7818001974478183
+          }
+        },
+        {
+          "after": [
+            21934009,
+            1000971,
+            1927849,
+            294043333,
+            81333,
+            0,
+            198,
+            0
+          ],
+          "before": [
+            21934008,
+            1000971,
+            1927849,
+            294043218,
+            81333,
+            0,
+            198,
+            0
+          ],
+          "busy": 0.008620689655172414,
+          "combined_ns": {
+            "current": [
+              22866062,
+              22852487,
+              22921571
+            ],
+            "generic": [
+              22940878,
+              24155853,
+              22423473
+            ],
+            "wide": [
+              22856537,
+              22517958,
+              22515785
+            ]
+          },
+          "cpu": 2,
+          "host_after": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 2,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "host_before": {
+            "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+            "driver": "intel_pstate",
+            "governor": "powersave",
+            "host_policy": "development-host observational baseline; no dedicated-host acceptance claim",
+            "logical_cpu": 2,
+            "machine_id_sha256": "5962284534d6eefc3652d8aead366e5b3d202c195ebc8c655106f6558e3ac20d",
+            "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+            "turbo_disabled": "0",
+            "zig_version": "0.16.0"
+          },
+          "ordering": [
+            [
+              "generic",
+              "wide",
+              "current"
+            ],
+            [
+              "wide",
+              "current",
+              "generic"
+            ],
+            [
+              "current",
+              "generic",
+              "wide"
+            ]
+          ],
+          "qualifies": true,
+          "ratios": {
+            "generic/current": 1.0252113088656383,
+            "generic/wide": 1.008174726033233,
+            "wide/current": 1.0168984426930017
+          },
+          "selected": {
+            "current": 1,
+            "generic": 2,
+            "wide": 2
+          },
+          "sibling": 10,
+          "vs_libzstd": {
+            "current": 0.7785013153708006,
+            "generic": 0.7955164897023725,
+            "wide": 0.7846583895166651
+          }
+        }
+      ],
+      "ratios": {
+        "generic/current": 1.019673709451177,
+        "generic/wide": 1.0006124946818582,
+        "wide/current": 1.0190495470230756
+      },
+      "vs_libzstd": {
+        "current": 0.7805857072398134,
+        "generic": 0.7903984149144996,
+        "wide": 0.7832279897023701
+      }
+    }
+  },
+  "sao_repair_pass": false
+}

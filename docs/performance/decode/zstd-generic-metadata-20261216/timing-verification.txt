@@ -1,0 +1,6 @@
+Generic timing archive replay: exit_code=0
+489 indexed files verified
+144 public API conditions verified
+32 attempted windows; 288 children; 16 qualified windows
+8 rows have two qualified distinct physical cores
+incremental_pass=false; sao_repair_pass=false
