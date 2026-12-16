@@ -1,0 +1,5 @@
+Fresh-directory archive replay: actualexit_code=0
+345 indexed files plus checksum index:346 members
+144 candidate livepublic conditions,144 existingMedium control reports replayed
+288 raw reports andactualterminals verified
+No newcontrolprobe,no codec inoffline replay,no performanceclaim

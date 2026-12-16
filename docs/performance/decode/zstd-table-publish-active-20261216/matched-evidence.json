@@ -1,0 +1,61 @@
+{
+  "candidate_build_steps": "11/11",
+  "candidate_build_terminal": 0,
+  "candidate_built": true,
+  "candidate_delta": [
+    "src/zstd.zig",
+    "src/zstd/sequence/decode_cache.zig",
+    "src/zstd/sequence/table_publication.zig",
+    "src/zstd/sequence/table_publication_retention_tests.zig",
+    "src/zstd/sequence/table_publication_tests.zig",
+    "src/zstd/source/compressed_block.zig",
+    "src/zstd/source/compressed_block/execute.zig"
+  ],
+  "candidate_live_conditions": 144,
+  "candidate_public_terminal": 0,
+  "complete": true,
+  "control_probe_executed": false,
+  "control_replayed_conditions": 144,
+  "control_reused": true,
+  "fixture_count": 72,
+  "fixture_original_metadata_equal": true,
+  "full_source_and_elf_before_after_equal": true,
+  "green_contracts": "36/36 terminal0",
+  "probes": {
+    "combined": {
+      "path": "/home/passchaos/project-z/vort-zstd-table-publish-active-20261216/experiment/release-public/install/bin/vort-decode-compare",
+      "sha256": "f5bc81d33dc03f80c9f8ed2bd728bf4b19233dad12bf82ba56c46edd347f9cda"
+    },
+    "current": {
+      "path": "/tmp/vort-medium-adoption-20261216/candidate/bin/vort-decode-compare",
+      "sha256": "104c485888bf73143a81dd98fffd7d7d33a0f605fb1255ba1c55aa237b261052"
+    }
+  },
+  "public_configuration": {
+    "cpu": 0,
+    "iterations": 1,
+    "rounds": 2,
+    "warmup": 0
+  },
+  "raw_reports": 288,
+  "reference": {
+    "asm_enabled": true,
+    "build_system": "upstream Make release",
+    "compiler": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.2) 11.4.0",
+    "file_sha256": {
+      "/home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib/libzstd.so.1.6.0": "8e36d14e2cae38855a61a5ffdbd645d3bf24ec5c6e29ea7216ec3e112c676e2b"
+    },
+    "flags": "-O3 -DNDEBUG -march=skylake -fPIC -fvisibility=hidden; DEBUGLEVEL=0; legacy=0; ZSTD_MULTITHREAD; ZSTD_NO_ASM=0",
+    "header_sha256": "17d279cd45a6881e87eb1801e08d2d29be200ff47811a1ff3168947cad2029bd",
+    "path": "/home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib/libzstd.so.1.6.0",
+    "source_revision": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+    "version": "1.6.0"
+  },
+  "remaining_gap": "Source.prepare/resolve remains by value; no scope expansion",
+  "scope": "whole-buffer cold and prepared public correctness evidence; no performance measurement or claim",
+  "source_files": {
+    "combined": 3325,
+    "current": 3322
+  },
+  "vail_files": 18
+}

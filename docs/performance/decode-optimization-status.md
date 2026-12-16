@@ -4,6 +4,23 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd active-table publication correctness prototype, 2026-12-16
+
+The [independent correctness package](decode/zstd-table-publish-active-20261216/README.md)
+replays 346 archive members and 288 public reports. The candidate uses pointer
+publication into existing owned storage, preserving metadata and only copying
+active entry spans. Its 36/36 GREEN contracts and 144 live candidate public
+conditions pass; the 144 Medium control reports are original raw receipts
+replayed without rebuilding or executing that control again.
+
+No throughput result is available. The Medium base has been rejected by the
+expanded current-source matrix, and this table prototype remains unadopted.
+Source prepare/resolve still owns table values; callback and error order stays
+unchanged. Earlier cached active-entry copying did not yield a throughput gain,
+so a separately declared pilot must establish the value of this publication
+boundary before a comparison on current main.
+
+
 ## Zstd Medium expanded current-source matrix, 2026-12-16
 
 The [expanded current-source matrix](decode/zstd-medium-adoption-20261216/README.md)
