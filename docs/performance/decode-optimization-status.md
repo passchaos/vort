@@ -4,6 +4,27 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd prepared Dense interrupted pilot, 2026-12-16
+
+The [independent Dense package](decode/zstd-dense-prepared-20261216/README.md)
+retains a 182-line sequence kernel with immutable Spec, compact Progress and
+16 KiB plus 16 padded literals. Native x86_64 with wildcopy enabled uses the
+new boundary; portable and checked copies retain the original body. There are
+no Medium, Huffman, short-copy, packed-symbol or cache overlays.
+
+Both final ReleaseSafe targets pass 15 tests with the same discovery list;
+the ReleaseFast probe builds with 11/11 steps. The candidate freshly passes
+144 public conditions, while its exact production baseline's 144 reports are
+replayed. Source, Vail, ELF, reference and fixture identities remain unchanged.
+
+The single 14-row pilot stops with actual exit 1 after a possible foreign/native
+overlap. It preserves 85 complete windows, 510 complete-window children and six
+partial children; 516 native attempts versus 515 verified attempts. The original
+collector does not produce result.json, so no complete target GM or CI is
+computed. The 6,404,508-byte shared delta replays successfully in a fresh pair
+of packages. This candidate remains unadopted and requires a new complete
+comparison before any production acceptance.
+
 ## Zstd active-table publication correctness prototype, 2026-12-16
 
 The [independent correctness package](decode/zstd-table-publish-active-20261216/README.md)

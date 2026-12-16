@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "/usr/bin/python3",
+    "-B",
+    "/home/passchaos/project-z/vort-zstd-generic-admission-20261216/docs/performance/decode/zstd-dense-prepared-20261216/verify.py",
+    "--package",
+    "/home/passchaos/project-z/vort-zstd-generic-admission-20261216/docs/performance/decode/zstd-dense-prepared-20261216",
+    "--scratch",
+    "/tmp"
+  ],
+  "codec_samples_launched": 0,
+  "native_processes_launched": 0,
+  "returncode": 0,
+  "schema": "vort.dense-offline-verifier-terminal.v1",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "e57e2917a9e567c1a797c56fb73df3515e65c2db352b16c4faf793285880d1ef",
+  "verifier_sha256": "07c0d0f97727c56bb4e655559fefe580b537e462fb58add6badfd2198f3958b7",
+  "waited_terminal": true
+}
