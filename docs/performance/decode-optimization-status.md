@@ -4,6 +4,23 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Dense logical-copy joint census, 2026-12-16
+
+The [six-condition census](decode/zstd-dense-copy-census-20261216/README.md)
+records actual Dense admission, match length and distance together. NCI 1 MiB
+L19 has 7,076 admitted 17–48-byte matches at distance at least 16: 31.17455%
+of its 22,698 Dense sequences and 19.48691% of Dense match bytes. MR 64 KiB
+L19 has 72 eligible matches (1.20240%); Dickens 1 MiB L3 has 1,331 (1.24227%)
+among its seven Dense blocks. Cold/prepared records agree in all six conditions.
+
+The counter contracts pass 16/16, the diagnostic build passes 11/11, and full
+decoded bytes, caller guards, unchanged inputs and pinned libzstd 1.6.0 match.
+The 1,982,156-byte archive replays 71 payload members and its checksum index.
+These are logical coverage measurements, with no throughput or adoption claim.
+They support NCI as the target for a separate Dense short-copy comparison and
+MR/Dickens as controls. Single-sequence literal/OF shapes do not establish
+adjacent-pair opportunities.
+
 ## Zstd prepared Dense interrupted pilot, 2026-12-16
 
 The [independent Dense package](decode/zstd-dense-prepared-20261216/README.md)
