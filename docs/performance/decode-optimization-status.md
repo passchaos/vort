@@ -4,6 +4,29 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Generic bulk and staged Huffman composition, 2026-12-16
+
+The [three-role screen](decode/zstd-sao-composition-20261216/README.md)
+builds current, Generic bulk and combined probes on rebased Medium
+`242a27be`. The 108 restored fixture files match original lengths and
+hashes. Each role passes 144 public conditions. The combined probe
+records 115 Generic bulk and 228/76 width-9/10 entries per SAO decode.
+
+SAO reaches 1.159083x cold and 1.180518x prepared against baseline.
+The target GM is 1.169751x with conditional interval
+[1.164133, 1.183303]. Huffman adds 1.021465x target GM over Generic
+alone in the same windows. All controls meet 0.98x. The combination
+falls short of the 1.20x weak-row gate. All 27 windows, 243 children
+and both qualified profile summaries replay.
+
+In the exact combined probe, Wide accounts for 28.23% cold and
+27.05% prepared of sampled Zstd periods. Dense accounts for
+13.21% and 13.26%. Within Wide, identifiable field and transition
+group lines account for 25.19% and 23.18% of sampled periods.
+Approximately 37% of the Wide periods lack a usable source line.
+Check actual Wide field-group admission and table provenance on
+these wires before trying to replace per-sequence grouping.
+
 ## Zstd isolated Huffman bit cursors, 2026-12-16
 
 The [isolated cursor screen](decode/zstd-huf-cursor-only-20261216/README.md)

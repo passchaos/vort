@@ -1,0 +1,8 @@
+Fresh extraction and member SHA256 verification: PASS
+python3 -B composition.py replay: exit 0
+Profile summary replay: PASS
+Replay stderr: empty
+current verified 144 public conditions
+generic verified 144 public conditions
+combined verified 144 public conditions
+{'complete': True, 'attempted_windows': 27, 'qualified_windows': 14, 'children': 243, 'contrasts': {'generic/current': {'target_gm': 1.145170600714991, 'target_ci95': [1.1349112030071329, 1.1582946744626712], 'controls_below_floor': []}, 'combined/generic': {'target_gm': 1.0214646093101454, 'target_ci95': [1.0137194669302712, 1.0342376374504103], 'controls_below_floor': []}, 'combined/current': {'target_gm': 1.169751240252803, 'target_ci95': [1.1641327577174436, 1.1833031708173518], 'controls_below_floor': []}}, 'performance_pass': False}
