@@ -1,0 +1,14 @@
+verify_generic.py: OK
+verify_widths.py: OK
+wire_headers.py: OK
+native-frozen.json: OK
+zstd.zig: OK
+result.json: OK
+72 bytes-verified wires {'generic': 188, 'scan_admits': 160, 'metadata_admits': 157, 'scan_entries_avoided': 43552}
+zstd/mozilla/full/19 {'generic': 16, 'scan_admits': 4, 'metadata_admits': 4, 'scan_entries_avoided': 1184}
+zstd/mozilla/full/3 {'generic': 38, 'scan_admits': 22, 'metadata_admits': 20, 'scan_entries_avoided': 5536}
+zstd/ooffice/full/3 {'generic': 3, 'scan_admits': 3, 'metadata_admits': 3, 'scan_entries_avoided': 864}
+zstd/samba/full/3 {'generic': 1, 'scan_admits': 1, 'metadata_admits': 1, 'scan_entries_avoided': 256}
+zstd/sao/1048576/3 {'generic': 14, 'scan_admits': 14, 'metadata_admits': 14, 'scan_entries_avoided': 4224}
+zstd/sao/full/3 {'generic': 115, 'scan_admits': 115, 'metadata_admits': 115, 'scan_entries_avoided': 31488}
+zstd/xml/full/19 {'generic': 1, 'scan_admits': 1, 'metadata_admits': 0, 'scan_entries_avoided': 0}

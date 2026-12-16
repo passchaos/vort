@@ -4,6 +4,17 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Generic metadata-first admission, 2026-12-16
+
+The [Generic wire study](decode/zstd-generic-metadata-20261216/README.md)
+binds all 188 Generic observations by Huffman offsets, table modes
+and dispatch geometry on the frozen 72 wires. Of the 160 blocks
+accepted by the exact proof, 157 also pass the conservative metadata
+bound. A metadata-first Generic proof avoids 43,552 expanded entry
+visits, including 31,488 on SAO full L3. An exact scan preserves
+admission for the three conservative misses on Mozilla and XML.
+The archived replay verifies coverage and the original wire identities.
+
 ## Zstd Wide overlap contracts, 2026-12-16
 
 The [ReleaseSafe overlap tests](decode/zstd-wide-overlap-20261216/README.md)
