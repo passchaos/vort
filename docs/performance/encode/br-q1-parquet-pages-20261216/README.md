@@ -152,7 +152,9 @@ candidate wire buffers in `retainSmallerMetaBlockCandidate` instead of
 copying the winner violates the warmed-stream retained-capacity contract
 (the incremental tests require exact capacity stability and zero allocation
 on a warmed stream, and the alternating scratch buffer regrew), so the
-copy stays.
+copy stays. Fusing the zstd fast seed loop's two hash loads into one
+eight-byte read was inside noise (832-836 MB/s base versus 829-833 MB/s
+candidate); the seed loop is store-bound, not load-bound.
 
 ## Adopted: histogram-weighted literal bits in the measure
 
@@ -169,9 +171,13 @@ pairs: 1470-1525 MB/s -> 1585-1632 MB/s (+6.2%...+10.1%, every pair faster),
 output identical at 23,300 B/iteration. Interleaved old/new Boltha row
 binaries: 39.24M-41.49M -> 41.99M-42.19M rows/s (five pairs, every optimized
 run faster, identical 32,754-byte files; one cold first-run pair excluded
-from the ratio). Scoped `test-br` filters pass 128/128, 55/55, 65/65, and
-25/25; `check-wasm` compiles 226/226 steps; the Boltha Debug suite passes
-1728/1728 and the interop matrix stays green.
+from the ratio). The measure also stopped building the three encoder code
+tables (`buildQ1TwoPassPlan(false, ...)`; the size visitor reads code widths
+from the tree lengths instead), which moved the long-run microbench
+1645-1672 MB/s -> 1680-1708 MB/s (+2.1%...+2.5%, every pair faster, identical
+output). Scoped `test-br` filters pass 128/128, 55/55, 65/65, and 25/25;
+`check-wasm` compiles 226/226 steps; the Boltha Debug suite passes 1728/1728
+and the interop matrix stays green.
 
 ## Adopted: shared literal histogram from the q1 two-pass measure
 
