@@ -161,6 +161,9 @@ buffer and beats sharing the copy loop's critical path. Making the q1
 literal reservoir store one word per literal instead of one per completed
 thirty-two-bit group lost every pair as well (1762-1785 MB/s ->
 1612-1623 MB/s): the extra store traffic outweighed the removed branch.
+Fusing the fragment parser's runtime-length anchor compare into masked
+eight-byte loads was inside noise (1689-1750 MB/s base versus 1687-1764
+MB/s, four wins, one tie, one -0.1% pair), so the byte compare stays.
 
 ## Adopted: histogram-weighted literal bits in the measure
 

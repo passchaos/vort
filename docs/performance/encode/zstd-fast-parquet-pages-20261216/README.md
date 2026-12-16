@@ -172,7 +172,11 @@ host's run-to-run spread; the row-level zstd benchmark is too noisy at
 `check-wasm` compiles 226/226 steps, and the Boltha Debug suite (1728/1728)
 and interop matrix stay green.
 
-Screened and rejected on the same fixture: a single reusable
+Screened and rejected on the same fixture: giving the fast parser's hash
+tables an LZ4-style occupancy bitset (kilobytes cleared per block instead of
+the full 128 KiB tables) lost every pair (822-821 MB/s base versus
+798-818 MB/s candidate) because the per-insert bitset read-modify-write
+costs more than the streaming clear it replaces. A single reusable
 `LevelFrameEncoder` across calls was 6% slower than the one-shot API
 (806-808 MB/s versus 857 MB/s) because its reusable output path copies the
 selected frame; fusing the fast seed loop's two hash loads into one
