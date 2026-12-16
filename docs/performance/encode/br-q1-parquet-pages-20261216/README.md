@@ -175,9 +175,11 @@ from the ratio). The measure also stopped building the three encoder code
 tables (`buildQ1TwoPassPlan(false, ...)`; the size visitor reads code widths
 from the tree lengths instead), which moved the long-run microbench
 1645-1672 MB/s -> 1680-1708 MB/s (+2.1%...+2.5%, every pair faster, identical
-output). Scoped `test-br` filters pass 128/128, 55/55, 65/65, and 25/25;
-`check-wasm` compiles 226/226 steps; the Boltha Debug suite passes 1728/1728
-and the interop matrix stays green.
+output). Three final interleaved Boltha pairs against arrow-rs measure
+43.12M-43.65M versus 33.67M-33.87M rows/s (`1.28x`-`1.30x`, every Boltha run
+faster) at the same 32,754 versus 34,470 byte files. Scoped `test-br` filters
+pass 128/128, 55/55, 65/65, and 25/25; `check-wasm` compiles 226/226 steps;
+the Boltha Debug suite passes 1728/1728 and the interop matrix stays green.
 
 ## Adopted: shared literal histogram from the q1 two-pass measure
 
