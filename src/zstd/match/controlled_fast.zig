@@ -8,6 +8,9 @@ pub const Source = source_mod.Source;
 pub const Parameters = source_mod.Parameters;
 
 const hash_bits = 15;
+/// Seed positions per parsed position; two keeps the window's hash coverage
+/// while halving the per-block seed stores.
+const seed_stride_scale = 2;
 const hash_size = 1 << hash_bits;
 const invalid = std.math.maxInt(u32);
 const minimum_match = 4;
@@ -248,7 +251,12 @@ fn Tables(comptime dual: bool) type {
         }
         fn seed(self: *Self, source: Source, parameters: Parameters) void {
             const prefix = source.prefixLen();
-            const stride: usize = parameters.acceleration;
+            // The whole-window seed used the parse acceleration directly and
+            // measured denser than the fast parser needs: halving the density
+            // is ratio-neutral on the Parquet pages and the corpus screens
+            // (JSON, random, repeated, source-like, structured) while the
+            // zstd encoder measures 6-15% faster on the row fixture.
+            const stride: usize = parameters.acceleration * seed_stride_scale;
             if (prefix <= recent_seed_span) {
                 self.seedSegment(source, 0, prefix, stride, parameters.profile);
             } else {

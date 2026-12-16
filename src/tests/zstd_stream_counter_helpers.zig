@@ -453,7 +453,7 @@ pub const frozen_wires = [_]Frozen{
     .{ .name = .structured_single, .hex = "28b52ffd20bc5d0100f85a7374642073747265616d20636f756e74657273206162636465666768580a03000aa9286321a211c509" },
     .{ .name = .rle_incremental_exact, .hex = "28b52ffd60000102040052020400520204005203040052" },
     .{ .name = .rle_incremental_unknown, .hex = "28b52ffd006802040052020400520204005203040052" },
-    .{ .name = .dictionary_incremental_exact, .hex = "28b52ffd212abc3c00000001005da60a083d000000015000059152" },
+    .{ .name = .dictionary_incremental_exact, .hex = "28b52ffd212abc3c00000001005da60a083d0000000150000609a5" },
 };
 
 pub fn frozenAlloc(a: std.mem.Allocator, name: Wire) ![]u8 {
