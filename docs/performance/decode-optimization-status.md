@@ -4,6 +4,27 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Wide same-layout disabled proof, 2026-12-16
+
+The [three-role control](decode/zstd-wide-same-layout-20261216/README.md)
+replaces the two linked proof calls in the Wide ELF with five-byte
+force-false instructions. All other bytes are identical. Each image
+passes 144 public conditions and the patched image declines all
+traced SAO and X-ray proofs.
+
+X-ray reaches 0.972759x composition with the original Wide image
+and 0.980666x with its proof disabled. Wide/disabled is 0.991937x
+with interval [0.992581, 1.005134]. The linked checked loop moves
+from byte 55 to byte 4 modulo 64 and changes early stack spills.
+The remaining cross-image difference includes the checked loop,
+the test's admission prefix and surrounding layout.
+
+On the same image layout, enabling the SAO path gives 1.011943x
+cold and 1.032222x prepared. Target GM is 1.022032x with interval
+[1.015939, 1.031302]. All 26 windows and 234 children replay.
+Use a separate proven owner and the original checked owner
+for the next direct comparison.
+
 ## Zstd Wide nonterminal zero-ML specialization, 2026-12-16
 
 The [Wide census and trial](decode/zstd-wide-nonterminal-20261216/README.md)

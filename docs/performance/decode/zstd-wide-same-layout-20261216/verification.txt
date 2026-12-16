@@ -1,0 +1,8 @@
+Fresh extraction and member SHA256 verification: PASS
+Exact binary patch replay: PASS
+Three-role replay: PASS
+Replay stderr: empty
+composition verified 144 public conditions
+wide verified 144 public conditions
+proof_disabled verified 144 public conditions
+{'complete': True, 'attempted_windows': 26, 'qualified_windows': 14, 'children': 234, 'contrasts': {'wide/composition': {'target_gm': 1.0068275306316175, 'target_ci95': [1.0013380588760699, 1.0149508268139997], 'controls_below_floor': ['zstd_x-ray_65536_3_prepared']}, 'proof_disabled/composition': {'target_gm': 0.9851228222363142, 'target_ci95': [0.9791359046504683, 0.9904590976317027], 'controls_below_floor': []}, 'wide/proof_disabled': {'target_gm': 1.02203248966056, 'target_ci95': [1.0159391611552995, 1.031302114519888], 'controls_below_floor': []}}}
