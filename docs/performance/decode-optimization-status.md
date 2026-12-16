@@ -42,11 +42,12 @@ layouts between the current and earlier images does not override the current
 negative observations. Both NCI targets still trail pinned default-ASM
 libzstd 1.6.0: 0.765956x cold and 0.911743x prepared.
 
-The original full ReleaseSafe `test check check-wasm` gate remains unreturned
-on handle 13147; no successful full-gate result is claimed. Preserve the raw
-attempts and unchanged statistical rules. Huffman whole-window and active-table
-publication prototypes require separate comparisons before any production
-adoption.
+The original full ReleaseSafe `test check check-wasm` gate returned actual
+exit 0 on handle 13147: 573/573 steps and 6,539/6,541 tests passed, with two
+skips. Its later terminal and full log supplement the immutable earlier null
+capture. The performance rejection remains unchanged. Preserve the raw attempts
+and statistical rules; independent prototypes need their own comparisons and
+validation before production adoption.
 
 
 ## Zstd width9 complete-window register prototype, 2026-12-16

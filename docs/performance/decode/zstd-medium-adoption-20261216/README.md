@@ -85,12 +85,26 @@ new probe or compiler was started for this package.
 The 18 focused ReleaseSafe Medium tests and 288 public raw reports are preserved
 as their original evidence. Public replay verifies the 144 conditions per role,
 decoded counts/full output, input/guard invariants and the mapped pinned
-reference. The original full `test check check-wasm` build is a separate,
-unreturned operation: handle **13147**, root **1077871/starttime 320676181**,
-runner **1077874**, compiler **1141515**. Its archived observation has
-`exit_code=null`, `result=null`, `terminal_verified=false`. This package neither
-waited that handle nor paused or took over the original build during archiving.
-It must not be interpreted as a successful full build gate.
+reference. At archive sealing, the original full `test check check-wasm` build
+remained unreturned: handle **13147**, root **1077871/starttime 320676181**,
+runner **1077874**, compiler **1141515**. The immutable raw observation retains
+`exit_code=null`, `result=null`, `terminal_verified=false`; archiving did not
+wait, pause or take over that build.
+
+The coordinator subsequently read that same original handle and observed
+**actual exit 0**. `full-gate-terminal.json` and the complete `full-gate.stdout`
+record **573/573 steps succeeded, 6,539/6,541 tests passed (2 skipped)**. The
+root test binary accounts for 6,280 passes and two skips. Source, fixture and
+reference identities were revalidated against this frozen Medium slice after
+the terminal returned. This later terminal supplements the earlier null
+capture without rewriting it. It does not change the rejected performance
+decision or verify the separately built Dense, Huffman or table prototypes.
+
+Verify this supplemental terminal without executing a codec or compiler:
+
+```sh
+python3 -B verify_full_gate.py
+```
 
 Managed sampling temporarily stopped only the identified build subtree using
 pidfds and checked every thread at each original timing guard. All actual
