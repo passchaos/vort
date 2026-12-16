@@ -70,7 +70,7 @@ const Index = struct {
     block_previous: []u32,
 
     fn init(gpa: std.mem.Allocator, source: Source, parameters: Parameters, scratch: *IndexScratch) !Index {
-        try scratch.prefix_head.resize(gpa, hash_size);
+        try scratch.prefix_head.resize(gpa, if (source.prefixLen() == 0) 0 else hash_size);
         const prefix_head = scratch.prefix_head.items;
         @memset(prefix_head, invalid);
         const prefix_capacity = @min(source.prefixLen(), prefix_sample_limit);
@@ -78,7 +78,9 @@ const Index = struct {
         const prefix_nodes = scratch.prefix_nodes.items;
         try scratch.block_previous.resize(gpa, source.block.len);
         const block_previous = scratch.block_previous.items;
-        @memset(block_previous, invalid);
+        // Dense builds overwrite every link that a cursor can query. Sampled
+        // builds also query unseeded positions after a match or lazy deferral.
+        if (parameters.acceleration > 1) @memset(block_previous, invalid);
         try scratch.block_head.resize(gpa, hash_size);
         const block_head = scratch.block_head.items;
         @memset(block_head, invalid);
@@ -102,9 +104,12 @@ const Index = struct {
         }
         // Current-block links use compact indices; source offsets and distances
         // stay usize. No allocation or chain entry is proportional to a window.
-        for (0..source.block.len) |block_position| {
-            if (block_position + minimum_match > source.block.len or block_position % parameters.acceleration != 0) continue;
-            const key = hash(source, source.prefixLen() + block_position);
+        var block_position: usize = 0;
+        while (block_position + minimum_match <= source.block.len) : (block_position += parameters.acceleration) {
+            const word = @as(u32, source.block[block_position]) |
+                (@as(u32, source.block[block_position + 1]) << 8) |
+                (@as(u32, source.block[block_position + 2]) << 16);
+            const key = (word *% 2654435761) >> 17;
             block_previous[block_position] = block_head[key];
             block_head[key] = @intCast(block_position);
         }

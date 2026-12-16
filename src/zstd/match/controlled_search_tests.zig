@@ -215,6 +215,77 @@ test "controlled search empty tiny and exactly three byte matches" {
     }
 }
 
+test "controlled index omits absent prefix heads and retains prefixed capacity" {
+    const gpa = std.testing.allocator;
+    var scratch: search.IndexScratch = .{};
+    defer scratch.deinit(gpa);
+    var actual: std.ArrayList(Record) = .empty;
+    defer actual.deinit(gpa);
+    var expected: std.ArrayList(Record) = .empty;
+    defer expected.deinit(gpa);
+    const block = "abcabcabcXabcabcY";
+    const no_prefix = Source.init("", "", block, 128);
+    try search.planReuseWithIndex(&actual, gpa, no_prefix, .{ .strategy = .greedy }, &scratch);
+    try scalarGreedy(&expected, no_prefix);
+    try std.testing.expectEqualSlices(Record, expected.items, actual.items);
+    try std.testing.expectEqual(@as(usize, 0), scratch.prefix_head.items.len);
+    try std.testing.expectEqual(@as(usize, 0), scratch.prefix_head.capacity);
+
+    for (strategies) |strategy| {
+        const prefixed = Source.init("abcabc", "XabcabcY", block, 128);
+        try search.planReuseWithIndex(&actual, gpa, prefixed, .{ .strategy = strategy }, &scratch);
+        try search.planReuse(&expected, gpa, prefixed, .{ .strategy = strategy });
+        try std.testing.expectEqualSlices(Record, expected.items, actual.items);
+        const capacity = scratch.prefix_head.capacity;
+        const pointer = scratch.prefix_head.items.ptr;
+        try std.testing.expect(capacity > 0);
+        try search.planReuseWithIndex(&actual, gpa, no_prefix, .{ .strategy = strategy }, &scratch);
+        try search.planReuse(&expected, gpa, no_prefix, .{ .strategy = strategy });
+        try std.testing.expectEqualSlices(Record, expected.items, actual.items);
+        try verifyPlan(no_prefix, actual.items);
+        try std.testing.expectEqual(@as(usize, 0), scratch.prefix_head.items.len);
+        try std.testing.expectEqual(capacity, scratch.prefix_head.capacity);
+        try std.testing.expectEqual(pointer, scratch.prefix_head.items.ptr);
+    }
+}
+
+test "controlled index reused dense and sampled links agree across tiny and tail blocks" {
+    const gpa = std.testing.allocator;
+    var scratch: search.IndexScratch = .{};
+    defer scratch.deinit(gpa);
+    var actual: std.ArrayList(Record) = .empty;
+    defer actual.deinit(gpa);
+    var expected: std.ArrayList(Record) = .empty;
+    defer expected.deinit(gpa);
+    const blocks = [_][]const u8{ "", "a", "ab", "abc", "abcabc", "abcabcX", "abcabcXY", "abbabbabbaXbababbabbabY" };
+    for (strategies) |strategy| {
+        for ([_]u32{ 1, 2, 7, controls.max_acceleration, 1 }) |acceleration| {
+            // Poison retained dense links before a shorter sampled build.
+            try search.planReuseWithIndex(&actual, gpa, Source.init("abb", "abbab", blocks[blocks.len - 1], 128), .{ .strategy = strategy }, &scratch);
+            for (blocks) |block| {
+                for ([_][]const u8{ "", "abc" }) |prefix| {
+                    const source = Source.init(prefix, "", block, 128);
+                    const parameters: search.Parameters = .{ .strategy = strategy, .acceleration = acceleration };
+                    try search.planReuseWithIndex(&actual, gpa, source, parameters, &scratch);
+                    try search.planReuse(&expected, gpa, source, parameters);
+                    try std.testing.expectEqualSlices(Record, expected.items, actual.items);
+                    try verifyPlan(source, actual.items);
+                    if (block.len >= 3 and acceleration > 1) {
+                        for (scratch.block_previous.items, 0..) |previous, position| {
+                            if (position % acceleration != 0 or position + 3 > block.len)
+                                try std.testing.expectEqual(std.math.maxInt(u32), previous);
+                        }
+                    }
+                    if (strategy == .greedy and acceleration == 1) {
+                        try scalarGreedy(&expected, source);
+                        try std.testing.expectEqualSlices(Record, expected.items, actual.items);
+                    }
+                }
+            }
+        }
+    }
+}
+
 fn verifyPlan(source: Source, records: []const Record) !void {
     var previous_end: usize = 0;
     for (records) |record| {
