@@ -1,0 +1,11 @@
+Fresh extraction and all member SHA256 checks: PASS
+generic verified 144 public conditions
+zstd_sao_full_3_cold 115 -> 0 scans 115 bulk 0 checked
+zstd_sao_full_3_prepared 115 -> 0 scans 115 bulk 0 checked
+zstd_mozilla_full_3_cold 27 -> 7 scans 22 bulk 17 checked
+zstd_mozilla_full_3_prepared 27 -> 7 scans 22 bulk 17 checked
+zstd_xml_full_19_prepared 1 -> 1 scans 1 bulk 3 checked
+zstd_dickens_1048576_3_prepared 0 -> 0 scans 0 bulk 0 checked
+zstd_nci_65536_19_cold 0 -> 0 scans 0 bulk 0 checked
+zstd_x-ray_65536_3_prepared 0 -> 0 scans 0 bulk 0 checked
+16 linked counters verified

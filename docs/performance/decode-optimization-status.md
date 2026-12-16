@@ -27,6 +27,12 @@ bound. A metadata-first Generic proof avoids 43,552 expanded entry
 visits, including 31,488 on SAO full L3. An exact scan preserves
 admission for the three conservative misses on Mozilla and XML.
 The archived replay verifies coverage and the original wire identities.
+The linked candidate passes 144 public API conditions and both 13-test
+contract suites. GDB observes exact scans per decode drop from 115 to 0
+on SAO full L3 and from 27 to 7 on Mozilla full L3 in both lifecycles.
+XML full L19 prepared retains its single exact fallback. Generic bulk and
+checked entry counts match on all eight traced conditions. The same-source
+throughput comparison is pending.
 
 ## Zstd Wide overlap contracts, 2026-12-16
 

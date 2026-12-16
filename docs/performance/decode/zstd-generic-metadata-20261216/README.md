@@ -53,14 +53,36 @@ confirms 115 bulk entries and zero checked Generic entries per
 decode. [Offset and route observations](../zstd-current-path-coverage-20261215/README.md)
 [Bulk entry observations](../zstd-generic-bulk-tail-20261216/README.md)
 
-The archived counts describe admission and the work the shortcut
-would avoid. A matched throughput comparison measures the effect
-of the new admission path.
+## Actual decoder entry counts
+
+The candidate and its scan-based Generic control share the same
+constant-time Wide snapshot. The candidate changes the Generic proof
+to use metadata first and retains the exact scan on a conservative miss.
+ReleaseSafe Generic and Wide contract suites each pass 13 tests, and
+the ReleaseFast candidate passes all 144 public API conditions across
+72 frozen wires. Under GDB, the exact-scan, Generic bulk and checked
+entries match the frozen wire study on eight conditions.
+
+| Frozen condition | Exact scans per decode, control → candidate | Bulk entries per decode | Checked entries per decode |
+| --- | ---: | ---: | ---: |
+| SAO full L3, cold and prepared | 115 → 0 | 115 | 0 |
+| Mozilla full L3, cold and prepared | 27 → 7 | 22 | 17 |
+| XML full L19, prepared | 1 → 1 | 1 | 3 |
+| Dickens 1 MiB L3 prepared, NCI 64 KiB L19 cold and X-ray 64 KiB L3 prepared | 0 → 0 | 0 | 0 |
+
+The eight conditions use both linked images with 16 GDB receipts.
+The archive binds the breakpoint addresses to the ELF symbols and
+checks the raw public probe reports, including original wire hashes.
+These entry counts measure work removed. Matched throughput timing
+is a separate pending comparison.
+
+## Offline replay
 
 Replay uses the existing current-path coverage archive and the
 byte-verified restored fixtures from the
 [composition experiment](../zstd-sao-composition-20261216/README.md).
-Run these commands from this document's directory.
+Run these commands from this document's directory to replay the wire
+classification.
 
 ```sh
 sha256sum -c SHA256SUMS
@@ -70,4 +92,17 @@ tar -C "$scratch" -xf raw.tar.xz
 cd "$scratch"
 sha256sum -c SHA256SUMS
 taskset -c 0 python3 -B verify_generic.py native-frozen.json "$coverage" zstd.zig result.json --replay
+```
+
+The entry counts and public reports replay from the separate linked
+archive with Python and binutils. Run this from the same directory.
+
+```sh
+sha256sum -c SHA256SUMS
+scratch=$(mktemp -d /tmp/vort-generic-linked-replay.XXXXXXXX)
+tar -C "$scratch" -xf linked.tar.xz
+cmp result.json "$scratch/wire-census.json"
+cmp linked-result.json "$scratch/linked/result.json"
+(cd "$scratch" && sha256sum -c SHA256SUMS)
+taskset -c 0 python3 -B "$scratch/verify_linked.py"
 ```
