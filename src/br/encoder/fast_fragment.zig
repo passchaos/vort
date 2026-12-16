@@ -38,11 +38,17 @@ pub const Stats = struct {
     table_bits: u6 = 0,
 };
 
-/// Reusable fixed-hash storage. Zero is the empty marker; populated entries
-/// store `position + 1`, so position zero remains representable without a
-/// second initialized bitmap.
+/// Reusable fixed-hash storage. Entries carry a per-block generation stamp,
+/// `(generation << 24) | (position + 1)`, so starting a block never needs to
+/// clear the whole table: an entry from another generation reads as empty.
+/// The 24-bit position field covers the complete 16 MiB meta-block limit.
 pub const Scratch = struct {
     table: std.ArrayList(u32) = .empty,
+    generation: u32 = 0,
+
+    const position_bits = 24;
+    const position_mask: u32 = (@as(u32, 1) << position_bits) - 1;
+    const max_generation: u32 = (@as(u32, 1) << (32 - position_bits)) - 1;
 
     pub fn deinit(self: *Scratch, allocator: std.mem.Allocator) void {
         self.table.deinit(allocator);
@@ -55,7 +61,25 @@ pub const Scratch = struct {
 
     fn prepare(self: *Scratch, allocator: std.mem.Allocator, len: usize) !void {
         try self.table.resize(allocator, len);
-        @memset(self.table.items, 0);
+        self.generation += 1;
+        if (self.generation > max_generation) {
+            // One clear per 255 blocks keeps stale slots unambiguous while
+            // amortizing the memset to a fraction of a byte per input byte.
+            @memset(self.table.items, 0);
+            self.generation = 1;
+        }
+    }
+
+    /// Encoded `position + 1` for a live slot, zero for an empty or stale one.
+    fn lookup(self: *const Scratch, slot: usize) u32 {
+        const entry = self.table.items[slot];
+        return if (entry >> position_bits == self.generation) entry & position_mask else 0;
+    }
+
+    fn stamp(self: *Scratch, slot: usize, position: usize) void {
+        std.debug.assert(position < (@as(usize, 1) << position_bits));
+        self.table.items[slot] = (self.generation << position_bits) |
+            @as(u32, @intCast(position + 1));
     }
 };
 
@@ -130,7 +154,7 @@ fn insertHash(
 ) void {
     if (position > input.len or anchor_len > input.len - position) return;
     const slot = hashAt(input, position, anchor_len, table_bits);
-    scratch.table.items[slot] = @intCast(position + 1);
+    scratch.stamp(slot, position);
 }
 
 fn seedMatchTail(
@@ -219,8 +243,8 @@ pub fn planReuse(
 
     while (position <= input.len - anchor_len) {
         const slot = hashAt(input, position, anchor_len, table_bits);
-        const encoded_candidate = scratch.table.items[slot];
-        scratch.table.items[slot] = @intCast(position + 1);
+        const encoded_candidate = scratch.lookup(slot);
+        scratch.stamp(slot, position);
         stats.hash_lookups += 1;
 
         var candidate: ?usize = null;
