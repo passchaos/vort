@@ -4,6 +4,28 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Wide nonterminal zero-ML specialization, 2026-12-16
+
+The [Wide census and trial](decode/zstd-wide-nonterminal-20261216/README.md)
+proves all 109 SAO Wide blocks use fresh tables with zero ML extras
+and at most 51 combined field bits. Each lifecycle has 232,628
+nonterminal sequences with a full physical word. Both independent
+censuses replay across 144 public conditions. The candidate uses a
+separate nonterminal pass followed by the existing Wide tail.
+
+Both focused contracts pass 13/13. All three timed images pass 144
+public conditions each, and GDB proves 109 accepted blocks per SAO
+decode on the timed candidate. The new loop reaches 0.996561x the
+composition target GM, interval [0.993422, 1.011052]. X-ray reaches
+0.971384x composition despite declining the table proof. The variant
+stays experimental. All 22 windows, 198 children, and both qualified
+profile summaries replay.
+
+The two Wide bodies grow from 5,363 to 9,198 bytes. The proof helper
+accounts for 1.03% cold and 0.68% prepared of sampled Zstd periods.
+Future Wide changes should track both proof work and the linked
+fallback shape against the same frozen images.
+
 ## Zstd Generic bulk and staged Huffman composition, 2026-12-16
 
 The [three-role screen](decode/zstd-sao-composition-20261216/README.md)

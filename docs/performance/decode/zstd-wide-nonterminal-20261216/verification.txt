@@ -1,0 +1,9 @@
+Fresh extraction and member SHA256 verification: PASS
+First and second census replay: PASS (144 conditions each)
+Three-role timing replay: PASS
+Profile summary replay: PASS
+Replay stderr: empty
+current verified 144 public conditions
+composition verified 144 public conditions
+wide verified 144 public conditions
+{'complete': True, 'attempted_windows': 22, 'qualified_windows': 14, 'children': 198, 'contrasts': {'composition/current': {'target_gm': 1.1896331388568695, 'target_ci95': [1.1728496459744262, 1.194847498783756], 'controls_below_floor': []}, 'wide/composition': {'target_gm': 0.9965608180856641, 'target_ci95': [0.99342229369993, 1.0110523846896227], 'controls_below_floor': ['zstd_x-ray_65536_3_prepared']}, 'wide/current': {'target_gm': 1.1855417740810184, 'target_ci95': [1.1772661464589302, 1.195262501058995], 'controls_below_floor': []}}, 'performance_pass': False}
