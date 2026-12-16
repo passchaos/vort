@@ -1,0 +1,133 @@
+{
+  "adopted": false,
+  "attempt1_tests": 27,
+  "codec_processes_launched": 0,
+  "controls_records_verified": 288,
+  "cpu_discovery_names_equal": true,
+  "delta_archive_sha256": "2e8debd3f6836db93ab0852d657fa6ebad84658df2784a9428c611a791ebfb59",
+  "dependency_verification": {
+    "actual_matrix_returncode": 2,
+    "adopted": false,
+    "archive_parts": 4,
+    "archive_stream_passes": 1,
+    "cached_index_path": "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-ring-cache-20261217/.scratch-ring-offline-qdjqwp0_/medium/artifact-index.json",
+    "canonical_archive": {
+      "bytes": 222566528,
+      "sha256": "c61cd6d8907e34e9625bd7d559e35fbe687472ec23e3e1bd27603f318341e386"
+    },
+    "codec_processes_launched": 0,
+    "complete_rows": 139,
+    "content_blobs": 3445,
+    "declared_rows": 144,
+    "fixture_records": 72,
+    "full_gate_terminal": null,
+    "indexed_files": 25501,
+    "indexed_payload_bytes": 729714329,
+    "internal_index_sha256": "adb6ad22b1b60ac03779c936adbd1662612cecd42afafd43e4511ef86619c50e",
+    "matrix_complete": false,
+    "matrix_statistics_recomputed": false,
+    "needed_digests": 3586,
+    "offline_only": true,
+    "original_paths": 6773,
+    "regular_tar_members": 25502,
+    "selected_cache_bytes": 416473899,
+    "shared_digests": 3586,
+    "source_files": {
+      "combined": 3322,
+      "current": 3319
+    },
+    "verified": true
+  },
+  "differential": {
+    "description_wraps": 513,
+    "evictions": 4089,
+    "oracle_relocated_descriptions": 3141469,
+    "oracle_relocated_tables": 70893792,
+    "ring_relocated": 0,
+    "stores": 4096,
+    "table_wraps": 233
+  },
+  "final_test_counts": [
+    28,
+    28
+  ],
+  "fixtures": 72,
+  "fresh_ring_records_only": true,
+  "images": {
+    "base": "826521879408888ba24e5fca1d328d1d19299c886b2ae739fa9376694a4370b0",
+    "compact": "305f01ecb5357beaa638e6415368fce9effaf6c6e91e27ff984074d75662eeb7",
+    "ring": "d78607bfd69bc27be25de86b883863a0b59415dd9a46c569c64d52bb2bc9a24e"
+  },
+  "indexed_payload_members": 1926,
+  "local_blobs": 1925,
+  "logical_files": 16399,
+  "named_contracts": 13,
+  "offline_only": true,
+  "performance_pass": false,
+  "production_cache_bytes": 50408,
+  "public_durations_eligible": false,
+  "public_input_snapshot_sha256": "fc8ffe6c2b57ba29fc7221be3bb20fd367c80b019b5f4db3f381a503efa335e4",
+  "public_native_reexecution": false,
+  "public_plan_sha256": "dabd38ccdf9a91a836355346f0fbdc1fcccd0b7269655d304fe97bc85977b4d9",
+  "public_receipt_sha256": "e3f0517c6de1b884c92ad186d4ff872f277fc2ff5007dbb7c43528cac076a2ad",
+  "public_records_verified": 144,
+  "public_stage_actual_returncodes": {
+    "check": 0,
+    "controls_replay": 0,
+    "freeze": 0,
+    "public": 0,
+    "public_replay": 0
+  },
+  "public_statistics_computed": false,
+  "release_build_steps": 11,
+  "release_builds": 1,
+  "shared_blobs": 3586,
+  "source_digests": {
+    "attempt1": "07ea5575cfd1d40fc9dd5e0d13faf6ef0525a8d8f4f010273962e29434f95391",
+    "base": "0737bad39e6ed395b5dded1153c22c6952c86c5738cfdb03bc1b24bfb664c794",
+    "compact": "e1fbdc00e32c7dbdac3506955366bd966002f73c268afa9d79794df600c43a85",
+    "ring": "55f8a8a303fcc26e601195fa6b5005fc7d5d2275d416b3a55a940bba346d9681"
+  },
+  "source_files": {
+    "attempt1": 3327,
+    "base": 3319,
+    "compact": 3325,
+    "ring": 3328
+  },
+  "stack_flags": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "stack_limit_bytes": 262144,
+  "stack_tests": 5,
+  "timing_actual_returncode": 1,
+  "timing_after_guard_verified": 333,
+  "timing_complete_windows": 37,
+  "timing_external_signals_sent": 0,
+  "timing_foreign_abort_identity": {
+    "pid": 1936161,
+    "starttime": 323369140
+  },
+  "timing_full_result_present": false,
+  "timing_guard_snapshots": 1487,
+  "timing_immutable_pins": 532,
+  "timing_native_attempts": 334,
+  "timing_native_reexecution": false,
+  "timing_original_window_ast_equal": true,
+  "timing_partial_child": "timing/zstd_reymont_1048576_19_prepared/0/0/2/main-0.json",
+  "timing_partial_windows": 1,
+  "timing_performance_pass": null,
+  "timing_qualified_first_pass_windows": 7,
+  "timing_readonly_replay_returncode": 0,
+  "timing_records_verified": 334,
+  "timing_restarted": false,
+  "timing_target_ci95": null,
+  "timing_target_gm": null,
+  "top_level_checksum_files": 22,
+  "vail_files": 18,
+  "verified": true,
+  "workspace_bytes": 56352
+}

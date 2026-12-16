@@ -4,6 +4,103 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd ring sequence cache interrupted pilot, 2026-12-17
+
+The [ring-cache evidence](decode/zstd-ring-cache-20261217/README.md) preserves
+the compact cache's FIFO, admission and exact byte capacities. Table and
+description pools wrap independently. Eviction shifts only record metadata;
+retained table and description bytes stay at their physical positions. Normal
+symbols use contiguous numeric loops, with a fixed seven-byte scratch for the
+single symbol that crosses a pool boundary. Production cache size is 50,408
+bytes and complete workspace size is 56,352 bytes.
+
+Both final ReleaseSafe targets pass 28 tests with the same 13 cache contracts;
+the unique ReleaseFast probe builds with 11/11 steps. The 4,096-store differential
+matches the original compact FIFO and complete restored Specs through 4,089
+evictions, 233 table wraps and 513 description wraps. The compact oracle moves
+70,893,792 table bytes and 3,141,469 description bytes; retained ring spans and
+their hashes stay unchanged. Five real integration contracts also pass with a
+256 KiB stack cap. These observations establish correctness and logical work
+removal rather than an end-to-end performance gain.
+
+The frozen Ring image freshly passes all 144 public conditions, and both
+production and compact controls replay their original 144 reports each.
+The actual public terminal is 0 and full source, local Vail, ELF, fixture and
+reference identities remain unchanged. A separate three-role comparison must
+establish Ring/production target gain and control floors, with Ring/compact
+measured directly in the same windows.
+
+The sole three-role 12-condition pilot stops with actual exit 1 at the 334th
+child-after guard after possible overlap with a foreign Zig build. It retains
+37 complete nine-child windows and one partial child, with 333 verified native
+attempts. The external supervisor waits for the actual terminal; source remains
+equal and all 532 immutable pins remain unchanged. Pure preflight guards wait
+for foreign pidfd exits, while possible native overlap stops the scope without
+signals or replacement samples. No result.json or complete target GM/CI is
+available. This candidate remains unadopted and industry leadership is unproven.
+Seven first-pass windows qualify, with no row completing the required two
+cores. A single read-only replay validates all 37 complete windows and the
+partial child with actual exit 0; both performance gates remain unevaluable.
+
+The next bounded prototype can learn conservative fresh-table capacity during
+required parsing and permit Ring work only after a complete fitting frame.
+Counting every occurrence safely rejects Dickens and Mozilla while keeping
+NCI's six fresh tables; the two ML Repeat blocks must remain excluded. This
+would move six population misses from the existing prepared prime into its
+unchanged warmup, reducing the 161-decode model from 960 to 954 hits. Zero-warmup
+and short retained calls must include that cost. Actual cold measurements use
+the stateless facade and bypass Ring; they remain separate controls. The
+admission design has no new implementation or performance result yet.
+
+## Zstd compact sequence cache interrupted pilot, 2026-12-17
+
+The [compact-cache evidence](decode/zstd-compact-cache-20261217/README.md)
+retains a fixed 48 KiB table pool, 1,024-byte description pool and eight FIFO
+records. Explicit five-byte LL/ML and seven-byte OF records allow all six fresh
+NCI 1 MiB L19 tables to remain resident: 41,472 table bytes and 427 description
+bytes. Cache hits restore a complete owned Spec; Repeat keeps ordinary parsing.
+The cache occupies 50,400 bytes and the complete workspace occupies 56,352
+bytes, below its 64 KiB cap. Both final ReleaseSafe targets pass 22 tests and
+the ReleaseFast probe builds with 11/11 steps. Its fresh 144 public conditions
+pass with frozen fixtures and pinned libzstd 1.6.0.
+
+The sole 12-condition pilot stops with actual exit 1 after possible overlap
+between the 65th native child and a foreign Zig build. It preserves ten complete
+windows and five partial children: 65 raw attempts, 64 verified attempts and
+173 guard snapshots. Four first-pass windows qualify; no row has both required
+physical cores and the sole NCI prepared target has not started. The collector
+does not produce result.json, so complete target GM and CI remain unavailable.
+The qualified Dickens and Mozilla prepared single-window ratios, 0.924733x
+and 0.778452x, remain individual observations. The candidate is unadopted.
+
+Static FIFO accounting identifies work for a separate structural prototype.
+One prepared child performs 161 decodes. Dickens has zero hits, 1,288 stores
+and 1,281 evictions, moving 53,125,632 surviving table bytes. Mozilla has zero
+hits, 4,025 stores and 4,017 evictions, moving 61,672,960 table bytes. These are
+logical copy lengths rather than measured traffic or cycles. NCI has 960 hits,
+six stores and no evictions. SAO full bypasses this cache. A same-budget ring
+prototype removes relocation while retaining FIFO and admission; it needs its
+own direct comparison against both production and compact after its fresh
+public checks.
+
+## Zstd Dense short-copy interrupted pilot, 2026-12-17
+
+The [short-copy evidence](decode/zstd-dense-shortcopy-20261217/README.md)
+changes only admitted native Dense matches of length 17–48 to the ordered
+16-byte helper. Longer matches, portable execution, checked copies and the
+original cold boundary retain their established paths. Both final ReleaseSafe
+targets pass 18 tests, the ReleaseFast probe builds with 11/11 steps and the
+candidate passes 144 fresh public conditions. Original production and prepared
+Dense control reports are replayed without rebuilding either image.
+
+Its sole three-role 12-condition pilot stops with actual exit 1 after possible
+foreign/native overlap at child 31. It retains three complete nine-child
+windows and four partial children, 30 verified attempts and 139 guard
+snapshots. None of the complete windows satisfies the original 1% SMT limit;
+no result.json, complete target GM or CI is available. All 188 immutable pins
+remain unchanged. The scope is sealed without additional samples and this
+candidate remains unadopted.
+
 ## Zstd Dense logical-copy joint census, 2026-12-16
 
 The [six-condition census](decode/zstd-dense-copy-census-20261216/README.md)

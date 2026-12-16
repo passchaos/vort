@@ -1,0 +1,37 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "/usr/bin/python3",
+    "-B",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-ring-cache-20261217/verify.py"
+  ],
+  "input_files_after": {
+    "SHA256SUMS": "f8aa9005aedc11114aa244252c63c90f81fe2895601ee9f23b4de69c6321e0e7",
+    "archive.json": "5637c6773b76866765b0f7f2895dc547244565f121aec1031b4860d0ad1cd80a",
+    "manifest.json": "48eabe8ef2f71525a09d36c3135df78f77d897ee7d57f6a091bea6db8b08c39c",
+    "pilot-dependency.py": "4f116c5d928261401e64f6169b81fed3d25db3be155bcb326d8f95e89503d0ae",
+    "public_verify.py": "eeaf174ec4ed231bcc64fe88b8bf3fcb373b143d2d1d63b605f1f0d23d19b35c",
+    "raw.tar.xz.part000": "2e8debd3f6836db93ab0852d657fa6ebad84658df2784a9428c611a791ebfb59",
+    "timing_verify.py": "027453d1a71e63aacfae634416e619d35edc07f5cb0b97d435088412dd3a806f",
+    "verify.py": "46884c022eac29db4587569941edfd6076dd6acd89dbb137e502f26fc5445bb8"
+  },
+  "input_files_before": {
+    "SHA256SUMS": "f8aa9005aedc11114aa244252c63c90f81fe2895601ee9f23b4de69c6321e0e7",
+    "archive.json": "5637c6773b76866765b0f7f2895dc547244565f121aec1031b4860d0ad1cd80a",
+    "manifest.json": "48eabe8ef2f71525a09d36c3135df78f77d897ee7d57f6a091bea6db8b08c39c",
+    "pilot-dependency.py": "4f116c5d928261401e64f6169b81fed3d25db3be155bcb326d8f95e89503d0ae",
+    "public_verify.py": "eeaf174ec4ed231bcc64fe88b8bf3fcb373b143d2d1d63b605f1f0d23d19b35c",
+    "raw.tar.xz.part000": "2e8debd3f6836db93ab0852d657fa6ebad84658df2784a9428c611a791ebfb59",
+    "timing_verify.py": "027453d1a71e63aacfae634416e619d35edc07f5cb0b97d435088412dd3a806f",
+    "verify.py": "46884c022eac29db4587569941edfd6076dd6acd89dbb137e502f26fc5445bb8"
+  },
+  "input_files_equal": true,
+  "native_processes_launched": 0,
+  "returncode": 0,
+  "scope": "docs-only verify; package and supplied canonical archive only",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "5e44cbd8ede7a3fc50dfefd3788bde044d508d8595bd5446dd81ce517dd68335",
+  "waited_terminal": true
+}

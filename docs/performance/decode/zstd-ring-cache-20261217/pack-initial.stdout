@@ -1,0 +1,21 @@
+{
+  "archive": {
+    "bytes": 11421236,
+    "sha256": "e223b994aa418fc143361e6709ce68d168802b6a013bbf18840c1817b253056e"
+  },
+  "distribution": {
+    "format": "split-xz",
+    "part_max_bytes": 67108864,
+    "parts": [
+      {
+        "name": "raw.tar.xz.part000",
+        "bytes": 11421236,
+        "sha256": "e223b994aa418fc143361e6709ce68d168802b6a013bbf18840c1817b253056e"
+      }
+    ]
+  },
+  "files": 61,
+  "logical_files": 13566,
+  "local_blob_count": 60,
+  "shared_blob_count": 3440
+}
