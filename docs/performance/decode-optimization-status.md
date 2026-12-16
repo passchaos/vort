@@ -4,6 +4,18 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Wide overlap contracts, 2026-12-16
+
+The [ReleaseSafe overlap tests](decode/zstd-wide-overlap-20261216/README.md)
+pass 14/14 on the constant-time Wide snapshot. The public SAO 64 KiB
+L3 in-place preflight places the frame at byte 65,526 in a 118,798-byte
+buffer. The test proves one Wide fast-path call with wildcopy disabled,
+exact decoded bytes, unchanged compressed payload and unchanged guards.
+A buffer shorter by one byte returns OutputTooSmall before writing.
+The internal Wide differential also matches output and state when a
+copy writes into the borrowed sequence stream. The compiled test
+binary and source overlay replay from the archive.
+
 ## Zstd constant-time Wide width certificates, 2026-12-16
 
 The [wire verifier](decode/zstd-normalized-width-20261216/README.md)

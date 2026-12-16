@@ -1,0 +1,20 @@
+{
+  "codec": "zstd",
+  "encoded_bytes": 53272,
+  "encoded_input_path": "/home/passchaos/project-z/.vort-zstd-frozen-fixtures-20261216/fixtures/sao.65536.zstd.3.wire",
+  "encoded_sha256": "b9e698689acd27722560e6db2ca94bc8987195e6729743edeba854ea20dd23c6",
+  "generator": {
+    "api": "ZSTD_compress",
+    "level": 3,
+    "version": "1.6.0"
+  },
+  "input_bytes": 65536,
+  "input_first_byte": 0,
+  "input_path": "/home/passchaos/project-z/.vort-zstd-frozen-fixtures-20261216/fixtures/sao.65536.plain",
+  "input_sha256": "17cbd7166a47786139f60ba33b4e771ce0154f6fa56986883d129bc23f78ebee",
+  "key": "zstd/sao/65536/3",
+  "level": 3,
+  "name": "sao",
+  "scope": "silesia",
+  "size": "65536"
+}
