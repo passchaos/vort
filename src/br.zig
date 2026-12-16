@@ -8672,6 +8672,11 @@ const CommandPlanEncodeOptions = struct {
     /// supported; counting and prepared-cache paths bypass this candidate.
     distance_context_trees: bool = false,
     compound_dictionary_size: usize = 0,
+    /// Dense literal histogram already collected for this exact input and
+    /// command plan by an earlier candidate (the q1 two-pass measure). Only
+    /// the plain literal path consults it; recollecting produces the same
+    /// counts, so using it is byte-identical.
+    prepared_literal_histogram: ?*const [256]u32 = null,
     initial_output_pos: Counter = 0,
     /// `{ second_previous, previous }` immediately before `input[0]`.
     initial_previous: [2]u8 = .{ 0, 0 },
@@ -9332,6 +9337,8 @@ const Q1TwoPassSizeVisitor = struct {
     pub fn distance(_: *@This(), _: usize, _: bool) Error!void {}
 };
 
+/// Measures the two-pass wire without emitting it. The caller supplies the
+/// plan so its literal histogram can seed the general writer candidate.
 fn measureQ1TwoPassMetaBlockCandidate(
     allocator: std.mem.Allocator,
     bytes: *std.ArrayList(u8),
@@ -9340,16 +9347,16 @@ fn measureQ1TwoPassMetaBlockCandidate(
     input: []const u8,
     commands: []const command_plan.Command,
     large_window: bool,
+    plan: *Q1TwoPassPlan,
 ) Error!usize {
     bytes.clearRetainingCapacity();
     if (start_bit_index != 0) try bytes.append(allocator, start_byte);
     var writer = BitWriter{ .out = bytes, .bit_index = start_bit_index };
     const start_bit_position = writer.bitPosition();
-    var plan: Q1TwoPassPlan = undefined;
-    try buildQ1TwoPassPlan(&plan, input, commands);
-    try writeQ1TwoPassHeader(allocator, &writer, large_window, input.len, &plan);
+    try buildQ1TwoPassPlan(plan, input, commands);
+    try writeQ1TwoPassHeader(allocator, &writer, large_window, input.len, plan);
     const header_bits: usize = @intCast(try bit_count_math.toLocal(writer.bitPosition() - start_bit_position));
-    var visitor: Q1TwoPassSizeVisitor = .{ .plan = &plan };
+    var visitor: Q1TwoPassSizeVisitor = .{ .plan = plan };
     const walked = fast_fragment_two_pass.walk(input, commands, &visitor) catch |err| switch (err) {
         error.OutOfMemory => return error.OutOfMemory,
         error.IntegerOverflow => return error.IntegerOverflow,
@@ -9884,6 +9891,8 @@ fn considerRegularMetaBlockCommands(
     best_wire: *std.ArrayList(u8),
 ) Error!?usize {
     var q1_two_pass_bits: ?usize = null;
+    var q1_two_pass_plan: Q1TwoPassPlan = undefined;
+    var q1_two_pass_plan_ready = false;
     if (policy.fragment_variant == .q0 and !state.adaptive_blocks) {
         if (encodeQ0OnePassMetaBlockCandidate(
             allocator,
@@ -9925,12 +9934,14 @@ fn considerRegularMetaBlockCommands(
             input,
             commands,
             state.large_window,
+            &q1_two_pass_plan,
         ) catch |err| switch (err) {
             // Compound-dictionary command plans and any future command source
             // outside q1's local LZ subset retain the complete general writer.
             error.InvalidBlockPlan => null,
             else => return err,
         };
+        q1_two_pass_plan_ready = q1_two_pass_bits != null;
     }
     const q23_mode: ?Q23EntropyMode = if (policy.quality) |quality| switch (quality) {
         .q2 => .q2_fast,
@@ -9973,6 +9984,9 @@ fn considerRegularMetaBlockCommands(
         .initial_previous = state.context_previous,
         .initial_output_pos = wire_state.output_pos,
         .starting_last_distances = wire_state.last_distances,
+        // The two-pass measure already counted these literals; the general
+        // writer skips its own sparse pass on the same input and commands.
+        .prepared_literal_histogram = if (q1_two_pass_plan_ready) &q1_two_pass_plan.histograms.literals else null,
     };
     if (encodePlannedMetaBlockCandidate(
         allocator,
@@ -15649,6 +15663,16 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
         break :blk cache;
     } else null;
     const common_ready = common != null and common.?.ready;
+    // The plain literal path can reuse the dense histogram an earlier
+    // candidate already collected for this exact input and command plan
+    // (the q1 two-pass measure), skipping the sparse literal pass.
+    const shared_literal_histogram: ?*const [256]u32 = if (!common_ready and
+        literal_model == null and
+        options.literal_split == null and adaptive_literal_split == null and
+        context_candidate == null)
+        options.prepared_literal_histogram
+    else
+        null;
     var payload_extra_bits: BitCount = 0;
     const optimize_same_last_distance = !has_exact_commands and options.optimize_same_last_distance and !options.use_recent_distances and options.command_split == null and adaptive_command_split == null and options.distance_split == null and adaptive_distance_split == null;
     var same_last_shape_counts: [24][24]u32 = @splat(@splat(0));
@@ -15755,7 +15779,9 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
                 adaptive_command_block_frequencies.?[split.types[adaptive_command_block_index]][encoding.symbol] += 1;
             } else try command_alphabet.recordFrequencySeen(&command_frequencies, &command_seen, encoding.symbol);
             const literal_bytes: []const u8 = if (literal_model == null) input[command.insert_start..][0..command.insert_len] else &.{};
-            for (literal_bytes, command.insert_start..) |literal, position| {
+            if (shared_literal_histogram != null) {
+                // The caller supplied the exact literal counts below.
+            } else for (literal_bytes, command.insert_start..) |literal, position| {
                 if (options.literal_split) |split| {
                     literal_block_frequencies[split.blockIndex(literal_index)][literal] += 1;
                     literal_index += 1;
@@ -15856,8 +15882,12 @@ inline fn encodeCommandPlanWithOptionsWriteInternal(
     // Brotli still carries a literal tree when dictionary commands cover the
     // entire meta-block. A deterministic unused symbol keeps that tree legal
     // without adding payload bits.
-    if (literal_model == null and options.literal_split == null and adaptive_literal_split == null and literal_alphabet.len == 0)
+    if (shared_literal_histogram) |histogram| {
+        literal_frequencies = histogram.*;
+        try command_plan.alphabetFromFrequenciesInto(256, &literal_alphabet, &literal_frequencies);
+    } else if (literal_model == null and options.literal_split == null and adaptive_literal_split == null and literal_alphabet.len == 0) {
         try literal_alphabet.recordByteFrequency(&literal_frequencies, &literal_seen, 0);
+    }
     if (options.literal_split) |split| {
         for (0..split.regionCount() - 1) |boundary_index|
             if (literal_index <= split.boundary(boundary_index)) return error.InvalidBlockPlan;
