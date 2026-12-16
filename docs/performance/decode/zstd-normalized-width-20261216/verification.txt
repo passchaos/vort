@@ -1,0 +1,9 @@
+verify_widths.py: OK
+wire_headers.py: OK
+native-frozen.json: OK
+zstd.zig: OK
+census.json: OK
+result.json: OK
+frozen wires 72 {'compressed_tables': 20095, 'wide_blocks': 786, 'exact_blocks': 272, 'constant_blocks': 272, 'exact_sequences': 1971206, 'constant_sequences': 1971206}
+zstd_sao_full_3 {'compressed_tables': 918, 'wide_blocks': 109, 'exact_blocks': 109, 'constant_blocks': 109, 'exact_sequences': 232628, 'constant_sequences': 232628, 'wire_sha256': 'ec78b8b8e9b0beb9c61083f508f10a193555e99fc77e87b137434892eb47d9f8'}
+zstd_x-ray_65536_3 {'compressed_tables': 3, 'wide_blocks': 1, 'exact_blocks': 0, 'constant_blocks': 0, 'exact_sequences': 0, 'constant_sequences': 0, 'wire_sha256': '9db495a71155b2dcf84e32ca2f084bbd0d577f2079f9c70abddac11c63cba013'}

@@ -4,6 +4,22 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd constant-time Wide width certificates, 2026-12-16
+
+The [wire verifier](decode/zstd-normalized-width-20261216/README.md)
+parses 20,095 compressed sequence tables on all 72 frozen Silesia
+wires and matches the exact width sum and ML maximum in all 786
+observed Wide blocks for both lifecycles. The final parsed symbol
+has maximum extra width. Adding that width to each table's accuracy
+log produces a conservative group bound with constant-time admission.
+
+The zero-ML and width tests admit the same 272 blocks and 1,971,206
+nonterminal sequences as the table scan. All 109 SAO blocks qualify
+with 45–51-bit bounds, and X-ray declines with maximum ML extra width
+of one bit. This supports carrying one byte of parser metadata through
+the active table cache for an outlined Wide comparison. The replay
+establishes coverage and exactness of the diagnostics.
+
 ## Zstd Wide same-layout disabled proof, 2026-12-16
 
 The [three-role control](decode/zstd-wide-same-layout-20261216/README.md)
