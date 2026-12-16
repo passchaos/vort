@@ -157,6 +157,29 @@ MB/s (+0.7%...+1.7%), every optimized run faster; the row-level effect is
 within host noise, so the change is recorded here rather than in the Boltha
 benchmark.
 
+## Adopted: packed literal lookup in the Huffman emitter
+
+`emitLongHuffmanStream` (16% of encode self time) read two tables per literal:
+`codes[256]usize` and `bit_counts[256]u8`. Both now live in one
+`entries[256]u32` table (`code | bits << 16`; literal codes are capped at 11
+bits), halving the table loads and the footprint from 2.25 KiB to 1 KiB.
+Codes and widths are unchanged, so the emitted frames are identical
+(microbench output 23,203 B/iteration). Interleaved long-run pairs
+(40,960 iterations each): 810-843 MB/s -> 834-854 MB/s, six of seven pairs
+faster by +1.3%...+5.4% (mean about +2.4%) with one -0.4% pair inside the
+host's run-to-run spread; the row-level zstd benchmark is too noisy at
+16 iterations to resolve the change. The scoped zstd suites pass 48/48,
+`check-wasm` compiles 226/226 steps, and the Boltha Debug suite (1728/1728)
+and interop matrix stay green.
+
+Screened and rejected on the same fixture: a single reusable
+`LevelFrameEncoder` across calls was 6% slower than the one-shot API
+(806-808 MB/s versus 857 MB/s) because its reusable output path copies the
+selected frame; fusing the fast seed loop's two hash loads into one
+eight-byte read was inside noise (the seed loop is store-bound); fusing the
+literal gather with the eight-lane frequency count lost every pair (the
+separate pass runs from a hot L1 buffer).
+
 ## Related: Snappy match extension on the same pages
 
 vort's Snappy `countMatch` also extended matches one byte at a time, and the
