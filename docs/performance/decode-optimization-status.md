@@ -50,9 +50,9 @@ and statistical rules; independent prototypes need their own comparisons and
 validation before production adoption.
 
 
-## Zstd width9 complete-window register prototype, 2026-12-16
+## Zstd width9 complete-window interrupted pilot, 2026-12-16
 
-The [unmeasured register prototype](decode/zstd-huf-window-registers-20261216/README.md)
+The [register prototype](decode/zstd-huf-window-registers-20261216/README.md)
 owns the complete four-stream 12-symbol window, retaining the 241-bit and
 12-byte guards and the frozen scalar fallback. Both BMI2 and generic x86_64
 named contract suites pass. Two new ReleaseFast probes pass all 144 public
@@ -61,10 +61,13 @@ reports. Four actual GDB runs show 228 native entries per SAO full L3 decode,
 matching the old cursor owner, with a post-guard body witness.
 
 The repeated loop has 425 instructions versus the earlier cursor report's
-401 and no explicit stack-address operands. No throughput result is available.
-The prepared three-role pilot compares registers/cursor and registers/current
-Medium separately, with all controls, attempted windows and terminal statuses.
-The prototype remains unmerged and all public/GDB durations stay ineligible.
+401 and no explicit stack-address operands. Its three-role pilot stopped with
+actual exit 1 after a possible foreign/native overlap. It retains nine complete
+attempt windows and 89 raw children, including eight partial children. Only two
+first-pass windows qualified; no row has two qualified physical cores, so no
+complete-scope GM or CI is computed. All three leased processes and 28 threads
+were restored. The 17,986,268-byte delta shares exact Medium canonical inputs;
+fresh dual-package replay passes. The prototype remains unadopted.
 
 ## Zstd Generic metadata complete timing, 2026-12-16
 

@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "/usr/bin/python3",
+    "-B",
+    "/tmp/vort-pilot-two-packages-fresh-_npjw76p/zstd-huf-window-registers-20261216/verify-pilot.py",
+    "--dependency",
+    "/tmp/vort-pilot-two-packages-fresh-_npjw76p/zstd-medium-adoption-20261216"
+  ],
+  "canonical_dependency_sha256": "c61cd6d8907e34e9625bd7d559e35fbe687472ec23e3e1bd27603f318341e386",
+  "canonical_pilot_sha256": "b376fcdb425bb598ce38286044628dd7b64a8c6435b0d54f2b3853948343b72c",
+  "completed_utc": "2026-12-16T14:54:50.401373+00:00",
+  "copied_packages": [
+    "zstd-huf-window-registers-20261216",
+    "zstd-medium-adoption-20261216"
+  ],
+  "fresh_directory": "/tmp/vort-pilot-two-packages-fresh-_npjw76p",
+  "native_or_codec_or_timing_execution": false,
+  "returncode": 0,
+  "schema": "vort.huf-pilot-fresh-offline-terminal.v1",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "9829102a7436222698396bce2b59a66bf62284cc764ad5bfe64d2823d495042e",
+  "waited_terminal": true
+}
