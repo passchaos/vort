@@ -154,7 +154,10 @@ copying the winner violates the warmed-stream retained-capacity contract
 on a warmed stream, and the alternating scratch buffer regrew), so the
 copy stays. Fusing the zstd fast seed loop's two hash loads into one
 eight-byte read was inside noise (832-836 MB/s base versus 829-833 MB/s
-candidate); the seed loop is store-bound, not load-bound.
+candidate); the seed loop is store-bound, not load-bound. Fusing the zstd
+literal gather with its eight-lane frequency count also lost every pair
+(815-819 MB/s -> 810-817 MB/s); the separate count pass runs from a hot L1
+buffer and beats sharing the copy loop's critical path.
 
 ## Adopted: histogram-weighted literal bits in the measure
 
@@ -222,6 +225,19 @@ long-run pairs (40,960 iterations): 1501-1532 MB/s -> 1517-1551 MB/s
 23,300 B/iteration. Scoped `test-br` filters pass 128/128, 55/55, 65/65, and
 25/25; `check-wasm` compiles 226/226 steps; the Boltha Debug suite passes
 1728/1728 and the interop matrix stays green.
+
+## Adopted: eight-lane q1 literal histogram
+
+The q1 two-pass collector counted literals in four lanes; the zstd literal
+counter had already shown eight lanes more than double the count
+throughput on full-alphabet data. The collector now uses eight lanes and
+folds them with identical sums, so the plan histograms and emitted bytes are
+unchanged (the Parquet Brotli fixture keeps SHA-256 `865e3326...` and
+32,754 bytes). Interleaved long-run pairs: 1709-1741 MB/s -> 1812-1824 MB/s
+(+4.6%...+6.3%, every pair faster), output identical at 23,300
+B/iteration. Scoped `test-br` filters pass 128/128, 55/55, 25/25, and 65/65;
+`check-wasm` compiles 226/226 steps; the Boltha Debug suite passes 1728/1728
+and the interop matrix stays green.
 
 ## Phase split of the q1 two-pass candidate
 
