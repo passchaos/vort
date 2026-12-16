@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "/usr/bin/python3",
+    "-B",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-dense-shortcopy-20261217/verify.py",
+    "--package",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-dense-shortcopy-20261217",
+    "--scratch",
+    "/tmp"
+  ],
+  "codec_samples_launched": 0,
+  "native_processes_launched": 0,
+  "returncode": 0,
+  "schema": "vort.dense-offline-verifier-terminal.v1",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "8b15da2977551eb6882a6d061a8f25f794ea94dd5623df0439fd6f0029556d32",
+  "verifier_sha256": "01ad61fc5983009ead4873962f0449805ec8188afa39187725eddda1a41a33bc",
+  "waited_terminal": true
+}
