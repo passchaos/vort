@@ -83,11 +83,19 @@ pub fn Table(comptime max_bits: u4) type {
                     const wide: *align(1) [4]Entry = @ptrCast(dest.ptr);
                     wide.* = @splat(entry);
                 },
+                8 => {
+                    const wide: *align(1) [8]Entry = @ptrCast(dest.ptr);
+                    wide.* = @splat(entry);
+                },
                 else => {
-                    std.debug.assert(dest.len >= 8 and dest.len % 8 == 0);
+                    std.debug.assert(dest.len >= 16 and dest.len % 16 == 0);
                     var index: usize = 0;
-                    while (index < dest.len) : (index += 8) {
-                        const wide: *align(1) [8]Entry = @ptrCast(dest[index..].ptr);
+                    while (index + 32 <= dest.len) : (index += 32) {
+                        const wide: *align(1) [32]Entry = @ptrCast(dest[index..].ptr);
+                        wide.* = @splat(entry);
+                    }
+                    while (index < dest.len) : (index += 16) {
+                        const wide: *align(1) [16]Entry = @ptrCast(dest[index..].ptr);
                         wide.* = @splat(entry);
                     }
                 },
@@ -202,11 +210,19 @@ pub fn CompleteTable(comptime max_bits: u4) type {
                     const wide: *align(1) [4]CompleteEntry = @ptrCast(dest.ptr);
                     wide.* = @splat(entry);
                 },
+                8 => {
+                    const wide: *align(1) [8]CompleteEntry = @ptrCast(dest.ptr);
+                    wide.* = @splat(entry);
+                },
                 else => {
-                    std.debug.assert(dest.len >= 8 and dest.len % 8 == 0);
+                    std.debug.assert(dest.len >= 16 and dest.len % 16 == 0);
                     var index: usize = 0;
-                    while (index < dest.len) : (index += 8) {
-                        const wide: *align(1) [8]CompleteEntry = @ptrCast(dest[index..].ptr);
+                    while (index + 32 <= dest.len) : (index += 32) {
+                        const wide: *align(1) [32]CompleteEntry = @ptrCast(dest[index..].ptr);
+                        wide.* = @splat(entry);
+                    }
+                    while (index < dest.len) : (index += 16) {
+                        const wide: *align(1) [16]CompleteEntry = @ptrCast(dest[index..].ptr);
                         wide.* = @splat(entry);
                     }
                 },
