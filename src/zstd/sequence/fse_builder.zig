@@ -221,10 +221,35 @@ inline fn buildMappedBounded(
             }
         }
     } else {
+        var spread: [max_table_size + 8]u8 = undefined;
+        var spread_len: usize = 0;
         for (values, 0..) |value, symbol| {
             if (value <= 1) continue;
-            for (0..value - 1) |_| {
-                symbols[position] = @intCast(symbol);
+            const probability = value - 1;
+            const repeated: u64 = 0x0101_0101_0101_0101 * @as(u64, @intCast(symbol));
+            var offset: usize = 0;
+            while (offset < probability) : (offset += 8) {
+                const destination: *align(1) u64 = @ptrCast(&spread[spread_len + offset]);
+                destination.* = repeated;
+            }
+            spread_len += probability;
+        }
+        if (spread_len != normal_end) return error.CorruptFrame;
+        if (low_probability_count == 0) {
+            var index: usize = 0;
+            while (index + 2 <= normal_end) : (index += 2) {
+                symbols[position] = spread[index];
+                position = (position + spread_step) & (entries.len - 1);
+                symbols[position] = spread[index + 1];
+                position = (position + spread_step) & (entries.len - 1);
+            }
+            if (index < normal_end) {
+                symbols[position] = spread[index];
+                position = (position + spread_step) & (entries.len - 1);
+            }
+        } else {
+            for (spread[0..normal_end]) |symbol| {
+                symbols[position] = symbol;
                 position = (position + spread_step) & (entries.len - 1);
                 while (position >= normal_end) position = (position + spread_step) & (entries.len - 1);
             }
