@@ -1,0 +1,65 @@
+{
+  "purpose": "Functional parser-proven Generic sequence decode fixture; not benchmark evidence",
+  "reference": {
+    "version": "1.6.0",
+    "library_path": "/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0",
+    "library_sha256": "ff67de9643e7cc0ce88265af3a6f4503c09ef107c094186980484751914ac9c8",
+    "api": "ZSTD_compress / ZSTD_decompress",
+    "compression_level": 3,
+    "cpu_affinity": [
+      0
+    ],
+    "compress_call": "ZSTD_compress(dst, ZSTD_compressBound(28322), plain, 28322, 3)"
+  },
+  "plain": {
+    "size": 28322,
+    "sha256": "70be31bd30c87972da6e88ca30eb923725e2108ccd05de34f51ae74bbacecbe2",
+    "generator": "u32 LCG seed 0x12345678; random byte = 64 + ((state >> 24) & 63), state = state * 1664525 + 1013904223 modulo 2^32. Generate 48 chunks of lengths 32+3*i. For i=0..319 append 20+i%7 fresh random bytes, then chunk[(17*i+i/11)%48] prefix of length min(chunk_len,12+(13*i)%chunk_len). Append 31 fresh random bytes. Integer division truncates."
+  },
+  "wire": {
+    "size": 10390,
+    "sha256": "b9e2181c6eda15b65e12e0905ee26b045ff354ee8e7afc76a8953f9a86a414a8",
+    "file": "libzstd-parser-proven-generic.frame.hex"
+  },
+  "shape": {
+    "frame_header_size": 7,
+    "block_header_offset": 7,
+    "block_payload_offset": 10,
+    "block_payload_size": 10380,
+    "block_type": "compressed",
+    "last_block": true,
+    "literals_kind": "compressed",
+    "literals_size_format": 2,
+    "huffman_stream_count": 4,
+    "literals_header_size": 4,
+    "regenerated_literals_size": 12230,
+    "compressed_literals_size": 9201,
+    "sequence_count": 368,
+    "sequence_modes_byte": "0xa8",
+    "sequence_modes": [
+      "compressed",
+      "compressed",
+      "compressed"
+    ]
+  },
+  "validation": {
+    "full_byte_reference_decode": true,
+    "decoded_size": 28322,
+    "decoded_sha256": "70be31bd30c87972da6e88ca30eb923725e2108ccd05de34f51ae74bbacecbe2",
+    "timing_performed": false,
+    "decompress_call": "ZSTD_decompress(decoded, 28322, wire, 10390)"
+  },
+  "initial_geometry_screen": {
+    "reference": "system libzstd 1.4.8",
+    "api": "ZSTD_compress",
+    "compression_level": 3,
+    "plain_size": 28322,
+    "wire_size": 10380,
+    "cpu_affinity": [
+      0
+    ],
+    "note": "The existing dense-sparse fixture carries its own libzstd 1.5.7 attribution; this exploratory generation loaded system 1.4.8. Final fixture uses pinned 1.6.0 only."
+  },
+  "reproduction_python": "import ctypes, hashlib, pathlib\nreference = pathlib.Path(\"/tmp/vort-decode-current-20261125.NcQHi5/references/zstd/libzstd.so.1.6.0\")\nassert hashlib.sha256(reference.read_bytes()).hexdigest() == \"ff67de9643e7cc0ce88265af3a6f4503c09ef107c094186980484751914ac9c8\"\nz = ctypes.CDLL(str(reference))\nz.ZSTD_compressBound.argtypes = [ctypes.c_size_t]\nz.ZSTD_compressBound.restype = ctypes.c_size_t\nz.ZSTD_compress.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int]\nz.ZSTD_compress.restype = ctypes.c_size_t\nz.ZSTD_decompress.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t]\nz.ZSTD_decompress.restype = ctypes.c_size_t\nrandom = 0x12345678\ndef fresh(length):\n    global random\n    output = bytearray()\n    for _ in range(length):\n        random = (random * 1664525 + 1013904223) & 0xffffffff\n        output.append(64 + ((random >> 24) & 63))\n    return bytes(output)\nchunks = [fresh(32 + 3 * i) for i in range(48)]\nplain = bytearray()\nfor i in range(320):\n    plain.extend(fresh(20 + i % 7))\n    chunk = chunks[(17 * i + i // 11) % 48]\n    plain.extend(chunk[:min(len(chunk), 12 + (13 * i) % len(chunk))])\nplain.extend(fresh(31))\nplain = bytes(plain)\nassert len(plain) == 28322\nassert hashlib.sha256(plain).hexdigest() == \"70be31bd30c87972da6e88ca30eb923725e2108ccd05de34f51ae74bbacecbe2\"\ncompressed = ctypes.create_string_buffer(z.ZSTD_compressBound(len(plain)))\nlength = z.ZSTD_compress(compressed, len(compressed), plain, len(plain), 3)\nwire = compressed.raw[:length]\nassert length == 10390\nassert hashlib.sha256(wire).hexdigest() == \"b9e2181c6eda15b65e12e0905ee26b045ff354ee8e7afc76a8953f9a86a414a8\"\ndecoded = ctypes.create_string_buffer(len(plain))\nassert z.ZSTD_decompress(decoded, len(decoded), wire, len(wire)) == len(plain)\nassert decoded.raw == plain\n",
+  "reproduction_command": "taskset -c 0 python3 -c <the reproduction_python field>"
+}

@@ -16126,6 +16126,7 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
     }
     var spec: SequenceModeSpec = undefined;
     try parseSequenceModeSpecInto(&spec, block, &offset, section.sequence_count);
+    const fresh_full_fse = allCompressedFse(&spec);
     if (spec.ll_mode == .repeat or spec.of_mode == .repeat or spec.ml_mode == .repeat)
         spec = try resolveSequenceModeSpec(spec, frame_state.previous_tables);
     try expectConsumedBlock(offset, block.len);
@@ -16211,7 +16212,7 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
         dictionary_history.len == 0 and
         section.regenerated_size <= split_wide_huffman_literal_capacity)
     {
-        if (try tryDecodeGenericSplitHuffmanSequences(
+        if (try tryDecodeGenericSplitWithBulkProof(
             section,
             output,
             written,
@@ -16219,6 +16220,7 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
             frame_state,
             continuation,
             &state,
+            fresh_full_fse,
         )) return;
     }
     var huffman_storage: HuffmanLiteralDecodeState = undefined;
@@ -16376,11 +16378,15 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
 
     var offset = description_start;
     var spec: SequenceModeSpec = undefined;
+    var fresh_full_fse: bool = undefined;
     if (workspace.sequence.find(block, description_start, section.sequence_count)) |cached| {
         copyCachedSequenceModeSpec(&spec, cached.spec, description_start + cached.description_len);
+        // This workspace stores only parser-owned non-Repeat specifications.
+        fresh_full_fse = allCompressedFse(&spec);
         offset = block.len;
     } else {
         try parseSequenceModeSpecInto(&spec, block, &offset, section.sequence_count);
+        fresh_full_fse = allCompressedFse(&spec);
         const has_repeat = spec.ll_mode == .repeat or spec.of_mode == .repeat or spec.ml_mode == .repeat;
         if (has_repeat) spec = try resolveSequenceModeSpec(spec, frame_state.previous_tables);
         if (!has_repeat)
@@ -16469,7 +16475,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
         dictionary_history.len == 0 and
         section.regenerated_size <= split_wide_huffman_literal_capacity)
     {
-        if (try tryDecodeGenericSplitHuffmanSequences(
+        if (try tryDecodeGenericSplitWithBulkProof(
             section,
             output,
             written,
@@ -16477,6 +16483,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
             frame_state,
             continuation,
             &state,
+            fresh_full_fse,
         )) return;
     }
     var huffman_storage: HuffmanLiteralDecodeState = undefined;
@@ -18222,6 +18229,92 @@ test "zstd compact split wildcopy preserves fixed match cluster" {
         try std.testing.expect(!shouldUseSplitSequenceWildcopy(false, false, match_len));
         try std.testing.expect(shouldUseSplitSequenceWildcopy(true, false, match_len));
     }
+}
+
+const generic_bulk = @import("zstd/sequence/generic_bulk.zig");
+const GenericBulkError = Error;
+const GenericBulkCodec = struct {
+    pub const Error = GenericBulkError;
+    pub const Spec = SequenceModeSpec;
+    pub const State = SequenceDecodeState;
+    pub const Section = LiteralOnlySection;
+    pub const FrameState = SequenceFrameState;
+    pub const Continuation = sequence_continuation.Context;
+    pub const Sequence = DecodedSequence;
+    pub const literal_capacity = split_wide_huffman_literal_capacity;
+    pub const symbolUnchecked = SequenceFseTable.symbolUnchecked;
+    pub const resolveOffset = resolveSequenceOffset;
+    pub const decodeHuffman = decodeLargeFourStreamHuffman;
+    pub const copyMatch = copyMatchFromHistory;
+    pub const readReference = readModeSequence;
+    pub const tables = SequenceModeSpec.tables;
+
+    pub inline fn observeGeneric() void {
+        if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .sequence = .generic });
+    }
+};
+
+inline fn allCompressedFse(spec: *const SequenceModeSpec) bool {
+    return spec.ll_mode == .compressed and spec.of_mode == .compressed and spec.ml_mode == .compressed;
+}
+
+inline fn tryDecodeGenericSplitWithBulkProof(
+    section: LiteralOnlySection,
+    output: []u8,
+    written: *usize,
+    frame_output_start: usize,
+    frame_state: *SequenceFrameState,
+    continuation: sequence_continuation.Context,
+    state: *SequenceDecodeState,
+    fresh_full_fse: bool,
+) Error!bool {
+    if (builtin.cpu.arch == .x86_64 and fresh_full_fse and
+        state.remaining > 1 and state.reader.remaining_bits >= 64 and
+        section.huffman_streams == .four and generic_bulk.fits(GenericBulkCodec, state.spec))
+        return tryDecodeProvenGenericBulk(section, output, written, frame_output_start, frame_state, continuation, state);
+    return tryDecodeGenericSplitHuffmanSequences(section, output, written, frame_output_start, frame_state, continuation, state);
+}
+
+noinline fn tryDecodeProvenGenericBulk(
+    section: LiteralOnlySection,
+    output: []u8,
+    written: *usize,
+    frame_output_start: usize,
+    frame_state: *SequenceFrameState,
+    continuation: sequence_continuation.Context,
+    state: *SequenceDecodeState,
+) linksection(split_generic_literal_decode_text_section) Error!bool {
+    return generic_bulk.execute(GenericBulkCodec, section, output, written, frame_output_start, frame_state, continuation, state);
+}
+
+const GenericBulkTestSupport = struct {
+    pub const Spec = SequenceModeSpec;
+    pub const State = SequenceDecodeState;
+    pub const FrameState = SequenceFrameState;
+    pub const Section = LiteralOnlySection;
+    pub const Reader = ReverseBitReader;
+    pub const Continuation = sequence_continuation.Context;
+    pub const Sequence = DecodedSequence;
+    pub const readReference = readModeSequence;
+    pub const executeReference = tryDecodeGenericSplitHuffmanSequences;
+    pub const executeCandidate = tryDecodeProvenGenericBulk;
+    pub const parseSpec = parseSequenceModeSpec;
+    pub const parseLiterals = parseLiteralsSection;
+    pub const initState = initSequenceDecodeState;
+    pub const firstBlock = inspectNativeFrameFirstBlock;
+    pub const tables = SequenceModeSpec.tables;
+
+    pub fn admit(spec: *const Spec) bool {
+        return generic_bulk.fits(GenericBulkCodec, spec);
+    }
+
+    pub fn readBulk(state: *State) GenericBulkError!Sequence {
+        return generic_bulk.readOne(GenericBulkCodec, state);
+    }
+};
+
+test "Zstd Generic bulk body and checked tail contracts" {
+    try @import("zstd/sequence/generic_bulk_tests.zig").check(GenericBulkTestSupport);
 }
 
 noinline fn tryDecodeGenericSplitHuffmanSequences(
