@@ -928,9 +928,23 @@ Three additional reference pairs measure 0.17484173x arrow-rs 59.1.0/libzstd 1.5
 write throughput; they are an independent observation, and the remaining
 end-to-end performance gap is the next optimization target.
 
-Profile the frozen current V2 complete IPC write before selecting another
-candidate: the saved `48768f4` profile predates this frontend and cannot rank
-the new hotspots. One bounded hypothesis is to route candidates already in
-the current block through the direct block matcher even when the source has
-a dictionary or history prefix; validate candidate frequency and complete
-match/probe semantics before measuring that change.
+A new complete IPC profile of frozen Boltha `453f256` / Vort V2 records 4,511
+cycles samples, zero lost records and zero parse failures. Function-level own
+sampled period is 41.95265% in `findBest`, 13.56953% in `planReuseWithIndex`,
+5.40294% in `Index.seed` and 0.77644% in `extendBlock`. The capture includes
+setup, one wire verification, 256 warmups and 2,048 writes; its elapsed output
+is diagnostic rather than an acceptance measurement. All 73 unresolved top
+frames remain in the denominator. The old `48768f4` profile retains its earlier
+source scope and is not combined with this capture.
+
+Routing current-block candidates through direct matching when Source has a
+dictionary/history prefix has a precise correctness boundary: convert the
+absolute candidate to its block index and preserve the true distance. It did
+not appear as a leading sampled hotspot in this workload. The next candidate
+prepares fixed-position geometry and the query's first eight bytes once for
+validated probes, restricted to prefixless sources with at least eight bytes
+remaining. It retains candidate reads, exact match extension, prices and probe
+order. Complete Record/Profile differentials, generated-code inspection and
+paired full IPC controls must establish its correctness and measured value.
+The indexed-ties experiment retains its REJECT decision; the new attribution
+of inline matcher work to `findBest` alone does not reopen that result.
