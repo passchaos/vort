@@ -1,0 +1,18 @@
+{
+  "launch": {
+    "chunk_id": "9f064d",
+    "wall_time_seconds": 1.001116355,
+    "session_id": 56858,
+    "original_token_count": 0,
+    "output": ""
+  },
+  "terminal": {
+    "chunk_id": "7e43c9",
+    "wall_time_seconds": 8.9e-7,
+    "exit_code": 0,
+    "original_token_count": 0,
+    "output": ""
+  },
+  "executing_owner": "root",
+  "scope": "Only one complete primary run; previous worker timing turn stopped before any samples; all20 raw samples retained; controls now authorized by passing primary and correspondence"
+}

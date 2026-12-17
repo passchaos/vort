@@ -1,0 +1,18 @@
+{
+  "launch": {
+    "chunk_id": "e1564b",
+    "wall_time_seconds": 1.000859073,
+    "session_id": 88978,
+    "original_token_count": 0,
+    "output": ""
+  },
+  "terminal": {
+    "chunk_id": "da992a",
+    "wall_time_seconds": 0.000001033,
+    "exit_code": 0,
+    "original_token_count": 0,
+    "output": ""
+  },
+  "executing_owner": "root",
+  "scope": "fresh matching control binaries built after one passing primary screen"
+}

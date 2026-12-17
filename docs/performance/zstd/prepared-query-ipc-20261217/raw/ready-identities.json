@@ -1,0 +1,116 @@
+{
+  "stage": "READY_FOR_ROOT_TIMING_LEASE; only implementation/focused/codegen/fresh matched builds completed",
+  "base_worktree_HEAD": "23b9a10505b0e5d23dd2d7bd794f41724cbbe796",
+  "vort_core": "4f7bab70fac04edbe062a18a268a09b467f65b86",
+  "boltha_core": "453f25690f33ca4abd3d35bb0917703c22bff790",
+  "source_sha256": {
+    "src/zstd/match/controlled_search.zig": "3b0203de55766120617eb4e43807dce6f5697c4a09be6653e4d36a4d18e5d8d0",
+    "src/zstd/match/match_length.zig": "fc89b4e10a922e6ea9b44a3c6c0f437bba2f9d409dea97623a960bab1a1f78e9",
+    "src/zstd/match/match_length_tests.zig": "ad3cd4e72ac139cfe4c91c080ea7d0effe6a6fddebd761f8a28486375cdb5695"
+  },
+  "patch_sha256": "3985e6671f1d2c54b49a141058d05a992ef25be6cfe66803b7ee0896b884925c",
+  "policy_sha256": "84a80aaff77f9ee6bcc2f348055fa45966377d9abc73725c5f2a5c782432fd1d",
+  "harness_sha256": "20d790b5d31c60282ed7e251824cb25c68dcd18ce25c40bd484cd45907360b08",
+  "huffman_sha256": "1e07b6aff90dc6498853262c4bbe00e858b97576335fcf91f521104feeafcc14",
+  "before_binary": {
+    "binary_sha256": "c177f00f61750e1b76389e0437c1faa3b63aad772f4d573912bd63e9d51b4ca3",
+    "binary_bytes": 19838448,
+    "text_bytes": 2572221,
+    "symbol_sizes": {
+      "zstd.match.match_length.extendBlock": 229,
+      "zstd.match.controlled_search.Index.seed": 308,
+      "zstd.match.match_length.matchAt": 1047,
+      "zstd.match.match_length.scan": 1089,
+      "zstd.match.controlled_search.insertState": 1493,
+      "zstd.match.controlled_search.findBest": 2296,
+      "zstd.match.controlled_search.planReuseWithIndex": 10119
+    }
+  },
+  "after_binary": {
+    "binary_sha256": "e93dc9250a3a65c9fb26f306861203d8084a48c92dc6ed1c46972030cbf60d11",
+    "binary_bytes": 19854152,
+    "text_bytes": 2574125,
+    "symbol_sizes": {
+      "zstd.match.match_length.extendBlock": 229,
+      "zstd.match.controlled_search.Index.seed": 308,
+      "zstd.match.match_length.matchAt": 1047,
+      "zstd.match.match_length.scan": 1089,
+      "zstd.match.controlled_search.insertState": 1493,
+      "zstd.match.controlled_search.findBest": 4215,
+      "zstd.match.controlled_search.planReuseWithIndex": 10100
+    }
+  },
+  "tests_terminal": {
+    "session": 65173,
+    "exit_code": 0,
+    "focused": 34,
+    "original_record_cases": 1920,
+    "expanded_record_profile_cases": 43026,
+    "modes": [
+      "Debug",
+      "ReleaseFast"
+    ]
+  },
+  "fresh_before_build": {
+    "session": 85222,
+    "exit_code": 0,
+    "source": "new current4f snapshot, never old487/754"
+  },
+  "final_after_build": {
+    "session": 65635,
+    "exit_code": 0
+  },
+  "wire_and_oracle": {
+    "chunk": "e81cbb",
+    "exit_code": 0,
+    "wire_bytes": {
+      "zstd": 24024,
+      "lz4": 72712
+    },
+    "full_logical_arrow_values": true,
+    "static_current453_golden_identical": true
+  },
+  "codegen": {
+    "findBestBody_and_matchAtPrepared_outlined_symbols": false,
+    "call_targets_in_findBest": [
+      "13edb08:\te8 13 12 00 00       \tcall   13eed20 <zstd.match.match_length.extendBlock>",
+      "13edb29:\te8 a2 0d 00 00       \tcall   13ee8d0 <zstd.match.match_length.scan>",
+      "13edf7a:\te8 a1 0d 00 00       \tcall   13eed20 <zstd.match.match_length.extendBlock>",
+      "13edf9b:\te8 30 09 00 00       \tcall   13ee8d0 <zstd.match.match_length.scan>",
+      "13ee320:\te8 fb 09 00 00       \tcall   13eed20 <zstd.match.match_length.extendBlock>",
+      "13ee63d:\te8 de 06 00 00       \tcall   13eed20 <zstd.match.match_length.extendBlock>"
+    ],
+    "query_input_load_once": "13ee23d: mov (%rsi,%r10,1),%rdi",
+    "rep_probe_compare": "13ee305: cmp %rdi,%rax",
+    "index_probe_compare": "13ee61a: cmp %rdi,%rax",
+    "runtime_prepared_flag_read_in_fast_loops": false,
+    "per_probe_entry_query_reload": false,
+    "cached_query_slot": "-0x30(%rbp)",
+    "remaining_query_restores": "after extendBlock and price evaluation clobbers rdi; not claimed zero for every path",
+    "rep_and_index_candidate_query_input_word_loads_before": 2,
+    "rep_and_index_candidate_query_input_word_loads_after": 1,
+    "fast_profile_writes": false,
+    "fast_duplicate_candidate_min_window_guards": false,
+    "original_rep_index_window_checks_retained": true,
+    "index_prefix_add_loads_eliminated_in_prefixless_body": true,
+    "optimal_and_extension_source_boundaries_preserved": true,
+    "findBest_stack_reserve_before": 216,
+    "findBest_stack_reserve_pre_structure": 280,
+    "findBest_stack_reserve_final": 296,
+    "callee_saved_GP_registers": 5,
+    "findBest_text_before": 2296,
+    "findBest_text_pre_structure": 2814,
+    "findBest_text_final": 4215,
+    "whole_ELF_text_delta": 1904,
+    "planReuseWithIndex_text_before": 10119,
+    "planReuseWithIndex_text_final": 10100,
+    "interpretation": "bounded convergence complete; no stack/pressure improvement claim; no further variant; final A/B/nonregression decides"
+  },
+  "pre_structure": "complete correct-but-untimed source/bin/logs/codegen stored separately; +518text/+64stack, rep2->1/index2->2 input loads and flag byteFPread retained",
+  "alias_initial_regression": "expected7/found8 beforeprofile-null, actualtestexit1 preserved; finalnonnull reads/probes exactbaseline",
+  "timing": "NOT STARTED; CPU15 lease not yet received",
+  "perf": "NOT RUN",
+  "fullgate": "NOT RUN",
+  "git": "private3files only; no commit/push/merge/main/old material edits",
+  "recorded_utc": "2026-12-17T07:54:29.355442+00:00"
+}

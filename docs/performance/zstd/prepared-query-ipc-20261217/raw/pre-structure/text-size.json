@@ -1,0 +1,34 @@
+{
+  "scope": "whole ELF .text and specific matcher/parser symbols; total ELF includes debug/data and layout effects",
+  "sizes": {
+    "before": {
+      "binary_sha256": "c177f00f61750e1b76389e0437c1faa3b63aad772f4d573912bd63e9d51b4ca3",
+      "binary_bytes": 19838448,
+      "text_bytes": 2572221,
+      "symbol_sizes": {
+        "zstd.match.match_length.extendBlock": 229,
+        "zstd.match.controlled_search.Index.seed": 308,
+        "zstd.match.match_length.matchAt": 1047,
+        "zstd.match.match_length.scan": 1089,
+        "zstd.match.controlled_search.insertState": 1493,
+        "zstd.match.controlled_search.findBest": 2296,
+        "zstd.match.controlled_search.planReuseWithIndex": 10119
+      }
+    },
+    "after": {
+      "binary_sha256": "8687d6683babf06df4aca2768cfa62a0f6af4d9e680b3a27d6cdca1c6c02f588",
+      "binary_bytes": 19842768,
+      "text_bytes": 2572733,
+      "symbol_sizes": {
+        "zstd.match.match_length.extendBlock": 229,
+        "zstd.match.controlled_search.Index.seed": 308,
+        "zstd.match.match_length.matchAt": 1047,
+        "zstd.match.match_length.scan": 1089,
+        "zstd.match.controlled_search.insertState": 1493,
+        "zstd.match.controlled_search.findBest": 2814,
+        "zstd.match.controlled_search.planReuseWithIndex": 10119
+      }
+    }
+  },
+  "delta_whole_text_bytes": 512
+}

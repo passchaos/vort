@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "decision": "ACCEPT_CANDIDATE",
+  "status": "FULL_GATE_COMPLETED",
+  "session_id": 44553,
+  "exit_code": 0,
+  "terminal_receipt": "gate-terminal/full-gate-terminal-tool-receipt.json",
+  "candidate_source_commit": "913052793beb696fbdbc539386a66a06793530fd",
+  "candidate_parent_revision": "e4b4524fdfa7f1a0bf66a63d497d95f6e863ade9",
+  "baseline_public_source_commit": "4f7bab70fac04edbe062a18a268a09b467f65b86",
+  "owner": "root",
+  "start_tool_chunk": "5f4cb9",
+  "source_sha256": {
+    "src/zstd/match/controlled_search.zig": "3b0203de55766120617eb4e43807dce6f5697c4a09be6653e4d36a4d18e5d8d0",
+    "src/zstd/match/match_length.zig": "fc89b4e10a922e6ea9b44a3c6c0f437bba2f9d409dea97623a960bab1a1f78e9",
+    "src/zstd/match/match_length_tests.zig": "ad3cd4e72ac139cfe4c91c080ea7d0effe6a6fddebd761f8a28486375cdb5695"
+  },
+  "launch_identity": "raw/full-gate-launch-identity.json",
+  "launch_tool_receipt": "raw/full-gate-launch-tool-receipt.json",
+  "worktree": "/home/passchaos/project-z/vort-ipc-prepared-match-20261217",
+  "full_gate_command": "taskset -c 1-6,9-14 zig build -j2 test check check-wasm --summary all",
+  "launch_checked_at": "2026-12-17T08:27:36.658891+00:00",
+  "superseded_gate_sessions": [
+    33837,
+    57482
+  ],
+  "superseded_gate_is_candidate_evidence": false,
+  "provenance": "Root supplied frozen actual closed-tool and final-verification receipts for completed44553. Original direct tool result has no session field and is preserved unchanged. Final metadata and original launch bind session/source/log. Root original gzip is copied without recompression; no poll or new gate operation occurred.",
+  "terminal_chunk": "b18ceb",
+  "final_verification_receipt": "gate-terminal/full-gate-final-verification.json",
+  "log": "gate-terminal/vort-full-gate.log.gz",
+  "recorded_at_utc": "2026-12-17T10:30:53.235153+00:00"
+}

@@ -1,0 +1,31 @@
+{
+  "scope": "whole ELF .text and explicit symbols; includes layout effects, not total-binary matcher attribution",
+  "before": {
+    "binary_sha256": "c177f00f61750e1b76389e0437c1faa3b63aad772f4d573912bd63e9d51b4ca3",
+    "binary_bytes": 19838448,
+    "text_bytes": 2572221,
+    "symbol_sizes": {
+      "zstd.match.match_length.extendBlock": 229,
+      "zstd.match.controlled_search.Index.seed": 308,
+      "zstd.match.match_length.matchAt": 1047,
+      "zstd.match.match_length.scan": 1089,
+      "zstd.match.controlled_search.insertState": 1493,
+      "zstd.match.controlled_search.findBest": 2296,
+      "zstd.match.controlled_search.planReuseWithIndex": 10119
+    }
+  },
+  "after": {
+    "binary_sha256": "e93dc9250a3a65c9fb26f306861203d8084a48c92dc6ed1c46972030cbf60d11",
+    "binary_bytes": 19854152,
+    "text_bytes": 2574125,
+    "symbol_sizes": {
+      "zstd.match.match_length.extendBlock": 229,
+      "zstd.match.controlled_search.Index.seed": 308,
+      "zstd.match.match_length.matchAt": 1047,
+      "zstd.match.match_length.scan": 1089,
+      "zstd.match.controlled_search.insertState": 1493,
+      "zstd.match.controlled_search.findBest": 4215,
+      "zstd.match.controlled_search.planReuseWithIndex": 10100
+    }
+  }
+}

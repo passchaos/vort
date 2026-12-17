@@ -1,0 +1,8 @@
+{
+  "command": [
+    "python3",
+    "/tmp/boltha-ipc-prepared-match-20261217/verify-structure.py"
+  ],
+  "exit_code": 0,
+  "scope": "structured final source; fresh current4f/453 matched binaries; full wire/current453/static golden/independent Arrow full values; no timing"
+}

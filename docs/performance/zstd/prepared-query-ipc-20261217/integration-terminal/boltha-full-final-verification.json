@@ -1,0 +1,25 @@
+{
+  "status": "completed",
+  "session_id": 89884,
+  "terminal_chunk": "618f84",
+  "exit_code": 0,
+  "boltha_source_HEAD": "a34b7fbd62d87edf59502b87fd34b5e247c72f71",
+  "vort_integrated_source_HEAD": "913052793beb696fbdbc539386a66a06793530fd",
+  "vort_full_gate_session": 44553,
+  "vort_full_gate_exit_code": 0,
+  "source_sha256": {
+    "src/zstd/match/controlled_search.zig": "3b0203de55766120617eb4e43807dce6f5697c4a09be6653e4d36a4d18e5d8d0",
+    "src/zstd/match/match_length.zig": "fc89b4e10a922e6ea9b44a3c6c0f437bba2f9d409dea97623a960bab1a1f78e9",
+    "src/zstd/match/match_length_tests.zig": "ad3cd4e72ac139cfe4c91c080ea7d0effe6a6fddebd761f8a28486375cdb5695"
+  },
+  "launched_after_successful_ff": true,
+  "build_summary": "Build Summary: 215/215 steps succeeded; 17964/17964 tests passed",
+  "recorded_at_utc": "2026-12-17T10:52:54.271802+00:00",
+  "log": {
+    "bytes": 37409,
+    "sha256": "83307d7e6f384224d8b7e78926ea0bfa8b17d94d59d2b728e3914b33c81c5eb1",
+    "gzip_bytes": 1975,
+    "gzip_sha256": "7a09e9537ac5115a96338555c1b356a7c4d6f49d34b178e0170064276b36d27b"
+  },
+  "source_not_pushed_yet": true
+}

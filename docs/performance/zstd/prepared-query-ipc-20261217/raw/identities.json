@@ -1,0 +1,112 @@
+{
+  "purpose": "one independent current4f/453 prepared-query candidate; ready for parent review, no timing in this stage",
+  "base_HEAD": "23b9a10505b0e5d23dd2d7bd794f41724cbbe796",
+  "vort_core": "4f7bab70fac04edbe062a18a268a09b467f65b86",
+  "boltha_core": "453f25690f33ca4abd3d35bb0917703c22bff790",
+  "owned_sources": {
+    "zstd/match/controlled_search.zig": "05413d7dfcd68e6fbaba3613350e229e2a2d37550233feaed1e050a98382b02a",
+    "zstd/match/match_length.zig": "fc89b4e10a922e6ea9b44a3c6c0f437bba2f9d409dea97623a960bab1a1f78e9",
+    "zstd/match/match_length_tests.zig": "ad3cd4e72ac139cfe4c91c080ea7d0effe6a6fddebd761f8a28486375cdb5695"
+  },
+  "patch_sha256": "60cb934a58c7470e754e77833725c964ca74693786ab7d3723eb54c33b6468c9",
+  "policy_sha256": "5459c5af87c87e87414868a6bd9f97387044833f70518429f77694b35a86bec5",
+  "harness_sha256": "20d790b5d31c60282ed7e251824cb25c68dcd18ce25c40bd484cd45907360b08",
+  "huffman_sha256": "1e07b6aff90dc6498853262c4bbe00e858b97576335fcf91f521104feeafcc14",
+  "before_binary": {
+    "binary_sha256": "c177f00f61750e1b76389e0437c1faa3b63aad772f4d573912bd63e9d51b4ca3",
+    "binary_bytes": 19838448,
+    "text_bytes": 2572221,
+    "symbol_sizes": {
+      "zstd.match.match_length.extendBlock": 229,
+      "zstd.match.controlled_search.Index.seed": 308,
+      "zstd.match.match_length.matchAt": 1047,
+      "zstd.match.match_length.scan": 1089,
+      "zstd.match.controlled_search.insertState": 1493,
+      "zstd.match.controlled_search.findBest": 2296,
+      "zstd.match.controlled_search.planReuseWithIndex": 10119
+    }
+  },
+  "after_binary": {
+    "binary_sha256": "8687d6683babf06df4aca2768cfa62a0f6af4d9e680b3a27d6cdca1c6c02f588",
+    "binary_bytes": 19842768,
+    "text_bytes": 2572733,
+    "symbol_sizes": {
+      "zstd.match.match_length.extendBlock": 229,
+      "zstd.match.controlled_search.Index.seed": 308,
+      "zstd.match.match_length.matchAt": 1047,
+      "zstd.match.match_length.scan": 1089,
+      "zstd.match.controlled_search.insertState": 1493,
+      "zstd.match.controlled_search.findBest": 2814,
+      "zstd.match.controlled_search.planReuseWithIndex": 10119
+    }
+  },
+  "source_baseline": "new private snapshot from current HEAD; old epochs untouched",
+  "tests": {
+    "session": 50251,
+    "exit_code": 0,
+    "focused_tests": 34,
+    "original_cases": 1920,
+    "expanded_cases": 43026,
+    "modes": [
+      "Debug",
+      "ReleaseFast"
+    ]
+  },
+  "builds": {
+    "initial_session": 85222,
+    "before_exit_code": 0,
+    "corrected_after_session": 31958,
+    "corrected_after_exit_code": 0
+  },
+  "wire_verification": {
+    "chunk": "00a8d6",
+    "exit_code": 0,
+    "bytes": {
+      "zstd": 24024,
+      "lz4": 72712
+    }
+  },
+  "alias_before_correction": {
+    "test_exit_code": 1,
+    "observed": "expected7,found8",
+    "log": "alias-before-profile-null.log",
+    "initial_source_bin_receipts_preserved": true
+  },
+  "codegen": {
+    "query_input_load_once_in_entry": {
+      "address": "13ed8fb",
+      "instruction": "mov (%r9,%rcx,1),%rax",
+      "cache_slot": "-0x60(%rbp)"
+    },
+    "prepared_rep_query_in_register": {
+      "register": "r9",
+      "compare": "13edaab",
+      "restore_after_extension": "13edaec",
+      "short_probe_query_reload": false
+    },
+    "prepared_index_query": {
+      "address": "13edf81",
+      "instruction": "mov -0x60(%rbp),%rcx",
+      "per_probe_cached_FP_read": true,
+      "per_probe_input_query_read": false,
+      "query_word_loads_per_probe_before": 1,
+      "query_word_loads_per_probe_after": 1
+    },
+    "prepared_flag_FP_read_per_probe": true,
+    "prepared_geometry_guards_removed": true,
+    "extra_outlined_matcher": false,
+    "optimal_matchAt_and_extension_unchanged": true,
+    "findBest_stack_reserve_before": 216,
+    "findBest_stack_reserve_after": 280,
+    "findBest_callee_saved_GP_before": 5,
+    "findBest_callee_saved_GP_after": 5,
+    "findBest_text_before": 2296,
+    "findBest_text_after": 2814,
+    "whole_text_delta_bytes": 512,
+    "interpretation": "Do not claim stack or register-pressure improvement. Rep short probes keep cached word in a register; indexed probes replace old query-input read with one cached FP read. End-to-end screen/nonregression decides; no new variant for frame growth.",
+    "terminal_scope": "static instruction/size/body check only; no perf/timing/fullgate executed"
+  },
+  "prepared_stage_status": "READY_FOR_REVIEW_WITH_INDEXED_FP_CACHE_READ_CAVEAT",
+  "timing": "NOT STARTED; root exclusive CPU15 lease required",
+  "finished_time_utc": "2026-12-17T07:46:03.123045+00:00"
+}

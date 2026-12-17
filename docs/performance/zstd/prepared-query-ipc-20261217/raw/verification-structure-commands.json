@@ -1,0 +1,178 @@
+[
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "/tmp/boltha-ipc-prepared-match-20261217/before",
+      "emit",
+      "zstd",
+      "/tmp/boltha-ipc-prepared-match-20261217/before.zstd.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "/tmp/boltha-ipc-lz4-fast.a1yj4C/final/arrow-rs-ipc-compressed-write",
+      "verify",
+      "zstd",
+      "/tmp/boltha-ipc-prepared-match-20261217/before.zstd.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "/tmp/boltha-ipc-lz4-fast.a1yj4C/final/arrow-rs-ipc-compressed-write",
+      "wire",
+      "zstd",
+      "/tmp/boltha-ipc-prepared-match-20261217/before.zstd.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "/tmp/boltha-ipc-prepared-match-20261217/after",
+      "emit",
+      "zstd",
+      "/tmp/boltha-ipc-prepared-match-20261217/after.zstd.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "/tmp/boltha-ipc-lz4-fast.a1yj4C/final/arrow-rs-ipc-compressed-write",
+      "verify",
+      "zstd",
+      "/tmp/boltha-ipc-prepared-match-20261217/after.zstd.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "/tmp/boltha-ipc-lz4-fast.a1yj4C/final/arrow-rs-ipc-compressed-write",
+      "wire",
+      "zstd",
+      "/tmp/boltha-ipc-prepared-match-20261217/after.zstd.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "cmp",
+      "/tmp/boltha-ipc-prepared-match-20261217/before.zstd.stream.arrow",
+      "/tmp/boltha-ipc-prepared-match-20261217/after.zstd.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "cmp",
+      "/tmp/boltha-ipc-prepared-match-20261217/current453.zstd.stream.arrow",
+      "/tmp/boltha-ipc-prepared-match-20261217/before.zstd.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "/tmp/boltha-ipc-prepared-match-20261217/before",
+      "emit",
+      "lz4",
+      "/tmp/boltha-ipc-prepared-match-20261217/before.lz4.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "/tmp/boltha-ipc-lz4-fast.a1yj4C/final/arrow-rs-ipc-compressed-write",
+      "verify",
+      "lz4",
+      "/tmp/boltha-ipc-prepared-match-20261217/before.lz4.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "/tmp/boltha-ipc-lz4-fast.a1yj4C/final/arrow-rs-ipc-compressed-write",
+      "wire",
+      "lz4",
+      "/tmp/boltha-ipc-prepared-match-20261217/before.lz4.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "/tmp/boltha-ipc-prepared-match-20261217/after",
+      "emit",
+      "lz4",
+      "/tmp/boltha-ipc-prepared-match-20261217/after.lz4.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "/tmp/boltha-ipc-lz4-fast.a1yj4C/final/arrow-rs-ipc-compressed-write",
+      "verify",
+      "lz4",
+      "/tmp/boltha-ipc-prepared-match-20261217/after.lz4.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "/tmp/boltha-ipc-lz4-fast.a1yj4C/final/arrow-rs-ipc-compressed-write",
+      "wire",
+      "lz4",
+      "/tmp/boltha-ipc-prepared-match-20261217/after.lz4.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "cmp",
+      "/tmp/boltha-ipc-prepared-match-20261217/before.lz4.stream.arrow",
+      "/tmp/boltha-ipc-prepared-match-20261217/after.lz4.stream.arrow"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "cmp",
+      "/tmp/boltha-ipc-prepared-match-20261217/current453.lz4.stream.arrow",
+      "/tmp/boltha-ipc-prepared-match-20261217/before.lz4.stream.arrow"
+    ],
+    "exit_code": 0
+  }
+]

@@ -1,0 +1,3328 @@
+{
+  "schema": 1,
+  "original_root": "/tmp/boltha-ipc-prepared-match-20261217",
+  "peer_readme": "../../../../../boltha/docs/performance/arrow-ipc-prepared-query-20261217/README.md",
+  "peer_origin_file": "archive-origin.json",
+  "peer_origin_sha256_at_capture": "16ef717cd9f9a1bacdc08c9e517532698cc43ab9b63b9da4bbdca49f4aa99a13",
+  "original_index_provenance": "Complete original247payload/9ELF inventory copied from the prepared-query Boltha archive-origin.json. Every selected source original was independently read and matched that inventory; omitted entries are identity-only and were not reread.",
+  "original_payload_index": [
+    {
+      "original_path": "README-ready.md",
+      "original_bytes": 2853,
+      "original_sha256": "0146110f164362bcb70b5aef6659b4395580c707a6893a2da37bea3e74771957"
+    },
+    {
+      "original_path": "READY-SHA256SUMS",
+      "original_bytes": 834,
+      "original_sha256": "fbb53a79b0b5cfc2ec10d1f5b4c4a1d5e718a093203dbe06f3e89911d96c34c0"
+    },
+    {
+      "original_path": "after-extendBlock-disassembly.txt",
+      "original_bytes": 3981,
+      "original_sha256": "1216531d3085956550cdea481896cc7ee9659ac46481e2d8dff3efdad5002e64"
+    },
+    {
+      "original_path": "after-findBest-disassembly.txt",
+      "original_bytes": 41988,
+      "original_sha256": "c251f5c84359005ee041c0776460b39d2cc48e8a4d70ce098af85f6539e6cd25"
+    },
+    {
+      "original_path": "after-match-symbols.txt",
+      "original_bytes": 516,
+      "original_sha256": "0fbab29eb7371d5649fc576dfcf968086d8114443909dc7dc000db96512cdfaf"
+    },
+    {
+      "original_path": "after-matchAt-disassembly.txt",
+      "original_bytes": 15413,
+      "original_sha256": "014bd78cbd524a3a7ddd5010e48937e365e9bfb22b6651ffba02b1ecd4e74d42"
+    },
+    {
+      "original_path": "after-planReuseWithIndex-disassembly.txt",
+      "original_bytes": 140170,
+      "original_sha256": "103dc90d4e780bae297c8718029c4ed745503b4e0fee7e8df25663624ee42c56"
+    },
+    {
+      "original_path": "after-sections.txt",
+      "original_bytes": 6723,
+      "original_sha256": "323d85c18f6f300a4422784b07b6bc547a40e7d91f9ba83920278d90fae37183"
+    },
+    {
+      "original_path": "after-source-manifest.json",
+      "original_bytes": 262055,
+      "original_sha256": "9315692c9f142e311a6602d41b90e5bf474a82b73750cb385b9a4dbcf0d36b0c"
+    },
+    {
+      "original_path": "after-structure-extendBlock-disassembly.txt",
+      "original_bytes": 3981,
+      "original_sha256": "f22071e08e458ba45a8fef7e61cf71dca0a740e49ced6b31c77516f1ca9f4f09"
+    },
+    {
+      "original_path": "after-structure-findBest-disassembly.txt",
+      "original_bytes": 66149,
+      "original_sha256": "1c3d2093830e0b505d1da733534eca48faa39f7e5606f8983c756b05408a2f84"
+    },
+    {
+      "original_path": "after-structure-match-symbols.txt",
+      "original_bytes": 516,
+      "original_sha256": "102b10b5297f95cdbf0533941a1ce49e53434acf553906d99c4397c8133fcb76"
+    },
+    {
+      "original_path": "after-structure-matchAt-disassembly.txt",
+      "original_bytes": 15413,
+      "original_sha256": "2e349ee4097cd6ddeddfc9cbbb434a6a219e495378a1b9f61517da49a97626b0"
+    },
+    {
+      "original_path": "after-structure-planReuseWithIndex-disassembly.txt",
+      "original_bytes": 139643,
+      "original_sha256": "2503fdfded607c986f8c9d2f8ec602d795c268b4727b815869f93a201d4fefde"
+    },
+    {
+      "original_path": "after-structure-sections.txt",
+      "original_bytes": 6723,
+      "original_sha256": "e9972a203fcd24e0d708e4038e9cffd0dce3617825bc34b23d6223c655f0d783"
+    },
+    {
+      "original_path": "after.lz4.stream.arrow",
+      "original_bytes": 72712,
+      "original_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed"
+    },
+    {
+      "original_path": "after.zstd.stream.arrow",
+      "original_bytes": 24024,
+      "original_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00"
+    },
+    {
+      "original_path": "alias-before-profile-null-receipt.json",
+      "original_bytes": 419,
+      "original_sha256": "bb64e8b71913e0064cbd276572cc741ec2b77994dcb9488731cd5a5b855370a6"
+    },
+    {
+      "original_path": "alias-before-profile-null.log",
+      "original_bytes": 1331,
+      "original_sha256": "583f3e6b15c6dbb67eebff0e5f60dd734a236b0acd615487e00f33e286c90318"
+    },
+    {
+      "original_path": "alias-test-root.zig",
+      "original_bytes": 71,
+      "original_sha256": "48ea181c59db0a21b1eead5db0790ca65cfb8a625091ab90420f835261412759"
+    },
+    {
+      "original_path": "before-extendBlock-disassembly.txt",
+      "original_bytes": 3982,
+      "original_sha256": "b67d5b719a22b1762ec89c0b799bbeae927824f477ef67052bdc4fc160426107"
+    },
+    {
+      "original_path": "before-findBest-disassembly.txt",
+      "original_bytes": 36228,
+      "original_sha256": "f40d834aa4fc63447accaa0a4fd5c38f5208260996052c470bd7811c953dd16a"
+    },
+    {
+      "original_path": "before-match-symbols.txt",
+      "original_bytes": 516,
+      "original_sha256": "47f5dda4d82cf5fcd181c1ac03bca1b5974cd8dede4a7a2fe7e56411fca9c159"
+    },
+    {
+      "original_path": "before-matchAt-disassembly.txt",
+      "original_bytes": 15414,
+      "original_sha256": "7e1a937725d34f4dc89f8688e0204f83e377f1d01a09ae5910e8456bde084e8d"
+    },
+    {
+      "original_path": "before-planReuseWithIndex-disassembly.txt",
+      "original_bytes": 140171,
+      "original_sha256": "9c2df550507a5926de5190abddbfd36f6e0964bcba8c7d0e54ac8fd4b6ad7653"
+    },
+    {
+      "original_path": "before-sections.txt",
+      "original_bytes": 6723,
+      "original_sha256": "b8c4ab29e897615ea67e31f26d33cb69c0e45c758e867248060250ec6e0e0c7f"
+    },
+    {
+      "original_path": "before-source-manifest.json",
+      "original_bytes": 262055,
+      "original_sha256": "69a0e2e3ada9ac21f60ce82dc25782f3987cd8dec4ff37086953f21e26b380cd"
+    },
+    {
+      "original_path": "before.lz4.stream.arrow",
+      "original_bytes": 72712,
+      "original_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed"
+    },
+    {
+      "original_path": "before.zstd.stream.arrow",
+      "original_bytes": 24024,
+      "original_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00"
+    },
+    {
+      "original_path": "boltha-source-manifest.json",
+      "original_bytes": 8290,
+      "original_sha256": "8ad0790670397a5e567a46d723df8e68d0c304ed790e2462df34293a58918ee0"
+    },
+    {
+      "original_path": "build-after-profile-null-receipt.json",
+      "original_bytes": 131,
+      "original_sha256": "794caee4c6e086abb6f12b3d7e1ea65e41c871b6fd028ba1d6ae9adf9e279ea9"
+    },
+    {
+      "original_path": "build-after-profile-null.log",
+      "original_bytes": 904,
+      "original_sha256": "77adcb39dfc3e00c6d4e815972d559b9a8b31947df21ad08623c39fc11888f62"
+    },
+    {
+      "original_path": "build-after-structure-receipt.json",
+      "original_bytes": 131,
+      "original_sha256": "794caee4c6e086abb6f12b3d7e1ea65e41c871b6fd028ba1d6ae9adf9e279ea9"
+    },
+    {
+      "original_path": "build-after-structure.log",
+      "original_bytes": 904,
+      "original_sha256": "77adcb39dfc3e00c6d4e815972d559b9a8b31947df21ad08623c39fc11888f62"
+    },
+    {
+      "original_path": "build-after.log",
+      "original_bytes": 904,
+      "original_sha256": "77adcb39dfc3e00c6d4e815972d559b9a8b31947df21ad08623c39fc11888f62"
+    },
+    {
+      "original_path": "build-before.log",
+      "original_bytes": 970,
+      "original_sha256": "4318c4282bace6c39df7c891ec9dc808428d1536c1cbe3da14d943b57a5f5faf"
+    },
+    {
+      "original_path": "build.sh",
+      "original_bytes": 718,
+      "original_sha256": "27f7d16e4b96f0102c7a737684597566ec6ce03c3b0d8c335d6ef52e2b8e296d"
+    },
+    {
+      "original_path": "builds-receipts.json",
+      "original_bytes": 347,
+      "original_sha256": "dde8cdcb0e82a51ea47056a9e966139de101c14757a0440ca5d272ef54008631"
+    },
+    {
+      "original_path": "candidate-source/zstd/match/controlled_search.zig",
+      "original_bytes": 23530,
+      "original_sha256": "05413d7dfcd68e6fbaba3613350e229e2a2d37550233feaed1e050a98382b02a"
+    },
+    {
+      "original_path": "candidate-source/zstd/match/match_length.zig",
+      "original_bytes": 8051,
+      "original_sha256": "fc89b4e10a922e6ea9b44a3c6c0f437bba2f9d409dea97623a960bab1a1f78e9"
+    },
+    {
+      "original_path": "candidate-source/zstd/match/match_length_tests.zig",
+      "original_bytes": 9630,
+      "original_sha256": "ad3cd4e72ac139cfe4c91c080ea7d0effe6a6fddebd761f8a28486375cdb5695"
+    },
+    {
+      "original_path": "candidate.patch",
+      "original_bytes": 7412,
+      "original_sha256": "60cb934a58c7470e754e77833725c964ca74693786ab7d3723eb54c33b6468c9"
+    },
+    {
+      "original_path": "codegen-checks.json",
+      "original_bytes": 1281,
+      "original_sha256": "fe0df53fab4f9f89f4befcb07bc7699bb8df3f5655b09dff4548127bafc064d7"
+    },
+    {
+      "original_path": "codegen-structure-checks.json",
+      "original_bytes": 1966,
+      "original_sha256": "6eb4c755e441f079225d088008d26d803e20dfada60a5c5d69f055ddcf20023d"
+    },
+    {
+      "original_path": "commands.md",
+      "original_bytes": 2138,
+      "original_sha256": "97b64579c58cd5cff83eb7550d9b4dd992371ce5b799b5fec21deda5bee0fd87"
+    },
+    {
+      "original_path": "controls/after.binary.l1.zst",
+      "original_bytes": 3182,
+      "original_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609"
+    },
+    {
+      "original_path": "controls/after.binary.l19.zst",
+      "original_bytes": 3182,
+      "original_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609"
+    },
+    {
+      "original_path": "controls/after.binary.l2.zst",
+      "original_bytes": 3182,
+      "original_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609"
+    },
+    {
+      "original_path": "controls/after.binary.l8.zst",
+      "original_bytes": 3185,
+      "original_sha256": "b33ece6821fb22fc5ff26c951a244e5621a4edcfb2f43cd9dce211037bb9078f"
+    },
+    {
+      "original_path": "controls/after.repeat.l1.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526"
+    },
+    {
+      "original_path": "controls/after.repeat.l19.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526"
+    },
+    {
+      "original_path": "controls/after.repeat.l2.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526"
+    },
+    {
+      "original_path": "controls/after.repeat.l8.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526"
+    },
+    {
+      "original_path": "controls/after.text.l1.zst",
+      "original_bytes": 203,
+      "original_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd"
+    },
+    {
+      "original_path": "controls/after.text.l19.zst",
+      "original_bytes": 203,
+      "original_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd"
+    },
+    {
+      "original_path": "controls/after.text.l2.zst",
+      "original_bytes": 203,
+      "original_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd"
+    },
+    {
+      "original_path": "controls/after.text.l8.zst",
+      "original_bytes": 227,
+      "original_sha256": "3220593a8be7b08fa5d0015ae314fc0ee749444af5a22fa0737f3d97a050f660"
+    },
+    {
+      "original_path": "controls/before.binary.l1.zst",
+      "original_bytes": 3182,
+      "original_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609"
+    },
+    {
+      "original_path": "controls/before.binary.l19.zst",
+      "original_bytes": 3182,
+      "original_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609"
+    },
+    {
+      "original_path": "controls/before.binary.l2.zst",
+      "original_bytes": 3182,
+      "original_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609"
+    },
+    {
+      "original_path": "controls/before.binary.l8.zst",
+      "original_bytes": 3185,
+      "original_sha256": "b33ece6821fb22fc5ff26c951a244e5621a4edcfb2f43cd9dce211037bb9078f"
+    },
+    {
+      "original_path": "controls/before.repeat.l1.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526"
+    },
+    {
+      "original_path": "controls/before.repeat.l19.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526"
+    },
+    {
+      "original_path": "controls/before.repeat.l2.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526"
+    },
+    {
+      "original_path": "controls/before.repeat.l8.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526"
+    },
+    {
+      "original_path": "controls/before.text.l1.zst",
+      "original_bytes": 203,
+      "original_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd"
+    },
+    {
+      "original_path": "controls/before.text.l19.zst",
+      "original_bytes": 203,
+      "original_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd"
+    },
+    {
+      "original_path": "controls/before.text.l2.zst",
+      "original_bytes": 203,
+      "original_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd"
+    },
+    {
+      "original_path": "controls/before.text.l8.zst",
+      "original_bytes": 227,
+      "original_sha256": "3220593a8be7b08fa5d0015ae314fc0ee749444af5a22fa0737f3d97a050f660"
+    },
+    {
+      "original_path": "controls/binary.l1.raw",
+      "original_bytes": 4096,
+      "original_sha256": "19caf8e6ee52bb27a6241869e7fd595bd9fb4281a14d5dd53c58400c48e2615a"
+    },
+    {
+      "original_path": "controls/binary.l19.raw",
+      "original_bytes": 4096,
+      "original_sha256": "19caf8e6ee52bb27a6241869e7fd595bd9fb4281a14d5dd53c58400c48e2615a"
+    },
+    {
+      "original_path": "controls/binary.l2.raw",
+      "original_bytes": 4096,
+      "original_sha256": "19caf8e6ee52bb27a6241869e7fd595bd9fb4281a14d5dd53c58400c48e2615a"
+    },
+    {
+      "original_path": "controls/binary.l8.raw",
+      "original_bytes": 4096,
+      "original_sha256": "19caf8e6ee52bb27a6241869e7fd595bd9fb4281a14d5dd53c58400c48e2615a"
+    },
+    {
+      "original_path": "controls/build-tool-receipt.json",
+      "original_bytes": 426,
+      "original_sha256": "3ce7837306fc18b72ebc43f9655a299e2e0aaf96c5c7c7886fb129bbfac7f744"
+    },
+    {
+      "original_path": "controls/build.log",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "original_path": "controls/build.sh",
+      "original_bytes": 620,
+      "original_sha256": "c179864dd9debbc1bde59fbda6147cf8c9db8d5c231fed34cd13929f8eb7ad17"
+    },
+    {
+      "original_path": "controls/iteration-counts.json",
+      "original_bytes": 249,
+      "original_sha256": "3d5a7aab113d3fdd5db9fd4542c6d66c7b9ab4927454ea5008e8e627e53731e0"
+    },
+    {
+      "original_path": "controls/level.zig",
+      "original_bytes": 3601,
+      "original_sha256": "94789a8e9113ee9a4dd44a3f96cfbf239d2fcaa631db0ab717ccece1d936f077"
+    },
+    {
+      "original_path": "controls/paired.csv",
+      "original_bytes": 3023,
+      "original_sha256": "0703bb7284b001b2633a6ee932486d457effbe4988c4cb672d83e20cdaab269d"
+    },
+    {
+      "original_path": "controls/repeat.l1.raw",
+      "original_bytes": 4096,
+      "original_sha256": "00e6cf21a2b63ff129a3c0dfc7a93ffaaf2ec659a2745586070d74f219296990"
+    },
+    {
+      "original_path": "controls/repeat.l19.raw",
+      "original_bytes": 4096,
+      "original_sha256": "00e6cf21a2b63ff129a3c0dfc7a93ffaaf2ec659a2745586070d74f219296990"
+    },
+    {
+      "original_path": "controls/repeat.l2.raw",
+      "original_bytes": 4096,
+      "original_sha256": "00e6cf21a2b63ff129a3c0dfc7a93ffaaf2ec659a2745586070d74f219296990"
+    },
+    {
+      "original_path": "controls/repeat.l8.raw",
+      "original_bytes": 4096,
+      "original_sha256": "00e6cf21a2b63ff129a3c0dfc7a93ffaaf2ec659a2745586070d74f219296990"
+    },
+    {
+      "original_path": "controls/results.log",
+      "original_bytes": 14488,
+      "original_sha256": "cbe2004d64e394a0346fbc9e026a5c4dbf0a3d0e3740c55be8c5c281825a352b"
+    },
+    {
+      "original_path": "controls/root-controls-activation.json",
+      "original_bytes": 434,
+      "original_sha256": "c487e614819a5b8f3fc7268676c31e44f5fe9f458b728854af30f5ce737f5e1f"
+    },
+    {
+      "original_path": "controls/run-tool-receipt.json",
+      "original_bytes": 462,
+      "original_sha256": "92b18ffe31ed833e0a233532bd78fda8c0c5147da66c1e8dcab8b2a1bbd036f6"
+    },
+    {
+      "original_path": "controls/run.py",
+      "original_bytes": 4620,
+      "original_sha256": "db3fd6786a9fa0b7015887f13e125c6d76e9f34df1ecb65564d141d9976a90a0"
+    },
+    {
+      "original_path": "controls/samples.csv",
+      "original_bytes": 4753,
+      "original_sha256": "9e633836d49323d1ae8e4dcc13fa57f43368aef7ba7c70447f9a63f2be650a71"
+    },
+    {
+      "original_path": "controls/summary.json",
+      "original_bytes": 8476,
+      "original_sha256": "dfd7547c0a954c49c98602714d3652ecf5fffa3992a4ad56fd46513d8f0d50da"
+    },
+    {
+      "original_path": "controls/text.l1.raw",
+      "original_bytes": 4096,
+      "original_sha256": "cbccb4a7ec687382af9b60ec373424fbf51507ca0c8d9d502067db0cfd3ae580"
+    },
+    {
+      "original_path": "controls/text.l19.raw",
+      "original_bytes": 4096,
+      "original_sha256": "cbccb4a7ec687382af9b60ec373424fbf51507ca0c8d9d502067db0cfd3ae580"
+    },
+    {
+      "original_path": "controls/text.l2.raw",
+      "original_bytes": 4096,
+      "original_sha256": "cbccb4a7ec687382af9b60ec373424fbf51507ca0c8d9d502067db0cfd3ae580"
+    },
+    {
+      "original_path": "controls/text.l8.raw",
+      "original_bytes": 4096,
+      "original_sha256": "cbccb4a7ec687382af9b60ec373424fbf51507ca0c8d9d502067db0cfd3ae580"
+    },
+    {
+      "original_path": "controls/timing.log",
+      "original_bytes": 16260,
+      "original_sha256": "eff330935d3ae404487abfe5fe16948af616c94bbd4f316babc9c71ded5c6762"
+    },
+    {
+      "original_path": "controls/verification.log",
+      "original_bytes": 12598,
+      "original_sha256": "b11d23fe699047e5bba315cb43ed0083bdb1493a80102b9122573f12efc719cc"
+    },
+    {
+      "original_path": "current453.lz4.stream.arrow",
+      "original_bytes": 72712,
+      "original_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed"
+    },
+    {
+      "original_path": "current453.zstd.stream.arrow",
+      "original_bytes": 24024,
+      "original_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00"
+    },
+    {
+      "original_path": "fbz-source-manifest.json",
+      "original_bytes": 168,
+      "original_sha256": "e8cde82eab757b615c8f11b6a79b649e993d793c95e5a575597d5a6e9a78f9bc"
+    },
+    {
+      "original_path": "final-candidate.patch",
+      "original_bytes": 8018,
+      "original_sha256": "3985e6671f1d2c54b49a141058d05a992ef25be6cfe66803b7ee0896b884925c"
+    },
+    {
+      "original_path": "final-source-hashes.json",
+      "original_bytes": 329,
+      "original_sha256": "1b2505b08a2dfee317464071f55bb40806f72ea930ab78a2f6cdf61475cabc20"
+    },
+    {
+      "original_path": "final-source-manifest.json",
+      "original_bytes": 262055,
+      "original_sha256": "bde56b16c4fe9bd52724997a69f510516fcd27710b68cd1b9ac8903e5ad6bf09"
+    },
+    {
+      "original_path": "final-source/src/zstd/match/controlled_search.zig",
+      "original_bytes": 23887,
+      "original_sha256": "3b0203de55766120617eb4e43807dce6f5697c4a09be6653e4d36a4d18e5d8d0"
+    },
+    {
+      "original_path": "final-source/src/zstd/match/match_length.zig",
+      "original_bytes": 8051,
+      "original_sha256": "fc89b4e10a922e6ea9b44a3c6c0f437bba2f9d409dea97623a960bab1a1f78e9"
+    },
+    {
+      "original_path": "final-source/src/zstd/match/match_length_tests.zig",
+      "original_bytes": 9630,
+      "original_sha256": "ad3cd4e72ac139cfe4c91c080ea7d0effe6a6fddebd761f8a28486375cdb5695"
+    },
+    {
+      "original_path": "focused-tests-debug.log",
+      "original_bytes": 4071,
+      "original_sha256": "120acb12ff392e69a568833c6204c64d33b2d9efbdebfcbc9e07c86d6b5064cf"
+    },
+    {
+      "original_path": "focused-tests-profile-null-debug.log",
+      "original_bytes": 4185,
+      "original_sha256": "4b8164566a6522690718ec47005d42194768642e1e377bdb6cf3352fac95c939"
+    },
+    {
+      "original_path": "focused-tests-profile-null-releasefast.log",
+      "original_bytes": 4191,
+      "original_sha256": "1ae9a0195c93c322a927553b763eaa8819314f3dab56cefd7b499db58b727cb2"
+    },
+    {
+      "original_path": "focused-tests-releasefast.log",
+      "original_bytes": 4077,
+      "original_sha256": "85bb56df25b899c52bc6fe891319e0b33fae35bdce54295440a2ec9418278f0d"
+    },
+    {
+      "original_path": "focused-tests-structure-debug.log",
+      "original_bytes": 4185,
+      "original_sha256": "4b8164566a6522690718ec47005d42194768642e1e377bdb6cf3352fac95c939"
+    },
+    {
+      "original_path": "focused-tests-structure-releasefast.log",
+      "original_bytes": 4191,
+      "original_sha256": "1ae9a0195c93c322a927553b763eaa8819314f3dab56cefd7b499db58b727cb2"
+    },
+    {
+      "original_path": "focused-tests.zig",
+      "original_bytes": 72,
+      "original_sha256": "5eaa00c5b983aad4f3cb37b72a267375bf6b1ceaf782ac3b777e54cf34cbd414"
+    },
+    {
+      "original_path": "full-gate-launch-identity.json",
+      "original_bytes": 897,
+      "original_sha256": "cd8507b354bc37f777bd170551ee038721400a552b0a9ccc84ba8cf77fbc15d3"
+    },
+    {
+      "original_path": "full-gate-launch-tool-receipt.json",
+      "original_bytes": 130,
+      "original_sha256": "e990206c175e0b112724c0b7862984e407f239f4b340fb763ec060ddaf207bec"
+    },
+    {
+      "original_path": "harness/boltha.zig",
+      "original_bytes": 5198,
+      "original_sha256": "20d790b5d31c60282ed7e251824cb25c68dcd18ce25c40bd484cd45907360b08"
+    },
+    {
+      "original_path": "identities.json",
+      "original_bytes": 4549,
+      "original_sha256": "73e78fcba98a616bd0e40a9e0943fd9e18b001394d1a47ed03b880c0ff6e8f4b"
+    },
+    {
+      "original_path": "initial-before-profile-null/boltha-source-manifest.json",
+      "original_bytes": 8290,
+      "original_sha256": "8ad0790670397a5e567a46d723df8e68d0c304ed790e2462df34293a58918ee0"
+    },
+    {
+      "original_path": "initial-before-profile-null/build-after.log",
+      "original_bytes": 904,
+      "original_sha256": "77adcb39dfc3e00c6d4e815972d559b9a8b31947df21ad08623c39fc11888f62"
+    },
+    {
+      "original_path": "initial-before-profile-null/build-before.log",
+      "original_bytes": 970,
+      "original_sha256": "4318c4282bace6c39df7c891ec9dc808428d1536c1cbe3da14d943b57a5f5faf"
+    },
+    {
+      "original_path": "initial-before-profile-null/build.sh",
+      "original_bytes": 718,
+      "original_sha256": "27f7d16e4b96f0102c7a737684597566ec6ce03c3b0d8c335d6ef52e2b8e296d"
+    },
+    {
+      "original_path": "initial-before-profile-null/builds-receipts.json",
+      "original_bytes": 347,
+      "original_sha256": "dde8cdcb0e82a51ea47056a9e966139de101c14757a0440ca5d272ef54008631"
+    },
+    {
+      "original_path": "initial-before-profile-null/fbz-source-manifest.json",
+      "original_bytes": 168,
+      "original_sha256": "e8cde82eab757b615c8f11b6a79b649e993d793c95e5a575597d5a6e9a78f9bc"
+    },
+    {
+      "original_path": "initial-before-profile-null/focused-tests-debug.log",
+      "original_bytes": 4071,
+      "original_sha256": "120acb12ff392e69a568833c6204c64d33b2d9efbdebfcbc9e07c86d6b5064cf"
+    },
+    {
+      "original_path": "initial-before-profile-null/focused-tests-releasefast.log",
+      "original_bytes": 4077,
+      "original_sha256": "85bb56df25b899c52bc6fe891319e0b33fae35bdce54295440a2ec9418278f0d"
+    },
+    {
+      "original_path": "initial-before-profile-null/focused-tests.zig",
+      "original_bytes": 72,
+      "original_sha256": "5eaa00c5b983aad4f3cb37b72a267375bf6b1ceaf782ac3b777e54cf34cbd414"
+    },
+    {
+      "original_path": "initial-before-profile-null/predeclared-policy.json",
+      "original_bytes": 2301,
+      "original_sha256": "50248a55c2b81ed9cd703c7670aeee2f9e1847705b9cf2a86e57cb126a546f58"
+    },
+    {
+      "original_path": "initial-before-profile-null/record-differential-debug.log",
+      "original_bytes": 5210,
+      "original_sha256": "d46b359e5ee7fdb43fd1b410815460a9d54e7eddf4f5939110b0d445dcb17b0b"
+    },
+    {
+      "original_path": "initial-before-profile-null/record-differential-original-debug.log",
+      "original_bytes": 5123,
+      "original_sha256": "b94f4d065a5630e561ab7a2157764192610da6e4bcb3452f37cb4b3a3e451379"
+    },
+    {
+      "original_path": "initial-before-profile-null/record-differential-original-releasefast.log",
+      "original_bytes": 5129,
+      "original_sha256": "5091a55d954d98ec35bb5a6dfe1a1dd3f21c9a2c8c745ed02dd18786a2cff076"
+    },
+    {
+      "original_path": "initial-before-profile-null/record-differential-original.zig",
+      "original_bytes": 2587,
+      "original_sha256": "64770dc00c0164c36be0b569298b7f3ec753068b707bb098f2424de1da9fc2ba"
+    },
+    {
+      "original_path": "initial-before-profile-null/record-differential-releasefast.log",
+      "original_bytes": 5216,
+      "original_sha256": "ed7740c8022d7e3974d8b2501783aad622f3f561e7c6bd4f9ef270c20e1dd0ac"
+    },
+    {
+      "original_path": "initial-before-profile-null/record-differential.zig",
+      "original_bytes": 6416,
+      "original_sha256": "eb744612d7ba6d178406443501ec60f9cbed08031eaa782479ea847ea525445b"
+    },
+    {
+      "original_path": "initial-before-profile-null/source-hashes.json",
+      "original_bytes": 284,
+      "original_sha256": "2c812461f0be18c51b6ad0dc241c02b50d2888c9fcce673b35129d399cdbefef"
+    },
+    {
+      "original_path": "initial-before-profile-null/source.patch",
+      "original_bytes": 6269,
+      "original_sha256": "f572f2c9da2c37fa791b787a55e2b6630f026f1835b0aef88efe84af5cf6fc2c"
+    },
+    {
+      "original_path": "initial-before-profile-null/source/controlled_search.zig",
+      "original_bytes": 23499,
+      "original_sha256": "65e8efd004eeb6a41bd8f478961dd8675745a6c5a1082ff94b1e17611e5cc159"
+    },
+    {
+      "original_path": "initial-before-profile-null/source/match_length.zig",
+      "original_bytes": 8028,
+      "original_sha256": "17aecd9d9c16ea854e03c67a932c5f5ed601519bb04a274a120e2c8380c8aad0"
+    },
+    {
+      "original_path": "initial-before-profile-null/source/match_length_tests.zig",
+      "original_bytes": 8559,
+      "original_sha256": "d3f3b77f6e04b9a9f58d21930ea382e47210ea3323e44d9a2e72ae93255a881c"
+    },
+    {
+      "original_path": "initial-before-profile-null/tests-receipts.json",
+      "original_bytes": 2097,
+      "original_sha256": "0a863fcd57eb9359ed6f62a603d140d3d9c8e8a6d5f96d5f5b8d196f257b2a7d"
+    },
+    {
+      "original_path": "paired.csv",
+      "original_bytes": 512,
+      "original_sha256": "4e8086497159e1e2df1e337e9990f89288ce834d6fad5ad95598a90bd3940c8c"
+    },
+    {
+      "original_path": "pre-structure/after-extendBlock-disassembly.txt",
+      "original_bytes": 3981,
+      "original_sha256": "1216531d3085956550cdea481896cc7ee9659ac46481e2d8dff3efdad5002e64"
+    },
+    {
+      "original_path": "pre-structure/after-findBest-disassembly.txt",
+      "original_bytes": 41988,
+      "original_sha256": "c251f5c84359005ee041c0776460b39d2cc48e8a4d70ce098af85f6539e6cd25"
+    },
+    {
+      "original_path": "pre-structure/after-match-symbols.txt",
+      "original_bytes": 516,
+      "original_sha256": "0fbab29eb7371d5649fc576dfcf968086d8114443909dc7dc000db96512cdfaf"
+    },
+    {
+      "original_path": "pre-structure/after-matchAt-disassembly.txt",
+      "original_bytes": 15413,
+      "original_sha256": "014bd78cbd524a3a7ddd5010e48937e365e9bfb22b6651ffba02b1ecd4e74d42"
+    },
+    {
+      "original_path": "pre-structure/after-planReuseWithIndex-disassembly.txt",
+      "original_bytes": 140170,
+      "original_sha256": "103dc90d4e780bae297c8718029c4ed745503b4e0fee7e8df25663624ee42c56"
+    },
+    {
+      "original_path": "pre-structure/after-sections.txt",
+      "original_bytes": 6723,
+      "original_sha256": "323d85c18f6f300a4422784b07b6bc547a40e7d91f9ba83920278d90fae37183"
+    },
+    {
+      "original_path": "pre-structure/after-source-manifest.json",
+      "original_bytes": 262055,
+      "original_sha256": "9315692c9f142e311a6602d41b90e5bf474a82b73750cb385b9a4dbcf0d36b0c"
+    },
+    {
+      "original_path": "pre-structure/after.lz4.stream.arrow",
+      "original_bytes": 72712,
+      "original_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed"
+    },
+    {
+      "original_path": "pre-structure/after.zstd.stream.arrow",
+      "original_bytes": 24024,
+      "original_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00"
+    },
+    {
+      "original_path": "pre-structure/alias-before-profile-null-receipt.json",
+      "original_bytes": 419,
+      "original_sha256": "bb64e8b71913e0064cbd276572cc741ec2b77994dcb9488731cd5a5b855370a6"
+    },
+    {
+      "original_path": "pre-structure/alias-before-profile-null.log",
+      "original_bytes": 1331,
+      "original_sha256": "583f3e6b15c6dbb67eebff0e5f60dd734a236b0acd615487e00f33e286c90318"
+    },
+    {
+      "original_path": "pre-structure/alias-test-root.zig",
+      "original_bytes": 71,
+      "original_sha256": "48ea181c59db0a21b1eead5db0790ca65cfb8a625091ab90420f835261412759"
+    },
+    {
+      "original_path": "pre-structure/before-extendBlock-disassembly.txt",
+      "original_bytes": 3982,
+      "original_sha256": "b67d5b719a22b1762ec89c0b799bbeae927824f477ef67052bdc4fc160426107"
+    },
+    {
+      "original_path": "pre-structure/before-findBest-disassembly.txt",
+      "original_bytes": 36228,
+      "original_sha256": "f40d834aa4fc63447accaa0a4fd5c38f5208260996052c470bd7811c953dd16a"
+    },
+    {
+      "original_path": "pre-structure/before-match-symbols.txt",
+      "original_bytes": 516,
+      "original_sha256": "47f5dda4d82cf5fcd181c1ac03bca1b5974cd8dede4a7a2fe7e56411fca9c159"
+    },
+    {
+      "original_path": "pre-structure/before-matchAt-disassembly.txt",
+      "original_bytes": 15414,
+      "original_sha256": "7e1a937725d34f4dc89f8688e0204f83e377f1d01a09ae5910e8456bde084e8d"
+    },
+    {
+      "original_path": "pre-structure/before-planReuseWithIndex-disassembly.txt",
+      "original_bytes": 140171,
+      "original_sha256": "9c2df550507a5926de5190abddbfd36f6e0964bcba8c7d0e54ac8fd4b6ad7653"
+    },
+    {
+      "original_path": "pre-structure/before-sections.txt",
+      "original_bytes": 6723,
+      "original_sha256": "b8c4ab29e897615ea67e31f26d33cb69c0e45c758e867248060250ec6e0e0c7f"
+    },
+    {
+      "original_path": "pre-structure/before-source-manifest.json",
+      "original_bytes": 262055,
+      "original_sha256": "69a0e2e3ada9ac21f60ce82dc25782f3987cd8dec4ff37086953f21e26b380cd"
+    },
+    {
+      "original_path": "pre-structure/before.lz4.stream.arrow",
+      "original_bytes": 72712,
+      "original_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed"
+    },
+    {
+      "original_path": "pre-structure/before.zstd.stream.arrow",
+      "original_bytes": 24024,
+      "original_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00"
+    },
+    {
+      "original_path": "pre-structure/boltha-source-manifest.json",
+      "original_bytes": 8290,
+      "original_sha256": "8ad0790670397a5e567a46d723df8e68d0c304ed790e2462df34293a58918ee0"
+    },
+    {
+      "original_path": "pre-structure/build-after-profile-null-receipt.json",
+      "original_bytes": 131,
+      "original_sha256": "794caee4c6e086abb6f12b3d7e1ea65e41c871b6fd028ba1d6ae9adf9e279ea9"
+    },
+    {
+      "original_path": "pre-structure/build-after-profile-null.log",
+      "original_bytes": 904,
+      "original_sha256": "77adcb39dfc3e00c6d4e815972d559b9a8b31947df21ad08623c39fc11888f62"
+    },
+    {
+      "original_path": "pre-structure/build-after.log",
+      "original_bytes": 904,
+      "original_sha256": "77adcb39dfc3e00c6d4e815972d559b9a8b31947df21ad08623c39fc11888f62"
+    },
+    {
+      "original_path": "pre-structure/build-before.log",
+      "original_bytes": 970,
+      "original_sha256": "4318c4282bace6c39df7c891ec9dc808428d1536c1cbe3da14d943b57a5f5faf"
+    },
+    {
+      "original_path": "pre-structure/build.sh",
+      "original_bytes": 718,
+      "original_sha256": "27f7d16e4b96f0102c7a737684597566ec6ce03c3b0d8c335d6ef52e2b8e296d"
+    },
+    {
+      "original_path": "pre-structure/builds-receipts.json",
+      "original_bytes": 347,
+      "original_sha256": "dde8cdcb0e82a51ea47056a9e966139de101c14757a0440ca5d272ef54008631"
+    },
+    {
+      "original_path": "pre-structure/candidate-source/zstd/match/controlled_search.zig",
+      "original_bytes": 23530,
+      "original_sha256": "05413d7dfcd68e6fbaba3613350e229e2a2d37550233feaed1e050a98382b02a"
+    },
+    {
+      "original_path": "pre-structure/candidate-source/zstd/match/match_length.zig",
+      "original_bytes": 8051,
+      "original_sha256": "fc89b4e10a922e6ea9b44a3c6c0f437bba2f9d409dea97623a960bab1a1f78e9"
+    },
+    {
+      "original_path": "pre-structure/candidate-source/zstd/match/match_length_tests.zig",
+      "original_bytes": 9630,
+      "original_sha256": "ad3cd4e72ac139cfe4c91c080ea7d0effe6a6fddebd761f8a28486375cdb5695"
+    },
+    {
+      "original_path": "pre-structure/candidate.patch",
+      "original_bytes": 7412,
+      "original_sha256": "60cb934a58c7470e754e77833725c964ca74693786ab7d3723eb54c33b6468c9"
+    },
+    {
+      "original_path": "pre-structure/codegen-checks.json",
+      "original_bytes": 1281,
+      "original_sha256": "fe0df53fab4f9f89f4befcb07bc7699bb8df3f5655b09dff4548127bafc064d7"
+    },
+    {
+      "original_path": "pre-structure/commands.md",
+      "original_bytes": 2138,
+      "original_sha256": "97b64579c58cd5cff83eb7550d9b4dd992371ce5b799b5fec21deda5bee0fd87"
+    },
+    {
+      "original_path": "pre-structure/current453.lz4.stream.arrow",
+      "original_bytes": 72712,
+      "original_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed"
+    },
+    {
+      "original_path": "pre-structure/current453.zstd.stream.arrow",
+      "original_bytes": 24024,
+      "original_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00"
+    },
+    {
+      "original_path": "pre-structure/fbz-source-manifest.json",
+      "original_bytes": 168,
+      "original_sha256": "e8cde82eab757b615c8f11b6a79b649e993d793c95e5a575597d5a6e9a78f9bc"
+    },
+    {
+      "original_path": "pre-structure/focused-tests-debug.log",
+      "original_bytes": 4071,
+      "original_sha256": "120acb12ff392e69a568833c6204c64d33b2d9efbdebfcbc9e07c86d6b5064cf"
+    },
+    {
+      "original_path": "pre-structure/focused-tests-profile-null-debug.log",
+      "original_bytes": 4185,
+      "original_sha256": "4b8164566a6522690718ec47005d42194768642e1e377bdb6cf3352fac95c939"
+    },
+    {
+      "original_path": "pre-structure/focused-tests-profile-null-releasefast.log",
+      "original_bytes": 4191,
+      "original_sha256": "1ae9a0195c93c322a927553b763eaa8819314f3dab56cefd7b499db58b727cb2"
+    },
+    {
+      "original_path": "pre-structure/focused-tests-releasefast.log",
+      "original_bytes": 4077,
+      "original_sha256": "85bb56df25b899c52bc6fe891319e0b33fae35bdce54295440a2ec9418278f0d"
+    },
+    {
+      "original_path": "pre-structure/focused-tests.zig",
+      "original_bytes": 72,
+      "original_sha256": "5eaa00c5b983aad4f3cb37b72a267375bf6b1ceaf782ac3b777e54cf34cbd414"
+    },
+    {
+      "original_path": "pre-structure/identities.json",
+      "original_bytes": 4549,
+      "original_sha256": "73e78fcba98a616bd0e40a9e0943fd9e18b001394d1a47ed03b880c0ff6e8f4b"
+    },
+    {
+      "original_path": "pre-structure/predeclared-policy.json",
+      "original_bytes": 2640,
+      "original_sha256": "5459c5af87c87e87414868a6bd9f97387044833f70518429f77694b35a86bec5"
+    },
+    {
+      "original_path": "pre-structure/profile-null-correction.md",
+      "original_bytes": 1032,
+      "original_sha256": "1e8a055dba750b00a69293754f3ecf5415d48c444d8e7f706cbdb9fa06fdaa4c"
+    },
+    {
+      "original_path": "pre-structure/record-differential-debug.log",
+      "original_bytes": 5210,
+      "original_sha256": "d46b359e5ee7fdb43fd1b410815460a9d54e7eddf4f5939110b0d445dcb17b0b"
+    },
+    {
+      "original_path": "pre-structure/record-differential-original-debug.log",
+      "original_bytes": 5123,
+      "original_sha256": "b94f4d065a5630e561ab7a2157764192610da6e4bcb3452f37cb4b3a3e451379"
+    },
+    {
+      "original_path": "pre-structure/record-differential-original-profile-null-debug.log",
+      "original_bytes": 5237,
+      "original_sha256": "8ebedc7252ab016bc6ca6950d8ebc944bdba62fc0594c6edad7dc7e3351a4e1b"
+    },
+    {
+      "original_path": "pre-structure/record-differential-original-profile-null-releasefast.log",
+      "original_bytes": 5243,
+      "original_sha256": "b431567f0aee6dc533702f76875b03cd1a3a5b77a8da9bf9c5d124f79127abfe"
+    },
+    {
+      "original_path": "pre-structure/record-differential-original-releasefast.log",
+      "original_bytes": 5129,
+      "original_sha256": "5091a55d954d98ec35bb5a6dfe1a1dd3f21c9a2c8c745ed02dd18786a2cff076"
+    },
+    {
+      "original_path": "pre-structure/record-differential-original.zig",
+      "original_bytes": 2587,
+      "original_sha256": "64770dc00c0164c36be0b569298b7f3ec753068b707bb098f2424de1da9fc2ba"
+    },
+    {
+      "original_path": "pre-structure/record-differential-profile-null-debug.log",
+      "original_bytes": 5448,
+      "original_sha256": "435eed278eaa05920fa6a0a65ff8144f8d4cad325519fc585de018f4f65d0b44"
+    },
+    {
+      "original_path": "pre-structure/record-differential-profile-null-releasefast.log",
+      "original_bytes": 5454,
+      "original_sha256": "c96e954d4869a48b66e7edc3571ebb310063f09a437c3d1ced3fb39c89f2d394"
+    },
+    {
+      "original_path": "pre-structure/record-differential-releasefast.log",
+      "original_bytes": 5216,
+      "original_sha256": "ed7740c8022d7e3974d8b2501783aad622f3f561e7c6bd4f9ef270c20e1dd0ac"
+    },
+    {
+      "original_path": "pre-structure/record-differential.zig",
+      "original_bytes": 8914,
+      "original_sha256": "b04b3dd26a330108ccf4228f589c9e10961b8d53f23f24fe51b3956761170219"
+    },
+    {
+      "original_path": "pre-structure/run.py",
+      "original_bytes": 4590,
+      "original_sha256": "845d469bb6d9d7093c9aef83b65aae91a90390e2969aa2a9091b10245828845b"
+    },
+    {
+      "original_path": "pre-structure/tests-profile-null-receipts.json",
+      "original_bytes": 2175,
+      "original_sha256": "ff74ee9a98638dce544400f780dac7b5d31a8a8acc24d03845b10572ae6b33c9"
+    },
+    {
+      "original_path": "pre-structure/tests-receipts.json",
+      "original_bytes": 2097,
+      "original_sha256": "0a863fcd57eb9359ed6f62a603d140d3d9c8e8a6d5f96d5f5b8d196f257b2a7d"
+    },
+    {
+      "original_path": "pre-structure/text-size.json",
+      "original_bytes": 1344,
+      "original_sha256": "a04b335b3ca1da04589e6642d3d189a39cc71677203e311c9cb9420348a8768c"
+    },
+    {
+      "original_path": "pre-structure/verification-commands.json",
+      "original_bytes": 4021,
+      "original_sha256": "92cd95eb1efc88d63998a2f76db8307ff88c11d0fae820c94584851301fc5931"
+    },
+    {
+      "original_path": "pre-structure/verification-receipt.json",
+      "original_bytes": 222,
+      "original_sha256": "ed0f8666fefaecea62496d1e3a8e71d0fa9ce8d6bdcd850c09fad21f17f195b4"
+    },
+    {
+      "original_path": "pre-structure/verification-terminal.log",
+      "original_bytes": 134,
+      "original_sha256": "29beb9d1199a5c1376c9813e997b84f4815e0b5f9bdef3fece2b4d992561b7ea"
+    },
+    {
+      "original_path": "pre-structure/verification.log",
+      "original_bytes": 3438,
+      "original_sha256": "fd0f60c8f57eea84bae89855526c3a523d6bd42c21cc7237590f486265504816"
+    },
+    {
+      "original_path": "pre-structure/verify.py",
+      "original_bytes": 1469,
+      "original_sha256": "1139f149d59b9433c5840ec547556d366de1585bd6ac694d93fd2f878f6c808c"
+    },
+    {
+      "original_path": "pre-structure/wire-identities.json",
+      "original_bytes": 756,
+      "original_sha256": "dadd81626930a87b3862538f72a93be7f526dc41ea6f94c611cf227dabe53e8f"
+    },
+    {
+      "original_path": "predeclared-policy.json",
+      "original_bytes": 3329,
+      "original_sha256": "84a80aaff77f9ee6bcc2f348055fa45966377d9abc73725c5f2a5c782432fd1d"
+    },
+    {
+      "original_path": "primary-results.log",
+      "original_bytes": 2803,
+      "original_sha256": "abfa61b30767f17dd4bd0de2f1440e09625659d47680f55f04c4d34abebb8dfe"
+    },
+    {
+      "original_path": "primary-tool-receipt.json",
+      "original_bytes": 527,
+      "original_sha256": "8d0bd07f295a9f09c447709869203b5c4ce27102dda9d682ba34ea12b06490d1"
+    },
+    {
+      "original_path": "profile-null-correction.md",
+      "original_bytes": 1032,
+      "original_sha256": "1e8a055dba750b00a69293754f3ecf5415d48c444d8e7f706cbdb9fa06fdaa4c"
+    },
+    {
+      "original_path": "ready-checksums.log",
+      "original_bytes": 320,
+      "original_sha256": "5eb55592b4d1ef4c33fa1df3724b66e7234d7af9c9953d4124bc2bdfd1505776"
+    },
+    {
+      "original_path": "ready-identities.json",
+      "original_bytes": 5381,
+      "original_sha256": "a7e0809826ab0627c1a151c09482f5c450154500d30699621e498977a36ce99d"
+    },
+    {
+      "original_path": "record-differential-debug.log",
+      "original_bytes": 5210,
+      "original_sha256": "d46b359e5ee7fdb43fd1b410815460a9d54e7eddf4f5939110b0d445dcb17b0b"
+    },
+    {
+      "original_path": "record-differential-original-debug.log",
+      "original_bytes": 5123,
+      "original_sha256": "b94f4d065a5630e561ab7a2157764192610da6e4bcb3452f37cb4b3a3e451379"
+    },
+    {
+      "original_path": "record-differential-original-profile-null-debug.log",
+      "original_bytes": 5237,
+      "original_sha256": "8ebedc7252ab016bc6ca6950d8ebc944bdba62fc0594c6edad7dc7e3351a4e1b"
+    },
+    {
+      "original_path": "record-differential-original-profile-null-releasefast.log",
+      "original_bytes": 5243,
+      "original_sha256": "b431567f0aee6dc533702f76875b03cd1a3a5b77a8da9bf9c5d124f79127abfe"
+    },
+    {
+      "original_path": "record-differential-original-releasefast.log",
+      "original_bytes": 5129,
+      "original_sha256": "5091a55d954d98ec35bb5a6dfe1a1dd3f21c9a2c8c745ed02dd18786a2cff076"
+    },
+    {
+      "original_path": "record-differential-original-structure-debug.log",
+      "original_bytes": 5237,
+      "original_sha256": "8ebedc7252ab016bc6ca6950d8ebc944bdba62fc0594c6edad7dc7e3351a4e1b"
+    },
+    {
+      "original_path": "record-differential-original-structure-releasefast.log",
+      "original_bytes": 5243,
+      "original_sha256": "b431567f0aee6dc533702f76875b03cd1a3a5b77a8da9bf9c5d124f79127abfe"
+    },
+    {
+      "original_path": "record-differential-original.zig",
+      "original_bytes": 2587,
+      "original_sha256": "64770dc00c0164c36be0b569298b7f3ec753068b707bb098f2424de1da9fc2ba"
+    },
+    {
+      "original_path": "record-differential-profile-null-debug.log",
+      "original_bytes": 5448,
+      "original_sha256": "435eed278eaa05920fa6a0a65ff8144f8d4cad325519fc585de018f4f65d0b44"
+    },
+    {
+      "original_path": "record-differential-profile-null-releasefast.log",
+      "original_bytes": 5454,
+      "original_sha256": "c96e954d4869a48b66e7edc3571ebb310063f09a437c3d1ced3fb39c89f2d394"
+    },
+    {
+      "original_path": "record-differential-releasefast.log",
+      "original_bytes": 5216,
+      "original_sha256": "ed7740c8022d7e3974d8b2501783aad622f3f561e7c6bd4f9ef270c20e1dd0ac"
+    },
+    {
+      "original_path": "record-differential-structure-debug.log",
+      "original_bytes": 5448,
+      "original_sha256": "435eed278eaa05920fa6a0a65ff8144f8d4cad325519fc585de018f4f65d0b44"
+    },
+    {
+      "original_path": "record-differential-structure-releasefast.log",
+      "original_bytes": 5454,
+      "original_sha256": "c96e954d4869a48b66e7edc3571ebb310063f09a437c3d1ced3fb39c89f2d394"
+    },
+    {
+      "original_path": "record-differential.zig",
+      "original_bytes": 8914,
+      "original_sha256": "b04b3dd26a330108ccf4228f589c9e10961b8d53f23f24fe51b3956761170219"
+    },
+    {
+      "original_path": "root-timing-grant.json",
+      "original_bytes": 1312,
+      "original_sha256": "e7f38e06a1737e9056a883d7cdfa40a3926abffe200ee17151e5193d85153918"
+    },
+    {
+      "original_path": "run.py",
+      "original_bytes": 4518,
+      "original_sha256": "f223d39ef8ea9303d7a7d598e0d057e4aaeccc9c84bb100e5027df644078a4aa"
+    },
+    {
+      "original_path": "samples.csv",
+      "original_bytes": 980,
+      "original_sha256": "ca2d42c5bde54ed6a661b760fe7729919d0659805bf96818853a23ead2d7162e"
+    },
+    {
+      "original_path": "screen-final-verification.json",
+      "original_bytes": 4140,
+      "original_sha256": "dbc83709218afc9f7dcdb47a0e3913001336f27a364a81b5366c2137ad12f7ca"
+    },
+    {
+      "original_path": "structure-correction.md",
+      "original_bytes": 1016,
+      "original_sha256": "3bbaad00db23cac66fbb3b30d73fbd16bdaea9b7d51d75c37a8acd9e98b5345f"
+    },
+    {
+      "original_path": "summary.json",
+      "original_bytes": 1672,
+      "original_sha256": "8af1360d525f480aab4c27626ed866370461a462c2946b190a2c9f51cd3267ce"
+    },
+    {
+      "original_path": "tests-profile-null-receipts.json",
+      "original_bytes": 2175,
+      "original_sha256": "ff74ee9a98638dce544400f780dac7b5d31a8a8acc24d03845b10572ae6b33c9"
+    },
+    {
+      "original_path": "tests-receipts.json",
+      "original_bytes": 2097,
+      "original_sha256": "0a863fcd57eb9359ed6f62a603d140d3d9c8e8a6d5f96d5f5b8d196f257b2a7d"
+    },
+    {
+      "original_path": "tests-structure-receipts.json",
+      "original_bytes": 2157,
+      "original_sha256": "fc7d814ae4eb065bfc57f6c1456143ed7a281f670f513f2985ff5f84edcbb622"
+    },
+    {
+      "original_path": "text-size-structure.json",
+      "original_bytes": 1236,
+      "original_sha256": "b6c692e329c0ebe760b149377a28be8d43cfd836f56a93d3654bb0d0eaf10767"
+    },
+    {
+      "original_path": "text-size.json",
+      "original_bytes": 1344,
+      "original_sha256": "a04b335b3ca1da04589e6642d3d189a39cc71677203e311c9cb9420348a8768c"
+    },
+    {
+      "original_path": "timing.log",
+      "original_bytes": 2540,
+      "original_sha256": "ad5873d6a79e502828e7f4027760948c59b855243cfa04868b5c2b1024eda15c"
+    },
+    {
+      "original_path": "verification-commands.json",
+      "original_bytes": 4021,
+      "original_sha256": "92cd95eb1efc88d63998a2f76db8307ff88c11d0fae820c94584851301fc5931"
+    },
+    {
+      "original_path": "verification-receipt.json",
+      "original_bytes": 222,
+      "original_sha256": "ed0f8666fefaecea62496d1e3a8e71d0fa9ce8d6bdcd850c09fad21f17f195b4"
+    },
+    {
+      "original_path": "verification-structure-commands.json",
+      "original_bytes": 4021,
+      "original_sha256": "92cd95eb1efc88d63998a2f76db8307ff88c11d0fae820c94584851301fc5931"
+    },
+    {
+      "original_path": "verification-structure-receipt.json",
+      "original_bytes": 275,
+      "original_sha256": "5b6a746a725c5036e0dff38564c16198e71629d2325f886c8eb1e2180e8cc679"
+    },
+    {
+      "original_path": "verification-structure-terminal.log",
+      "original_bytes": 144,
+      "original_sha256": "fe2a4b6c66ee87e6b0e8a5e90a8a78323c671c682c1c1405c040e8710666fe63"
+    },
+    {
+      "original_path": "verification-structure.log",
+      "original_bytes": 3438,
+      "original_sha256": "fd0f60c8f57eea84bae89855526c3a523d6bd42c21cc7237590f486265504816"
+    },
+    {
+      "original_path": "verification-terminal.log",
+      "original_bytes": 134,
+      "original_sha256": "29beb9d1199a5c1376c9813e997b84f4815e0b5f9bdef3fece2b4d992561b7ea"
+    },
+    {
+      "original_path": "verification.log",
+      "original_bytes": 3438,
+      "original_sha256": "fd0f60c8f57eea84bae89855526c3a523d6bd42c21cc7237590f486265504816"
+    },
+    {
+      "original_path": "verify-structure.py",
+      "original_bytes": 1499,
+      "original_sha256": "0d2cb0aeecb15038cb3f2ac857e6094dde955871ee14d8a955cc31a1d628895b"
+    },
+    {
+      "original_path": "verify.py",
+      "original_bytes": 1469,
+      "original_sha256": "1139f149d59b9433c5840ec547556d366de1585bd6ac694d93fd2f878f6c808c"
+    },
+    {
+      "original_path": "wire-identities.json",
+      "original_bytes": 756,
+      "original_sha256": "dadd81626930a87b3862538f72a93be7f526dc41ea6f94c611cf227dabe53e8f"
+    },
+    {
+      "original_path": "wire-structure-identities.json",
+      "original_bytes": 756,
+      "original_sha256": "dadd81626930a87b3862538f72a93be7f526dc41ea6f94c611cf227dabe53e8f"
+    }
+  ],
+  "copied": [
+    {
+      "original_path": "README-ready.md",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/README-ready.md",
+      "archive_path": "raw/README-ready.md.gz",
+      "original_bytes": 2853,
+      "original_sha256": "0146110f164362bcb70b5aef6659b4395580c707a6893a2da37bea3e74771957",
+      "stored_bytes": 1617,
+      "stored_sha256": "95f9be952472be6de8333b160be6a46ebc2c3e8b5a26ff3ae887907c581ac70e",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "READY-SHA256SUMS",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/READY-SHA256SUMS",
+      "archive_path": "raw/READY-SHA256SUMS",
+      "original_bytes": 834,
+      "original_sha256": "fbb53a79b0b5cfc2ec10d1f5b4c4a1d5e718a093203dbe06f3e89911d96c34c0",
+      "stored_bytes": 834,
+      "stored_sha256": "fbb53a79b0b5cfc2ec10d1f5b4c4a1d5e718a093203dbe06f3e89911d96c34c0",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "after-structure-extendBlock-disassembly.txt",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/after-structure-extendBlock-disassembly.txt",
+      "archive_path": "raw/after-structure-extendBlock-disassembly.txt.gz",
+      "original_bytes": 3981,
+      "original_sha256": "f22071e08e458ba45a8fef7e61cf71dca0a740e49ced6b31c77516f1ca9f4f09",
+      "stored_bytes": 1084,
+      "stored_sha256": "20fa566f71b6b6ff658174b87f46c5f7c5fbe00c4db8d555dfadce149b0e772c",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "after-structure-findBest-disassembly.txt",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/after-structure-findBest-disassembly.txt",
+      "archive_path": "raw/after-structure-findBest-disassembly.txt.gz",
+      "original_bytes": 66149,
+      "original_sha256": "1c3d2093830e0b505d1da733534eca48faa39f7e5606f8983c756b05408a2f84",
+      "stored_bytes": 10457,
+      "stored_sha256": "77540e26b2302d1276915aa8592ca3cf286a06194c4c14b8dc797b07300c58d2",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "after-structure-match-symbols.txt",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/after-structure-match-symbols.txt",
+      "archive_path": "raw/after-structure-match-symbols.txt.gz",
+      "original_bytes": 516,
+      "original_sha256": "102b10b5297f95cdbf0533941a1ce49e53434acf553906d99c4397c8133fcb76",
+      "stored_bytes": 197,
+      "stored_sha256": "e5675910fd37d7874db08a7a3dd2e530f6f35f886cf3d65299647421cf4a43b9",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "after-structure-matchAt-disassembly.txt",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/after-structure-matchAt-disassembly.txt",
+      "archive_path": "raw/after-structure-matchAt-disassembly.txt.gz",
+      "original_bytes": 15413,
+      "original_sha256": "2e349ee4097cd6ddeddfc9cbbb434a6a219e495378a1b9f61517da49a97626b0",
+      "stored_bytes": 3318,
+      "stored_sha256": "b37501cf33e7bd19a66a50303be950fee95f55e288f73ee2a1f79190e979c5b3",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "after-structure-planReuseWithIndex-disassembly.txt",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/after-structure-planReuseWithIndex-disassembly.txt",
+      "archive_path": "raw/after-structure-planReuseWithIndex-disassembly.txt.gz",
+      "original_bytes": 139643,
+      "original_sha256": "2503fdfded607c986f8c9d2f8ec602d795c268b4727b815869f93a201d4fefde",
+      "stored_bytes": 25094,
+      "stored_sha256": "2d75d36b711c5b0d506f7a2313216f6dff8c4e1e4aaa1a98949ee160d3f76452",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "after-structure-sections.txt",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/after-structure-sections.txt",
+      "archive_path": "raw/after-structure-sections.txt.gz",
+      "original_bytes": 6723,
+      "original_sha256": "e9972a203fcd24e0d708e4038e9cffd0dce3617825bc34b23d6223c655f0d783",
+      "stored_bytes": 1875,
+      "stored_sha256": "69a503c45981d7828332a5ada92bf723ee67fa53875e70acf5691fd18905f2be",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "after.lz4.stream.arrow",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/after.lz4.stream.arrow",
+      "archive_path": "raw/after.lz4.stream.arrow",
+      "original_bytes": 72712,
+      "original_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "stored_bytes": 72712,
+      "stored_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "after.zstd.stream.arrow",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/after.zstd.stream.arrow",
+      "archive_path": "raw/after.zstd.stream.arrow",
+      "original_bytes": 24024,
+      "original_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "stored_bytes": 24024,
+      "stored_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "alias-before-profile-null-receipt.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/alias-before-profile-null-receipt.json",
+      "archive_path": "raw/alias-before-profile-null-receipt.json",
+      "original_bytes": 419,
+      "original_sha256": "bb64e8b71913e0064cbd276572cc741ec2b77994dcb9488731cd5a5b855370a6",
+      "stored_bytes": 419,
+      "stored_sha256": "bb64e8b71913e0064cbd276572cc741ec2b77994dcb9488731cd5a5b855370a6",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "alias-before-profile-null.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/alias-before-profile-null.log",
+      "archive_path": "raw/alias-before-profile-null.log.gz",
+      "original_bytes": 1331,
+      "original_sha256": "583f3e6b15c6dbb67eebff0e5f60dd734a236b0acd615487e00f33e286c90318",
+      "stored_bytes": 596,
+      "stored_sha256": "fbd2ab66f777cc901094aed0f9fee8551d056dc90f20519e710bc4be922af2ca",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "alias-test-root.zig",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/alias-test-root.zig",
+      "archive_path": "raw/alias-test-root.zig",
+      "original_bytes": 71,
+      "original_sha256": "48ea181c59db0a21b1eead5db0790ca65cfb8a625091ab90420f835261412759",
+      "stored_bytes": 71,
+      "stored_sha256": "48ea181c59db0a21b1eead5db0790ca65cfb8a625091ab90420f835261412759",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "before-extendBlock-disassembly.txt",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/before-extendBlock-disassembly.txt",
+      "archive_path": "raw/before-extendBlock-disassembly.txt.gz",
+      "original_bytes": 3982,
+      "original_sha256": "b67d5b719a22b1762ec89c0b799bbeae927824f477ef67052bdc4fc160426107",
+      "stored_bytes": 1089,
+      "stored_sha256": "076fcf4a2a87b76d48959ecf3eba3d26c64069625ea6cbe2d529261ff0f8bb67",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "before-findBest-disassembly.txt",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/before-findBest-disassembly.txt",
+      "archive_path": "raw/before-findBest-disassembly.txt.gz",
+      "original_bytes": 36228,
+      "original_sha256": "f40d834aa4fc63447accaa0a4fd5c38f5208260996052c470bd7811c953dd16a",
+      "stored_bytes": 6355,
+      "stored_sha256": "e528d3b82537fec6afcd20bdda2cd3c4608bc05bf1cc234746a820b67d01ba29",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "before-match-symbols.txt",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/before-match-symbols.txt",
+      "archive_path": "raw/before-match-symbols.txt.gz",
+      "original_bytes": 516,
+      "original_sha256": "47f5dda4d82cf5fcd181c1ac03bca1b5974cd8dede4a7a2fe7e56411fca9c159",
+      "stored_bytes": 196,
+      "stored_sha256": "2224b82239d6fcd72f1a59e25a856e306e4688ccf3a50bd9125618b0814fe9fb",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "before-matchAt-disassembly.txt",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/before-matchAt-disassembly.txt",
+      "archive_path": "raw/before-matchAt-disassembly.txt.gz",
+      "original_bytes": 15414,
+      "original_sha256": "7e1a937725d34f4dc89f8688e0204f83e377f1d01a09ae5910e8456bde084e8d",
+      "stored_bytes": 3316,
+      "stored_sha256": "608d5476fe83e6f0a821f723d43d9a465fd05b53737748297ccd1d5dc1df559a",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "before-planReuseWithIndex-disassembly.txt",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/before-planReuseWithIndex-disassembly.txt",
+      "archive_path": "raw/before-planReuseWithIndex-disassembly.txt.gz",
+      "original_bytes": 140171,
+      "original_sha256": "9c2df550507a5926de5190abddbfd36f6e0964bcba8c7d0e54ac8fd4b6ad7653",
+      "stored_bytes": 25173,
+      "stored_sha256": "e2bab8208d2d57e60e50d5f0c60d55b9c123377f98ced557a90edf82082b935f",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "before-sections.txt",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/before-sections.txt",
+      "archive_path": "raw/before-sections.txt.gz",
+      "original_bytes": 6723,
+      "original_sha256": "b8c4ab29e897615ea67e31f26d33cb69c0e45c758e867248060250ec6e0e0c7f",
+      "stored_bytes": 1880,
+      "stored_sha256": "66d9bc73d041561d238cf7b4f2b7b428476c7299a7fc043c59da9f1a413cae1b",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "before-source-manifest.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/before-source-manifest.json",
+      "archive_path": "raw/before-source-manifest.json.gz",
+      "original_bytes": 262055,
+      "original_sha256": "69a0e2e3ada9ac21f60ce82dc25782f3987cd8dec4ff37086953f21e26b380cd",
+      "stored_bytes": 114223,
+      "stored_sha256": "61b113eb249d90fbb0c15ad83771a34830ebc4d064cccae8f6cbe93e26784566",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "before.lz4.stream.arrow",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/before.lz4.stream.arrow",
+      "archive_path": "raw/before.lz4.stream.arrow",
+      "original_bytes": 72712,
+      "original_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "stored_bytes": 72712,
+      "stored_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "before.zstd.stream.arrow",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/before.zstd.stream.arrow",
+      "archive_path": "raw/before.zstd.stream.arrow",
+      "original_bytes": 24024,
+      "original_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "stored_bytes": 24024,
+      "stored_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "boltha-source-manifest.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/boltha-source-manifest.json",
+      "archive_path": "raw/boltha-source-manifest.json.gz",
+      "original_bytes": 8290,
+      "original_sha256": "8ad0790670397a5e567a46d723df8e68d0c304ed790e2462df34293a58918ee0",
+      "stored_bytes": 4101,
+      "stored_sha256": "766c1b12c58c361647a7c9379f061249e62c26bb0e1de0c286c2d2f73faaf267",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "build-after-structure-receipt.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/build-after-structure-receipt.json",
+      "archive_path": "raw/build-after-structure-receipt.json",
+      "original_bytes": 131,
+      "original_sha256": "794caee4c6e086abb6f12b3d7e1ea65e41c871b6fd028ba1d6ae9adf9e279ea9",
+      "stored_bytes": 131,
+      "stored_sha256": "794caee4c6e086abb6f12b3d7e1ea65e41c871b6fd028ba1d6ae9adf9e279ea9",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "build-after-structure.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/build-after-structure.log",
+      "archive_path": "raw/build-after-structure.log.gz",
+      "original_bytes": 904,
+      "original_sha256": "77adcb39dfc3e00c6d4e815972d559b9a8b31947df21ad08623c39fc11888f62",
+      "stored_bytes": 321,
+      "stored_sha256": "46018b02ac98f28a1e0fce12325b6f7261a915a77e91c3dfde9923513d439c90",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "build-before.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/build-before.log",
+      "archive_path": "raw/build-before.log.gz",
+      "original_bytes": 970,
+      "original_sha256": "4318c4282bace6c39df7c891ec9dc808428d1536c1cbe3da14d943b57a5f5faf",
+      "stored_bytes": 329,
+      "stored_sha256": "a8c37c8b60244c7e17d507f1912019abb2b61aaace77e11e89c8cbf8f3636d4d",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "build.sh",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/build.sh",
+      "archive_path": "raw/build.sh",
+      "original_bytes": 718,
+      "original_sha256": "27f7d16e4b96f0102c7a737684597566ec6ce03c3b0d8c335d6ef52e2b8e296d",
+      "stored_bytes": 718,
+      "stored_sha256": "27f7d16e4b96f0102c7a737684597566ec6ce03c3b0d8c335d6ef52e2b8e296d",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "builds-receipts.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/builds-receipts.json",
+      "archive_path": "raw/builds-receipts.json",
+      "original_bytes": 347,
+      "original_sha256": "dde8cdcb0e82a51ea47056a9e966139de101c14757a0440ca5d272ef54008631",
+      "stored_bytes": 347,
+      "stored_sha256": "dde8cdcb0e82a51ea47056a9e966139de101c14757a0440ca5d272ef54008631",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "candidate.patch",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/candidate.patch",
+      "archive_path": "raw/candidate.patch.gz",
+      "original_bytes": 7412,
+      "original_sha256": "60cb934a58c7470e754e77833725c964ca74693786ab7d3723eb54c33b6468c9",
+      "stored_bytes": 2162,
+      "stored_sha256": "88779d3d53717e5a9015f0c2b651aa0ee29680b8165e619b208a34964b49c32a",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "codegen-structure-checks.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/codegen-structure-checks.json",
+      "archive_path": "raw/codegen-structure-checks.json",
+      "original_bytes": 1966,
+      "original_sha256": "6eb4c755e441f079225d088008d26d803e20dfada60a5c5d69f055ddcf20023d",
+      "stored_bytes": 1966,
+      "stored_sha256": "6eb4c755e441f079225d088008d26d803e20dfada60a5c5d69f055ddcf20023d",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "commands.md",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/commands.md",
+      "archive_path": "raw/commands.md.gz",
+      "original_bytes": 2138,
+      "original_sha256": "97b64579c58cd5cff83eb7550d9b4dd992371ce5b799b5fec21deda5bee0fd87",
+      "stored_bytes": 1251,
+      "stored_sha256": "1768322fcb4031b1a58102769ba0ad77595501dafd7f622549bce104d5614764",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/after.binary.l1.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/after.binary.l1.zst",
+      "archive_path": "raw/controls/after.binary.l1.zst",
+      "original_bytes": 3182,
+      "original_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "stored_bytes": 3182,
+      "stored_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/after.binary.l19.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/after.binary.l19.zst",
+      "archive_path": "raw/controls/after.binary.l19.zst",
+      "original_bytes": 3182,
+      "original_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "stored_bytes": 3182,
+      "stored_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/after.binary.l2.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/after.binary.l2.zst",
+      "archive_path": "raw/controls/after.binary.l2.zst",
+      "original_bytes": 3182,
+      "original_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "stored_bytes": 3182,
+      "stored_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/after.binary.l8.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/after.binary.l8.zst",
+      "archive_path": "raw/controls/after.binary.l8.zst",
+      "original_bytes": 3185,
+      "original_sha256": "b33ece6821fb22fc5ff26c951a244e5621a4edcfb2f43cd9dce211037bb9078f",
+      "stored_bytes": 3185,
+      "stored_sha256": "b33ece6821fb22fc5ff26c951a244e5621a4edcfb2f43cd9dce211037bb9078f",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/after.repeat.l1.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/after.repeat.l1.zst",
+      "archive_path": "raw/controls/after.repeat.l1.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "stored_bytes": 42,
+      "stored_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/after.repeat.l19.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/after.repeat.l19.zst",
+      "archive_path": "raw/controls/after.repeat.l19.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "stored_bytes": 42,
+      "stored_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/after.repeat.l2.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/after.repeat.l2.zst",
+      "archive_path": "raw/controls/after.repeat.l2.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "stored_bytes": 42,
+      "stored_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/after.repeat.l8.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/after.repeat.l8.zst",
+      "archive_path": "raw/controls/after.repeat.l8.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "stored_bytes": 42,
+      "stored_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/after.text.l1.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/after.text.l1.zst",
+      "archive_path": "raw/controls/after.text.l1.zst",
+      "original_bytes": 203,
+      "original_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "stored_bytes": 203,
+      "stored_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/after.text.l19.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/after.text.l19.zst",
+      "archive_path": "raw/controls/after.text.l19.zst",
+      "original_bytes": 203,
+      "original_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "stored_bytes": 203,
+      "stored_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/after.text.l2.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/after.text.l2.zst",
+      "archive_path": "raw/controls/after.text.l2.zst",
+      "original_bytes": 203,
+      "original_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "stored_bytes": 203,
+      "stored_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/after.text.l8.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/after.text.l8.zst",
+      "archive_path": "raw/controls/after.text.l8.zst",
+      "original_bytes": 227,
+      "original_sha256": "3220593a8be7b08fa5d0015ae314fc0ee749444af5a22fa0737f3d97a050f660",
+      "stored_bytes": 227,
+      "stored_sha256": "3220593a8be7b08fa5d0015ae314fc0ee749444af5a22fa0737f3d97a050f660",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/before.binary.l1.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/before.binary.l1.zst",
+      "archive_path": "raw/controls/before.binary.l1.zst",
+      "original_bytes": 3182,
+      "original_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "stored_bytes": 3182,
+      "stored_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/before.binary.l19.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/before.binary.l19.zst",
+      "archive_path": "raw/controls/before.binary.l19.zst",
+      "original_bytes": 3182,
+      "original_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "stored_bytes": 3182,
+      "stored_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/before.binary.l2.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/before.binary.l2.zst",
+      "archive_path": "raw/controls/before.binary.l2.zst",
+      "original_bytes": 3182,
+      "original_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "stored_bytes": 3182,
+      "stored_sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/before.binary.l8.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/before.binary.l8.zst",
+      "archive_path": "raw/controls/before.binary.l8.zst",
+      "original_bytes": 3185,
+      "original_sha256": "b33ece6821fb22fc5ff26c951a244e5621a4edcfb2f43cd9dce211037bb9078f",
+      "stored_bytes": 3185,
+      "stored_sha256": "b33ece6821fb22fc5ff26c951a244e5621a4edcfb2f43cd9dce211037bb9078f",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/before.repeat.l1.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/before.repeat.l1.zst",
+      "archive_path": "raw/controls/before.repeat.l1.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "stored_bytes": 42,
+      "stored_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/before.repeat.l19.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/before.repeat.l19.zst",
+      "archive_path": "raw/controls/before.repeat.l19.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "stored_bytes": 42,
+      "stored_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/before.repeat.l2.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/before.repeat.l2.zst",
+      "archive_path": "raw/controls/before.repeat.l2.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "stored_bytes": 42,
+      "stored_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/before.repeat.l8.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/before.repeat.l8.zst",
+      "archive_path": "raw/controls/before.repeat.l8.zst",
+      "original_bytes": 42,
+      "original_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "stored_bytes": 42,
+      "stored_sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/before.text.l1.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/before.text.l1.zst",
+      "archive_path": "raw/controls/before.text.l1.zst",
+      "original_bytes": 203,
+      "original_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "stored_bytes": 203,
+      "stored_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/before.text.l19.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/before.text.l19.zst",
+      "archive_path": "raw/controls/before.text.l19.zst",
+      "original_bytes": 203,
+      "original_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "stored_bytes": 203,
+      "stored_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/before.text.l2.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/before.text.l2.zst",
+      "archive_path": "raw/controls/before.text.l2.zst",
+      "original_bytes": 203,
+      "original_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "stored_bytes": 203,
+      "stored_sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/before.text.l8.zst",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/before.text.l8.zst",
+      "archive_path": "raw/controls/before.text.l8.zst",
+      "original_bytes": 227,
+      "original_sha256": "3220593a8be7b08fa5d0015ae314fc0ee749444af5a22fa0737f3d97a050f660",
+      "stored_bytes": 227,
+      "stored_sha256": "3220593a8be7b08fa5d0015ae314fc0ee749444af5a22fa0737f3d97a050f660",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/binary.l1.raw",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/binary.l1.raw",
+      "archive_path": "raw/controls/binary.l1.raw.gz",
+      "original_bytes": 4096,
+      "original_sha256": "19caf8e6ee52bb27a6241869e7fd595bd9fb4281a14d5dd53c58400c48e2615a",
+      "stored_bytes": 3245,
+      "stored_sha256": "f00bf23ab5b9696542666ac88004d7793420421613f3802f4b44e97dd0516629",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/binary.l19.raw",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/binary.l19.raw",
+      "archive_path": "raw/controls/binary.l19.raw.gz",
+      "original_bytes": 4096,
+      "original_sha256": "19caf8e6ee52bb27a6241869e7fd595bd9fb4281a14d5dd53c58400c48e2615a",
+      "stored_bytes": 3245,
+      "stored_sha256": "f00bf23ab5b9696542666ac88004d7793420421613f3802f4b44e97dd0516629",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/binary.l2.raw",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/binary.l2.raw",
+      "archive_path": "raw/controls/binary.l2.raw.gz",
+      "original_bytes": 4096,
+      "original_sha256": "19caf8e6ee52bb27a6241869e7fd595bd9fb4281a14d5dd53c58400c48e2615a",
+      "stored_bytes": 3245,
+      "stored_sha256": "f00bf23ab5b9696542666ac88004d7793420421613f3802f4b44e97dd0516629",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/binary.l8.raw",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/binary.l8.raw",
+      "archive_path": "raw/controls/binary.l8.raw.gz",
+      "original_bytes": 4096,
+      "original_sha256": "19caf8e6ee52bb27a6241869e7fd595bd9fb4281a14d5dd53c58400c48e2615a",
+      "stored_bytes": 3245,
+      "stored_sha256": "f00bf23ab5b9696542666ac88004d7793420421613f3802f4b44e97dd0516629",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/build-tool-receipt.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/build-tool-receipt.json",
+      "archive_path": "raw/controls/build-tool-receipt.json",
+      "original_bytes": 426,
+      "original_sha256": "3ce7837306fc18b72ebc43f9655a299e2e0aaf96c5c7c7886fb129bbfac7f744",
+      "stored_bytes": 426,
+      "stored_sha256": "3ce7837306fc18b72ebc43f9655a299e2e0aaf96c5c7c7886fb129bbfac7f744",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/build.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/build.log",
+      "archive_path": "raw/controls/build.log.gz",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stored_bytes": 20,
+      "stored_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/build.sh",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/build.sh",
+      "archive_path": "raw/controls/build.sh",
+      "original_bytes": 620,
+      "original_sha256": "c179864dd9debbc1bde59fbda6147cf8c9db8d5c231fed34cd13929f8eb7ad17",
+      "stored_bytes": 620,
+      "stored_sha256": "c179864dd9debbc1bde59fbda6147cf8c9db8d5c231fed34cd13929f8eb7ad17",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/iteration-counts.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/iteration-counts.json",
+      "archive_path": "raw/controls/iteration-counts.json",
+      "original_bytes": 249,
+      "original_sha256": "3d5a7aab113d3fdd5db9fd4542c6d66c7b9ab4927454ea5008e8e627e53731e0",
+      "stored_bytes": 249,
+      "stored_sha256": "3d5a7aab113d3fdd5db9fd4542c6d66c7b9ab4927454ea5008e8e627e53731e0",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/level.zig",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/level.zig",
+      "archive_path": "raw/controls/level.zig",
+      "original_bytes": 3601,
+      "original_sha256": "94789a8e9113ee9a4dd44a3f96cfbf239d2fcaa631db0ab717ccece1d936f077",
+      "stored_bytes": 3601,
+      "stored_sha256": "94789a8e9113ee9a4dd44a3f96cfbf239d2fcaa631db0ab717ccece1d936f077",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/paired.csv",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/paired.csv",
+      "archive_path": "raw/controls/paired.csv",
+      "original_bytes": 3023,
+      "original_sha256": "0703bb7284b001b2633a6ee932486d457effbe4988c4cb672d83e20cdaab269d",
+      "stored_bytes": 3023,
+      "stored_sha256": "0703bb7284b001b2633a6ee932486d457effbe4988c4cb672d83e20cdaab269d",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/repeat.l1.raw",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/repeat.l1.raw",
+      "archive_path": "raw/controls/repeat.l1.raw.gz",
+      "original_bytes": 4096,
+      "original_sha256": "00e6cf21a2b63ff129a3c0dfc7a93ffaaf2ec659a2745586070d74f219296990",
+      "stored_bytes": 56,
+      "stored_sha256": "0f07c65097e8f1667275dae5298648d713b3e298e2fc569c2aea2d07003e9180",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/repeat.l19.raw",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/repeat.l19.raw",
+      "archive_path": "raw/controls/repeat.l19.raw.gz",
+      "original_bytes": 4096,
+      "original_sha256": "00e6cf21a2b63ff129a3c0dfc7a93ffaaf2ec659a2745586070d74f219296990",
+      "stored_bytes": 56,
+      "stored_sha256": "0f07c65097e8f1667275dae5298648d713b3e298e2fc569c2aea2d07003e9180",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/repeat.l2.raw",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/repeat.l2.raw",
+      "archive_path": "raw/controls/repeat.l2.raw.gz",
+      "original_bytes": 4096,
+      "original_sha256": "00e6cf21a2b63ff129a3c0dfc7a93ffaaf2ec659a2745586070d74f219296990",
+      "stored_bytes": 56,
+      "stored_sha256": "0f07c65097e8f1667275dae5298648d713b3e298e2fc569c2aea2d07003e9180",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/repeat.l8.raw",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/repeat.l8.raw",
+      "archive_path": "raw/controls/repeat.l8.raw.gz",
+      "original_bytes": 4096,
+      "original_sha256": "00e6cf21a2b63ff129a3c0dfc7a93ffaaf2ec659a2745586070d74f219296990",
+      "stored_bytes": 56,
+      "stored_sha256": "0f07c65097e8f1667275dae5298648d713b3e298e2fc569c2aea2d07003e9180",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/results.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/results.log",
+      "archive_path": "raw/controls/results.log.gz",
+      "original_bytes": 14488,
+      "original_sha256": "cbe2004d64e394a0346fbc9e026a5c4dbf0a3d0e3740c55be8c5c281825a352b",
+      "stored_bytes": 3430,
+      "stored_sha256": "7b99a8bdac9c243b58237c508a7057ae0b0cde9a38a7e3fec883ee038bf19099",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/root-controls-activation.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/root-controls-activation.json",
+      "archive_path": "raw/controls/root-controls-activation.json",
+      "original_bytes": 434,
+      "original_sha256": "c487e614819a5b8f3fc7268676c31e44f5fe9f458b728854af30f5ce737f5e1f",
+      "stored_bytes": 434,
+      "stored_sha256": "c487e614819a5b8f3fc7268676c31e44f5fe9f458b728854af30f5ce737f5e1f",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/run-tool-receipt.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/run-tool-receipt.json",
+      "archive_path": "raw/controls/run-tool-receipt.json",
+      "original_bytes": 462,
+      "original_sha256": "92b18ffe31ed833e0a233532bd78fda8c0c5147da66c1e8dcab8b2a1bbd036f6",
+      "stored_bytes": 462,
+      "stored_sha256": "92b18ffe31ed833e0a233532bd78fda8c0c5147da66c1e8dcab8b2a1bbd036f6",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/run.py",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/run.py",
+      "archive_path": "raw/controls/run.py",
+      "original_bytes": 4620,
+      "original_sha256": "db3fd6786a9fa0b7015887f13e125c6d76e9f34df1ecb65564d141d9976a90a0",
+      "stored_bytes": 4620,
+      "stored_sha256": "db3fd6786a9fa0b7015887f13e125c6d76e9f34df1ecb65564d141d9976a90a0",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/samples.csv",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/samples.csv",
+      "archive_path": "raw/controls/samples.csv",
+      "original_bytes": 4753,
+      "original_sha256": "9e633836d49323d1ae8e4dcc13fa57f43368aef7ba7c70447f9a63f2be650a71",
+      "stored_bytes": 4753,
+      "stored_sha256": "9e633836d49323d1ae8e4dcc13fa57f43368aef7ba7c70447f9a63f2be650a71",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/summary.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/summary.json",
+      "archive_path": "raw/controls/summary.json",
+      "original_bytes": 8476,
+      "original_sha256": "dfd7547c0a954c49c98602714d3652ecf5fffa3992a4ad56fd46513d8f0d50da",
+      "stored_bytes": 8476,
+      "stored_sha256": "dfd7547c0a954c49c98602714d3652ecf5fffa3992a4ad56fd46513d8f0d50da",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "controls/text.l1.raw",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/text.l1.raw",
+      "archive_path": "raw/controls/text.l1.raw.gz",
+      "original_bytes": 4096,
+      "original_sha256": "cbccb4a7ec687382af9b60ec373424fbf51507ca0c8d9d502067db0cfd3ae580",
+      "stored_bytes": 292,
+      "stored_sha256": "1ab2e60723e101680da3407bd7f37a84120e1315f6b5f5f8addb8d36c8a0d3a3",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/text.l19.raw",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/text.l19.raw",
+      "archive_path": "raw/controls/text.l19.raw.gz",
+      "original_bytes": 4096,
+      "original_sha256": "cbccb4a7ec687382af9b60ec373424fbf51507ca0c8d9d502067db0cfd3ae580",
+      "stored_bytes": 292,
+      "stored_sha256": "1ab2e60723e101680da3407bd7f37a84120e1315f6b5f5f8addb8d36c8a0d3a3",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/text.l2.raw",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/text.l2.raw",
+      "archive_path": "raw/controls/text.l2.raw.gz",
+      "original_bytes": 4096,
+      "original_sha256": "cbccb4a7ec687382af9b60ec373424fbf51507ca0c8d9d502067db0cfd3ae580",
+      "stored_bytes": 292,
+      "stored_sha256": "1ab2e60723e101680da3407bd7f37a84120e1315f6b5f5f8addb8d36c8a0d3a3",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/text.l8.raw",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/text.l8.raw",
+      "archive_path": "raw/controls/text.l8.raw.gz",
+      "original_bytes": 4096,
+      "original_sha256": "cbccb4a7ec687382af9b60ec373424fbf51507ca0c8d9d502067db0cfd3ae580",
+      "stored_bytes": 292,
+      "stored_sha256": "1ab2e60723e101680da3407bd7f37a84120e1315f6b5f5f8addb8d36c8a0d3a3",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/timing.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/timing.log",
+      "archive_path": "raw/controls/timing.log.gz",
+      "original_bytes": 16260,
+      "original_sha256": "eff330935d3ae404487abfe5fe16948af616c94bbd4f316babc9c71ded5c6762",
+      "stored_bytes": 1166,
+      "stored_sha256": "0e06560582cf63e42d3effad94a7f011abfc39062ec7147696a0b7a4f397ebc8",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "controls/verification.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/controls/verification.log",
+      "archive_path": "raw/controls/verification.log.gz",
+      "original_bytes": 12598,
+      "original_sha256": "b11d23fe699047e5bba315cb43ed0083bdb1493a80102b9122573f12efc719cc",
+      "stored_bytes": 795,
+      "stored_sha256": "4362462ad6a659d0acbb0dda736ce62431a40feaa44de4e0ae06c18c40b1d40a",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "current453.lz4.stream.arrow",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/current453.lz4.stream.arrow",
+      "archive_path": "raw/current453.lz4.stream.arrow",
+      "original_bytes": 72712,
+      "original_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "stored_bytes": 72712,
+      "stored_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "current453.zstd.stream.arrow",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/current453.zstd.stream.arrow",
+      "archive_path": "raw/current453.zstd.stream.arrow",
+      "original_bytes": 24024,
+      "original_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "stored_bytes": 24024,
+      "stored_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "fbz-source-manifest.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/fbz-source-manifest.json",
+      "archive_path": "raw/fbz-source-manifest.json.gz",
+      "original_bytes": 168,
+      "original_sha256": "e8cde82eab757b615c8f11b6a79b649e993d793c95e5a575597d5a6e9a78f9bc",
+      "stored_bytes": 141,
+      "stored_sha256": "eba43179e83309b488ddde0007da3629822716da72cf97abd409c5c7ab4381bb",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "final-candidate.patch",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/final-candidate.patch",
+      "archive_path": "raw/final-candidate.patch.gz",
+      "original_bytes": 8018,
+      "original_sha256": "3985e6671f1d2c54b49a141058d05a992ef25be6cfe66803b7ee0896b884925c",
+      "stored_bytes": 2266,
+      "stored_sha256": "b78dd9c95ce3b08bea86ce8d21747b6ba5496ac560d3268b3ba9012828f65952",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "final-source-hashes.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/final-source-hashes.json",
+      "archive_path": "raw/final-source-hashes.json",
+      "original_bytes": 329,
+      "original_sha256": "1b2505b08a2dfee317464071f55bb40806f72ea930ab78a2f6cdf61475cabc20",
+      "stored_bytes": 329,
+      "stored_sha256": "1b2505b08a2dfee317464071f55bb40806f72ea930ab78a2f6cdf61475cabc20",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "final-source-manifest.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/final-source-manifest.json",
+      "archive_path": "raw/final-source-manifest.json.gz",
+      "original_bytes": 262055,
+      "original_sha256": "bde56b16c4fe9bd52724997a69f510516fcd27710b68cd1b9ac8903e5ad6bf09",
+      "stored_bytes": 114228,
+      "stored_sha256": "4d478cb58df06819f0620fb2743a6a042a77978b96d0dbb5349dc93c4e08cf49",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "final-source/src/zstd/match/controlled_search.zig",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/final-source/src/zstd/match/controlled_search.zig",
+      "archive_path": "raw/final-source/src/zstd/match/controlled_search.zig",
+      "original_bytes": 23887,
+      "original_sha256": "3b0203de55766120617eb4e43807dce6f5697c4a09be6653e4d36a4d18e5d8d0",
+      "stored_bytes": 23887,
+      "stored_sha256": "3b0203de55766120617eb4e43807dce6f5697c4a09be6653e4d36a4d18e5d8d0",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "final-source/src/zstd/match/match_length.zig",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/final-source/src/zstd/match/match_length.zig",
+      "archive_path": "raw/final-source/src/zstd/match/match_length.zig",
+      "original_bytes": 8051,
+      "original_sha256": "fc89b4e10a922e6ea9b44a3c6c0f437bba2f9d409dea97623a960bab1a1f78e9",
+      "stored_bytes": 8051,
+      "stored_sha256": "fc89b4e10a922e6ea9b44a3c6c0f437bba2f9d409dea97623a960bab1a1f78e9",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "final-source/src/zstd/match/match_length_tests.zig",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/final-source/src/zstd/match/match_length_tests.zig",
+      "archive_path": "raw/final-source/src/zstd/match/match_length_tests.zig",
+      "original_bytes": 9630,
+      "original_sha256": "ad3cd4e72ac139cfe4c91c080ea7d0effe6a6fddebd761f8a28486375cdb5695",
+      "stored_bytes": 9630,
+      "stored_sha256": "ad3cd4e72ac139cfe4c91c080ea7d0effe6a6fddebd761f8a28486375cdb5695",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "focused-tests-structure-debug.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/focused-tests-structure-debug.log",
+      "archive_path": "raw/focused-tests-structure-debug.log.gz",
+      "original_bytes": 4185,
+      "original_sha256": "4b8164566a6522690718ec47005d42194768642e1e377bdb6cf3352fac95c939",
+      "stored_bytes": 1279,
+      "stored_sha256": "6755bb49fba7b702f99ac814e85f2495b1fb14c7376b0340b7ae967474d79833",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "focused-tests-structure-releasefast.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/focused-tests-structure-releasefast.log",
+      "archive_path": "raw/focused-tests-structure-releasefast.log.gz",
+      "original_bytes": 4191,
+      "original_sha256": "1ae9a0195c93c322a927553b763eaa8819314f3dab56cefd7b499db58b727cb2",
+      "stored_bytes": 1285,
+      "stored_sha256": "c3ffe0bfe03a368adc1683d94d89b965208b99bd57d64fda02179cdaf3a3bc54",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "focused-tests.zig",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/focused-tests.zig",
+      "archive_path": "raw/focused-tests.zig",
+      "original_bytes": 72,
+      "original_sha256": "5eaa00c5b983aad4f3cb37b72a267375bf6b1ceaf782ac3b777e54cf34cbd414",
+      "stored_bytes": 72,
+      "stored_sha256": "5eaa00c5b983aad4f3cb37b72a267375bf6b1ceaf782ac3b777e54cf34cbd414",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "full-gate-launch-identity.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/full-gate-launch-identity.json",
+      "archive_path": "raw/full-gate-launch-identity.json",
+      "original_bytes": 897,
+      "original_sha256": "cd8507b354bc37f777bd170551ee038721400a552b0a9ccc84ba8cf77fbc15d3",
+      "stored_bytes": 897,
+      "stored_sha256": "cd8507b354bc37f777bd170551ee038721400a552b0a9ccc84ba8cf77fbc15d3",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "full-gate-launch-tool-receipt.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/full-gate-launch-tool-receipt.json",
+      "archive_path": "raw/full-gate-launch-tool-receipt.json",
+      "original_bytes": 130,
+      "original_sha256": "e990206c175e0b112724c0b7862984e407f239f4b340fb763ec060ddaf207bec",
+      "stored_bytes": 130,
+      "stored_sha256": "e990206c175e0b112724c0b7862984e407f239f4b340fb763ec060ddaf207bec",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "harness/boltha.zig",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/harness/boltha.zig",
+      "archive_path": "raw/harness/boltha.zig",
+      "original_bytes": 5198,
+      "original_sha256": "20d790b5d31c60282ed7e251824cb25c68dcd18ce25c40bd484cd45907360b08",
+      "stored_bytes": 5198,
+      "stored_sha256": "20d790b5d31c60282ed7e251824cb25c68dcd18ce25c40bd484cd45907360b08",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "identities.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/identities.json",
+      "archive_path": "raw/identities.json",
+      "original_bytes": 4549,
+      "original_sha256": "73e78fcba98a616bd0e40a9e0943fd9e18b001394d1a47ed03b880c0ff6e8f4b",
+      "stored_bytes": 4549,
+      "stored_sha256": "73e78fcba98a616bd0e40a9e0943fd9e18b001394d1a47ed03b880c0ff6e8f4b",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "initial-before-profile-null/source-hashes.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/initial-before-profile-null/source-hashes.json",
+      "archive_path": "raw/initial-before-profile-null/source-hashes.json",
+      "original_bytes": 284,
+      "original_sha256": "2c812461f0be18c51b6ad0dc241c02b50d2888c9fcce673b35129d399cdbefef",
+      "stored_bytes": 284,
+      "stored_sha256": "2c812461f0be18c51b6ad0dc241c02b50d2888c9fcce673b35129d399cdbefef",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "initial-before-profile-null/source.patch",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/initial-before-profile-null/source.patch",
+      "archive_path": "raw/initial-before-profile-null/source.patch.gz",
+      "original_bytes": 6269,
+      "original_sha256": "f572f2c9da2c37fa791b787a55e2b6630f026f1835b0aef88efe84af5cf6fc2c",
+      "stored_bytes": 1934,
+      "stored_sha256": "b3c439e1480bb39e186db3d570ef08568d5860b3eb35e91bd8ab243a6a9170bb",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "initial-before-profile-null/tests-receipts.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/initial-before-profile-null/tests-receipts.json",
+      "archive_path": "raw/initial-before-profile-null/tests-receipts.json",
+      "original_bytes": 2097,
+      "original_sha256": "0a863fcd57eb9359ed6f62a603d140d3d9c8e8a6d5f96d5f5b8d196f257b2a7d",
+      "stored_bytes": 2097,
+      "stored_sha256": "0a863fcd57eb9359ed6f62a603d140d3d9c8e8a6d5f96d5f5b8d196f257b2a7d",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "paired.csv",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/paired.csv",
+      "archive_path": "raw/paired.csv",
+      "original_bytes": 512,
+      "original_sha256": "4e8086497159e1e2df1e337e9990f89288ce834d6fad5ad95598a90bd3940c8c",
+      "stored_bytes": 512,
+      "stored_sha256": "4e8086497159e1e2df1e337e9990f89288ce834d6fad5ad95598a90bd3940c8c",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "pre-structure/candidate.patch",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/pre-structure/candidate.patch",
+      "archive_path": "raw/pre-structure/candidate.patch.gz",
+      "original_bytes": 7412,
+      "original_sha256": "60cb934a58c7470e754e77833725c964ca74693786ab7d3723eb54c33b6468c9",
+      "stored_bytes": 2162,
+      "stored_sha256": "88779d3d53717e5a9015f0c2b651aa0ee29680b8165e619b208a34964b49c32a",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "pre-structure/codegen-checks.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/pre-structure/codegen-checks.json",
+      "archive_path": "raw/pre-structure/codegen-checks.json",
+      "original_bytes": 1281,
+      "original_sha256": "fe0df53fab4f9f89f4befcb07bc7699bb8df3f5655b09dff4548127bafc064d7",
+      "stored_bytes": 1281,
+      "stored_sha256": "fe0df53fab4f9f89f4befcb07bc7699bb8df3f5655b09dff4548127bafc064d7",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "pre-structure/identities.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/pre-structure/identities.json",
+      "archive_path": "raw/pre-structure/identities.json",
+      "original_bytes": 4549,
+      "original_sha256": "73e78fcba98a616bd0e40a9e0943fd9e18b001394d1a47ed03b880c0ff6e8f4b",
+      "stored_bytes": 4549,
+      "stored_sha256": "73e78fcba98a616bd0e40a9e0943fd9e18b001394d1a47ed03b880c0ff6e8f4b",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "pre-structure/text-size.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/pre-structure/text-size.json",
+      "archive_path": "raw/pre-structure/text-size.json",
+      "original_bytes": 1344,
+      "original_sha256": "a04b335b3ca1da04589e6642d3d189a39cc71677203e311c9cb9420348a8768c",
+      "stored_bytes": 1344,
+      "stored_sha256": "a04b335b3ca1da04589e6642d3d189a39cc71677203e311c9cb9420348a8768c",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "predeclared-policy.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/predeclared-policy.json",
+      "archive_path": "raw/predeclared-policy.json",
+      "original_bytes": 3329,
+      "original_sha256": "84a80aaff77f9ee6bcc2f348055fa45966377d9abc73725c5f2a5c782432fd1d",
+      "stored_bytes": 3329,
+      "stored_sha256": "84a80aaff77f9ee6bcc2f348055fa45966377d9abc73725c5f2a5c782432fd1d",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "primary-tool-receipt.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/primary-tool-receipt.json",
+      "archive_path": "raw/primary-tool-receipt.json",
+      "original_bytes": 527,
+      "original_sha256": "8d0bd07f295a9f09c447709869203b5c4ce27102dda9d682ba34ea12b06490d1",
+      "stored_bytes": 527,
+      "stored_sha256": "8d0bd07f295a9f09c447709869203b5c4ce27102dda9d682ba34ea12b06490d1",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "profile-null-correction.md",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/profile-null-correction.md",
+      "archive_path": "raw/profile-null-correction.md.gz",
+      "original_bytes": 1032,
+      "original_sha256": "1e8a055dba750b00a69293754f3ecf5415d48c444d8e7f706cbdb9fa06fdaa4c",
+      "stored_bytes": 594,
+      "stored_sha256": "543632dc95242b5d1decbbfba001f971ddeaed79b0b81b2533e5229614438315",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "ready-identities.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/ready-identities.json",
+      "archive_path": "raw/ready-identities.json",
+      "original_bytes": 5381,
+      "original_sha256": "a7e0809826ab0627c1a151c09482f5c450154500d30699621e498977a36ce99d",
+      "stored_bytes": 5381,
+      "stored_sha256": "a7e0809826ab0627c1a151c09482f5c450154500d30699621e498977a36ce99d",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "record-differential-original-structure-debug.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/record-differential-original-structure-debug.log",
+      "archive_path": "raw/record-differential-original-structure-debug.log.gz",
+      "original_bytes": 5237,
+      "original_sha256": "8ebedc7252ab016bc6ca6950d8ebc944bdba62fc0594c6edad7dc7e3351a4e1b",
+      "stored_bytes": 1147,
+      "stored_sha256": "b289904492802066beafd72871b6c21195df79df9f6a8badf43bb896274c5435",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "record-differential-original-structure-releasefast.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/record-differential-original-structure-releasefast.log",
+      "archive_path": "raw/record-differential-original-structure-releasefast.log.gz",
+      "original_bytes": 5243,
+      "original_sha256": "b431567f0aee6dc533702f76875b03cd1a3a5b77a8da9bf9c5d124f79127abfe",
+      "stored_bytes": 1149,
+      "stored_sha256": "ad86048c77857664e5c2c487039848f2a26306c974b332f85de6683da15cd14c",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "record-differential-original.zig",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/record-differential-original.zig",
+      "archive_path": "raw/record-differential-original.zig",
+      "original_bytes": 2587,
+      "original_sha256": "64770dc00c0164c36be0b569298b7f3ec753068b707bb098f2424de1da9fc2ba",
+      "stored_bytes": 2587,
+      "stored_sha256": "64770dc00c0164c36be0b569298b7f3ec753068b707bb098f2424de1da9fc2ba",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "record-differential-structure-debug.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/record-differential-structure-debug.log",
+      "archive_path": "raw/record-differential-structure-debug.log.gz",
+      "original_bytes": 5448,
+      "original_sha256": "435eed278eaa05920fa6a0a65ff8144f8d4cad325519fc585de018f4f65d0b44",
+      "stored_bytes": 1203,
+      "stored_sha256": "d5b9810885c40b62bf8ce6f35642181c064a2d67852466656a6cf1cdeb794553",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "record-differential-structure-releasefast.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/record-differential-structure-releasefast.log",
+      "archive_path": "raw/record-differential-structure-releasefast.log.gz",
+      "original_bytes": 5454,
+      "original_sha256": "c96e954d4869a48b66e7edc3571ebb310063f09a437c3d1ced3fb39c89f2d394",
+      "stored_bytes": 1200,
+      "stored_sha256": "7fdc27eced24bb362d549cbe4cc4e23bec60ee0201869e83583789979aea03f7",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "record-differential.zig",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/record-differential.zig",
+      "archive_path": "raw/record-differential.zig",
+      "original_bytes": 8914,
+      "original_sha256": "b04b3dd26a330108ccf4228f589c9e10961b8d53f23f24fe51b3956761170219",
+      "stored_bytes": 8914,
+      "stored_sha256": "b04b3dd26a330108ccf4228f589c9e10961b8d53f23f24fe51b3956761170219",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "root-timing-grant.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/root-timing-grant.json",
+      "archive_path": "raw/root-timing-grant.json",
+      "original_bytes": 1312,
+      "original_sha256": "e7f38e06a1737e9056a883d7cdfa40a3926abffe200ee17151e5193d85153918",
+      "stored_bytes": 1312,
+      "stored_sha256": "e7f38e06a1737e9056a883d7cdfa40a3926abffe200ee17151e5193d85153918",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "run.py",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/run.py",
+      "archive_path": "raw/run.py",
+      "original_bytes": 4518,
+      "original_sha256": "f223d39ef8ea9303d7a7d598e0d057e4aaeccc9c84bb100e5027df644078a4aa",
+      "stored_bytes": 4518,
+      "stored_sha256": "f223d39ef8ea9303d7a7d598e0d057e4aaeccc9c84bb100e5027df644078a4aa",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "samples.csv",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/samples.csv",
+      "archive_path": "raw/samples.csv",
+      "original_bytes": 980,
+      "original_sha256": "ca2d42c5bde54ed6a661b760fe7729919d0659805bf96818853a23ead2d7162e",
+      "stored_bytes": 980,
+      "stored_sha256": "ca2d42c5bde54ed6a661b760fe7729919d0659805bf96818853a23ead2d7162e",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "screen-final-verification.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/screen-final-verification.json",
+      "archive_path": "raw/screen-final-verification.json",
+      "original_bytes": 4140,
+      "original_sha256": "dbc83709218afc9f7dcdb47a0e3913001336f27a364a81b5366c2137ad12f7ca",
+      "stored_bytes": 4140,
+      "stored_sha256": "dbc83709218afc9f7dcdb47a0e3913001336f27a364a81b5366c2137ad12f7ca",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "structure-correction.md",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/structure-correction.md",
+      "archive_path": "raw/structure-correction.md.gz",
+      "original_bytes": 1016,
+      "original_sha256": "3bbaad00db23cac66fbb3b30d73fbd16bdaea9b7d51d75c37a8acd9e98b5345f",
+      "stored_bytes": 600,
+      "stored_sha256": "75103aa81e5b702c86cef678c352545f87be217920231cbea8863efcfda0c386",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "summary.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/summary.json",
+      "archive_path": "raw/summary.json",
+      "original_bytes": 1672,
+      "original_sha256": "8af1360d525f480aab4c27626ed866370461a462c2946b190a2c9f51cd3267ce",
+      "stored_bytes": 1672,
+      "stored_sha256": "8af1360d525f480aab4c27626ed866370461a462c2946b190a2c9f51cd3267ce",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "tests-structure-receipts.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/tests-structure-receipts.json",
+      "archive_path": "raw/tests-structure-receipts.json",
+      "original_bytes": 2157,
+      "original_sha256": "fc7d814ae4eb065bfc57f6c1456143ed7a281f670f513f2985ff5f84edcbb622",
+      "stored_bytes": 2157,
+      "stored_sha256": "fc7d814ae4eb065bfc57f6c1456143ed7a281f670f513f2985ff5f84edcbb622",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "text-size-structure.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/text-size-structure.json",
+      "archive_path": "raw/text-size-structure.json",
+      "original_bytes": 1236,
+      "original_sha256": "b6c692e329c0ebe760b149377a28be8d43cfd836f56a93d3654bb0d0eaf10767",
+      "stored_bytes": 1236,
+      "stored_sha256": "b6c692e329c0ebe760b149377a28be8d43cfd836f56a93d3654bb0d0eaf10767",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "verification-structure-commands.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/verification-structure-commands.json",
+      "archive_path": "raw/verification-structure-commands.json",
+      "original_bytes": 4021,
+      "original_sha256": "92cd95eb1efc88d63998a2f76db8307ff88c11d0fae820c94584851301fc5931",
+      "stored_bytes": 4021,
+      "stored_sha256": "92cd95eb1efc88d63998a2f76db8307ff88c11d0fae820c94584851301fc5931",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "verification-structure-receipt.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/verification-structure-receipt.json",
+      "archive_path": "raw/verification-structure-receipt.json",
+      "original_bytes": 275,
+      "original_sha256": "5b6a746a725c5036e0dff38564c16198e71629d2325f886c8eb1e2180e8cc679",
+      "stored_bytes": 275,
+      "stored_sha256": "5b6a746a725c5036e0dff38564c16198e71629d2325f886c8eb1e2180e8cc679",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "verification-structure-terminal.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/verification-structure-terminal.log",
+      "archive_path": "raw/verification-structure-terminal.log.gz",
+      "original_bytes": 144,
+      "original_sha256": "fe2a4b6c66ee87e6b0e8a5e90a8a78323c671c682c1c1405c040e8710666fe63",
+      "stored_bytes": 141,
+      "stored_sha256": "f5414bee78ac5a60adccbab550c02f643bbd491c0a449c8428f1f42b36b6c935",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "verification-structure.log",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/verification-structure.log",
+      "archive_path": "raw/verification-structure.log.gz",
+      "original_bytes": 3438,
+      "original_sha256": "fd0f60c8f57eea84bae89855526c3a523d6bd42c21cc7237590f486265504816",
+      "stored_bytes": 360,
+      "stored_sha256": "46a5757dfd208ba862c7b3a65dc161fbcfa14e4fdafec9fc450fa310d8144d68",
+      "encoding": "gzip-mtime-0-empty-filename"
+    },
+    {
+      "original_path": "verify-structure.py",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/verify-structure.py",
+      "archive_path": "raw/verify-structure.py",
+      "original_bytes": 1499,
+      "original_sha256": "0d2cb0aeecb15038cb3f2ac857e6094dde955871ee14d8a955cc31a1d628895b",
+      "stored_bytes": 1499,
+      "stored_sha256": "0d2cb0aeecb15038cb3f2ac857e6094dde955871ee14d8a955cc31a1d628895b",
+      "encoding": "identity"
+    },
+    {
+      "original_path": "wire-structure-identities.json",
+      "origin": "/tmp/boltha-ipc-prepared-match-20261217/wire-structure-identities.json",
+      "archive_path": "raw/wire-structure-identities.json",
+      "original_bytes": 756,
+      "original_sha256": "dadd81626930a87b3862538f72a93be7f526dc41ea6f94c611cf227dabe53e8f",
+      "stored_bytes": 756,
+      "stored_sha256": "dadd81626930a87b3862538f72a93be7f526dc41ea6f94c611cf227dabe53e8f",
+      "encoding": "identity"
+    }
+  ],
+  "omitted_payloads": [
+    {
+      "original_path": "after-extendBlock-disassembly.txt",
+      "original_bytes": 3981,
+      "original_sha256": "1216531d3085956550cdea481896cc7ee9659ac46481e2d8dff3efdad5002e64",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "after-findBest-disassembly.txt",
+      "original_bytes": 41988,
+      "original_sha256": "c251f5c84359005ee041c0776460b39d2cc48e8a4d70ce098af85f6539e6cd25",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "after-match-symbols.txt",
+      "original_bytes": 516,
+      "original_sha256": "0fbab29eb7371d5649fc576dfcf968086d8114443909dc7dc000db96512cdfaf",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "after-matchAt-disassembly.txt",
+      "original_bytes": 15413,
+      "original_sha256": "014bd78cbd524a3a7ddd5010e48937e365e9bfb22b6651ffba02b1ecd4e74d42",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "after-planReuseWithIndex-disassembly.txt",
+      "original_bytes": 140170,
+      "original_sha256": "103dc90d4e780bae297c8718029c4ed745503b4e0fee7e8df25663624ee42c56",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "after-sections.txt",
+      "original_bytes": 6723,
+      "original_sha256": "323d85c18f6f300a4422784b07b6bc547a40e7d91f9ba83920278d90fae37183",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "after-source-manifest.json",
+      "original_bytes": 262055,
+      "original_sha256": "9315692c9f142e311a6602d41b90e5bf474a82b73750cb385b9a4dbcf0d36b0c",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "build-after-profile-null-receipt.json",
+      "original_bytes": 131,
+      "original_sha256": "794caee4c6e086abb6f12b3d7e1ea65e41c871b6fd028ba1d6ae9adf9e279ea9",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "build-after-profile-null.log",
+      "original_bytes": 904,
+      "original_sha256": "77adcb39dfc3e00c6d4e815972d559b9a8b31947df21ad08623c39fc11888f62",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "build-after.log",
+      "original_bytes": 904,
+      "original_sha256": "77adcb39dfc3e00c6d4e815972d559b9a8b31947df21ad08623c39fc11888f62",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "candidate-source/zstd/match/controlled_search.zig",
+      "original_bytes": 23530,
+      "original_sha256": "05413d7dfcd68e6fbaba3613350e229e2a2d37550233feaed1e050a98382b02a",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "candidate-source/zstd/match/match_length.zig",
+      "original_bytes": 8051,
+      "original_sha256": "fc89b4e10a922e6ea9b44a3c6c0f437bba2f9d409dea97623a960bab1a1f78e9",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "candidate-source/zstd/match/match_length_tests.zig",
+      "original_bytes": 9630,
+      "original_sha256": "ad3cd4e72ac139cfe4c91c080ea7d0effe6a6fddebd761f8a28486375cdb5695",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "codegen-checks.json",
+      "original_bytes": 1281,
+      "original_sha256": "fe0df53fab4f9f89f4befcb07bc7699bb8df3f5655b09dff4548127bafc064d7",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "focused-tests-debug.log",
+      "original_bytes": 4071,
+      "original_sha256": "120acb12ff392e69a568833c6204c64d33b2d9efbdebfcbc9e07c86d6b5064cf",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "focused-tests-profile-null-debug.log",
+      "original_bytes": 4185,
+      "original_sha256": "4b8164566a6522690718ec47005d42194768642e1e377bdb6cf3352fac95c939",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "focused-tests-profile-null-releasefast.log",
+      "original_bytes": 4191,
+      "original_sha256": "1ae9a0195c93c322a927553b763eaa8819314f3dab56cefd7b499db58b727cb2",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "focused-tests-releasefast.log",
+      "original_bytes": 4077,
+      "original_sha256": "85bb56df25b899c52bc6fe891319e0b33fae35bdce54295440a2ec9418278f0d",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/boltha-source-manifest.json",
+      "original_bytes": 8290,
+      "original_sha256": "8ad0790670397a5e567a46d723df8e68d0c304ed790e2462df34293a58918ee0",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/build-after.log",
+      "original_bytes": 904,
+      "original_sha256": "77adcb39dfc3e00c6d4e815972d559b9a8b31947df21ad08623c39fc11888f62",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/build-before.log",
+      "original_bytes": 970,
+      "original_sha256": "4318c4282bace6c39df7c891ec9dc808428d1536c1cbe3da14d943b57a5f5faf",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/build.sh",
+      "original_bytes": 718,
+      "original_sha256": "27f7d16e4b96f0102c7a737684597566ec6ce03c3b0d8c335d6ef52e2b8e296d",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/builds-receipts.json",
+      "original_bytes": 347,
+      "original_sha256": "dde8cdcb0e82a51ea47056a9e966139de101c14757a0440ca5d272ef54008631",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/fbz-source-manifest.json",
+      "original_bytes": 168,
+      "original_sha256": "e8cde82eab757b615c8f11b6a79b649e993d793c95e5a575597d5a6e9a78f9bc",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/focused-tests-debug.log",
+      "original_bytes": 4071,
+      "original_sha256": "120acb12ff392e69a568833c6204c64d33b2d9efbdebfcbc9e07c86d6b5064cf",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/focused-tests-releasefast.log",
+      "original_bytes": 4077,
+      "original_sha256": "85bb56df25b899c52bc6fe891319e0b33fae35bdce54295440a2ec9418278f0d",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/focused-tests.zig",
+      "original_bytes": 72,
+      "original_sha256": "5eaa00c5b983aad4f3cb37b72a267375bf6b1ceaf782ac3b777e54cf34cbd414",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/predeclared-policy.json",
+      "original_bytes": 2301,
+      "original_sha256": "50248a55c2b81ed9cd703c7670aeee2f9e1847705b9cf2a86e57cb126a546f58",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/record-differential-debug.log",
+      "original_bytes": 5210,
+      "original_sha256": "d46b359e5ee7fdb43fd1b410815460a9d54e7eddf4f5939110b0d445dcb17b0b",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/record-differential-original-debug.log",
+      "original_bytes": 5123,
+      "original_sha256": "b94f4d065a5630e561ab7a2157764192610da6e4bcb3452f37cb4b3a3e451379",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/record-differential-original-releasefast.log",
+      "original_bytes": 5129,
+      "original_sha256": "5091a55d954d98ec35bb5a6dfe1a1dd3f21c9a2c8c745ed02dd18786a2cff076",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/record-differential-original.zig",
+      "original_bytes": 2587,
+      "original_sha256": "64770dc00c0164c36be0b569298b7f3ec753068b707bb098f2424de1da9fc2ba",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/record-differential-releasefast.log",
+      "original_bytes": 5216,
+      "original_sha256": "ed7740c8022d7e3974d8b2501783aad622f3f561e7c6bd4f9ef270c20e1dd0ac",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/record-differential.zig",
+      "original_bytes": 6416,
+      "original_sha256": "eb744612d7ba6d178406443501ec60f9cbed08031eaa782479ea847ea525445b",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/source/controlled_search.zig",
+      "original_bytes": 23499,
+      "original_sha256": "65e8efd004eeb6a41bd8f478961dd8675745a6c5a1082ff94b1e17611e5cc159",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/source/match_length.zig",
+      "original_bytes": 8028,
+      "original_sha256": "17aecd9d9c16ea854e03c67a932c5f5ed601519bb04a274a120e2c8380c8aad0",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "initial-before-profile-null/source/match_length_tests.zig",
+      "original_bytes": 8559,
+      "original_sha256": "d3f3b77f6e04b9a9f58d21930ea382e47210ea3323e44d9a2e72ae93255a881c",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/after-extendBlock-disassembly.txt",
+      "original_bytes": 3981,
+      "original_sha256": "1216531d3085956550cdea481896cc7ee9659ac46481e2d8dff3efdad5002e64",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/after-findBest-disassembly.txt",
+      "original_bytes": 41988,
+      "original_sha256": "c251f5c84359005ee041c0776460b39d2cc48e8a4d70ce098af85f6539e6cd25",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/after-match-symbols.txt",
+      "original_bytes": 516,
+      "original_sha256": "0fbab29eb7371d5649fc576dfcf968086d8114443909dc7dc000db96512cdfaf",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/after-matchAt-disassembly.txt",
+      "original_bytes": 15413,
+      "original_sha256": "014bd78cbd524a3a7ddd5010e48937e365e9bfb22b6651ffba02b1ecd4e74d42",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/after-planReuseWithIndex-disassembly.txt",
+      "original_bytes": 140170,
+      "original_sha256": "103dc90d4e780bae297c8718029c4ed745503b4e0fee7e8df25663624ee42c56",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/after-sections.txt",
+      "original_bytes": 6723,
+      "original_sha256": "323d85c18f6f300a4422784b07b6bc547a40e7d91f9ba83920278d90fae37183",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/after-source-manifest.json",
+      "original_bytes": 262055,
+      "original_sha256": "9315692c9f142e311a6602d41b90e5bf474a82b73750cb385b9a4dbcf0d36b0c",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/after.lz4.stream.arrow",
+      "original_bytes": 72712,
+      "original_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/after.zstd.stream.arrow",
+      "original_bytes": 24024,
+      "original_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/alias-before-profile-null-receipt.json",
+      "original_bytes": 419,
+      "original_sha256": "bb64e8b71913e0064cbd276572cc741ec2b77994dcb9488731cd5a5b855370a6",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/alias-before-profile-null.log",
+      "original_bytes": 1331,
+      "original_sha256": "583f3e6b15c6dbb67eebff0e5f60dd734a236b0acd615487e00f33e286c90318",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/alias-test-root.zig",
+      "original_bytes": 71,
+      "original_sha256": "48ea181c59db0a21b1eead5db0790ca65cfb8a625091ab90420f835261412759",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/before-extendBlock-disassembly.txt",
+      "original_bytes": 3982,
+      "original_sha256": "b67d5b719a22b1762ec89c0b799bbeae927824f477ef67052bdc4fc160426107",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/before-findBest-disassembly.txt",
+      "original_bytes": 36228,
+      "original_sha256": "f40d834aa4fc63447accaa0a4fd5c38f5208260996052c470bd7811c953dd16a",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/before-match-symbols.txt",
+      "original_bytes": 516,
+      "original_sha256": "47f5dda4d82cf5fcd181c1ac03bca1b5974cd8dede4a7a2fe7e56411fca9c159",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/before-matchAt-disassembly.txt",
+      "original_bytes": 15414,
+      "original_sha256": "7e1a937725d34f4dc89f8688e0204f83e377f1d01a09ae5910e8456bde084e8d",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/before-planReuseWithIndex-disassembly.txt",
+      "original_bytes": 140171,
+      "original_sha256": "9c2df550507a5926de5190abddbfd36f6e0964bcba8c7d0e54ac8fd4b6ad7653",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/before-sections.txt",
+      "original_bytes": 6723,
+      "original_sha256": "b8c4ab29e897615ea67e31f26d33cb69c0e45c758e867248060250ec6e0e0c7f",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/before-source-manifest.json",
+      "original_bytes": 262055,
+      "original_sha256": "69a0e2e3ada9ac21f60ce82dc25782f3987cd8dec4ff37086953f21e26b380cd",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/before.lz4.stream.arrow",
+      "original_bytes": 72712,
+      "original_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/before.zstd.stream.arrow",
+      "original_bytes": 24024,
+      "original_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/boltha-source-manifest.json",
+      "original_bytes": 8290,
+      "original_sha256": "8ad0790670397a5e567a46d723df8e68d0c304ed790e2462df34293a58918ee0",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/build-after-profile-null-receipt.json",
+      "original_bytes": 131,
+      "original_sha256": "794caee4c6e086abb6f12b3d7e1ea65e41c871b6fd028ba1d6ae9adf9e279ea9",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/build-after-profile-null.log",
+      "original_bytes": 904,
+      "original_sha256": "77adcb39dfc3e00c6d4e815972d559b9a8b31947df21ad08623c39fc11888f62",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/build-after.log",
+      "original_bytes": 904,
+      "original_sha256": "77adcb39dfc3e00c6d4e815972d559b9a8b31947df21ad08623c39fc11888f62",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/build-before.log",
+      "original_bytes": 970,
+      "original_sha256": "4318c4282bace6c39df7c891ec9dc808428d1536c1cbe3da14d943b57a5f5faf",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/build.sh",
+      "original_bytes": 718,
+      "original_sha256": "27f7d16e4b96f0102c7a737684597566ec6ce03c3b0d8c335d6ef52e2b8e296d",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/builds-receipts.json",
+      "original_bytes": 347,
+      "original_sha256": "dde8cdcb0e82a51ea47056a9e966139de101c14757a0440ca5d272ef54008631",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/candidate-source/zstd/match/controlled_search.zig",
+      "original_bytes": 23530,
+      "original_sha256": "05413d7dfcd68e6fbaba3613350e229e2a2d37550233feaed1e050a98382b02a",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/candidate-source/zstd/match/match_length.zig",
+      "original_bytes": 8051,
+      "original_sha256": "fc89b4e10a922e6ea9b44a3c6c0f437bba2f9d409dea97623a960bab1a1f78e9",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/candidate-source/zstd/match/match_length_tests.zig",
+      "original_bytes": 9630,
+      "original_sha256": "ad3cd4e72ac139cfe4c91c080ea7d0effe6a6fddebd761f8a28486375cdb5695",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/commands.md",
+      "original_bytes": 2138,
+      "original_sha256": "97b64579c58cd5cff83eb7550d9b4dd992371ce5b799b5fec21deda5bee0fd87",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/current453.lz4.stream.arrow",
+      "original_bytes": 72712,
+      "original_sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/current453.zstd.stream.arrow",
+      "original_bytes": 24024,
+      "original_sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/fbz-source-manifest.json",
+      "original_bytes": 168,
+      "original_sha256": "e8cde82eab757b615c8f11b6a79b649e993d793c95e5a575597d5a6e9a78f9bc",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/focused-tests-debug.log",
+      "original_bytes": 4071,
+      "original_sha256": "120acb12ff392e69a568833c6204c64d33b2d9efbdebfcbc9e07c86d6b5064cf",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/focused-tests-profile-null-debug.log",
+      "original_bytes": 4185,
+      "original_sha256": "4b8164566a6522690718ec47005d42194768642e1e377bdb6cf3352fac95c939",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/focused-tests-profile-null-releasefast.log",
+      "original_bytes": 4191,
+      "original_sha256": "1ae9a0195c93c322a927553b763eaa8819314f3dab56cefd7b499db58b727cb2",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/focused-tests-releasefast.log",
+      "original_bytes": 4077,
+      "original_sha256": "85bb56df25b899c52bc6fe891319e0b33fae35bdce54295440a2ec9418278f0d",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/focused-tests.zig",
+      "original_bytes": 72,
+      "original_sha256": "5eaa00c5b983aad4f3cb37b72a267375bf6b1ceaf782ac3b777e54cf34cbd414",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/predeclared-policy.json",
+      "original_bytes": 2640,
+      "original_sha256": "5459c5af87c87e87414868a6bd9f97387044833f70518429f77694b35a86bec5",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/profile-null-correction.md",
+      "original_bytes": 1032,
+      "original_sha256": "1e8a055dba750b00a69293754f3ecf5415d48c444d8e7f706cbdb9fa06fdaa4c",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/record-differential-debug.log",
+      "original_bytes": 5210,
+      "original_sha256": "d46b359e5ee7fdb43fd1b410815460a9d54e7eddf4f5939110b0d445dcb17b0b",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/record-differential-original-debug.log",
+      "original_bytes": 5123,
+      "original_sha256": "b94f4d065a5630e561ab7a2157764192610da6e4bcb3452f37cb4b3a3e451379",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/record-differential-original-profile-null-debug.log",
+      "original_bytes": 5237,
+      "original_sha256": "8ebedc7252ab016bc6ca6950d8ebc944bdba62fc0594c6edad7dc7e3351a4e1b",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/record-differential-original-profile-null-releasefast.log",
+      "original_bytes": 5243,
+      "original_sha256": "b431567f0aee6dc533702f76875b03cd1a3a5b77a8da9bf9c5d124f79127abfe",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/record-differential-original-releasefast.log",
+      "original_bytes": 5129,
+      "original_sha256": "5091a55d954d98ec35bb5a6dfe1a1dd3f21c9a2c8c745ed02dd18786a2cff076",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/record-differential-original.zig",
+      "original_bytes": 2587,
+      "original_sha256": "64770dc00c0164c36be0b569298b7f3ec753068b707bb098f2424de1da9fc2ba",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/record-differential-profile-null-debug.log",
+      "original_bytes": 5448,
+      "original_sha256": "435eed278eaa05920fa6a0a65ff8144f8d4cad325519fc585de018f4f65d0b44",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/record-differential-profile-null-releasefast.log",
+      "original_bytes": 5454,
+      "original_sha256": "c96e954d4869a48b66e7edc3571ebb310063f09a437c3d1ced3fb39c89f2d394",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/record-differential-releasefast.log",
+      "original_bytes": 5216,
+      "original_sha256": "ed7740c8022d7e3974d8b2501783aad622f3f561e7c6bd4f9ef270c20e1dd0ac",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/record-differential.zig",
+      "original_bytes": 8914,
+      "original_sha256": "b04b3dd26a330108ccf4228f589c9e10961b8d53f23f24fe51b3956761170219",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/run.py",
+      "original_bytes": 4590,
+      "original_sha256": "845d469bb6d9d7093c9aef83b65aae91a90390e2969aa2a9091b10245828845b",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/tests-profile-null-receipts.json",
+      "original_bytes": 2175,
+      "original_sha256": "ff74ee9a98638dce544400f780dac7b5d31a8a8acc24d03845b10572ae6b33c9",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/tests-receipts.json",
+      "original_bytes": 2097,
+      "original_sha256": "0a863fcd57eb9359ed6f62a603d140d3d9c8e8a6d5f96d5f5b8d196f257b2a7d",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/verification-commands.json",
+      "original_bytes": 4021,
+      "original_sha256": "92cd95eb1efc88d63998a2f76db8307ff88c11d0fae820c94584851301fc5931",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/verification-receipt.json",
+      "original_bytes": 222,
+      "original_sha256": "ed0f8666fefaecea62496d1e3a8e71d0fa9ce8d6bdcd850c09fad21f17f195b4",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/verification-terminal.log",
+      "original_bytes": 134,
+      "original_sha256": "29beb9d1199a5c1376c9813e997b84f4815e0b5f9bdef3fece2b4d992561b7ea",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/verification.log",
+      "original_bytes": 3438,
+      "original_sha256": "fd0f60c8f57eea84bae89855526c3a523d6bd42c21cc7237590f486265504816",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/verify.py",
+      "original_bytes": 1469,
+      "original_sha256": "1139f149d59b9433c5840ec547556d366de1585bd6ac694d93fd2f878f6c808c",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "pre-structure/wire-identities.json",
+      "original_bytes": 756,
+      "original_sha256": "dadd81626930a87b3862538f72a93be7f526dc41ea6f94c611cf227dabe53e8f",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "primary-results.log",
+      "original_bytes": 2803,
+      "original_sha256": "abfa61b30767f17dd4bd0de2f1440e09625659d47680f55f04c4d34abebb8dfe",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "ready-checksums.log",
+      "original_bytes": 320,
+      "original_sha256": "5eb55592b4d1ef4c33fa1df3724b66e7234d7af9c9953d4124bc2bdfd1505776",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "record-differential-debug.log",
+      "original_bytes": 5210,
+      "original_sha256": "d46b359e5ee7fdb43fd1b410815460a9d54e7eddf4f5939110b0d445dcb17b0b",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "record-differential-original-debug.log",
+      "original_bytes": 5123,
+      "original_sha256": "b94f4d065a5630e561ab7a2157764192610da6e4bcb3452f37cb4b3a3e451379",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "record-differential-original-profile-null-debug.log",
+      "original_bytes": 5237,
+      "original_sha256": "8ebedc7252ab016bc6ca6950d8ebc944bdba62fc0594c6edad7dc7e3351a4e1b",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "record-differential-original-profile-null-releasefast.log",
+      "original_bytes": 5243,
+      "original_sha256": "b431567f0aee6dc533702f76875b03cd1a3a5b77a8da9bf9c5d124f79127abfe",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "record-differential-original-releasefast.log",
+      "original_bytes": 5129,
+      "original_sha256": "5091a55d954d98ec35bb5a6dfe1a1dd3f21c9a2c8c745ed02dd18786a2cff076",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "record-differential-profile-null-debug.log",
+      "original_bytes": 5448,
+      "original_sha256": "435eed278eaa05920fa6a0a65ff8144f8d4cad325519fc585de018f4f65d0b44",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "record-differential-profile-null-releasefast.log",
+      "original_bytes": 5454,
+      "original_sha256": "c96e954d4869a48b66e7edc3571ebb310063f09a437c3d1ced3fb39c89f2d394",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "record-differential-releasefast.log",
+      "original_bytes": 5216,
+      "original_sha256": "ed7740c8022d7e3974d8b2501783aad622f3f561e7c6bd4f9ef270c20e1dd0ac",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "tests-profile-null-receipts.json",
+      "original_bytes": 2175,
+      "original_sha256": "ff74ee9a98638dce544400f780dac7b5d31a8a8acc24d03845b10572ae6b33c9",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "tests-receipts.json",
+      "original_bytes": 2097,
+      "original_sha256": "0a863fcd57eb9359ed6f62a603d140d3d9c8e8a6d5f96d5f5b8d196f257b2a7d",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "text-size.json",
+      "original_bytes": 1344,
+      "original_sha256": "a04b335b3ca1da04589e6642d3d189a39cc71677203e311c9cb9420348a8768c",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "timing.log",
+      "original_bytes": 2540,
+      "original_sha256": "ad5873d6a79e502828e7f4027760948c59b855243cfa04868b5c2b1024eda15c",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "verification-commands.json",
+      "original_bytes": 4021,
+      "original_sha256": "92cd95eb1efc88d63998a2f76db8307ff88c11d0fae820c94584851301fc5931",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "verification-receipt.json",
+      "original_bytes": 222,
+      "original_sha256": "ed0f8666fefaecea62496d1e3a8e71d0fa9ce8d6bdcd850c09fad21f17f195b4",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "verification-terminal.log",
+      "original_bytes": 134,
+      "original_sha256": "29beb9d1199a5c1376c9813e997b84f4815e0b5f9bdef3fece2b4d992561b7ea",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "verification.log",
+      "original_bytes": 3438,
+      "original_sha256": "fd0f60c8f57eea84bae89855526c3a523d6bd42c21cc7237590f486265504816",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "verify.py",
+      "original_bytes": 1469,
+      "original_sha256": "1139f149d59b9433c5840ec547556d366de1585bd6ac694d93fd2f878f6c808c",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    },
+    {
+      "original_path": "wire-identities.json",
+      "original_bytes": 756,
+      "original_sha256": "dadd81626930a87b3862538f72a93be7f526dc41ea6f94c611cf227dabe53e8f",
+      "reason": "Untimed historical stage or duplicate/static payload; original retained in complete Boltha peer."
+    }
+  ],
+  "omitted_elf": [
+    {
+      "original_path": "after",
+      "original_bytes": 19854152,
+      "original_sha256": "e93dc9250a3a65c9fb26f306861203d8084a48c92dc6ed1c46972030cbf60d11",
+      "reason": "ELF executable/object; identity only"
+    },
+    {
+      "original_path": "before",
+      "original_bytes": 19838448,
+      "original_sha256": "c177f00f61750e1b76389e0437c1faa3b63aad772f4d573912bd63e9d51b4ca3",
+      "reason": "ELF executable/object; identity only"
+    },
+    {
+      "original_path": "controls/after",
+      "original_bytes": 10587392,
+      "original_sha256": "b0c403a420130249e3017238040ff9185c013f46e3dc1564152a32a99ba7c943",
+      "reason": "ELF executable/object; identity only"
+    },
+    {
+      "original_path": "controls/before",
+      "original_bytes": 10571704,
+      "original_sha256": "ded17514d46e8100becf471faf07faa244891e5e4e4f1631066909386da8a74a",
+      "reason": "ELF executable/object; identity only"
+    },
+    {
+      "original_path": "initial-before-profile-null/after",
+      "original_bytes": 19843328,
+      "original_sha256": "603a01c43fbea6559c3baf5bb9e0154cfbad30d82b36bfad9de1acac2f79c031",
+      "reason": "ELF executable/object; identity only"
+    },
+    {
+      "original_path": "initial-before-profile-null/before",
+      "original_bytes": 19838448,
+      "original_sha256": "c177f00f61750e1b76389e0437c1faa3b63aad772f4d573912bd63e9d51b4ca3",
+      "reason": "ELF executable/object; identity only"
+    },
+    {
+      "original_path": "kernel/huffman_x2.o",
+      "original_bytes": 159760,
+      "original_sha256": "1e07b6aff90dc6498853262c4bbe00e858b97576335fcf91f521104feeafcc14",
+      "reason": "ELF executable/object; identity only"
+    },
+    {
+      "original_path": "pre-structure/after",
+      "original_bytes": 19842768,
+      "original_sha256": "8687d6683babf06df4aca2768cfa62a0f6af4d9e680b3a27d6cdca1c6c02f588",
+      "reason": "ELF executable/object; identity only"
+    },
+    {
+      "original_path": "pre-structure/before",
+      "original_bytes": 19838448,
+      "original_sha256": "c177f00f61750e1b76389e0437c1faa3b63aad772f4d573912bd63e9d51b4ca3",
+      "reason": "ELF executable/object; identity only"
+    }
+  ],
+  "excluded_full_trees": [
+    "__pycache__",
+    "baseline-src",
+    "boltha-src",
+    "fbz-src",
+    "src",
+    "zig-cache"
+  ],
+  "excluded_full_trees_scope": "top-level full source trees only; nested final-source/src snapshots are included; cache directories are excluded recursively",
+  "excluded_live_gate_log": {
+    "path": "vort-full-gate.log",
+    "session_id": 44553,
+    "read": false,
+    "reason": "live gate owned by root; no bytes copied or hashed"
+  },
+  "sample_scope": {
+    "primary": 20,
+    "controls": 120,
+    "total": 140,
+    "retries": 0,
+    "reference_samples": 0
+  },
+  "source_epoch": "final-candidate.patch/final-source/src/ready-identities are timed-final; original identities, initial-before-profile-null and pre-structure are untimed historical evidence.",
+  "gzip_policy": "GzipFile level9 mtime0 empty filename; no stripping or line-ending normalization; original source/snapshot bytes are preserved.",
+  "archive_operations": "Only static metadata/copy/hash/statistics/Git/link/syntax verification. Pack and verification pinned to CPU1,9; no producer/build/test/perf/timing/live-gate read or poll."
+}

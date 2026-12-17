@@ -1,0 +1,12 @@
+{
+  "trigger": "one primary complete exit0 and primary/correspondence pass",
+  "binary_sha256": {
+    "before": "ded17514d46e8100becf471faf07faa244891e5e4e4f1631066909386da8a74a",
+    "after": "b0c403a420130249e3017238040ff9185c013f46e3dc1564152a32a99ba7c943"
+  },
+  "cpu": 15,
+  "parent_cpu": "1,9",
+  "source_unchanged_since_primary": true,
+  "conditional_controls_activated_once": true,
+  "root_index_compute_still_paused": true
+}

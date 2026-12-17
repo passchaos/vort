@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "candidate": "prepared prefixless current-position query word for validated linear rep/index probes only",
+  "base_worktree_revision": "23b9a10505b0e5d23dd2d7bd794f41724cbbe796",
+  "vort_core": "4f7bab70fac04edbe062a18a268a09b467f65b86",
+  "boltha_core": "453f25690f33ca4abd3d35bb0917703c22bff790",
+  "boltha_docs_HEAD": "de4f6588045998e5f2daff5f325736a7f9ea912b",
+  "build": "fresh matched before/after ReleaseFast native libc; same frozen current453 Boltha/harness/FBZ/real Huffman object",
+  "compile_cpu": "0,8; excludes7/15",
+  "timing_cpu": 15,
+  "timing_coordination": "NO timing/perf/fullgate in current stage; root exclusive lease required",
+  "primary": {
+    "pairs": 5,
+    "writes": 1024,
+    "warmups": 256,
+    "interleaved": true,
+    "zstd_paired_geomean_min": 1.03,
+    "zstd_paired_log_t95_lower_gt": 1.0,
+    "lz4_paired_geomean_min": 0.98
+  },
+  "baseline_correspondence": {
+    "reference_median_rows_per_second": 4156116,
+    "reference_median_after_ns": 4036753216,
+    "reference_origin": "/tmp/boltha-ipc-match-front-current-20261217/summary.json zstd.after_ns five-pair current453 primary",
+    "fraction": 0.15,
+    "out_of_band": "INCONCLUSIVE; retain all samples; no rerun, changed anchor or relabel"
+  },
+  "wires": {
+    "zstd": 24024,
+    "lz4": 72712,
+    "full_bytes_equal": true,
+    "independent_arrow_full_values": true
+  },
+  "conditional_controls": {
+    "trigger": "primary passes",
+    "patterns": [
+      "text",
+      "binary",
+      "repeat"
+    ],
+    "levels": [
+      1,
+      2,
+      8,
+      19
+    ],
+    "input_bytes": 4096,
+    "pairs": 5,
+    "each_paired_geomean_floor": 0.98,
+    "iteration_counts": "reuse exact original V2 controls fixed counts",
+    "warmups": 32,
+    "full_bytes_equal": true,
+    "independent_zstd_full_decode": true
+  },
+  "sample_policy": "retain every failed,slow,negative or mixed sample; no best-of/exclusion/retry; no old epochs overwritten",
+  "scope": "owned private3files/newtmp only; no prefix/current-block specialization, indexed ties, price,capacity,strategy,budget or Record changes; optimal outlined boundary retained",
+  "termination": "only implementation/focused/codegen/fresh matched builds READY in this stage; parent later grants one timing screen; no commit/push/merge/fullgate",
+  "fast_eligibility": "parameters.profile==null AND prefixLen==0 AND remaining>=8",
+  "profile_alias_contract": "Profile may legally alias borrowed block; nonnull preserves original positions/probe/read ordering. Alias before correction expected7/found8 retained as actual failed regression; corrected source must pass Debug+ReleaseFast",
+  "implementation_structure": "one shared inline findBestBody(comptime prepared) expands at original findBest boundary; fast Work.profile=null; false body original prefix/tail/profile path; no new outlined search/matcher",
+  "pre_structure_evidence": "pre-structure/ correct untimed source/bin/logs/codegen +518text/+64frame, rep input loads2->1,index2->2 and added flag byteFPread retained",
+  "bounded_convergence_complete": true,
+  "generated_code_scope": "entry query input load once; prepared rep/index probe entry candidate+query input loads2->1; no runtime prepared flag/extra outlined matcher; query restores after extension/pricing retained; no stack/pressure improvement claim"
+}

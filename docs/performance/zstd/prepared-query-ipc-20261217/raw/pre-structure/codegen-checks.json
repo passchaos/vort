@@ -1,0 +1,33 @@
+{
+  "query_input_load_once_in_entry": {
+    "address": "13ed8fb",
+    "instruction": "mov (%r9,%rcx,1),%rax",
+    "cache_slot": "-0x60(%rbp)"
+  },
+  "prepared_rep_query_in_register": {
+    "register": "r9",
+    "compare": "13edaab",
+    "restore_after_extension": "13edaec",
+    "short_probe_query_reload": false
+  },
+  "prepared_index_query": {
+    "address": "13edf81",
+    "instruction": "mov -0x60(%rbp),%rcx",
+    "per_probe_cached_FP_read": true,
+    "per_probe_input_query_read": false,
+    "query_word_loads_per_probe_before": 1,
+    "query_word_loads_per_probe_after": 1
+  },
+  "prepared_flag_FP_read_per_probe": true,
+  "prepared_geometry_guards_removed": true,
+  "extra_outlined_matcher": false,
+  "optimal_matchAt_and_extension_unchanged": true,
+  "findBest_stack_reserve_before": 216,
+  "findBest_stack_reserve_after": 280,
+  "findBest_callee_saved_GP_before": 5,
+  "findBest_callee_saved_GP_after": 5,
+  "findBest_text_before": 2296,
+  "findBest_text_after": 2814,
+  "whole_text_delta_bytes": 512,
+  "interpretation": "Do not claim stack or register-pressure improvement. Rep short probes keep cached word in a register; indexed probes replace old query-input read with one cached FP read. End-to-end screen/nonregression decides; no new variant for frame growth."
+}

@@ -948,3 +948,44 @@ order. Complete Record/Profile differentials, generated-code inspection and
 paired full IPC controls must establish its correctness and measured value.
 The indexed-ties experiment retains its REJECT decision; the new attribution
 of inline matcher work to `findBest` alone does not reopen that result.
+
+The separate demand-index attempt retains eager construction for small blocks,
+optimal parsing, profiling and aliased input/output/workspace borrows. It
+passes full Record/Profile comparisons and byte-identical complete IPC
+readback, but its one 20-sample primary screen measures 1.02144582x (95% CI
+1.00108239–1.04222347), below the predeclared 1.03 floor. The candidate is
+REJECT and its worktree is restored; no level controls, repeated timing or
+production merge followed. Generated `.text` grows 1,744 bytes, with the
+original 2,296-byte `findBest` symbol unchanged. The rejected source and
+all samples are retained in the Boltha demand-index evidence package.
+
+## 2026-12-17 validated linear query preparation
+
+`9130527` prepares geometry and the query's first word for validated prefixless
+linear probes with at least eight bytes remaining and Profile disabled. The
+shared inline search body specializes this path at the existing search boundary;
+Profile-enabled, prefix and tail calls retain their read/write order. A legal
+Profile/block alias exposed an initial 8-versus-7 match-length defect before
+timing; the corrected restriction and regression retain the original behavior.
+
+The one current Boltha `453f256` complete-stream screen measures Zstd
+1.09103268x (95% CI 1.08108594–1.10107093), LZ4 1.01399829x, and unchanged
+24,024/72,712-byte wires. All 12 control row geomeans exceed 0.98; repeat/L2
+is weakest at 0.99829511x. Slow pairs and lower CI values remain evidence:
+repeat/L1 has worst pair 0.95718711x and CI lower 0.95313587x, and text/L2
+has worst pair 0.96833209x and CI lower 0.96457366x. All 140 samples remain.
+
+The final source passes the new complete gate, session 44553, terminal b18ceb,
+exit 0: 573/573 steps succeeded and 6,547 tests passed with two skips. After
+successful dependency integration, Boltha session 89884 returns actual
+terminal 618f84, exit 0: 215/215 steps and all 17,964 tests pass. Source hashes
+match the timed final implementation after the documentation-only rebase.
+The [complete evidence](zstd/prepared-query-ipc-20261217/README.md) preserves
+initial alias failure, the correct but untimed preliminary structure, final
+Record/Profile and independent readback receipts, and both terminal records.
+
+Generated query input is loaded once and rep/index probe entries compare its
+cached register; extension and some pricing calls still require restores.
+Search text grows 2,296 to 4,215 bytes, frame reservation 216 to 296 bytes,
+and executable `.text` grows 1,904 bytes. These are recorded costs; acceptance
+rests on complete IPC improvement and control geomeans, not a pressure claim.

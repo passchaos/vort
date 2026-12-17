@@ -1,0 +1,28 @@
+{
+  "phase": "one primary screen and conditional controls",
+  "executing_owner": "root",
+  "previous_worker_turn_interrupted_before_any_sample": true,
+  "granted_at": "2026-12-17T16:12:14.967507+08:00",
+  "cpu": 15,
+  "blocked_sibling_cpu": 7,
+  "parent_static_cpu": "1,9",
+  "root_demand_index_tests_build_timing_paused": true,
+  "source_sha256": {
+    "src/zstd/match/controlled_search.zig": "3b0203de55766120617eb4e43807dce6f5697c4a09be6653e4d36a4d18e5d8d0",
+    "src/zstd/match/match_length.zig": "fc89b4e10a922e6ea9b44a3c6c0f437bba2f9d409dea97623a960bab1a1f78e9",
+    "src/zstd/match/match_length_tests.zig": "ad3cd4e72ac139cfe4c91c080ea7d0effe6a6fddebd761f8a28486375cdb5695"
+  },
+  "binary_sha256": {
+    "before": "c177f00f61750e1b76389e0437c1faa3b63aad772f4d573912bd63e9d51b4ca3",
+    "after": "e93dc9250a3a65c9fb26f306861203d8084a48c92dc6ed1c46972030cbf60d11"
+  },
+  "predeclared_policy_sha256": "84a80aaff77f9ee6bcc2f348055fa45966377d9abc73725c5f2a5c782432fd1d",
+  "primary_command": [
+    "taskset",
+    "-c",
+    "1,9",
+    "python3",
+    "/tmp/boltha-ipc-prepared-match-20261217/run.py"
+  ],
+  "constraints": "One interleaved five-pair run. Preserve all samples. No source/policy change, no rerun. Controls only if primary+correspondence gate passes. No reference/gate/commit/merge/push granted."
+}

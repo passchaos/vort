@@ -1,0 +1,17 @@
+{
+  "status": "ready_to_launch",
+  "source_commit": "913052793beb696fbdbc539386a66a06793530fd",
+  "parent_commit": "e4b4524fdfa7f1a0bf66a63d497d95f6e863ade9",
+  "worktree": "/home/passchaos/project-z/vort-ipc-prepared-match-20261217",
+  "checked_at": "2026-12-17T08:27:36.658891+00:00",
+  "source_sha256": {
+    "src/zstd/match/controlled_search.zig": "3b0203de55766120617eb4e43807dce6f5697c4a09be6653e4d36a4d18e5d8d0",
+    "src/zstd/match/match_length.zig": "fc89b4e10a922e6ea9b44a3c6c0f437bba2f9d409dea97623a960bab1a1f78e9",
+    "src/zstd/match/match_length_tests.zig": "ad3cd4e72ac139cfe4c91c080ea7d0effe6a6fddebd761f8a28486375cdb5695"
+  },
+  "rebase_only_docs": true,
+  "source_matches_timed": true,
+  "main_untouched": "e4b4524fdfa7f1a0bf66a63d497d95f6e863ade9",
+  "full_gate_command": "taskset -c 1-6,9-14 zig build -j2 test check check-wasm --summary all",
+  "source_push_allowed": false
+}

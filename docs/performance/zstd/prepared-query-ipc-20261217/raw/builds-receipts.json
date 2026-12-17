@@ -1,0 +1,22 @@
+[
+  {
+    "mode": "before",
+    "command": [
+      "bash",
+      "-x",
+      "/tmp/boltha-ipc-prepared-match-20261217/build.sh",
+      "before"
+    ],
+    "exit_code": 0
+  },
+  {
+    "mode": "after",
+    "command": [
+      "bash",
+      "-x",
+      "/tmp/boltha-ipc-prepared-match-20261217/build.sh",
+      "after"
+    ],
+    "exit_code": 0
+  }
+]

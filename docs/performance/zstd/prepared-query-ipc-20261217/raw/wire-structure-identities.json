@@ -1,0 +1,26 @@
+{
+  "before.zstd": {
+    "bytes": 24024,
+    "sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00"
+  },
+  "before.lz4": {
+    "bytes": 72712,
+    "sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed"
+  },
+  "after.zstd": {
+    "bytes": 24024,
+    "sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00"
+  },
+  "after.lz4": {
+    "bytes": 72712,
+    "sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed"
+  },
+  "current453.zstd": {
+    "bytes": 24024,
+    "sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00"
+  },
+  "current453.lz4": {
+    "bytes": 72712,
+    "sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed"
+  }
+}

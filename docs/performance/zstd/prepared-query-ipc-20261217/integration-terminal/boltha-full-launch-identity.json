@@ -1,0 +1,18 @@
+{
+  "status": "ready_to_launch",
+  "boltha_source_HEAD": "a34b7fbd62d87edf59502b87fd34b5e247c72f71",
+  "vort_integrated_source_HEAD": "913052793beb696fbdbc539386a66a06793530fd",
+  "vort_full_gate_session": 44553,
+  "vort_full_gate_exit_code": 0,
+  "dependency_path": "../vort",
+  "source_sha256": {
+    "src/zstd/match/controlled_search.zig": "3b0203de55766120617eb4e43807dce6f5697c4a09be6653e4d36a4d18e5d8d0",
+    "src/zstd/match/match_length.zig": "fc89b4e10a922e6ea9b44a3c6c0f437bba2f9d409dea97623a960bab1a1f78e9",
+    "src/zstd/match/match_length_tests.zig": "ad3cd4e72ac139cfe4c91c080ea7d0effe6a6fddebd761f8a28486375cdb5695"
+  },
+  "launched_after_successful_ff": true,
+  "checked_at_utc": "2026-12-17T10:35:40.256502+00:00",
+  "command": "taskset -c 0,8 zig build test -j2 --summary all",
+  "log": "/tmp/boltha-ipc-prepared-match-20261217/boltha-full-integrated.log",
+  "source_pushed": false
+}
