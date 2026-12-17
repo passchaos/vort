@@ -17534,8 +17534,8 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
 
         if (comptime allow_wildcopy) {
             const rounded_match_len = (match_len + 15) & ~@as(usize, 15);
-            if (literal_offset <= section.regenerated_size and
-                section.regenerated_size - literal_offset >= literal_len and
+            const literal_end = literal_offset + literal_len;
+            if (literal_end <= section.regenerated_size and
                 match_offset >= 16 and
                 match_offset <= output_cursor - frame_output_start + literal_len and
                 output.len - output_cursor >= literal_len + rounded_match_len)
