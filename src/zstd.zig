@@ -14156,10 +14156,10 @@ inline fn decodeFourStreamHuffmanReservoirImpl(
 ) void {
     std.debug.assert(width != 0 and width <= CompleteHuffmanLiteralLookup.bit_width);
     const dest_base = dest.ptr;
+    const segment = positions[1] - positions[0];
+    std.debug.assert(positions[2] - positions[1] == segment and positions[3] - positions[2] == segment);
     var op0 = dest_base + positions[0];
-    var op1 = dest_base + positions[1];
     var op2 = dest_base + positions[2];
-    var op3 = dest_base + positions[3];
     var remaining3 = ends[3] - positions[3];
     var r0 = huffman_reservoir.Reservoir.init(readers[0]) orelse unreachable;
     var r1 = huffman_reservoir.Reservoir.init(readers[1]) orelse unreachable;
@@ -14197,9 +14197,9 @@ inline fn decodeFourStreamHuffmanReservoirImpl(
                     const raw: u16 = @bitCast(entry);
                     switch (stream_index) {
                         0 => op0[symbol_index] = @truncate(raw >> 8),
-                        1 => op1[symbol_index] = @truncate(raw >> 8),
+                        1 => op0[segment + symbol_index] = @truncate(raw >> 8),
                         2 => op2[symbol_index] = @truncate(raw >> 8),
-                        else => op3[symbol_index] = @truncate(raw >> 8),
+                        else => op2[segment + symbol_index] = @truncate(raw >> 8),
                     }
                     reservoir.consume(@truncate(raw));
                 }
@@ -14209,17 +14209,17 @@ inline fn decodeFourStreamHuffmanReservoirImpl(
             r2.reload();
             r3.reload();
             op0 += 5;
-            op1 += 5;
             op2 += 5;
-            op3 += 5;
         }
         remaining3 -= five_iterations * 5;
     }
+    const position0 = @intFromPtr(op0) - @intFromPtr(dest_base);
+    const position2 = @intFromPtr(op2) - @intFromPtr(dest_base);
     const final_positions = [4]usize{
-        @intFromPtr(op0) - @intFromPtr(dest_base),
-        @intFromPtr(op1) - @intFromPtr(dest_base),
-        @intFromPtr(op2) - @intFromPtr(dest_base),
-        @intFromPtr(op3) - @intFromPtr(dest_base),
+        position0,
+        position0 + segment,
+        position2,
+        position2 + segment,
     };
     if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .end_bulk = .{
         .reader_bits = .{ r0.remainingBits(), r1.remainingBits(), r2.remainingBits(), r3.remainingBits() },
@@ -17021,7 +17021,9 @@ noinline fn decodeAllFseRawSequences(
                 literal_offset += literal_len;
             }
             if (builtin.is_test) test_atomic_counter.add(&test_all_fse_raw_wildcopy_hits, 1);
-            if (comptime adaptive_match_copy)
+            if (match_len <= 16)
+                sequence_match_copy.appendForwardWildcopy16Once(output, written, written.* - match_offset, match_len)
+            else if (comptime adaptive_match_copy)
                 _ = sequence_match_copy.appendForwardWildcopy(output, written, written.* - match_offset, match_len)
             else
                 sequence_match_copy.appendForwardWildcopy16(output, written, written.* - match_offset, match_len);
