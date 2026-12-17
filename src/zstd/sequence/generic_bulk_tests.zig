@@ -247,7 +247,7 @@ pub fn check(comptime S: type) !void {
     for ([_]S.Continuation{ .terminal, .followed_by_block }) |continuation| for ([_]bool{ false, true }) |retain| {
         var frame = fixture.frame;
         frame.retain_sequence_tables = retain;
-        frame.previous_tables = S.tables(&fixture.spec);
+        S.snapshotTables(&frame.previous_tables, &fixture.spec);
         try compareExecutor(S, &fixture, initial, frame, fixture.plain.len + 28, 4, continuation, null, true, 1);
         for ([_]usize{ 4, 4 + first.literal_len, 4 + first.literal_len + first.match_len - 1, fixture.plain.len + 3 }) |capacity| {
             try compareExecutor(S, &fixture, initial, frame, capacity, 4, continuation, error.OutputTooSmall, false, 2);

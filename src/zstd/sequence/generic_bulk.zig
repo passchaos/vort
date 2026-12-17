@@ -101,7 +101,7 @@ pub fn execute(
     @memcpy(output[written.*..][0..last_literals], literals[literal_offset..]);
     written.* += last_literals;
     if (continuation.retainsState()) {
-        frame.previous_tables = S.tables(cursor.spec);
+        S.snapshotTables(&frame.previous_tables, cursor.spec);
         frame.repeated_offsets = cursor.repeated_offsets;
     }
     return true;

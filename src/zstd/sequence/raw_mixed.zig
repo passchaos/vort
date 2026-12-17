@@ -24,7 +24,7 @@ pub inline fn execute(
     comptime resolve_offset: anytype,
     comptime copy_literals: anytype,
     comptime copy_match: anytype,
-    comptime table_snapshot: anytype,
+    comptime snapshot_tables: anytype,
 ) !void {
     var literal_offset: usize = 0;
     while (state.remaining != 0) {
@@ -36,7 +36,7 @@ pub inline fn execute(
     if (literal_offset > section.regenerated_size) return error.CorruptFrame;
     try copy_literals(block, section, literal_offset, output, written, section.regenerated_size - literal_offset);
     if (continuation.retainsState()) {
-        if (frame_state.retain_sequence_tables) frame_state.previous_tables = table_snapshot(state.spec);
+        if (frame_state.retain_sequence_tables) snapshot_tables(&frame_state.previous_tables, state.spec);
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }

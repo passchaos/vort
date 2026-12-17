@@ -8743,7 +8743,8 @@ pub const NativeIncrementalFrameDecoder = struct {
                                 self.recordError(.block_stream, err);
                                 return err;
                             };
-                            const spec = resolveSequenceModeSpec(parsed_spec, self.direct_sequence_state.previous_tables) catch |err| {
+                            var spec = parsed_spec;
+                            resolveSequenceModeSpecInPlace(&spec, if (self.direct_sequence_state.previous_tables) |*tables| tables else null) catch |err| {
                                 self.recordError(.block_stream, err);
                                 return err;
                             };
@@ -8764,7 +8765,7 @@ pub const NativeIncrementalFrameDecoder = struct {
                                 self.recordError(.block_stream, err);
                                 return err;
                             };
-                            self.direct_sequence_state.previous_tables = spec.tables();
+                            snapshotSequenceTables(&self.direct_sequence_state.previous_tables, &spec);
                             self.block_stream_literal_section = literal_section;
                             self.block_stream_huffman_state = initHuffmanLiteralDecodeState(block, literal_section) catch |err| {
                                 self.recordError(.block_stream, err);
@@ -15464,7 +15465,7 @@ const SequenceFrameState = struct {
 // selection and output limits stay inline without an options allocation;
 // raw/RLE-only workloads still never allocate this entropy workspace.
 const SequenceDecodeWorkspace = struct {
-    sequence: sequence_decode_cache.Cache(SequenceModeSpec) = .{},
+    sequence: sequence_decode_cache.Cache(SequenceModeSpec, copyCachedSequenceModeSpecFull) = .{},
     huffman: huffman_tree_cache.Cache(CachedHuffmanTree) = .{},
 };
 
@@ -15627,6 +15628,86 @@ fn resolveSequenceModeSpec(spec: SequenceModeSpec, previous: ?SequenceTables) co
         .match_fse = ml.fse,
         .bitstream_offset = spec.bitstream_offset,
     };
+}
+
+/// Copy only the active states of a compressed sequence table. Unused entries
+/// stay undefined, so repeat resolution and snapshots never move the full
+/// 512-entry buffers unless the table actually uses them.
+fn copySequenceTableActive(dst: *SequenceFseTable, src: *const SequenceFseTable) void {
+    dst.len = src.len;
+    dst.accuracy_log = src.accuracy_log;
+    if (src.len != 0) @memcpy(dst.entries[0..src.len], src.entries[0..src.len]);
+}
+
+const SequenceTableField = enum { ll, of, ml };
+
+fn resolveRepeatSequenceField(
+    spec: *SequenceModeSpec,
+    previous: ?*const SequenceTables,
+    comptime field: SequenceTableField,
+) core.Error!void {
+    const mode = switch (field) {
+        .ll => spec.ll_mode,
+        .of => spec.of_mode,
+        .ml => spec.ml_mode,
+    };
+    if (mode != .repeat) return;
+    const tables = previous orelse return error.CorruptFrame;
+    switch (field) {
+        .ll => {
+            spec.ll_mode = tables.ll_mode;
+            spec.literal_rle = tables.literal_rle;
+            copySequenceTableActive(&spec.literal_fse, &tables.literal_fse);
+        },
+        .of => {
+            spec.of_mode = tables.of_mode;
+            spec.offset_rle = tables.offset_rle;
+            copySequenceTableActive(&spec.offset_fse, &tables.offset_fse);
+        },
+        .ml => {
+            spec.ml_mode = tables.ml_mode;
+            spec.match_rle = tables.match_rle;
+            copySequenceTableActive(&spec.match_fse, &tables.match_fse);
+        },
+    }
+}
+
+/// Resolve repeat modes into `spec` in place, copying only active table states.
+/// This avoids passing and returning the full multi-kilobyte table snapshot
+/// through every repeat-mode block.
+fn resolveSequenceModeSpecInPlace(spec: *SequenceModeSpec, previous: ?*const SequenceTables) core.Error!void {
+    try resolveRepeatSequenceField(spec, previous, .ll);
+    try resolveRepeatSequenceField(spec, previous, .of);
+    try resolveRepeatSequenceField(spec, previous, .ml);
+}
+
+/// Retain the resolved sequence tables for the next block without copying the
+/// unused tails of the three 512-entry tables.
+fn snapshotSequenceTables(previous: *?SequenceTables, spec: *const SequenceModeSpec) void {
+    if (previous.* == null) {
+        previous.* = .{
+            .ll_mode = spec.ll_mode,
+            .of_mode = spec.of_mode,
+            .ml_mode = spec.ml_mode,
+            .literal_rle = spec.literal_rle,
+            .offset_rle = spec.offset_rle,
+            .match_rle = spec.match_rle,
+            .literal_fse = undefined,
+            .offset_fse = undefined,
+            .match_fse = undefined,
+        };
+    }
+    if (previous.*) |*tables| {
+        tables.ll_mode = spec.ll_mode;
+        tables.of_mode = spec.of_mode;
+        tables.ml_mode = spec.ml_mode;
+        tables.literal_rle = spec.literal_rle;
+        tables.offset_rle = spec.offset_rle;
+        tables.match_rle = spec.match_rle;
+        copySequenceTableActive(&tables.literal_fse, &spec.literal_fse);
+        copySequenceTableActive(&tables.offset_fse, &spec.offset_fse);
+        copySequenceTableActive(&tables.match_fse, &spec.match_fse);
+    }
 }
 
 test "Zstd predefined sequence mode spec leaves FSE arrays unread" {
@@ -16152,7 +16233,7 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
     try parseSequenceModeSpecInto(&spec, block, &offset, section.sequence_count);
     const fresh_full_fse = allCompressedFse(&spec);
     if (spec.ll_mode == .repeat or spec.of_mode == .repeat or spec.ml_mode == .repeat)
-        spec = try resolveSequenceModeSpec(spec, frame_state.previous_tables);
+        try resolveSequenceModeSpecInPlace(&spec, if (frame_state.previous_tables) |*tables| tables else null);
     try expectConsumedBlock(offset, block.len);
     const bit_reader = try ReverseBitReader.init(block[spec.bitstream_offset..]);
 
@@ -16198,7 +16279,7 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
                 &state,
                 allow_wildcopy,
             )) {
-                if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
+                if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, &spec);
                 return;
             }
         } else if (section.regenerated_size <= split_huffman_literal_capacity) {
@@ -16212,7 +16293,7 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
                 &state,
                 allow_wildcopy,
             )) {
-                if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
+                if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, &spec);
                 return;
             }
         } else if (try tryDecodeAllFseSplitWideHuffmanSequences(
@@ -16225,7 +16306,7 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
             &state,
             allow_wildcopy,
         )) {
-            if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
+            if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, &spec);
             return;
         }
     }
@@ -16333,8 +16414,8 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
     {
         const initial_huffman = huffman_literals orelse return error.CorruptFrame;
         if (sequence_decode_policy.preferHuffmanMatchWildcopy(block.len, section.sequence_count))
-            return try decodeAllFseHuffmanSequences(section, &spec, output, written, frame_output_start, frame_state, continuation, &state, allow_wildcopy, true, initial_huffman.*);
-        return try decodeAllFseHuffmanSequences(section, &spec, output, written, frame_output_start, frame_state, continuation, &state, allow_wildcopy, false, initial_huffman.*);
+            return try decodeAllFseHuffmanSequences(section, &spec, output, written, frame_output_start, frame_state, continuation, &state, allow_wildcopy, true, initial_huffman);
+        return try decodeAllFseHuffmanSequences(section, &spec, output, written, frame_output_start, frame_state, continuation, &state, allow_wildcopy, false, initial_huffman);
     }
     if (section.kind == .raw and spec.ll_mode == .predefined and
         spec.of_mode == .compressed and spec.ml_mode == .predefined)
@@ -16364,7 +16445,7 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
         try copyLiteralsFromSection(block, section, literal_offset, output, written, last_literals);
     }
     if (continuation.retainsState()) {
-        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, &spec);
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -16412,9 +16493,10 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
         try parseSequenceModeSpecInto(&spec, block, &offset, section.sequence_count);
         fresh_full_fse = allCompressedFse(&spec);
         const has_repeat = spec.ll_mode == .repeat or spec.of_mode == .repeat or spec.ml_mode == .repeat;
-        if (has_repeat) spec = try resolveSequenceModeSpec(spec, frame_state.previous_tables);
+        if (has_repeat)
+            try resolveSequenceModeSpecInPlace(&spec, if (frame_state.previous_tables) |*tables| tables else null);
         if (!has_repeat)
-            workspace.sequence.store(block, description_start, section.sequence_count, spec);
+            workspace.sequence.store(block, description_start, section.sequence_count, &spec);
     }
     try expectConsumedBlock(offset, block.len);
     const bit_reader = try ReverseBitReader.init(block[spec.bitstream_offset..]);
@@ -16461,7 +16543,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
                 &state,
                 allow_wildcopy,
             )) {
-                if (continuation.retainsState() and frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
+                if (continuation.retainsState() and frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, &spec);
                 return;
             }
         } else if (section.regenerated_size <= split_huffman_literal_capacity) {
@@ -16475,7 +16557,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
                 &state,
                 allow_wildcopy,
             )) {
-                if (continuation.retainsState() and frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
+                if (continuation.retainsState() and frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, &spec);
                 return;
             }
         } else if (try tryDecodeAllFseSplitWideHuffmanSequences(
@@ -16488,7 +16570,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
             &state,
             allow_wildcopy,
         )) {
-            if (continuation.retainsState() and frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
+            if (continuation.retainsState() and frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, &spec);
             return;
         }
     }
@@ -16595,8 +16677,8 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
     {
         const initial_huffman = huffman_literals orelse return error.CorruptFrame;
         if (sequence_decode_policy.preferHuffmanMatchWildcopy(block.len, section.sequence_count))
-            return try decodeAllFseHuffmanSequences(section, &spec, output, written, frame_output_start, frame_state, continuation, &state, allow_wildcopy, true, initial_huffman.*);
-        return try decodeAllFseHuffmanSequences(section, &spec, output, written, frame_output_start, frame_state, continuation, &state, allow_wildcopy, false, initial_huffman.*);
+            return try decodeAllFseHuffmanSequences(section, &spec, output, written, frame_output_start, frame_state, continuation, &state, allow_wildcopy, true, initial_huffman);
+        return try decodeAllFseHuffmanSequences(section, &spec, output, written, frame_output_start, frame_state, continuation, &state, allow_wildcopy, false, initial_huffman);
     }
     if (section.kind == .raw and spec.ll_mode == .predefined and
         spec.of_mode == .compressed and spec.ml_mode == .predefined)
@@ -16644,7 +16726,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
         try copyLiteralsFromSection(block, section, literal_offset, output, written, last_literals);
     }
     if (continuation.retainsState()) {
-        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, &spec);
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -16662,18 +16744,22 @@ inline fn copyCachedSequenceModeSpec(
     out.match_rle = cached.match_rle;
     out.bitstream_offset = bitstream_offset;
 
-    if (cached.ll_mode == .compressed) out.literal_fse = cached.literal_fse else {
+    if (cached.ll_mode == .compressed) copySequenceTableActive(&out.literal_fse, &cached.literal_fse) else {
         out.literal_fse.len = 0;
         out.literal_fse.accuracy_log = 0;
     }
-    if (cached.of_mode == .compressed) out.offset_fse = cached.offset_fse else {
+    if (cached.of_mode == .compressed) copySequenceTableActive(&out.offset_fse, &cached.offset_fse) else {
         out.offset_fse.len = 0;
         out.offset_fse.accuracy_log = 0;
     }
-    if (cached.ml_mode == .compressed) out.match_fse = cached.match_fse else {
+    if (cached.ml_mode == .compressed) copySequenceTableActive(&out.match_fse, &cached.match_fse) else {
         out.match_fse.len = 0;
         out.match_fse.accuracy_log = 0;
     }
+}
+
+fn copyCachedSequenceModeSpecFull(out: *SequenceModeSpec, cached: *const SequenceModeSpec) void {
+    copyCachedSequenceModeSpec(out, cached, cached.bitstream_offset);
 }
 
 test "cached sequence spec copies only active compressed tables" {
@@ -16983,7 +17069,7 @@ noinline fn decodeAllFseRawSequences(
     state.remaining = remaining;
     state.reader = reader;
     if (continuation.retainsState()) {
-        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, spec);
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -17004,7 +17090,7 @@ noinline fn decodeAllFseHuffmanSequencesNative(
     state: *SequenceDecodeState,
     comptime allow_wildcopy: bool,
     comptime use_match_wildcopy: bool,
-    initial_huffman: HuffmanLiteralDecodeState,
+    initial_huffman: *HuffmanLiteralDecodeState,
 ) align(256) Error!void {
     return decodeAllFseHuffmanSequencesImpl(section, spec, output, written, frame_output_start, frame_state, continuation, state, allow_wildcopy, use_match_wildcopy, initial_huffman);
 }
@@ -17020,7 +17106,7 @@ noinline fn decodeAllFseHuffmanSequencesPortable(
     state: *SequenceDecodeState,
     comptime allow_wildcopy: bool,
     comptime use_match_wildcopy: bool,
-    initial_huffman: HuffmanLiteralDecodeState,
+    initial_huffman: *HuffmanLiteralDecodeState,
 ) Error!void {
     return decodeAllFseHuffmanSequencesImpl(section, spec, output, written, frame_output_start, frame_state, continuation, state, allow_wildcopy, use_match_wildcopy, initial_huffman);
 }
@@ -17036,9 +17122,9 @@ inline fn decodeAllFseHuffmanSequencesImpl(
     state: *SequenceDecodeState,
     comptime allow_wildcopy: bool,
     comptime use_match_wildcopy: bool,
-    initial_huffman: HuffmanLiteralDecodeState,
+    initial_huffman: *HuffmanLiteralDecodeState,
 ) Error!void {
-    var huffman_state = initial_huffman;
+    const huffman_state = initial_huffman;
     var literal_offset: usize = 0;
     while (state.remaining != 0) {
         const ll_word = spec.literal_fse.symbolWordUnchecked(state.ll_state);
@@ -17107,7 +17193,7 @@ inline fn decodeAllFseHuffmanSequencesImpl(
 
         if (literal_offset > section.regenerated_size or section.regenerated_size - literal_offset < literal_len) return error.CorruptFrame;
         if (output.len - written.* < literal_len) return error.OutputTooSmall;
-        try copyLiteralsFromHuffmanStateFast(&huffman_state, &section, literal_offset, output[written.*..][0..literal_len]);
+        try copyLiteralsFromHuffmanStateFast(huffman_state, &section, literal_offset, output[written.*..][0..literal_len]);
         written.* += literal_len;
         literal_offset += literal_len;
         const rounded_match_len = (match_len + 15) & ~@as(usize, 15);
@@ -17134,10 +17220,10 @@ inline fn decodeAllFseHuffmanSequencesImpl(
     if (section.regenerated_size < literal_offset) return error.CorruptFrame;
     const last_literals = section.regenerated_size - literal_offset;
     if (output.len - written.* < last_literals) return error.OutputTooSmall;
-    try copyLiteralsFromHuffmanStateFast(&huffman_state, &section, literal_offset, output[written.*..][0..last_literals]);
+    try copyLiteralsFromHuffmanStateFast(huffman_state, &section, literal_offset, output[written.*..][0..last_literals]);
     written.* += last_literals;
     if (continuation.retainsState()) {
-        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, spec);
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -17351,7 +17437,7 @@ inline fn tryDecodeMediumSplitHuffmanSequencesImpl(
     state.ml_state = ml_state;
     state.of_state = of_state;
     if (continuation.retainsState()) {
-        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, spec);
         frame_state.repeated_offsets = state.repeated_offsets;
     }
     return true;
@@ -18272,6 +18358,7 @@ const GenericBulkCodec = struct {
     pub const copyMatch = copyMatchFromHistory;
     pub const readReference = readModeSequence;
     pub const tables = SequenceModeSpec.tables;
+    pub const snapshotTables = snapshotSequenceTables;
 
     pub inline fn observeGeneric() void {
         if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .sequence = .generic });
@@ -18327,6 +18414,7 @@ const GenericBulkTestSupport = struct {
     pub const initState = initSequenceDecodeState;
     pub const firstBlock = inspectNativeFrameFirstBlock;
     pub const tables = SequenceModeSpec.tables;
+    pub const snapshotTables = snapshotSequenceTables;
 
     pub fn admit(spec: *const Spec) bool {
         return generic_bulk.fits(GenericBulkCodec, spec);
@@ -18386,7 +18474,7 @@ noinline fn tryDecodeGenericSplitHuffmanSequences(
     @memcpy(output[written.*..][0..last_literals], literals[literal_offset..][0..last_literals]);
     written.* += last_literals;
     if (continuation.retainsState()) {
-        frame_state.previous_tables = state.spec.tables();
+        snapshotSequenceTables(&frame_state.previous_tables, state.spec);
         frame_state.repeated_offsets = state.repeated_offsets;
     }
     return true;
@@ -18486,7 +18574,7 @@ noinline fn decodeFseFseRleSequences(
     @memcpy(output[written.*..][0..last_literals], literals[literal_offset..]);
     written.* += last_literals;
     if (continuation.retainsState()) {
-        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, spec);
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -18563,7 +18651,7 @@ noinline fn decodeFseRleRleRawSequences(
     @memcpy(output[written.*..][0..last_literals], literals[literal_offset..]);
     written.* += last_literals;
     if (continuation.retainsState()) {
-        if (frame_state.retain_sequence_tables) frame_state.previous_tables = spec.tables();
+        if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, spec);
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
@@ -19125,7 +19213,8 @@ fn rleSequencesCompressedBlockDecodedSize(
 ) Error!usize {
     var offset = section.sequence_payload_offset;
     const parsed_spec = try parseSequenceModeSpec(block, &offset, section.sequence_count);
-    const spec = try resolveSequenceModeSpec(parsed_spec, frame_state.previous_tables);
+    var spec = parsed_spec;
+    try resolveSequenceModeSpecInPlace(&spec, if (frame_state.previous_tables) |*tables| tables else null);
     try expectConsumedBlock(offset, block.len);
     const bit_reader = try ReverseBitReader.init(block[spec.bitstream_offset..]);
 
@@ -19149,7 +19238,7 @@ fn rleSequencesCompressedBlockDecodedSize(
     if (section.regenerated_size < literal_offset) return error.CorruptFrame;
     produced = std.math.add(usize, produced, section.regenerated_size - literal_offset) catch return error.IntegerOverflow;
     try validateHuffmanLiteralsConsumed(block, section);
-    frame_state.previous_tables = spec.tables();
+    snapshotSequenceTables(&frame_state.previous_tables, &spec);
     frame_state.repeated_offsets = state.repeated_offsets;
     return produced;
 }
@@ -19330,7 +19419,7 @@ noinline fn decodePredefinedOffsetFsePredefinedRaw(
         resolveSequenceOffset,
         copyLiteralsFromSection,
         copyMatchFromHistory,
-        SequenceModeSpec.tables,
+        snapshotSequenceTables,
     );
 }
 
@@ -19346,6 +19435,7 @@ const RawMixedTestSupport = struct {
     pub const copyLiterals = copyLiteralsFromSection;
     pub const copyMatch = copyMatchFromHistory;
     pub const tables = SequenceModeSpec.tables;
+    pub const snapshotTables = snapshotSequenceTables;
     pub const firstBlock = inspectNativeFrameFirstBlock;
     pub const readGeneric = readModeSequence;
     pub const readSpecialized = @import("zstd/sequence/raw_mixed.zig").read;
@@ -20095,7 +20185,8 @@ pub fn benchmarkNativeSequenceCopyProfile(frame: []const u8) Error!NativeSequenc
                     var table_profile_offset = sequence_offset;
                     try profileNativeSequenceTables(&profile, block, &table_profile_offset);
                     const parsed_spec = try parseSequenceModeSpec(block, &sequence_offset, section.sequence_count);
-                    const spec = try resolveSequenceModeSpec(parsed_spec, frame_state.previous_tables);
+                    var spec = parsed_spec;
+                    try resolveSequenceModeSpecInPlace(&spec, if (frame_state.previous_tables) |*tables| tables else null);
                     try expectConsumedBlock(sequence_offset, block.len);
                     if (table_profile_offset != parsed_spec.bitstream_offset) return error.CorruptFrame;
                     const huffman_literals = section.kind == .compressed or section.kind == .treeless;
@@ -20164,7 +20255,7 @@ pub fn benchmarkNativeSequenceCopyProfile(frame: []const u8) Error!NativeSequenc
                     if (section.regenerated_size < literal_offset) return error.CorruptFrame;
                     produced = try checkedAdd(produced, section.regenerated_size - literal_offset);
                     try validateHuffmanLiteralsConsumed(block, section);
-                    frame_state.previous_tables = spec.tables();
+                    snapshotSequenceTables(&frame_state.previous_tables, &spec);
                     frame_state.repeated_offsets = state.repeated_offsets;
                 }
                 offset += block_len;
@@ -20235,7 +20326,8 @@ fn decodePreparedNativeInterleavedBlock(
         );
     }
     if (!used_split) {
-        const huffman_state = (try initHuffmanLiteralDecodeState(prepared.block, prepared.section)) orelse
+        var huffman_storage: HuffmanLiteralDecodeState = undefined;
+        const huffman_state = (try initHuffmanLiteralDecodeStateInto(&huffman_storage, prepared.block, prepared.section)) orelse
             return error.CorruptFrame;
         if (prepared.use_match_wildcopy)
             try decodeAllFseHuffmanSequences(
@@ -20345,8 +20437,8 @@ pub fn prepareNativeInterleavedDecodeStage(
                 } else {
                     const block_output_start = produced;
                     var sequence_offset = section.sequence_payload_offset;
-                    const parsed_spec = try parseSequenceModeSpec(block, &sequence_offset, section.sequence_count);
-                    const spec = try resolveSequenceModeSpec(parsed_spec, frame_state.previous_tables);
+                    var spec = try parseSequenceModeSpec(block, &sequence_offset, section.sequence_count);
+                    try resolveSequenceModeSpecInPlace(&spec, if (frame_state.previous_tables) |*tables| tables else null);
                     try expectConsumedBlock(sequence_offset, block.len);
                     const sequence_block: PreparedNativeSequenceDecodeBlock = .{
                         .spec = spec,
@@ -20387,7 +20479,7 @@ pub fn prepareNativeInterleavedDecodeStage(
                         shape.literal_bytes = try checkedAdd(shape.literal_bytes, section.regenerated_size);
                         shape.sequence_count = try checkedAdd(shape.sequence_count, section.sequence_count);
                     }
-                    frame_state.previous_tables = spec.tables();
+                    snapshotSequenceTables(&frame_state.previous_tables, &spec);
                     frame_state.repeated_offsets = decoded.repeated_offsets;
                 }
                 offset += block_len;
@@ -20472,8 +20564,8 @@ pub fn prepareNativeSequenceDecodeStage(
                     produced = try checkedAdd(produced, section.regenerated_size);
                 } else {
                     var sequence_offset = section.sequence_payload_offset;
-                    const parsed = try parseSequenceModeSpec(block, &sequence_offset, section.sequence_count);
-                    var spec = try resolveSequenceModeSpec(parsed, frame_state.previous_tables);
+                    var spec = try parseSequenceModeSpec(block, &sequence_offset, section.sequence_count);
+                    try resolveSequenceModeSpecInPlace(&spec, if (frame_state.previous_tables) |*tables| tables else null);
                     try expectConsumedBlock(sequence_offset, block.len);
                     const path: NativeSequenceDecodeStagePath = if (spec.ll_mode == .compressed and
                         spec.of_mode == .compressed and
@@ -20516,7 +20608,7 @@ pub fn prepareNativeSequenceDecodeStage(
                     produced = try checkedAdd(produced, decoded.match_bytes);
                     produced = try checkedAdd(produced, section.regenerated_size - decoded.literal_bytes);
                     try validateHuffmanLiteralsConsumed(block, section);
-                    frame_state.previous_tables = spec.tables();
+                    snapshotSequenceTables(&frame_state.previous_tables, &spec);
                     frame_state.repeated_offsets = decoded.repeated_offsets;
                     try blocks.append(allocator, prepared);
                     shape.sequence_count = try checkedAdd(shape.sequence_count, section.sequence_count);
@@ -20841,8 +20933,9 @@ fn inspectNativeFrameBlockSequenceModesWithState(
         };
     }
     const spec = try parseSequenceModeSpec(payload, &offset, section.sequence_count);
-    const resolved = try resolveSequenceModeSpec(spec, frame_state.previous_tables);
-    frame_state.previous_tables = resolved.tables();
+    var resolved = spec;
+    try resolveSequenceModeSpecInPlace(&resolved, if (frame_state.previous_tables) |*tables| tables else null);
+    snapshotSequenceTables(&frame_state.previous_tables, &resolved);
     return .{
         .literals_kind = nativeLiteralsKind(section.kind),
         .regenerated_literals_size = section.regenerated_size,
@@ -51157,7 +51250,7 @@ noinline fn decodeSmallHuffmanBlockWithSequenceWorkspace(
     var spec: SequenceModeSpec = undefined;
     var offset = description_start;
     try parseSequenceModeSpecInto(&spec, block, &offset, section.sequence_count);
-    workspace.sequence.store(block, description_start, section.sequence_count, spec);
+    workspace.sequence.store(block, description_start, section.sequence_count, &spec);
     return decodePredefinedOffsetFsePredefinedHuffmanPrepared(block, section, spec.bitstream_offset, &spec.offset_fse, output, written, frame_output_start, repeated_offsets, null, prepared_lookup, true);
 }
 

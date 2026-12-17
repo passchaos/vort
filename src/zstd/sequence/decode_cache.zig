@@ -3,7 +3,7 @@ const std = @import("std");
 const max_description_len = 256;
 const slot_count = 4;
 
-pub fn Cache(comptime Spec: type) type {
+pub fn Cache(comptime Spec: type, comptime copy_spec: fn (*Spec, *const Spec) void) type {
     return struct {
         const Self = @This();
         pub const Hit = struct { spec: *const Spec, description_len: usize };
@@ -29,11 +29,11 @@ pub fn Cache(comptime Spec: type) type {
                 );
             }
 
-            fn store(self: *Entry, description: []const u8, sequence_count: usize, spec: Spec) void {
+            fn store(self: *Entry, description: []const u8, sequence_count: usize, spec: *const Spec) void {
                 @memcpy(self.description[0..description.len], description);
                 self.description_len = description.len;
                 self.sequence_count = sequence_count;
-                self.spec = spec;
+                copy_spec(&self.spec, spec);
                 self.valid = true;
             }
         };
@@ -62,7 +62,7 @@ pub fn Cache(comptime Spec: type) type {
             block: []const u8,
             description_start: usize,
             sequence_count: usize,
-            spec: Spec,
+            spec: *const Spec,
         ) void {
             if (spec.bitstream_offset < description_start) return;
             const description_len = spec.bitstream_offset - description_start;
@@ -80,11 +80,17 @@ pub fn Cache(comptime Spec: type) type {
     };
 }
 
+const TestSpec = struct { bitstream_offset: usize, marker: u8 };
+
+fn copyTestSpec(dst: *TestSpec, src: *const TestSpec) void {
+    dst.* = src.*;
+}
+
 test "sequence decode cache requires an exact self-delimiting description" {
-    const Spec = struct { bitstream_offset: usize, marker: u8 };
-    var cache: Cache(Spec) = .{};
+    var cache: Cache(TestSpec, copyTestSpec) = .{};
     const block = [_]u8{ 0xaa, 0xbb, 0xcc, 0x10, 0x20 };
-    cache.store(&block, 1, 7, .{ .bitstream_offset = 3, .marker = 42 });
+    const stored: TestSpec = .{ .bitstream_offset = 3, .marker = 42 };
+    cache.store(&block, 1, 7, &stored);
 
     const hit = cache.find(&block, 1, 7) orelse return error.TestUnexpectedResult;
     try std.testing.expectEqual(@as(usize, 2), hit.description_len);

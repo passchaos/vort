@@ -292,7 +292,7 @@ fn executeGeneric(comptime Support: type, block: []const u8, section: Support.Se
     if (literal_offset > section.regenerated_size) return error.CorruptFrame;
     try Support.copyLiterals(block, section, literal_offset, output, written, section.regenerated_size - literal_offset);
     if (continuation.retainsState()) {
-        frame_state.previous_tables = Support.tables(state.spec);
+        Support.snapshotTables(&frame_state.previous_tables, state.spec);
         frame_state.repeated_offsets = state.repeated_offsets;
     }
 }
