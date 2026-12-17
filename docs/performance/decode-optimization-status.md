@@ -6332,3 +6332,23 @@ prepared; candidate/libzstd geomean rises from 0.87497x to 0.90263x.
 Rejected branchless `ShiftingGroup` reads and the neutral
 normalized-count parser rewrite are retained.
 [Matrix summary, changes, provenance and rejected screens](zstd/decode-split-executor-20261217/README.md)
+
+### Zstd FSE table/parser and Huffman/raw hot-path slice
+
+A new incremental Zstd decode slice aligns the 256-state FSE builder
+with libzstd's byte-spread/ascending-pass construction, adds a 32-bit
+normalized-count parser with exact truncation/corruption accounting,
+reduces the four-stream Huffman reservoir output pointers, and adds a
+single 16-byte raw match move for short matches. On the 144-row paired
+matrix (16 reports/row, reference-normalized against libzstd 1.6.0),
+throughput improves **1.01045x** geomean (+1.05%); a supplementary
+144-row robust run gives **1.00991x** (bootstrap 95% CI
+[1.00757x, 1.01227x]). Focused 6-8 visit screens show NCI 64 KiB L19
+1.0626x, SAO full L3 1.0441x, x-ray 64 KiB L19 1.0376x, x-ray full
+L19 1.0256x, Mozilla 1 MiB L19 1.0267x, and all weak-row controls
+neutral or positive. Candidate/libzstd geomean rises from 0.90221x to
+0.91164x. Rejected screens (raw cold outline, reservoir pointer
+representation, broad X2, branchless medium fields, wider wildcopy,
+local repeated offsets, generic small-table builder, and others) are
+retained with exact numbers.
+[Matrix summary, changes, provenance and rejected screens](zstd/decode-fse-hotpaths-20261218/README.md)

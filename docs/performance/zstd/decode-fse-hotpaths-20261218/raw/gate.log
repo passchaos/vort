@@ -1,0 +1,16 @@
+candidate commits: 737ecf9, 1edea7f, 2be1ed1
+base main commit: e0d08df0b0b6dc04d3c445e1e0817440a118a27b
+tested worktree: /home/passchaos/project-z/vort-zstd-integration-20261217
+tested tree commit: 2be1ed1 (perf(zstd): streamline Huffman and raw match hot paths)
+date: 2026-12-18 (Asia/Shanghai)
+zig: 0.16.0
+
+Focused validation (PASS):
+- zig fmt --check src/zstd.zig src/zstd/sequence/large/fse_table.zig src/zstd/sequence/normalized_counts.zig: PASS
+- git diff --check: PASS
+- 19 focused Zstd test filters: exit 0 for every filter; see
+  raw/focused-zstd-tests.log.
+
+Whole-build validation:
+- PENDING: taskset -c 1-6,9-14 zig build -j12 test check check-wasm --summary all
+  is running on candidate 2be1ed1; result to be appended when complete.
