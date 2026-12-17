@@ -1,0 +1,29 @@
+candidate commit: f0a8dc9378d417314bbcb435233a3003d7ed90af
+base commit: b0fe349
+date: 2026-12-17 (Asia/Shanghai)
+worktree: /home/passchaos/project-z/vort-zstd-integration-20261217
+zig: 0.16.0
+
+Focused validation (PASS):
+- zig fmt --check on all changed Zig files: PASS
+- git diff --check b0fe349..f0a8dc9: PASS
+- 29 focused Zstd test filters covering Huffman lookup/tree/streams, Generic bulk,
+  raw-mixed oracle, sequence decode cache/table snapshot, FSE builders, no-low
+  mapped kernels, source fused/linear/wrapped blocks, optional Huffman state,
+  reusable output and literal copy: exit 0 for every filter; see
+  raw/focused-zstd-tests.log.
+
+Whole-build validation:
+- taskset -c 1-6,9-14 zig build -j12 check check-wasm --summary all
+  exit 0; Build Summary: 569/569 steps succeeded; 254/254 tests passed.
+  Full log: raw/check-wasm.log.xz
+- taskset -c 1-6,9-14 zig build -j12 test check check-wasm -Doptimize=ReleaseSafe --summary all
+  NOT COMPLETED: stopped after >17 min compiling root tests.
+- zig build -j2 test check check-wasm (default Debug)
+  NOT COMPLETED: root vort-tests was still running at ~18 min when stopped for
+  handoff (historical full vort-tests runtime: 121m for 6288 tests).
+- Note: unfiltered `zig build test-zstd` does not link in this worktree because
+  the zstd_tests_mod build step omits the CRC runtime-dispatch objects
+  (vort_crc32c_sse42_update, vort_crc32_pclmul_update); this is a pre-existing
+  build-step configuration outside the changed files. Focused filtered runs and
+  the root test target include those objects.

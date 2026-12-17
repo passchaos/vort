@@ -1,0 +1,32 @@
+commit: f0a8dc9378d417314bbcb435233a3003d7ed90af
+command: taskset -c 1-6,9-14 zig build -j12 test-zstd -Dzstd-test-filter=<filter> --summary all
+exit=0 filter=Huffman lookup | Build Summary: 5/5 steps succeeded; 20/20 tests passed
+exit=0 filter=Generic bulk body and checked tail contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=raw mixed predefined compressed predefined sequence oracle | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=sequence decode cache requires | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd sequence table snapshot copies only compressed tables | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd small no-low mapped kernel | Build Summary: 5/5 steps succeeded; 12/12 tests passed
+exit=0 filter=Zstd linear FSE builder | Build Summary: 5/5 steps succeeded; 12/12 tests passed
+exit=0 filter=Zstd mapped FSE builder | Build Summary: 5/5 steps succeeded; 12/12 tests passed
+exit=0 filter=Zstd dominant 32-state mapped builder | Build Summary: 5/5 steps succeeded; 12/12 tests passed
+exit=0 filter=Zstd 256-state no-low mapped builder | Build Summary: 5/5 steps succeeded; 12/12 tests passed
+exit=0 filter=Zstd source fused linear block contracts | Build Summary: 5/5 steps succeeded; 14/14 tests passed
+exit=0 filter=Zstd source Huffman tree preparation contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd source Huffman literal execution contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd source compressed block execution contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd source frame execution contracts | Build Summary: 5/5 steps succeeded; 14/14 tests passed
+exit=0 filter=Zstd source sequence metadata contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd source sequence reverse execution contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd optional Huffman state | Build Summary: 5/5 steps succeeded; 15/15 tests passed
+exit=0 filter=Zstd in-place and disjoint decoders reuse Huffman trees for treeless literals | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd predefined sequence mode spec leaves FSE arrays unread | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd source frame decode API contracts | Build Summary: 5/5 steps succeeded; 14/14 tests passed
+exit=0 filter=Zstd source stream cursor contracts | Build Summary: 5/5 steps succeeded; 14/14 tests passed
+exit=0 filter=Zstd frame reusable output limit contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd in-place frame decode contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd source fused wrapped block contracts | Build Summary: 5/5 steps succeeded; 14/14 tests passed
+exit=0 filter=Zstd source frame and block layout contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd source literal stream execution contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd exact short literal copy | Build Summary: 5/5 steps succeeded; 12/12 tests passed
+exit=0 filter=shifting sequence field groups | Build Summary: 5/5 steps succeeded; 12/12 tests passed
+overall_exit=0

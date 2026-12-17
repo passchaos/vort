@@ -1,0 +1,25 @@
+0 mozilla.1048576.3.cold ok
+0 mozilla.1048576.3.prepared ok
+0 mozilla.1048576.19.cold ok
+0 sao.full.3.cold ok
+0 nci.65536.19.cold ok
+0 x-ray.65536.3.prepared ok
+0 dickens.1048576.3.prepared ok
+0 mr.65536.19.cold ok
+1 mr.65536.19.cold ok
+1 dickens.1048576.3.prepared ok
+1 x-ray.65536.3.prepared ok
+1 nci.65536.19.cold ok
+1 sao.full.3.cold ok
+1 mozilla.1048576.19.cold ok
+1 mozilla.1048576.3.prepared ok
+1 mozilla.1048576.3.cold ok
+dickens.1048576.3.prepared       ahead/base=1.0062 (v 64017510->63623492)
+mozilla.1048576.19.cold          ahead/base=0.9831 (v 26342210->26794241)
+mozilla.1048576.3.cold           ahead/base=0.9852 (v 20716335->21027622)
+mozilla.1048576.3.prepared       ahead/base=0.9868 (v 20639928->20915707)
+mr.65536.19.cold                 ahead/base=0.9843 (v 16878075->17147354)
+nci.65536.19.cold                ahead/base=0.9655 (v 10451578->10824718)
+sao.full.3.cold                  ahead/base=0.9926 (v 34727748->34985654)
+x-ray.65536.3.prepared           ahead/base=1.0047 (v 9651683->9606396)
+GEOMEAN 0.98849

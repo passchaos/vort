@@ -6295,3 +6295,24 @@ copy reaches 1.00757x. Five and six rows fall below 0.98x.
 Both patches and the exact callback, workspace and throughput
 records are retained for future whole-loop experiments.
 [Paired experiments and replay](decode/zstd-source-huffman-fixed-groups-20261213/README.md)
+
+### Zstd libzstd-aligned decoder setup and fast loops
+
+Five libzstd-aligned changes land on the integrated Zstd decoder branch:
+the Huffman entry layout and four-stream reservoir loop, linear
+direct-weight Huffman tree parsing without optional-tree zeroing,
+branchless two-pass FSE symbol spreading, active-state sequence-table
+and Huffman-state copies instead of 12 KiB snapshots, and wider Huffman
+lookup range fills. On the 144-row paired single-core whole-frame matrix
+against main `b0fe349`, throughput improves **1.06034x** geomean with
+**zero rows below 0.98x** (worst 0.99626x, best 1.24463x); SAO full L3
+improves 1.2184x–1.2446x and Mozilla 1 MiB L3 improves 1.1003x–1.1038x.
+The candidate/libzstd paired geomean moves from 0.82834x to 0.87591x,
+still short of libzstd overall; x-ray 64 KiB L3 prepared reaches 0.9973x.
+Rejected screens (Wide ShiftingGroup, threshold normalized-count parser,
+inline literal copies, inline match append, and wildcopy Generic/raw-mixed
+appends that violated the guarded-output suffix contract) are retained
+with exact numbers. Validation: `check check-wasm` passed (`569/569` steps,
+`254/254` tests), 29 focused Zstd test filters passed, and the full root
+`test` gate was not completed (121-minute historical `vort-tests` runtime).
+[Matrix summary, commits, provenance and rejected screens](zstd/decode-libzstd-aligned-20261217/README.md)
