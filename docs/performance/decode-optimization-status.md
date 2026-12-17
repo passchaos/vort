@@ -4,6 +4,18 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd FSE spread prefixes, Medium and four-stream decoding, 2026-12-17
+
+On source `f835b31`, the prefix-table and Medium combination reaches 1.2484×
+main on NCI 64 KiB L19 cold across two qualified physical cores. Adding staged
+Huffman decoding and the Generic/Wide sequence paths reaches 1.2093× main
+on SAO full L3 prepared across two qualified cores. The latter 144-row screen
+reaches 1.013675× main, or 84.15% of its co-timed default-ASM libzstd 1.6.0
+throughput. Twenty rows fall below 0.98× and 293 of 576 child reports exceed
+1% SMT sibling activity. The candidates remain experimental. Mozilla 1 MiB L3
+cold is 70.92% of libzstd. The Dense sequence loop accounts for 38.99–40.15%
+of the sampled candidate ELF periods on that wire. [Samples and replay](decode/zstd-fse-spread-prefix-20261217/README.md)
+
 ## Zstd bounded cache admission incomplete pilot, 2026-12-17
 
 The [admission evidence](decode/zstd-cache-admission-20261217/README.md)
