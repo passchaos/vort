@@ -17476,30 +17476,18 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
         const ll_entry = spec.literal_fse.entryUnchecked(ll_state);
         const of_entry = spec.offset_fse.entryUnchecked(of_state);
         const ml_entry = spec.match_fse.entryUnchecked(ml_state);
-        const literal_base_value = @as(usize, ll_entry.base);
-        const offset_base_value = @as(usize, of_entry.base);
-        const match_base_value = @as(usize, ml_entry.base);
+        remaining -= 1;
         const ll_additional_bits = ll_entry.additional_bits;
         const of_additional_bits = of_entry.additional_bits;
         const ml_additional_bits = ml_entry.additional_bits;
-        const ll_state_bits = ll_entry.state_bits;
-        const of_state_bits = of_entry.state_bits;
-        const ml_state_bits = ml_entry.state_bits;
-        const ll_next_state = @as(usize, ll_entry.next_state);
-        const of_next_state = @as(usize, of_entry.next_state);
-        const ml_next_state = @as(usize, ml_entry.next_state);
-        remaining -= 1;
         const transition_bits: u8 = if (remaining == 0)
             0
         else
-            ll_state_bits + ml_state_bits + of_state_bits;
+            ll_entry.state_bits + ml_entry.state_bits + of_entry.state_bits;
         const total_bits: u8 = of_additional_bits + ml_additional_bits +
             ll_additional_bits + transition_bits;
         const fields_are_grouped = total_bits <= 56 and reader.remaining_bits >= 64;
         if (builtin.is_test and fields_are_grouped) test_atomic_counter.add(&test_split_huffman_field_group_hits, 1);
-        // Keep the grouped and ungrouped field reads in one branch each. The
-        // shifting group removes the running consumed-position dependency from
-        // every extraction; the whole group is committed before the copies.
         var offset_extra: usize = undefined;
         var match_extra: usize = undefined;
         var literal_extra: usize = undefined;
@@ -17510,10 +17498,10 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
             match_extra = group.read(ml_additional_bits);
             literal_extra = group.read(ll_additional_bits);
             if (remaining != 0) {
-                const transitions = sequence_transition_group.read(&group, ll_state_bits, ml_state_bits, of_state_bits);
-                ll_state = ll_next_state + transitions[0];
-                ml_state = ml_next_state + transitions[1];
-                of_state = of_next_state + transitions[2];
+                const transitions = sequence_transition_group.read(&group, ll_entry.state_bits, ml_entry.state_bits, of_entry.state_bits);
+                ll_state = @as(usize, ll_entry.next_state) + transitions[0];
+                ml_state = @as(usize, ml_entry.next_state) + transitions[1];
+                of_state = @as(usize, of_entry.next_state) + transitions[2];
             }
         } else {
             const ungrouped = try readUngroupedSequenceFields(
@@ -17521,23 +17509,23 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
                 of_additional_bits,
                 ml_additional_bits,
                 ll_additional_bits,
-                ll_state_bits,
-                ml_state_bits,
-                of_state_bits,
+                ll_entry.state_bits,
+                ml_entry.state_bits,
+                of_entry.state_bits,
                 remaining != 0,
             );
             offset_extra = ungrouped.offset_extra;
             match_extra = ungrouped.match_extra;
             literal_extra = ungrouped.literal_extra;
-            ll_state = ll_next_state + ungrouped.ll_state_delta;
-            ml_state = ml_next_state + ungrouped.ml_state_delta;
-            of_state = of_next_state + ungrouped.of_state_delta;
+            ll_state = @as(usize, ll_entry.next_state) + ungrouped.ll_state_delta;
+            ml_state = @as(usize, ml_entry.next_state) + ungrouped.ml_state_delta;
+            of_state = @as(usize, of_entry.next_state) + ungrouped.of_state_delta;
         }
         if (remaining == 0) try reader.expectEnd();
-        const match_len = match_base_value + match_extra;
-        const literal_len = literal_base_value + literal_extra;
+        const match_len = @as(usize, ml_entry.base) + match_extra;
+        const literal_len = @as(usize, ll_entry.base) + literal_extra;
         const match_offset = try resolveSequenceOffset(
-            offset_base_value,
+            @as(usize, of_entry.base),
             of_additional_bits,
             offset_extra,
             literal_len,
