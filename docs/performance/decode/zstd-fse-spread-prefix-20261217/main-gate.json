@@ -1,0 +1,13 @@
+{
+  "source_at_launch": "f835b31293cdeb8b72f772e9792d9fac6e775a9e",
+  "source_at_terminal": "f835b31293cdeb8b72f772e9792d9fac6e775a9e",
+  "scope": "Production main. The experimental overlay checks are separate.",
+  "command": "taskset -c 4,12 zig build -j1 test check check-wasm --summary all",
+  "returncode": 0,
+  "session_id": 27235,
+  "receipt_chunk": "61fb97",
+  "summary": "Build Summary: 573/573 steps succeeded; 6535/6537 tests passed (2 skipped)",
+  "log_sha256": "fea5bf5d0b905343737af9fd37e0f9dc38f9275ae54ee9bbe1a776cd507b711e",
+  "log_bytes": 255318,
+  "checked_at": "2026-12-17T14:18:25.421996+08:00"
+}

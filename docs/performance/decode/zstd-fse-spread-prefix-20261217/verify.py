@@ -18,8 +18,8 @@ def verify_scope(archive, epoch, count, roles_per_visit, fixtures, identities):
         return json.load(archive.extractfile(f"{epoch}/{name}"))
 
     ledger = read("runs.json")
-    variant = {"screen": "variant", "medium": "combined", "full": "combined", "sao-full": "sao"}[epoch]
-    probes = (identities["base"], identities[variant])
+    variant = {"screen": "variant", "medium": "combined", "full": "combined", "sao-full": "sao", "short-screen": "short"}[epoch]
+    probes = (identities["portable" if epoch == "short-screen" else "base"], identities[variant])
     assert set(ledger["identities"].values()) == {*probes, identities["reference"]}
     assert (ledger["cpu"], ledger["sibling"]) == (15, 7)
     rows = defaultdict(list)
@@ -51,6 +51,8 @@ def verify_scope(archive, epoch, count, roles_per_visit, fixtures, identities):
         assert data["rounds"] == 6 and data["warmup"] == 2
         if roles_per_visit == 2:
             iterations = {"65536": 100, "1048576": 12, "full": 1}[size]
+        elif epoch == "short-screen":
+            iterations = {"65536": 300, "1048576": 64, "full": 4}[size]
         else:
             iterations = {"65536": 200, "1048576": 12, "full": 2}[size]
         assert data["iterations"] == iterations
@@ -92,8 +94,9 @@ def verify_scope(archive, epoch, count, roles_per_visit, fixtures, identities):
 
 def verify_counters(archive, fixtures, identities, epoch):
     scopes = defaultdict(lambda: defaultdict(list))
-    roles = {"base", "variant", "combined"} if epoch == "pmu" else {"base", "sao"}
-    rows = 6 if epoch == "pmu" else 4
+    roles, rows = {"pmu": ({"base", "variant", "combined"}, 6),
+                   "sao-pmu": ({"base", "sao"}, 4),
+                   "short-pmu": ({"portable", "short"}, 8)}[epoch]
     names = [n for n in archive.getnames() if n.startswith(epoch + "/") and n.endswith(".json")]
     assert len(set(names)) == len(names) == 2 * rows * len(roles)
     for name in names:
