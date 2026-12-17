@@ -1,15 +1,17 @@
 # Zstd decoder: libzstd-aligned setup and fast loops, 2026-12-17
 
-Decision: **ACCEPTED**. The candidate is integration branch commit
-`f0a8dc9378d417314bbcb435233a3003d7ed90af` rebased on main
-`b0fe349`. It contains the earlier decode-integration commits plus five
-libzstd-aligned improvements made in this round:
+Decision: **ACCEPTED**. The candidate is main commit
+`1ed3e1b1ea1d2cfaf7eaf9631c067438ea9d8cb1` (rebased onto main
+`7d1a607` from `b0fe349`; its code tree is identical to the benchmarked
+integration commit `f0a8dc9`). It contains the earlier
+decode-integration commits plus five libzstd-aligned improvements made
+in this round:
 
-- `5b3701b` match libzstd Huffman entry layout in fast loop
-- `8efed0d` avoid zeroing and sort-building Huffman trees
-- `871d882` spread FSE symbols in a branchless second pass
-- `c0a3a80` avoid full sequence table and Huffman state copies
-- `f0a8dc9` widen Huffman lookup range fills
+- `290cb0b` match libzstd Huffman entry layout in fast loop
+- `380a969` avoid zeroing and sort-building Huffman trees
+- `800c963` spread FSE symbols in a branchless second pass
+- `baf057f` avoid full sequence table and Huffman state copies
+- `1ed3e1b` widen Huffman lookup range fills
 
 ## Whole-frame matrix
 
@@ -87,25 +89,25 @@ Representative rows:
 
 ## Changes aligned with libzstd
 
-1. **Huffman fast loop layout (`5b3701b`).** `CompleteEntry` now stores
+1. **Huffman fast loop layout (`290cb0b`).** `CompleteEntry` now stores
    `nbBits` in the low byte and the symbol in the high byte, matching
    libzstd's `HUF_DEltX1`. The four-stream reservoir loop loads one 16-bit
    entry, stores the high byte directly, and shifts the reservoir by the
    low byte, eliminating a per-symbol shift and reducing output-pointer
    spills. Quick paired screen: **+1.52%** geomean, SAO full L3 +5.04%,
    x-ray 64 KiB L3 prepared +9.08%, NCI 64 KiB L19 +0.67%.
-2. **Huffman tree parse (`8efed0d`).** `parseLiteralsSection` no longer
+2. **Huffman tree parse (`380a969`).** `parseLiteralsSection` no longer
    zeroes a 1026-byte optional `StdZstdHuffmanTree` on every block, and
    direct-weight headers use the linear canonical builder instead of
    Zig std's sort-based tree builder. Quick paired screen: **+1.42%**
    geomean, all 10 rows positive; Mozilla 1 MiB L3 cold/prepared
    +2.25%/+3.57%.
-3. **FSE table spread (`871d882`).** Small no-low tables and mapped
+3. **FSE table spread (`800c963`).** Small no-low tables and mapped
    builders materialize symbol runs with 8-byte stores and spread them
    in a branchless two-pass loop (like libzstd's two-stage FSE table
    build) instead of a variable-trip nested loop. Quick paired screen:
    **+0.88%** geomean; Mozilla L3 prepared +2.24%, SAO full L3 +1.73%.
-4. **Sequence-table and Huffman-state copies (`c0a3a80`).** Repeat-mode
+4. **Sequence-table and Huffman-state copies (`baf057f`).** Repeat-mode
    resolution is in place and copies only active states; table snapshots
    copy only active entries and avoid zeroing unused tails; the sequence
    decode cache stores active tables only; raw-mixed and generic-bulk
@@ -114,7 +116,7 @@ Representative rows:
    table copies (and the 5 KiB state copies). Quick paired screen:
    **+1.13%** geomean, all 8 rows positive; NCI 64 KiB L19 +2.69%,
    Mozilla 1 MiB L3 +1.37%/+1.47%.
-5. **Huffman lookup fill width (`f0a8dc9`).** Complete-table range fills
+5. **Huffman lookup fill width (`1ed3e1b`).** Complete-table range fills
    use 32/16-entry vector stores instead of 8-entry loops. Quick paired
    screen against the Huffman-layout candidate: **+0.40%** geomean;
    SAO full L3 +0.90%, NCI 64 KiB L19 +1.46%.
@@ -145,7 +147,8 @@ Logs for every screen are retained under `raw/logs/`.
 
 ## Verification
 
-Focused validation on `f0a8dc9`:
+Focused validation on the benchmarked candidate tree (`f0a8dc9`,
+identical code tree to final main commit `1ed3e1b`):
 
 - `zig fmt --check` on all changed Zig files and `git diff --check
   b0fe349..f0a8dc9`: passed.
