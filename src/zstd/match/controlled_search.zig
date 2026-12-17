@@ -5,6 +5,9 @@ pub const Record = source_mod.Record;
 pub const Source = source_mod.Source;
 pub const Parameters = source_mod.Parameters;
 const Match = source_mod.Match;
+const match_length = @import("match_length.zig");
+const matchAt = match_length.matchAt;
+const matchAtLinear = match_length.matchAtLinear;
 const minimum_match = 3;
 const hash_size = 1 << 15;
 const prefix_sample_limit = 65536;
@@ -189,7 +192,7 @@ fn findBest(index: Index, source: Source, position: usize, literal_len: usize, r
     for (repeatDistances(reps, literal_len)) |distance| {
         if (distance == 0 or distance > absolute or distance > source.window_len) continue;
         if (!work.probe(true)) break;
-        const candidate = matchAt(source, position, absolute - distance);
+        const candidate = matchAtLinear(source, position, absolute - distance);
         consider(candidate, &best, &best_price, literal_len, reps);
     }
     var cursor = Cursor.init(index, source, position);
@@ -197,7 +200,7 @@ fn findBest(index: Index, source: Source, position: usize, literal_len: usize, r
         const candidate_position = cursor.next(index, source) orelse break;
         _ = work.probe(false);
         if (absolute - candidate_position > source.window_len) continue;
-        const candidate = matchAt(source, position, candidate_position);
+        const candidate = matchAtLinear(source, position, candidate_position);
         consider(candidate, &best, &best_price, literal_len, reps);
     }
     return best;
@@ -475,93 +478,6 @@ fn matchExtraBits(length: usize) u32 {
 fn hash(source: Source, position: usize) usize {
     const word = @as(u32, source.byteAt(position)) | (@as(u32, source.byteAt(position + 1)) << 8) | (@as(u32, source.byteAt(position + 2)) << 16);
     return (word *% 2654435761) >> 17;
-}
-
-inline fn loadWord(bytes: []const u8, offset: usize) u64 {
-    return std.mem.readInt(u64, bytes[offset..][0..8], .little);
-}
-
-/// Exact vector extension across virtual span boundaries. Immutable lookahead
-/// verifies overlapping copies by the same recurrence as Source.match's oracle.
-fn matchAt(source: Source, position: usize, candidate: usize) Match {
-    const absolute = source.prefixLen() + position;
-    if (candidate >= absolute or absolute - candidate > source.window_len or source.block.len - position < minimum_match) return .{};
-    // One-shot blocks have no dictionary or prefix history, so every compared
-    // byte lives in the block and the span selection can be skipped.
-    if (source.dictionary.len == 0 and source.history.len == 0)
-        return matchAtBlock(source.block, position, candidate, absolute);
-    var length: usize = 0;
-    const maximum = source.block.len - position;
-    while (length < maximum) {
-        const at = candidate + length;
-        const span = if (at < source.dictionary.len) source.dictionary[at..] else if (at < source.prefixLen()) source.history[at - source.dictionary.len ..] else source.block[at - source.prefixLen() ..];
-        const limit = @min(span.len, maximum - length);
-        var offset: usize = 0;
-        // Most hash candidates match only a few bytes. Check one or two words
-        // before entering the 32-byte vector loop so short matches avoid the
-        // wider load and loop bookkeeping.
-        if (limit >= 8) {
-            const difference = loadWord(span, 0) ^ loadWord(source.block[position + length ..], 0);
-            if (difference != 0)
-                return finishMatch(length + (@as(usize, @ctz(difference)) >> 3), absolute - candidate);
-            offset = 8;
-            if (limit >= 16) {
-                const second = loadWord(span, 8) ^ loadWord(source.block[position + length ..], 8);
-                if (second != 0)
-                    return finishMatch(length + 8 + (@as(usize, @ctz(second)) >> 3), absolute - candidate);
-                offset = 16;
-            }
-        }
-        while (offset + 32 <= limit) : (offset += 32) {
-            const left: @Vector(32, u8) = span[offset..][0..32].*;
-            const right: @Vector(32, u8) = source.block[position + length + offset ..][0..32].*;
-            // A direct bool-vector bitcast lowers to vpcmpeqb/vpmovmskb/tzcnt;
-            // std.simd.firstTrue lowers to a portable iota/blend/min reduction.
-            const mismatches: u32 = @bitCast(left != right);
-            if (mismatches != 0)
-                return finishMatch(length + offset + @as(usize, @ctz(mismatches)), absolute - candidate);
-        }
-        while (offset < limit) : (offset += 1)
-            if (span[offset] != source.block[position + length + offset]) return finishMatch(length + offset, absolute - candidate);
-        length += limit;
-    }
-    return finishMatch(length, absolute - candidate);
-}
-
-fn matchAtBlock(block: []const u8, position: usize, candidate: usize, absolute: usize) Match {
-    var length: usize = 0;
-    const maximum = block.len - position;
-    while (length < maximum) {
-        const limit = maximum - length;
-        var offset: usize = 0;
-        if (limit >= 8) {
-            const difference = loadWord(block, candidate + length) ^ loadWord(block, position + length);
-            if (difference != 0)
-                return finishMatch(length + (@as(usize, @ctz(difference)) >> 3), absolute - candidate);
-            offset = 8;
-            if (limit >= 16) {
-                const second = loadWord(block, candidate + length + 8) ^ loadWord(block, position + length + 8);
-                if (second != 0)
-                    return finishMatch(length + 8 + (@as(usize, @ctz(second)) >> 3), absolute - candidate);
-                offset = 16;
-            }
-        }
-        while (offset + 32 <= limit) : (offset += 32) {
-            const left: @Vector(32, u8) = block[candidate + length + offset ..][0..32].*;
-            const right: @Vector(32, u8) = block[position + length + offset ..][0..32].*;
-            const mismatches: u32 = @bitCast(left != right);
-            if (mismatches != 0)
-                return finishMatch(length + offset + @as(usize, @ctz(mismatches)), absolute - candidate);
-        }
-        while (offset < limit) : (offset += 1)
-            if (block[candidate + length + offset] != block[position + length + offset]) return finishMatch(length + offset, absolute - candidate);
-        length += limit;
-    }
-    return finishMatch(length, absolute - candidate);
-}
-
-fn finishMatch(length: usize, distance: usize) Match {
-    return if (length >= minimum_match) .{ .length = length, .distance = distance } else .{};
 }
 
 fn accountMatch(profile: ?*controls.Profile, length: usize) void {
