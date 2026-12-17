@@ -14153,6 +14153,7 @@ inline fn decodeFourStreamHuffmanReservoirImpl(
     lookup: *const CompleteHuffmanLiteralLookup,
     dest: []u8,
 ) void {
+    std.debug.assert(width != 0 and width <= CompleteHuffmanLiteralLookup.bit_width);
     var output_positions = positions.*;
     var reservoirs = [4]huffman_reservoir.Reservoir{
         huffman_reservoir.Reservoir.init(readers[0]) orelse unreachable,
@@ -14165,34 +14166,6 @@ inline fn decodeFourStreamHuffmanReservoirImpl(
         .initial_eight = width <= 7 and ends[3] - output_positions[3] >= 8 and reservoirs[0].canDecodeEight(width) and reservoirs[1].canDecodeEight(width) and reservoirs[2].canDecodeEight(width) and reservoirs[3].canDecodeEight(width),
         .initial_five = ends[3] - output_positions[3] >= 5 and reservoirs[0].canDecodeFive(width) and reservoirs[1].canDecodeFive(width) and reservoirs[2].canDecodeFive(width) and reservoirs[3].canDecodeFive(width),
     } });
-    if (width <= 7) {
-        while (true) {
-            const eight_input = @min(
-                @min(reservoirs[0].byte_offset, reservoirs[1].byte_offset),
-                @min(reservoirs[2].byte_offset, reservoirs[3].byte_offset),
-            );
-            const eight_iterations = @min((ends[3] - output_positions[3]) / 8, eight_input / 7);
-            if (eight_iterations == 0) break;
-            const eight_limit = output_positions[3] + eight_iterations * 8;
-            while (output_positions[3] < eight_limit) {
-                if (comptime decode_coverage.enabled) decode_coverage.emit(.batch_eight);
-                for (0..4) |stream_index| {
-                    var decoded: [8]u8 = undefined;
-                    inline for (0..8) |symbol_index| {
-                        const prefix = reservoirs[stream_index].peek(CompleteHuffmanLiteralLookup.bit_width);
-                        const entry = lookup.lookupAssumeComplete(prefix);
-                        decoded[symbol_index] = entry.symbol;
-                        reservoirs[stream_index].consume(entry.bit_count);
-                    }
-                    dest[output_positions[stream_index]..][0..8].* = decoded;
-                }
-                inline for (0..4) |stream_index| {
-                    reservoirs[stream_index].reload();
-                    output_positions[stream_index] += 8;
-                }
-            }
-        }
-    }
     while (true) {
         const five_input = @min(
             @min(reservoirs[0].byte_offset, reservoirs[1].byte_offset),
