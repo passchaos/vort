@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-16T23:20:18.360Z",
+  "session_id": 65441,
+  "launch_receipt": {
+    "chunk_id": "37a2a6",
+    "wall_time_seconds": 1.001462491,
+    "session_id": 65441,
+    "original_token_count": 0,
+    "output": ""
+  },
+  "command": "taskset -c 1-6,9-14 zig build -j2 test check check-wasm --summary all",
+  "cwd": "/home/passchaos/project-z/vort",
+  "source_head": "48768f4f32da87de639a21752e5bd67151bf1ee4",
+  "source": "original parent custom_tool_call_output, ordinal 4689"
+}

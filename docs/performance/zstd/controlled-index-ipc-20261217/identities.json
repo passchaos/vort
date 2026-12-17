@@ -1,0 +1,231 @@
+{
+  "vort_base": "da6695f89a8103bd1e9b9737a2240d63c4e79f5d",
+  "boltha_frozen_revision": "de35c68a92f94cd8ed60b8da0a4a86ae2a20ecdc",
+  "fbz_revision": "8604272b548cbc0f570b34a9bd7e26246856e2ee",
+  "zig_version": "0.16.0",
+  "build": "ReleaseFast/native/libc; existing huffman_x2.o; reused cache",
+  "benchmark_cpu": 15,
+  "benchmark_iterations": 1024,
+  "trials": 5,
+  "warmup_writes_per_process": 256,
+  "timing_scope": "complete Arrow IPC stream writes, warmed output capacity; startup/build excluded",
+  "target_gate": 1.2,
+  "control_gate": 0.98,
+  "background_load": "root IPC feature repair compile/test pinned CPU1..6,9..14; this build CPU7,8; benchmark CPU15",
+  "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.35",
+  "vort_before_revision": "da6695f89a8103bd1e9b9737a2240d63c4e79f5d",
+  "vort_before_git_status": "",
+  "extra_records_differential_cases": 1920,
+  "huffman_object": {
+    "path": "/tmp/boltha-ipc-lz4-fast.a1yj4C/final/huffman_x2.o",
+    "sha256": "1e07b6aff90dc6498853262c4bbe00e858b97576335fcf91f521104feeafcc14"
+  },
+  "harness": {
+    "path": "/tmp/boltha-ipc-index-stride-screen-20261217/harness/boltha.zig",
+    "sha256": "20d790b5d31c60282ed7e251824cb25c68dcd18ce25c40bd484cd45907360b08"
+  },
+  "background_fullgate_cpu_affinity": "PID2331474 CPU1-6,9-14; no CPU7 or15",
+  "benchmark_cpu_thread_siblings": "7,15",
+  "candidate": "B: candidate A plus direct acceleration-stride current-block build",
+  "candidate_a_evidence": "/tmp/boltha-ipc-index-screen-20261217",
+  "candidate_a_patch_sha256": "791e72d19244be837b8cfe69be8b90abd84cdb79777aa613a33133f0b5489a6b",
+  "candidate_b_patch_sha256": "8af2fb1f577f08e242af3c8b9e122c3b8b3f81ffa32a9b6a6a609a1d16974091",
+  "candidate_b_versus_a_patch_sha256": "0e7cc7ac389f6b60c5af8ac948132b760f8f501cd04fbf653beea7b3515da80b",
+  "vort_worktree": "/home/passchaos/project-z/vort-ipc-zstd-index-stride-20261217",
+  "baseline_and_candidate_source_manifest_difference": [
+    "f902172b5c0431e6e5c81247d527987111bd49551595b76a0adfa8599ed3167b  zstd/match/controlled_search.zig",
+    "419d540f6a4f21d9d9ab69dfb0b6481fd86720b68809bf9f99efafc9e5390770  zstd/match/controlled_search_tests.zig"
+  ],
+  "proof": "Original builds hash exactly positions 0, acceleration, 2*acceleration, ... while position+3<=len. The stride loop enumerates that same ordered set. Validated block.len and acceleration <=131072 bound the final increment by262144 and the lookahead by262147; no usize overflow even on wasm32.",
+  "build_terminal_status": {
+    "session": 1505,
+    "exit_code": 0
+  },
+  "before_binary": {
+    "sha256": "9cc12144e5468500d42ebaa3aa28e629ad006921a3c37291ed67034155aa951f",
+    "size": 19798456
+  },
+  "after_binary": {
+    "sha256": "55740373e01505b75862d97ee4f21d0368dd697295c2a5b28f64f0d71607982b",
+    "size": 19794600
+  },
+  "benchmark_terminal_status": {
+    "session": 42750,
+    "exit_code": 0
+  },
+  "primary_ipc_gate": "pass; conditional public level controls required before screen acceptance",
+  "controls_build_terminal_status": {
+    "session": 94549,
+    "exit_code": 0
+  },
+  "controls_before_binary": {
+    "sha256": "3ff1b0870d538595b7728fa7dcf232df02febd422bf14650a33db27aa72551fe",
+    "size": 10558200
+  },
+  "controls_after_binary": {
+    "sha256": "e39e75c39add8ab5667acb48d79f1de276e862a4248fc9d82d8ec9692157a0db",
+    "size": 10554448
+  },
+  "controls_benchmark_terminal_status": {
+    "session": 25459,
+    "exit_code": 0
+  },
+  "controls_verification": "12 rows: exact wire cmp, Vort logical decode, independent zstd CLI full decode, all exit0",
+  "finished_asia_shanghai": "2026-12-17T07:17:13.308475+08:00",
+  "screen_decision": "pass bounded IPC screen; parent final gate and commit still required",
+  "candidate_a_preservation_final": "all retained artifact hashes match; A worktree source bytes unchanged",
+  "index_requested_heap_scope": {
+    "scope": "IndexScratch retained requested heap at successful plan return, sum of four ArrayList capacities times element size",
+    "method": "actual runtime capacity snapshots, libc allocator; records/input/encoder and allocator metadata outside scope",
+    "cold_no_prefix_prefix_head_cap": {
+      "before": 49184,
+      "after": 0,
+      "element_bytes": 4,
+      "saved_requested_bytes": 196736
+    },
+    "prefixed_to_no_prefix_reuse": "allocated prefix head capacity49184 retained; requested heap unchanged, items length becomes0 in B",
+    "cases": [
+      {
+        "phase": "cold_no_prefix",
+        "block_len": 3,
+        "before_requested_heap_bytes": 393616,
+        "after_requested_heap_bytes": 196880,
+        "saved_bytes": 196736,
+        "saved_percent": 49.98170806064794,
+        "before_prefix_head_capacity": 49184,
+        "after_prefix_head_capacity": 0,
+        "before_prefix_head_length": 32768,
+        "after_prefix_head_length": 0
+      },
+      {
+        "phase": "cold_no_prefix",
+        "block_len": 128,
+        "before_requested_heap_bytes": 394368,
+        "after_requested_heap_bytes": 197632,
+        "saved_bytes": 196736,
+        "saved_percent": 49.88640051931191,
+        "before_prefix_head_capacity": 49184,
+        "after_prefix_head_capacity": 0,
+        "before_prefix_head_length": 32768,
+        "after_prefix_head_length": 0
+      },
+      {
+        "phase": "cold_no_prefix",
+        "block_len": 4096,
+        "before_requested_heap_bytes": 418176,
+        "after_requested_heap_bytes": 221440,
+        "saved_bytes": 196736,
+        "saved_percent": 47.0462197734925,
+        "before_prefix_head_capacity": 49184,
+        "after_prefix_head_capacity": 0,
+        "before_prefix_head_length": 32768,
+        "after_prefix_head_length": 0
+      },
+      {
+        "phase": "cold_no_prefix",
+        "block_len": 65536,
+        "before_requested_heap_bytes": 786816,
+        "after_requested_heap_bytes": 590080,
+        "saved_bytes": 196736,
+        "saved_percent": 25.00406702456483,
+        "before_prefix_head_capacity": 49184,
+        "after_prefix_head_capacity": 0,
+        "before_prefix_head_length": 32768,
+        "after_prefix_head_length": 0
+      },
+      {
+        "phase": "cold_no_prefix",
+        "block_len": 131072,
+        "before_requested_heap_bytes": 1180032,
+        "after_requested_heap_bytes": 983296,
+        "saved_bytes": 196736,
+        "saved_percent": 16.672090248400043,
+        "before_prefix_head_capacity": 49184,
+        "after_prefix_head_capacity": 0,
+        "before_prefix_head_length": 32768,
+        "after_prefix_head_length": 0
+      },
+      {
+        "phase": "cold_prefixed",
+        "block_len": 128,
+        "before_requested_heap_bytes": 397568,
+        "after_requested_heap_bytes": 397568,
+        "saved_bytes": 0,
+        "saved_percent": 0.0,
+        "before_prefix_head_capacity": 49184,
+        "after_prefix_head_capacity": 49184,
+        "before_prefix_head_length": 32768,
+        "after_prefix_head_length": 32768
+      },
+      {
+        "phase": "reuse_no_prefix",
+        "block_len": 128,
+        "before_requested_heap_bytes": 397568,
+        "after_requested_heap_bytes": 397568,
+        "saved_bytes": 0,
+        "saved_percent": 0.0,
+        "before_prefix_head_capacity": 49184,
+        "after_prefix_head_capacity": 49184,
+        "before_prefix_head_length": 32768,
+        "after_prefix_head_length": 0
+      },
+      {
+        "phase": "cold_prefixed",
+        "block_len": 4096,
+        "before_requested_heap_bytes": 421376,
+        "after_requested_heap_bytes": 421376,
+        "saved_bytes": 0,
+        "saved_percent": 0.0,
+        "before_prefix_head_capacity": 49184,
+        "after_prefix_head_capacity": 49184,
+        "before_prefix_head_length": 32768,
+        "after_prefix_head_length": 32768
+      },
+      {
+        "phase": "reuse_no_prefix",
+        "block_len": 4096,
+        "before_requested_heap_bytes": 421376,
+        "after_requested_heap_bytes": 421376,
+        "saved_bytes": 0,
+        "saved_percent": 0.0,
+        "before_prefix_head_capacity": 49184,
+        "after_prefix_head_capacity": 49184,
+        "before_prefix_head_length": 32768,
+        "after_prefix_head_length": 0
+      }
+    ],
+    "build_terminal_status": {
+      "session": 65864,
+      "exit_code": 0
+    },
+    "probe_terminal_status": {
+      "exit_code": 0
+    }
+  },
+  "actual_text_section": {
+    "before_bytes": 2565533,
+    "after_bytes": 2565133,
+    "delta_bytes": -400,
+    "delta_percent": -0.015591302080308459
+  },
+  "cached_wire_reference": {
+    "path": "/tmp/boltha-ipc-zstd-round-20261217/boltha-current",
+    "sha256": "f8367b8bdb69a0ee7efc161fa84bca7d77b711215494d46878a71e93b9ce9eca",
+    "scope": "emit and wire cmp only; never used in any timed before sample"
+  },
+  "source_freeze": {
+    "src/zstd/match/controlled_search.zig": "f902172b5c0431e6e5c81247d527987111bd49551595b76a0adfa8599ed3167b",
+    "src/zstd/match/controlled_search_tests.zig": "419d540f6a4f21d9d9ab69dfb0b6481fd86720b68809bf9f99efafc9e5390770"
+  },
+  "weak_control_disclosure": {
+    "row": "text.l1",
+    "paired_geomean": 0.9828375924658179,
+    "median_time_ratio": 0.9771312224369709,
+    "worst_pair": 0.9532798633609946,
+    "paired_95_ci": [
+      0.9587748716782398,
+      1.0075042240866947
+    ],
+    "note": "passes predeclared geomean>=0.98; median is below0.98 and uncertainty is retained for parent integration review"
+  }
+}

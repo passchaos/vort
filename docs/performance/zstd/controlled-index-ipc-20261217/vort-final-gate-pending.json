@@ -1,0 +1,14 @@
+{
+  "gate": "Vort test/check/check-wasm",
+  "session_id": 65441,
+  "status": "pending",
+  "exit_code": null,
+  "terminal_receipt": null,
+  "source": "parent task; archive worker does not poll this gate",
+  "completion_owner": "parent",
+  "required_final_evidence": [
+    "actual terminal execution-completion receipt and direct tool chunk",
+    "final build summary and exact command",
+    "updated README status and regenerated checksums"
+  ]
+}

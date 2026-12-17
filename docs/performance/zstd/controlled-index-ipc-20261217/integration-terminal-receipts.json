@@ -1,0 +1,23 @@
+[
+  {
+    "timestamp": "2026-12-17T01:06:48.532Z",
+    "session_id": 45610,
+    "exit_code": 0,
+    "direct_tool_exit_code": 0,
+    "direct_tool_chunk_id": "56ffa7"
+  },
+  {
+    "timestamp": "2026-12-17T01:06:49.962Z",
+    "session_id": 90410,
+    "exit_code": 0,
+    "direct_tool_exit_code": 0,
+    "direct_tool_chunk_id": "1a3fbb"
+  },
+  {
+    "timestamp": "2026-12-17T01:09:05.946Z",
+    "session_id": 39309,
+    "exit_code": 0,
+    "direct_tool_exit_code": 0,
+    "direct_tool_chunk_id": "347913"
+  }
+]

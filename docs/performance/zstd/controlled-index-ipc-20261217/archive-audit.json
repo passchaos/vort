@@ -1,0 +1,34 @@
+{
+  "origins": {
+    "original_artifacts": 13,
+    "byte_preserving_gzip": 2
+  },
+  "structure": {
+    "markdown_links": 3,
+    "syntax_checked_scripts": 1,
+    "patch_syntax_checks": 4
+  },
+  "vort_gate": {
+    "session_id": 65441,
+    "status": "pending",
+    "live_query_performed": false
+  },
+  "canonical_copies_checked": 8,
+  "checksums": 20,
+  "final_archive_validation": {
+    "exit_code": 0,
+    "chunk_id": "8802c5",
+    "checksum_entries": 21,
+    "vort_gate": {
+      "session_id": 65441,
+      "status": "pending",
+      "exit_code": null,
+      "live_query_performed": false
+    }
+  },
+  "whitespace_validation": {
+    "exit_code": 0,
+    "chunk_id": "eb5ccf",
+    "method": "directory no-index and scoped git diff --check"
+  }
+}

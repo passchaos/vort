@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "scope": "original parent-draft archive before editorial/link changes; measured source/wire/sample/metadata values remain intact",
+  "artifacts": [
+    {
+      "path": "README.md",
+      "original_sha256": "2d138ba5d91df50fda55dec05c0b969c3872a26675ce9d690deb334e59898a7d",
+      "original_bytes": 2074,
+      "origin_kind": "parent draft snapshot",
+      "origin_path": "/home/passchaos/project-z/vort/docs/performance/zstd/controlled-index-ipc-20261217/README.md",
+      "origin_bytes_matched": false,
+      "archived_path": "README.md",
+      "transformation": "editorial archive view: relative artifact links, explicit pending gate and replay notes; measured values retained",
+      "archived_sha256": "d9587ed2c06602a68428094ec64a42a94f660220727468f8720ac5da60537913"
+    },
+    {
+      "path": "candidate-b-versus-a.patch",
+      "original_sha256": "0e7cc7ac389f6b60c5af8ac948132b760f8f501cd04fbf653beea7b3515da80b",
+      "original_bytes": 813,
+      "origin_kind": "matched original artifact",
+      "origin_path": "/tmp/boltha-ipc-index-stride-screen-20261217/candidate-b-versus-a.patch",
+      "origin_bytes_matched": true,
+      "archived_path": "candidate-b-versus-a.patch.gz",
+      "transformation": "deterministic gzip; decompressed bytes unchanged",
+      "compressed_sha256": "f3a7f2c36039c8dd70111f0a052f0328e30ad3cde813fe8b6de52c33579c0e2f",
+      "archived_sha256": "f3a7f2c36039c8dd70111f0a052f0328e30ad3cde813fe8b6de52c33579c0e2f"
+    },
+    {
+      "path": "candidate.patch",
+      "original_sha256": "8af2fb1f577f08e242af3c8b9e122c3b8b3f81ffa32a9b6a6a609a1d16974091",
+      "original_bytes": 6941,
+      "origin_kind": "matched original artifact",
+      "origin_path": "/tmp/boltha-ipc-index-stride-screen-20261217/candidate.patch",
+      "origin_bytes_matched": true,
+      "archived_path": "candidate.patch.gz",
+      "transformation": "deterministic gzip; decompressed bytes unchanged",
+      "compressed_sha256": "b6e2e8e575b67f50753d8bfad1ddfc80a1fdd8c61f90300718301fc9e65fde6f",
+      "archived_sha256": "b6e2e8e575b67f50753d8bfad1ddfc80a1fdd8c61f90300718301fc9e65fde6f"
+    },
+    {
+      "path": "commit-ready.md",
+      "original_sha256": "bfbeda521ff9cef0463234e03f2ac41f1f408f1f7d09e9d950085c982088bc01",
+      "original_bytes": 2484,
+      "origin_kind": "matched original artifact",
+      "origin_path": "/tmp/boltha-ipc-index-stride-screen-20261217/commit-ready.md",
+      "origin_bytes_matched": true,
+      "archived_path": "commit-ready.md",
+      "transformation": "editorial archive view: relative artifact links, explicit pending gate and replay notes; measured values retained",
+      "archived_sha256": "b3a0bb5617ef2ac9050f80aaca3f33eda5c43b072de3572e568a64830afb0141"
+    },
+    {
+      "path": "controls-summary.json",
+      "original_sha256": "1511f7f1aaf9bb81c6343875e389a6d9d97b62ba9c2e5addc10d799d3eb9dbc4",
+      "original_bytes": 8444,
+      "origin_kind": "matched original artifact",
+      "origin_path": "/tmp/boltha-ipc-index-stride-screen-20261217/controls/summary.json",
+      "origin_bytes_matched": true,
+      "archived_path": "controls-summary.json",
+      "transformation": "unchanged",
+      "archived_sha256": "1511f7f1aaf9bb81c6343875e389a6d9d97b62ba9c2e5addc10d799d3eb9dbc4"
+    },
+    {
+      "path": "identities.json",
+      "original_sha256": "aa500031da54dd0b8f7f19bf8e8c40465c4b964ff39c429fbdaf43e7dd3fbb69",
+      "original_bytes": 9318,
+      "origin_kind": "matched original artifact",
+      "origin_path": "/tmp/boltha-ipc-index-stride-screen-20261217/identities.json",
+      "origin_bytes_matched": true,
+      "archived_path": "identities.json",
+      "transformation": "unchanged",
+      "archived_sha256": "aa500031da54dd0b8f7f19bf8e8c40465c4b964ff39c429fbdaf43e7dd3fbb69"
+    },
+    {
+      "path": "index-requested-heap.json",
+      "original_sha256": "18e87bd0e6496ab10703e5f538f30f21be23850d9a6349fecc7f2d243b667d8a",
+      "original_bytes": 4152,
+      "origin_kind": "matched original artifact",
+      "origin_path": "/tmp/boltha-ipc-index-stride-screen-20261217/index-requested-heap.json",
+      "origin_bytes_matched": true,
+      "archived_path": "index-requested-heap.json",
+      "transformation": "unchanged",
+      "archived_sha256": "18e87bd0e6496ab10703e5f538f30f21be23850d9a6349fecc7f2d243b667d8a"
+    },
+    {
+      "path": "integrated-samples.csv",
+      "original_sha256": "f8a89cbd205a9919fc845a7eb721ea39f15258348df5a8ab046d4a997dbd4b3c",
+      "original_bytes": 980,
+      "origin_kind": "matched original artifact",
+      "origin_path": "/tmp/boltha-ipc-index-integrated-20261217/samples.csv",
+      "origin_bytes_matched": true,
+      "archived_path": "integrated-samples.csv",
+      "transformation": "unchanged",
+      "archived_sha256": "f8a89cbd205a9919fc845a7eb721ea39f15258348df5a8ab046d4a997dbd4b3c"
+    },
+    {
+      "path": "integrated-summary.json",
+      "original_sha256": "002ff4db18436ac244ac5573f351c507ae69439c46422b2ee20e933ef852030e",
+      "original_bytes": 1547,
+      "origin_kind": "matched original artifact",
+      "origin_path": "/tmp/boltha-ipc-index-integrated-20261217/summary.json",
+      "origin_bytes_matched": true,
+      "archived_path": "integrated-summary.json",
+      "transformation": "unchanged",
+      "archived_sha256": "002ff4db18436ac244ac5573f351c507ae69439c46422b2ee20e933ef852030e"
+    },
+    {
+      "path": "integration-terminal-receipts.json",
+      "original_sha256": "7f9efd924c6704eebf32b16d1521bc0a83c377daba5c3c8b6379de9ecd1a8c09",
+      "original_bytes": 507,
+      "origin_kind": "matched original artifact",
+      "origin_path": "/tmp/boltha-ipc-index-integrated-20261217/terminal-receipts.json",
+      "origin_bytes_matched": true,
+      "archived_path": "integration-terminal-receipts.json",
+      "transformation": "unchanged",
+      "archived_sha256": "7f9efd924c6704eebf32b16d1521bc0a83c377daba5c3c8b6379de9ecd1a8c09"
+    },
+    {
+      "path": "program-size.txt",
+      "original_sha256": "ba0f5847bb75c4fe35e11977ad515da8b9696d0dc1accaa4eeb0d1bb7aae88b5",
+      "original_bytes": 232,
+      "origin_kind": "matched original artifact",
+      "origin_path": "/tmp/boltha-ipc-index-stride-screen-20261217/program-size.txt",
+      "origin_bytes_matched": true,
+      "archived_path": "program-size.txt",
+      "transformation": "unchanged",
+      "archived_sha256": "ba0f5847bb75c4fe35e11977ad515da8b9696d0dc1accaa4eeb0d1bb7aae88b5"
+    },
+    {
+      "path": "samples.csv",
+      "original_sha256": "4fc5125d9f42ae44bb4d7b7a2c933b2be91da50dc5243c7eb008eaa6248f2da9",
+      "original_bytes": 980,
+      "origin_kind": "matched original artifact",
+      "origin_path": "/tmp/boltha-ipc-index-stride-screen-20261217/samples.csv",
+      "origin_bytes_matched": true,
+      "archived_path": "samples.csv",
+      "transformation": "unchanged",
+      "archived_sha256": "4fc5125d9f42ae44bb4d7b7a2c933b2be91da50dc5243c7eb008eaa6248f2da9"
+    },
+    {
+      "path": "summary.json",
+      "original_sha256": "e5de97946662995247ff4f6c103ae45f96b93056f9039ad3e0c29d49f5361c44",
+      "original_bytes": 1551,
+      "origin_kind": "matched original artifact",
+      "origin_path": "/tmp/boltha-ipc-index-stride-screen-20261217/summary.json",
+      "origin_bytes_matched": true,
+      "archived_path": "summary.json",
+      "transformation": "unchanged",
+      "archived_sha256": "e5de97946662995247ff4f6c103ae45f96b93056f9039ad3e0c29d49f5361c44"
+    }
+  ]
+}

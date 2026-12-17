@@ -882,3 +882,19 @@ until a declared corpus row actually exercises it. Physical wire counts must
 exclude pure evaluations and include replaced intermediate winners; truncated
 event logs cannot establish exact counts. No encoder performance prototype is
 adopted from these diagnostics alone.
+
+## 2026-12-17 controlled-index IPC construction
+
+`48768f4` removes unused prefix initialization, dense predecessor resets,
+virtual block-byte hashing and modulo-based construction iteration. The current
+Boltha `cfb826c` complete-stream integration measures 1.27959480x paired geometric
+mean (95% CI 1.23898113–1.32153977), with unchanged 24,024-byte Zstd output.
+The earlier initialization-only screen is rejected at 1.14819063x.
+
+Twelve 4 KiB public level 1/2/8/19 rows pass their predeclared paired-geomean
+0.98x floor. Text/L1 is weak: geometric mean 0.98283759x, median-time ratio
+0.97713122x and CI 0.95877487–1.00750422; do not claim all-level statistical
+non-regression. Cold no-prefix IndexScratch retained capacity saves 196,736
+requested bytes; full encoder RSS is outside that probe. Actual ELF .text
+shrinks 400 bytes. [The evidence package](zstd/controlled-index-ipc-20261217/README.md)
+records source epochs, weak controls and the pending final whole-build gate.

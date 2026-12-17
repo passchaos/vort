@@ -1,0 +1,5 @@
+*.arrow -text -diff
+*.zst -text -diff
+*.raw -text -diff
+*.gz -text -diff
+*.csv text eol=lf

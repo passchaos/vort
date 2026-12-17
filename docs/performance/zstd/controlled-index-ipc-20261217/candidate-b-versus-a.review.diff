@@ -1,0 +1,7 @@
+--- a/src/zstd/match/controlled_search.zig
++++ b/src/zstd/match/controlled_search.zig
+@@ -107,2 +107,2 @@
+-        for (0..source.block.len) |block_position| {
+-            if (block_position + minimum_match > source.block.len or block_position % parameters.acceleration != 0) continue;
++        var block_position: usize = 0;
++        while (block_position + minimum_match <= source.block.len) : (block_position += parameters.acceleration) {

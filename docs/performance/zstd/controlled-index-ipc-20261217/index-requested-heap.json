@@ -1,0 +1,128 @@
+{
+  "scope": "IndexScratch retained requested heap at successful plan return, sum of four ArrayList capacities times element size",
+  "method": "actual runtime capacity snapshots, libc allocator; records/input/encoder and allocator metadata outside scope",
+  "cold_no_prefix_prefix_head_cap": {
+    "before": 49184,
+    "after": 0,
+    "element_bytes": 4,
+    "saved_requested_bytes": 196736
+  },
+  "prefixed_to_no_prefix_reuse": "allocated prefix head capacity49184 retained; requested heap unchanged, items length becomes0 in B",
+  "cases": [
+    {
+      "phase": "cold_no_prefix",
+      "block_len": 3,
+      "before_requested_heap_bytes": 393616,
+      "after_requested_heap_bytes": 196880,
+      "saved_bytes": 196736,
+      "saved_percent": 49.98170806064794,
+      "before_prefix_head_capacity": 49184,
+      "after_prefix_head_capacity": 0,
+      "before_prefix_head_length": 32768,
+      "after_prefix_head_length": 0
+    },
+    {
+      "phase": "cold_no_prefix",
+      "block_len": 128,
+      "before_requested_heap_bytes": 394368,
+      "after_requested_heap_bytes": 197632,
+      "saved_bytes": 196736,
+      "saved_percent": 49.88640051931191,
+      "before_prefix_head_capacity": 49184,
+      "after_prefix_head_capacity": 0,
+      "before_prefix_head_length": 32768,
+      "after_prefix_head_length": 0
+    },
+    {
+      "phase": "cold_no_prefix",
+      "block_len": 4096,
+      "before_requested_heap_bytes": 418176,
+      "after_requested_heap_bytes": 221440,
+      "saved_bytes": 196736,
+      "saved_percent": 47.0462197734925,
+      "before_prefix_head_capacity": 49184,
+      "after_prefix_head_capacity": 0,
+      "before_prefix_head_length": 32768,
+      "after_prefix_head_length": 0
+    },
+    {
+      "phase": "cold_no_prefix",
+      "block_len": 65536,
+      "before_requested_heap_bytes": 786816,
+      "after_requested_heap_bytes": 590080,
+      "saved_bytes": 196736,
+      "saved_percent": 25.00406702456483,
+      "before_prefix_head_capacity": 49184,
+      "after_prefix_head_capacity": 0,
+      "before_prefix_head_length": 32768,
+      "after_prefix_head_length": 0
+    },
+    {
+      "phase": "cold_no_prefix",
+      "block_len": 131072,
+      "before_requested_heap_bytes": 1180032,
+      "after_requested_heap_bytes": 983296,
+      "saved_bytes": 196736,
+      "saved_percent": 16.672090248400043,
+      "before_prefix_head_capacity": 49184,
+      "after_prefix_head_capacity": 0,
+      "before_prefix_head_length": 32768,
+      "after_prefix_head_length": 0
+    },
+    {
+      "phase": "cold_prefixed",
+      "block_len": 128,
+      "before_requested_heap_bytes": 397568,
+      "after_requested_heap_bytes": 397568,
+      "saved_bytes": 0,
+      "saved_percent": 0.0,
+      "before_prefix_head_capacity": 49184,
+      "after_prefix_head_capacity": 49184,
+      "before_prefix_head_length": 32768,
+      "after_prefix_head_length": 32768
+    },
+    {
+      "phase": "reuse_no_prefix",
+      "block_len": 128,
+      "before_requested_heap_bytes": 397568,
+      "after_requested_heap_bytes": 397568,
+      "saved_bytes": 0,
+      "saved_percent": 0.0,
+      "before_prefix_head_capacity": 49184,
+      "after_prefix_head_capacity": 49184,
+      "before_prefix_head_length": 32768,
+      "after_prefix_head_length": 0
+    },
+    {
+      "phase": "cold_prefixed",
+      "block_len": 4096,
+      "before_requested_heap_bytes": 421376,
+      "after_requested_heap_bytes": 421376,
+      "saved_bytes": 0,
+      "saved_percent": 0.0,
+      "before_prefix_head_capacity": 49184,
+      "after_prefix_head_capacity": 49184,
+      "before_prefix_head_length": 32768,
+      "after_prefix_head_length": 32768
+    },
+    {
+      "phase": "reuse_no_prefix",
+      "block_len": 4096,
+      "before_requested_heap_bytes": 421376,
+      "after_requested_heap_bytes": 421376,
+      "saved_bytes": 0,
+      "saved_percent": 0.0,
+      "before_prefix_head_capacity": 49184,
+      "after_prefix_head_capacity": 49184,
+      "before_prefix_head_length": 32768,
+      "after_prefix_head_length": 0
+    }
+  ],
+  "build_terminal_status": {
+    "session": 65864,
+    "exit_code": 0
+  },
+  "probe_terminal_status": {
+    "exit_code": 0
+  }
+}
