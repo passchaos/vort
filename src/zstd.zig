@@ -14154,53 +14154,84 @@ inline fn decodeFourStreamHuffmanReservoirImpl(
     dest: []u8,
 ) void {
     std.debug.assert(width != 0 and width <= CompleteHuffmanLiteralLookup.bit_width);
-    var output_positions = positions.*;
-    var reservoirs = [4]huffman_reservoir.Reservoir{
-        huffman_reservoir.Reservoir.init(readers[0]) orelse unreachable,
-        huffman_reservoir.Reservoir.init(readers[1]) orelse unreachable,
-        huffman_reservoir.Reservoir.init(readers[2]) orelse unreachable,
-        huffman_reservoir.Reservoir.init(readers[3]) orelse unreachable,
-    };
+    const dest_base = dest.ptr;
+    var op0 = dest_base + positions[0];
+    var op1 = dest_base + positions[1];
+    var op2 = dest_base + positions[2];
+    var op3 = dest_base + positions[3];
+    var remaining3 = ends[3] - positions[3];
+    var r0 = huffman_reservoir.Reservoir.init(readers[0]) orelse unreachable;
+    var r1 = huffman_reservoir.Reservoir.init(readers[1]) orelse unreachable;
+    var r2 = huffman_reservoir.Reservoir.init(readers[2]) orelse unreachable;
+    var r3 = huffman_reservoir.Reservoir.init(readers[3]) orelse unreachable;
     if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .begin_bulk = .{
-        .offsets = .{ reservoirs[0].byte_offset, reservoirs[1].byte_offset, reservoirs[2].byte_offset, reservoirs[3].byte_offset },
-        .initial_eight = width <= 7 and ends[3] - output_positions[3] >= 8 and reservoirs[0].canDecodeEight(width) and reservoirs[1].canDecodeEight(width) and reservoirs[2].canDecodeEight(width) and reservoirs[3].canDecodeEight(width),
-        .initial_five = ends[3] - output_positions[3] >= 5 and reservoirs[0].canDecodeFive(width) and reservoirs[1].canDecodeFive(width) and reservoirs[2].canDecodeFive(width) and reservoirs[3].canDecodeFive(width),
+        .offsets = .{ r0.byte_offset, r1.byte_offset, r2.byte_offset, r3.byte_offset },
+        .initial_eight = width <= 7 and remaining3 >= 8 and r0.canDecodeEight(width) and r1.canDecodeEight(width) and r2.canDecodeEight(width) and r3.canDecodeEight(width),
+        .initial_five = remaining3 >= 5 and r0.canDecodeFive(width) and r1.canDecodeFive(width) and r2.canDecodeFive(width) and r3.canDecodeFive(width),
     } });
     while (true) {
         const five_input = @min(
-            @min(reservoirs[0].byte_offset, reservoirs[1].byte_offset),
-            @min(reservoirs[2].byte_offset, reservoirs[3].byte_offset),
+            @min(r0.byte_offset, r1.byte_offset),
+            @min(r2.byte_offset, r3.byte_offset),
         );
-        const five_iterations = @min((ends[3] - output_positions[3]) / 5, five_input / 7);
+        const five_iterations = @min(remaining3 / 5, five_input / 7);
         if (five_iterations == 0) break;
-        const five_limit = output_positions[3] + five_iterations * 5;
-        while (output_positions[3] < five_limit) {
+        var iterations = five_iterations;
+        while (iterations != 0) : (iterations -= 1) {
             if (comptime decode_coverage.enabled) decode_coverage.emit(.batch_five);
             inline for (0..5) |symbol_index| {
                 inline for (0..4) |stream_index| {
                     // The complete 11-bit table already replicates every shorter
-                    // canonical prefix. Index it directly from the reservoir's
-                    // high bits, matching libzstd's fast X1 loop and avoiding an
-                    // extra width-dependent shift for every decoded symbol.
-                    const prefix = reservoirs[stream_index].peek(CompleteHuffmanLiteralLookup.bit_width);
-                    const entry = lookup.lookupAssumeComplete(prefix);
-                    dest[output_positions[stream_index] + symbol_index] = entry.symbol;
-                    reservoirs[stream_index].consume(entry.bit_count);
+                    // canonical prefix. libzstd's HUF_DEltX1 layout puts nbBits
+                    // in the low byte and the symbol in the high byte, so one
+                    // 16-bit load feeds both the reservoir shift and the output
+                    // store directly.
+                    const reservoir = switch (stream_index) {
+                        0 => &r0,
+                        1 => &r1,
+                        2 => &r2,
+                        else => &r3,
+                    };
+                    const entry = lookup.lookupAssumeComplete(reservoir.peek(CompleteHuffmanLiteralLookup.bit_width));
+                    const raw: u16 = @bitCast(entry);
+                    switch (stream_index) {
+                        0 => op0[symbol_index] = @truncate(raw >> 8),
+                        1 => op1[symbol_index] = @truncate(raw >> 8),
+                        2 => op2[symbol_index] = @truncate(raw >> 8),
+                        else => op3[symbol_index] = @truncate(raw >> 8),
+                    }
+                    reservoir.consume(@truncate(raw));
                 }
             }
-            inline for (0..4) |stream_index| {
-                reservoirs[stream_index].reload();
-                output_positions[stream_index] += 5;
-            }
+            r0.reload();
+            r1.reload();
+            r2.reload();
+            r3.reload();
+            op0 += 5;
+            op1 += 5;
+            op2 += 5;
+            op3 += 5;
         }
+        remaining3 -= five_iterations * 5;
     }
+    const final_positions = [4]usize{
+        @intFromPtr(op0) - @intFromPtr(dest_base),
+        @intFromPtr(op1) - @intFromPtr(dest_base),
+        @intFromPtr(op2) - @intFromPtr(dest_base),
+        @intFromPtr(op3) - @intFromPtr(dest_base),
+    };
     if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .end_bulk = .{
-        .reader_bits = .{ reservoirs[0].remainingBits(), reservoirs[1].remainingBits(), reservoirs[2].remainingBits(), reservoirs[3].remainingBits() },
-        .positions = output_positions,
+        .reader_bits = .{ r0.remainingBits(), r1.remainingBits(), r2.remainingBits(), r3.remainingBits() },
+        .positions = final_positions,
     } });
     inline for (0..4) |stream_index| {
-        readers[stream_index].remaining_bits = reservoirs[stream_index].remainingBits();
-        positions[stream_index] = output_positions[stream_index];
+        readers[stream_index].remaining_bits = switch (stream_index) {
+            0 => r0.remainingBits(),
+            1 => r1.remainingBits(),
+            2 => r2.remainingBits(),
+            else => r3.remainingBits(),
+        };
+        positions[stream_index] = final_positions[stream_index];
     }
 }
 

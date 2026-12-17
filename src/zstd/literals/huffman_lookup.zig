@@ -130,16 +130,17 @@ pub fn Table(comptime max_bits: u4) type {
 }
 
 /// Compact lookup for callers that require complete canonical coverage before
-/// decoding. Keeping the bit count as a full byte lets the hot X1 loop consume
-/// it directly after one 16-bit load; incomplete tables keep using `Table` and
-/// its explicit validity tag.
+/// decoding. Keeping the bit count as a full low byte mirrors libzstd's
+/// `HUF_DEltX1`: hot loops shift a 64-bit reservoir by the low byte directly
+/// and store the high byte without an extra shift. Incomplete tables keep
+/// using `Table` and its explicit validity tag.
 pub fn CompleteTable(comptime max_bits: u4) type {
     return struct {
         pub const bit_width = max_bits;
         pub const len = @as(usize, 1) << max_bits;
         pub const CompleteEntry = packed struct(u16) {
-            symbol: u8,
             bit_count: u8,
+            symbol: u8,
         };
 
         entries: [len]CompleteEntry,
