@@ -84,12 +84,126 @@ inline fn parseInto(
     max_accuracy_log: u4,
     values: *[capacity]u16,
 ) Error!Result {
+    if (bytes.len >= 8)
+        return parseIntoFast(capacity, bytes, expected_symbol_count, max_accuracy_log, values);
     var reader = ReservoirReader.init(bytes);
     const decoded = try parseCore(capacity, Error, &reader, expected_symbol_count, max_accuracy_log, values);
     return .{
         .value_count = decoded.value_count,
         .table_len = decoded.table_len,
         .bytes_consumed = reader.bytesConsumed(),
+    };
+}
+
+/// Advance the 32-bit header window to the next unread byte boundary. The
+/// caller has proved that at least one payload bit remains in `bytes`.
+inline fn refillFast(bytes: []const u8, ip: *usize, bit_count: *u32, bit_stream: *u32) void {
+    const len = bytes.len;
+    if (ip.* <= len - 7 or ip.* + (bit_count.* >> 3) <= len - 4) {
+        ip.* += bit_count.* >> 3;
+        bit_count.* &= 7;
+    } else {
+        const delta: i32 = @as(i32, @intCast(len - 4)) - @as(i32, @intCast(ip.*));
+        bit_count.* = bit_count.* -% @as(u32, @intCast(8 * delta));
+        bit_count.* &= 31;
+        ip.* = len - 4;
+    }
+    bit_stream.* = std.mem.readInt(u32, bytes[ip.*..][0..4], .little) >> @intCast(bit_count.*);
+}
+
+/// Parse normalized counts with a 32-bit little-endian bit window. The
+/// remaining/threshold state machine matches the bit oracle while exact
+/// consumed-bit checks preserve TruncatedFrame versus CorruptFrame contracts.
+inline fn parseIntoFast(
+    comptime capacity: usize,
+    bytes: []const u8,
+    expected_symbol_count: usize,
+    max_accuracy_log: u4,
+    values: *[capacity]u16,
+) Error!Result {
+    const len = bytes.len;
+    const total_input_bits = len * 8;
+    var bit_stream: u32 = std.mem.readInt(u32, bytes[0..4], .little);
+    const accuracy_log_biased: u4 = @intCast(bit_stream & 0xF);
+    if (accuracy_log_biased > max_accuracy_log -| 5) return error.CorruptFrame;
+    const accuracy_log: u4 = @intCast(accuracy_log_biased + 5);
+    bit_stream >>= 4;
+    var bit_count: u32 = 4;
+    var ip: usize = 0;
+    var remaining: i32 = (@as(i32, 1) << accuracy_log) + 1;
+    var threshold: i32 = @as(i32, 1) << accuracy_log;
+    var nb_bits: u5 = @intCast(accuracy_log + 1);
+    var value_count: usize = 0;
+    var previous_zero = false;
+    while (true) {
+        if (previous_zero) {
+            var repeats: u32 = @ctz((~bit_stream) | 0x8000_0000) >> 1;
+            while (repeats >= 12) {
+                if (ip * 8 + bit_count + 24 > total_input_bits) return error.TruncatedFrame;
+                if (value_count + 36 > capacity) return error.CorruptFrame;
+                @memset(values[value_count..][0..36], 1);
+                value_count += 36;
+                bit_stream >>= 24;
+                bit_count += 24;
+                if (ip * 8 + bit_count >= total_input_bits) return error.TruncatedFrame;
+                refillFast(bytes, &ip, &bit_count, &bit_stream);
+                repeats = @ctz((~bit_stream) | 0x8000_0000) >> 1;
+            }
+            const needed_bits: usize = @as(usize, repeats + 1) * 2;
+            if (ip * 8 + bit_count + needed_bits > total_input_bits) return error.TruncatedFrame;
+            const added: usize = @as(usize, repeats) * 3;
+            if (value_count + added > capacity) return error.CorruptFrame;
+            @memset(values[value_count..][0..added], 1);
+            value_count += added;
+            const final_repeats: u32 = (bit_stream >> @intCast(2 * repeats)) & 3;
+            if (value_count + final_repeats > capacity) return error.CorruptFrame;
+            @memset(values[value_count..][0..final_repeats], 1);
+            value_count += final_repeats;
+            bit_stream >>= @intCast(needed_bits);
+            bit_count += @intCast(needed_bits);
+            if (value_count == capacity) break;
+            if (ip * 8 + bit_count >= total_input_bits) return error.TruncatedFrame;
+            refillFast(bytes, &ip, &bit_count, &bit_stream);
+        }
+
+        const max: i32 = (2 * threshold - 1) - remaining;
+        var count: i32 = undefined;
+        var consumed: u5 = undefined;
+        if (@as(u32, bit_stream & @as(u32, @intCast(threshold - 1))) < @as(u32, @intCast(max))) {
+            count = @intCast(bit_stream & @as(u32, @intCast(threshold - 1)));
+            consumed = nb_bits - 1;
+        } else {
+            count = @intCast(bit_stream & @as(u32, @intCast(2 * threshold - 1)));
+            if (count >= threshold) count -= max;
+            consumed = nb_bits;
+        }
+        bit_count += consumed;
+        if (ip * 8 + bit_count > total_input_bits) return error.TruncatedFrame;
+        bit_stream >>= @intCast(consumed);
+        count -= 1;
+        remaining -= if (count >= 0) count else 1;
+        if (value_count >= capacity) return error.CorruptFrame;
+        values[value_count] = @intCast(count + 1);
+        value_count += 1;
+        previous_zero = count == 0;
+
+        if (remaining < threshold) {
+            if (remaining <= 1) break;
+            const r: u32 = @intCast(remaining);
+            nb_bits = @intCast(32 - @clz(r));
+            threshold = @as(i32, 1) << @intCast(nb_bits - 1);
+        }
+        if (value_count == capacity) break;
+        if (ip * 8 + bit_count >= total_input_bits) return error.TruncatedFrame;
+        refillFast(bytes, &ip, &bit_count, &bit_stream);
+    }
+
+    if (remaining != 1 or value_count < 2 or value_count > expected_symbol_count)
+        return error.CorruptFrame;
+    return .{
+        .value_count = value_count,
+        .table_len = @as(usize, 1) << accuracy_log,
+        .bytes_consumed = ip + ((bit_count + 7) >> 3),
     };
 }
 
