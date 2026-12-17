@@ -18,6 +18,17 @@ pub inline fn matchAtLinear(source: Source, position: usize, candidate: usize) M
     return scan(source, position, candidate);
 }
 
+/// Internal linear-parser entry after its existing candidate/window checks.
+/// The caller proves profiling is disabled, a prefixless block, remaining >= 8, candidate < position,
+/// and distance == position - candidate. The immutable query word is prepared
+/// once for the current position and shared by all of its probes.
+pub inline fn matchAtPrepared(block: []const u8, position: usize, candidate: usize, distance: usize, query_word: u64) Match {
+    const difference = loadWord(block, candidate) ^ query_word;
+    if (difference != 0)
+        return finishMatch(@as(usize, @ctz(difference)) >> 3, distance);
+    return extendBlock(block, position, candidate, distance);
+}
+
 /// The first word is already equal. Preserve the second word, SIMD, tail order
 /// and start at eight so extension never reloads the first word.
 noinline fn extendBlock(block: []const u8, position: usize, candidate: usize, distance: usize) Match {

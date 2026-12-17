@@ -185,22 +185,36 @@ const Cursor = struct {
 
 fn findBest(index: Index, source: Source, position: usize, literal_len: usize, reps: [3]usize, parameters: Parameters) Match {
     if (parameters.profile) |profile| profile.add("positions_tested", 1);
-    var work: Work = .{ .remaining = parameters.search_budget, .profile = parameters.profile };
+    if (parameters.profile == null and source.prefixLen() == 0 and source.block.len - position >= 8)
+        return findBestBody(true, index, source, position, literal_len, reps, parameters);
+    return findBestBody(false, index, source, position, literal_len, reps, parameters);
+}
+
+inline fn findBestBody(comptime prepared: bool, index: Index, source: Source, position: usize, literal_len: usize, reps: [3]usize, parameters: Parameters) Match {
+    var work: Work = .{ .remaining = parameters.search_budget, .profile = if (prepared) null else parameters.profile };
     var best: Match = .{};
     var best_price: u32 = 0;
-    const absolute = source.prefixLen() + position;
+    const absolute = if (prepared) position else source.prefixLen() + position;
+    const query_word = if (prepared) std.mem.readInt(u64, source.block[position..][0..8], .little) else 0;
     for (repeatDistances(reps, literal_len)) |distance| {
         if (distance == 0 or distance > absolute or distance > source.window_len) continue;
         if (!work.probe(true)) break;
-        const candidate = matchAtLinear(source, position, absolute - distance);
+        const candidate = if (prepared)
+            match_length.matchAtPrepared(source.block, position, absolute - distance, distance, query_word)
+        else
+            matchAtLinear(source, position, absolute - distance);
         consider(candidate, &best, &best_price, literal_len, reps);
     }
     var cursor = Cursor.init(index, source, position);
     while (work.remaining > 0) {
         const candidate_position = cursor.next(index, source) orelse break;
         _ = work.probe(false);
-        if (absolute - candidate_position > source.window_len) continue;
-        const candidate = matchAtLinear(source, position, candidate_position);
+        const distance = absolute - candidate_position;
+        if (distance > source.window_len) continue;
+        const candidate = if (prepared)
+            match_length.matchAtPrepared(source.block, position, candidate_position, distance, query_word)
+        else
+            matchAtLinear(source, position, candidate_position);
         consider(candidate, &best, &best_price, literal_len, reps);
     }
     return best;

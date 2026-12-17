@@ -22,6 +22,12 @@ fn check(source: Source, position: usize, candidate: usize) !void {
     const oracle = source.match(position, candidate, 3);
     try std.testing.expectEqual(expected.length, oracle.length);
     try std.testing.expectEqual(expected.distance, oracle.distance);
+    if (source.prefixLen() == 0 and source.block.len - position >= 8 and candidate < position and position - candidate <= source.window_len) {
+        const query_word = std.mem.readInt(u64, source.block[position..][0..8], .little);
+        const prepared = lengths.matchAtPrepared(source.block, position, candidate, position - candidate, query_word);
+        try std.testing.expectEqual(expected.length, prepared.length);
+        try std.testing.expectEqual(expected.distance, prepared.distance);
+    }
 }
 
 test "match length first word lanes and second word SIMD tail mismatch edges" {
@@ -124,4 +130,57 @@ test "outlined optimal matcher keeps full maximum and exact shared probe allowan
             try std.testing.expectEqual(oracle.distance, actual.distance);
         }
     }
+}
+
+test "prepared linear query word keeps zero bytes and every mismatch lane exact" {
+    var block: [128]u8 = undefined;
+    for (0..9) |lane| {
+        @memset(&block, 0);
+        if (lane < 8) block[lane] = @as(u8, 1) << @intCast(lane);
+        try check(Source.init("", "", &block, 128), 64, 0);
+    }
+}
+
+test "prepared linear positions without valid probes preserve work accounting" {
+    const search = @import("controlled_search.zig");
+    const controls = @import("../encode/controls.zig");
+    const gpa = std.testing.allocator;
+    var block: [24]u8 = undefined;
+    for (&block, 0..) |*byte, i| byte.* = @intCast(i);
+    var records: std.ArrayList(search.Record) = .empty;
+    defer records.deinit(gpa);
+    for ([_]controls.Strategy{ .greedy, .lazy }) |strategy| {
+        for ([_]usize{ 0, 1, controls.legacy_search_budget }) |budget| {
+            var profile: controls.Profile = .{};
+            try search.planReuse(&records, gpa, Source.init("", "", &block, 64), .{
+                .strategy = strategy,
+                .search_budget = budget,
+                .initial_repeated_offsets = .{ 0, 0, 0 },
+                .profile = &profile,
+            });
+            try std.testing.expectEqual(@as(usize, 0), records.items.len);
+            try std.testing.expectEqual(@as(u64, 0), profile.candidate_checks);
+            try std.testing.expectEqual(@as(u64, 0), profile.rep_probes);
+            try std.testing.expectEqual(@as(u64, 0), profile.short_hash_probes);
+            try std.testing.expectEqual(@as(u64, if (budget == 0) 0 else block.len - 2), profile.positions_tested);
+        }
+    }
+}
+
+test "prepared aliased Profile preserves query reads after each probe" {
+    const search = @import("controlled_search.zig");
+    const controls = @import("../encode/controls.zig");
+    const gpa = std.testing.allocator;
+    var profile: controls.Profile = .{};
+    const counter = @offsetOf(controls.Profile, "candidate_checks");
+    const block = std.mem.asBytes(&profile)[counter - 8 .. counter + 32];
+    var records: std.ArrayList(search.Record) = .empty;
+    defer records.deinit(gpa);
+    try search.planReuse(&records, gpa, Source.init("", "", block, 64), .{ .strategy = .greedy, .search_budget = 1, .profile = &profile });
+    // At position1 the first probe increments candidate_checks at block byte8.
+    // Reading the query after that probe sees the first mismatch at lane7.
+    try std.testing.expect(records.items.len > 0);
+    try std.testing.expectEqual(@as(usize, 1), records.items[0].literal_len);
+    try std.testing.expectEqual(@as(usize, 1), records.items[0].distance);
+    try std.testing.expectEqual(@as(usize, 7), records.items[0].match_len);
 }
