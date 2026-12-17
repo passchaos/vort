@@ -126,6 +126,7 @@ Focused validation on `e0d08df`:
   and decoded counts: exit 0 for every filter; see
   `raw/focused-zstd-tests.log`.
 
-Whole-build verification status is recorded in `raw/gate.log`. The full
-root `test` gate was restarted after this change; final result is
-updated when the gate completes.
+Whole-build verification passed (`raw/gate.log`): `taskset -c 1-6,9-14
+zig build -j12 test check check-wasm --summary all` exited 0 with
+`Build Summary: 573/573 steps succeeded; 6548/6550 tests passed (2 skipped)`.
+The full gate log is `raw/root-gate.log.xz`.

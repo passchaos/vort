@@ -1,6 +1,8 @@
 candidate commit: e0d08df0b0b6dc04d3c445e1e0817440a118a27b
 base main commit: f177b1c (decoder code tree identical to f0a8dc9 / 1ed3e1b)
-date: 2026-12-17 (Asia/Shanghai)
+tested worktree: /home/passchaos/project-z/vort-zstd-integration-20261217
+tested tree commit: 7153cc1 (docs-only commit after e0d08df; code tree identical)
+date: 2026-12-18 (Asia/Shanghai)
 zig: 0.16.0
 
 Focused validation (PASS):
@@ -9,6 +11,11 @@ Focused validation (PASS):
 - 18 focused Zstd test filters: exit 0 for every filter; see
   raw/focused-zstd-tests.log.
 
-Whole-build validation:
-- PENDING: full root test gate restarted on this commit; result to be
-  appended when complete.
+Whole-build validation (PASS):
+- taskset -c 1-6,9-14 zig build -j12 test check check-wasm --summary all
+- exit code: 0
+- Build Summary: 573/573 steps succeeded; 6548/6550 tests passed (2 skipped)
+- Full log: raw/root-gate.log.xz
+- Note: Zig emitted "failed command:" diagnostics for successful steps that
+  wrote stderr (including the WASI node gate); the process exit code was 0
+  and the final Build Summary is green.
