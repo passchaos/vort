@@ -1,0 +1,21 @@
+commit: f177b1c6b0b3eb34fed0feb5c9c6b56c2bba5c5d + working tree changes
+command: taskset -c 0,8 zig build -j2 test-zstd -Dzstd-test-filter=<filter> --summary all
+exit=0 filter=zstd split Huffman all-FSE path matches generic decode | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=zstd dense sparse-literal blocks select grouped decode | Build Summary: 5/5 steps succeeded; 14/14 tests passed
+exit=0 filter=Zstd Generic bulk body and checked tail contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=raw mixed predefined compressed predefined sequence oracle | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd sequence table snapshot copies only compressed tables | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=shifting sequence field groups | Build Summary: 5/5 steps succeeded; 12/12 tests passed
+exit=0 filter=Huffman lookup | Build Summary: 5/5 steps succeeded; 20/20 tests passed
+exit=0 filter=Zstd source fused linear block contracts | Build Summary: 5/5 steps succeeded; 14/14 tests passed
+exit=0 filter=Zstd source fused wrapped block contracts | Build Summary: 5/5 steps succeeded; 14/14 tests passed
+exit=0 filter=Zstd source Huffman literal execution contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd source compressed block execution contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd source frame execution contracts | Build Summary: 5/5 steps succeeded; 14/14 tests passed
+exit=0 filter=Zstd source sequence metadata contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd optional Huffman state | Build Summary: 5/5 steps succeeded; 15/15 tests passed
+exit=0 filter=Zstd in-place and disjoint decoders reuse Huffman trees for treeless literals | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd frame reusable output limit contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd in-place frame decode contracts | Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 filter=Zstd decoded counts | Build Summary: 5/5 steps succeeded; 18/18 tests passed
+overall_exit=0

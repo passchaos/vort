@@ -6316,3 +6316,19 @@ with exact numbers. Validation: `check check-wasm` passed (`569/569` steps,
 `254/254` tests), 29 focused Zstd test filters passed, and the full root
 `test` gate was not completed (121-minute historical `vort-tests` runtime).
 [Matrix summary, commits, provenance and rejected screens](zstd/decode-libzstd-aligned-20261217/README.md)
+
+### Zstd split Huffman sequence executors
+
+The split Huffman medium/dense/wide executors now align their hot loops
+with libzstd: unconditional 16-byte literal wildcopy, outlined
+non-wildcopy cold paths, `ShiftingGroup` field extraction, hoisted
+repeated offsets, last-sequence splitting with the preserved state
+contract, and branch hints. On the 144-row robust paired matrix against
+the `f177b1c` decoder code, throughput improves **1.03299x** geomean
+(+3.30%, bootstrap 95% CI [1.02847, 1.03798]) with **zero rows below
+0.98x** (worst 0.98753x, best 1.23546x); NCI 64 KiB L19 improves
+1.1700x cold and 1.2355x prepared and reaches 0.9895x libzstd
+prepared; candidate/libzstd geomean rises from 0.87497x to 0.90263x.
+Rejected branchless `ShiftingGroup` reads and the neutral
+normalized-count parser rewrite are retained.
+[Matrix summary, changes, provenance and rejected screens](zstd/decode-split-executor-20261217/README.md)

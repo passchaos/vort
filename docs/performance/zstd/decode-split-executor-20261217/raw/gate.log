@@ -1,0 +1,14 @@
+candidate commit: e0d08df0b0b6dc04d3c445e1e0817440a118a27b
+base main commit: f177b1c (decoder code tree identical to f0a8dc9 / 1ed3e1b)
+date: 2026-12-17 (Asia/Shanghai)
+zig: 0.16.0
+
+Focused validation (PASS):
+- zig fmt --check src/zstd.zig: PASS
+- git diff --check: PASS
+- 18 focused Zstd test filters: exit 0 for every filter; see
+  raw/focused-zstd-tests.log.
+
+Whole-build validation:
+- PENDING: full root test gate restarted on this commit; result to be
+  appended when complete.
