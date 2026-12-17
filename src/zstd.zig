@@ -14166,51 +14166,59 @@ inline fn decodeFourStreamHuffmanReservoirImpl(
         .initial_five = ends[3] - output_positions[3] >= 5 and reservoirs[0].canDecodeFive(width) and reservoirs[1].canDecodeFive(width) and reservoirs[2].canDecodeFive(width) and reservoirs[3].canDecodeFive(width),
     } });
     if (width <= 7) {
-        while (ends[3] - output_positions[3] >= 8 and
-            reservoirs[0].canDecodeEight(width) and
-            reservoirs[1].canDecodeEight(width) and
-            reservoirs[2].canDecodeEight(width) and
-            reservoirs[3].canDecodeEight(width))
-        {
-            if (comptime decode_coverage.enabled) decode_coverage.emit(.batch_eight);
-            for (0..4) |stream_index| {
-                var decoded: [8]u8 = undefined;
-                inline for (0..8) |symbol_index| {
-                    const prefix = reservoirs[stream_index].peek(CompleteHuffmanLiteralLookup.bit_width);
-                    const entry = lookup.lookupAssumeComplete(prefix);
-                    decoded[symbol_index] = entry.symbol;
-                    reservoirs[stream_index].consume(entry.bit_count);
+        while (true) {
+            const eight_input = @min(
+                @min(reservoirs[0].byte_offset, reservoirs[1].byte_offset),
+                @min(reservoirs[2].byte_offset, reservoirs[3].byte_offset),
+            );
+            const eight_iterations = @min((ends[3] - output_positions[3]) / 8, eight_input / 7);
+            if (eight_iterations == 0) break;
+            const eight_limit = output_positions[3] + eight_iterations * 8;
+            while (output_positions[3] < eight_limit) {
+                if (comptime decode_coverage.enabled) decode_coverage.emit(.batch_eight);
+                for (0..4) |stream_index| {
+                    var decoded: [8]u8 = undefined;
+                    inline for (0..8) |symbol_index| {
+                        const prefix = reservoirs[stream_index].peek(CompleteHuffmanLiteralLookup.bit_width);
+                        const entry = lookup.lookupAssumeComplete(prefix);
+                        decoded[symbol_index] = entry.symbol;
+                        reservoirs[stream_index].consume(entry.bit_count);
+                    }
+                    dest[output_positions[stream_index]..][0..8].* = decoded;
                 }
-                dest[output_positions[stream_index]..][0..8].* = decoded;
-            }
-            inline for (0..4) |stream_index| {
-                reservoirs[stream_index].reload();
-                output_positions[stream_index] += 8;
+                inline for (0..4) |stream_index| {
+                    reservoirs[stream_index].reload();
+                    output_positions[stream_index] += 8;
+                }
             }
         }
     }
-    while (ends[3] - output_positions[3] >= 5 and
-        reservoirs[0].canDecodeFive(width) and
-        reservoirs[1].canDecodeFive(width) and
-        reservoirs[2].canDecodeFive(width) and
-        reservoirs[3].canDecodeFive(width))
-    {
-        if (comptime decode_coverage.enabled) decode_coverage.emit(.batch_five);
-        inline for (0..5) |symbol_index| {
-            inline for (0..4) |stream_index| {
-                // The complete 11-bit table already replicates every shorter
-                // canonical prefix. Index it directly from the reservoir's
-                // high bits, matching libzstd's fast X1 loop and avoiding an
-                // extra width-dependent shift for every decoded symbol.
-                const prefix = reservoirs[stream_index].peek(CompleteHuffmanLiteralLookup.bit_width);
-                const entry = lookup.lookupAssumeComplete(prefix);
-                dest[output_positions[stream_index] + symbol_index] = entry.symbol;
-                reservoirs[stream_index].consume(entry.bit_count);
+    while (true) {
+        const five_input = @min(
+            @min(reservoirs[0].byte_offset, reservoirs[1].byte_offset),
+            @min(reservoirs[2].byte_offset, reservoirs[3].byte_offset),
+        );
+        const five_iterations = @min((ends[3] - output_positions[3]) / 5, five_input / 7);
+        if (five_iterations == 0) break;
+        const five_limit = output_positions[3] + five_iterations * 5;
+        while (output_positions[3] < five_limit) {
+            if (comptime decode_coverage.enabled) decode_coverage.emit(.batch_five);
+            inline for (0..5) |symbol_index| {
+                inline for (0..4) |stream_index| {
+                    // The complete 11-bit table already replicates every shorter
+                    // canonical prefix. Index it directly from the reservoir's
+                    // high bits, matching libzstd's fast X1 loop and avoiding an
+                    // extra width-dependent shift for every decoded symbol.
+                    const prefix = reservoirs[stream_index].peek(CompleteHuffmanLiteralLookup.bit_width);
+                    const entry = lookup.lookupAssumeComplete(prefix);
+                    dest[output_positions[stream_index] + symbol_index] = entry.symbol;
+                    reservoirs[stream_index].consume(entry.bit_count);
+                }
             }
-        }
-        inline for (0..4) |stream_index| {
-            reservoirs[stream_index].reload();
-            output_positions[stream_index] += 5;
+            inline for (0..4) |stream_index| {
+                reservoirs[stream_index].reload();
+                output_positions[stream_index] += 5;
+            }
         }
     }
     if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .end_bulk = .{
