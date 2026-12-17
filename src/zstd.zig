@@ -14636,7 +14636,8 @@ inline fn parseLiteralsSectionWithPreviousTreeAndCache(
     if (literal_header.kind == .treeless and previous_huffman_tree.* == null) {
         return error.CorruptFrame;
     }
-    var huffman_tree: ?StdZstdHuffmanTree = null;
+    var huffman_tree: StdZstdHuffmanTree = undefined;
+    var has_huffman_tree = false;
     var huffman_stream_offset = literal_payload_offset;
     var huffman_streams: HuffmanLiteralStreams = .none;
     switch (literal_header.kind) {
@@ -14660,15 +14661,13 @@ inline fn parseLiteralsSectionWithPreviousTreeAndCache(
             } else {
                 var reader: std.Io.Reader = .fixed(payload);
                 var remaining: std.Io.Limit = .limited(payload.len);
-                // FSE-compressed weights use the local linear canonical builder;
-                // direct weights retain Zig std's parser and tree representation.
                 huffman_tree = decodeFrameHuffmanTree(payload, &reader, &remaining, prepared_narrow) catch |err| switch (err) {
                     error.EndOfStream => return error.TruncatedFrame,
                     else => return error.CorruptFrame,
                 };
                 huffman_stream_offset += reader.seek;
                 if (cache) |tree_cache| {
-                    var cached: CachedHuffmanTree = .{ .tree = huffman_tree.? };
+                    var cached: CachedHuffmanTree = .{ .tree = huffman_tree };
                     if (prepared_narrow) |prepared| {
                         cached.narrow_complete = prepared.complete;
                         if (prepared.complete) cached.narrow_lookup = prepared.table;
@@ -14677,10 +14676,12 @@ inline fn parseLiteralsSectionWithPreviousTreeAndCache(
                 }
             }
             previous_huffman_tree.* = huffman_tree;
+            has_huffman_tree = true;
             huffman_streams = try parseHuffmanLiteralStreams(block, literal_header.size_format, literal_payload_offset, huffman_stream_offset, literal_header.compressed_size);
         },
         .treeless => {
             huffman_tree = previous_huffman_tree.*.?;
+            has_huffman_tree = true;
             huffman_streams = try parseHuffmanLiteralStreams(block, literal_header.size_format, literal_payload_offset, huffman_stream_offset, literal_header.compressed_size);
         },
         .raw, .rle => {},
@@ -14696,7 +14697,7 @@ inline fn parseLiteralsSectionWithPreviousTreeAndCache(
         .compressed_size = literal_header.compressed_size,
         .sequence_count = sequence_count,
         .sequence_payload_offset = offset,
-        .huffman_tree = huffman_tree,
+        .huffman_tree = if (has_huffman_tree) huffman_tree else null,
     };
 }
 
@@ -14752,15 +14753,7 @@ fn decodeFrameHuffmanTree(
     remaining: *std.Io.Limit,
     prepared_narrow: ?*PreparedNarrowHuffmanLookup,
 ) StdZstdHuffmanTree.DecodeError!StdZstdHuffmanTree {
-    // Direct-weight trees keep the established std implementation and call
-    // shape. Only FSE-compressed weight headers use the linear stable builder.
     if (payload.len == 0) return error.EndOfStream;
-    if (payload[0] >= 128) {
-        const tree = try StdZstdHuffmanTree.decode(reader, remaining);
-        if (prepared_narrow) |prepared|
-            prepared.complete = prepared.table.buildComplete(&tree);
-        return tree;
-    }
     return decodeLinearZstdHuffmanTree(reader, remaining, prepared_narrow) catch |err| switch (err) {
         error.TruncatedFrame => error.EndOfStream,
         else => error.MalformedHuffmanTree,
