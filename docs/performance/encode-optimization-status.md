@@ -897,4 +897,4 @@ Twelve 4 KiB public level 1/2/8/19 rows pass their predeclared paired-geomean
 non-regression. Cold no-prefix IndexScratch retained capacity saves 196,736
 requested bytes; full encoder RSS is outside that probe. Actual ELF .text
 shrinks 400 bytes. [The evidence package](zstd/controlled-index-ipc-20261217/README.md)
-records source epochs, weak controls and the pending final whole-build gate.
+records source epochs, weak controls and the completed original gate: 573/573 steps succeeded; 6535/6537 tests passed (2 skipped), exit 0.

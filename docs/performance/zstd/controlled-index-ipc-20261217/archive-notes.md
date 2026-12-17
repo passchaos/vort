@@ -15,6 +15,6 @@ In the complete Boltha archive, `--read candidate-b/candidate.patch.gz` streams 
 
 The five-pair candidate B screen uses fresh before and identical frozen Boltha de35 source. Cached f836 is only a wire reference. Current cfb826c +48768f4 integration has its own five pairs and three separate reference pairs; neither epoch overwrites the other. Candidate A remains REJECT. Every weak text/L1 sample, its median0.97713122 and worst0.95327986, remains visible.
 
-The parent supplied recovered completion timestamps/session IDs/direct chunks in receipt manifests. Raw manifests are retained as supplied; no missing event payload or command mapping is invented. The full Boltha gate log is in the validation archive. Vort gate65441 remains pending with null exit code, and this worker never queries it.
+The parent supplied recovered completion timestamps/session IDs/direct chunks in receipt manifests. Raw manifests are retained as supplied; no missing event payload or command mapping is invented. The full Boltha gate log is in the validation archive. The parent appended Vort gate65441's actual terminal result: 573/573 steps succeeded; 6535/6537 tests passed (2 skipped), exit 0.
 
-After the actual Vort terminal receipt arrives, the parent should append that receipt and the final command/build summary, replace the pending README markers and receipt fields, then regenerate/check checksums. No success or commit is recorded before that receipt.
+The parent appended the direct terminal receipt and byte-preserving full log, updated the canonical gate state and README notes, and refreshed archive checksums. The earlier audit JSON files describe their original packaging epoch.

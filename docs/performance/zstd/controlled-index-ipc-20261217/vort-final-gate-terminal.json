@@ -1,0 +1,22 @@
+{
+  "session_id": 65441,
+  "command": "taskset -c 1-6,9-14 zig build -j2 test check check-wasm --summary all",
+  "cwd": "/home/passchaos/project-z/vort",
+  "source_head": "48768f4f32da87de639a21752e5bd67151bf1ee4",
+  "exit_code": 0,
+  "direct_tool_result": {
+    "chunk_id": "50a739",
+    "wall_time_seconds": 1.568e-06,
+    "exit_code": 0,
+    "original_token_count": 0,
+    "output": ""
+  },
+  "observed_at": "2026-12-17 03:33:19 UTC",
+  "log_path": "vort-final-gate.log.gz",
+  "summary_line": "Build Summary: 573/573 steps succeeded; 6535/6537 tests passed (2 skipped)",
+  "test_counts": {
+    "passed": 6535,
+    "total": 6537,
+    "skipped": 2
+  }
+}

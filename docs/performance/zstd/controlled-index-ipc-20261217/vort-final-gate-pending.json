@@ -1,10 +1,10 @@
 {
   "gate": "Vort test/check/check-wasm",
   "session_id": 65441,
-  "status": "pending",
-  "exit_code": null,
-  "terminal_receipt": null,
-  "source": "parent task; archive worker does not poll this gate",
+  "status": "passed",
+  "exit_code": 0,
+  "terminal_receipt": "vort-final-gate-terminal.json",
+  "source": "parent's actual direct terminal result and original full log",
   "completion_owner": "parent",
   "required_final_evidence": [
     "actual terminal execution-completion receipt and direct tool chunk",

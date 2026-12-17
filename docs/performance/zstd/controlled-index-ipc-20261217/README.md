@@ -25,8 +25,7 @@ Actual ELF .text is 400 bytes smaller. These are scoped measurements.
 Boltha `cfb826c` integration is measured separately: five rounds give
 **1.27959480x**, CI **[1.23898113, 1.32153977]**,
 with byte-identical output. The integrated Boltha full gate passes 215/215
-steps and 17546/17546 tests, exit 0. The Vort `test/check/check-wasm` gate remains **pending**, session `65441`, with no terminal exit code recorded; see [pending receipt](vort-final-gate-pending.json).
-<!-- VORT_FINAL_PENDING: session 65441 -->
+steps and 17546/17546 tests, exit 0. The Vort `test/check/check-wasm` gate completes with **573/573 steps succeeded; 6535/6537 tests passed (2 skipped)**, exit 0. [Terminal receipt](vort-final-gate-terminal.json) and [complete original log](vort-final-gate.log.gz) preserve session `65441`.
 
 The later Boltha `754e318` C Data repair passes a new project-wide gate:
 215/215 steps, 17602/17602 tests, exit 0. Its
