@@ -1,0 +1,26 @@
+{
+  "AST_parse_files": 3,
+  "adopted": false,
+  "archive_native_execution": false,
+  "full_gate_completed": false,
+  "functional_fresh_exit_code": 0,
+  "functionality_native_execution": false,
+  "gain_proven": false,
+  "git_diff_check": {
+    "argv": [
+      "git",
+      "diff",
+      "--check",
+      "--",
+      "docs/performance/decode/zstd-generic-retain-flag-20261217"
+    ],
+    "exit_code": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "old_archive_recompression": false,
+  "owned_text_whitespace": true,
+  "scope_replay": false,
+  "signal_execution": false,
+  "timing_fresh_exit_code": 0
+}

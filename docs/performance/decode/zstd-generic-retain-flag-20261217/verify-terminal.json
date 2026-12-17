@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "/usr/bin/python3",
+    "-B",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-generic-retain-flag-20261217/.build/final-functional/package/verify.py",
+    "--package",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-generic-retain-flag-20261217/.build/final-functional/package",
+    "--output",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-generic-retain-flag-20261217/.build/final-functional/verification.json"
+  ],
+  "child_replay": false,
+  "exit_code": 0,
+  "fresh_standalone": true,
+  "input_sha256": {
+    "manifest.json": "6036eeb11dcedfcc98331b9420a686199dff0e2b4823de6d22d33c09ad6f5c70",
+    "raw.tar.xz": "b7fea848ff2edc162a26efb1f003dac6892b3275997dddea6f0b520e8a152485",
+    "verify.py": "85a2d1f1eb38d54f105b18a7b819db684bd26abc81317e9f3ac0bc62199aece8"
+  },
+  "native_execution": false,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "3659057d65a4da3659c8f32e783099e1057ae288fa7461a199997f206a18fc5f",
+  "window_replay": false
+}

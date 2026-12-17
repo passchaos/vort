@@ -1,0 +1,39 @@
+{
+  "RF_bytes": 10276592,
+  "RF_sha256": "72ece7f42e484ae4918b617cea1afff59bc546aa94efa601beeb0c2baec9a07a",
+  "WASI_passed": 22,
+  "WASI_skipped": 0,
+  "adopted": false,
+  "all_durations_eligible": false,
+  "complete_source_files": 3339,
+  "complete_vail_files": 18,
+  "decoder_rerun": false,
+  "diagnostic_total_decodes": {
+    "cold": 2,
+    "prepared": 3
+  },
+  "full_gate_completed": false,
+  "full_git_digest": "d479208a8a1c7cfffbb746fd378c99365f149d938f68254447a09c130ce572d0",
+  "full_source_bytes_equal": true,
+  "gain_proven": false,
+  "native_baseline_passed": 22,
+  "native_execution": false,
+  "native_skylake_passed": 22,
+  "omitted_bytes_not_revalidated": [
+    "complete public 108-fixture collection",
+    "system/reference shared libraries",
+    "complete Main/Census source trees"
+  ],
+  "origin_build_digest": "6fd8b654e688459639d51fe7bf4dd2dc5c69dcffde2878a82ccb5952228bbcc5",
+  "payload_records": 3662,
+  "production_single_nested_guard": true,
+  "provenance_schemas": 2,
+  "public_reports": 156,
+  "public_schema_counts": {
+    "vort.decode-compare.v1": 156
+  },
+  "schema": "vort.generic-retain-functional-verification.v1",
+  "short_total_decodes": 7,
+  "timing_supplement_complete": false,
+  "verified": true
+}

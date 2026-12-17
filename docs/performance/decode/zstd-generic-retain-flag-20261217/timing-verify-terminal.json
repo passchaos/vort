@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "/usr/bin/python3",
+    "-B",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-generic-retain-flag-20261217/.build/final-timing-2/package/verify_timing_supplement.py",
+    "--package",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-generic-retain-flag-20261217/.build/final-timing-2/package",
+    "--output",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-generic-retain-flag-20261217/.build/final-timing-2/verification.json"
+  ],
+  "child_replay": false,
+  "exit_code": 0,
+  "fresh_standalone": true,
+  "input_sha256": {
+    "timing-supplement-index.json": "2f7dc1ebd76bf39e1c6ddf1e3acc5e1f4465d9c4d0ae56576ce0faf9fa23b57d",
+    "timing-supplement-terminal.json": "05246532eb0bfaa043ad75ac949f4b07a23cbc6df189a12ccb2677f04bc4ace1",
+    "timing-supplement.tar.gz": "eaa35579973ee91ef0bba4b28e6859712a91c83635ceff7cbd9cc48f20389dde",
+    "verify_timing_supplement.py": "114c685fc424b8446a012fc728eff380f4c824fb754a3f232a539996aac58a51"
+  },
+  "native_execution": false,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "f3274b0e6528f6a5345d076f8da8174361740fb223d98a29d315a2ae90e9d934",
+  "window_replay": false
+}

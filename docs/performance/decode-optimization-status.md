@@ -4,6 +4,63 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd Generic table retention interrupted pilot, 2026-12-17
+
+The [Generic retention evidence](decode/zstd-generic-retain-flag-20261217/README.md)
+adds the existing `retain_sequence_tables` condition to the Generic split
+executor's table publication. The lookahead already checks whether the next
+compressed block may need Repeat tables; uncertain headers, raw/RLE blocks and
+invalid literal/count/mode prefixes remain conservative. A fresh mode followed
+by malformed NCount still fails independently without reading previous tables.
+Repeated offsets still publish under the original
+continuation condition. The production function changes only this assignment.
+The fixed arrays in the original tables value contain 12,288 bytes; this is the
+source operation's payload, not a measured traffic or throughput reduction.
+
+Baseline and Skylake ReleaseSafe tests each pass 22/22. The actual WASI/Node run
+also executes and passes all 22, with no skipped tests, including six named
+retention and error contracts. The unique ReleaseFast probe builds with 11/11
+steps. All 144 new ordinary public conditions, six three-role short conditions
+and six three-role repeated-key conditions pass; an independent read-only
+reconciliation verifies all 156 records. The custom build source digest `6fd8…`
+and full Git/index fingerprint `d479…` have separate schemas, with all 3,339
+source files and 18 Vail files matching byte for byte.
+
+The sole new Main/Census/Guard screen retains all 14 real conditions and two
+independent diagnostics. A fresh ownership check binds the original Zig build
+tree, and the controller stops three owned processes with 37 threads while
+checking every thread's CPU mask and accounting. After 44 complete nine-child
+windows, a new foreign Zig compilation appears during the third child of a
+partial window. The supervisor returns actual exit 1: 399 native attempts,
+398 verified records and three partial raw records. Four windows qualify, with
+zero complete aggregate rows. The diagnostic phase never starts. No foreign
+process is signalled, and the ended scope is not resumed or
+extended.
+
+Finally and external-supervisor recovery restore the same three owned process
+lifetimes. All 266 immutable inputs and the complete source snapshots remain
+equal. Inherited pure-guard records retain their original `owned_mode=none`
+literal; adjacent owned checkpoints and affinity records establish the actual
+full-tree lease. No complete matched real matrix, overall GM, confidence
+interval or adoption decision is available. The original Admission full-library
+gate subsequently returns actual exit 1 after the kernel OOM-kills its root-test
+compiler. Its completed substeps pass 259 tests, but the full root tests never
+run. That gate does not validate the Census or Guard increments. Neither
+increment is adopted into production.
+One read-only phase validates all 44 windows and three partial records before
+its metadata check misclassifies the active initial snapshot as a stopped
+checkpoint. That original failure remains archived. A metadata-only continuation
+then returns actual exit 0, verifying 3,552 owned checkpoints and matching
+affinity records without repeating a window or child replay. The run records
+neither a foreign wait nor an observed foreign exit.
+
+The next bounded experiment prepares three borrowed Symbol spans once for
+Generic blocks with at least one predefined field and otherwise predefined or
+compressed fields. It targets immutable mode dispatch while preserving the
+original symbol bounds, all six reader operations, checked arithmetic, reps,
+terminal handling and output-copy order. Its implementation and measurements
+remain separate from this interrupted scope.
+
 ## Zstd bounded cache admission incomplete pilot, 2026-12-17
 
 The [admission evidence](decode/zstd-cache-admission-20261217/README.md)
@@ -55,8 +112,15 @@ The first two narrow builds returned 33/34 because the lookup-count test include
 predefined, RLE and Repeat calls rejected inside Ring. The corrected Choice
 filters those modes before calling Ring. The exact failed source, executables,
 logs and subsequent passing source are preserved separately. Full-library
-Native/WASI verification is in progress on the admission source; the older
-Medium gate does not validate this candidate.
+Native/WASI verification on the admission source returns actual exit 1. The
+summary reports 569/573 steps succeeded with one failed compilation and
+259/259 tests passed in completed substeps. The full root test compiler is
+terminated by SIGKILL before those root tests run. Kernel journal evidence at
+2026-12-17 09:05:57 Asia/Shanghai identifies global OOM and PID 2331474, with
+20,337,944 KiB anonymous RSS at the kill. Source and the frozen ReleaseFast
+image remain equal. The original failed gate is preserved without automatic
+retry; experiment source checkpoints remain local. The older Medium gate does
+not validate this candidate.
 
 The [repeated-fresh-key compatibility repro](decode/zstd-repeat-fresh-budget-20261217/README.md)
 preserves a valid 1 MiB frame with sixteen identical fresh descriptions. Pinned
