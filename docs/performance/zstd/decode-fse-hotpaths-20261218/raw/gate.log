@@ -11,6 +11,11 @@ Focused validation (PASS):
 - 19 focused Zstd test filters: exit 0 for every filter; see
   raw/focused-zstd-tests.log.
 
-Whole-build validation:
-- PENDING: taskset -c 1-6,9-14 zig build -j12 test check check-wasm --summary all
-  is running on candidate 2be1ed1; result to be appended when complete.
+Whole-build validation (PASS):
+- taskset -c 1-6,9-14 zig build -j12 test check check-wasm --summary all
+- exit code: 0
+- Build Summary: 573/573 steps succeeded; 6548/6550 tests passed (2 skipped)
+- Full log: raw/root-gate.log.xz
+- Note: Zig emitted "failed command:" diagnostics for successful steps that
+  wrote stderr (including the WASI node gate); the process exit code was 0
+  and the final Build Summary is green.

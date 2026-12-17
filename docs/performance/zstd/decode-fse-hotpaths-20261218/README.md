@@ -120,9 +120,10 @@ Focused multi-visit screens (reference-normalized, quiet CPU0):
   state, reusable output limits, in-place decode, decoded counts,
   shifting field groups, Generic bulk contracts, and persistent Huffman
   reservoir: exit 0 for every filter (`raw/focused-zstd-tests.log`).
-- Whole-build gate status is recorded in `raw/gate.log`; the full
-  `test check check-wasm` gate on candidate `2be1ed1` is in progress at
-  archive creation and will be recorded when complete.
+- Whole-build verification passed (`raw/gate.log`):
+  `taskset -c 1-6,9-14 zig build -j12 test check check-wasm --summary all`
+  exited 0 with `Build Summary: 573/573 steps succeeded; 6548/6550 tests
+  passed (2 skipped)`. Full log: `raw/root-gate.log.xz`.
 
 ## Raw artifacts
 
