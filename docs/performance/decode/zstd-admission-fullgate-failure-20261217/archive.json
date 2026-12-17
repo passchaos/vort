@@ -1,0 +1,26 @@
+{
+  "archive": {
+    "bytes": 279240,
+    "sha256": "71d9e780d466b702e9d5f7ff41102a24622e565b8a6a545b279a283389008c9d"
+  },
+  "artifact_verification_is_not_gate_success": true,
+  "base_link": {
+    "archive_manifest_sha256": "3af02846089985f469e3269aa2b6112623a089f020e63fd596bcc757ff425657",
+    "base_archive_sha256": "8a72d8a70b2aa82ff16670a3acf18bc293672a8065b6c4caa203d79c4a22e1d7",
+    "package_name": "zstd-cache-admission-20261217",
+    "scope": "base historical pending record stays unchanged; this supplement records actual failure",
+    "source_digest": "7f298cc686e10053bfefbf168c7de98f87600687188aec459c52cba1a0ffd0f6",
+    "source_files": 3333,
+    "source_manifest_sha256": "897c70a95f43af9b33718e4125ea64399ae4b9aa74bd543f09239fdafc065204",
+    "source_state_sha256": "a23b62ac9fa5b245e3619136a1459adb238843a19152fb875482a06a884a139a",
+    "vail_files": 18
+  },
+  "indexed_members": 13,
+  "native_execution": false,
+  "original_gate_actual_returncode": 1,
+  "raw_source_bytes_included": false,
+  "rf_elf_bytes_included": false,
+  "schema": "vort.admission-fullgate-failure-archive.v1",
+  "source_digest": "7f298cc686e10053bfefbf168c7de98f87600687188aec459c52cba1a0ffd0f6",
+  "tar_members": 14
+}

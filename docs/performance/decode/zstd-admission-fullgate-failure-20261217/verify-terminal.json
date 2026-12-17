@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    "/usr/bin/python3",
+    "-B",
+    "/home/passchaos/project-z/vort-zstd-decode-evidence-20261216/docs/performance/decode/zstd-admission-fullgate-failure-20261217/verify.py"
+  ],
+  "artifact_verification_only": true,
+  "inputs_after": {
+    "SHA256SUMS": "8378905d1bd9c3d36a8eaed3e0ba5234eda73d9854c734f17dc398142c7c1443",
+    "archive.json": "75110306e3b90a044924dde971dd773fb399e2a32a8ca177a9d1fa35d0a1c2fb",
+    "raw.tar.xz": "71d9e780d466b702e9d5f7ff41102a24622e565b8a6a545b279a283389008c9d",
+    "verify.py": "04f8527db0f3911a259cb6bfa42a82fa2a4b76c2f06f484e32af54e8858b7a27"
+  },
+  "inputs_before": {
+    "SHA256SUMS": "8378905d1bd9c3d36a8eaed3e0ba5234eda73d9854c734f17dc398142c7c1443",
+    "archive.json": "75110306e3b90a044924dde971dd773fb399e2a32a8ca177a9d1fa35d0a1c2fb",
+    "raw.tar.xz": "71d9e780d466b702e9d5f7ff41102a24622e565b8a6a545b279a283389008c9d",
+    "verify.py": "04f8527db0f3911a259cb6bfa42a82fa2a4b76c2f06f484e32af54e8858b7a27"
+  },
+  "inputs_equal": true,
+  "native_execution": false,
+  "new_gate_execution": false,
+  "original_fullgate_returncode": 1,
+  "returncode": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "cbb5d8d311c418b0276eb8e55204f3df51761a19f87185f4e976850ebcd3d722",
+  "waited_terminal": true
+}

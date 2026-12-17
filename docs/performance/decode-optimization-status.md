@@ -121,6 +121,10 @@ terminated by SIGKILL before those root tests run. Kernel journal evidence at
 image remain equal. The original failed gate is preserved without automatic
 retry; experiment source checkpoints remain local. The older Medium gate does
 not validate this candidate.
+The [failed full-gate supplement](decode/zstd-admission-fullgate-failure-20261217/README.md)
+preserves the eight original gate records and exact kernel OOM evidence. Its
+artifact verifier returns 0 while retaining the original gate's exit 1; the
+earlier base-only pending declaration remains a historical capture.
 
 The [repeated-fresh-key compatibility repro](decode/zstd-repeat-fresh-budget-20261217/README.md)
 preserves a valid 1 MiB frame with sixteen identical fresh descriptions. Pinned
