@@ -1,0 +1,7 @@
+{
+  "session_id": 43280,
+  "exit_code": 130,
+  "terminal_chunk": "548ed6",
+  "reason": "Stopped because the attempted fast-forward failed; the build still used pre-V2 source. Parallel remote docs d31864c and ab55f7f were preserved, private source rebased before retry.",
+  "scope": "actual observed execution summary, not a passed integrated gate"
+}

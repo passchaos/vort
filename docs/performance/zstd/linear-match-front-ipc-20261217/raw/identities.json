@@ -1,0 +1,42 @@
+{
+  "variant": "V2 linear-only independent source",
+  "baseline_revision": "86f310a8f206dddb1324661afb8d9543d9fe5d6b",
+  "production_revision": "48768f4f32da87de639a21752e5bd67151bf1ee4",
+  "baseline_binary_sha256": "af27b38456a4f0b141bbda215058d8224bce4e28083bd51627393331301e5672",
+  "harness_sha256": "20d790b5d31c60282ed7e251824cb25c68dcd18ce25c40bd484cd45907360b08",
+  "huffman_sha256": "1e07b6aff90dc6498853262c4bbe00e858b97576335fcf91f521104feeafcc14",
+  "candidate_patch_sha256": "f1a4bc211305696f218dc890bacc6c9505a888fa1d2ec3cbf78c3993aa837b82",
+  "changed_source_paths": [
+    "zstd/match/controlled_search.zig",
+    "zstd/match/match_length.zig",
+    "zstd/match/match_length_tests.zig"
+  ],
+  "policy_sha256": "ece121497573b784c7cd06100e1326c0736e5076ae49b24f3223152571ff05f5",
+  "setup_time_utc": "2026-12-17T03:38:09.056083+00:00",
+  "V1_status": "separate frozen REJECT; no V1 resample/overwrite",
+  "implementation_correction": "matchAtBlock explicitly inline before any timing; initial source/binary/failed generation check retained",
+  "after_binary_sha256": "2b469362860b390e2e8b4934391460e33f97624a302abeaddf019e21c79f9828",
+  "timing_script_sha256": "e44927a09819c1f34194f4b900d044eebec0f11bae13fe721e42c5b0442ff2c1",
+  "decision": "ACCEPT_CANDIDATE",
+  "primary_decision": "PASS_PRIMARY_CONTROLS_REQUIRED",
+  "controls_decision": "pass",
+  "finished_Asia_Shanghai": "2026-12-17T11:55:47.523396+08:00",
+  "after_binary": {
+    "bytes": 19812608,
+    "sha256": "2b469362860b390e2e8b4934391460e33f97624a302abeaddf019e21c79f9828"
+  },
+  "before_binary": {
+    "bytes": 19795056,
+    "sha256": "af27b38456a4f0b141bbda215058d8224bce4e28083bd51627393331301e5672"
+  },
+  "control_binaries": {
+    "before": {
+      "bytes": 10554304,
+      "sha256": "e610b37ee46ae614faf86c683fb5d2a4558e93717a81c49d40ce27928a5392ec"
+    },
+    "after": {
+      "bytes": 10571984,
+      "sha256": "a9aa65f838461c30c39a5f4ad68d488b99fb90af53a85d6dbb16be9ab5f4175b"
+    }
+  }
+}

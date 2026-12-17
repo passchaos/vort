@@ -1,0 +1,1405 @@
+{
+  "schema": 1,
+  "frozen_source": "/tmp/boltha-ipc-match-front-linear-20261217/evidence",
+  "frozen_file_count": 190,
+  "frozen_checksum_count": 189,
+  "frozen_checksum_file_sha256": "2ad91694a29582d158f24248f66d2d15b369378fecfcf9631726d8ca5e8102e9",
+  "frozen_checksum_verification": {
+    "checked": 189,
+    "mismatches": []
+  },
+  "raw_metadata_policy": "Copied byte for byte; original baseline/production identities are never rewritten for the docs-only rebase.",
+  "gzip_policy": "Python stdlib gzip.compress(compresslevel=9, mtime=0); original bytes are preserved without whitespace stripping.",
+  "copied": [
+    {
+      "original_path": "README.md",
+      "archive_path": "raw/README.md",
+      "encoding": "identity",
+      "original_bytes": 5326,
+      "original_sha256": "5d48ce000667f9d11d1cb6f8b106d6782fa7b43d0a3e3194cc22e2d6ae6070a5",
+      "archive_bytes": 5326,
+      "archive_sha256": "5d48ce000667f9d11d1cb6f8b106d6782fa7b43d0a3e3194cc22e2d6ae6070a5"
+    },
+    {
+      "original_path": "SHA256SUMS",
+      "archive_path": "raw/SHA256SUMS",
+      "encoding": "identity",
+      "original_bytes": 18370,
+      "original_sha256": "2ad91694a29582d158f24248f66d2d15b369378fecfcf9631726d8ca5e8102e9",
+      "archive_bytes": 18370,
+      "archive_sha256": "2ad91694a29582d158f24248f66d2d15b369378fecfcf9631726d8ca5e8102e9"
+    },
+    {
+      "original_path": "identities.json",
+      "archive_path": "raw/identities.json",
+      "encoding": "identity",
+      "original_bytes": 1974,
+      "original_sha256": "766ccef47683960678091f8d874bfa4161fc77795fee6126d82da50b94632cd8",
+      "archive_bytes": 1974,
+      "archive_sha256": "766ccef47683960678091f8d874bfa4161fc77795fee6126d82da50b94632cd8"
+    },
+    {
+      "original_path": "setup-inline-fixed-identities.json",
+      "archive_path": "raw/setup-inline-fixed-identities.json",
+      "encoding": "identity",
+      "original_bytes": 1054,
+      "original_sha256": "8cae4dbafd66cbef74c001013596d0d000fcc99be6cccf0cd9c118160c3c84b1",
+      "archive_bytes": 1054,
+      "archive_sha256": "8cae4dbafd66cbef74c001013596d0d000fcc99be6cccf0cd9c118160c3c84b1"
+    },
+    {
+      "original_path": "ready-inline-fixed-identities.json",
+      "archive_path": "raw/ready-inline-fixed-identities.json",
+      "encoding": "identity",
+      "original_bytes": 1241,
+      "original_sha256": "70f1c2fceba054b8693d34a58b45865b1285cf2abcd856a31d3358e3dbc22578",
+      "archive_bytes": 1241,
+      "archive_sha256": "70f1c2fceba054b8693d34a58b45865b1285cf2abcd856a31d3358e3dbc22578"
+    },
+    {
+      "original_path": "summary.json",
+      "archive_path": "raw/summary.json",
+      "encoding": "identity",
+      "original_bytes": 1671,
+      "original_sha256": "7cccfac98ff7fda21fa8fb5f5cd994c9b4706284ca47fffa37e2820656cdfee5",
+      "archive_bytes": 1671,
+      "archive_sha256": "7cccfac98ff7fda21fa8fb5f5cd994c9b4706284ca47fffa37e2820656cdfee5"
+    },
+    {
+      "original_path": "samples.csv",
+      "archive_path": "raw/samples.csv",
+      "encoding": "identity",
+      "original_bytes": 980,
+      "original_sha256": "946fe35c3dd27f68e1cea6a16368f1ea9644c017732a9cebfef94cf22ed26e6c",
+      "archive_bytes": 980,
+      "archive_sha256": "946fe35c3dd27f68e1cea6a16368f1ea9644c017732a9cebfef94cf22ed26e6c"
+    },
+    {
+      "original_path": "paired.csv",
+      "archive_path": "raw/paired.csv",
+      "encoding": "identity",
+      "original_bytes": 512,
+      "original_sha256": "683351ab96719f2d1c5f61c179bd6c8bb79563f81d46f05de3a527d059487599",
+      "archive_bytes": 512,
+      "archive_sha256": "683351ab96719f2d1c5f61c179bd6c8bb79563f81d46f05de3a527d059487599"
+    },
+    {
+      "original_path": "predeclared-policy.json",
+      "archive_path": "raw/predeclared-policy.json",
+      "encoding": "identity",
+      "original_bytes": 3111,
+      "original_sha256": "ece121497573b784c7cd06100e1326c0736e5076ae49b24f3223152571ff05f5",
+      "archive_bytes": 3111,
+      "archive_sha256": "ece121497573b784c7cd06100e1326c0736e5076ae49b24f3223152571ff05f5"
+    },
+    {
+      "original_path": "primary-receipt.json",
+      "archive_path": "raw/primary-receipt.json",
+      "encoding": "identity",
+      "original_bytes": 422,
+      "original_sha256": "be6b07a3c2e2a7ee4bff242a4b77240dd10dd2ee320a088cf7189625c067efac",
+      "archive_bytes": 422,
+      "archive_sha256": "be6b07a3c2e2a7ee4bff242a4b77240dd10dd2ee320a088cf7189625c067efac"
+    },
+    {
+      "original_path": "final-terminal-receipts.json",
+      "archive_path": "raw/final-terminal-receipts.json",
+      "encoding": "identity",
+      "original_bytes": 8993,
+      "original_sha256": "c6f9bd0288f063d2446f04526813a5f96a466e5f729fd58d1592e596c16439c7",
+      "archive_bytes": 8993,
+      "archive_sha256": "c6f9bd0288f063d2446f04526813a5f96a466e5f729fd58d1592e596c16439c7"
+    },
+    {
+      "original_path": "terminal-inline-fixed-receipts.json",
+      "archive_path": "raw/terminal-inline-fixed-receipts.json",
+      "encoding": "identity",
+      "original_bytes": 7619,
+      "original_sha256": "2473d3c452fcc30e9f0d28b5a622f3907f969a001531c5cc1ee050032be21cec",
+      "archive_bytes": 7619,
+      "archive_sha256": "2473d3c452fcc30e9f0d28b5a622f3907f969a001531c5cc1ee050032be21cec"
+    },
+    {
+      "original_path": "tests-inline-fixed-receipts.json",
+      "archive_path": "raw/tests-inline-fixed-receipts.json",
+      "encoding": "identity",
+      "original_bytes": 2223,
+      "original_sha256": "7a9df4f0fa45f8119d4143b5da3d8ccb850f29917d8d2a037dbeaed69f991082",
+      "archive_bytes": 2223,
+      "archive_sha256": "7a9df4f0fa45f8119d4143b5da3d8ccb850f29917d8d2a037dbeaed69f991082"
+    },
+    {
+      "original_path": "build-after-inline-fixed-receipt.json",
+      "archive_path": "raw/build-after-inline-fixed-receipt.json",
+      "encoding": "identity",
+      "original_bytes": 135,
+      "original_sha256": "38639856851af69a710cbe14fc1020a94d98935479f99df7613b921a610decfd",
+      "archive_bytes": 135,
+      "archive_sha256": "38639856851af69a710cbe14fc1020a94d98935479f99df7613b921a610decfd"
+    },
+    {
+      "original_path": "verify-inline-fixed-receipt.json",
+      "archive_path": "raw/verify-inline-fixed-receipt.json",
+      "encoding": "identity",
+      "original_bytes": 165,
+      "original_sha256": "22efa313b0cecd3d7702423eb1c3a5d2da9e5cc4544682c41c18032315fd1dd7",
+      "archive_bytes": 165,
+      "archive_sha256": "22efa313b0cecd3d7702423eb1c3a5d2da9e5cc4544682c41c18032315fd1dd7"
+    },
+    {
+      "original_path": "generated-code-inline-fixed-checks.json",
+      "archive_path": "raw/generated-code-inline-fixed-checks.json",
+      "encoding": "identity",
+      "original_bytes": 292,
+      "original_sha256": "e921718cb256bfda41b16a3f2057f65dba969e08fd44d0cfa5bc05e9123939a1",
+      "archive_bytes": 292,
+      "archive_sha256": "e921718cb256bfda41b16a3f2057f65dba969e08fd44d0cfa5bc05e9123939a1"
+    },
+    {
+      "original_path": "text-size-inline-fixed.json",
+      "archive_path": "raw/text-size-inline-fixed.json",
+      "encoding": "identity",
+      "original_bytes": 3553,
+      "original_sha256": "1239899830d8160fadcda2b0b5f2e5f7902d6bccb89dc4d6284796e3211b6a31",
+      "archive_bytes": 3553,
+      "archive_sha256": "1239899830d8160fadcda2b0b5f2e5f7902d6bccb89dc4d6284796e3211b6a31"
+    },
+    {
+      "original_path": "implementation-correction.md",
+      "archive_path": "raw/implementation-correction.md",
+      "encoding": "identity",
+      "original_bytes": 1068,
+      "original_sha256": "07412a69a3811e79578c93643d3cd2e5214cbe4e236a30b8cd1881bcbead734f",
+      "archive_bytes": 1068,
+      "archive_sha256": "07412a69a3811e79578c93643d3cd2e5214cbe4e236a30b8cd1881bcbead734f"
+    },
+    {
+      "original_path": "generation-attempt1-terminal.json",
+      "archive_path": "raw/generation-attempt1-terminal.json",
+      "encoding": "identity",
+      "original_bytes": 559,
+      "original_sha256": "bb79ab6226bac629b2170077666ff6df334af5cf9c597b7b475c47ad0734acca",
+      "archive_bytes": 559,
+      "archive_sha256": "bb79ab6226bac629b2170077666ff6df334af5cf9c597b7b475c47ad0734acca"
+    },
+    {
+      "original_path": "setup-identities.json",
+      "archive_path": "raw/setup-identities.json",
+      "encoding": "identity",
+      "original_bytes": 915,
+      "original_sha256": "86e94975af34dbfea1ee887300878edff2154d43966c24e54971246eda2d78b6",
+      "archive_bytes": 915,
+      "archive_sha256": "86e94975af34dbfea1ee887300878edff2154d43966c24e54971246eda2d78b6"
+    },
+    {
+      "original_path": "commands.md",
+      "archive_path": "raw/commands.md",
+      "encoding": "identity",
+      "original_bytes": 1836,
+      "original_sha256": "cdb8521823a6e754ca9d32e52102129d06db7ce3ae8827d3c9521f372fc006aa",
+      "archive_bytes": 1836,
+      "archive_sha256": "cdb8521823a6e754ca9d32e52102129d06db7ce3ae8827d3c9521f372fc006aa"
+    },
+    {
+      "original_path": "build.sh",
+      "archive_path": "raw/build.sh",
+      "encoding": "identity",
+      "original_bytes": 738,
+      "original_sha256": "e7d96cdfebd0a0cde397e6475ad82917c929b277778bf66c7b324b07eb5096b7",
+      "archive_bytes": 738,
+      "archive_sha256": "e7d96cdfebd0a0cde397e6475ad82917c929b277778bf66c7b324b07eb5096b7"
+    },
+    {
+      "original_path": "run.py",
+      "archive_path": "raw/run.py",
+      "encoding": "identity",
+      "original_bytes": 4859,
+      "original_sha256": "e44927a09819c1f34194f4b900d044eebec0f11bae13fe721e42c5b0442ff2c1",
+      "archive_bytes": 4859,
+      "archive_sha256": "e44927a09819c1f34194f4b900d044eebec0f11bae13fe721e42c5b0442ff2c1"
+    },
+    {
+      "original_path": "verify-inline-fixed.py",
+      "archive_path": "raw/verify-inline-fixed.py.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 1662,
+      "original_sha256": "8cf52367b37f90ea45d3bc127a57aae533016002fe453af8d688420cd08570b5",
+      "archive_bytes": 773,
+      "archive_sha256": "8745e9b5bada19a3d09ec67d3cd9eca8a2f5d03ca52ab391908eb6439f0ec408"
+    },
+    {
+      "original_path": "focused-tests.zig",
+      "archive_path": "raw/focused-tests.zig",
+      "encoding": "identity",
+      "original_bytes": 72,
+      "original_sha256": "5eaa00c5b983aad4f3cb37b72a267375bf6b1ceaf782ac3b777e54cf34cbd414",
+      "archive_bytes": 72,
+      "archive_sha256": "5eaa00c5b983aad4f3cb37b72a267375bf6b1ceaf782ac3b777e54cf34cbd414"
+    },
+    {
+      "original_path": "record-differential-original.zig",
+      "archive_path": "raw/record-differential-original.zig",
+      "encoding": "identity",
+      "original_bytes": 2587,
+      "original_sha256": "64770dc00c0164c36be0b569298b7f3ec753068b707bb098f2424de1da9fc2ba",
+      "archive_bytes": 2587,
+      "archive_sha256": "64770dc00c0164c36be0b569298b7f3ec753068b707bb098f2424de1da9fc2ba"
+    },
+    {
+      "original_path": "record-differential.zig",
+      "archive_path": "raw/record-differential.zig",
+      "encoding": "identity",
+      "original_bytes": 4043,
+      "original_sha256": "85e9a00334bdce1befe0b9aa8d973737d98968e159514919db165c7a0158cbe1",
+      "archive_bytes": 4043,
+      "archive_sha256": "85e9a00334bdce1befe0b9aa8d973737d98968e159514919db165c7a0158cbe1"
+    },
+    {
+      "original_path": "harness/boltha.zig",
+      "archive_path": "raw/harness/boltha.zig",
+      "encoding": "identity",
+      "original_bytes": 5198,
+      "original_sha256": "20d790b5d31c60282ed7e251824cb25c68dcd18ce25c40bd484cd45907360b08",
+      "archive_bytes": 5198,
+      "archive_sha256": "20d790b5d31c60282ed7e251824cb25c68dcd18ce25c40bd484cd45907360b08"
+    },
+    {
+      "original_path": "controls/summary.json",
+      "archive_path": "raw/controls/summary.json",
+      "encoding": "identity",
+      "original_bytes": 8479,
+      "original_sha256": "792952e9213d439a80d304f174c9e764cb3c939db2ddcc6951e0eb0fe0a81b81",
+      "archive_bytes": 8479,
+      "archive_sha256": "792952e9213d439a80d304f174c9e764cb3c939db2ddcc6951e0eb0fe0a81b81"
+    },
+    {
+      "original_path": "controls/samples.csv",
+      "archive_path": "raw/controls/samples.csv",
+      "encoding": "identity",
+      "original_bytes": 4753,
+      "original_sha256": "35267395c4614ea883236febba36c7e18b45bb171c581bc49f2098f4c74b4b7f",
+      "archive_bytes": 4753,
+      "archive_sha256": "35267395c4614ea883236febba36c7e18b45bb171c581bc49f2098f4c74b4b7f"
+    },
+    {
+      "original_path": "controls/paired.csv",
+      "archive_path": "raw/controls/paired.csv",
+      "encoding": "identity",
+      "original_bytes": 3027,
+      "original_sha256": "49fa526c5e5f2ece3ea21eb7dfa104a1eb8d0359b24867020c43cc5ab420e2a1",
+      "archive_bytes": 3027,
+      "archive_sha256": "49fa526c5e5f2ece3ea21eb7dfa104a1eb8d0359b24867020c43cc5ab420e2a1"
+    },
+    {
+      "original_path": "controls/iteration-counts.json",
+      "archive_path": "raw/controls/iteration-counts.json",
+      "encoding": "identity",
+      "original_bytes": 249,
+      "original_sha256": "3d5a7aab113d3fdd5db9fd4542c6d66c7b9ab4927454ea5008e8e627e53731e0",
+      "archive_bytes": 249,
+      "archive_sha256": "3d5a7aab113d3fdd5db9fd4542c6d66c7b9ab4927454ea5008e8e627e53731e0"
+    },
+    {
+      "original_path": "controls/build-receipt.json",
+      "archive_path": "raw/controls/build-receipt.json",
+      "encoding": "identity",
+      "original_bytes": 333,
+      "original_sha256": "291407b929033f4d391196c2d7144814d7041216c132e816b6e5b87b32e66683",
+      "archive_bytes": 333,
+      "archive_sha256": "291407b929033f4d391196c2d7144814d7041216c132e816b6e5b87b32e66683"
+    },
+    {
+      "original_path": "controls/run-receipt.json",
+      "archive_path": "raw/controls/run-receipt.json",
+      "encoding": "identity",
+      "original_bytes": 324,
+      "original_sha256": "2dd9d70c49656b432d1e9139129ba4ed77aabd9ea284eb0aba9bd1d72c3b7024",
+      "archive_bytes": 324,
+      "archive_sha256": "2dd9d70c49656b432d1e9139129ba4ed77aabd9ea284eb0aba9bd1d72c3b7024"
+    },
+    {
+      "original_path": "controls/build.sh",
+      "archive_path": "raw/controls/build.sh",
+      "encoding": "identity",
+      "original_bytes": 739,
+      "original_sha256": "ec1833c60ef6eceebc392f014aea7fd451cc95835d55842b05bddeb6e9947542",
+      "archive_bytes": 739,
+      "archive_sha256": "ec1833c60ef6eceebc392f014aea7fd451cc95835d55842b05bddeb6e9947542"
+    },
+    {
+      "original_path": "controls/run.py",
+      "archive_path": "raw/controls/run.py",
+      "encoding": "identity",
+      "original_bytes": 4620,
+      "original_sha256": "db3fd6786a9fa0b7015887f13e125c6d76e9f34df1ecb65564d141d9976a90a0",
+      "archive_bytes": 4620,
+      "archive_sha256": "db3fd6786a9fa0b7015887f13e125c6d76e9f34df1ecb65564d141d9976a90a0"
+    },
+    {
+      "original_path": "controls/level.zig",
+      "archive_path": "raw/controls/level.zig",
+      "encoding": "identity",
+      "original_bytes": 3601,
+      "original_sha256": "94789a8e9113ee9a4dd44a3f96cfbf239d2fcaa631db0ab717ccece1d936f077",
+      "archive_bytes": 3601,
+      "archive_sha256": "94789a8e9113ee9a4dd44a3f96cfbf239d2fcaa631db0ab717ccece1d936f077"
+    },
+    {
+      "original_path": "candidate-inline-fixed.patch",
+      "archive_path": "raw/candidate-inline-fixed.patch.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 21254,
+      "original_sha256": "f1a4bc211305696f218dc890bacc6c9505a888fa1d2ec3cbf78c3993aa837b82",
+      "archive_bytes": 3965,
+      "archive_sha256": "93b348d852ff58591966de76e896d3eebd261a7ab1c8f47b9b4412abb5c8014e"
+    },
+    {
+      "original_path": "candidate.patch",
+      "archive_path": "raw/candidate.patch.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 21247,
+      "original_sha256": "fb4b26baa2eea3436c655dce31708a4fa2b199d139ec127cc6e162ed548d3172",
+      "archive_bytes": 3964,
+      "archive_sha256": "a88bbd43590936801dbb3c58b8ac0030b47fc5324df4661692850fc16061a2c5"
+    },
+    {
+      "original_path": "before-source-manifest.json",
+      "archive_path": "raw/before-source-manifest.json.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 261847,
+      "original_sha256": "2725ad53c4d6c8a144cbc547e11093f379e93990816e24906c3de8e919288ae1",
+      "archive_bytes": 114131,
+      "archive_sha256": "71f9e2f6b77ceeca811832b6fd522d1da551cfb5b40965d422ece03a6f82dcd8"
+    },
+    {
+      "original_path": "after-source-inline-fixed-manifest.json",
+      "archive_path": "raw/after-source-inline-fixed-manifest.json.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 262055,
+      "original_sha256": "69a0e2e3ada9ac21f60ce82dc25782f3987cd8dec4ff37086953f21e26b380cd",
+      "archive_bytes": 114223,
+      "archive_sha256": "61b113eb249d90fbb0c15ad83771a34830ebc4d064cccae8f6cbe93e26784566"
+    },
+    {
+      "original_path": "boltha-source-manifest.json",
+      "archive_path": "raw/boltha-source-manifest.json.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 8065,
+      "original_sha256": "00b378399bfb5153bd85b938b64b0c31578f1ab8f25f7210119a18b127e29612",
+      "archive_bytes": 3989,
+      "archive_sha256": "d169c9748f5940954f8a9fd580d0442b8d7c8af7cd81279638eb8fb96b7ee52a"
+    },
+    {
+      "original_path": "fbz-source-manifest.json",
+      "archive_path": "raw/fbz-source-manifest.json.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 168,
+      "original_sha256": "ce5e47c8b11ae2f6ec1b8199af271d5002b49ae89f8672f67d1e209ec712269e",
+      "archive_bytes": 141,
+      "archive_sha256": "3b5c308ec96d62fd49009d3b73732a2a6b19abfd9ac2225259f328845a6533a1"
+    },
+    {
+      "original_path": "build-after-inline-fixed.log",
+      "archive_path": "raw/build-after-inline-fixed.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 910,
+      "original_sha256": "f9a54664f9517527dfd10fd822513462503691e4ad58f57787ab141f8b589044",
+      "archive_bytes": 342,
+      "archive_sha256": "351a0d2c67bb96929b4a2f48edef7307b3e50407920f094f3c3a9fb89c3f7c5d"
+    },
+    {
+      "original_path": "focused-tests-inline-fixed-debug.log",
+      "archive_path": "raw/focused-tests-inline-fixed-debug.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 3833,
+      "original_sha256": "9eb9d05b2a29621e46c6f292267aaae6504ba129ade4490957bbe5a79f642025",
+      "archive_bytes": 1196,
+      "archive_sha256": "e2760ad1814dbf1a3d8f5017bad970c6b886cb2c4331ee85917263c5f00ecbab"
+    },
+    {
+      "original_path": "focused-tests-inline-fixed-releasefast.log",
+      "archive_path": "raw/focused-tests-inline-fixed-releasefast.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 3839,
+      "original_sha256": "bfd80aa2d53e365a5f95825e5b61ffc0c46c35f41ee94ba333cdc3cd6f8880d9",
+      "archive_bytes": 1202,
+      "archive_sha256": "9db890ac713b0af785b9d805dd949a65421ea06263a75d1a80634910d6a5dccd"
+    },
+    {
+      "original_path": "record-differential-inline-fixed-debug.log",
+      "archive_path": "raw/record-differential-inline-fixed-debug.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 4059,
+      "original_sha256": "c10e2474810b91ea2db5c689b1a44cbc9159bc16457cb1e7c1750ff15822305e",
+      "archive_bytes": 992,
+      "archive_sha256": "6fc0e475cb0c71200ed4b9547a92e70f1f347220ac47e1ab572b74cedfff0946"
+    },
+    {
+      "original_path": "record-differential-inline-fixed-releasefast.log",
+      "archive_path": "raw/record-differential-inline-fixed-releasefast.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 4065,
+      "original_sha256": "ad0c79b3902dac6a21ff2ba76970a373df57e810409d9653d1e043b280953894",
+      "archive_bytes": 993,
+      "archive_sha256": "2b90b1f33bd2c63ec4da0a8ba13bf70a1954c6cd216d1abdab2dc9a0f7ead89e"
+    },
+    {
+      "original_path": "record-differential-original-inline-fixed-debug.log",
+      "archive_path": "raw/record-differential-original-inline-fixed-debug.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 4089,
+      "original_sha256": "97b39e06a8b96cde70be7571a6288c14d90685ab18d44cd82a8a9a3409cd568e",
+      "archive_bytes": 1003,
+      "archive_sha256": "c338d93cde396e5e406ef26ba93dcf66f0749d398953e8833d0d4038aa460481"
+    },
+    {
+      "original_path": "record-differential-original-inline-fixed-releasefast.log",
+      "archive_path": "raw/record-differential-original-inline-fixed-releasefast.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 4095,
+      "original_sha256": "90210980b92e103ea2dec94b6745d691cf5631477ce63d251de58ca9a56b9938",
+      "archive_bytes": 1005,
+      "archive_sha256": "8af9122e707cb1e2857afd08eacaf21e19a2ccc3fc1f7ff691e03f62feff8c14"
+    },
+    {
+      "original_path": "verification-inline-fixed.log",
+      "archive_path": "raw/verification-inline-fixed.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 4028,
+      "original_sha256": "4ceb18385dc9fc1f337069caedc81b6fd19e140076bd74536f943f853bf40fac",
+      "archive_bytes": 517,
+      "archive_sha256": "e14828eb7cb3e0db27a53d3a2551c3c563dd0256b5db218774a7ea5d025b4535"
+    },
+    {
+      "original_path": "verify-terminal-inline-fixed.log",
+      "archive_path": "raw/verify-terminal-inline-fixed.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 105,
+      "original_sha256": "c47cbc9383b940875db742d048372fbdbeafc6e378013c9f83d8c4d8aea72b2b",
+      "archive_bytes": 117,
+      "archive_sha256": "6eb4e7a3a1ac47e60f5b878f60251411cc858e6e4d86b9c9c92ca9b9d4d25e19"
+    },
+    {
+      "original_path": "timing.log",
+      "archive_path": "raw/timing.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 2620,
+      "original_sha256": "6928383bf1d9e4107aa73e19d8a06a17a641ce91463299914d3aee2c842ec2b8",
+      "archive_bytes": 398,
+      "archive_sha256": "3f6b0ab2729d7ca215288c36e6ab7b99d5816eb3930a39b7e8e44a5e57a9fa9a"
+    },
+    {
+      "original_path": "results.log",
+      "archive_path": "raw/results.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 2876,
+      "original_sha256": "e219ee62a82ed0dd471a2ec34ccf7c8c83a4304b4abc46ac3b383c108935b9eb",
+      "archive_bytes": 1060,
+      "archive_sha256": "84448781c45ecff5b453209e45a5d353750a91dbb4b6a848370ad5955571de89"
+    },
+    {
+      "original_path": "before-inline-fixed-match-symbols.txt",
+      "archive_path": "raw/before-inline-fixed-match-symbols.txt.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 384,
+      "original_sha256": "3739fa92a42ebf3e8b8ca14000fd4132fa9cdf198fca5e1276efc3765f26477b",
+      "archive_bytes": 161,
+      "archive_sha256": "6c613c5e6130809ea65ddd11effd7896728f799a2c0c66db8d62b9fb881b9ce3"
+    },
+    {
+      "original_path": "after-inline-fixed-match-symbols.txt",
+      "archive_path": "raw/after-inline-fixed-match-symbols.txt.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 516,
+      "original_sha256": "30cf2ee5df8d130cacdaabbbb0a7c178c196a7462b3681e7b043bc44c05cd4b6",
+      "archive_bytes": 195,
+      "archive_sha256": "f7a6ab280b41ea13e78934cdd70daadb7d69d0efde73a74900c513add4c4c579"
+    },
+    {
+      "original_path": "before-inline-fixed-sections.txt",
+      "archive_path": "raw/before-inline-fixed-sections.txt.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 6723,
+      "original_sha256": "ada4df89bf950688c57e9fa63b826d65750a7ec3a9537ab318faf781e8932a1d",
+      "archive_bytes": 1883,
+      "archive_sha256": "dc7802a009ce45f2b93a6eaa6dc2a5911adcee5f6e35176d984c6468f7830d8f"
+    },
+    {
+      "original_path": "after-inline-fixed-sections.txt",
+      "archive_path": "raw/after-inline-fixed-sections.txt.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 6723,
+      "original_sha256": "ef56d8fcb9240aed5b5e0ead2d688b96a321695716f6aabbe5e6bd05e1efb30d",
+      "archive_bytes": 1875,
+      "archive_sha256": "c231232d529b488a40fe4bb7e564d6147170241ba8b406b22ff267b384f57e91"
+    },
+    {
+      "original_path": "before-matchAt-disassembly.txt",
+      "archive_path": "raw/before-matchAt-disassembly.txt.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 12845,
+      "original_sha256": "ce316894d7e78fd7ebfa6c4585c58f38fb5b49e0fe3299e81ec50d568bcf2aae",
+      "archive_bytes": 2881,
+      "archive_sha256": "115f5f1aab77d6c4c7e1ce6663293151c249acc93d8e4c0f8438afdfb78d3f79"
+    },
+    {
+      "original_path": "before-planReuseWithIndex-disassembly.txt",
+      "archive_path": "raw/before-planReuseWithIndex-disassembly.txt.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 139966,
+      "original_sha256": "36b5160fd5af9aa12ec02a9e32e017724de86efdf2a0eb4715e97dae6e13c13a",
+      "archive_bytes": 25112,
+      "archive_sha256": "5318115628c1d633eb71bf956d960a1cd4e7ed6b31b3bf73b34855d680cc2572"
+    },
+    {
+      "original_path": "after-matchAt-inline-fixed-disassembly.txt",
+      "archive_path": "raw/after-matchAt-inline-fixed-disassembly.txt.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 15417,
+      "original_sha256": "2ec2b928b11bdf005eb6a2993238da0f6ab761ba0d46c595309b7b3ff7f88072",
+      "archive_bytes": 3321,
+      "archive_sha256": "b5344eb40af3f7cd31e31557592f33216e1d3b680cb67f996bb688f48cdddb9a"
+    },
+    {
+      "original_path": "after-findBest-inline-fixed-disassembly.txt",
+      "archive_path": "raw/after-findBest-inline-fixed-disassembly.txt.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 36231,
+      "original_sha256": "b6a8626df311523be86ebd3fe529474941e7bddf26fff4c41ecec8d54e7b2228",
+      "archive_bytes": 6352,
+      "archive_sha256": "c90aa3332fd6f0ccede665ac2d4799abd7569ce8dde0edfd04c8e686aaed32a2"
+    },
+    {
+      "original_path": "after-planReuseWithIndex-inline-fixed-disassembly.txt",
+      "archive_path": "raw/after-planReuseWithIndex-inline-fixed-disassembly.txt.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 140174,
+      "original_sha256": "02ea7a6f540af5c03765fd005dc722de99043a60943f033cbdd3975ebbb2f4da",
+      "archive_bytes": 25211,
+      "archive_sha256": "bc272fabf9d7474738b2e8321845ffa79ad7aa3a9a680cf7fd26722a29b45b4f"
+    },
+    {
+      "original_path": "after-extendBlock-inline-fixed-disassembly.txt",
+      "archive_path": "raw/after-extendBlock-inline-fixed-disassembly.txt.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 3985,
+      "original_sha256": "1b5e2b0c3817f0cdef00f1d361b727f1ff963f20445f2561385bbbe9dde22edb",
+      "archive_bytes": 1087,
+      "archive_sha256": "e8a65fc3b88d8fb81aa7b6d6ea0082f36561255ab27966a1cbc726b4aa2b3c67"
+    },
+    {
+      "original_path": "controls/build-terminal.log",
+      "archive_path": "raw/controls/build-terminal.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 1537,
+      "original_sha256": "9ff0b48ffb0c65b976a3b7ad94fa22517ee2732093d8d77c2c3dfd7cb73ad6ae",
+      "archive_bytes": 383,
+      "archive_sha256": "155c9ff872c00e681066242c85b2914e9b84a93c2f0b3baee5ebab50c8f79319"
+    },
+    {
+      "original_path": "controls/run-terminal.log",
+      "archive_path": "raw/controls/run-terminal.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 14574,
+      "original_sha256": "e91909924b0741cbbf3572d7ab9dacf4f034ddb404987e9f020e24ea21750376",
+      "archive_bytes": 3555,
+      "archive_sha256": "c177bd909504086c3456833b4a89d9af4a7057e5f55a0db545ec06c58dfc2561"
+    },
+    {
+      "original_path": "controls/timing.log",
+      "archive_path": "raw/controls/timing.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 16740,
+      "original_sha256": "5029b5fbce7eab0ac41a5439726ec345263c082a77369fad1985610990759450",
+      "archive_bytes": 1177,
+      "archive_sha256": "2298537a87ab2204e75908774c1b8cb7a091a752f61d64bd0c6072ed248317b1"
+    },
+    {
+      "original_path": "controls/verification.log",
+      "archive_path": "raw/controls/verification.log.gz",
+      "encoding": "gzip-mtime-0",
+      "original_bytes": 13078,
+      "original_sha256": "c5b75b971d797a5284f71a0b981516c678fb56102b1b4dd64321f84595e983bf",
+      "archive_bytes": 800,
+      "archive_sha256": "ce84be2d174076edd2afe6bae19dff3cc9d741441f03745c69034b73bdbb71d4"
+    },
+    {
+      "original_path": "candidate-source-inline-fixed/zstd/match/controlled_search.zig",
+      "archive_path": "source/zstd/match/controlled_search.zig",
+      "encoding": "identity",
+      "original_bytes": 22954,
+      "original_sha256": "009cd7634630b695dc6ef0591f139056a868392db96b7ec7744c3528b23260ef",
+      "archive_bytes": 22954,
+      "archive_sha256": "009cd7634630b695dc6ef0591f139056a868392db96b7ec7744c3528b23260ef"
+    },
+    {
+      "original_path": "candidate-source-inline-fixed/zstd/match/match_length.zig",
+      "archive_path": "source/zstd/match/match_length.zig",
+      "encoding": "identity",
+      "original_bytes": 7372,
+      "original_sha256": "9c30a4bf473625424ca65c24f1973684d7a1f477242c70bd22546f9dbbe2470e",
+      "archive_bytes": 7372,
+      "archive_sha256": "9c30a4bf473625424ca65c24f1973684d7a1f477242c70bd22546f9dbbe2470e"
+    },
+    {
+      "original_path": "candidate-source-inline-fixed/zstd/match/match_length_tests.zig",
+      "archive_path": "source/zstd/match/match_length_tests.zig",
+      "encoding": "identity",
+      "original_bytes": 6440,
+      "original_sha256": "f83ffe10efca4dbb17b9786dc4cb5ea75c35687995c57023ce0052289acc905e",
+      "archive_bytes": 6440,
+      "archive_sha256": "f83ffe10efca4dbb17b9786dc4cb5ea75c35687995c57023ce0052289acc905e"
+    }
+  ],
+  "omitted": [
+    {
+      "original_path": "after-extendBlock-disassembly.txt",
+      "bytes": 3985,
+      "sha256": "3a13d467da0312f56bef53203fbde3803090f1eeeacadaa44e6058c77954ecca",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "after-findBest-disassembly.txt",
+      "bytes": 36231,
+      "sha256": "172560e51c2b8c06c739843ee0fb564c481a5157998aca50bde9b0416a2f3a36",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "after-match-symbols.txt",
+      "bytes": 589,
+      "sha256": "07a59743e38e105d1963327d548d862707db1cac5dad2c5ab72c1067342f2a68",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "after-matchAt-disassembly.txt",
+      "bytes": 10609,
+      "sha256": "b0a5df121b28bed44f4b828661fcea1925894af514d94450968d84a4c776985f",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "after-planReuseWithIndex-disassembly.txt",
+      "bytes": 140174,
+      "sha256": "a677add7648a8112ea7b82d8f7aaae0ff1c667bff2c8a62bb2d40d0b8e1017c5",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "after-sections.txt",
+      "bytes": 6723,
+      "sha256": "b0f975629d059ad69ae2cd1a40eb65d1bd01909afd915b4375f1f779e7320864",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "after-source-manifest.json",
+      "bytes": 262055,
+      "sha256": "e821b900630af78c484f8342b762e726140a38802937bea7cfbe5c120e11c632",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "after.lz4.stream.arrow",
+      "bytes": 72712,
+      "sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "after.zstd.stream.arrow",
+      "bytes": 24024,
+      "sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "before-match-symbols.txt",
+      "bytes": 384,
+      "sha256": "3739fa92a42ebf3e8b8ca14000fd4132fa9cdf198fca5e1276efc3765f26477b",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "before-sections.txt",
+      "bytes": 6723,
+      "sha256": "ada4df89bf950688c57e9fa63b826d65750a7ec3a9537ab318faf781e8932a1d",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "before.lz4.stream.arrow",
+      "bytes": 72712,
+      "sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "before.zstd.stream.arrow",
+      "bytes": 24024,
+      "sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "build-after-receipt.json",
+      "bytes": 135,
+      "sha256": "38639856851af69a710cbe14fc1020a94d98935479f99df7613b921a610decfd",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "build-after.log",
+      "bytes": 910,
+      "sha256": "f9a54664f9517527dfd10fd822513462503691e4ad58f57787ab141f8b589044",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "cached.lz4.stream.arrow",
+      "bytes": 72712,
+      "sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "cached.zstd.stream.arrow",
+      "bytes": 24024,
+      "sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "candidate-source/zstd/match/controlled_search.zig",
+      "bytes": 22954,
+      "sha256": "009cd7634630b695dc6ef0591f139056a868392db96b7ec7744c3528b23260ef",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "candidate-source/zstd/match/match_length.zig",
+      "bytes": 7365,
+      "sha256": "40ce73f107fce4fde86e28c3f43dc015e323cadcc330c5a24f9eb6159d093f66",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "candidate-source/zstd/match/match_length_tests.zig",
+      "bytes": 6440,
+      "sha256": "f83ffe10efca4dbb17b9786dc4cb5ea75c35687995c57023ce0052289acc905e",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "controls/after.binary.l1.zst",
+      "bytes": 3182,
+      "sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/after.binary.l19.zst",
+      "bytes": 3182,
+      "sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/after.binary.l2.zst",
+      "bytes": 3182,
+      "sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/after.binary.l8.zst",
+      "bytes": 3185,
+      "sha256": "b33ece6821fb22fc5ff26c951a244e5621a4edcfb2f43cd9dce211037bb9078f",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/after.repeat.l1.zst",
+      "bytes": 42,
+      "sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/after.repeat.l19.zst",
+      "bytes": 42,
+      "sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/after.repeat.l2.zst",
+      "bytes": 42,
+      "sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/after.repeat.l8.zst",
+      "bytes": 42,
+      "sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/after.text.l1.zst",
+      "bytes": 203,
+      "sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/after.text.l19.zst",
+      "bytes": 203,
+      "sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/after.text.l2.zst",
+      "bytes": 203,
+      "sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/after.text.l8.zst",
+      "bytes": 227,
+      "sha256": "3220593a8be7b08fa5d0015ae314fc0ee749444af5a22fa0737f3d97a050f660",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/before.binary.l1.zst",
+      "bytes": 3182,
+      "sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/before.binary.l19.zst",
+      "bytes": 3182,
+      "sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/before.binary.l2.zst",
+      "bytes": 3182,
+      "sha256": "657a6e5161d4c0ef285ed016a0a33549cecc00db9efb6f118899950b2e83a609",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/before.binary.l8.zst",
+      "bytes": 3185,
+      "sha256": "b33ece6821fb22fc5ff26c951a244e5621a4edcfb2f43cd9dce211037bb9078f",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/before.repeat.l1.zst",
+      "bytes": 42,
+      "sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/before.repeat.l19.zst",
+      "bytes": 42,
+      "sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/before.repeat.l2.zst",
+      "bytes": 42,
+      "sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/before.repeat.l8.zst",
+      "bytes": 42,
+      "sha256": "e393d7a07415b9c56ee6205294ee2fc2c95593317b482afabb577b7ff014b526",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/before.text.l1.zst",
+      "bytes": 203,
+      "sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/before.text.l19.zst",
+      "bytes": 203,
+      "sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/before.text.l2.zst",
+      "bytes": 203,
+      "sha256": "fbf12efd89ace57c3cdc7f9d8cd4a1b6b8448d133531dd1b8679a0e8615756cd",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/before.text.l8.zst",
+      "bytes": 227,
+      "sha256": "3220593a8be7b08fa5d0015ae314fc0ee749444af5a22fa0737f3d97a050f660",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/binary.l1.raw",
+      "bytes": 4096,
+      "sha256": "19caf8e6ee52bb27a6241869e7fd595bd9fb4281a14d5dd53c58400c48e2615a",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/binary.l19.raw",
+      "bytes": 4096,
+      "sha256": "19caf8e6ee52bb27a6241869e7fd595bd9fb4281a14d5dd53c58400c48e2615a",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/binary.l2.raw",
+      "bytes": 4096,
+      "sha256": "19caf8e6ee52bb27a6241869e7fd595bd9fb4281a14d5dd53c58400c48e2615a",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/binary.l8.raw",
+      "bytes": 4096,
+      "sha256": "19caf8e6ee52bb27a6241869e7fd595bd9fb4281a14d5dd53c58400c48e2615a",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/repeat.l1.raw",
+      "bytes": 4096,
+      "sha256": "00e6cf21a2b63ff129a3c0dfc7a93ffaaf2ec659a2745586070d74f219296990",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/repeat.l19.raw",
+      "bytes": 4096,
+      "sha256": "00e6cf21a2b63ff129a3c0dfc7a93ffaaf2ec659a2745586070d74f219296990",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/repeat.l2.raw",
+      "bytes": 4096,
+      "sha256": "00e6cf21a2b63ff129a3c0dfc7a93ffaaf2ec659a2745586070d74f219296990",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/repeat.l8.raw",
+      "bytes": 4096,
+      "sha256": "00e6cf21a2b63ff129a3c0dfc7a93ffaaf2ec659a2745586070d74f219296990",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/text.l1.raw",
+      "bytes": 4096,
+      "sha256": "cbccb4a7ec687382af9b60ec373424fbf51507ca0c8d9d502067db0cfd3ae580",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/text.l19.raw",
+      "bytes": 4096,
+      "sha256": "cbccb4a7ec687382af9b60ec373424fbf51507ca0c8d9d502067db0cfd3ae580",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/text.l2.raw",
+      "bytes": 4096,
+      "sha256": "cbccb4a7ec687382af9b60ec373424fbf51507ca0c8d9d502067db0cfd3ae580",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "controls/text.l8.raw",
+      "bytes": 4096,
+      "sha256": "cbccb4a7ec687382af9b60ec373424fbf51507ca0c8d9d502067db0cfd3ae580",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "finalize.py",
+      "bytes": 8186,
+      "sha256": "01003b036f99d195ea38c70f20d78a545220e083d4c15c2b97e23b0b6e26009e",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "focused-debug.log",
+      "bytes": 3833,
+      "sha256": "9eb9d05b2a29621e46c6f292267aaae6504ba129ade4490957bbe5a79f642025",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "focused-releasefast.log",
+      "bytes": 3839,
+      "sha256": "bfd80aa2d53e365a5f95825e5b61ffc0c46c35f41ee94ba333cdc3cd6f8880d9",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "generated-code-checks.json",
+      "bytes": 519,
+      "sha256": "4e1afa95c6089f2c110779e88a990acf2d3850d21e64c9bae9b8a3df98a93226",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "pre-inline-fix/after-extendBlock-disassembly.txt",
+      "bytes": 3985,
+      "sha256": "3a13d467da0312f56bef53203fbde3803090f1eeeacadaa44e6058c77954ecca",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/after-findBest-disassembly.txt",
+      "bytes": 36231,
+      "sha256": "172560e51c2b8c06c739843ee0fb564c481a5157998aca50bde9b0416a2f3a36",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/after-match-symbols.txt",
+      "bytes": 589,
+      "sha256": "07a59743e38e105d1963327d548d862707db1cac5dad2c5ab72c1067342f2a68",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/after-matchAt-disassembly.txt",
+      "bytes": 10609,
+      "sha256": "b0a5df121b28bed44f4b828661fcea1925894af514d94450968d84a4c776985f",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/after-planReuseWithIndex-disassembly.txt",
+      "bytes": 140174,
+      "sha256": "a677add7648a8112ea7b82d8f7aaae0ff1c667bff2c8a62bb2d40d0b8e1017c5",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/after-sections.txt",
+      "bytes": 6723,
+      "sha256": "b0f975629d059ad69ae2cd1a40eb65d1bd01909afd915b4375f1f779e7320864",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/after-source-manifest.json",
+      "bytes": 262055,
+      "sha256": "e821b900630af78c484f8342b762e726140a38802937bea7cfbe5c120e11c632",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/after.lz4.stream.arrow",
+      "bytes": 72712,
+      "sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/after.zstd.stream.arrow",
+      "bytes": 24024,
+      "sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/before-match-symbols.txt",
+      "bytes": 384,
+      "sha256": "3739fa92a42ebf3e8b8ca14000fd4132fa9cdf198fca5e1276efc3765f26477b",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/before-matchAt-disassembly.txt",
+      "bytes": 12845,
+      "sha256": "ce316894d7e78fd7ebfa6c4585c58f38fb5b49e0fe3299e81ec50d568bcf2aae",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/before-planReuseWithIndex-disassembly.txt",
+      "bytes": 139966,
+      "sha256": "36b5160fd5af9aa12ec02a9e32e017724de86efdf2a0eb4715e97dae6e13c13a",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/before-sections.txt",
+      "bytes": 6723,
+      "sha256": "ada4df89bf950688c57e9fa63b826d65750a7ec3a9537ab318faf781e8932a1d",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/before-source-manifest.json",
+      "bytes": 261847,
+      "sha256": "2725ad53c4d6c8a144cbc547e11093f379e93990816e24906c3de8e919288ae1",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/before.lz4.stream.arrow",
+      "bytes": 72712,
+      "sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/before.zstd.stream.arrow",
+      "bytes": 24024,
+      "sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/boltha-source-manifest.json",
+      "bytes": 8065,
+      "sha256": "00b378399bfb5153bd85b938b64b0c31578f1ab8f25f7210119a18b127e29612",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/build-after-receipt.json",
+      "bytes": 135,
+      "sha256": "38639856851af69a710cbe14fc1020a94d98935479f99df7613b921a610decfd",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/build-after.log",
+      "bytes": 910,
+      "sha256": "f9a54664f9517527dfd10fd822513462503691e4ad58f57787ab141f8b589044",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/build.sh",
+      "bytes": 738,
+      "sha256": "e7d96cdfebd0a0cde397e6475ad82917c929b277778bf66c7b324b07eb5096b7",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/cached.lz4.stream.arrow",
+      "bytes": 72712,
+      "sha256": "01f273a46bb2c1bbf6aedbf73c7f79c2127adca47e9dd4009dca08d9bbf067ed",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/cached.zstd.stream.arrow",
+      "bytes": 24024,
+      "sha256": "00de8509f6bf5051baa078fe13887ea94f35beba610893973ef43a28c2308b00",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/candidate-source/zstd/match/controlled_search.zig",
+      "bytes": 22954,
+      "sha256": "009cd7634630b695dc6ef0591f139056a868392db96b7ec7744c3528b23260ef",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/candidate-source/zstd/match/match_length.zig",
+      "bytes": 7365,
+      "sha256": "40ce73f107fce4fde86e28c3f43dc015e323cadcc330c5a24f9eb6159d093f66",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/candidate-source/zstd/match/match_length_tests.zig",
+      "bytes": 6440,
+      "sha256": "f83ffe10efca4dbb17b9786dc4cb5ea75c35687995c57023ce0052289acc905e",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/candidate.patch",
+      "bytes": 21247,
+      "sha256": "fb4b26baa2eea3436c655dce31708a4fa2b199d139ec127cc6e162ed548d3172",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/commands.md",
+      "bytes": 1836,
+      "sha256": "cdb8521823a6e754ca9d32e52102129d06db7ce3ae8827d3c9521f372fc006aa",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/fbz-source-manifest.json",
+      "bytes": 168,
+      "sha256": "ce5e47c8b11ae2f6ec1b8199af271d5002b49ae89f8672f67d1e209ec712269e",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/focused-debug.log",
+      "bytes": 3833,
+      "sha256": "9eb9d05b2a29621e46c6f292267aaae6504ba129ade4490957bbe5a79f642025",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/focused-releasefast.log",
+      "bytes": 3839,
+      "sha256": "bfd80aa2d53e365a5f95825e5b61ffc0c46c35f41ee94ba333cdc3cd6f8880d9",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/focused-tests.zig",
+      "bytes": 72,
+      "sha256": "5eaa00c5b983aad4f3cb37b72a267375bf6b1ceaf782ac3b777e54cf34cbd414",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/generated-code-checks.json",
+      "bytes": 519,
+      "sha256": "4e1afa95c6089f2c110779e88a990acf2d3850d21e64c9bae9b8a3df98a93226",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/predeclared-policy.json",
+      "bytes": 2833,
+      "sha256": "9e59acbaf6290a1dee51b70bae45020b8d747d628e475f78cbb8ed6911574ec1",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/record-differential-original.zig",
+      "bytes": 2587,
+      "sha256": "64770dc00c0164c36be0b569298b7f3ec753068b707bb098f2424de1da9fc2ba",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/record-differential.zig",
+      "bytes": 4043,
+      "sha256": "85e9a00334bdce1befe0b9aa8d973737d98968e159514919db165c7a0158cbe1",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/record-original-debug.log",
+      "bytes": 4089,
+      "sha256": "97b39e06a8b96cde70be7571a6288c14d90685ab18d44cd82a8a9a3409cd568e",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/record-original-releasefast.log",
+      "bytes": 4095,
+      "sha256": "90210980b92e103ea2dec94b6745d691cf5631477ce63d251de58ca9a56b9938",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/record-profile-debug.log",
+      "bytes": 4059,
+      "sha256": "c10e2474810b91ea2db5c689b1a44cbc9159bc16457cb1e7c1750ff15822305e",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/record-profile-releasefast.log",
+      "bytes": 4065,
+      "sha256": "ad0c79b3902dac6a21ff2ba76970a373df57e810409d9653d1e043b280953894",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/run.py",
+      "bytes": 4558,
+      "sha256": "e0a32a42a72d51320123c0882d87cfbafe3e17825a7326e147b5a1c4396a02ea",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/setup-identities.json",
+      "bytes": 915,
+      "sha256": "86e94975af34dbfea1ee887300878edff2154d43966c24e54971246eda2d78b6",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/terminal-receipts.json",
+      "bytes": 3926,
+      "sha256": "c1d8d9bbae5f27afabf778829309dadcb5857bf535da0e8c411dcfe22353001d",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/tests-receipts.json",
+      "bytes": 2097,
+      "sha256": "e4850cf1554c05a31d88170405a9dc51e1ab5d664e46398aed4065c88e0ea251",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/text-size.json",
+      "bytes": 3691,
+      "sha256": "e6290e3039402e3bc7d654ab8239028908ad90e2f92505def9de7663d534e6d5",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/verification.log",
+      "bytes": 4028,
+      "sha256": "4ceb18385dc9fc1f337069caedc81b6fd19e140076bd74536f943f853bf40fac",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/verify-receipt.json",
+      "bytes": 152,
+      "sha256": "5d9a2a7b8f2118153598b1102c7c28e2523802960670d804ed329499975f9a7f",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/verify-terminal.log",
+      "bytes": 92,
+      "sha256": "cafa65f12c5a9512c8817df9ff9fe44c7eddf04897ad27b2dc90ade91c30bcfd",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "pre-inline-fix/verify.py",
+      "bytes": 1649,
+      "sha256": "c7bcef98af95e0ba19abc4522c3943fea7ed31a7b1bd053685a5ed9567b89f9e",
+      "reason": "preliminary V2; not accepted and never timed"
+    },
+    {
+      "original_path": "record-original-debug.log",
+      "bytes": 4089,
+      "sha256": "97b39e06a8b96cde70be7571a6288c14d90685ab18d44cd82a8a9a3409cd568e",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "record-original-releasefast.log",
+      "bytes": 4095,
+      "sha256": "90210980b92e103ea2dec94b6745d691cf5631477ce63d251de58ca9a56b9938",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "record-profile-debug.log",
+      "bytes": 4059,
+      "sha256": "c10e2474810b91ea2db5c689b1a44cbc9159bc16457cb1e7c1750ff15822305e",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "record-profile-releasefast.log",
+      "bytes": 4065,
+      "sha256": "ad0c79b3902dac6a21ff2ba76970a373df57e810409d9653d1e043b280953894",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "terminal-receipts.json",
+      "bytes": 3926,
+      "sha256": "c1d8d9bbae5f27afabf778829309dadcb5857bf535da0e8c411dcfe22353001d",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "tests-receipts.json",
+      "bytes": 2097,
+      "sha256": "e4850cf1554c05a31d88170405a9dc51e1ab5d664e46398aed4065c88e0ea251",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "text-size.json",
+      "bytes": 3691,
+      "sha256": "e6290e3039402e3bc7d654ab8239028908ad90e2f92505def9de7663d534e6d5",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "verification.log",
+      "bytes": 4028,
+      "sha256": "4ceb18385dc9fc1f337069caedc81b6fd19e140076bd74536f943f853bf40fac",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "verify-receipt.json",
+      "bytes": 152,
+      "sha256": "5d9a2a7b8f2118153598b1102c7c28e2523802960670d804ed329499975f9a7f",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "verify-terminal.log",
+      "bytes": 92,
+      "sha256": "cafa65f12c5a9512c8817df9ff9fe44c7eddf04897ad27b2dc90ade91c30bcfd",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    },
+    {
+      "original_path": "verify.py",
+      "bytes": 1649,
+      "sha256": "c7bcef98af95e0ba19abc4522c3943fea7ed31a7b1bd053685a5ed9567b89f9e",
+      "reason": "duplicate, wire fixture, or superseded preliminary artifact; see frozen original SHA256SUMS and Boltha peer"
+    }
+  ],
+  "excluded_from_archive": [
+    "ELF executables",
+    "build caches",
+    "source worktrees",
+    "any session 33837 log or terminal output"
+  ],
+  "peer_readme": "../../../../../boltha/docs/performance/arrow-ipc-match-front-linear-20261217/README.md",
+  "supplemental_static_receipts": [
+    {
+      "original_path": "/tmp/boltha-ipc-match-front-linear-20261217/vort-full-gate-start-receipt.json",
+      "archive_path": "gate-launch/vort-full-gate-start-receipt.json",
+      "encoding": "identity",
+      "bytes": 1122,
+      "sha256": "544c87d5f14dc0f7b99302aef31c82004257955044eba55eaf7d4af579d4f02c",
+      "scope": "Actual static launch/save/rebase metadata supplied by sole gate owner; not a full-gate terminal receipt."
+    },
+    {
+      "original_path": "/tmp/boltha-ipc-match-front-linear-20261217/vort-full-gate-session.json",
+      "archive_path": "gate-launch/vort-full-gate-session.json",
+      "encoding": "identity",
+      "bytes": 296,
+      "sha256": "5d6a105614542514db566bd9ec65449d10536d1ae62f7eed5cde5eed8cd29073",
+      "scope": "Actual static launch/save/rebase metadata supplied by sole gate owner; not a full-gate terminal receipt."
+    },
+    {
+      "original_path": "/tmp/boltha-ipc-match-front-linear-20261217/vort-save-rebase-receipts.json",
+      "archive_path": "gate-launch/vort-save-rebase-receipts.json",
+      "encoding": "identity",
+      "bytes": 4901,
+      "sha256": "434a4e1b8ac62a3dea2debc21cba7ab67349e3c7d200a6ca594e69400da7dd73",
+      "scope": "Actual static launch/save/rebase metadata supplied by sole gate owner; not a full-gate terminal receipt."
+    }
+  ],
+  "supplemental_static_receipt_policy": "These three post-screen static receipts are outside the frozen 190-file screen inventory. Their hashes are independently recorded; raw screen identity remains unchanged. Gate log path is a string only; no gate log or terminal output was read or copied.",
+  "raw_script_whitespace_policy": "Historical raw scripts that trigger Git whitespace diagnostics are stored in deterministic gzip without changing original bytes; offline syntax checks compile the decompressed bytes."
+}

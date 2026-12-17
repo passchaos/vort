@@ -1,0 +1,10 @@
+{
+  "session_id": 33837,
+  "start_tool_chunk": "f49636",
+  "pid": 3045309,
+  "HEAD": "89a642174865f34d6d310881ee299293fda0c68f",
+  "state": "running",
+  "start_receipt": "vort-full-gate-start-receipt.json",
+  "log": "vort-full-gate.log",
+  "old_gate65441": "terminal0; not polled or restarted"
+}

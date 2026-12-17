@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "candidate": "V2 linear findBest only first8 inline frontend; optimal original guards+scanner in one outlined call with shared inline scanBody",
+  "owned_production_file": [
+    "src/zstd/match/controlled_search.zig",
+    "src/zstd/match/match_length.zig"
+  ],
+  "unchanged": "Index,Cursor,findBest selection/price,strategy,budget,records/wires/errors; linear V1 exact scan order; optimal original outlined guard+body",
+  "base_worktree_revision": "86f310a8f206dddb1324661afb8d9543d9fe5d6b",
+  "base_production_revision": "48768f4",
+  "boltha_frozen_revision": "754e318",
+  "build": "ReleaseFast native libc; exact same frozen Boltha and harness; existing real Huffman object SHA2561e07b6aff90dc6498853262c4bbe00e858b97576335fcf91f521104feeafcc14",
+  "compile_cpu": "0,8; excludes7/15",
+  "timing_cpu": 15,
+  "primary_pairs": 5,
+  "writes": 1024,
+  "warmup_writes": 256,
+  "ordering": "alternate codecs and before/after order; retain every sample",
+  "primary_gate": {
+    "zstd_paired_geomean_min": 1.03,
+    "zstd_paired_log_t95_lower_gt": 1.0,
+    "lz4_paired_geomean_min": 0.98
+  },
+  "baseline_correspondence": {
+    "reference_after_median_rows_per_second": 3503713,
+    "reasonable_median_band_fraction": 0.15,
+    "wire_bytes": {
+      "zstd": 24024,
+      "lz4": 72712
+    },
+    "failure_action": "report exact source,wires,samples as inconclusive; no scope expansion or re-sampling"
+  },
+  "conditional_controls": {
+    "trigger": "primary passes",
+    "patterns": [
+      "text",
+      "binary",
+      "repeat"
+    ],
+    "levels": [
+      1,
+      2,
+      8,
+      19
+    ],
+    "input_bytes": 4096,
+    "pairs": 5,
+    "floor_paired_geomean": 0.98,
+    "iteration_policy": "reuse existing exact counts; no new calibration",
+    "warmup_writes": 32
+  },
+  "correctness": "full-byte before/after/cached wire cmp; existing independent Arrow reader full logical verify; conditional control wires plus Vort own decode and independent system zstd CLI full decode",
+  "termination": "primary geomean<1.03,CI lower<=1 or LZ4<.98 => REJECT,omit12controls; no repeats or exclusions; ACCEPT_CANDIDATE only after all12controls; no merge/commit/push/full gate",
+  "resource_probe": "optional controlled_records capacity/requested bytes only, separate from full RSS",
+  "result_policy": "terminal results only; all slow/negative/mixed samples retained; no best-of or retries to green",
+  "baseline_binary_sha256": "af27b38456a4f0b141bbda215058d8224bce4e28083bd51627393331301e5672",
+  "timing_coordination": "Wait for parent CPU15 grant after tests/build ready",
+  "variant_identity": "Independent V2 source; V1 frozen REJECT package is not overwritten or resampled",
+  "test_reachability": "match_length.zig test block imports match_length_tests.zig; focused root imports existing controlled_search_tests only",
+  "implementation_correction": "Before any timing, mark existing matchAtBlock explicitly inline to restore declared optimal single outlined guard+scanner boundary; no algorithm or call-site split change; initial generated-code failure15860a and all initial raw logs preserved"
+}

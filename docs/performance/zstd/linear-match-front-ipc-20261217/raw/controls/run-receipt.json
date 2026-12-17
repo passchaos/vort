@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "/tmp/boltha-ipc-match-front-linear-20261217/controls/run.py"
+  ],
+  "exit_code": 0,
+  "start_time_utc": "2026-12-17T03:54:31.587175+00:00",
+  "end_time_utc": "2026-12-17T03:55:17.084745+00:00",
+  "scope": "V2 fixed-count12controls under parent CPU15 lease; no V1/pre-inline-fix rerun"
+}

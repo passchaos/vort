@@ -1,0 +1,10 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "0,8",
+    "python3",
+    "/tmp/boltha-ipc-match-front-linear-20261217/verify-inline-fixed.py"
+  ],
+  "exit_code": 0
+}

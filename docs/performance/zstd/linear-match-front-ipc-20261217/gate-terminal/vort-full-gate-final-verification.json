@@ -1,0 +1,59 @@
+{
+  "HEAD": "89a642174865f34d6d310881ee299293fda0c68f",
+  "origin_main": "f835b31293cdeb8b72f772e9792d9fac6e775a9e",
+  "worktree_clean": true,
+  "scope": [
+    "src/zstd/match/controlled_search.zig",
+    "src/zstd/match/match_length.zig",
+    "src/zstd/match/match_length_tests.zig"
+  ],
+  "source_sha256_matches_timed": {
+    "src/zstd/match/controlled_search.zig": "009cd7634630b695dc6ef0591f139056a868392db96b7ec7744c3528b23260ef",
+    "src/zstd/match/match_length.zig": "9c30a4bf473625424ca65c24f1973684d7a1f477242c70bd22546f9dbbe2470e",
+    "src/zstd/match/match_length_tests.zig": "f83ffe10efca4dbb17b9786dc4cb5ea75c35687995c57023ce0052289acc905e"
+  },
+  "checks": [
+    {
+      "command": [
+        "zig",
+        "fmt",
+        "--check",
+        "src/zstd/match/controlled_search.zig",
+        "src/zstd/match/match_length.zig",
+        "src/zstd/match/match_length_tests.zig"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "full_gate_session": 33837,
+  "full_gate_terminal_chunk": "52d85a",
+  "full_gate_exit_code": 0,
+  "full_gate_summary": "Build Summary: 573/573 steps succeeded; 6544/6546 tests passed (2 skipped)",
+  "full_gate_log": {
+    "bytes": 266482,
+    "sha256": "cfc04a06a1aeed586b5b845140599a34fa39bf3ae10a2ab3a1088e8531bacc44"
+  },
+  "end_time_utc": "2026-12-17T06:13:44.776839+00:00",
+  "recorded_time_utc": "2026-12-17T06:15:04.892254+00:00",
+  "constraints": "no push,merge,main or frozen190file evidence writes; old65441 untouched",
+  "final_verification_terminal_chunk": "4c28f2",
+  "frozen_evidence": {
+    "checksum_exit_code": 0,
+    "payload_files_checked": 189,
+    "actual_files": 190,
+    "log": "vort-evidence-freeze-check.log",
+    "writes": false
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "policy": {
+    "schema": 1,
+    "purpose": "new current-source integration observation, separate from old754candidate screen",
+    "boltha": "453f25690f33ca4abd3d35bb0917703c22bff790",
+    "vort_before": "f835b31293cdeb8b72f772e9792d9fac6e775a9e",
+    "vort_before_production": "48768f4",
+    "vort_after": "89a642174865f34d6d310881ee299293fda0c68f",
+    "build": "fresh ReleaseFast/native/libc both; same frozen453Boltha,harness,FBZ,Huff object; no old754 executable used for timing",
+    "compile_cpu": "0,8",
+    "timing_cpu": 15,
+    "requires_parent_timing_grant": true,
+    "primary": {
+      "pairs": 5,
+      "iterations": 1024,
+      "warmups": 256,
+      "ordering": "interleaved balanced codec/mode order",
+      "zstd_paired_geomean_min": 1.03,
+      "paired_95CI_lower_gt": 1.0,
+      "lz4_paired_geomean_min": 0.98
+    },
+    "baseline_correspondence": {
+      "prior_before_median": 3503713,
+      "fraction": 0.15,
+      "out_of_band": "INCONCLUSIVE, retain exact samples, no rerun"
+    },
+    "wires": {
+      "zstd": 24024,
+      "lz4": 72712,
+      "full_byte_cmp": true,
+      "independent_arrow_full_logical_reader": true
+    },
+    "controls": "no12level rerun: unchanged Vort source already completed corrected V2screen; old754 matrix remains separate provenance",
+    "reference_observation": {
+      "optional_after_primary": true,
+      "pairs": 3,
+      "iterations": 1024,
+      "warmups": 256,
+      "reference": "existing arrow-rs59.1.0/libzstd1.5.7",
+      "gate": false
+    },
+    "sample_policy": "retain all20primary and any6reference rows; no best-of/exclusions/retries",
+    "fullgate33837": "other worker owns live gate; no operation or polling",
+    "ownership": "new/tmp only; no repo edits,merge,commit,push,fullgate; no activecache deletion"
+  },
+  "harness": {
+    "sha256": "20d790b5d31c60282ed7e251824cb25c68dcd18ce25c40bd484cd45907360b08",
+    "origin": "/home/passchaos/project-z/boltha/docs/performance/arrow-ipc-compression-refresh-20261217/harness/boltha.zig"
+  },
+  "huffman_object": {
+    "sha256": "1e07b6aff90dc6498853262c4bbe00e858b97576335fcf91f521104feeafcc14",
+    "origin": "/tmp/boltha-ipc-lz4-fast.a1yj4C/final/huffman_x2.o"
+  },
+  "compiler": "0.16.0",
+  "vort_prod_before_vs_487_src_diff": "",
+  "timing_grant": "parent GRANT_CPU15_CURRENT453_NOW; other work static/native gate onothercores; lease through reference",
+  "source_trees": "temporary frozen build inputs only; not permanent archive payload",
+  "build_terminal": {
+    "before": {
+      "session": 14711,
+      "exit_code": 0
+    },
+    "after": {
+      "session": 94461,
+      "exit_code": 0
+    }
+  },
+  "before_binary": {
+    "sha256": "c56a63c7ab0c5519c730a4f08a61b82ce00ce1ee19fea23de185c80b298cd2d5",
+    "bytes": 19821336
+  },
+  "before_text": 2570301,
+  "after_binary": {
+    "sha256": "58f520a6a2deae995e37e38fe638f81546aef85af925f7d5916de06a539e71d6",
+    "bytes": 19838712
+  },
+  "after_text": 2572221,
+  "text_delta": 1920,
+  "primary_terminal": {
+    "session": 95755,
+    "exit_code": 0
+  },
+  "baseline_reference_correction": "Offline correction of inherited3394391 label to predeclared3503713; raw20timings,source,binaries and codec statistics unchanged; no timing rerun; original derived summary retained",
+  "reference_terminal": {
+    "session": 78299,
+    "exit_code": 0
+  },
+  "timing_lease": "released after primary95755 andreference78299 terminal0",
+  "finished_asia_shanghai": "2026-12-17T13:28:09.670917+08:00",
+  "current_primary_decision": "PASS_CURRENT_PRIMARY"
+}

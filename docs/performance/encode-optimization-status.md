@@ -898,3 +898,39 @@ non-regression. Cold no-prefix IndexScratch retained capacity saves 196,736
 requested bytes; full encoder RSS is outside that probe. Actual ELF .text
 shrinks 400 bytes. [The evidence package](zstd/controlled-index-ipc-20261217/README.md)
 records source epochs, weak controls and the completed original gate: 573/573 steps succeeded; 6535/6537 tests passed (2 skipped), exit 0.
+
+## 2026-12-17 linear short-match IPC frontend
+
+`4f7bab7` moves linear `findBest` probes through an exact inline first-eight-byte
+mismatch frontend and extracts the matcher into a cohesive module. Optimal
+probes retain the original outlined guard/scanner boundary, with the block
+scanner explicitly inline. Full match length/distance, Record and Profile
+comparisons, probe budgets, and compressed wires retain their prior behavior.
+This refinement passes all 12 public Zstd level control rows; the original
+complete IPC screen measures 1.15801220x paired geometric mean (95% CI
+1.13856659–1.17778993), with LZ4 at 1.00434442x.
+
+Fresh matched builds on Boltha `453f256` give Zstd 1.16532016x (95% CI
+1.15539382–1.17533178) and LZ4 0.99198026x (CI 0.96989963–1.01456357,
+worst pair 0.96206225x). This epoch retains all 20 samples separately from
+the original 140 samples. Actual executable `.text` grows 1,920 bytes;
+no full encoder RSS improvement is claimed. Zstd/LZ4 stream wires remain
+24,024/72,712 bytes and byte-identical to their matched baselines.
+
+The accepted source completes the new full Vort gate: 573/573 steps succeeded,
+6,544 tests passed and two skipped, session 33837, exit 0. Rebase onto the
+documentation-only `ab55f7f` preserves all three timed/gated source blobs;
+the integrated Boltha full gate then completes 215/215 steps and all 17,964
+tests, session 57482, exit 0. [The permanent evidence](zstd/linear-match-front-ipc-20261217/README.md)
+preserves both terminal records, source identities, complete raw samples,
+the rejected V1 boundary, and the preliminary V2 generated-code failure.
+Three additional reference pairs measure 0.17484173x arrow-rs 59.1.0/libzstd 1.5.7 IPC
+write throughput; they are an independent observation, and the remaining
+end-to-end performance gap is the next optimization target.
+
+Profile the frozen current V2 complete IPC write before selecting another
+candidate: the saved `48768f4` profile predates this frontend and cannot rank
+the new hotspots. One bounded hypothesis is to route candidates already in
+the current block through the direct block matcher even when the source has
+a dictionary or history prefix; validate candidate frequency and complete
+match/probe semantics before measuring that change.

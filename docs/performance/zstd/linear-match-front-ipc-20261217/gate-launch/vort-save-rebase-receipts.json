@@ -1,0 +1,205 @@
+{
+  "start_time_utc": "2026-12-17T04:00:25.965996+00:00",
+  "worktree": "/home/passchaos/project-z/vort-ipc-match-front-linear-20261217",
+  "commands": [
+    {
+      "command": [
+        "zig",
+        "fmt",
+        "--check",
+        "src/zstd/match/controlled_search.zig",
+        "src/zstd/match/match_length.zig",
+        "src/zstd/match/match_length_tests.zig"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--name-only"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "add",
+        "--",
+        "src/zstd/match/controlled_search.zig",
+        "src/zstd/match/match_length.zig",
+        "src/zstd/match/match_length_tests.zig"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--name-only"
+      ],
+      "exit_code": 0,
+      "stdout": "src/zstd/match/controlled_search.zig\nsrc/zstd/match/match_length.zig\nsrc/zstd/match/match_length_tests.zig\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "commit",
+        "-m",
+        "perf(zstd): inline short matches for linear parsing"
+      ],
+      "exit_code": 0,
+      "stdout": "[boltha-ipc-match-front-linear-20261217 d638f48] perf(zstd): inline short matches for linear parsing\n 3 files changed, 275 insertions(+), 89 deletions(-)\n create mode 100644 src/zstd/match/match_length.zig\n create mode 100644 src/zstd/match/match_length_tests.zig\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "d638f4898a60d45151b6f6d265f314eb8c8a8b22\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "fetch",
+        "origin"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "origin/main"
+      ],
+      "exit_code": 0,
+      "stdout": "f835b31293cdeb8b72f772e9792d9fac6e775a9e\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--name-only",
+        "86f310a8f206dddb1324661afb8d9543d9fe5d6b",
+        "origin/main",
+        "--",
+        "src/"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rebase",
+        "origin/main"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "Rebasing (1/1)\n\n                                                                                \nSuccessfully rebased and updated refs/heads/boltha-ipc-match-front-linear-20261217.\n"
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "89a642174865f34d6d310881ee299293fda0c68f\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "zig",
+        "fmt",
+        "--check",
+        "src/zstd/match/controlled_search.zig",
+        "src/zstd/match/match_length.zig",
+        "src/zstd/match/match_length_tests.zig"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--name-only",
+        "origin/main",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "src/zstd/match/controlled_search.zig\nsrc/zstd/match/match_length.zig\nsrc/zstd/match/match_length_tests.zig\n",
+      "stderr": ""
+    }
+  ],
+  "commit_before_rebase": "d638f4898a60d45151b6f6d265f314eb8c8a8b22",
+  "origin_main": "f835b31293cdeb8b72f772e9792d9fac6e775a9e",
+  "remote_production_changes": [],
+  "commit_after_rebase": "89a642174865f34d6d310881ee299293fda0c68f",
+  "source_sha256_after_rebase": {
+    "src/zstd/match/controlled_search.zig": "009cd7634630b695dc6ef0591f139056a868392db96b7ec7744c3528b23260ef",
+    "src/zstd/match/match_length.zig": "9c30a4bf473625424ca65c24f1973684d7a1f477242c70bd22546f9dbbe2470e",
+    "src/zstd/match/match_length_tests.zig": "f83ffe10efca4dbb17b9786dc4cb5ea75c35687995c57023ce0052289acc905e"
+  },
+  "end_time_utc": "2026-12-17T04:00:29.458460+00:00"
+}

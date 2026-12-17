@@ -1,0 +1,14 @@
+{
+  "after_median_rows_per_second": 4134011,
+  "reference_median_rows_per_second": 23644304,
+  "median_ratio": 0.17484172932305386,
+  "paired_ratios": [
+    0.17448561818525088,
+    0.1777162249450071,
+    0.17450602873668483
+  ],
+  "after_bytes": 24024,
+  "reference_bytes": 46040,
+  "scope": "three current453 complete-stream after/reference pairs,1024writes+256warmups,CPU15; separate observation,notacceptancegate",
+  "reference_version": "existing arrow-rs59.1.0/libzstd1.5.7 native/libc; binary SHA retained"
+}

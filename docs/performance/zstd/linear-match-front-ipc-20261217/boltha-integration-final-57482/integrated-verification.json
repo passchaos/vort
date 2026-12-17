@@ -1,0 +1,31 @@
+{
+  "status": "completed",
+  "session_id": 57482,
+  "launch_chunk_id": "efbf3f",
+  "terminal_chunk_id": "a8d649",
+  "exit_code": 0,
+  "command": "taskset -c 0,8 zig build test -j2 --summary all",
+  "worktree": "/home/passchaos/project-z/boltha",
+  "boltha_HEAD": "453f25690f33ca4abd3d35bb0917703c22bff790",
+  "vort_integrated_HEAD": "4f7bab70fac04edbe062a18a268a09b467f65b86",
+  "vort_gated_HEAD": "89a642174865f34d6d310881ee299293fda0c68f",
+  "vort_rebase_parent": "ab55f7f1f52ca8ee9d1753b0d036fca83ccd048a",
+  "vort_source_sha256": {
+    "src/zstd/match/controlled_search.zig": "009cd7634630b695dc6ef0591f139056a868392db96b7ec7744c3528b23260ef",
+    "src/zstd/match/match_length.zig": "9c30a4bf473625424ca65c24f1973684d7a1f477242c70bd22546f9dbbe2470e",
+    "src/zstd/match/match_length_tests.zig": "f83ffe10efca4dbb17b9786dc4cb5ea75c35687995c57023ce0052289acc905e"
+  },
+  "vort_rebase_parent_src_matches_gated_parent": true,
+  "build_summary": "215/215 steps succeeded; 17964/17964 tests passed",
+  "log": {
+    "filename": "boltha-full-integrated.log",
+    "bytes": 37435,
+    "sha256": "e98efe716c9b8f1fa51af2ebb1e9aa37faf4adb6958f0905950edad98fdfabbf"
+  },
+  "original_rollout": "/home/passchaos/.trae/cli/sessions/2026/12/17/rollout-2026-12-17T02-18-13-01a28013-885a-74d0-9972-c25ccc41c1d2.jsonl",
+  "original_launch_rollout_line": 7365,
+  "original_completed_event_rollout_line": 7369,
+  "original_terminal_rollout_line": 7376,
+  "duration_seconds": 846.870762697,
+  "receipt_scope": "Derived index; original rollout records and direct tool results are preserved separately. No new gate was run."
+}

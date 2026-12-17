@@ -1,0 +1,9 @@
+{
+  "command": [
+    "bash",
+    "-x",
+    "/tmp/boltha-ipc-match-front-linear-20261217/build.sh",
+    "after"
+  ],
+  "exit_code": 0
+}

@@ -1,0 +1,52 @@
+{
+  "scope": "whole ELF .text and controlled_search/match_length symbols; includes layout effects; total ELF includes debug/data",
+  "sizes": {
+    "before": {
+      "binary_bytes": 19795056,
+      "binary_sha256": "af27b38456a4f0b141bbda215058d8224bce4e28083bd51627393331301e5672",
+      "text_bytes": 2565133,
+      "text_line": "[14] .text PROGBITS 0000000001192c00 191c00 27240d 00 AX 0 0 256",
+      "matcher_symbols": "00000000013ed480 0000000000000134 t zstd.match.controlled_search.Index.seed\n00000000013ecbb0 00000000000002f0 t zstd.match.controlled_search.matchAt\n00000000013ecea0 00000000000005d5 t zstd.match.controlled_search.insertState\n00000000013ec3b0 00000000000007fd t zstd.match.controlled_search.findBest\n00000000013baff0 0000000000002771 t zstd.match.controlled_search.planReuseWithIndex\n",
+      "symbol_sizes": {
+        "zstd.match.controlled_search.Index.seed": 308,
+        "zstd.match.controlled_search.matchAt": 752,
+        "zstd.match.controlled_search.insertState": 1493,
+        "zstd.match.controlled_search.findBest": 2045,
+        "zstd.match.controlled_search.planReuseWithIndex": 10097
+      }
+    },
+    "after": {
+      "binary_bytes": 19812608,
+      "binary_sha256": "2b469362860b390e2e8b4934391460e33f97624a302abeaddf019e21c79f9828",
+      "text_bytes": 2567053,
+      "text_line": "[14] .text PROGBITS 0000000001192d00 191d00 272b8d 00 AX 0 0 256",
+      "matcher_symbols": "00000000013ed210 00000000000000e5 t zstd.match.match_length.extendBlock\n00000000013edd00 0000000000000134 t zstd.match.controlled_search.Index.seed\n00000000013ed300 0000000000000417 t zstd.match.match_length.matchAt\n00000000013ecdc0 0000000000000441 t zstd.match.match_length.scan\n00000000013ed720 00000000000005d5 t zstd.match.controlled_search.insertState\n00000000013ec4c0 00000000000008f8 t zstd.match.controlled_search.findBest\n00000000013bb0f0 0000000000002787 t zstd.match.controlled_search.planReuseWithIndex\n",
+      "symbol_sizes": {
+        "zstd.match.match_length.extendBlock": 229,
+        "zstd.match.controlled_search.Index.seed": 308,
+        "zstd.match.match_length.matchAt": 1047,
+        "zstd.match.match_length.scan": 1089,
+        "zstd.match.controlled_search.insertState": 1493,
+        "zstd.match.controlled_search.findBest": 2296,
+        "zstd.match.controlled_search.planReuseWithIndex": 10119
+      }
+    },
+    "V1_frozen": {
+      "binary_bytes": 19803376,
+      "binary_sha256": "b8749d3c62cdb00bd898ede51a2c9a95b841b17faf4958f007db1e0998e0df53",
+      "text_line": "[14] .text PROGBITS 0000000001192d00 191d00 27274d 00 AX 0 0 256",
+      "matcher_symbols": "00000000013ed1f0 00000000000000e5 t zstd.match.match_length.extendBlock\n00000000013ed8c0 0000000000000134 t zstd.match.controlled_search.Index.seed\n00000000013ecee0 0000000000000308 t zstd.match.match_length.scan\n00000000013ed2e0 00000000000005d5 t zstd.match.controlled_search.insertState\n00000000013ec5e0 00000000000008f8 t zstd.match.controlled_search.findBest\n00000000013bb0f0 00000000000028a7 t zstd.match.controlled_search.planReuseWithIndex\n",
+      "text_bytes": 2565965,
+      "symbol_sizes": {
+        "zstd.match.match_length.extendBlock": 229,
+        "zstd.match.controlled_search.Index.seed": 308,
+        "zstd.match.match_length.scan": 776,
+        "zstd.match.controlled_search.insertState": 1493,
+        "zstd.match.controlled_search.findBest": 2296,
+        "zstd.match.controlled_search.planReuseWithIndex": 10407
+      }
+    }
+  },
+  "delta_whole_text_bytes": 1920,
+  "V2_minus_V1_text_bytes": 1088
+}

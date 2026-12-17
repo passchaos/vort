@@ -1,0 +1,98 @@
+[
+  {
+    "name": "focused-tests-inline-fixed-debug",
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "zig",
+      "test",
+      "--cache-dir",
+      "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+      "-O",
+      "Debug",
+      "/tmp/boltha-ipc-match-front-linear-20261217/focused-tests.zig"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "record-differential-original-inline-fixed-debug",
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "zig",
+      "test",
+      "--cache-dir",
+      "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+      "-O",
+      "Debug",
+      "/tmp/boltha-ipc-match-front-linear-20261217/record-differential-original.zig"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "record-differential-inline-fixed-debug",
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "zig",
+      "test",
+      "--cache-dir",
+      "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+      "-O",
+      "Debug",
+      "/tmp/boltha-ipc-match-front-linear-20261217/record-differential.zig"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "focused-tests-inline-fixed-releasefast",
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "zig",
+      "test",
+      "--cache-dir",
+      "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+      "-O",
+      "ReleaseFast",
+      "/tmp/boltha-ipc-match-front-linear-20261217/focused-tests.zig"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "record-differential-original-inline-fixed-releasefast",
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "zig",
+      "test",
+      "--cache-dir",
+      "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+      "-O",
+      "ReleaseFast",
+      "/tmp/boltha-ipc-match-front-linear-20261217/record-differential-original.zig"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "record-differential-inline-fixed-releasefast",
+    "command": [
+      "taskset",
+      "-c",
+      "0,8",
+      "zig",
+      "test",
+      "--cache-dir",
+      "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+      "-O",
+      "ReleaseFast",
+      "/tmp/boltha-ipc-match-front-linear-20261217/record-differential.zig"
+    ],
+    "exit_code": 0
+  }
+]

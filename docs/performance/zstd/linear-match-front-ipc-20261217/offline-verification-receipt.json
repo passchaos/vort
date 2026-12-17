@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "verification_kind": "offline archive verification, not Vort full-library gate",
+  "command": [
+    "python3",
+    "docs/performance/zstd/linear-match-front-ipc-20261217/verify_archive.py"
+  ],
+  "workdir": "/home/passchaos/project-z/vort",
+  "actual_tool_chunk_id": "22a36b",
+  "actual_exit_code": 0,
+  "observed_result": {
+    "checksums": 77,
+    "copied_originals": 71,
+    "omitted_originals": 119,
+    "source_snapshots": 3,
+    "samples": 140,
+    "full_gate_session_id": 33837,
+    "full_gate_status": "pending",
+    "full_gate_exit_code": null,
+    "peer_readme_exists": false
+  },
+  "receipt_scope": "Actual first offline verifier terminal result before this receipt and link-check enhancement were added; final checksums cover this receipt, and final verification is reported separately. No build, timing, or gate polling occurred."
+}

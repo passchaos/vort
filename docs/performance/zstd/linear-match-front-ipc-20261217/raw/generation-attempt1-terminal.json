@@ -1,0 +1,9 @@
+{
+  "provenance": "Actual exec_command result captured from tool call; no generation rerun",
+  "chunk_id": "15860a",
+  "exit_code": 1,
+  "output": "wire exit_code 0\nTraceback (most recent call last):\n  File \"<stdin>\", line 15, in <module>\nAssertionError: outlined optimal matcher has an additional call\n",
+  "generated_check": "assert not re.search(r\"\\bcall\\s\", match), \"outlined optimal matcher has an additional call\"",
+  "unexpected_call": "13ed316: call 13ed060 <zstd.match.match_length.matchAtBlock>",
+  "corrected_before_any_timing": true
+}

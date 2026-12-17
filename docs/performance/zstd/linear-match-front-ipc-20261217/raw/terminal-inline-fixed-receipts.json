@@ -1,0 +1,293 @@
+{
+  "setup": {
+    "df_free_GiB": 49,
+    "cache_cleared": false,
+    "worktree_chunk": "8cd446",
+    "exit_code": 0
+  },
+  "all_focused_tests": {
+    "session": 39104,
+    "exit_code": 0,
+    "checks": [
+      {
+        "name": "focused-debug",
+        "command": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "test",
+          "--cache-dir",
+          "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+          "-O",
+          "Debug",
+          "/tmp/boltha-ipc-match-front-linear-20261217/focused-tests.zig"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "record-original-debug",
+        "command": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "test",
+          "--cache-dir",
+          "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+          "-O",
+          "Debug",
+          "/tmp/boltha-ipc-match-front-linear-20261217/record-differential-original.zig"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "record-profile-debug",
+        "command": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "test",
+          "--cache-dir",
+          "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+          "-O",
+          "Debug",
+          "/tmp/boltha-ipc-match-front-linear-20261217/record-differential.zig"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "focused-releasefast",
+        "command": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "test",
+          "--cache-dir",
+          "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+          "-O",
+          "ReleaseFast",
+          "/tmp/boltha-ipc-match-front-linear-20261217/focused-tests.zig"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "record-original-releasefast",
+        "command": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "test",
+          "--cache-dir",
+          "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+          "-O",
+          "ReleaseFast",
+          "/tmp/boltha-ipc-match-front-linear-20261217/record-differential-original.zig"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "record-profile-releasefast",
+        "command": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "test",
+          "--cache-dir",
+          "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+          "-O",
+          "ReleaseFast",
+          "/tmp/boltha-ipc-match-front-linear-20261217/record-differential.zig"
+        ],
+        "exit_code": 0
+      }
+    ]
+  },
+  "build": {
+    "session": 49299,
+    "exit_code": 0,
+    "receipt": {
+      "command": [
+        "bash",
+        "-x",
+        "/tmp/boltha-ipc-match-front-linear-20261217/build.sh",
+        "after"
+      ],
+      "exit_code": 0
+    }
+  },
+  "source_script_format_checks": {
+    "chunk_id": "b6e72e",
+    "exit_code": 0
+  },
+  "wire_verification": {
+    "exit_code": 0,
+    "receipt": {
+      "command": [
+        "taskset",
+        "-c",
+        "0,8",
+        "python3",
+        "/tmp/boltha-ipc-match-front-linear-20261217/verify.py"
+      ],
+      "exit_code": 0
+    }
+  },
+  "generated_code": {
+    "exit_code": 1,
+    "terminal_chunk": "15860a",
+    "outlined_optimal_matcher_has_no_nested_calls": false,
+    "unexpected_calls": [
+      " 13ed316:\te8 45 fd ff ff       \tcall   13ed060 <zstd.match.match_length.matchAtBlock>"
+    ],
+    "optimal_caller_calls_original_boundary": true,
+    "optimal_caller_has_no_inline_extension": true,
+    "after_binary_sha256": "2623e0c493fafad10126c90235dab7d4d42ca208746b189642fd6e5d85babee3",
+    "scope_status": "not ready for timing; parent notified; no code revision or timing started"
+  },
+  "timing": "not started; corrected source/build/policy/hash frozen; awaiting parent CPU15 grant",
+  "corrected_source_frozen": {
+    "chunk_id": "aca7c7",
+    "exit_code": 0
+  },
+  "corrected_all_tests": {
+    "session": 36167,
+    "exit_code": 0,
+    "checks": [
+      {
+        "name": "focused-tests-inline-fixed-debug",
+        "command": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "test",
+          "--cache-dir",
+          "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+          "-O",
+          "Debug",
+          "/tmp/boltha-ipc-match-front-linear-20261217/focused-tests.zig"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "record-differential-original-inline-fixed-debug",
+        "command": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "test",
+          "--cache-dir",
+          "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+          "-O",
+          "Debug",
+          "/tmp/boltha-ipc-match-front-linear-20261217/record-differential-original.zig"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "record-differential-inline-fixed-debug",
+        "command": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "test",
+          "--cache-dir",
+          "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+          "-O",
+          "Debug",
+          "/tmp/boltha-ipc-match-front-linear-20261217/record-differential.zig"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "focused-tests-inline-fixed-releasefast",
+        "command": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "test",
+          "--cache-dir",
+          "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+          "-O",
+          "ReleaseFast",
+          "/tmp/boltha-ipc-match-front-linear-20261217/focused-tests.zig"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "record-differential-original-inline-fixed-releasefast",
+        "command": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "test",
+          "--cache-dir",
+          "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+          "-O",
+          "ReleaseFast",
+          "/tmp/boltha-ipc-match-front-linear-20261217/record-differential-original.zig"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "record-differential-inline-fixed-releasefast",
+        "command": [
+          "taskset",
+          "-c",
+          "0,8",
+          "zig",
+          "test",
+          "--cache-dir",
+          "/tmp/boltha-ipc-match-front-linear-20261217/zig-cache",
+          "-O",
+          "ReleaseFast",
+          "/tmp/boltha-ipc-match-front-linear-20261217/record-differential.zig"
+        ],
+        "exit_code": 0
+      }
+    ]
+  },
+  "corrected_build": {
+    "session": 16089,
+    "exit_code": 0,
+    "receipt": {
+      "command": [
+        "bash",
+        "-x",
+        "/tmp/boltha-ipc-match-front-linear-20261217/build.sh",
+        "after"
+      ],
+      "exit_code": 0
+    }
+  },
+  "corrected_wire_and_generated_code": {
+    "chunk_id": "790915",
+    "exit_code": 0,
+    "wire_receipt": {
+      "command": [
+        "taskset",
+        "-c",
+        "0,8",
+        "python3",
+        "/tmp/boltha-ipc-match-front-linear-20261217/verify-inline-fixed.py"
+      ],
+      "exit_code": 0
+    },
+    "generated_code": {
+      "outlined_optimal_matcher_has_no_nested_calls": true,
+      "optimal_caller_calls_original_boundary": true,
+      "optimal_caller_has_no_inline_extension": true,
+      "matchAtBlock_is_not_outlined": true,
+      "after_binary_sha256": "2b469362860b390e2e8b4934391460e33f97624a302abeaddf019e21c79f9828"
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "zstd": {
+    "bytes": 24024,
+    "before_ns": [
+      4807558992,
+      4708956112,
+      4705975998,
+      4710482925,
+      4722303489
+    ],
+    "after_ns": [
+      4118359655,
+      4088761175,
+      4036753216,
+      4026488527,
+      4029186015
+    ],
+    "paired_ratios": [
+      1.1673480207497808,
+      1.1516828473113252,
+      1.1657824360794415,
+      1.1698736736522186,
+      1.1720241933282893
+    ],
+    "geomean_ratio": 1.1653201618135371,
+    "median_time_ratio": 1.166898909333773,
+    "median_paired_ratio": 1.1673480207497808,
+    "paired_log_t_95_ci": [
+      1.1553938192828273,
+      1.1753317845962203
+    ],
+    "worst_pair": 1.1516828473113252,
+    "wins": 5
+  },
+  "lz4": {
+    "bytes": 72712,
+    "before_ns": [
+      230217176,
+      230426588,
+      231274805,
+      229262266,
+      230822820
+    ],
+    "after_ns": [
+      239295509,
+      232612956,
+      230274001,
+      229729565,
+      229543268
+    ],
+    "paired_ratios": [
+      0.962062250821431,
+      0.9906008330851528,
+      1.004346144139824,
+      0.9979658734825881,
+      1.005574339039209
+    ],
+    "geomean_ratio": 0.991980261124313,
+    "median_time_ratio": 1.0006626323394625,
+    "median_paired_ratio": 0.9979658734825881,
+    "paired_log_t_95_ci": [
+      0.9698996346315618,
+      1.014563572687667
+    ],
+    "worst_pair": 0.962062250821431,
+    "wins": 2
+  },
+  "decision": "PASS_CURRENT_PRIMARY",
+  "baseline_median_rows_per_second": 3561676,
+  "baseline_correspondence_ratio": 1.0492827726682048,
+  "baseline_correspondence_pass": true,
+  "scope": "fresh Boltha453 xVortf835/89 current integration; all5pairs retained;256warmups;1024writes;CPU15; old754screen separate"
+}

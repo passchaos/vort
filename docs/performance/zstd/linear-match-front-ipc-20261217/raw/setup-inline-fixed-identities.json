@@ -1,0 +1,18 @@
+{
+  "variant": "V2 linear-only independent source",
+  "baseline_revision": "86f310a8f206dddb1324661afb8d9543d9fe5d6b",
+  "production_revision": "48768f4f32da87de639a21752e5bd67151bf1ee4",
+  "baseline_binary_sha256": "af27b38456a4f0b141bbda215058d8224bce4e28083bd51627393331301e5672",
+  "harness_sha256": "20d790b5d31c60282ed7e251824cb25c68dcd18ce25c40bd484cd45907360b08",
+  "huffman_sha256": "1e07b6aff90dc6498853262c4bbe00e858b97576335fcf91f521104feeafcc14",
+  "candidate_patch_sha256": "f1a4bc211305696f218dc890bacc6c9505a888fa1d2ec3cbf78c3993aa837b82",
+  "changed_source_paths": [
+    "zstd/match/controlled_search.zig",
+    "zstd/match/match_length.zig",
+    "zstd/match/match_length_tests.zig"
+  ],
+  "policy_sha256": "ece121497573b784c7cd06100e1326c0736e5076ae49b24f3223152571ff05f5",
+  "setup_time_utc": "2026-12-17T03:38:09.056083+00:00",
+  "V1_status": "separate frozen REJECT; no V1 resample/overwrite",
+  "implementation_correction": "matchAtBlock explicitly inline before any timing; initial source/binary/failed generation check retained"
+}

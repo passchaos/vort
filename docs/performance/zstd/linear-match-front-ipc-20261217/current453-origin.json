@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "epoch": "current453 integration observation",
+  "source_directory": "/tmp/boltha-ipc-match-front-current-20261217",
+  "peer_readme": "../../../../../boltha/docs/performance/arrow-ipc-match-front-linear-20261217/integration-current453/README.md",
+  "copied": [
+    {
+      "original_path": "/tmp/boltha-ipc-match-front-current-20261217/summary.json",
+      "archive_path": "current453/summary.json",
+      "peer_path": "summary.json",
+      "encoding": "identity",
+      "bytes": 1908,
+      "sha256": "52c6f43b80b29619e9be3a8db16ea878ff96f1a84ea67867e90ffc85fa88f3b1"
+    },
+    {
+      "original_path": "/tmp/boltha-ipc-match-front-current-20261217/identities.json",
+      "archive_path": "current453/identities.json",
+      "peer_path": "identities.json",
+      "encoding": "identity",
+      "bytes": 3521,
+      "sha256": "b3bc00ed2a7fcc7faa86e9b09c096822261d5c65fa28efa5b5b938fef5f11643"
+    },
+    {
+      "original_path": "/tmp/boltha-ipc-match-front-current-20261217/reference-three-pairs.json",
+      "archive_path": "current453/reference-three-pairs.json",
+      "peer_path": "reference-three-pairs.json",
+      "encoding": "identity",
+      "bytes": 517,
+      "sha256": "e1bf969fed3171007af99c09bd6e685d7e9eeb270d7d49470b93e407805d5473"
+    },
+    {
+      "original_path": "/tmp/boltha-ipc-match-front-current-20261217/predeclared-policy.json",
+      "archive_path": "current453/predeclared-policy.json",
+      "peer_path": "predeclared-policy.json",
+      "encoding": "identity",
+      "bytes": 1692,
+      "sha256": "3c0bd34a839be7ac0740a5aae56ea74d785d1ae209666ee8728ba9b9e0ef1deb"
+    },
+    {
+      "original_path": "/tmp/boltha-ipc-match-front-current-20261217/summary-original-derived-label.json",
+      "archive_path": "current453/summary-original-derived-label.json",
+      "peer_path": "summary-original-derived-label.json",
+      "encoding": "identity",
+      "bytes": 1690,
+      "sha256": "cc95f87f0a6571b169dfdd4d293eebe0336ea300377c0719a6bcf0a1fcb941ad"
+    }
+  ],
+  "source_identity": {
+    "boltha": "453f25690f33ca4abd3d35bb0917703c22bff790",
+    "vort_before": "f835b31293cdeb8b72f772e9792d9fac6e775a9e",
+    "vort_before_production": "48768f4",
+    "vort_after": "89a642174865f34d6d310881ee299293fda0c68f"
+  },
+  "executable_identity": {
+    "before": {
+      "sha256": "c56a63c7ab0c5519c730a4f08a61b82ce00ce1ee19fea23de185c80b298cd2d5",
+      "bytes": 19821336
+    },
+    "after": {
+      "sha256": "58f520a6a2deae995e37e38fe638f81546aef85af925f7d5916de06a539e71d6",
+      "bytes": 19838712
+    }
+  },
+  "text_identity": {
+    "before": 2570301,
+    "after": 2572221,
+    "delta": 1920
+  },
+  "sample_scope": {
+    "primary_samples": 20,
+    "reference_samples": 6,
+    "total_samples": 26,
+    "old754_samples": 140,
+    "policy": "Current 453 primary and three reference pairs remain separate from the old 754 candidate screen; no controls or samples are merged. Full raw current sample evidence is retained by the Boltha peer; this small Vort package copies summaries and identities only."
+  },
+  "baseline_label_correction": "Original inherited reference label3394391 is preserved in summary-original-derived-label.json. Corrected summary.json uses predeclared3503713; baseline median3561676 and all codec timing/statistic arrays are unchanged. This was an offline derived-label correction without a timing rerun.",
+  "reference_policy": "Three after/reference pairs are a separate observation and not an acceptance gate.",
+  "existing_epoch_sha256": {
+    "origin.json": "7124abcd2026df042d6edb3c034af01eb95bd2339cb9153b52de5dce85002c8e",
+    "archive-identity.json": "43057d2722b7c8acfb57db605ffdec9128c8b63825d756dc3730502daa69301c",
+    "vort-final-gate-pending.json": "bdce78c7fcde84cb93ff4bf061c62292c643e395a9b910a47452a1efb8e4fef7",
+    "raw/identities.json": "766ccef47683960678091f8d874bfa4161fc77795fee6126d82da50b94632cd8",
+    "raw/summary.json": "7cccfac98ff7fda21fa8fb5f5cd994c9b4706284ca47fffa37e2820656cdfee5",
+    "raw/controls/summary.json": "792952e9213d439a80d304f174c9e764cb3c939db2ddcc6951e0eb0fe0a81b81",
+    "gate-launch/vort-full-gate-start-receipt.json": "544c87d5f14dc0f7b99302aef31c82004257955044eba55eaf7d4af579d4f02c",
+    "gate-launch/vort-full-gate-session.json": "5d6a105614542514db566bd9ec65449d10536d1ae62f7eed5cde5eed8cd29073",
+    "gate-launch/vort-save-rebase-receipts.json": "434a4e1b8ac62a3dea2debc21cba7ab67349e3c7d200a6ca594e69400da7dd73",
+    "source/zstd/match/controlled_search.zig": "009cd7634630b695dc6ef0591f139056a868392db96b7ec7744c3528b23260ef",
+    "source/zstd/match/match_length.zig": "9c30a4bf473625424ca65c24f1973684d7a1f477242c70bd22546f9dbbe2470e",
+    "source/zstd/match/match_length_tests.zig": "f83ffe10efca4dbb17b9786dc4cb5ea75c35687995c57023ce0052289acc905e"
+  },
+  "gate_policy": "33837 remains pending/null; old65441 does not prove this source. No gate fields, static-launch receipts, or original accepted-source raw evidence were changed."
+}

@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "decision": "ACCEPT_CANDIDATE",
+  "integration_status": "pending full Vort gate; not finally merged",
+  "authoritative_patch": {
+    "archive_path": "raw/candidate-inline-fixed.patch.gz",
+    "sha256_uncompressed": "f1a4bc211305696f218dc890bacc6c9505a888fa1d2ec3cbf78c3993aa837b82"
+  },
+  "timed_after_binary_sha256": "2b469362860b390e2e8b4934391460e33f97624a302abeaddf019e21c79f9828",
+  "timed_baseline_revision": "86f310a8f206dddb1324661afb8d9543d9fe5d6b",
+  "timed_production_revision": "48768f4f32da87de639a21752e5bd67151bf1ee4",
+  "archive_base_revision": "f835b31293cdeb8b72f772e9792d9fac6e775a9e",
+  "candidate_source_commit": "89a642174865f34d6d310881ee299293fda0c68f",
+  "candidate_parent_revision": "f835b31293cdeb8b72f772e9792d9fac6e775a9e",
+  "relationship": "89a6421 contains exactly the three accepted source paths on f835b312. The rebase from raw baseline 86f310a8 to f835b312 changes only docs; git src diff is empty. The raw production revision 48768f4 and raw baseline 86f310a8 also have identical src. This is not a new timing run.",
+  "source_snapshots": [
+    {
+      "path": "src/zstd/match/controlled_search.zig",
+      "snapshot": "source/zstd/match/controlled_search.zig",
+      "sha256": "009cd7634630b695dc6ef0591f139056a868392db96b7ec7744c3528b23260ef",
+      "git_blob": "2ec129452392e04607ae996fa121c5b63e0e4906"
+    },
+    {
+      "path": "src/zstd/match/match_length.zig",
+      "snapshot": "source/zstd/match/match_length.zig",
+      "sha256": "9c30a4bf473625424ca65c24f1973684d7a1f477242c70bd22546f9dbbe2470e",
+      "git_blob": "d91f64879b0fedf21f85c1d35a106a8bc175bff5"
+    },
+    {
+      "path": "src/zstd/match/match_length_tests.zig",
+      "snapshot": "source/zstd/match/match_length_tests.zig",
+      "sha256": "f83ffe10efca4dbb17b9786dc4cb5ea75c35687995c57023ce0052289acc905e",
+      "git_blob": "c3219837efd2bfa720dfd27a2b97b0c9949b18bf"
+    }
+  ],
+  "primary_samples": 20,
+  "control_samples": 120,
+  "total_samples": 140,
+  "full_gate_record": "vort-final-gate-pending.json",
+  "old_gate_65441_policy": "Historical terminal completion cannot prove the new candidate gate; no old gate result is used here."
+}

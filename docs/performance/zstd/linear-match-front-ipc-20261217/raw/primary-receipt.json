@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "/tmp/boltha-ipc-match-front-linear-20261217/run.py"
+  ],
+  "exit_code": 0,
+  "start_time_utc": "2026-12-17T03:51:47.213499+00:00",
+  "end_time_utc": "2026-12-17T03:52:44.259273+00:00",
+  "CPU15_grant": "parent explicit TIMING_GRANT_CPU15 V2 NOW after price terminal40309 release; heavy jobs stopped",
+  "scope": "corrected V2 frozen screen only; V1/pre-inline-fix never timed again"
+}

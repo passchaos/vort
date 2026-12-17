@@ -1,0 +1,7 @@
+{
+  "outlined_optimal_matcher_has_no_nested_calls": true,
+  "optimal_caller_calls_original_boundary": true,
+  "optimal_caller_has_no_inline_extension": true,
+  "matchAtBlock_is_not_outlined": true,
+  "after_binary_sha256": "2b469362860b390e2e8b4934391460e33f97624a302abeaddf019e21c79f9828"
+}
