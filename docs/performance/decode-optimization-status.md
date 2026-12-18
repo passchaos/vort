@@ -6382,3 +6382,27 @@ filters passed and the full ReleaseSafe gate exited 0 with
 `Build Summary: 573/573 steps succeeded; 6550/6552 tests passed
 (2 skipped)`.
 [Matrix summary, changes, provenance and rejected screens](zstd/decode-sequence-hotpaths-20261218/README.md)
+
+### Zstd packed FSE entry construction and repeat-table snapshots
+
+Two commits on `fb15c67` reduce mapped FSE table construction and
+repeat-table snapshot work. A new `sequence/fse_entry.zig` precomputes
+transition rows for accuracy logs 5-9 and emits one packed 64-bit store
+per state (with a layout-checked field-wise fallback) instead of four
+narrow field stores; `fse_builder`, `small/compact_no_low`, and
+`large/fse_table` precompute per-symbol entry templates and use the
+transition rows. `SequenceModeSpec` records the wire repeat mask and
+`snapshotSequenceTables` skips copying tables whose wire mode was
+repeat, since the resolved table already came from `previous_tables`.
+On the 144-row reference-normalized paired matrix (CPU3), throughput
+improves **1.01052x** geomean (+1.05%) with candidate/libzstd geomean
+rising from 0.96705x to 0.97722x and 41 of 144 rows at or above libzstd
+1.6.0. Six rows fell below 0.98x on the noisy host; CPU13 rechecks
+measured five of them at 1.0005x-1.1377x and retained two
+opposite-direction lifecycle rechecks as host-noise evidence. Paired
+`instructions:u` runs decreased by 0.06%-0.32% of total paired
+instructions across mozilla, x-ray, dickens, sao, samba, and xml.
+Validation: 13 focused Zstd filters passed and the full gate exited 0
+with `Build Summary: 573/573 steps succeeded; 6552/6554 tests passed
+(2 skipped)`.
+[Matrix summary, changes, provenance and rechecks](zstd/decode-fse-table-repeat-20261218/README.md)

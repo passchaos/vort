@@ -1,0 +1,13 @@
+exit=0 Zstd FSE transition row matches scalar state math Build Summary: 5/5 steps succeeded; 12/12 tests passed
+exit=0 Zstd FSE packed entry store matches struct assignment Build Summary: 5/5 steps succeeded; 12/12 tests passed
+exit=0 Zstd 256-state no-low mapped builder matches generic table Build Summary: 5/5 steps succeeded; 12/12 tests passed
+exit=0 Zstd mapped FSE builder matches entry conversion Build Summary: 5/5 steps succeeded; 12/12 tests passed
+exit=0 Zstd small no-low mapped kernel matches random distributions and reuse Build Summary: 5/5 steps succeeded; 12/12 tests passed
+exit=0 Zstd small no-low mapped kernel preserves mapped layouts Build Summary: 5/5 steps succeeded; 12/12 tests passed
+exit=0 zstd split Huffman all-FSE path matches generic decode Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 zstd native decoder streams large raw-literal all-FSE sequence blocks Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 Zstd sequence table snapshot copies only compressed tables Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 cached sequence spec copies only active compressed tables Build Summary: 5/5 steps succeeded; 13/13 tests passed
+exit=0 zstd native decoder repeats RLE sequence tables across compressed blocks Build Summary: 5/5 steps succeeded; 15/15 tests passed
+exit=0 zstd native decoder repeats mixed sequence tables across compressed blocks Build Summary: 5/5 steps succeeded; 15/15 tests passed
+exit=0 Zstd decoder handle layout contains inline options and an external entropy pointer Build Summary: 5/5 steps succeeded; 13/13 tests passed

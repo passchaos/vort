@@ -1,0 +1,86 @@
+{
+  "dickens.1048576.3.cold": {
+    "norm": 1.0118198355467567,
+    "b_over_ref": 0.9864278146425045,
+    "c_over_ref": 0.9980872291903256,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "dickens.1048576.3.prepared": {
+    "norm": 0.99055235936898,
+    "b_over_ref": 1.0053599410464127,
+    "c_over_ref": 0.9958616616185827,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "mozilla.1048576.19.cold": {
+    "norm": 1.0070894151890915,
+    "b_over_ref": 0.8280341578149146,
+    "c_over_ref": 0.8339044357504143,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "mozilla.1048576.19.prepared": {
+    "norm": 1.0104076084442053,
+    "b_over_ref": 0.8299440436928516,
+    "c_over_ref": 0.8385817763302073,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "nci.65536.19.cold": {
+    "norm": 1.0469409098580915,
+    "b_over_ref": 0.9113401809526576,
+    "c_over_ref": 0.9541193182368131,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "nci.65536.19.prepared": {
+    "norm": 1.0166096280068366,
+    "b_over_ref": 1.0900780809930135,
+    "c_over_ref": 1.1081838724167137,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "sao.full.3.cold": {
+    "norm": 1.011943720477469,
+    "b_over_ref": 0.914344748266694,
+    "c_over_ref": 0.9252654263600332,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "sao.full.3.prepared": {
+    "norm": 1.0142338431904407,
+    "b_over_ref": 0.9089898054930935,
+    "c_over_ref": 0.9219282238461914,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "x-ray.1048576.19.cold": {
+    "norm": 1.010170480101996,
+    "b_over_ref": 0.9385935819404816,
+    "c_over_ref": 0.9481395292894683,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "x-ray.1048576.19.prepared": {
+    "norm": 0.9955911231576874,
+    "b_over_ref": 0.9456049438177465,
+    "c_over_ref": 0.9414358880789722,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "xml.full.19.cold": {
+    "norm": 0.9984576381486481,
+    "b_over_ref": 0.8853309368774016,
+    "c_over_ref": 0.8839654362145403,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "xml.full.19.prepared": {
+    "norm": 1.0083850897828206,
+    "b_over_ref": 0.886846484890164,
+    "c_over_ref": 0.894282772289547,
+    "b_children": 2,
+    "c_children": 2
+  }
+}

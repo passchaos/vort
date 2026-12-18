@@ -1,0 +1,86 @@
+{
+  "dickens.full.19.cold": {
+    "norm": 1.0459209220206958,
+    "b_over_ref": 0.951166965024139,
+    "c_over_ref": 0.9948454290536743,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "dickens.full.19.prepared": {
+    "norm": 0.9335011478348747,
+    "b_over_ref": 1.0049909862993942,
+    "c_over_ref": 0.9381602392741873,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "mozilla.full.3.cold": {
+    "norm": 1.0197896779599458,
+    "b_over_ref": 0.9092623035254506,
+    "c_over_ref": 0.9272563116933378,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "mozilla.full.3.prepared": {
+    "norm": 1.006636118034827,
+    "b_over_ref": 0.9109552102204771,
+    "c_over_ref": 0.9170004165199409,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "mr.full.19.cold": {
+    "norm": 1.0012007766834936,
+    "b_over_ref": 0.9321299337870017,
+    "c_over_ref": 0.9332492136774795,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "mr.full.19.prepared": {
+    "norm": 1.0197229367271115,
+    "b_over_ref": 0.8884217714054157,
+    "c_over_ref": 0.905944057789833,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "ooffice.1048576.19.cold": {
+    "norm": 1.1377350035099507,
+    "b_over_ref": 0.991302812895022,
+    "c_over_ref": 1.1278399093085418,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "ooffice.1048576.19.prepared": {
+    "norm": 1.0054312576439073,
+    "b_over_ref": 0.9912452093810026,
+    "c_over_ref": 0.9966289175014397,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "webster.65536.3.cold": {
+    "norm": 1.0081115814875152,
+    "b_over_ref": 0.9664521878869684,
+    "c_over_ref": 0.9742916435628008,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "webster.65536.3.prepared": {
+    "norm": 1.0005217829620008,
+    "b_over_ref": 1.0409747655522308,
+    "c_over_ref": 1.0415179284487688,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "webster.full.19.cold": {
+    "norm": 1.0166853163797296,
+    "b_over_ref": 0.9264432019272746,
+    "c_over_ref": 0.9419011998592808,
+    "b_children": 2,
+    "c_children": 2
+  },
+  "webster.full.19.prepared": {
+    "norm": 0.9736144001714179,
+    "b_over_ref": 0.9602374927973913,
+    "c_over_ref": 0.9349010505720383,
+    "b_children": 2,
+    "c_children": 2
+  }
+}
