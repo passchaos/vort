@@ -15326,6 +15326,7 @@ const SequenceModeSpec = struct {
     offset_fse: SequenceFseTable = .{},
     match_fse: SequenceFseTable = .{},
     bitstream_offset: usize,
+    repeat_mask: u3 = 0,
 
     fn tables(self: *const SequenceModeSpec) SequenceTables {
         return .{
@@ -15541,6 +15542,7 @@ fn parseSequenceModeSpecInto(
         spec.match_fse.len = 0;
         spec.match_fse.accuracy_log = 0;
         spec.bitstream_offset = bitstream_offset;
+        spec.repeat_mask = 0;
         return;
     }
 
@@ -15550,6 +15552,10 @@ fn parseSequenceModeSpecInto(
     spec.literal_rle = null;
     spec.offset_rle = null;
     spec.match_rle = null;
+    spec.repeat_mask = 0;
+    if (ll_mode == .repeat) spec.repeat_mask |= 1;
+    if (of_mode == .repeat) spec.repeat_mask |= 2;
+    if (ml_mode == .repeat) spec.repeat_mask |= 4;
     // Only `len` and `accuracy_log` are observed for non-compressed modes. Do
     // not zero three 4 KiB entry arrays before immediately overwriting the
     // compressed ones; the active mode guards every entry access.
@@ -15627,6 +15633,7 @@ fn resolveSequenceModeSpec(spec: SequenceModeSpec, previous: ?SequenceTables) co
         .offset_fse = of.fse,
         .match_fse = ml.fse,
         .bitstream_offset = spec.bitstream_offset,
+        .repeat_mask = spec.repeat_mask,
     };
 }
 
@@ -15685,6 +15692,7 @@ fn resolveSequenceModeSpecInPlace(spec: *SequenceModeSpec, previous: ?*const Seq
 /// unused tails of the three 512-entry tables.
 fn snapshotSequenceTables(previous: *?SequenceTables, spec: *const SequenceModeSpec) void {
     if (previous.* == null) {
+        std.debug.assert(spec.repeat_mask == 0);
         previous.* = .{
             .ll_mode = spec.ll_mode,
             .of_mode = spec.of_mode,
@@ -15704,9 +15712,12 @@ fn snapshotSequenceTables(previous: *?SequenceTables, spec: *const SequenceModeS
         tables.literal_rle = spec.literal_rle;
         tables.offset_rle = spec.offset_rle;
         tables.match_rle = spec.match_rle;
-        copySequenceTableActive(&tables.literal_fse, &spec.literal_fse);
-        copySequenceTableActive(&tables.offset_fse, &spec.offset_fse);
-        copySequenceTableActive(&tables.match_fse, &spec.match_fse);
+        if (spec.repeat_mask & 1 == 0)
+            copySequenceTableActive(&tables.literal_fse, &spec.literal_fse);
+        if (spec.repeat_mask & 2 == 0)
+            copySequenceTableActive(&tables.offset_fse, &spec.offset_fse);
+        if (spec.repeat_mask & 4 == 0)
+            copySequenceTableActive(&tables.match_fse, &spec.match_fse);
     }
 }
 
@@ -16745,6 +16756,7 @@ inline fn copyCachedSequenceModeSpec(
     out.offset_rle = cached.offset_rle;
     out.match_rle = cached.match_rle;
     out.bitstream_offset = bitstream_offset;
+    out.repeat_mask = 0;
 
     if (cached.ll_mode == .compressed) copySequenceTableActive(&out.literal_fse, &cached.literal_fse) else {
         out.literal_fse.len = 0;
