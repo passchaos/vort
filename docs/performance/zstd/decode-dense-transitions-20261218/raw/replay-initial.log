@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/passchaos/project-z/vort/docs/performance/zstd/decode-dense-transitions-20261218/verify.py", line 162, in <module>
+    run(args.data_root, args.negative_tests)
+  File "/home/passchaos/project-z/vort/docs/performance/zstd/decode-dense-transitions-20261218/verify.py", line 138, in run
+    result = {'throughput':check_throughput(data / 'full144', throughput),
+  File "/home/passchaos/project-z/vort/docs/performance/zstd/decode-dense-transitions-20261218/verify.py", line 88, in check_throughput
+    ratio = check_report(d, r['row'], sample['role'], summary['identities'], r['cpu'])
+  File "/home/passchaos/project-z/vort/docs/performance/zstd/decode-dense-transitions-20261218/verify.py", line 47, in check_report
+    assert len(pairs) == 6 and [p['pair_id'] for p in pairs] == list(range(6))
+AssertionError

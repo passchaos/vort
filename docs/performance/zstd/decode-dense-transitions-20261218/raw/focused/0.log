@@ -1,0 +1,8 @@
+Build Summary: 5/5 steps succeeded; 14/14 tests passed
+test-zstd success
++- run test vort-zstd-tests 14 pass (14 total) 178ms MaxRSS:11M
+   +- compile test vort-zstd-tests Debug native success 3s MaxRSS:249M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 14ms MaxRSS:39M
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+

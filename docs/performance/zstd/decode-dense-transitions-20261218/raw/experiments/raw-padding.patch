@@ -1,0 +1,24 @@
+diff --git a/src/zstd.zig b/src/zstd.zig
+index 567cb98..4b4b6f5 100644
+--- a/src/zstd.zig
++++ b/src/zstd.zig
+@@ -16948,6 +16948,8 @@ noinline fn decodeAllFseRawSequences(
+ ) linksection(raw_fse_decode_text_section) Error!void {
+     std.debug.assert(section.kind == .raw);
+     const literals = block[section.literal_payload_offset..][0..section.regenerated_size];
++    const padded_literals = block[section.literal_payload_offset..];
++    const literals_have_padding = padded_literals.len - literals.len >= 16;
+     var output_cursor = written.*;
+     if (frame_output_start > output_cursor) return error.CorruptFrame;
+     defer written.* = output_cursor;
+@@ -17100,7 +17102,9 @@ noinline fn decodeAllFseRawSequences(
+             match_offset <= output_after_literals - frame_output_start and
+             output_after_literals + match_len <= output_limit)
+         {
+-            if (literal_len == 1) {
++            if (literals_have_padding and literal_len <= 16) {
++                literal_copy.appendUpTo16Wildcopy16(output, &output_cursor, padded_literals, &literal_offset, literal_len);
++            } else if (literal_len == 1) {
+                 output[output_cursor] = literals[literal_offset];
+                 output_cursor += 1;
+                 literal_offset += 1;

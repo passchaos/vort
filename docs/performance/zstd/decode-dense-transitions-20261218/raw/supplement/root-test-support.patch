@@ -1,0 +1,25 @@
+diff --git a/src/zstd.zig b/src/zstd.zig
+index 567cb98..3f139b5 100644
+--- a/src/zstd.zig
++++ b/src/zstd.zig
+@@ -51923,3 +51923,20 @@ test "zstd fast adaptive gate classifies repetitive text" {
+     defer std.testing.allocator.free(decoded);
+     try std.testing.expectEqualSlices(u8, payload, decoded);
+ }
++
++pub const DenseContractSupport = if (builtin.is_test) struct {
++    pub const Spec = SequenceModeSpec;
++    pub const Reader = ReverseBitReader;
++    pub const Frame = SequenceFrameState;
++    pub const Codec = DenseSequenceCodec;
++    pub const initState = initSequenceDecodeState;
++    pub const readReference = readModeSequence;
++} else struct {};
++
++test "Zstd Dense 70-bit ungrouped success and error contracts" {
++    const contracts = @import("zstd/sequence/dense_contract_tests.zig");
++    try contracts.check(DenseContractSupport, null);
++    try contracts.check(DenseContractSupport, error.TruncatedFrame);
++    try contracts.check(DenseContractSupport, error.OutputTooSmall);
++    try contracts.check(DenseContractSupport, error.CorruptFrame);
++}

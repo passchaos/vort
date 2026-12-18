@@ -1,0 +1,347 @@
+{
+  "rows": [
+    {
+      "row": "mozilla.1048576.19.prepared",
+      "baseline": {
+        "ref_ratio": 0.8549654334247256,
+        "ns": 634660.125,
+        "instructions": 3937555.791666667,
+        "cycles": 2716130.604166667,
+        "third_event": 32426.104166666664
+      },
+      "candidate": {
+        "ref_ratio": 0.9007752407232736,
+        "ns": 495743.625,
+        "instructions": 3923134.1875,
+        "cycles": 2168948.4375,
+        "third_event": 28668.5625
+      },
+      "speedup": 1.053580888194565,
+      "roles": {
+        "B": [
+          {
+            "ref_ratio": 0.8590837721229847,
+            "ns": 673981.5833333333,
+            "instructions": 3937555.8333333335,
+            "cycles": 2823253.041666667,
+            "third_event": 32653.333333333332
+          },
+          {
+            "ref_ratio": 0.8508470947264665,
+            "ns": 595338.6666666667,
+            "instructions": 3937555.75,
+            "cycles": 2609008.1666666665,
+            "third_event": 32198.875
+          }
+        ],
+        "C": [
+          {
+            "ref_ratio": 0.8924004875090847,
+            "ns": 503620.7083333333,
+            "instructions": 3923354.7083333335,
+            "cycles": 2205069.4166666665,
+            "third_event": 28762.833333333336
+          },
+          {
+            "ref_ratio": 0.9091499939374625,
+            "ns": 487866.5416666667,
+            "instructions": 3922913.666666667,
+            "cycles": 2132827.4583333335,
+            "third_event": 28574.291666666664
+          }
+        ]
+      },
+      "instructions_ratio": 0.9963374222665775,
+      "cycles_ratio": 0.798543499407847
+    },
+    {
+      "row": "mozilla.1048576.3.prepared",
+      "baseline": {
+        "ref_ratio": 0.8642633397640926,
+        "ns": 442638.00000000006,
+        "instructions": 3286910.6875,
+        "cycles": 1842495.4166666667,
+        "third_event": 21117.729166666664
+      },
+      "candidate": {
+        "ref_ratio": 0.8652458509279615,
+        "ns": 471068.9375,
+        "instructions": 3280852.625,
+        "cycles": 1977454.9583333333,
+        "third_event": 20539.1875
+      },
+      "speedup": 1.001136819206212,
+      "roles": {
+        "B": [
+          {
+            "ref_ratio": 0.8582379065145085,
+            "ns": 323913.5833333334,
+            "instructions": 3286910.5,
+            "cycles": 1435805.25,
+            "third_event": 20921.083333333332
+          },
+          {
+            "ref_ratio": 0.8702887730136769,
+            "ns": 561362.4166666667,
+            "instructions": 3286910.875,
+            "cycles": 2249185.5833333335,
+            "third_event": 21314.375
+          }
+        ],
+        "C": [
+          {
+            "ref_ratio": 0.8678957912291888,
+            "ns": 421498.625,
+            "instructions": 3280852.583333333,
+            "cycles": 1809059.625,
+            "third_event": 20444.416666666668
+          },
+          {
+            "ref_ratio": 0.8625959106267342,
+            "ns": 520639.25,
+            "instructions": 3280852.6666666665,
+            "cycles": 2145850.2916666665,
+            "third_event": 20633.958333333336
+          }
+        ]
+      },
+      "instructions_ratio": 0.9981569129568872,
+      "cycles_ratio": 1.0732482373881977
+    },
+    {
+      "row": "x-ray.1048576.19.prepared",
+      "baseline": {
+        "ref_ratio": 1.0513806997924675,
+        "ns": 3883052.7708333335,
+        "instructions": 27944726.75,
+        "cycles": 15409188.875,
+        "third_event": 40357.70833333333
+      },
+      "candidate": {
+        "ref_ratio": 0.9665444795400059,
+        "ns": 3816622.6875,
+        "instructions": 27755693.270833332,
+        "cycles": 15136740.854166668,
+        "third_event": 37940.6875
+      },
+      "speedup": 0.919309703640929,
+      "roles": {
+        "B": [
+          {
+            "ref_ratio": 0.9786446824253208,
+            "ns": 3585396.916666667,
+            "instructions": 27944481.75,
+            "cycles": 15709066.041666666,
+            "third_event": 39926.041666666664
+          },
+          {
+            "ref_ratio": 1.1241167171596143,
+            "ns": 4180708.625,
+            "instructions": 27944971.75,
+            "cycles": 15109311.708333334,
+            "third_event": 40789.375
+          }
+        ],
+        "C": [
+          {
+            "ref_ratio": 0.9844222752266403,
+            "ns": 3687085.375,
+            "instructions": 27755693.0,
+            "cycles": 15296881.291666668,
+            "third_event": 37815.541666666664
+          },
+          {
+            "ref_ratio": 0.9486666838533715,
+            "ns": 3946160.0,
+            "instructions": 27755693.541666664,
+            "cycles": 14976600.416666668,
+            "third_event": 38065.83333333333
+          }
+        ]
+      },
+      "instructions_ratio": 0.9932354507933534,
+      "cycles_ratio": 0.982319119906736
+    },
+    {
+      "row": "samba.full.19.prepared",
+      "baseline": {
+        "ref_ratio": 1.073380951866889,
+        "ns": 26647743.5,
+        "instructions": 147017503.25,
+        "cycles": 109137900.25,
+        "third_event": 685395.25
+      },
+      "candidate": {
+        "ref_ratio": 1.0065194802113182,
+        "ns": 27250346.0,
+        "instructions": 146988893.25,
+        "cycles": 113218843.25,
+        "third_event": 671013.75
+      },
+      "speedup": 0.9377094669518018,
+      "roles": {
+        "B": [
+          {
+            "ref_ratio": 1.2135180760258895,
+            "ns": 28549801.5,
+            "instructions": 147026866.0,
+            "cycles": 115129833.0,
+            "third_event": 686099.0
+          },
+          {
+            "ref_ratio": 0.9332438277078886,
+            "ns": 24745685.5,
+            "instructions": 147008140.5,
+            "cycles": 103145967.5,
+            "third_event": 684691.5
+          }
+        ],
+        "C": [
+          {
+            "ref_ratio": 1.015558980027054,
+            "ns": 28448598.0,
+            "instructions": 146988890.0,
+            "cycles": 116521334.0,
+            "third_event": 668731.0
+          },
+          {
+            "ref_ratio": 0.9974799803955827,
+            "ns": 26052094.0,
+            "instructions": 146988896.5,
+            "cycles": 109916352.5,
+            "third_event": 673296.5
+          }
+        ]
+      },
+      "instructions_ratio": 0.9998053973209479,
+      "cycles_ratio": 1.037392537245557
+    },
+    {
+      "row": "sao.full.3.prepared",
+      "baseline": {
+        "ref_ratio": 1.0177928576263222,
+        "ns": 11453032.5,
+        "instructions": 97940651.5,
+        "cycles": 49574423.0,
+        "third_event": 247315.25
+      },
+      "candidate": {
+        "ref_ratio": 0.9885557097002791,
+        "ns": 13743118.5,
+        "instructions": 97940653.5,
+        "cycles": 59891368.25,
+        "third_event": 255477.75
+      },
+      "speedup": 0.9712739702317921,
+      "roles": {
+        "B": [
+          {
+            "ref_ratio": 1.0586122167038607,
+            "ns": 8573427.0,
+            "instructions": 97948758.0,
+            "cycles": 38900072.0,
+            "third_event": 242298.5
+          },
+          {
+            "ref_ratio": 0.9769734985487837,
+            "ns": 14332638.0,
+            "instructions": 97932545.0,
+            "cycles": 60248774.0,
+            "third_event": 252332.0
+          }
+        ],
+        "C": [
+          {
+            "ref_ratio": 0.9954579270246602,
+            "ns": 13379239.5,
+            "instructions": 97932544.0,
+            "cycles": 59728384.0,
+            "third_event": 259618.0
+          },
+          {
+            "ref_ratio": 0.9816534923758978,
+            "ns": 14106997.5,
+            "instructions": 97948763.0,
+            "cycles": 60054352.5,
+            "third_event": 251337.5
+          }
+        ]
+      },
+      "instructions_ratio": 1.00000002042053,
+      "cycles_ratio": 1.2081102436633504
+    },
+    {
+      "row": "nci.65536.19.prepared",
+      "baseline": {
+        "ref_ratio": 1.0697192619211702,
+        "ns": 14415.2275,
+        "instructions": 218713.205,
+        "cycles": 63709.21,
+        "third_event": 189.4725
+      },
+      "candidate": {
+        "ref_ratio": 1.0762737560086224,
+        "ns": 18076.96125,
+        "instructions": 218704.2075,
+        "cycles": 82276.89125,
+        "third_event": 249.095
+      },
+      "speedup": 1.0061273030418099,
+      "roles": {
+        "B": [
+          {
+            "ref_ratio": 1.06427860177824,
+            "ns": 14821.425,
+            "instructions": 218713.205,
+            "cycles": 63769.5275,
+            "third_event": 196.2
+          },
+          {
+            "ref_ratio": 1.0751599220641004,
+            "ns": 14009.03,
+            "instructions": 218713.205,
+            "cycles": 63648.8925,
+            "third_event": 182.745
+          }
+        ],
+        "C": [
+          {
+            "ref_ratio": 1.0669173427179657,
+            "ns": 14110.3125,
+            "instructions": 218704.205,
+            "cycles": 64236.99,
+            "third_event": 176.61
+          },
+          {
+            "ref_ratio": 1.0856301692992794,
+            "ns": 22043.61,
+            "instructions": 218704.21,
+            "cycles": 100316.79250000001,
+            "third_event": 321.58
+          }
+        ]
+      },
+      "instructions_ratio": 0.9999588616517233,
+      "cycles_ratio": 1.2914442236844563
+    }
+  ],
+  "instructions_geomean_c_over_b": 0.9979126212983631,
+  "args": {
+    "baseline": "/home/passchaos/project-z/.vort-zstd-round-20261218b/late-module-final/bin/vort-decode-compare",
+    "candidate": "/home/passchaos/project-z/.vort-zstd-round-20261218c/raw-padding/bin/vort-decode-compare",
+    "out": "/home/passchaos/project-z/.vort-zstd-round-20261218c/raw-padding-pmu",
+    "rows": [
+      "mozilla.1048576.19.prepared",
+      "mozilla.1048576.3.prepared",
+      "x-ray.1048576.19.prepared",
+      "samba.full.19.prepared",
+      "sao.full.3.prepared",
+      "nci.65536.19.prepared"
+    ],
+    "cpu": 3,
+    "visits": 1,
+    "pmu": true
+  },
+  "timing_scope": "timing ineligible; diagnostic development host",
+  "below_instruction_floor": []
+}

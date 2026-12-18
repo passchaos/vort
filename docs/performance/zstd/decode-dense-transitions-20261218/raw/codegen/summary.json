@@ -1,0 +1,62 @@
+[
+  {
+    "role": "baseline",
+    "symbol": "zstd.tryDecodeAllFseSplitDenseHuffmanSequencesNative__anon_55448",
+    "address": "00000000012c0dc0",
+    "size_bytes": 1682,
+    "static_instructions": 381,
+    "stack_references": 139,
+    "stack_reservations": [
+      "12c0dcd:\tsub    $0x4138,%rsp",
+      "12c0f25:\tsub    $0x8,%rsp",
+      "12c11e0:\tsub    $0x8,%rsp"
+    ],
+    "asm": "baseline-0.asm",
+    "asm_sha256": "a72521bde88ead60f79c13a91cfd089cf7823909153258b22978407fb65ad68e"
+  },
+  {
+    "role": "baseline",
+    "symbol": "zstd.tryDecodeAllFseSplitDenseHuffmanSequencesNative__anon_57021",
+    "address": "00000000012c1480",
+    "size_bytes": 2245,
+    "static_instructions": 504,
+    "stack_references": 174,
+    "stack_reservations": [
+      "12c148d:\tsub    $0x4158,%rsp",
+      "12c15e0:\tsub    $0x8,%rsp",
+      "12c19ed:\tsub    $0x8,%rsp"
+    ],
+    "asm": "baseline-1.asm",
+    "asm_sha256": "02ce56292038159004bdcbab571c6767d360ae8760eadffcad0e6e39bdc97eb2"
+  },
+  {
+    "role": "candidate",
+    "symbol": "zstd.tryDecodeAllFseSplitDenseHuffmanSequencesNative__anon_55448",
+    "address": "00000000012c0dc0",
+    "size_bytes": 1503,
+    "static_instructions": 352,
+    "stack_references": 111,
+    "stack_reservations": [
+      "12c0dcd:\tsub    $0x40f8,%rsp",
+      "12c10cd:\tsub    $0x8,%rsp",
+      "12c117a:\tsub    $0x8,%rsp"
+    ],
+    "asm": "candidate-2.asm",
+    "asm_sha256": "de47ef07686ce7e576e745abb08b534fed346367dc83cf73e95514a5df81010e"
+  },
+  {
+    "role": "candidate",
+    "symbol": "zstd.tryDecodeAllFseSplitDenseHuffmanSequencesNative__anon_57046",
+    "address": "00000000012c13c0",
+    "size_bytes": 2071,
+    "static_instructions": 467,
+    "stack_references": 152,
+    "stack_reservations": [
+      "12c13cd:\tsub    $0x4148,%rsp",
+      "12c1510:\tsub    $0x8,%rsp",
+      "12c1896:\tsub    $0x8,%rsp"
+    ],
+    "asm": "candidate-3.asm",
+    "asm_sha256": "cade5b9a7528f83e3fae9cebd858a4c9a2c4168ad307f2bcf29cc7f298ffb18d"
+  }
+]

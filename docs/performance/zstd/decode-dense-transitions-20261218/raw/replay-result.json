@@ -1,0 +1,26 @@
+{
+  "throughput": {
+    "rows": 144,
+    "geomean": 1.0375932262251248,
+    "ci95_conditional": [
+      1.032663865254241,
+      1.0430806111548994
+    ],
+    "min": 0.9899767884237594,
+    "below_0_98": [],
+    "candidate_over_reference": 1.0113529099793435
+  },
+  "instructions": {
+    "rows": 144,
+    "instructions_geomean_c_over_b": 0.9422978888243305,
+    "instructions_floor_failures": []
+  },
+  "negative_tests_rejected": [
+    "incomplete",
+    "missing_row",
+    "wrong_ratio",
+    "wrong_image",
+    "wrong_order",
+    "path_escape"
+  ]
+}

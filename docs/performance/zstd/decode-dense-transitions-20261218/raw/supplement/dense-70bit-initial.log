@@ -1,0 +1,24 @@
+test-zstd
++- run test vort-zstd-tests
+   +- compile test vort-zstd-tests Debug native 1 errors
+src/zstd/sequence/dense_contract_tests.zig:75:29: error: value with comptime-only type 'comptime_int' depends on runtime control flow
+        const regenerated = if (err == error.CorruptFrame) literal_len - 1 else literal_len + tail_len;
+                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/zstd/sequence/dense_contract_tests.zig:73:9: note: runtime control flow here
+    if (failure) |err| {
+        ^~~~~~~
+referenced by:
+    test.Zstd Dense 70-bit ungrouped success and error contracts: src/zstd.zig:51938:24
+error: 1 compilation errors
+failed command: /home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig test .zig-cache/o/d5037e170b7cab0e7d7bdc7c26ae6ce6/vort-zstd-huffman-x2.o -ODebug -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -Mroot=/home/passchaos/project-z/vort-zstd-raw-late-20261218/src/zstd.zig --test-filter "Zstd Dense 70-bit ungrouped success and error contracts" --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name vort-zstd-tests --zig-lib-dir /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib/ --listen=-
+
+Build Summary: 2/5 steps succeeded (1 failed)
+test-zstd transitive failure
++- run test vort-zstd-tests transitive failure
+   +- compile test vort-zstd-tests Debug native 1 errors
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native success 637ms MaxRSS:124M
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/440f03e3828e968a7f1776ab38a04c35/build /home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib /home/passchaos/project-z/vort-zstd-raw-late-20261218 .zig-cache /home/passchaos/.cache/zig --seed 0xf0c72448 -Z14be8664ae28517f -j1 test-zstd -Dzstd-test-filter=Zstd Dense 70-bit ungrouped success and error contracts --summary all

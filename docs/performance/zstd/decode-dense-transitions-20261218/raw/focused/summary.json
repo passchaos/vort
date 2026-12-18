@@ -1,0 +1,138 @@
+[
+  {
+    "filter": "zstd dense sparse-literal blocks select grouped decode",
+    "command": [
+      "taskset",
+      "-c",
+      "6",
+      "zig",
+      "build",
+      "-j1",
+      "test-zstd",
+      "-Dzstd-test-filter=zstd dense sparse-literal blocks select grouped decode",
+      "--summary",
+      "all"
+    ],
+    "exit_code": 0,
+    "summary": "Build Summary: 5/5 steps succeeded; 14/14 tests passed"
+  },
+  {
+    "filter": "Zstd Generic bulk body and checked tail contracts",
+    "command": [
+      "taskset",
+      "-c",
+      "6",
+      "zig",
+      "build",
+      "-j1",
+      "test-zstd",
+      "-Dzstd-test-filter=Zstd Generic bulk body and checked tail contracts",
+      "--summary",
+      "all"
+    ],
+    "exit_code": 0,
+    "summary": "Build Summary: 5/5 steps succeeded; 13/13 tests passed"
+  },
+  {
+    "filter": "Zstd frame reusable output limit contracts",
+    "command": [
+      "taskset",
+      "-c",
+      "6",
+      "zig",
+      "build",
+      "-j1",
+      "test-zstd",
+      "-Dzstd-test-filter=Zstd frame reusable output limit contracts",
+      "--summary",
+      "all"
+    ],
+    "exit_code": 0,
+    "summary": "Build Summary: 5/5 steps succeeded; 13/13 tests passed"
+  },
+  {
+    "filter": "Zstd in-place frame decode contracts",
+    "command": [
+      "taskset",
+      "-c",
+      "6",
+      "zig",
+      "build",
+      "-j1",
+      "test-zstd",
+      "-Dzstd-test-filter=Zstd in-place frame decode contracts",
+      "--summary",
+      "all"
+    ],
+    "exit_code": 0,
+    "summary": "Build Summary: 5/5 steps succeeded; 13/13 tests passed"
+  },
+  {
+    "filter": "Zstd in-place and disjoint decoders reuse Huffman trees for treeless literals",
+    "command": [
+      "taskset",
+      "-c",
+      "6",
+      "zig",
+      "build",
+      "-j1",
+      "test-zstd",
+      "-Dzstd-test-filter=Zstd in-place and disjoint decoders reuse Huffman trees for treeless literals",
+      "--summary",
+      "all"
+    ],
+    "exit_code": 0,
+    "summary": "Build Summary: 5/5 steps succeeded; 13/13 tests passed"
+  },
+  {
+    "filter": "zstd native decoder repeats mixed sequence tables across compressed blocks",
+    "command": [
+      "taskset",
+      "-c",
+      "6",
+      "zig",
+      "build",
+      "-j1",
+      "test-zstd",
+      "-Dzstd-test-filter=zstd native decoder repeats mixed sequence tables across compressed blocks",
+      "--summary",
+      "all"
+    ],
+    "exit_code": 0,
+    "summary": "Build Summary: 5/5 steps succeeded; 15/15 tests passed"
+  },
+  {
+    "filter": "zstd native decoder streams large raw-literal all-FSE sequence blocks",
+    "command": [
+      "taskset",
+      "-c",
+      "6",
+      "zig",
+      "build",
+      "-j1",
+      "test-zstd",
+      "-Dzstd-test-filter=zstd native decoder streams large raw-literal all-FSE sequence blocks",
+      "--summary",
+      "all"
+    ],
+    "exit_code": 0,
+    "summary": "Build Summary: 5/5 steps succeeded; 13/13 tests passed"
+  },
+  {
+    "filter": "Zstd decode total memory",
+    "command": [
+      "taskset",
+      "-c",
+      "6",
+      "zig",
+      "build",
+      "-j1",
+      "test-zstd",
+      "-Dzstd-test-filter=Zstd decode total memory",
+      "--summary",
+      "all"
+    ],
+    "exit_code": 0,
+    "summary": "Build Summary: 5/5 steps succeeded; 28/28 tests passed"
+  }
+]

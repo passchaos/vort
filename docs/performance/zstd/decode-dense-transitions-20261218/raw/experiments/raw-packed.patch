@@ -1,0 +1,42 @@
+diff --git a/src/zstd.zig b/src/zstd.zig
+index 567cb98..ef64777 100644
+--- a/src/zstd.zig
++++ b/src/zstd.zig
+@@ -17025,16 +17025,14 @@ noinline fn decodeAllFseRawSequences(
+         var offset_extra: usize = undefined;
+         var match_extra: usize = undefined;
+         var literal_extra: usize = undefined;
++        var joined: usize = undefined;
+         if (fields_are_grouped) {
+             var group = sequence_field_group.ShiftingGroup.initProven(&reader);
+             reader.remaining_bits -= total_bits;
+             offset_extra = group.read(of_additional_bits);
+             match_extra = group.read(ml_additional_bits);
+             literal_extra = group.read(ll_additional_bits);
+-            const transitions = sequence_transition_group.read(&group, ll_state_bits, ml_state_bits, of_state_bits);
+-            ll_state = ll_next_state + transitions[0];
+-            ml_state = ml_next_state + transitions[1];
+-            of_state = of_next_state + transitions[2];
++            joined = group.read(transition_bits);
+         } else {
+             const ungrouped = try readUngroupedSequenceFields(
+                 &reader,
+@@ -17049,9 +17047,15 @@ noinline fn decodeAllFseRawSequences(
+             offset_extra = ungrouped.offset_extra;
+             match_extra = ungrouped.match_extra;
+             literal_extra = ungrouped.literal_extra;
+-            ll_state = ll_next_state + ungrouped.ll_state_delta;
+-            ml_state = ml_next_state + ungrouped.ml_state_delta;
+-            of_state = of_next_state + ungrouped.of_state_delta;
++            joined = (ungrouped.ll_state_delta << @intCast(ml_state_bits + of_state_bits)) |
++                (ungrouped.ml_state_delta << @intCast(of_state_bits)) | ungrouped.of_state_delta;
++        }
++        const packed_next = @as(u64, ll_next_state) | (@as(u64, ml_next_state) << 16) | (@as(u64, of_next_state) << 32);
++        defer {
++            const transitions = sequence_transition_group.split(joined, ll_state_bits, ml_state_bits, of_state_bits);
++            ll_state = @as(usize, @as(u16, @truncate(packed_next))) + transitions[0];
++            ml_state = @as(usize, @as(u16, @truncate(packed_next >> 16))) + transitions[1];
++            of_state = @as(usize, @as(u16, @truncate(packed_next >> 32))) + transitions[2];
+         }
+         remaining -= 1;
+         const match_len = match_base_value + match_extra;

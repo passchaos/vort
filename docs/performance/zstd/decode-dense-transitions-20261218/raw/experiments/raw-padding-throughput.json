@@ -1,0 +1,668 @@
+{
+  "complete": true,
+  "rows": [
+    {
+      "row": "mozilla.1048576.3.cold",
+      "cpu": 3,
+      "speedup": 1.016163834090632,
+      "b_over_ref": 0.8509599413901947,
+      "c_over_ref": 0.8647147167005997,
+      "samples": [
+        {
+          "report": "reports/mozilla/1048576.3.cold/3/initial/0.B.3.json",
+          "role": "B",
+          "ratio": 0.8481620953712687,
+          "vort_ns": 320343.625,
+          "reference_ns": 272489.8333333333,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        },
+        {
+          "report": "reports/mozilla/1048576.3.cold/3/initial/1.C.0.json",
+          "role": "C",
+          "ratio": 0.857616474990384,
+          "vort_ns": 316760.875,
+          "reference_ns": 270151.5416666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        },
+        {
+          "report": "reports/mozilla/1048576.3.cold/3/initial/2.C.0.json",
+          "role": "C",
+          "ratio": 0.8659533320676749,
+          "vort_ns": 311930.875,
+          "reference_ns": 269254.125,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        },
+        {
+          "report": "reports/mozilla/1048576.3.cold/3/initial/3.B.1.json",
+          "role": "B",
+          "ratio": 0.8506308257525839,
+          "vort_ns": 331148.6666666667,
+          "reference_ns": 283952.375,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        },
+        {
+          "report": "reports/mozilla/1048576.3.cold/3/initial/4.C.0.json",
+          "role": "C",
+          "ratio": 0.8634761013335247,
+          "vort_ns": 334085.2916666667,
+          "reference_ns": 287865.6666666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        },
+        {
+          "report": "reports/mozilla/1048576.3.cold/3/initial/5.B.4.json",
+          "role": "B",
+          "ratio": 0.8512890570278056,
+          "vort_ns": 328866.0833333333,
+          "reference_ns": 281088.9583333333,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        },
+        {
+          "report": "reports/mozilla/1048576.3.cold/3/initial/6.B.0.json",
+          "role": "B",
+          "ratio": 0.8534166778581252,
+          "vort_ns": 334298.5833333333,
+          "reference_ns": 287657.1666666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        },
+        {
+          "report": "reports/mozilla/1048576.3.cold/3/initial/7.C.1.json",
+          "role": "C",
+          "ratio": 0.8823947674306509,
+          "vort_ns": 325175.25,
+          "reference_ns": 285104.0416666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        }
+      ]
+    },
+    {
+      "row": "mozilla.1048576.3.prepared",
+      "cpu": 3,
+      "speedup": 1.0291703087291,
+      "b_over_ref": 0.8466991333299763,
+      "c_over_ref": 0.871397608449873,
+      "samples": [
+        {
+          "report": "reports/mozilla/1048576.3.prepared/3/initial/0.B.0.json",
+          "role": "B",
+          "ratio": 0.8341326251113882,
+          "vort_ns": 337535.7083333333,
+          "reference_ns": 280993.5,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        },
+        {
+          "report": "reports/mozilla/1048576.3.prepared/3/initial/1.C.0.json",
+          "role": "C",
+          "ratio": 0.8694338035250979,
+          "vort_ns": 330567.8333333333,
+          "reference_ns": 287831.0416666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        },
+        {
+          "report": "reports/mozilla/1048576.3.prepared/3/initial/2.C.2.json",
+          "role": "C",
+          "ratio": 0.8733614133746481,
+          "vort_ns": 343544.125,
+          "reference_ns": 291785.6666666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        },
+        {
+          "report": "reports/mozilla/1048576.3.prepared/3/initial/3.B.1.json",
+          "role": "B",
+          "ratio": 0.84409416752387,
+          "vort_ns": 324070.4166666667,
+          "reference_ns": 275657.4166666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        },
+        {
+          "report": "reports/mozilla/1048576.3.prepared/3/initial/4.C.0.json",
+          "role": "C",
+          "ratio": 0.8545186978653712,
+          "vort_ns": 313225.125,
+          "reference_ns": 267492.5,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        },
+        {
+          "report": "reports/mozilla/1048576.3.prepared/3/initial/5.B.9.json",
+          "role": "B",
+          "ratio": 0.8495496509951035,
+          "vort_ns": 317034.375,
+          "reference_ns": 272341.5833333333,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        },
+        {
+          "report": "reports/mozilla/1048576.3.prepared/3/initial/6.B.4.json",
+          "role": "B",
+          "ratio": 0.8493040991360824,
+          "vort_ns": 314540.75,
+          "reference_ns": 267886.125,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        },
+        {
+          "report": "reports/mozilla/1048576.3.prepared/3/initial/7.C.0.json",
+          "role": "C",
+          "ratio": 0.8755178776399173,
+          "vort_ns": 309064.75,
+          "reference_ns": 271791.875,
+          "input_bytes": 1048576,
+          "encoded_bytes": 656529
+        }
+      ]
+    },
+    {
+      "row": "mozilla.1048576.19.cold",
+      "cpu": 13,
+      "speedup": 1.0375522147443412,
+      "b_over_ref": 0.8607124317634922,
+      "c_over_ref": 0.8930340898341991,
+      "samples": [
+        {
+          "report": "reports/mozilla/1048576.19.cold/13/initial/0.B.1.json",
+          "role": "B",
+          "ratio": 0.8556051096226667,
+          "vort_ns": 382255.2083333333,
+          "reference_ns": 327533.5416666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        },
+        {
+          "report": "reports/mozilla/1048576.19.cold/13/initial/1.C.0.json",
+          "role": "C",
+          "ratio": 0.8935412174345222,
+          "vort_ns": 367100.9166666667,
+          "reference_ns": 326682.25,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        },
+        {
+          "report": "reports/mozilla/1048576.19.cold/13/initial/2.C.0.json",
+          "role": "C",
+          "ratio": 0.8925269622338758,
+          "vort_ns": 367254.125,
+          "reference_ns": 328859.2083333333,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        },
+        {
+          "report": "reports/mozilla/1048576.19.cold/13/initial/3.B.5.json",
+          "role": "B",
+          "ratio": 0.8474092758530724,
+          "vort_ns": 386291.7083333333,
+          "reference_ns": 327599.6666666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        },
+        {
+          "report": "reports/mozilla/1048576.19.cold/13/initial/4.C.0.json",
+          "role": "C",
+          "ratio": 0.8826443705191703,
+          "vort_ns": 370428.7916666667,
+          "reference_ns": 326331.1666666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        },
+        {
+          "report": "reports/mozilla/1048576.19.cold/13/initial/5.B.1.json",
+          "role": "B",
+          "ratio": 0.8658197539043178,
+          "vort_ns": 384882.7083333333,
+          "reference_ns": 331993.75,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        },
+        {
+          "report": "reports/mozilla/1048576.19.cold/13/initial/6.B.5.json",
+          "role": "B",
+          "ratio": 0.8704299808662781,
+          "vort_ns": 399875.0,
+          "reference_ns": 347331.0833333333,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        },
+        {
+          "report": "reports/mozilla/1048576.19.cold/13/initial/7.C.1.json",
+          "role": "C",
+          "ratio": 0.8984954270934676,
+          "vort_ns": 378389.0,
+          "reference_ns": 342164.4583333333,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        }
+      ]
+    },
+    {
+      "row": "mozilla.1048576.19.prepared",
+      "cpu": 13,
+      "speedup": 1.0376170652389909,
+      "b_over_ref": 0.8538223877360239,
+      "c_over_ref": 0.8859406801980009,
+      "samples": [
+        {
+          "report": "reports/mozilla/1048576.19.prepared/13/initial/0.B.1.json",
+          "role": "B",
+          "ratio": 0.8515094341683924,
+          "vort_ns": 386218.2083333333,
+          "reference_ns": 327188.0,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        },
+        {
+          "report": "reports/mozilla/1048576.19.prepared/13/initial/1.C.1.json",
+          "role": "C",
+          "ratio": 0.8897626286934736,
+          "vort_ns": 362967.4166666667,
+          "reference_ns": 323486.0416666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        },
+        {
+          "report": "reports/mozilla/1048576.19.prepared/13/initial/2.C.0.json",
+          "role": "C",
+          "ratio": 0.8895032716496927,
+          "vort_ns": 364476.3333333333,
+          "reference_ns": 327286.8333333333,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        },
+        {
+          "report": "reports/mozilla/1048576.19.prepared/13/initial/3.B.0.json",
+          "role": "B",
+          "ratio": 0.8493976259187026,
+          "vort_ns": 382992.3333333333,
+          "reference_ns": 324373.625,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        },
+        {
+          "report": "reports/mozilla/1048576.19.prepared/13/initial/4.C.0.json",
+          "role": "C",
+          "ratio": 0.8782585126076696,
+          "vort_ns": 368570.0,
+          "reference_ns": 325044.5,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        },
+        {
+          "report": "reports/mozilla/1048576.19.prepared/13/initial/5.B.0.json",
+          "role": "B",
+          "ratio": 0.8633706033647768,
+          "vort_ns": 381321.375,
+          "reference_ns": 328226.5,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        },
+        {
+          "report": "reports/mozilla/1048576.19.prepared/13/initial/6.B.1.json",
+          "role": "B",
+          "ratio": 0.8561353413036554,
+          "vort_ns": 381774.6666666667,
+          "reference_ns": 328828.9166666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        },
+        {
+          "report": "reports/mozilla/1048576.19.prepared/13/initial/7.C.0.json",
+          "role": "C",
+          "ratio": 0.8823780887463091,
+          "vort_ns": 368251.6666666667,
+          "reference_ns": 324975.0833333333,
+          "input_bytes": 1048576,
+          "encoded_bytes": 640657
+        }
+      ]
+    },
+    {
+      "row": "x-ray.1048576.19.cold",
+      "cpu": 3,
+      "speedup": 1.015923653897492,
+      "b_over_ref": 0.9674623606469883,
+      "c_over_ref": 0.9828678964367816,
+      "samples": [
+        {
+          "report": "reports/x-ray/1048576.19.cold/3/initial/0.B.3.json",
+          "role": "B",
+          "ratio": 0.9704890987410468,
+          "vort_ns": 1782636.3333333333,
+          "reference_ns": 1725966.875,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        },
+        {
+          "report": "reports/x-ray/1048576.19.cold/3/initial/1.C.6.json",
+          "role": "C",
+          "ratio": 1.4052435277026363,
+          "vort_ns": 1752850.5833333333,
+          "reference_ns": 2461895.4583333335,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        },
+        {
+          "report": "reports/x-ray/1048576.19.cold/3/initial/2.C.5.json",
+          "role": "C",
+          "ratio": 0.9852718824649516,
+          "vort_ns": 1810848.2916666667,
+          "reference_ns": 1775025.9166666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        },
+        {
+          "report": "reports/x-ray/1048576.19.cold/3/initial/3.B.1.json",
+          "role": "B",
+          "ratio": 0.9684581359984933,
+          "vort_ns": 1782916.0416666667,
+          "reference_ns": 1724020.6666666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        },
+        {
+          "report": "reports/x-ray/1048576.19.cold/3/initial/4.C.0.json",
+          "role": "C",
+          "ratio": 0.9804639104086117,
+          "vort_ns": 1750446.7916666667,
+          "reference_ns": 1711843.2916666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        },
+        {
+          "report": "reports/x-ray/1048576.19.cold/3/initial/5.B.0.json",
+          "role": "B",
+          "ratio": 0.9664665852954833,
+          "vort_ns": 1781994.5416666667,
+          "reference_ns": 1722223.2916666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        },
+        {
+          "report": "reports/x-ray/1048576.19.cold/3/initial/6.B.1.json",
+          "role": "B",
+          "ratio": 0.9634125422503756,
+          "vort_ns": 1796596.4166666667,
+          "reference_ns": 1733788.2083333333,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        },
+        {
+          "report": "reports/x-ray/1048576.19.cold/3/initial/7.C.2.json",
+          "role": "C",
+          "ratio": 0.9784222736895114,
+          "vort_ns": 1816766.5833333333,
+          "reference_ns": 1777561.9166666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        }
+      ]
+    },
+    {
+      "row": "x-ray.1048576.19.prepared",
+      "cpu": 3,
+      "speedup": 1.011370042477494,
+      "b_over_ref": 0.9693396791214448,
+      "c_over_ref": 0.980361112448176,
+      "samples": [
+        {
+          "report": "reports/x-ray/1048576.19.prepared/3/initial/0.B.1.json",
+          "role": "B",
+          "ratio": 0.9703025412968367,
+          "vort_ns": 1772317.1666666667,
+          "reference_ns": 1718710.0416666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        },
+        {
+          "report": "reports/x-ray/1048576.19.prepared/3/initial/1.C.1.json",
+          "role": "C",
+          "ratio": 0.9761480084471001,
+          "vort_ns": 1763593.25,
+          "reference_ns": 1723229.875,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        },
+        {
+          "report": "reports/x-ray/1048576.19.prepared/3/initial/2.C.0.json",
+          "role": "C",
+          "ratio": 0.9742846833860845,
+          "vort_ns": 1763962.8333333333,
+          "reference_ns": 1722212.25,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        },
+        {
+          "report": "reports/x-ray/1048576.19.prepared/3/initial/3.B.3.json",
+          "role": "B",
+          "ratio": 0.9708297445002252,
+          "vort_ns": 1882738.625,
+          "reference_ns": 1826852.9583333333,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        },
+        {
+          "report": "reports/x-ray/1048576.19.prepared/3/initial/4.C.3.json",
+          "role": "C",
+          "ratio": 0.9845742164492519,
+          "vort_ns": 1749736.1666666667,
+          "reference_ns": 1725101.7916666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        },
+        {
+          "report": "reports/x-ray/1048576.19.prepared/3/initial/5.B.1.json",
+          "role": "B",
+          "ratio": 0.9574442210968074,
+          "vort_ns": 1794329.8333333333,
+          "reference_ns": 1718311.875,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        },
+        {
+          "report": "reports/x-ray/1048576.19.prepared/3/initial/6.B.4.json",
+          "role": "B",
+          "ratio": 0.968376816946053,
+          "vort_ns": 1787023.9583333333,
+          "reference_ns": 1728248.5,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        },
+        {
+          "report": "reports/x-ray/1048576.19.prepared/3/initial/7.C.2.json",
+          "role": "C",
+          "ratio": 0.9862558221119859,
+          "vort_ns": 1747907.875,
+          "reference_ns": 1722679.6666666667,
+          "input_bytes": 1048576,
+          "encoded_bytes": 630299
+        }
+      ]
+    },
+    {
+      "row": "nci.65536.19.prepared",
+      "cpu": 3,
+      "speedup": 0.9998034053536896,
+      "b_over_ref": 1.09153359617981,
+      "c_over_ref": 1.0913190065185332,
+      "samples": [
+        {
+          "report": "reports/nci/65536.19.prepared/3/initial/0.B.4.json",
+          "role": "B",
+          "ratio": 1.095619864956598,
+          "vort_ns": 13707.605,
+          "reference_ns": 14791.415,
+          "input_bytes": 65536,
+          "encoded_bytes": 3884
+        },
+        {
+          "report": "reports/nci/65536.19.prepared/3/initial/1.C.0.json",
+          "role": "C",
+          "ratio": 1.089042747491693,
+          "vort_ns": 13561.085,
+          "reference_ns": 14951.905,
+          "input_bytes": 65536,
+          "encoded_bytes": 3884
+        },
+        {
+          "report": "reports/nci/65536.19.prepared/3/initial/2.C.0.json",
+          "role": "C",
+          "ratio": 1.1002478659594042,
+          "vort_ns": 13564.965,
+          "reference_ns": 14758.635,
+          "input_bytes": 65536,
+          "encoded_bytes": 3884
+        },
+        {
+          "report": "reports/nci/65536.19.prepared/3/initial/3.B.1.json",
+          "role": "B",
+          "ratio": 1.0820882930408469,
+          "vort_ns": 13593.35,
+          "reference_ns": 14748.635,
+          "input_bytes": 65536,
+          "encoded_bytes": 3884
+        },
+        {
+          "report": "reports/nci/65536.19.prepared/3/initial/4.C.6.json",
+          "role": "C",
+          "ratio": 1.089475783553489,
+          "vort_ns": 13611.305,
+          "reference_ns": 14918.92,
+          "input_bytes": 65536,
+          "encoded_bytes": 3884
+        },
+        {
+          "report": "reports/nci/65536.19.prepared/3/initial/5.B.0.json",
+          "role": "B",
+          "ratio": 1.0901015909801866,
+          "vort_ns": 13873.955,
+          "reference_ns": 14933.5,
+          "input_bytes": 65536,
+          "encoded_bytes": 3884
+        },
+        {
+          "report": "reports/nci/65536.19.prepared/3/initial/6.B.0.json",
+          "role": "B",
+          "ratio": 1.0929656013794338,
+          "vort_ns": 13527.48,
+          "reference_ns": 14868.88,
+          "input_bytes": 65536,
+          "encoded_bytes": 3884
+        },
+        {
+          "report": "reports/nci/65536.19.prepared/3/initial/7.C.1.json",
+          "role": "C",
+          "ratio": 1.0931622294835777,
+          "vort_ns": 13512.145,
+          "reference_ns": 14937.81,
+          "input_bytes": 65536,
+          "encoded_bytes": 3884
+        }
+      ]
+    },
+    {
+      "row": "sao.full.3.prepared",
+      "cpu": 13,
+      "speedup": 0.999335205247287,
+      "b_over_ref": 0.9359872613094125,
+      "c_over_ref": 0.9353650218894878,
+      "samples": [
+        {
+          "report": "reports/sao/full.3.prepared/13/initial/0.B.0.json",
+          "role": "B",
+          "ratio": 0.9542619055542667,
+          "vort_ns": 7780169.0,
+          "reference_ns": 7385028.0,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504
+        },
+        {
+          "report": "reports/sao/full.3.prepared/13/initial/1.C.0.json",
+          "role": "C",
+          "ratio": 0.9453339250900794,
+          "vort_ns": 7815497.0,
+          "reference_ns": 7321127.5,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504
+        },
+        {
+          "report": "reports/sao/full.3.prepared/13/initial/2.C.1.json",
+          "role": "C",
+          "ratio": 0.9346586909482066,
+          "vort_ns": 7760849.0,
+          "reference_ns": 7255067.0,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504
+        },
+        {
+          "report": "reports/sao/full.3.prepared/13/initial/3.B.1.json",
+          "role": "B",
+          "ratio": 0.9252180587039596,
+          "vort_ns": 7794035.0,
+          "reference_ns": 7228623.5,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504
+        },
+        {
+          "report": "reports/sao/full.3.prepared/13/initial/4.C.0.json",
+          "role": "C",
+          "ratio": 0.936071352830769,
+          "vort_ns": 7762322.5,
+          "reference_ns": 7300597.5,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504
+        },
+        {
+          "report": "reports/sao/full.3.prepared/13/initial/5.B.1.json",
+          "role": "B",
+          "ratio": 0.9370002716386454,
+          "vort_ns": 7755062.5,
+          "reference_ns": 7270033.5,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504
+        },
+        {
+          "report": "reports/sao/full.3.prepared/13/initial/6.B.0.json",
+          "role": "B",
+          "ratio": 0.9349742509801795,
+          "vort_ns": 7791205.0,
+          "reference_ns": 7271885.5,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504
+        },
+        {
+          "report": "reports/sao/full.3.prepared/13/initial/7.C.0.json",
+          "role": "C",
+          "ratio": 0.9338145729224473,
+          "vort_ns": 7771444.5,
+          "reference_ns": 7254584.0,
+          "input_bytes": 7251944,
+          "encoded_bytes": 5527504
+        }
+      ]
+    }
+  ],
+  "geomean": 1.0182674840219745,
+  "ci95_conditional_child_bootstrap": [
+    1.0144346799431863,
+    1.0652315789971674
+  ],
+  "min": 0.999335205247287,
+  "below_0_98": [],
+  "b_over_ref": 0.9186712386477548,
+  "c_over_ref": 0.9354530508212001,
+  "identities": {
+    "baseline": "69063aac4f19e7b9cb2ae6c7b3a4dfe9c756e850193304de6d5617dc0398e6cb",
+    "candidate": "8331eb30f51d640683ab8485547e75a493ed7334e499b1b7747f1adebb23a6b7",
+    "reference": "8e36d14e2cae38855a61a5ffdbd645d3bf24ec5c6e29ea7216ec3e112c676e2b"
+  },
+  "ci_scope": "fixed corpus and qualified windows; no host or corpus-selection uncertainty"
+}

@@ -1,0 +1,295 @@
+{
+  "rows": [
+    {
+      "row": "mozilla.1048576.19.prepared",
+      "baseline": {
+        "ref_ratio": 0.8458561950155075,
+        "ns": 374327.0208333334,
+        "instructions": 3937555.5625,
+        "cycles": 1746282.75,
+        "third_event": 32152.416666666668
+      },
+      "candidate": {
+        "ref_ratio": 0.8377887420238941,
+        "ns": 379725.9375,
+        "instructions": 4024849.541666667,
+        "cycles": 1771858.625,
+        "third_event": 31452.708333333332
+      },
+      "speedup": 0.9904623823302903,
+      "roles": {
+        "B": [
+          {
+            "ref_ratio": 0.8432441462426996,
+            "ns": 375117.7083333333,
+            "instructions": 3937555.5833333335,
+            "cycles": 1749692.2916666665,
+            "third_event": 32165.375
+          },
+          {
+            "ref_ratio": 0.8484682437883153,
+            "ns": 373536.3333333334,
+            "instructions": 3937555.541666667,
+            "cycles": 1742873.2083333335,
+            "third_event": 32139.458333333336
+          }
+        ],
+        "C": [
+          {
+            "ref_ratio": 0.842850821439605,
+            "ns": 378661.4583333333,
+            "instructions": 4024849.541666667,
+            "cycles": 1766987.9583333333,
+            "third_event": 31445.75
+          },
+          {
+            "ref_ratio": 0.8327266626081831,
+            "ns": 380790.4166666666,
+            "instructions": 4024849.541666667,
+            "cycles": 1776729.2916666665,
+            "third_event": 31459.666666666664
+          }
+        ]
+      },
+      "instructions_ratio": 1.0221695866333993,
+      "cycles_ratio": 1.0146458956889999
+    },
+    {
+      "row": "mozilla.1048576.3.prepared",
+      "baseline": {
+        "ref_ratio": 0.8527312867944329,
+        "ns": 305175.4166666667,
+        "instructions": 3286419.5,
+        "cycles": 1422772.7083333335,
+        "third_event": 20912.416666666664
+      },
+      "candidate": {
+        "ref_ratio": 0.8494561681327973,
+        "ns": 307675.2916666667,
+        "instructions": 3301269.4791666665,
+        "cycles": 1433956.2708333333,
+        "third_event": 20797.979166666664
+      },
+      "speedup": 0.9961592605872979,
+      "roles": {
+        "B": [
+          {
+            "ref_ratio": 0.8505647902208715,
+            "ns": 306040.125,
+            "instructions": 3286419.5,
+            "cycles": 1426417.1666666667,
+            "third_event": 20937.458333333332
+          },
+          {
+            "ref_ratio": 0.8548977833679943,
+            "ns": 304310.7083333334,
+            "instructions": 3286419.5,
+            "cycles": 1419128.25,
+            "third_event": 20887.375
+          }
+        ],
+        "C": [
+          {
+            "ref_ratio": 0.8475728750561713,
+            "ns": 306924.125,
+            "instructions": 3301269.5,
+            "cycles": 1431110.5416666665,
+            "third_event": 20774.333333333332
+          },
+          {
+            "ref_ratio": 0.8513394612094234,
+            "ns": 308426.4583333334,
+            "instructions": 3301269.458333333,
+            "cycles": 1436802.0,
+            "third_event": 20821.625
+          }
+        ]
+      },
+      "instructions_ratio": 1.0045185890500792,
+      "cycles_ratio": 1.0078603999321158
+    },
+    {
+      "row": "x-ray.1048576.19.prepared",
+      "baseline": {
+        "ref_ratio": 0.9587484008741342,
+        "ns": 1768696.8541666667,
+        "instructions": 27944723.9375,
+        "cycles": 8268675.041666666,
+        "third_event": 39191.3125
+      },
+      "candidate": {
+        "ref_ratio": 0.9484895554247716,
+        "ns": 2133907.25,
+        "instructions": 28620549.333333332,
+        "cycles": 9976268.708333334,
+        "third_event": 39222.0625
+      },
+      "speedup": 0.9892997522186122,
+      "roles": {
+        "B": [
+          {
+            "ref_ratio": 0.949179013479541,
+            "ns": 1782144.5,
+            "instructions": 27944479.958333336,
+            "cycles": 8331507.166666666,
+            "third_event": 39207.0
+          },
+          {
+            "ref_ratio": 0.9683177882687273,
+            "ns": 1755249.2083333335,
+            "instructions": 27944967.916666668,
+            "cycles": 8205842.916666666,
+            "third_event": 39175.625
+          }
+        ],
+        "C": [
+          {
+            "ref_ratio": 0.9495093332454321,
+            "ns": 1780300.9166666665,
+            "instructions": 28620549.0,
+            "cycles": 8324605.208333334,
+            "third_event": 38816.958333333336
+          },
+          {
+            "ref_ratio": 0.9474697776041112,
+            "ns": 2487513.583333333,
+            "instructions": 28620549.666666664,
+            "cycles": 11627932.208333334,
+            "third_event": 39627.166666666664
+          }
+        ]
+      },
+      "instructions_ratio": 1.0241843647246205,
+      "cycles_ratio": 1.20651357781772
+    },
+    {
+      "row": "samba.full.19.prepared",
+      "baseline": {
+        "ref_ratio": 0.9109688982422403,
+        "ns": 12828469.0,
+        "instructions": 147026842.5,
+        "cycles": 59950902.0,
+        "third_event": 668287.25
+      },
+      "candidate": {
+        "ref_ratio": 0.929287980185907,
+        "ns": 12779198.5,
+        "instructions": 147283333.0,
+        "cycles": 59675637.25,
+        "third_event": 666527.5
+      },
+      "speedup": 1.020109448279754,
+      "roles": {
+        "B": [
+          {
+            "ref_ratio": 0.9099903471841686,
+            "ns": 12857277.5,
+            "instructions": 147026843.0,
+            "cycles": 60075366.5,
+            "third_event": 668256.0
+          },
+          {
+            "ref_ratio": 0.9119474493003119,
+            "ns": 12799660.5,
+            "instructions": 147026842.0,
+            "cycles": 59826437.5,
+            "third_event": 668318.5
+          }
+        ],
+        "C": [
+          {
+            "ref_ratio": 0.9245086990533771,
+            "ns": 12815538.0,
+            "instructions": 147273976.0,
+            "cycles": 59856918.5,
+            "third_event": 666326.0
+          },
+          {
+            "ref_ratio": 0.9340672613184369,
+            "ns": 12742859.0,
+            "instructions": 147292690.0,
+            "cycles": 59494356.0,
+            "third_event": 666729.0
+          }
+        ]
+      },
+      "instructions_ratio": 1.001744514781374,
+      "cycles_ratio": 0.9954084969397125
+    },
+    {
+      "row": "nci.65536.19.prepared",
+      "baseline": {
+        "ref_ratio": 1.0913051302488697,
+        "ns": 13520.1375,
+        "instructions": 218713.205,
+        "cycles": 62897.94625,
+        "third_event": 189.74875
+      },
+      "candidate": {
+        "ref_ratio": 1.0764524274583398,
+        "ns": 13300.96125,
+        "instructions": 218713.205,
+        "cycles": 62126.04375,
+        "third_event": 187.435
+      },
+      "speedup": 0.9863899633761066,
+      "roles": {
+        "B": [
+          {
+            "ref_ratio": 1.0843654751148681,
+            "ns": 13227.7275,
+            "instructions": 218713.205,
+            "cycles": 61744.985,
+            "third_event": 185.9525
+          },
+          {
+            "ref_ratio": 1.0982447853828714,
+            "ns": 13812.5475,
+            "instructions": 218713.205,
+            "cycles": 64050.9075,
+            "third_event": 193.54500000000002
+          }
+        ],
+        "C": [
+          {
+            "ref_ratio": 1.087389542584705,
+            "ns": 13232.435000000001,
+            "instructions": 218713.205,
+            "cycles": 61804.837499999994,
+            "third_event": 190.2625
+          },
+          {
+            "ref_ratio": 1.0655153123319745,
+            "ns": 13369.4875,
+            "instructions": 218713.205,
+            "cycles": 62447.25,
+            "third_event": 184.60750000000002
+          }
+        ]
+      },
+      "instructions_ratio": 1.0,
+      "cycles_ratio": 0.9877276994556876
+    }
+  ],
+  "instructions_geomean_c_over_b": 1.010469500456903,
+  "args": {
+    "baseline": "/home/passchaos/project-z/.vort-zstd-round-20261218b/late-module-final/bin/vort-decode-compare",
+    "candidate": "/home/passchaos/project-z/.vort-zstd-round-20261218c/raw-packed/bin/vort-decode-compare",
+    "out": "/home/passchaos/project-z/.vort-zstd-round-20261218c/raw-packed-pmu",
+    "rows": [
+      "mozilla.1048576.19.prepared",
+      "mozilla.1048576.3.prepared",
+      "x-ray.1048576.19.prepared",
+      "samba.full.19.prepared",
+      "nci.65536.19.prepared"
+    ],
+    "cpu": 3,
+    "visits": 1,
+    "pmu": true
+  },
+  "timing_scope": "timing ineligible; diagnostic development host",
+  "below_instruction_floor": [
+    "mozilla.1048576.19.prepared",
+    "x-ray.1048576.19.prepared"
+  ]
+}
