@@ -1,0 +1,47 @@
+{
+  "observed_at": "2026-12-18T19:03:37.596217+08:00",
+  "variants": {
+    "raw-opaque": {
+      "binary": "/home/passchaos/project-z/.vort-zstd-round-20261218c/raw-opaque/bin/vort-decode-compare",
+      "binary_sha256": "efd4151dc8403b902cb68d20f2e2fc6f7322c2c3b408e8d430fae5ead4e17cb0",
+      "patch": "raw-opaque.patch",
+      "patch_sha256": "393f227824bb798dc657372602231c3372322909714c3c30949917061176b217",
+      "base_commit": "03ac1c514b063d62d444cb4e65739cf88fa9cf19",
+      "status": "reverted; screened only; not adopted"
+    },
+    "wide-late": {
+      "binary": "/home/passchaos/project-z/.vort-zstd-round-20261218c/wide-late/bin/vort-decode-compare",
+      "binary_sha256": "5f8b6d56ef10f8fb851059168d79bf74c798192446cf3254f4ada46a89631fd7",
+      "patch": "wide-late.patch",
+      "patch_sha256": "1344a56cfe7a8f24cbf1a6fa6a6d50e64ab80d03c7203fa2915047b7691dc43e",
+      "base_commit": "03ac1c514b063d62d444cb4e65739cf88fa9cf19",
+      "status": "reverted; screened only; not adopted",
+      "module": "wide_executor.final.zig",
+      "module_sha256": "2c7deb84c2db9006330f4224651b482384da73db2acc1d4ef73e4d3b499f8e0a"
+    },
+    "raw-borrowed": {
+      "binary": "/home/passchaos/project-z/.vort-zstd-round-20261218c/raw-borrowed/bin/vort-decode-compare",
+      "binary_sha256": "3b48a9ed07434c9f5d45d63cda9136fa9819860c62b3f1c0f0f423b87a20daab",
+      "patch": "raw-borrowed.patch",
+      "patch_sha256": "046677da98b9c644f7019b212399c9964cc219389998b70c78f0038c5e971585",
+      "base_commit": "03ac1c514b063d62d444cb4e65739cf88fa9cf19",
+      "status": "reverted; screened only; not adopted"
+    },
+    "raw-offset-branchless": {
+      "binary": "/home/passchaos/project-z/.vort-zstd-round-20261218c/raw-offset-branchless/bin/vort-decode-compare",
+      "binary_sha256": "96df828a17fa66f0faf23515d8331fa52ae7a8fc412e63c6a7cc5d7ac92252d7",
+      "patch": "raw-offset-branchless.patch",
+      "patch_sha256": "fe83debc91156551da0fe5ba74fd38f8ca3169a496800463f519bb6d0c1de01f",
+      "base_commit": "03ac1c514b063d62d444cb4e65739cf88fa9cf19",
+      "status": "reverted; screened only; not adopted"
+    },
+    "raw-zero-pair": {
+      "binary": "/home/passchaos/project-z/.vort-zstd-round-20261218c/raw-zero-pair/bin/vort-decode-compare",
+      "binary_sha256": "084998e689b389fb24c272250bbf6885385ddf81088095fc6db0ecda9e02f20b",
+      "patch": "raw-zero-pair.patch",
+      "patch_sha256": "0b24862584854c3d983e219fe03732c278193b81bd345d06e00cea47c695a980",
+      "base_commit": "03ac1c514b063d62d444cb4e65739cf88fa9cf19",
+      "status": "reverted; screened only; not adopted"
+    }
+  }
+}

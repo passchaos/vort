@@ -114,6 +114,46 @@ measured in this performance slice.
 | Raw transitions after copies | Five-row instruction C/B GM 1.01419; Mozilla L19 +3.15%, x-ray L19 +3.08% | Reverted |
 | Raw packed deferred next-state bases | Five-row instruction C/B GM 1.01047 | Reverted |
 | Raw short literal copy using bounded block padding | Six-row instruction C/B GM 0.99791; guarded eight-row throughput GM 1.01827x, below the 3% default bar | Reverted |
+| Raw direct-offset store with an identity-ASM width hint | Five-row instruction C/B GM 1.00113 | Reverted |
+| Wide transitions after copies | Eight-row instruction C/B GM 0.99790; guarded eight-row throughput GM 1.00135x | Reverted; larger-route acquisition is partial |
+| Raw borrowed typed FSE entries | Six-row instruction C/B GM 0.99283; guarded eight-row throughput GM 1.00248x | Reverted |
+| Raw branchless OF extra extraction | Six-row instruction C/B GM 1.00149 | Reverted |
+| Raw grouped zero ML/LL extra pair | Six-row instruction C/B GM 1.00092 | Reverted |
+
+The later five candidates use `03ac1c5` as their source base and compare with
+the frozen Dense binary. The complete eight-row Wide and borrowed-Raw
+screens use the same CPU/wall, pair-spread and sibling guards as the primary
+matrix, with core order 3, 13. Their conditional CI95 values are respectively
+**[0.99816x, 1.05316x]** and **[0.99952x, 1.01070x]**; minimum rows are
+0.99551x and 0.99391x. Neither reaches the default 3% end-to-end bar.
+PMU diagnostic timing is ineligible. The Wide full-output/state/64-mutation
+oracle and the borrowed-Raw/zero-pair exact Raw oracle each pass 13/13 native
+tests. An initial borrowed-Raw filter matched no root test and only ran the
+12 imported tests; that log is retained separately and supplies no Raw-oracle
+claim. All candidate code is reverted in the experimental worktree.
+
+A subsequent 72-wire scan validates public full output and guards before
+inspecting the prepared tables. It counts 1,395,487 raw all-FSE sequences:
+81.40% have direct OF extra widths, 96.94% have zero LL extra width,
+98.44% have zero ML extra width, and 94.21% have matches at most 16 bytes.
+There are 786 four-stream all-FSE blocks with more than 16 KiB regenerated
+literals, totaling 82,233,541 decoded bytes. Their largest Wide contributions
+come from full Mozilla L3, OSDB L3/L19, x-ray L3/L19 and OOffice L3.
+
+Those route counts motivated a separate planned 14-row Wide acquisition,
+without selecting by measured speed. Its first two qualified windows are
+Mozilla full L3 prepared **1.00159x** and OSDB full L3 prepared **1.02641x**.
+The next condition cannot obtain a full qualified window on cores 3 or 13.
+After the census lane becomes available, a new plan measures only the twelve
+uncompleted conditions on CPU0. It retains OSDB full L19 prepared
+**1.05726x** and x-ray full L3 prepared **1.01147x**, then fails qualification
+at x-ray full L19. No completed condition is repeated. SMT activity and
+paired-duration spread cause the qualification failures; child decodes exit
+0 and retain their output/input/guard validation. **Only four of fourteen
+planned conditions have qualified windows.** No aggregate acceptance,
+control pass or Wide adoption is inferred from this partial acquisition.
+The four accepted windows and all rejected children remain available for
+replay rather than relaxing the qualification thresholds.
 
 The 72-wire descriptor census validates full public output/guards before
 inspecting prepared blocks. Across 7,419 sequence blocks it finds 6,523 fresh
@@ -154,6 +194,21 @@ is retained separately.
 
 ```sh
 python3 verify.py --negative-tests
+```
+
+`raw/followups.tar.xz` and its SHA256 manifest preserve the five later
+candidates' patches, the independent Wide module, complete/partial plans,
+every child report and qualification receipt, failed initial build, native
+oracle logs, route probe/source/command and both sampling drivers. Binary and
+patch identities are in `raw/followup-identities.json`. `verify_followups.py`
+reuses the primary exact API/fixture/PMU/SMT checks, reconstructs both complete
+eight-row screens and their seeded CIs, verifies each retained partial window
+independently, and checks the 72-wire census totals. It does not synthesize
+results for missing conditions. Its successful result is saved as
+`raw/followups-replay.json`.
+
+```sh
+python3 verify_followups.py
 ```
 
 `raw/measurements.tar.xz` contains all selected, rejected and initial partial

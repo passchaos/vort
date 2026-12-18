@@ -1,0 +1,114 @@
+{
+  "instructions": {
+    "raw-opaque": {
+      "rows": 5,
+      "instructions_geomean_c_over_b": 1.0011327001913997,
+      "instructions_floor_failures": []
+    },
+    "wide-late": {
+      "rows": 8,
+      "instructions_geomean_c_over_b": 0.9978965195593155,
+      "instructions_floor_failures": []
+    },
+    "raw-borrowed": {
+      "rows": 6,
+      "instructions_geomean_c_over_b": 0.9928322984823476,
+      "instructions_floor_failures": []
+    },
+    "raw-offset-branchless": {
+      "rows": 6,
+      "instructions_geomean_c_over_b": 1.001494257669849,
+      "instructions_floor_failures": []
+    },
+    "raw-zero-pair": {
+      "rows": 6,
+      "instructions_geomean_c_over_b": 1.0009176286849713,
+      "instructions_floor_failures": []
+    }
+  },
+  "wide_control_screen": {
+    "rows": 8,
+    "geomean": 1.0013541901433916,
+    "ci95_conditional": [
+      0.9981602136784772,
+      1.053156424817842
+    ],
+    "min": 0.9955061823918651,
+    "below_0_98": [],
+    "candidate_over_reference": 0.9516642406978949
+  },
+  "raw_borrowed_screen": {
+    "rows": 8,
+    "geomean": 1.0024779675362638,
+    "ci95_conditional": [
+      0.9995172991129246,
+      1.010699113162089
+    ],
+    "min": 0.9939056258225362,
+    "below_0_98": [],
+    "candidate_over_reference": 0.9528685299971117
+  },
+  "wide_route_initial": {
+    "status": "partial; acquisition exited 1",
+    "qualified_rows": [
+      {
+        "row": "mozilla.full.3.prepared",
+        "speedup": 1.0015891745205574,
+        "cpu": 3
+      },
+      {
+        "row": "osdb.full.3.prepared",
+        "speedup": 1.0264129848965957,
+        "cpu": 3
+      }
+    ],
+    "planned_rows": 14,
+    "failed_row": "osdb.full.19.prepared"
+  },
+  "wide_route_tail": {
+    "status": "partial; acquisition exited 1",
+    "qualified_rows": [
+      {
+        "row": "osdb.full.19.prepared",
+        "speedup": 1.0572630113282235,
+        "cpu": 0
+      },
+      {
+        "row": "x-ray.full.3.prepared",
+        "speedup": 1.0114728044729224,
+        "cpu": 0
+      }
+    ],
+    "planned_rows": 12,
+    "failed_row": "x-ray.full.19.prepared"
+  },
+  "census_totals": {
+    "sequence_blocks": 7419,
+    "fresh_blocks": 6523,
+    "fresh_table_bytes": 42865152,
+    "consecutive_hits": 98,
+    "consecutive_same_count_hits": 4,
+    "consecutive_table_bytes": 0,
+    "repeat_blocks": 896,
+    "unique_descriptions": 6346,
+    "global_description_hits": 177,
+    "all_fse_blocks": 6968,
+    "raw_sequence_count": 1395487,
+    "raw_offset_zero": 166848,
+    "raw_offset_one": 92755,
+    "raw_offset_direct": 1135884,
+    "raw_literal_extra_zero": 1352839,
+    "raw_match_extra_zero": 1373708,
+    "raw_short_matches": 1314672,
+    "wide_all_fse_blocks": 786,
+    "wide_all_fse_output": 82233541,
+    "raw_all_fse_blocks": 1087,
+    "raw_all_fse_output": 19618392,
+    "raw_small_blocks": 0,
+    "raw_small_sequences": 0,
+    "raw_small_output": 0,
+    "raw_small_literals": 0,
+    "all_fse_direct_offset_blocks": 0,
+    "all_fse_direct_offset_sequences": 0
+  }
+}

@@ -1,7 +1,9 @@
 {
   "root-test": {
     "exit_code": null,
-    "log": "/home/passchaos/project-z/.vort-zstd-round-20261218b/root-test.log"
+    "log": "/home/passchaos/project-z/.vort-zstd-round-20261218b/root-test.log",
+    "pid": 1769711,
+    "status": "running; original frozen-source process retained"
   },
   "check-wasm": {
     "exit_code": 0,
@@ -9,5 +11,5 @@
     "summary": "569/569 steps succeeded; 254/254 tests passed"
   },
   "source_commit": "03ac1c514b063d62d444cb4e65739cf88fa9cf19",
-  "observed_at": "2026-12-18T18:41:40.365086+08:00"
+  "observed_at": "2026-12-18T19:07:05.117337+08:00"
 }

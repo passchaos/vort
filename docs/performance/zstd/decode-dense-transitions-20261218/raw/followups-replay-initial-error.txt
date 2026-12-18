@@ -1,0 +1,4 @@
+Initial follow-up replay exited 1 with KeyError: 'ci95_conditional_child_bootstrap'.
+The partial-window adapter omitted the CI key expected by the primary checker return value.
+The adapter now supplies None with CI replay disabled for individual partial windows.
+No native source or measurement changed. The corrected replay exited 0.
