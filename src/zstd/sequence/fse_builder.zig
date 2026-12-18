@@ -2,6 +2,7 @@ const std = @import("std");
 const builtin = @import("builtin");
 const large_fse_table = if (builtin.is_test) @import("large/fse_table.zig") else struct {};
 const compact_no_low = @import("small/compact_no_low.zig");
+const fse_entry = @import("fse_entry.zig");
 pub const buildSmallNoLowAssumeValid = compact_no_low.buildAssumeValid;
 
 test "Zstd small no-low mapped kernel matches scalar transitions" {
@@ -257,17 +258,23 @@ inline fn buildMappedBounded(
     }
     if (position != 0) return error.CorruptFrame;
 
+    var templates: [max_symbol_count]u64 = undefined;
+    if (comptime max_table_size >= 64) {
+        for (values, 0..) |value, symbol| {
+            if (value > 1)
+                templates[symbol] = fse_entry.entryTemplate(@intCast(bases[symbol]), additional_bits[symbol]);
+        }
+    }
+    const transitions = fse_entry.transitionRow(@intCast(accuracy_log));
     for (entries[0..normal_end], symbols[0..normal_end]) |*entry, symbol| {
         const next_state = symbol_next[symbol];
-        if (next_state == 0) return error.CorruptFrame;
+        std.debug.assert(next_state != 0);
         symbol_next[symbol] += 1;
-        const state_bits = accuracy_log - std.math.log2_int(u16, next_state);
-        entry.* = .{
-            .base = @intCast(bases[symbol]),
-            .additional_bits = additional_bits[symbol],
-            .next_state = @intCast((@as(u32, next_state) << @intCast(state_bits)) - table_size),
-            .state_bits = state_bits,
-        };
+        const template = if (comptime max_table_size >= 64)
+            templates[symbol]
+        else
+            fse_entry.entryTemplate(@intCast(bases[symbol]), additional_bits[symbol]);
+        fse_entry.storeEntryTemplate(entry, template, transitions[@intCast(next_state)]);
     }
 }
 

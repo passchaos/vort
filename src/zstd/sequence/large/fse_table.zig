@@ -1,5 +1,6 @@
 const std = @import("std");
 const builtin = @import("builtin");
+const fse_entry = @import("../fse_entry.zig");
 
 pub const text_section = switch (builtin.object_format) {
     .elf => ".vort_zstd_fse_256",
@@ -57,10 +58,12 @@ pub noinline fn buildNoLowProbabilityAssumeValid(
     var spread: [table_size + 8]u8 = undefined;
     var spread_len: usize = 0;
     var symbol_next: [max_sequence_symbol_count]u16 = undefined;
+    var templates: [max_sequence_symbol_count]u64 = undefined;
     for (values, 0..) |value, symbol| {
         if (value > 1) {
             const probability = value - 1;
             symbol_next[symbol] = @intCast(probability);
+            templates[symbol] = fse_entry.entryTemplate(@intCast(bases[symbol]), additional_bits[symbol]);
             const repeated: u64 = 0x0101_0101_0101_0101 * @as(u64, @intCast(symbol));
             var offset: usize = 0;
             while (offset < probability) : (offset += 8) {
@@ -85,15 +88,10 @@ pub noinline fn buildNoLowProbabilityAssumeValid(
     }
     std.debug.assert(position == 0);
 
+    const transitions = fse_entry.transitionRow(8);
     for (entries, symbols) |*entry, symbol| {
         const next_state = symbol_next[symbol];
         symbol_next[symbol] += 1;
-        const state_bits = 8 - std.math.log2_int(u16, next_state);
-        entry.* = .{
-            .base = @intCast(bases[symbol]),
-            .additional_bits = additional_bits[symbol],
-            .next_state = @intCast((@as(u32, next_state) << @intCast(state_bits)) - table_size),
-            .state_bits = state_bits,
-        };
+        fse_entry.storeEntryTemplate(entry, templates[symbol], transitions[@intCast(next_state)]);
     }
 }
