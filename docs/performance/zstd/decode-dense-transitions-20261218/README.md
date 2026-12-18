@@ -1,6 +1,6 @@
 # Zstd Dense sequence transitions after copies, 2026-12-18
 
-Status: **performance/native/WASI checks passed; full root test is running**.
+Status: **performance/native/full root/WASI checks passed**.
 This is an incremental decoder change, not an industry-best claim. On the
 current-source matched 144-row matrix the candidate improves **1.03759x**
 geomean over its baseline, with conditional 95% CI **[1.03266x, 1.04308x]**
@@ -10,8 +10,8 @@ and no row below 0.98x. Candidate/libzstd 1.6.0 geomean is **1.01135x**;
 Base: `8120706` (production code from `c1f6404`). Candidate:
 `03ac1c514b063d62d444cb4e65739cf88fa9cf19`,
 `perf(zstd): defer dense FSE transitions until after sequence copies`.
-The candidate remains on `perf/zstd-dense-late-transitions-20261218` until
-the full verification completes.
+The full frozen-source root test has completed successfully; production
+identities are unchanged by the subsequent documentation commits.
 
 ## Implementation and contracts
 
@@ -172,8 +172,11 @@ Dense routing, Generic bulk, output limits, in-place decode, treeless reuse,
 mixed repeat tables, raw all-FSE and total-memory budgets. Complete native/WASI
 checks (`taskset -c 0,7,8 zig build -j3 check check-wasm --summary all`) exited
 0 with **569/569 steps succeeded; 254/254 tests passed**. Their full log is
-`raw/check-wasm.log.xz`. The full root test is still running on the frozen
-candidate; no combined full-gate pass or main-branch adoption is claimed yet.
+`raw/check-wasm.log.xz`. The full frozen-source root test exits 0 with **15/15 steps succeeded;
+6298/6300 tests passed (2 skipped)**. Its complete log and exit receipt are
+`raw/root-test.log.xz` and `raw/root-test.exit`. The completed root test plus
+the earlier native/WASI checks cover the required `test check check-wasm`
+gate. Integration receipts identify the final main-branch state separately.
 
 An isolated test overlay also passes 13/13 tests on native and 32-bit x86.
 Its named kernel contract compares a successful 70-bit ungrouped sequence
