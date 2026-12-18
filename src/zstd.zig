@@ -16946,7 +16946,7 @@ noinline fn decodeAllFseRawSequences(
     var ll_state = state.ll_state;
     var ml_state = state.ml_state;
     var of_state = state.of_state;
-    const repeated_offsets = &state.repeated_offsets;
+    var repeated_offsets = state.repeated_offsets;
     while (remaining > 1) {
         const ll_word = spec.literal_fse.symbolWordUnchecked(ll_state);
         const of_word = spec.offset_fse.symbolWordUnchecked(of_state);
@@ -17048,12 +17048,12 @@ noinline fn decodeAllFseRawSequences(
             const offset = offset_base_value + offset_extra;
             const previous_0 = repeated_offsets[0];
             const previous_1 = repeated_offsets[1];
-            repeated_offsets.* = .{ offset, previous_0, previous_1 };
+            repeated_offsets = .{ offset, previous_0, previous_1 };
             break :blk offset;
         } else if (of_additional_bits == 0 and literal_len != 0)
-            try large_offset.positiveLiteralRep0(repeated_offsets)
+            try large_offset.positiveLiteralRep0(&repeated_offsets)
         else
-            try resolveSequenceOffset(offset_base_value, of_additional_bits, offset_extra, literal_len, repeated_offsets);
+            try resolveSequenceOffset(offset_base_value, of_additional_bits, offset_extra, literal_len, &repeated_offsets);
 
         if (comptime dense_short_pairs) {
             if (literal_len == 0 and match_len == 8 and match_offset == 7) {
@@ -17156,7 +17156,7 @@ noinline fn decodeAllFseRawSequences(
             &literal_offset,
             &reader,
             spec,
-            repeated_offsets,
+            &repeated_offsets,
             ll_state,
             ml_state,
             of_state,
@@ -17175,9 +17175,10 @@ noinline fn decodeAllFseRawSequences(
     state.ll_state = ll_state;
     state.ml_state = ml_state;
     state.of_state = of_state;
+    state.repeated_offsets = repeated_offsets;
     if (continuation.retainsState()) {
         if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, spec);
-        frame_state.repeated_offsets = repeated_offsets.*;
+        frame_state.repeated_offsets = repeated_offsets;
     }
 }
 
@@ -17621,13 +17622,17 @@ inline fn tryDecodeMediumSplitHuffmanSequencesImpl(
                     output_cursor - match_offset,
                     match_len,
                 )
-            else
-                _ = sequence_match_copy.appendForwardWildcopy(
-                    output,
-                    &output_cursor,
-                    output_cursor - match_offset,
-                    match_len,
-                );
+            else if (match_len <= 63 and match_offset >= match_len) {
+                if (match_len <= 31)
+                    sequence_match_copy.appendNonOverlapping16To31(output, &output_cursor, output_cursor - match_offset, match_len)
+                else
+                    sequence_match_copy.appendNonOverlapping32To63(output, &output_cursor, output_cursor - match_offset, match_len);
+            } else _ = sequence_match_copy.appendForwardWildcopy(
+                output,
+                &output_cursor,
+                output_cursor - match_offset,
+                match_len,
+            );
             continue;
         }
 
