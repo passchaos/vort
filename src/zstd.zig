@@ -17309,11 +17309,13 @@ inline fn decodeAllFseHuffmanSequencesImpl(
         const literal_len = literal_base_value + literal_extra;
         const match_offset = try resolveSequenceOffset(offset_base_value, of_additional_bits, offset_extra, literal_len, repeated_offsets);
 
-        if (literal_offset > section.regenerated_size or section.regenerated_size - literal_offset < literal_len) return error.CorruptFrame;
-        if (output.len - output_cursor < literal_len) return error.OutputTooSmall;
-        try copyLiteralsFromHuffmanStateFast(huffman_state, &section, literal_offset, output[output_cursor..][0..literal_len]);
-        output_cursor += literal_len;
-        literal_offset += literal_len;
+        if (literal_len != 0) {
+            if (literal_len > section.regenerated_size - literal_offset) return error.CorruptFrame;
+            if (output.len - output_cursor < literal_len) return error.OutputTooSmall;
+            try copyLiteralsFromHuffmanStateFast(huffman_state, &section, literal_offset, output[output_cursor..][0..literal_len]);
+            output_cursor += literal_len;
+            literal_offset += literal_len;
+        }
         if (match_len == 71 and match_offset >= 71 and frame_output_start <= output_cursor and match_offset <= output_cursor - frame_output_start) {
             if (output.len - output_cursor < match_len) return error.OutputTooSmall;
             sequence_match_copy.appendNonOverlapping71(output, &output_cursor, output_cursor - match_offset);
