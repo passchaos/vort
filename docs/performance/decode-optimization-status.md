@@ -6352,3 +6352,33 @@ representation, broad X2, branchless medium fields, wider wildcopy,
 local repeated offsets, generic small-table builder, and others) are
 retained with exact numbers.
 [Matrix summary, changes, provenance and rejected screens](zstd/decode-fse-hotpaths-20261218/README.md)
+
+### Zstd sequence executor and literal/match copy hot paths
+
+Three commits on `9dedccd` streamline the Zstd sequence executors and
+copy kernels: raw and generic all-FSE loops localize the output cursor,
+FSE states, reader, and repeated offsets with deferred state
+publication and direct `ShiftingGroup` predicates, raw last sequences
+move to an outlined helper, medium/dense/wide split executors use local
+repeated offsets and `output_limit`/`output_after_literals` capacity
+checks, wide split adds entry-field loads and a short non-overlapping
+inline path, and new `appendBulkExact16`/`appendShortNonOverlapping`
+helpers plus a source/destination/remaining `appendForwardWildcopy16`
+loop reduce literal and match copy overhead. On the 144-row
+reference-normalized paired matrix (CPU3), throughput improves
+**1.05729x** geomean (+5.73%) with candidate/libzstd geomean rising
+from 0.91440x to 0.96679x and 30 of 144 rows at or above libzstd 1.6.0.
+Four rows fell below 0.98x on the noisy host; CPU13 rechecks measured
+all four at 1.0492x-1.0962x. Key rows: x-ray 1 MiB L19 1.1181x-1.1275x,
+x-ray full L19 1.1285x-1.1294x, mozilla 1 MiB L19 1.0585x-1.0630x,
+sao full L3 1.0815x-1.0836x, nci 64 KiB L19 prepared 1.0846x
+(1.0658x libzstd), dickens 1 MiB L3 prepared 1.0719x. Rejected screens
+(raw local output/states array, raw entry-form loads, scalar local
+repeated offsets, `noalias` parameters, persistent bit window, dense
+and wide exact match branches, copy loop rewrites, packed FSE entry
+stores, outlined cold frame-match helper, loop alignment, and higher
+Huffman wildcopy threshold) are retained. Validation: 18 focused Zstd
+filters passed and the full ReleaseSafe gate exited 0 with
+`Build Summary: 573/573 steps succeeded; 6550/6552 tests passed
+(2 skipped)`.
+[Matrix summary, changes, provenance and rejected screens](zstd/decode-sequence-hotpaths-20261218/README.md)

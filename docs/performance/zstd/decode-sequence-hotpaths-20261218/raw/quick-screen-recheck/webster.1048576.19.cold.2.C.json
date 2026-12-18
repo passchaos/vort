@@ -1,0 +1,149 @@
+{
+  "schema": "vort.decode-compare.v1",
+  "codec": "zstd",
+  "lifecycle": "cold",
+  "lifecycle_match": "matched-cold",
+  "vort_api": "decodeFrameInto",
+  "reference_api": "ZSTD_decompress",
+  "iterations": 12,
+  "rounds": 6,
+  "warmup": 2,
+  "warmup_unit": "paired-batches-with-iterations-decodes-per-side",
+  "input_path": "/home/passchaos/project-z/.vort-zstd-frozen-fixtures-20261216/fixtures/webster.1048576.plain",
+  "encoded_input_path": "/home/passchaos/project-z/.vort-zstd-frozen-fixtures-20261216/fixtures/webster.1048576.zstd.19.wire",
+  "input_bytes": 1048576,
+  "encoded_bytes": 249773,
+  "input_sha256": "2e22bff2997b86befa1165366bd320c9535882009e4d5cd7c838542edf13baf2",
+  "encoded_sha256": "b133b5b5bcb19c587f5397fecbb35a6f8dc3dfdcf48f18a370fd0768f972bce1",
+  "reference_version": "1.6.0",
+  "reference_version_origin": "queried-ZSTD_versionString",
+  "reference_abi": "ZSTD-public-C-ABI",
+  "brotli_encoder_abi_version": null,
+  "brotli_decoder_abi_version": null,
+  "reference_paths": [
+    "/home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib/libzstd.so.1.6.0"
+  ],
+  "loaded_shared_library_paths": [
+    "/home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib/libzstd.so.1.6.0",
+    "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+    "/usr/lib/x86_64-linux-gnu/libc.so.6",
+    "/usr/lib/x86_64-linux-gnu/libsnoopy.so.0.0.0"
+  ],
+  "alignment": {
+    "guard_bytes": 64,
+    "input_mod64": 0,
+    "encoded_mod64": 0,
+    "vort_output_mod64": 0,
+    "reference_output_mod64": 0
+  },
+  "exact_consumption": {
+    "vort": false,
+    "reference": false
+  },
+  "validation": {
+    "every_iteration_count": true,
+    "full_output_per_batch": true,
+    "guards_per_batch": true,
+    "input_unchanged_per_batch": true,
+    "exact_consumption_per_batch": false,
+    "prepared_priming": false
+  },
+  "warmup_pairs": [
+    {
+      "pair_id": 0,
+      "first": "vort",
+      "vort_ns": 8963907,
+      "reference_ns": 8822181,
+      "vort_mix": 12583068,
+      "reference_mix": 12583068,
+      "vort_counters": null
+    },
+    {
+      "pair_id": 1,
+      "first": "reference",
+      "vort_ns": 8802333,
+      "reference_ns": 8526378,
+      "vort_mix": 12583068,
+      "reference_mix": 12583068,
+      "vort_counters": null
+    }
+  ],
+  "pairs": [
+    {
+      "pair_id": 2,
+      "first": "vort",
+      "vort_ns": 8900395,
+      "reference_ns": 8648558,
+      "vort_mix": 12583068,
+      "reference_mix": 12583068,
+      "vort_counters": null
+    },
+    {
+      "pair_id": 3,
+      "first": "reference",
+      "vort_ns": 9170946,
+      "reference_ns": 8627464,
+      "vort_mix": 12583068,
+      "reference_mix": 12583068,
+      "vort_counters": null
+    },
+    {
+      "pair_id": 4,
+      "first": "vort",
+      "vort_ns": 9355580,
+      "reference_ns": 8910837,
+      "vort_mix": 12583068,
+      "reference_mix": 12583068,
+      "vort_counters": null
+    },
+    {
+      "pair_id": 5,
+      "first": "reference",
+      "vort_ns": 10803407,
+      "reference_ns": 10183053,
+      "vort_mix": 12583068,
+      "reference_mix": 12583068,
+      "vort_counters": null
+    },
+    {
+      "pair_id": 6,
+      "first": "vort",
+      "vort_ns": 8972003,
+      "reference_ns": 8663060,
+      "vort_mix": 12583068,
+      "reference_mix": 12583068,
+      "vort_counters": null
+    },
+    {
+      "pair_id": 7,
+      "first": "reference",
+      "vort_ns": 8929400,
+      "reference_ns": 8627691,
+      "vort_mix": 12583068,
+      "reference_mix": 12583068,
+      "vort_counters": null
+    }
+  ],
+  "summary": {
+    "vort_median_ns": 9071474.5,
+    "reference_median_ns": 8655809
+  },
+  "provenance": {
+    "provenance_version": 1,
+    "optimize": "ReleaseFast",
+    "zig_version": "0.16.0",
+    "target_arch": "x86_64",
+    "target_os": "linux",
+    "target_abi": "gnu",
+    "target_cpu": "skylake+pku+sgx",
+    "cpu_model": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+    "cpu_affinity": "13",
+    "affinity_cpu_count": 1,
+    "benchmark_threads": 1,
+    "codec_thread_policy": "single",
+    "executable_sha256": "c3f5f27b83ab41f2b3789b73ac047d4d8461a33b701afe763e3c28f34f72bb99",
+    "command": "/tmp/vort-zstd-cand5-20261218/install/bin/vort-decode-compare --codec zstd --input /home/passchaos/project-z/.vort-zstd-frozen-fixtures-20261216/fixtures/webster.1048576.plain --encoded-input /home/passchaos/project-z/.vort-zstd-frozen-fixtures-20261216/fixtures/webster.1048576.zstd.19.wire --reference /home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib/libzstd.so.1.6.0 --lifecycle cold --iterations 12 --warmup 2 --rounds 6 --output /tmp/vort-quick-screen-20261218/webster.1048576.19.cold.2.C.json"
+  },
+  "sampling_mode": "paired-wall-time",
+  "pmu": null
+}
