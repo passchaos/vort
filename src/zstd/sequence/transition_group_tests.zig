@@ -10,6 +10,12 @@ pub fn check() !void {
             var combined: @import("field_group.zig").Group = .{ .bits = random, .consumed = @intCast(consumed) };
             var original = combined;
             const expected = [3]usize{ original.read(@intCast(ll)), original.read(@intCast(ml)), original.read(@intCast(of)) };
+            var delayed = combined;
+            const joined = delayed.read(@intCast(total));
+            try std.testing.expectEqual(expected, T.split(joined, @intCast(ll), @intCast(ml), @intCast(of)));
+            try std.testing.expectEqual(original.consumed, delayed.consumed);
+            const repacked = (expected[0] << @intCast(ml + of)) | (expected[1] << @intCast(of)) | expected[2];
+            try std.testing.expectEqual(joined, repacked);
             const actual = T.read(&combined, @intCast(ll), @intCast(ml), @intCast(of));
             try std.testing.expectEqual(expected, actual);
             try std.testing.expectEqual(original.bits, combined.bits);
