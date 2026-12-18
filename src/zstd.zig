@@ -16263,7 +16263,8 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
         spec.of_mode == .compressed and
         spec.ml_mode == .compressed and
         (section.kind == .compressed or section.kind == .treeless) and
-        sequence_decode_policy.preferSplit(section.regenerated_size, section.sequence_count) and
+        (sequence_decode_policy.preferSplit(section.regenerated_size, section.sequence_count) or
+            sequence_decode_policy.preferHuffmanAllFse(section.sequence_count)) and
         dictionary_history.len == 0 and
         section.regenerated_size <= split_wide_huffman_literal_capacity)
     {
@@ -16527,7 +16528,8 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
         spec.of_mode == .compressed and
         spec.ml_mode == .compressed and
         (section.kind == .compressed or section.kind == .treeless) and
-        sequence_decode_policy.preferSplit(section.regenerated_size, section.sequence_count) and
+        (sequence_decode_policy.preferSplit(section.regenerated_size, section.sequence_count) or
+            sequence_decode_policy.preferHuffmanAllFse(section.sequence_count)) and
         dictionary_history.len == 0 and
         section.regenerated_size <= split_wide_huffman_literal_capacity)
     {
@@ -16798,6 +16800,80 @@ test "cached sequence spec copies only active compressed tables" {
     try std.testing.expectEqual(@as(u8, 0), actual.match_fse.accuracy_log);
 }
 
+noinline fn executeRawLastSequence(
+    literals: []const u8,
+    regenerated_size: usize,
+    output: []u8,
+    output_cursor: *usize,
+    frame_output_start: usize,
+    literal_offset: *usize,
+    reader: *ReverseBitReader,
+    spec: *const SequenceModeSpec,
+    repeated_offsets: *[3]usize,
+    ll_state: usize,
+    ml_state: usize,
+    of_state: usize,
+) Error!LastSequenceStates {
+    const ll_word = spec.literal_fse.symbolWordUnchecked(ll_state);
+    const of_word = spec.offset_fse.symbolWordUnchecked(of_state);
+    const ml_word = spec.match_fse.symbolWordUnchecked(ml_state);
+    const literal_base_value = sequenceSymbolBase(ll_word);
+    const offset_base_value = sequenceSymbolBase(of_word);
+    const match_base_value = sequenceSymbolBase(ml_word);
+    const ll_additional_bits = sequenceSymbolAdditionalBits(ll_word);
+    const of_additional_bits = sequenceSymbolAdditionalBits(of_word);
+    const ml_additional_bits = sequenceSymbolAdditionalBits(ml_word);
+    const total_bits: u8 = of_additional_bits + ml_additional_bits + ll_additional_bits;
+    var final_states = LastSequenceStates{ .ll = ll_state, .ml = ml_state, .of = of_state };
+    var offset_extra: usize = undefined;
+    var match_extra: usize = undefined;
+    var literal_extra: usize = undefined;
+    if (sequence_field_group.Group.init(reader, total_bits)) |initial_group| {
+        var group = initial_group;
+        offset_extra = group.read(of_additional_bits);
+        match_extra = group.read(ml_additional_bits);
+        literal_extra = group.read(ll_additional_bits);
+    } else {
+        offset_extra = try reader.readSequenceField(of_additional_bits);
+        match_extra = try reader.readSequenceField(ml_additional_bits);
+        literal_extra = try reader.readSequenceField(ll_additional_bits);
+        final_states = .{
+            .ll = sequenceSymbolNextState(ll_word),
+            .ml = sequenceSymbolNextState(ml_word),
+            .of = sequenceSymbolNextState(of_word),
+        };
+    }
+    try reader.expectEnd();
+    const match_len = match_base_value + match_extra;
+    const literal_len = literal_base_value + literal_extra;
+    const match_offset = try resolveSequenceOffset(
+        offset_base_value,
+        of_additional_bits,
+        offset_extra,
+        literal_len,
+        repeated_offsets,
+    );
+    if (literal_len > regenerated_size - literal_offset.*) return error.CorruptFrame;
+    if (output.len - output_cursor.* < literal_len) return error.OutputTooSmall;
+    if (literal_len == 1) {
+        output[output_cursor.*] = literals[literal_offset.*];
+        output_cursor.* += 1;
+        literal_offset.* += 1;
+    } else if (literal_len >= 2 and literal_len <= 15) {
+        literal_copy.append2To15(output, output_cursor, literals, literal_offset, literal_len);
+    } else if (literal_len != 0) {
+        if (literal_len >= 16) {
+            literal_copy.appendBulkExact16(output, output_cursor, literals, literal_offset, literal_len);
+        } else {
+            @memcpy(output[output_cursor.*..][0..literal_len], literals[literal_offset.*..][0..literal_len]);
+            output_cursor.* += literal_len;
+            literal_offset.* += literal_len;
+        }
+    }
+    try copyMatchFromHistory(output, output_cursor, frame_output_start, &.{}, match_offset, match_len);
+    return final_states;
+}
+
 noinline fn decodeAllFseRawSequencesNarrow(
     block: []const u8,
     section: LiteralOnlySection,
@@ -16808,7 +16884,7 @@ noinline fn decodeAllFseRawSequencesNarrow(
     frame_state: *SequenceFrameState,
     continuation: sequence_continuation.Context,
     state: *SequenceDecodeState,
-    allow_wildcopy: bool,
+    comptime allow_wildcopy: bool,
 ) linksection(raw_fse_decode_text_section) Error!void {
     // Route once per block so the ordinary compact executor remains byte-for-
     // byte stable; putting this policy in both large callers moved unrelated
@@ -16854,54 +16930,61 @@ noinline fn decodeAllFseRawSequences(
     frame_state: *SequenceFrameState,
     continuation: sequence_continuation.Context,
     state: *SequenceDecodeState,
-    allow_wildcopy: bool,
+    comptime allow_wildcopy: bool,
     comptime adaptive_match_copy: bool,
     comptime dense_short_pairs: bool,
 ) linksection(raw_fse_decode_text_section) Error!void {
     std.debug.assert(section.kind == .raw);
     const literals = block[section.literal_payload_offset..][0..section.regenerated_size];
-    if (frame_output_start > written.*) return error.CorruptFrame;
+    var output_cursor = written.*;
+    if (frame_output_start > output_cursor) return error.CorruptFrame;
+    defer written.* = output_cursor;
     var literal_offset: usize = 0;
+    const output_limit = output.len -| 15;
     var reader = state.reader;
     var remaining = state.remaining;
-    while (remaining != 0) {
-        const ll_word = spec.literal_fse.symbolWordUnchecked(state.ll_state);
-        const of_word = spec.offset_fse.symbolWordUnchecked(state.of_state);
-        const ml_word = spec.match_fse.symbolWordUnchecked(state.ml_state);
+    var ll_state = state.ll_state;
+    var ml_state = state.ml_state;
+    var of_state = state.of_state;
+    const repeated_offsets = &state.repeated_offsets;
+    while (remaining > 1) {
+        const ll_word = spec.literal_fse.symbolWordUnchecked(ll_state);
+        const of_word = spec.offset_fse.symbolWordUnchecked(of_state);
+        const ml_word = spec.match_fse.symbolWordUnchecked(ml_state);
         if (comptime dense_short_pairs) {
             // Packed words are base:u32, next_state:u16, extra:u8, state:u8.
             // Ignore next_state while recognizing the zero-extra LL/OF and
             // one-bit ML transition shared by the alternating 8/23-byte run.
             const shape_mask: u64 = 0xffff_0000_ffff_ffff;
             const ml_shape = ml_word & shape_mask;
-            const repeated_1 = state.repeated_offsets[1];
-            const common_shape = remaining > 1 and
+            const repeated_1 = repeated_offsets[1];
+            const common_shape =
                 ll_word & shape_mask == 0 and
                 of_word & shape_mask == 0 and
                 ((ml_shape == 0x0100_0000_0000_0008 and repeated_1 == 7) or
                     (ml_shape == 0x0100_0000_0000_0017 and repeated_1 >= 23 and
-                        allow_wildcopy and output.len - written.* >= 32));
+                        allow_wildcopy and output.len - output_cursor >= 32));
             if (common_shape) {
-                if (repeated_1 > written.* - frame_output_start) return error.InvalidMatch;
+                if (repeated_1 > output_cursor - frame_output_start) return error.InvalidMatch;
                 if (reader.remaining_bits == 0) return error.TruncatedFrame;
                 reader.remaining_bits -= 1;
                 const bit_index: u3 = @intCast(reader.remaining_bits & 7);
                 const ml_transition = (reader.bytes[reader.remaining_bits >> 3] >> bit_index) & 1;
-                const previous_0 = state.repeated_offsets[0];
-                state.repeated_offsets[0] = repeated_1;
-                state.repeated_offsets[1] = previous_0;
-                state.ll_state = sequenceSymbolNextState(ll_word);
-                state.ml_state = sequenceSymbolNextState(ml_word) + ml_transition;
-                state.of_state = sequenceSymbolNextState(of_word);
+                const previous_0 = repeated_offsets[0];
+                repeated_offsets[0] = repeated_1;
+                repeated_offsets[1] = previous_0;
+                ll_state = sequenceSymbolNextState(ll_word);
+                ml_state = sequenceSymbolNextState(ml_word) + ml_transition;
+                of_state = sequenceSymbolNextState(of_word);
                 remaining -= 1;
                 if (builtin.is_test) test_atomic_counter.add(&test_all_fse_raw_short_pair_hits, 1);
                 if (ml_shape == 0x0100_0000_0000_0008)
-                    sequence_match_copy.appendOverlapping8Offset7(output, written)
+                    sequence_match_copy.appendOverlapping8Offset7(output, &output_cursor)
                 else
                     sequence_match_copy.appendForwardWildcopy16(
                         output,
-                        written,
-                        written.* - repeated_1,
+                        &output_cursor,
+                        output_cursor - repeated_1,
                         23,
                     );
                 continue;
@@ -16919,31 +17002,27 @@ noinline fn decodeAllFseRawSequences(
         const ll_next_state = sequenceSymbolNextState(ll_word);
         const of_next_state = sequenceSymbolNextState(of_word);
         const ml_next_state = sequenceSymbolNextState(ml_word);
-        const is_last_sequence = remaining == 1;
-        const transition_bits: u8 = if (is_last_sequence)
-            0
-        else
-            ll_state_bits + ml_state_bits + of_state_bits;
+        const transition_bits: u8 = ll_state_bits + ml_state_bits + of_state_bits;
         const total_bits: u8 = of_additional_bits + ml_additional_bits +
             ll_additional_bits + transition_bits;
-        var field_group = sequence_field_group.Group.init(&reader, total_bits);
-        if (builtin.is_test and field_group != null) test_atomic_counter.add(&test_all_fse_raw_field_group_hits, 1);
+        const fields_are_grouped = total_bits <= 56 and reader.remaining_bits >= 64;
+        if (builtin.is_test and fields_are_grouped) test_atomic_counter.add(&test_all_fse_raw_field_group_hits, 1);
         // Read the complete field set and transitions in one branch. The rare
         // ungrouped path lives out of line so the hot loop keeps the group
         // word in a register and drops the per-field optional chain.
         var offset_extra: usize = undefined;
         var match_extra: usize = undefined;
         var literal_extra: usize = undefined;
-        if (field_group) |*group| {
+        if (fields_are_grouped) {
+            var group = sequence_field_group.ShiftingGroup.initProven(&reader);
+            reader.remaining_bits -= total_bits;
             offset_extra = group.read(of_additional_bits);
             match_extra = group.read(ml_additional_bits);
             literal_extra = group.read(ll_additional_bits);
-            if (!is_last_sequence) {
-                const transitions = sequence_transition_group.read(group, ll_state_bits, ml_state_bits, of_state_bits);
-                state.ll_state = ll_next_state + transitions[0];
-                state.ml_state = ml_next_state + transitions[1];
-                state.of_state = of_next_state + transitions[2];
-            }
+            const transitions = sequence_transition_group.read(&group, ll_state_bits, ml_state_bits, of_state_bits);
+            ll_state = ll_next_state + transitions[0];
+            ml_state = ml_next_state + transitions[1];
+            of_state = of_next_state + transitions[2];
         } else {
             const ungrouped = try readUngroupedSequenceFields(
                 &reader,
@@ -16953,126 +17032,152 @@ noinline fn decodeAllFseRawSequences(
                 ll_state_bits,
                 ml_state_bits,
                 of_state_bits,
-                !is_last_sequence,
+                true,
             );
             offset_extra = ungrouped.offset_extra;
             match_extra = ungrouped.match_extra;
             literal_extra = ungrouped.literal_extra;
-            state.ll_state = ll_next_state + ungrouped.ll_state_delta;
-            state.ml_state = ml_next_state + ungrouped.ml_state_delta;
-            state.of_state = of_next_state + ungrouped.of_state_delta;
+            ll_state = ll_next_state + ungrouped.ll_state_delta;
+            ml_state = ml_next_state + ungrouped.ml_state_delta;
+            of_state = of_next_state + ungrouped.of_state_delta;
         }
-        if (is_last_sequence) try reader.expectEnd();
         remaining -= 1;
         const match_len = match_base_value + match_extra;
         const literal_len = literal_base_value + literal_extra;
         const match_offset = if (of_additional_bits > 1) blk: {
             const offset = offset_base_value + offset_extra;
-            const previous_0 = state.repeated_offsets[0];
-            const previous_1 = state.repeated_offsets[1];
-            state.repeated_offsets = .{ offset, previous_0, previous_1 };
+            const previous_0 = repeated_offsets[0];
+            const previous_1 = repeated_offsets[1];
+            repeated_offsets.* = .{ offset, previous_0, previous_1 };
             break :blk offset;
         } else if (of_additional_bits == 0 and literal_len != 0)
-            try large_offset.positiveLiteralRep0(&state.repeated_offsets)
+            try large_offset.positiveLiteralRep0(repeated_offsets)
         else
-            try resolveSequenceOffset(offset_base_value, of_additional_bits, offset_extra, literal_len, &state.repeated_offsets);
+            try resolveSequenceOffset(offset_base_value, of_additional_bits, offset_extra, literal_len, repeated_offsets);
 
         if (comptime dense_short_pairs) {
             if (literal_len == 0 and match_len == 8 and match_offset == 7) {
-                if (written.* - frame_output_start < 7) return error.InvalidMatch;
-                if (output.len - written.* < 8) return error.OutputTooSmall;
-                sequence_match_copy.appendOverlapping8Offset7(output, written);
+                if (output_cursor - frame_output_start < 7) return error.InvalidMatch;
+                if (output.len - output_cursor < 8) return error.OutputTooSmall;
+                sequence_match_copy.appendOverlapping8Offset7(output, &output_cursor);
                 continue;
             }
             if (literal_len == 0 and
                 match_len == 23 and
                 match_offset >= 23 and
                 allow_wildcopy and
-                match_offset <= written.* - frame_output_start and
-                output.len - written.* >= 32)
+                match_offset <= output_cursor - frame_output_start and
+                output.len - output_cursor >= 32)
             {
                 sequence_match_copy.appendForwardWildcopy16(
                     output,
-                    written,
-                    written.* - match_offset,
+                    &output_cursor,
+                    output_cursor - match_offset,
                     match_len,
                 );
                 continue;
             }
         }
 
-        if (literal_offset > literals.len or literals.len - literal_offset < literal_len) return error.CorruptFrame;
-        if (output.len - written.* < literal_len) return error.OutputTooSmall;
-        const rounded_match_len = (match_len + 15) & ~@as(usize, 15);
+        // `literal_offset <= literals.len` is an invariant maintained by every
+        // successful copy below, so one remaining-length comparison suffices.
+        if (literal_len > literals.len - literal_offset) return error.CorruptFrame;
+        const output_after_literals = output_cursor + literal_len;
         if (allow_wildcopy and
             match_offset >= 16 and
-            match_offset <= written.* - frame_output_start + literal_len and
-            output.len - written.* - literal_len >= rounded_match_len)
+            match_offset <= output_after_literals - frame_output_start and
+            output_after_literals + match_len <= output_limit)
         {
             if (literal_len == 1) {
-                output[written.*] = literals[literal_offset];
-                written.* += 1;
+                output[output_cursor] = literals[literal_offset];
+                output_cursor += 1;
                 literal_offset += 1;
             } else if (literal_len >= 2 and literal_len <= 15) {
-                literal_copy.append2To15(output, written, literals, &literal_offset, literal_len);
+                literal_copy.append2To15(output, &output_cursor, literals, &literal_offset, literal_len);
             } else if (literal_len != 0) {
-                @memcpy(output[written.*..][0..literal_len], literals[literal_offset..][0..literal_len]);
-                written.* += literal_len;
-                literal_offset += literal_len;
+                literal_copy.appendBulkExact16(output, &output_cursor, literals, &literal_offset, literal_len);
             }
             if (builtin.is_test) test_atomic_counter.add(&test_all_fse_raw_wildcopy_hits, 1);
             if (match_len <= 16)
-                sequence_match_copy.appendForwardWildcopy16Once(output, written, written.* - match_offset, match_len)
+                sequence_match_copy.appendForwardWildcopy16Once(output, &output_cursor, output_cursor - match_offset, match_len)
             else if (comptime adaptive_match_copy)
-                _ = sequence_match_copy.appendForwardWildcopy(output, written, written.* - match_offset, match_len)
+                _ = sequence_match_copy.appendForwardWildcopy(output, &output_cursor, output_cursor - match_offset, match_len)
             else
-                sequence_match_copy.appendForwardWildcopy16(output, written, written.* - match_offset, match_len);
+                sequence_match_copy.appendForwardWildcopy16(output, &output_cursor, output_cursor - match_offset, match_len);
             continue;
         }
 
+        if (output.len - output_cursor < literal_len) return error.OutputTooSmall;
         if (literal_len == 1) {
-            output[written.*] = literals[literal_offset];
-            written.* += 1;
+            output[output_cursor] = literals[literal_offset];
+            output_cursor += 1;
             literal_offset += 1;
         } else if (literal_len >= 2 and literal_len <= 15) {
-            literal_copy.append2To15(output, written, literals, &literal_offset, literal_len);
+            literal_copy.append2To15(output, &output_cursor, literals, &literal_offset, literal_len);
         } else if (literal_len != 0) {
-            @memcpy(output[written.*..][0..literal_len], literals[literal_offset..][0..literal_len]);
-            written.* += literal_len;
-            literal_offset += literal_len;
+            if (literal_len >= 16) {
+                literal_copy.appendBulkExact16(output, &output_cursor, literals, &literal_offset, literal_len);
+            } else {
+                @memcpy(output[output_cursor..][0..literal_len], literals[literal_offset..][0..literal_len]);
+                output_cursor += literal_len;
+                literal_offset += literal_len;
+            }
         }
-        if (match_offset == 0 or match_offset > written.* - frame_output_start) return error.InvalidMatch;
-        if (output.len - written.* < match_len) return error.OutputTooSmall;
+        if (match_offset == 0 or match_offset > output_cursor - frame_output_start) return error.InvalidMatch;
+        if (output.len - output_cursor < match_len) return error.OutputTooSmall;
         if (match_len == 3 and match_offset >= 3)
-            sequence_match_copy.appendNonOverlapping3(output, written, written.* - match_offset)
+            sequence_match_copy.appendNonOverlapping3(output, &output_cursor, output_cursor - match_offset)
         else if (match_len >= 4 and match_len <= 7 and match_offset >= match_len)
-            sequence_match_copy.appendNonOverlapping4To7(output, written, written.* - match_offset, match_len, false)
+            sequence_match_copy.appendNonOverlapping4To7(output, &output_cursor, output_cursor - match_offset, match_len, false)
         else if (match_len >= 8 and match_len <= 15 and match_offset >= match_len)
-            sequence_match_copy.appendNonOverlapping8To15(output, written, written.* - match_offset, match_len, false)
+            sequence_match_copy.appendNonOverlapping8To15(output, &output_cursor, output_cursor - match_offset, match_len, false)
         else if (match_len >= 16 and match_len <= 31 and match_offset >= match_len)
-            sequence_match_copy.appendNonOverlapping16To31(output, written, written.* - match_offset, match_len)
+            sequence_match_copy.appendNonOverlapping16To31(output, &output_cursor, output_cursor - match_offset, match_len)
         else if (match_len >= 32 and match_len <= 63 and match_offset >= match_len)
-            sequence_match_copy.appendNonOverlapping32To63(output, written, written.* - match_offset, match_len)
+            sequence_match_copy.appendNonOverlapping32To63(output, &output_cursor, output_cursor - match_offset, match_len)
         else if (match_len >= 68 and match_len <= 70 and match_offset >= match_len)
-            sequence_match_copy.appendNonOverlapping68To70(output, written, written.* - match_offset, match_len)
+            sequence_match_copy.appendNonOverlapping68To70(output, &output_cursor, output_cursor - match_offset, match_len)
         else if (match_len == 71 and match_offset >= 71)
-            sequence_match_copy.appendNonOverlapping71(output, written, written.* - match_offset)
+            sequence_match_copy.appendNonOverlapping71(output, &output_cursor, output_cursor - match_offset)
         else if (match_len == 8 and match_offset == 7)
-            sequence_match_copy.appendOverlapping8Offset7(output, written)
+            sequence_match_copy.appendOverlapping8Offset7(output, &output_cursor)
         else if (match_len == 23 and match_offset >= 23)
-            sequence_match_copy.appendNonOverlapping23(output, written, written.* - match_offset)
+            sequence_match_copy.appendNonOverlapping23(output, &output_cursor, output_cursor - match_offset)
         else
-            sequence_match_copy.append(output, written, written.* - match_offset, match_len);
+            sequence_match_copy.append(output, &output_cursor, output_cursor - match_offset, match_len);
+    }
+    if (remaining == 1) {
+        const last_states = try executeRawLastSequence(
+            literals,
+            section.regenerated_size,
+            output,
+            &output_cursor,
+            frame_output_start,
+            &literal_offset,
+            &reader,
+            spec,
+            repeated_offsets,
+            ll_state,
+            ml_state,
+            of_state,
+        );
+        ll_state = last_states.ll;
+        ml_state = last_states.ml;
+        of_state = last_states.of;
+        remaining = 0;
     }
     const last_literals = literals.len - literal_offset;
-    if (output.len - written.* < last_literals) return error.OutputTooSmall;
-    @memcpy(output[written.*..][0..last_literals], literals[literal_offset..]);
-    written.* += last_literals;
+    if (output.len - output_cursor < last_literals) return error.OutputTooSmall;
+    @memcpy(output[output_cursor..][0..last_literals], literals[literal_offset..]);
+    output_cursor += last_literals;
     state.remaining = remaining;
     state.reader = reader;
+    state.ll_state = ll_state;
+    state.ml_state = ml_state;
+    state.of_state = of_state;
     if (continuation.retainsState()) {
         if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, spec);
-        frame_state.repeated_offsets = state.repeated_offsets;
+        frame_state.repeated_offsets = repeated_offsets.*;
     }
 }
 
@@ -17128,10 +17233,19 @@ inline fn decodeAllFseHuffmanSequencesImpl(
 ) Error!void {
     const huffman_state = initial_huffman;
     var literal_offset: usize = 0;
-    while (state.remaining != 0) {
-        const ll_word = spec.literal_fse.symbolWordUnchecked(state.ll_state);
-        const of_word = spec.offset_fse.symbolWordUnchecked(state.of_state);
-        const ml_word = spec.match_fse.symbolWordUnchecked(state.ml_state);
+    var output_cursor = written.*;
+    defer written.* = output_cursor;
+    var reader = state.reader;
+    var remaining = state.remaining;
+    var ll_state = state.ll_state;
+    var ml_state = state.ml_state;
+    var of_state = state.of_state;
+    const repeated_offsets = &state.repeated_offsets;
+    const output_limit = output.len -| 15;
+    while (remaining != 0) {
+        const ll_word = spec.literal_fse.symbolWordUnchecked(ll_state);
+        const of_word = spec.offset_fse.symbolWordUnchecked(of_state);
+        const ml_word = spec.match_fse.symbolWordUnchecked(ml_state);
         const literal_base_value = sequenceSymbolBase(ll_word);
         const offset_base_value = sequenceSymbolBase(of_word);
         const match_base_value = sequenceSymbolBase(ml_word);
@@ -17144,35 +17258,36 @@ inline fn decodeAllFseHuffmanSequencesImpl(
         const ll_next_state = sequenceSymbolNextState(ll_word);
         const of_next_state = sequenceSymbolNextState(of_word);
         const ml_next_state = sequenceSymbolNextState(ml_word);
-        state.remaining -= 1;
-        const is_last_sequence = state.remaining == 0;
+        remaining -= 1;
+        const is_last_sequence = remaining == 0;
         const transition_bits: u8 = if (is_last_sequence)
             0
         else
             ll_state_bits + ml_state_bits + of_state_bits;
         const total_bits: u8 = of_additional_bits + ml_additional_bits +
             ll_additional_bits + transition_bits;
-        var field_group: ?sequence_field_group.Group =
-            sequence_field_group.Group.init(&state.reader, total_bits);
+        const fields_are_grouped = total_bits <= 56 and reader.remaining_bits >= 64;
         // Keep the grouped and ungrouped reads in one branch each. The rare
         // ungrouped path lives out of line so the hot loop keeps the group
         // word in a register and drops the per-field optional chain.
         var offset_extra: usize = undefined;
         var match_extra: usize = undefined;
         var literal_extra: usize = undefined;
-        if (field_group) |*group| {
+        if (fields_are_grouped) {
+            var group = sequence_field_group.ShiftingGroup.initProven(&reader);
+            reader.remaining_bits -= total_bits;
             offset_extra = group.read(of_additional_bits);
             match_extra = group.read(ml_additional_bits);
             literal_extra = group.read(ll_additional_bits);
             if (!is_last_sequence) {
-                const transitions = sequence_transition_group.read(group, ll_state_bits, ml_state_bits, of_state_bits);
-                state.ll_state = ll_next_state + transitions[0];
-                state.ml_state = ml_next_state + transitions[1];
-                state.of_state = of_next_state + transitions[2];
+                const transitions = sequence_transition_group.read(&group, ll_state_bits, ml_state_bits, of_state_bits);
+                ll_state = ll_next_state + transitions[0];
+                ml_state = ml_next_state + transitions[1];
+                of_state = of_next_state + transitions[2];
             }
         } else {
             const ungrouped = try readUngroupedSequenceFields(
-                &state.reader,
+                &reader,
                 of_additional_bits,
                 ml_additional_bits,
                 ll_additional_bits,
@@ -17184,49 +17299,53 @@ inline fn decodeAllFseHuffmanSequencesImpl(
             offset_extra = ungrouped.offset_extra;
             match_extra = ungrouped.match_extra;
             literal_extra = ungrouped.literal_extra;
-            state.ll_state = ll_next_state + ungrouped.ll_state_delta;
-            state.ml_state = ml_next_state + ungrouped.ml_state_delta;
-            state.of_state = of_next_state + ungrouped.of_state_delta;
+            ll_state = ll_next_state + ungrouped.ll_state_delta;
+            ml_state = ml_next_state + ungrouped.ml_state_delta;
+            of_state = of_next_state + ungrouped.of_state_delta;
         }
-        if (is_last_sequence) try state.reader.expectEnd();
+        if (is_last_sequence) try reader.expectEnd();
         const match_len = match_base_value + match_extra;
         const literal_len = literal_base_value + literal_extra;
-        const match_offset = try resolveSequenceOffset(offset_base_value, of_additional_bits, offset_extra, literal_len, &state.repeated_offsets);
+        const match_offset = try resolveSequenceOffset(offset_base_value, of_additional_bits, offset_extra, literal_len, repeated_offsets);
 
         if (literal_offset > section.regenerated_size or section.regenerated_size - literal_offset < literal_len) return error.CorruptFrame;
-        if (output.len - written.* < literal_len) return error.OutputTooSmall;
-        try copyLiteralsFromHuffmanStateFast(huffman_state, &section, literal_offset, output[written.*..][0..literal_len]);
-        written.* += literal_len;
+        if (output.len - output_cursor < literal_len) return error.OutputTooSmall;
+        try copyLiteralsFromHuffmanStateFast(huffman_state, &section, literal_offset, output[output_cursor..][0..literal_len]);
+        output_cursor += literal_len;
         literal_offset += literal_len;
-        const rounded_match_len = (match_len + 15) & ~@as(usize, 15);
-        if (match_len == 71 and match_offset >= 71 and frame_output_start <= written.* and match_offset <= written.* - frame_output_start) {
-            if (output.len - written.* < match_len) return error.OutputTooSmall;
-            sequence_match_copy.appendNonOverlapping71(output, written, written.* - match_offset);
+        if (match_len == 71 and match_offset >= 71 and frame_output_start <= output_cursor and match_offset <= output_cursor - frame_output_start) {
+            if (output.len - output_cursor < match_len) return error.OutputTooSmall;
+            sequence_match_copy.appendNonOverlapping71(output, &output_cursor, output_cursor - match_offset);
         } else if (use_match_wildcopy and allow_wildcopy and
-            frame_output_start <= written.* and
+            frame_output_start <= output_cursor and
             match_len >= 16 and
             match_offset >= 16 and
-            match_offset <= written.* - frame_output_start and
-            output.len - written.* >= rounded_match_len)
+            match_offset <= output_cursor - frame_output_start and
+            output_cursor + match_len <= output_limit)
         {
             _ = sequence_match_copy.appendForwardWildcopy(
                 output,
-                written,
-                written.* - match_offset,
+                &output_cursor,
+                output_cursor - match_offset,
                 match_len,
             );
         } else {
-            try copyMatchFromHistory(output, written, frame_output_start, &.{}, match_offset, match_len);
+            try copyMatchFromHistory(output, &output_cursor, frame_output_start, &.{}, match_offset, match_len);
         }
     }
     if (section.regenerated_size < literal_offset) return error.CorruptFrame;
     const last_literals = section.regenerated_size - literal_offset;
-    if (output.len - written.* < last_literals) return error.OutputTooSmall;
-    try copyLiteralsFromHuffmanStateFast(huffman_state, &section, literal_offset, output[written.*..][0..last_literals]);
-    written.* += last_literals;
+    if (output.len - output_cursor < last_literals) return error.OutputTooSmall;
+    try copyLiteralsFromHuffmanStateFast(huffman_state, &section, literal_offset, output[output_cursor..][0..last_literals]);
+    output_cursor += last_literals;
+    state.remaining = remaining;
+    state.reader = reader;
+    state.ll_state = ll_state;
+    state.ml_state = ml_state;
+    state.of_state = of_state;
     if (continuation.retainsState()) {
         if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, spec);
-        frame_state.repeated_offsets = state.repeated_offsets;
+        frame_state.repeated_offsets = repeated_offsets.*;
     }
 }
 
@@ -17384,7 +17503,7 @@ inline fn tryDecodeMediumSplitHuffmanSequencesImpl(
     @memset(literals[section.regenerated_size..][0..16], 0);
 
     const spec = state.spec;
-    const repeated_offsets = &state.repeated_offsets;
+    var repeated_offsets = state.repeated_offsets;
     var reader = state.reader;
     var remaining = state.remaining;
     // Match and literal copies can alias caller memory, but not these scalar
@@ -17397,6 +17516,7 @@ inline fn tryDecodeMediumSplitHuffmanSequencesImpl(
     var output_cursor = written.*;
     defer written.* = output_cursor;
     var literal_offset: usize = 0;
+    const output_limit = output.len -| 15;
     while (remaining > 1) {
         const ll_word = spec.literal_fse.symbolWordUnchecked(ll_state);
         const of_word = spec.offset_fse.symbolWordUnchecked(of_state);
@@ -17463,19 +17583,18 @@ inline fn tryDecodeMediumSplitHuffmanSequencesImpl(
             of_additional_bits,
             offset_extra,
             literal_len,
-            repeated_offsets,
+            &repeated_offsets,
         );
 
-        const rounded_match_len = (match_len + 15) & ~@as(usize, 15);
         // Short matches stay on the wildcopy path: a 16-byte source window is
         // fully initialized whenever the offset is at least 16, and the
         // capacity check already covers the rounded copy. This keeps the
         // dense short-match shape (level 19) out of the exact-copy tail.
-        if (literal_offset <= section.regenerated_size and
-            section.regenerated_size - literal_offset >= literal_len and
+        const output_after_literals = output_cursor + literal_len;
+        if (literal_len <= section.regenerated_size - literal_offset and
             match_offset >= 16 and
-            match_offset <= output_cursor - frame_output_start + literal_len and
-            output.len - output_cursor >= literal_len + rounded_match_len)
+            match_offset <= output_after_literals - frame_output_start and
+            output_after_literals + match_len <= output_limit)
         {
             if (literal_len <= 16)
                 literal_copy.appendUpTo16Wildcopy16(
@@ -17534,7 +17653,7 @@ inline fn tryDecodeMediumSplitHuffmanSequencesImpl(
             &literal_offset,
             &reader,
             spec,
-            repeated_offsets,
+            &repeated_offsets,
             ll_state,
             ml_state,
             of_state,
@@ -17554,9 +17673,10 @@ inline fn tryDecodeMediumSplitHuffmanSequencesImpl(
     state.ll_state = ll_state;
     state.ml_state = ml_state;
     state.of_state = of_state;
+    state.repeated_offsets = repeated_offsets;
     if (continuation.retainsState()) {
         if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, spec);
-        frame_state.repeated_offsets = repeated_offsets.*;
+        frame_state.repeated_offsets = repeated_offsets;
     }
     return true;
 }
@@ -17680,7 +17800,7 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
     if (builtin.is_test) test_atomic_counter.add(&test_split_huffman_decode_hits, 1);
 
     const spec = state.spec;
-    const repeated_offsets = &state.repeated_offsets;
+    var repeated_offsets = state.repeated_offsets;
     var reader = state.reader;
     var remaining = state.remaining;
     var ll_state = state.ll_state;
@@ -17689,6 +17809,7 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
     var output_cursor = written.*;
     defer written.* = output_cursor;
     var literal_offset: usize = 0;
+    const output_limit = output.len -| 15;
     while (remaining > 1) {
         const ll_entry = spec.literal_fse.entryUnchecked(ll_state);
         const of_entry = spec.offset_fse.entryUnchecked(of_state);
@@ -17741,16 +17862,15 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
             of_additional_bits,
             offset_extra,
             literal_len,
-            repeated_offsets,
+            &repeated_offsets,
         );
 
         if (comptime allow_wildcopy) {
-            const rounded_match_len = (match_len + 15) & ~@as(usize, 15);
             const literal_end = literal_offset + literal_len;
             if (literal_end <= section.regenerated_size and
                 match_offset >= 16 and
                 match_offset <= output_cursor - frame_output_start + literal_len and
-                output.len - output_cursor >= literal_len + rounded_match_len)
+                output_cursor + literal_len + match_len <= output_limit)
             {
                 if (literal_len <= 16)
                     literal_copy.appendUpTo16Wildcopy16(
@@ -17810,7 +17930,7 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
             &literal_offset,
             &reader,
             spec,
-            repeated_offsets,
+            &repeated_offsets,
             ll_state,
             ml_state,
             of_state,
@@ -17830,7 +17950,8 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
     state.ll_state = ll_state;
     state.ml_state = ml_state;
     state.of_state = of_state;
-    if (continuation.retainsState()) frame_state.repeated_offsets = repeated_offsets.*;
+    state.repeated_offsets = repeated_offsets;
+    if (continuation.retainsState()) frame_state.repeated_offsets = repeated_offsets;
     return true;
 }
 
@@ -17885,13 +18006,14 @@ inline fn decodeAllFseSplitHuffmanSequences(
     // instead of repeating it in every hot-path match-copy predicate.
     if (frame_output_start > output_cursor) return error.CorruptFrame;
     const spec = state.spec;
-    const repeated_offsets = &state.repeated_offsets;
+    var repeated_offsets = state.repeated_offsets;
     var literals: [literal_capacity + 16]u8 = undefined;
     if (!try decodeLargeFourStreamHuffman(section, literals[0..section.regenerated_size])) return false;
     if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .sequence = if (use_wide_copies) .wide else .compact });
     @memset(literals[section.regenerated_size..][0..16], 0);
     if (builtin.is_test) test_atomic_counter.add(&test_split_huffman_decode_hits, 1);
     var literal_offset: usize = 0;
+    const output_limit = output.len -| 15;
     var wide_reader: ReverseBitReader = if (use_grouped_fields) state.reader else undefined;
     var remaining = state.remaining;
     const split_last_sequence = use_wide_copies;
@@ -17966,9 +18088,9 @@ inline fn decodeAllFseSplitHuffmanSequences(
                 if (pair_is_terminal) try wide_reader.expectEnd();
 
                 const match_offset = if (comptime allow_wildcopy)
-                    repeated_offsets.*[0]
+                    repeated_offsets[0]
                 else
-                    try large_offset.positiveLiteralRep0(repeated_offsets);
+                    try large_offset.positiveLiteralRep0(&repeated_offsets);
                 const pair_match_lengths = [2]usize{ first_match_len, second_match_len };
                 if (comptime allow_wildcopy) {
                     if (literal_offset > section.regenerated_size or section.regenerated_size - literal_offset < 2) return error.CorruptFrame;
@@ -18020,9 +18142,12 @@ inline fn decodeAllFseSplitHuffmanSequences(
         const ll_symbol: SequenceSymbol = if (use_grouped_fields) undefined else spec.literal_fse.symbolUnchecked(ll_state);
         const of_symbol: SequenceSymbol = if (use_grouped_fields) undefined else spec.offset_fse.symbolUnchecked(of_state);
         const ml_symbol: SequenceSymbol = if (use_grouped_fields) undefined else spec.match_fse.symbolUnchecked(ml_state);
-        const ll_word: u64 = if (use_grouped_fields) spec.literal_fse.symbolWordUnchecked(ll_state) else undefined;
-        const of_word: u64 = if (use_grouped_fields) spec.offset_fse.symbolWordUnchecked(of_state) else undefined;
-        const ml_word: u64 = if (use_grouped_fields) spec.match_fse.symbolWordUnchecked(ml_state) else undefined;
+        const ll_word: u64 = if (use_grouped_fields and !use_wide_copies) spec.literal_fse.symbolWordUnchecked(ll_state) else undefined;
+        const of_word: u64 = if (use_grouped_fields and !use_wide_copies) spec.offset_fse.symbolWordUnchecked(of_state) else undefined;
+        const ml_word: u64 = if (use_grouped_fields and !use_wide_copies) spec.match_fse.symbolWordUnchecked(ml_state) else undefined;
+        const ll_entry = if (use_wide_copies) spec.literal_fse.entryUnchecked(ll_state) else undefined;
+        const of_entry = if (use_wide_copies) spec.offset_fse.entryUnchecked(of_state) else undefined;
+        const ml_entry = if (use_wide_copies) spec.match_fse.entryUnchecked(ml_state) else undefined;
         if (comptime use_grouped_fields and !use_wide_copies and use_long_match_wildcopy) {
             const additional_bits_mask = @as(u64, 0xff) << 48;
             const literal_len: usize = @as(u32, @truncate(ll_word));
@@ -18042,7 +18167,7 @@ inline fn decodeAllFseSplitHuffmanSequences(
                 if (sequence_field_group.Group.init(&wide_reader, total_bits)) |initial_fields| {
                     var fields = initial_fields;
                     const match_len = sequenceSymbolBase(ml_word) + fields.read(ml_additional_bits);
-                    const match_offset = try large_offset.positiveLiteralRep0(repeated_offsets);
+                    const match_offset = try large_offset.positiveLiteralRep0(&repeated_offsets);
                     remaining -= 1;
                     if (remaining != 0) {
                         ll_state = sequenceSymbolNextState(ll_word) + fields.read(ll_state_bits);
@@ -18106,9 +18231,9 @@ inline fn decodeAllFseSplitHuffmanSequences(
                     const offset_extra = fields.read(of_additional_bits);
                     const match_len = sequenceSymbolBase(ml_word) + fields.read(ml_additional_bits);
                     const match_offset = sequenceSymbolBase(of_word) + offset_extra;
-                    const previous_0 = repeated_offsets.*[0];
-                    const previous_1 = repeated_offsets.*[1];
-                    repeated_offsets.* = .{ match_offset, previous_0, previous_1 };
+                    const previous_0 = repeated_offsets[0];
+                    const previous_1 = repeated_offsets[1];
+                    repeated_offsets = .{ match_offset, previous_0, previous_1 };
                     remaining -= 1;
                     if (remaining != 0) {
                         ll_state = sequenceSymbolNextState(ll_word) + fields.read(ll_state_bits);
@@ -18148,21 +18273,22 @@ inline fn decodeAllFseSplitHuffmanSequences(
                 }
             }
         }
-        const literal_base_value = if (use_grouped_fields) sequenceSymbolBase(ll_word) else @as(usize, ll_symbol.base);
-        const offset_base_value = if (use_grouped_fields) sequenceSymbolBase(of_word) else @as(usize, of_symbol.base);
-        const match_base_value = if (use_grouped_fields) sequenceSymbolBase(ml_word) else @as(usize, ml_symbol.base);
-        const ll_additional_bits = if (use_grouped_fields) sequenceSymbolAdditionalBits(ll_word) else ll_symbol.additional_bits;
-        const of_additional_bits = if (use_grouped_fields) sequenceSymbolAdditionalBits(of_word) else of_symbol.additional_bits;
-        const ml_additional_bits = if (use_grouped_fields) sequenceSymbolAdditionalBits(ml_word) else ml_symbol.additional_bits;
-        const ll_state_bits = if (use_grouped_fields) sequenceSymbolStateBits(ll_word) else ll_symbol.state_bits;
-        const of_state_bits = if (use_grouped_fields) sequenceSymbolStateBits(of_word) else of_symbol.state_bits;
-        const ml_state_bits = if (use_grouped_fields) sequenceSymbolStateBits(ml_word) else ml_symbol.state_bits;
-        const ll_next_state = if (use_grouped_fields) sequenceSymbolNextState(ll_word) else @as(usize, ll_symbol.next_state);
-        const of_next_state = if (use_grouped_fields) sequenceSymbolNextState(of_word) else @as(usize, of_symbol.next_state);
-        const ml_next_state = if (use_grouped_fields) sequenceSymbolNextState(ml_word) else @as(usize, ml_symbol.next_state);
-        const compact_literal_rep0 = !use_wide_copies and
-            literal_base_value == 1 and ll_additional_bits == 0 and
-            of_additional_bits == 0;
+        const literal_base_value = if (use_wide_copies) @as(usize, ll_entry.base) else if (use_grouped_fields) sequenceSymbolBase(ll_word) else @as(usize, ll_symbol.base);
+        const offset_base_value = if (use_wide_copies) @as(usize, of_entry.base) else if (use_grouped_fields) sequenceSymbolBase(of_word) else @as(usize, of_symbol.base);
+        const match_base_value = if (use_wide_copies) @as(usize, ml_entry.base) else if (use_grouped_fields) sequenceSymbolBase(ml_word) else @as(usize, ml_symbol.base);
+        const ll_additional_bits = if (use_wide_copies) ll_entry.additional_bits else if (use_grouped_fields) sequenceSymbolAdditionalBits(ll_word) else ll_symbol.additional_bits;
+        const of_additional_bits = if (use_wide_copies) of_entry.additional_bits else if (use_grouped_fields) sequenceSymbolAdditionalBits(of_word) else of_symbol.additional_bits;
+        const ml_additional_bits = if (use_wide_copies) ml_entry.additional_bits else if (use_grouped_fields) sequenceSymbolAdditionalBits(ml_word) else ml_symbol.additional_bits;
+        const ll_state_bits = if (use_wide_copies) ll_entry.state_bits else if (use_grouped_fields) sequenceSymbolStateBits(ll_word) else ll_symbol.state_bits;
+        const of_state_bits = if (use_wide_copies) of_entry.state_bits else if (use_grouped_fields) sequenceSymbolStateBits(of_word) else of_symbol.state_bits;
+        const ml_state_bits = if (use_wide_copies) ml_entry.state_bits else if (use_grouped_fields) sequenceSymbolStateBits(ml_word) else ml_symbol.state_bits;
+        const ll_next_state = if (use_wide_copies) @as(usize, ll_entry.next_state) else if (use_grouped_fields) sequenceSymbolNextState(ll_word) else @as(usize, ll_symbol.next_state);
+        const of_next_state = if (use_wide_copies) @as(usize, of_entry.next_state) else if (use_grouped_fields) sequenceSymbolNextState(of_word) else @as(usize, of_symbol.next_state);
+        const ml_next_state = if (use_wide_copies) @as(usize, ml_entry.next_state) else if (use_grouped_fields) sequenceSymbolNextState(ml_word) else @as(usize, ml_symbol.next_state);
+        const compact_literal_rep0 = if (comptime use_wide_copies) false else blk: {
+            break :blk literal_base_value == 1 and ll_additional_bits == 0 and
+                of_additional_bits == 0;
+        };
         if (builtin.is_test and compact_literal_rep0) test_atomic_counter.add(&test_split_huffman_compact_literal_rep0_hits, 1);
         const is_last_sequence = if (comptime split_last_sequence) false else remaining == 1;
         const transition_bits: u8 = if (is_last_sequence)
@@ -18240,12 +18366,12 @@ inline fn decodeAllFseSplitHuffmanSequences(
         const literal_len = if (compact_literal_rep0) 1 else literal_base_value + literal_extra;
         const match_offset = if (compact_literal_rep0) blk: {
             if (builtin.is_test) test_atomic_counter.add(&test_split_huffman_positive_rep0_hits, 1);
-            break :blk try large_offset.positiveLiteralRep0(repeated_offsets);
+            break :blk try large_offset.positiveLiteralRep0(&repeated_offsets);
         } else if (use_grouped_fields and of_additional_bits > 1) blk: {
             const offset = offset_base_value + offset_extra;
-            const previous_0 = repeated_offsets.*[0];
-            const previous_1 = repeated_offsets.*[1];
-            repeated_offsets.* = .{ offset, previous_0, previous_1 };
+            const previous_0 = repeated_offsets[0];
+            const previous_1 = repeated_offsets[1];
+            repeated_offsets = .{ offset, previous_0, previous_1 };
             if (builtin.is_test) {
                 test_atomic_counter.add(&test_split_huffman_direct_offset_hits, 1);
                 test_atomic_counter.add(&test_split_huffman_direct_offset_single_literal_hits, @intFromBool(literal_len == 1));
@@ -18254,8 +18380,8 @@ inline fn decodeAllFseSplitHuffmanSequences(
             break :blk offset;
         } else if (of_additional_bits == 0 and literal_len != 0) blk: {
             if (builtin.is_test) test_atomic_counter.add(&test_split_huffman_positive_rep0_hits, 1);
-            break :blk try large_offset.positiveLiteralRep0(repeated_offsets);
-        } else try resolveSequenceOffset(offset_base_value, of_additional_bits, offset_extra, literal_len, repeated_offsets);
+            break :blk try large_offset.positiveLiteralRep0(&repeated_offsets);
+        } else try resolveSequenceOffset(offset_base_value, of_additional_bits, offset_extra, literal_len, &repeated_offsets);
         // Keep the measured 68--71-byte compact kernels, but otherwise mirror
         // libzstd's common offset>=16 path for short as well as long matches.
         const use_sequence_wildcopy = shouldUseSplitSequenceWildcopy(
@@ -18278,17 +18404,17 @@ inline fn decodeAllFseSplitHuffmanSequences(
             continue;
         }
 
-        const rounded_match_len = (match_len + 15) & ~@as(usize, 15);
         // `literal_len <= 16` bounds the sum, so one compare replaces the
         // offset-in-range plus remaining-length pair.
         const literal_end = literal_offset + literal_len;
+        const output_after_literals = output_cursor + literal_len;
         if (use_sequence_wildcopy and
             allow_wildcopy and
             literal_len <= 16 and
             literal_end <= section.regenerated_size and
             match_offset >= 16 and
-            match_offset <= output_cursor - frame_output_start + literal_len and
-            output.len - output_cursor >= literal_len + rounded_match_len)
+            match_offset <= output_after_literals - frame_output_start and
+            output_after_literals + match_len <= output_limit)
         {
             literal_copy.appendUpTo16Wildcopy16(
                 output,
@@ -18318,8 +18444,8 @@ inline fn decodeAllFseSplitHuffmanSequences(
             literal_len > 15 and
             literal_offset + literal_len <= section.regenerated_size and
             match_offset >= 16 and
-            match_offset <= output_cursor - frame_output_start + literal_len and
-            output.len - output_cursor >= literal_len + rounded_match_len)
+            match_offset <= output_after_literals - frame_output_start and
+            output_after_literals + match_len <= output_limit)
         {
             @branchHint(.unlikely);
             literal_copy.appendBulkWildcopy16(
@@ -18343,6 +18469,22 @@ inline fn decodeAllFseSplitHuffmanSequences(
                     output_cursor - match_offset,
                     match_len,
                 );
+            continue;
+        }
+        if (use_sequence_wildcopy and
+            allow_wildcopy and
+            match_len <= 16 and
+            match_offset >= match_len and
+            match_offset < 16 and
+            literal_end <= section.regenerated_size and
+            match_offset <= output_after_literals - frame_output_start and
+            output_after_literals + match_len <= output_limit)
+        {
+            if (literal_len <= 16)
+                literal_copy.appendUpTo16Wildcopy16(output, &output_cursor, &literals, &literal_offset, literal_len)
+            else
+                literal_copy.appendBulkWildcopy16(output, &output_cursor, &literals, &literal_offset, literal_len);
+            sequence_match_copy.appendShortNonOverlapping(output, &output_cursor, output_cursor - match_offset, match_len);
             continue;
         }
         if (use_sequence_wildcopy and allow_wildcopy) {
@@ -18466,7 +18608,7 @@ inline fn decodeAllFseSplitHuffmanSequences(
                 &literal_offset,
                 &wide_reader,
                 spec,
-                repeated_offsets,
+                &repeated_offsets,
                 ll_state,
                 ml_state,
                 of_state,
@@ -18487,8 +18629,9 @@ inline fn decodeAllFseSplitHuffmanSequences(
     output_cursor += last_literals;
     state.remaining = remaining;
     if (use_grouped_fields) state.reader = wide_reader;
+    state.repeated_offsets = repeated_offsets;
     if (continuation.retainsState()) {
-        frame_state.repeated_offsets = repeated_offsets.*;
+        frame_state.repeated_offsets = repeated_offsets;
     }
     state.ll_state = ll_state;
     state.ml_state = ml_state;

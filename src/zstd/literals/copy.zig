@@ -99,6 +99,41 @@ pub inline fn appendBulkWildcopy16(
     literal_offset.* += literal_len;
 }
 
+/// Copy a 16-or-more-byte literal run with no source overread. The source is
+/// the compressed block itself, so unlike `appendBulkWildcopy16` it cannot
+/// assume padding past the literal section; the final 16-byte window overlaps
+/// bytes already copied within the logical run instead.
+pub inline fn appendBulkExact16(
+    output: []u8,
+    written: *usize,
+    literals: []const u8,
+    literal_offset: *usize,
+    literal_len: usize,
+) void {
+    const destination_start = written.*;
+    const source_start = literal_offset.*;
+    std.debug.assert(literal_len >= 16);
+    std.debug.assert(literals.len - source_start >= literal_len);
+    std.debug.assert(output.len - destination_start >= literal_len);
+
+    var copied: usize = 0;
+    while (copied + 32 <= literal_len) : (copied += 32) {
+        const chunk: @Vector(32, u8) = literals[source_start + copied ..][0..32].*;
+        output[destination_start + copied ..][0..32].* = chunk;
+    }
+    if (copied + 16 <= literal_len) {
+        const chunk: @Vector(16, u8) = literals[source_start + copied ..][0..16].*;
+        output[destination_start + copied ..][0..16].* = chunk;
+        copied += 16;
+    }
+    if (copied < literal_len) {
+        const tail: @Vector(16, u8) = literals[source_start + literal_len - 16 ..][0..16].*;
+        output[destination_start + literal_len - 16 ..][0..16].* = tail;
+    }
+    written.* += literal_len;
+    literal_offset.* += literal_len;
+}
+
 test "Zstd exact short literal copy preserves output suffix" {
     const literals = "abcdefghijklmnopqrstuvwxyz";
     for (2..16) |literal_len| {
@@ -144,5 +179,21 @@ test "Zstd bulk wildcopy matches exact copy across lengths and alignments" {
         try std.testing.expectEqual(@as(usize, 5) + literal_len, written);
         try std.testing.expectEqual(@as(usize, 3) + literal_len, source_offset);
         try std.testing.expectEqualSlices(u8, expected[0 .. 5 + literal_len], actual[0 .. 5 + literal_len]);
+    }
+}
+
+test "Zstd exact bulk literal copy matches memcpy for bounded lengths" {
+    var source: [160]u8 = undefined;
+    for (&source, 0..) |*byte, index| byte.* = @truncate(index * 43 + 11);
+    for (16..source.len - 8) |literal_len| {
+        var expected: [192]u8 = @splat(0xa5);
+        var actual = expected;
+        @memcpy(expected[7..][0..literal_len], source[3..][0..literal_len]);
+        var written: usize = 7;
+        var literal_offset: usize = 3;
+        appendBulkExact16(actual[0 .. 7 + literal_len], &written, &source, &literal_offset, literal_len);
+        try std.testing.expectEqual(@as(usize, 7) + literal_len, written);
+        try std.testing.expectEqual(@as(usize, 3) + literal_len, literal_offset);
+        try std.testing.expectEqualSlices(u8, expected[0 .. 7 + literal_len], actual[0 .. 7 + literal_len]);
     }
 }

@@ -3,8 +3,11 @@ const std = @import("std");
 pub const small_literal_limit = 4 * 1024;
 pub const wide_copy_sequence_min = 1024;
 pub const split_sequence_min = 1024;
-pub const split_literal_min = 16 * 1024;
-pub const generic_split_literal_min = 4 * 1024;
+/// Dense split handles literal-dense blocks from the same 4 KiB threshold as
+/// the generic split path; below this point the interleaved executor avoids
+/// staging more literal bytes than it saves.
+pub const split_literal_min = 4 * 1024;
+pub const generic_split_literal_min = split_literal_min;
 pub const huffman_all_fse_sequence_min = 512;
 pub const huffman_match_wildcopy_block_max = 4 * 1024;
 pub const medium_split_literal_max = 4 * 1024;

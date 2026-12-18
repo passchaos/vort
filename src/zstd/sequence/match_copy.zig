@@ -360,6 +360,31 @@ pub inline fn appendNonOverlapping8To15(
 /// even when the logical match overlaps. The caller must provide writable
 /// space through `roundUp(match_len, 16)`; bytes after the logical match are
 /// intentional wildcopy padding and must remain inside the current frame.
+/// Copy a 3--16-byte non-overlapping match with exact source bounds. Used
+/// when the distance is smaller than 16, so the wildcopy window would read
+/// bytes past the logical match.
+pub inline fn appendShortNonOverlapping(
+    output: []u8,
+    written: *usize,
+    repeat_start: usize,
+    match_len: usize,
+) void {
+    const destination_start = written.*;
+    std.debug.assert(match_len >= 3 and match_len <= 16);
+    std.debug.assert(destination_start - repeat_start >= match_len);
+    switch (match_len) {
+        3 => appendNonOverlapping3(output, written, repeat_start),
+        4...7 => appendNonOverlapping4To7(output, written, repeat_start, match_len, false),
+        8...15 => appendNonOverlapping8To15(output, written, repeat_start, match_len, false),
+        16 => {
+            const chunk: @Vector(16, u8) = output[repeat_start..][0..16].*;
+            output[destination_start..][0..16].* = chunk;
+            written.* += 16;
+        },
+        else => unreachable,
+    }
+}
+
 pub inline fn appendForwardWildcopy16(
     output: []u8,
     written: *usize,
@@ -908,4 +933,25 @@ test "Zstd forward wildcopy keeps the bounded sixteen-byte tier" {
     try std.testing.expectEqual(expected_written, bounded_written);
     try std.testing.expectEqualSlices(u8, expected[0..expected_written], bounded[0..bounded_written]);
     try std.testing.expectEqualSlices(u8, expected[96 + 48 ..], bounded[96 + 48 ..]);
+}
+
+test "Zstd short non-overlapping match copy preserves exact output" {
+    var source: [64]u8 = undefined;
+    for (&source, 0..) |*byte, index| byte.* = @truncate(index * 29 + 7);
+    for (3..17) |match_len| {
+        for (match_len..17) |distance| {
+            var expected: [64]u8 = @splat(0xa5);
+            @memcpy(expected[0..17], source[0..17]);
+            const start: usize = 17;
+            var expected_written = start;
+            @memcpy(expected[start..][0..match_len], expected[start - distance ..][0..match_len]);
+            expected_written += match_len;
+            var actual = expected;
+            var actual_written = start;
+            appendShortNonOverlapping(&actual, &actual_written, start - distance, match_len);
+            try std.testing.expectEqual(expected_written, actual_written);
+            try std.testing.expectEqualSlices(u8, expected[0..expected_written], actual[0..expected_written]);
+            try std.testing.expectEqualSlices(u8, expected[expected_written..], actual[expected_written..]);
+        }
+    }
 }
