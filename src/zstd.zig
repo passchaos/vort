@@ -16973,7 +16973,7 @@ noinline fn decodeAllFseRawSequences(
             const common_shape =
                 ll_word & shape_mask == 0 and
                 of_word & shape_mask == 0 and
-                ((ml_shape == 0x0100_0000_0000_0008 and repeated_1 == 7) or
+                ((ml_shape == 0x0100_0000_0000_0008 and repeated_1 == 7 and output.len - output_cursor >= 8) or
                     (ml_shape == 0x0100_0000_0000_0017 and repeated_1 >= 23 and
                         allow_wildcopy and output.len - output_cursor >= 32));
             if (common_shape) {
@@ -51900,6 +51900,10 @@ test "Zstd dense transition extraction kernel contracts" {
 
 test "Zstd incremental finish is recoverable until tiny output drains" {
     try @import("zstd/incremental/small_output_contract_tests.zig").check(@This());
+}
+
+test "Zstd dense short pair executor respects caller output capacity" {
+    try @import("zstd/decode/dense_short_pair_bounds_tests.zig").run(decodeFrameInto);
 }
 
 test "Zstd dense short match copy writes only its proven sixteen byte window" {
