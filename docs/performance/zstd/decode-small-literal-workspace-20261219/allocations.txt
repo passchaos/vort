@@ -1,0 +1,60 @@
+base rle-zero cold
+workspace_bytes=56344 allocations=2 frees=2 live=0
+base rle-zero prepared
+workspace_bytes=56344 allocations=1 frees=1 live=0
+base raw-zero cold
+workspace_bytes=56344 allocations=2 frees=2 live=0
+base raw-zero prepared
+workspace_bytes=56344 allocations=1 frees=1 live=0
+base outer-raw cold
+workspace_bytes=56344 allocations=0 frees=0 live=0
+base outer-raw prepared
+workspace_bytes=56344 allocations=0 frees=0 live=0
+base raw-sequences cold
+workspace_bytes=56344 allocations=2 frees=2 live=0
+base raw-sequences prepared
+workspace_bytes=56344 allocations=1 frees=1 live=0
+base huffman-sequences cold
+workspace_bytes=56344 allocations=2 frees=2 live=0
+base huffman-sequences prepared
+workspace_bytes=56344 allocations=1 frees=1 live=0
+candidate rle-zero cold
+workspace_bytes=56344 allocations=0 frees=0 live=0
+candidate rle-zero prepared
+workspace_bytes=56344 allocations=0 frees=0 live=0
+candidate raw-zero cold
+workspace_bytes=56344 allocations=0 frees=0 live=0
+candidate raw-zero prepared
+workspace_bytes=56344 allocations=0 frees=0 live=0
+candidate outer-raw cold
+workspace_bytes=56344 allocations=0 frees=0 live=0
+candidate outer-raw prepared
+workspace_bytes=56344 allocations=0 frees=0 live=0
+candidate raw-sequences cold
+workspace_bytes=56344 allocations=2 frees=2 live=0
+candidate raw-sequences prepared
+workspace_bytes=56344 allocations=1 frees=1 live=0
+candidate huffman-sequences cold
+workspace_bytes=56344 allocations=2 frees=2 live=0
+candidate huffman-sequences prepared
+workspace_bytes=56344 allocations=1 frees=1 live=0
+direct rle-zero cold
+workspace_bytes=56344 allocations=0 frees=0 live=0
+direct rle-zero prepared
+workspace_bytes=56344 allocations=0 frees=0 live=0
+direct raw-zero cold
+workspace_bytes=56344 allocations=0 frees=0 live=0
+direct raw-zero prepared
+workspace_bytes=56344 allocations=0 frees=0 live=0
+direct outer-raw cold
+workspace_bytes=56344 allocations=0 frees=0 live=0
+direct outer-raw prepared
+workspace_bytes=56344 allocations=0 frees=0 live=0
+direct raw-sequences cold
+workspace_bytes=56344 allocations=2 frees=2 live=0
+direct raw-sequences prepared
+workspace_bytes=56344 allocations=1 frees=1 live=0
+direct huffman-sequences cold
+workspace_bytes=56344 allocations=2 frees=2 live=0
+direct huffman-sequences prepared
+workspace_bytes=56344 allocations=1 frees=1 live=0

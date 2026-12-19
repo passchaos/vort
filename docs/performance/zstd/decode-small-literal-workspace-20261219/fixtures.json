@@ -1,0 +1,67 @@
+{
+  "rle-zero": {
+    "shape": [
+      "compressed",
+      "rle",
+      0
+    ],
+    "producer": "ZSTD_compressSequences without external matches",
+    "origin": "mozilla[31288:31544]",
+    "plain_bytes": 256,
+    "wire_bytes": 14,
+    "plain_sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+    "wire_sha256": "7534f0ab8e97673ac1515e02f31e775ce9f20895cf27d092e13992db3eb8479e"
+  },
+  "raw-zero": {
+    "shape": [
+      "compressed",
+      "raw",
+      0
+    ],
+    "producer": "explicit RFC 8878 framing",
+    "origin": "dickens[4096:4160]",
+    "plain_bytes": 64,
+    "wire_bytes": 76,
+    "plain_sha256": "c49b367762a7bc4cfb87ee9fdbf646ab8211a796e05ea99155e12bf3226f91a8",
+    "wire_sha256": "81b4944c4ee52d5d0515eda80563c629a47aae3ce5caa6c0adf232a3459d59ac"
+  },
+  "outer-raw": {
+    "shape": [
+      "raw",
+      null,
+      null
+    ],
+    "producer": "ZSTD_compress(level=3)",
+    "origin": "mozilla[0:8]",
+    "plain_bytes": 8,
+    "wire_bytes": 17,
+    "plain_sha256": "79d67147f3861279af1b8773c62655e3144b28bd9f4d510ebe2be029386e265a",
+    "wire_sha256": "78ad8a4c72f8e3d5c23f5bfeae599e88215aca3f48b5678883216c394fdc7c3e"
+  },
+  "raw-sequences": {
+    "shape": [
+      "compressed",
+      "raw",
+      1
+    ],
+    "producer": "ZSTD_compress(level=3)",
+    "origin": "mozilla[64:80]",
+    "plain_bytes": 16,
+    "wire_bytes": 17,
+    "plain_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+    "wire_sha256": "15aa559acc78c0b240f03eaf1f5d4469a7e847cf10377cdc735bce30a21d5a5f"
+  },
+  "huffman-sequences": {
+    "shape": [
+      "compressed",
+      "huffman",
+      21
+    ],
+    "producer": "ZSTD_compress(level=3)",
+    "origin": "dickens[0:512]",
+    "plain_bytes": 512,
+    "wire_bytes": 351,
+    "plain_sha256": "14c3639091284c252c75acf6cdb3da98ff48143c4526d9359f4f75e0c5f03ef1",
+    "wire_sha256": "2ef946ea03fadbe9ce9f99a5a6b2f106bf134e2f5c447ca5f56c4a62cdac293b"
+  }
+}
