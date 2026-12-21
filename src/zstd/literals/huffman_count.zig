@@ -5,11 +5,18 @@ const Reader = @import("../sequence/bit_reader.zig").Reader;
 const Lookup = @import("huffman_lookup.zig").CompleteTable(11);
 const Tree = std.compress.zstd.Decompress.LiteralsSection.HuffmanTree;
 
-pub noinline fn tryCount(
+pub inline fn tryCount(
     section: anytype,
     comptime finish_tail: fn (Reader, *const Tree, usize) bool,
 ) bool {
     if (section.huffman_streams != .four or section.regenerated_size < 512) return false;
+    return countFour(section, finish_tail);
+}
+
+noinline fn countFour(
+    section: anytype,
+    comptime finish_tail: fn (Reader, *const Tree, usize) bool,
+) bool {
     const tree = if (section.huffman_tree) |*tree| tree else return false;
     var lookup: Lookup = undefined;
     if (!lookup.buildComplete(tree)) return false;
