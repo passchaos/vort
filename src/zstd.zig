@@ -13409,39 +13409,36 @@ fn decodeRawOrRleZstandardFrameInto(
     const header = try parseRawOrRleFrameHeaderWithOptions(frame, offset, true);
     const dictionary_history = try validateNativeDictionary(header, dictionary);
     const frame_out_start = out.items.len;
-    if (header.content_size) |size| try out.ensureUnusedCapacity(allocator, try checkedU64ToUsize(size));
+    const member_size = if (header.content_size) |size| try checkedU64ToUsize(size) else null;
+    if (member_size) |size| try out.ensureUnusedCapacity(allocator, size);
     var frame_state = try initialSequenceFrameState(dictionary);
 
     while (true) {
-        if (frame.len - offset.* < 3) return error.TruncatedFrame;
-        const block_header = std.mem.readInt(u24, frame[offset.*..][0..3], .little);
+        const block = try frame_block.parse(frame[offset.*..]);
+        try frame_block.validateSize(block, header.block_size_max);
         offset.* += 3;
-        const last = (block_header & 0x1) != 0;
-        const block_type = (block_header >> 1) & 0x3;
-        const block_len: usize = @intCast(block_header >> 3);
-        try validateBlockSize(header, block_type, block_len);
+        if (frame.len - offset.* < block.wire_len) return error.TruncatedFrame;
+        const payload = frame[offset.*..][0..block.wire_len];
 
-        switch (block_type) {
-            0 => {
-                if (frame.len - offset.* < block_len) return error.TruncatedFrame;
-                try out.appendSlice(allocator, frame[offset.*..][0..block_len]);
-                offset.* += block_len;
+        switch (block.kind) {
+            .raw => try out.appendSlice(allocator, payload),
+            .rle => try out.appendNTimes(allocator, payload[0], block.declared_len),
+            .compressed => {
+                const continuation = sequence_continuation.forLastBlock(block.last);
+                const bound = if (member_size) |size|
+                    @min(header.block_size_max, size -| (out.items.len - frame_out_start))
+                else
+                    header.block_size_max;
+                if (dictionary != null or out.capacity - out.items.len < bound or
+                    !tryDecodeReservedBlock(out, payload, frame_out_start, header.block_size_max, bound, &frame_state, continuation))
+                {
+                    try decodeLiteralOnlyCompressedBlockInto(allocator, out, payload, header.block_size_max, frame_out_start, dictionary_history, &frame_state, continuation);
+                }
             },
-            1 => {
-                if (frame.len - offset.* < 1) return error.TruncatedFrame;
-                const byte = frame[offset.*];
-                offset.* += 1;
-                try out.appendNTimes(allocator, byte, block_len);
-            },
-            2 => {
-                if (frame.len - offset.* < block_len) return error.TruncatedFrame;
-                try decodeLiteralOnlyCompressedBlockInto(allocator, out, frame[offset.*..][0..block_len], header.block_size_max, frame_out_start, dictionary_history, &frame_state, sequence_continuation.forLastBlock(last));
-                offset.* += block_len;
-            },
-            else => return error.CorruptFrame,
         }
 
-        if (last) break;
+        offset.* += block.wire_len;
+        if (block.last) break;
     }
 
     const decoded = out.items[frame_out_start..];
@@ -13450,6 +13447,30 @@ fn decodeRawOrRleZstandardFrameInto(
     }
 
     if (header.has_checksum) try frame_checksum.consumeFooter(frame, offset, decoded, ignore_content_checksum);
+}
+
+fn tryDecodeReservedBlock(
+    out: *std.ArrayList(u8),
+    block: []const u8,
+    member_start: usize,
+    block_size_max: usize,
+    bound: usize,
+    frame_state: *SequenceFrameState,
+    continuation: sequence_continuation.Context,
+) bool {
+    const output = out.allocatedSlice()[member_start .. out.items.len + bound];
+    var written = out.items.len - member_start;
+    var next = frame_state.*;
+    // A failed decode can write spare bytes. Keep its output length, repeat
+    // offsets and tables private so the normal sizing path can report its error.
+    decodeLiteralOnlyCompressedBlockIntoBuffer(block, output, &written, block_size_max, 0, &.{}, &next, continuation, true) catch return false;
+    out.items.len = member_start + written;
+    frame_state.* = next;
+    return true;
+}
+
+test "Zstd frame block size limit and reserved block decode contracts" {
+    try @import("zstd/frame/reserved_block_tests.zig").contracts(@This());
 }
 
 fn decodeRawOrRleZstandardFrameIntoBuffer(
