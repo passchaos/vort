@@ -13992,14 +13992,14 @@ fn copyHuffmanLiteralsFromSection(
         // Keep their rare stream-tail tree walk out of line without imposing
         // that call boundary on short or sequence-interleaved literal runs.
         const symbol = if (section.sequence_count == 0 and section.regenerated_size >= 16 * 1024)
-            try cursor.readFullSectionSymbol(&huffman_tree, &lookup)
+            try cursor.readFullSectionSymbol(&huffman_tree, &lookup, decoded_index)
         else
-            try cursor.readSymbol(&huffman_tree, &lookup);
+            try cursor.readSymbol(&huffman_tree, &lookup, decoded_index);
         if (decoded_index >= literal_offset) dest[output_index] = symbol;
         if (decoded_index >= literal_offset) output_index += 1;
         decoded_index += 1;
     }
-    if (end == section.regenerated_size) try cursor.expectEnd();
+    try cursor.finishRun(end, section.regenerated_size);
 }
 
 const decodeLargeFourStreamHuffman = if (builtin.target.ofmt == .wasm)
@@ -14352,10 +14352,10 @@ fn copyLiteralsFromHuffmanState(
     if (literal_offset != state.decoded) return error.CorruptFrame;
     if (literal_offset > section.regenerated_size or section.regenerated_size - literal_offset < dest.len) return error.CorruptFrame;
     for (dest) |*out| {
-        out.* = try readHuffmanLiteralSymbolFromCursorWithLookup(&state.cursor, &state.tree, &state.lookup);
+        out.* = try state.cursor.readSymbol(&state.tree, &state.lookup, state.decoded);
         state.decoded += 1;
     }
-    if (state.decoded == section.regenerated_size) try state.cursor.expectEnd();
+    try state.cursor.finishRun(state.decoded, section.regenerated_size);
 }
 
 /// Decode one sequence literal run with the common full-width lookup kept in
@@ -14383,10 +14383,11 @@ inline fn copyLiteralsFromHuffmanStateFast(
                 continue;
             }
         }
+        try state.cursor.prepareSymbol(state.decoded);
         out.* = try readHuffmanLiteralSymbolFromCursorCold(&state.cursor, &state.tree);
         state.decoded += 1;
     }
-    if (state.decoded == section.regenerated_size) try state.cursor.expectEnd();
+    try state.cursor.finishRun(state.decoded, section.regenerated_size);
 }
 
 fn validateHuffmanLiteralsConsumed(block: []const u8, section: LiteralOnlySection) Error!void {
@@ -14406,8 +14407,8 @@ fn validateHuffmanLiteralsScalar(block: []const u8, section: LiteralOnlySection)
     const huffman_tree = section.huffman_tree orelse return error.CorruptFrame;
     var cursor = try initHuffmanLiteralCursor(block, section);
     const lookup = HuffmanLiteralLookup.build(&huffman_tree);
-    for (0..section.regenerated_size) |_| {
-        _ = try cursor.readSymbol(&huffman_tree, &lookup);
+    for (0..section.regenerated_size) |decoded| {
+        _ = try cursor.readSymbol(&huffman_tree, &lookup, decoded);
     }
     try cursor.expectEnd();
 }
@@ -14432,39 +14433,58 @@ const HuffmanLiteralCursor = struct {
     stream_index: u2 = 0,
     last_stream_index: u2 = 3,
     reader: ReverseBitReader,
+    // A 128 KiB block holds at most 32 Ki literals per lane. These two
+    // bytes fit beside the stream indices on both 32- and 64-bit targets.
+    segment_len: u16 = 0,
 
     fn read(self: *HuffmanLiteralCursor, bit_count: u4) sequence_bit_reader.Error!usize {
         return self.reader.read(bit_count) catch |err| switch (err) {
-            error.TruncatedFrame => {
-                if (self.streams == .four and self.stream_index < self.last_stream_index) {
-                    self.stream_index += 1;
-                    self.reader = try ReverseBitReader.init(self.streams.four[self.stream_index]);
-                    return self.reader.read(bit_count) catch |next_err| switch (next_err) {
-                        error.TruncatedFrame => return error.CorruptFrame,
-                        else => |e| return e,
-                    };
-                }
-                return error.CorruptFrame;
-            },
-            else => |e| return e,
+            error.TruncatedFrame => error.CorruptFrame,
+            else => err,
         };
     }
 
-    fn expectEnd(self: *HuffmanLiteralCursor) sequence_bit_reader.Error!void {
-        switch (self.streams) {
-            .one => try self.reader.expectEnd(),
-            .four => {
-                if (self.stream_index != self.last_stream_index) return error.CorruptFrame;
-                try self.reader.expectEnd();
-            },
-            .none => return error.CorruptFrame,
+    fn segmentEnd(self: *const HuffmanLiteralCursor) usize {
+        return (@as(usize, self.stream_index) + 1) * self.segment_len;
+    }
+
+    /// Only a complete symbol may advance the reader to the next bitstream.
+    /// Lookup hits consume bits in the current stream. Its cold tail checks
+    /// the exact absolute literal position before starting another stream.
+    pub fn prepareSymbol(self: *HuffmanLiteralCursor, decoded: usize) sequence_bit_reader.Error!void {
+        if (self.reader.available() != 0) return;
+        if (self.streams != .four or self.stream_index == self.last_stream_index or
+            decoded != self.segmentEnd()) return error.CorruptFrame;
+        const next_index = self.stream_index + 1;
+        const next = try ReverseBitReader.init(self.streams.four[next_index]);
+        if (next.available() == 0) return error.CorruptFrame;
+        self.stream_index = next_index;
+        self.reader = next;
+    }
+
+    pub fn finishRun(self: *const HuffmanLiteralCursor, decoded: usize, regenerated_size: usize) sequence_bit_reader.Error!void {
+        if (self.streams == .four) {
+            const end = if (self.stream_index == self.last_stream_index) regenerated_size else self.segmentEnd();
+            if (decoded > end or (decoded == end) != (self.reader.available() == 0))
+                return error.CorruptFrame;
         }
+        if (decoded == regenerated_size) try self.expectEnd();
+    }
+
+    fn expectEnd(self: *const HuffmanLiteralCursor) sequence_bit_reader.Error!void {
+        if (self.streams == .four) {
+            if (self.stream_index != self.last_stream_index) return error.CorruptFrame;
+            if (self.last_stream_index == 2 and !std.mem.eql(u8, self.streams.four[3], "\x01"))
+                return error.CorruptFrame;
+        }
+        try self.reader.expectEnd();
     }
 
     fn readSymbol(
         self: *HuffmanLiteralCursor,
         tree: *const StdZstdHuffmanTree,
         lookup: *const HuffmanLiteralLookup,
+        decoded: usize,
     ) Error!u8 {
         const width: u8 = @intCast(@min(@as(usize, tree.max_bit_count), self.reader.available()));
         if (width == tree.max_bit_count and width != 0) {
@@ -14474,10 +14494,8 @@ const HuffmanLiteralCursor = struct {
                 return entry.symbol;
             }
         }
-        // A valid four-stream section may end the current stream with fewer
-        // than `max_bit_count` bits. Decode that tail through the canonical
-        // tree, which also performs the stream transition when needed.
-        return try readHuffmanLiteralSymbolFromCursor(self, tree);
+        try self.prepareSymbol(decoded);
+        return readHuffmanLiteralSymbolFromCursor(self, tree);
     }
 
     /// Full-section literal decode keeps the rare stream-tail tree walk out of
@@ -14487,6 +14505,7 @@ const HuffmanLiteralCursor = struct {
         self: *HuffmanLiteralCursor,
         tree: *const StdZstdHuffmanTree,
         lookup: *const HuffmanLiteralLookup,
+        decoded: usize,
     ) Error!u8 {
         const width: u8 = @intCast(@min(@as(usize, tree.max_bit_count), self.reader.available()));
         if (width == tree.max_bit_count and width != 0) {
@@ -14496,6 +14515,7 @@ const HuffmanLiteralCursor = struct {
                 return entry.symbol;
             }
         }
+        try self.prepareSymbol(decoded);
         return readHuffmanLiteralSymbolFromCursorCold(self, tree);
     }
 
@@ -14522,37 +14542,26 @@ fn initHuffmanLiteralCursor(block: []const u8, section: anytype) Error!HuffmanLi
             .streams = .one,
             .reader = try huffmanLiteralStreamReader(block, section),
         },
-        .four => |streams| return .{
-            .streams = .{ .four = streams },
-            .last_stream_index = if ((section.regenerated_size == 6 or section.regenerated_size == 9) and
-                hasValidEmptyFourthStream(streams, section)) 2 else 3,
-            .reader = try ReverseBitReader.init(streams[0]),
+        .four => |streams| {
+            if (section.regenerated_size < 6) return error.CorruptFrame;
+            const segment_len = (section.regenerated_size + 3) / 4;
+            return .{
+                .streams = .{ .four = streams },
+                .segment_len = std.math.cast(u16, segment_len) orelse return error.CorruptFrame,
+                .last_stream_index = if (3 * segment_len == section.regenerated_size) 2 else 3,
+                .reader = try ReverseBitReader.init(streams[0]),
+            };
         },
         .none => return error.CorruptFrame,
     }
 }
 
-// For six or nine literals the first three segments consume the entire
-// regenerated section. Verify each segment and the marker-only fourth stream
-// before letting a sequential cursor finish at the third stream.
-noinline fn hasValidEmptyFourthStream(streams: [4][]const u8, section: anytype) bool {
-    if (comptime !@hasField(@TypeOf(section), "huffman_tree")) return false;
-    if (!std.mem.eql(u8, streams[3], "\x01")) return false;
-    const tree = section.huffman_tree orelse return false;
-    for (streams[0..3]) |bytes| {
-        var lane: HuffmanLiteralCursor = .{
-            .streams = .one,
-            .reader = ReverseBitReader.init(bytes) catch return false,
-        };
-        for (0..section.regenerated_size / 3) |_|
-            _ = readHuffmanLiteralSymbolFromCursor(&lane, &tree) catch return false;
-        lane.reader.expectEnd() catch return false;
-    }
-    return true;
-}
-
 test "Zstd four-stream Huffman accepts an empty fourth segment" {
     try @import("zstd/literals/empty_fourth_stream_tests.zig").check();
+}
+
+test "Zstd four-stream Huffman checks literal positions on stream boundaries" {
+    try @import("zstd/literals/four_stream_bounds_tests.zig").check(HuffmanLiteralCursor, HuffmanLiteralCursor.read);
 }
 
 fn readHuffmanLiteralSymbolFromCursor(cursor: *HuffmanLiteralCursor, huffman_tree: *const StdZstdHuffmanTree) sequence_bit_reader.Error!u8 {
@@ -14614,18 +14623,6 @@ noinline fn readHuffmanLiteralSymbolFromCursorCold(cursor: *HuffmanLiteralCursor
     return readHuffmanLiteralSymbolFromCursor(cursor, huffman_tree);
 }
 
-fn readHuffmanLiteralSymbolFromCursorWithLookup(
-    cursor: *HuffmanLiteralCursor,
-    huffman_tree: *const StdZstdHuffmanTree,
-    lookup: *const HuffmanLiteralLookup,
-) Error!u8 {
-    return try cursor.readSymbol(huffman_tree, lookup);
-}
-
-inline fn expectHuffmanLiteralCursorEnd(cursor: *HuffmanLiteralCursor) Error!void {
-    return cursor.expectEnd();
-}
-
 fn compressedLiteralOnlyBlockDecodedSize(
     block: []const u8,
     block_size_max: usize,
@@ -14659,13 +14656,9 @@ fn compressedLiteralOnlyBlockDecodedSizeWithHistoryLimit(
 fn validateSupportedLiteralSection(section: LiteralOnlySection) Error!void {
     switch (section.kind) {
         .raw, .rle => {},
-        .compressed => {
-            if (section.huffman_tree == null) return error.CorruptFrame;
-            if (section.huffman_streams == .none) return error.CorruptFrame;
-        },
-        .treeless => {
-            if (section.huffman_tree == null) return error.CorruptFrame;
-            if (section.huffman_streams == .none) return error.CorruptFrame;
+        .compressed, .treeless => {
+            if (section.huffman_tree == null or section.huffman_streams == .none) return error.CorruptFrame;
+            if (section.huffman_streams == .four and section.regenerated_size < 6) return error.CorruptFrame;
         },
     }
 }
@@ -41146,12 +41139,13 @@ test "zstd small predefined offset-FSE Huffman path matches generic decode" {
     const transition_streams = [4][]const u8{ &zero_stream, &one_stream, &zero_stream, &one_stream };
     var transition_cursor: HuffmanLiteralCursor = .{
         .streams = .{ .four = transition_streams },
+        .segment_len = 1,
         .reader = try ReverseBitReader.init(transition_streams[0]),
     };
-    try std.testing.expectEqual(@as(u8, 'a'), try readCompleteNarrowHuffmanSymbol(&transition_cursor, 1, &complete_two_symbol_lookup));
-    try std.testing.expectEqual(@as(u8, 'b'), try readCompleteNarrowHuffmanSymbol(&transition_cursor, 1, &complete_two_symbol_lookup));
-    try std.testing.expectEqual(@as(u8, 'a'), try readCompleteNarrowHuffmanSymbol(&transition_cursor, 1, &complete_two_symbol_lookup));
-    try std.testing.expectEqual(@as(u8, 'b'), try readCompleteNarrowHuffmanSymbol(&transition_cursor, 1, &complete_two_symbol_lookup));
+    try std.testing.expectEqual(@as(u8, 'a'), try readCompleteNarrowHuffmanSymbol(&transition_cursor, 1, &complete_two_symbol_lookup, 0));
+    try std.testing.expectEqual(@as(u8, 'b'), try readCompleteNarrowHuffmanSymbol(&transition_cursor, 1, &complete_two_symbol_lookup, 1));
+    try std.testing.expectEqual(@as(u8, 'a'), try readCompleteNarrowHuffmanSymbol(&transition_cursor, 1, &complete_two_symbol_lookup, 2));
+    try std.testing.expectEqual(@as(u8, 'b'), try readCompleteNarrowHuffmanSymbol(&transition_cursor, 1, &complete_two_symbol_lookup, 3));
     try transition_cursor.expectEnd();
 
     var complete_four_symbol_lookup: NarrowHuffmanLiteralLookup = undefined;
@@ -41161,7 +41155,7 @@ test "zstd small predefined offset-FSE Huffman path matches generic decode" {
         .streams = .one,
         .reader = try ReverseBitReader.init(&zero_stream),
     };
-    try std.testing.expectError(error.CorruptFrame, readCompleteNarrowHuffmanSymbol(&short_cursor, 2, &complete_four_symbol_lookup));
+    try std.testing.expectError(error.CorruptFrame, readCompleteNarrowHuffmanSymbol(&short_cursor, 2, &complete_four_symbol_lookup, 0));
 
     var literal_mutation_cases: usize = 0;
     const literal_frame_offset = first_block.payload_offset + generic_section.literal_payload_offset;
@@ -51568,7 +51562,6 @@ fn copySmallMixedHuffmanLiterals(
         decoded.*,
         dest[output_index..],
         readHuffmanLiteralSymbolFromCursorCold,
-        expectHuffmanLiteralCursorEnd,
     );
 }
 
@@ -51576,24 +51569,17 @@ inline fn readCompleteNarrowHuffmanSymbol(
     cursor: *HuffmanLiteralCursor,
     width: u4,
     lookup: *const NarrowHuffmanLiteralLookup,
+    decoded: usize,
 ) Error!u8 {
-    while (true) {
-        const available: u4 = @intCast(@min(@as(usize, width), cursor.reader.available()));
-        if (available != 0) {
-            const prefix = cursor.reader.peekBulkHuffman(available) <<
-                @intCast(NarrowHuffmanLiteralLookup.bit_width - available);
-            const entry = lookup.lookupAssumeComplete(prefix);
-            if (entry.bit_count <= available) {
-                cursor.reader.skipBulkHuffman(entry.bit_count);
-                return entry.symbol;
-            }
-        }
-        if (cursor.reader.available() != 0 or
-            cursor.streams != .four or cursor.stream_index == 3)
-            return error.CorruptFrame;
-        cursor.stream_index += 1;
-        cursor.reader = try ReverseBitReader.init(cursor.streams.four[cursor.stream_index]);
-    }
+    try cursor.prepareSymbol(decoded);
+    const available: u4 = @intCast(@min(@as(usize, width), cursor.reader.available()));
+    if (available == 0) return error.CorruptFrame;
+    const prefix = cursor.reader.peekBulkHuffman(available) <<
+        @intCast(NarrowHuffmanLiteralLookup.bit_width - available);
+    const entry = lookup.lookupAssumeComplete(prefix);
+    if (entry.bit_count > available) return error.CorruptFrame;
+    cursor.reader.skipBulkHuffman(entry.bit_count);
+    return entry.symbol;
 }
 
 fn copySmallMixedHuffmanLiteralsComplete(
@@ -51628,10 +51614,10 @@ fn copySmallMixedHuffmanLiteralsComplete(
         }
     }
     for (dest[output_index..]) |*out| {
-        out.* = try readCompleteNarrowHuffmanSymbol(cursor, width, lookup);
+        out.* = try readCompleteNarrowHuffmanSymbol(cursor, width, lookup, decoded.*);
         decoded.* += 1;
     }
-    if (decoded.* == regenerated_size) try cursor.expectEnd();
+    try cursor.finishRun(decoded.*, regenerated_size);
 }
 
 noinline fn decodePredefinedOffsetFsePredefinedHuffman(
@@ -51858,7 +51844,7 @@ inline fn decodePredefinedOffsetFsePredefinedHuffmanPreparedImpl(
             output[output_cursor.*] = entry.symbol;
             huffman_decoded += 1;
             if (builtin.is_test) test_atomic_counter.add(&test_small_mixed_single_literal_hits, 1);
-            if (huffman_decoded == section.regenerated_size) try huffman_cursor.expectEnd();
+            try huffman_cursor.finishRun(huffman_decoded, section.regenerated_size);
         } else {
             const use_reservoir = literal_len >= 16 and switch (huffman_cursor.streams) {
                 .one => true,
@@ -51895,7 +51881,6 @@ inline fn decodePredefinedOffsetFsePredefinedHuffmanPreparedImpl(
                         huffman_decoded,
                         output[output_cursor.*..][0..literal_len],
                         readHuffmanLiteralSymbolFromCursorCold,
-                        expectHuffmanLiteralCursorEnd,
                     )
                 else
                     try copySmallMixedHuffmanLiteralsComplete(
@@ -51936,7 +51921,6 @@ inline fn decodePredefinedOffsetFsePredefinedHuffmanPreparedImpl(
             huffman_decoded,
             output[output_cursor.*..][0..last_literals],
             readHuffmanLiteralSymbolFromCursorCold,
-            expectHuffmanLiteralCursorEnd,
         )
     else
         try copySmallMixedHuffmanLiteralsComplete(

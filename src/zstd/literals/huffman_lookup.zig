@@ -232,9 +232,8 @@ pub fn CompleteTable(comptime max_bits: u4) type {
 }
 
 /// Decode a contiguous literal run while borrowing the already parsed tree.
-/// The caller owns stream transitions and cold canonical fallback through the
-/// supplied callbacks; this helper only keeps the complete-table hot path
-/// compact and avoids embedding another tree copy in a decoder state object.
+/// The cursor checks stream boundaries and the caller supplies the cold
+/// canonical tree walk. Lookup hits borrow the caller's table.
 pub inline fn copyBorrowed(
     comptime ErrorSet: type,
     cursor: anytype,
@@ -245,7 +244,6 @@ pub inline fn copyBorrowed(
     literal_offset: usize,
     dest: []u8,
     comptime read_cold: anytype,
-    comptime expect_end: anytype,
 ) ErrorSet!void {
     if (literal_offset != decoded.* or literal_offset > regenerated_size or
         regenerated_size - literal_offset < dest.len) return error.CorruptFrame;
@@ -260,10 +258,11 @@ pub inline fn copyBorrowed(
                 continue;
             }
         }
+        try cursor.prepareSymbol(decoded.*);
         out.* = try read_cold(cursor, tree);
         decoded.* += 1;
     }
-    if (decoded.* == regenerated_size) try expect_end(cursor);
+    try cursor.finishRun(decoded.*, regenerated_size);
 }
 
 test "Huffman lookup expands short prefixes" {
