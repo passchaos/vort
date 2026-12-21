@@ -16,7 +16,7 @@ def verify_list(root,name):
         if not file.is_relative_to(root) or hash_file(file)!=digest:raise ValueError(path)
 verify_list(pkg,'SHA256SUMS')
 with tempfile.TemporaryDirectory() as tmp:
-    for label in ('current-source','contracts','cross','coverage','broad-clock','stack-lifetimes'):
+    for label in ('current-source','contracts','cross','coverage','broad-clock','broad-control-confirm','stack-lifetimes'):
         root=Path(tmp)/label
         root.mkdir()
         with tarfile.open(pkg/(label+'.tar.xz')) as archive:
@@ -38,6 +38,37 @@ with tempfile.TemporaryDirectory() as tmp:
             subprocess.run(['python3','-B','analyze.py'],cwd=root,check=True)
             subprocess.run(['python3','-B','report.py'],cwd=root,check=True)
             verify_list(root,'derived.sha256')
+        if label=='broad-control-confirm':
+            import statistics
+            plan=json.loads((root/'plan.json').read_text())
+            result=json.loads((root/'summary.json').read_text())
+            slots={};attempts={};count=0
+            for item in map(json.loads,(root/'raw.jsonl').read_text().splitlines()):
+                count+=1
+                key=(item['row'],item['epoch'])
+                assert key not in slots and item['order']==plan['orders'][key[1]]
+                attempts[key]=attempts.get(key,0)+1
+                assert item['attempt']==attempts[key]<=plan['attempts_per_slot']
+                sides={}
+                for role,child in item['children'].items():
+                    samples=child['samples'][2:]
+                    n=int(child['cmd'][-3]);assert len(samples)==8 and n>0
+                    dt=child['sibling_ticks'];total=sum(dt)
+                    busy=1-(dt[3]+dt[4])/total if total else None
+                    spread=max(max(r[k] for r in samples)/min(r[k] for r in samples) for k in ['vort_ns','ref_ns'])
+                    qualified=child['cpu_fraction']>=.95 and busy is not None and busy<=.01 and spread<=1.2
+                    assert busy==child['sibling_busy'] and spread==child['spread'] and qualified==child['qualified']
+                    sides[role]=(qualified,statistics.median(r['vort_ns']/n for r in samples),
+                                 statistics.geometric_mean(r['ref_ns']/r['vort_ns'] for r in samples))
+                good=all(x[0] for x in sides.values());assert item['qualified']==good
+                if good:slots[key]=(sides['B'][1]/sides['C'][1],sides['C'][2]/sides['B'][2])
+            assert len(slots)==24 and result['attempts']==count
+            for k in plan['rows']:
+                direct=[slots[k,i][0] for i in range(12)]
+                normalized=[slots[k,i][1] for i in range(12)]
+                assert direct==result['rows'][k]['direct']['ratios'] and normalized==result['rows'][k]['normalized']['ratios']
+                assert statistics.geometric_mean(direct)<.98
+            print('Replayed both independent x-ray 4 KiB nonhit regressions')
         if label=='stack-lifetimes':
             folder=root/'deferred-paired'
             raw=(folder/'raw.jsonl').read_bytes().splitlines(keepends=True)

@@ -27,6 +27,8 @@ A separate one-thread comparison covered all 12 Silesia files at 4, 16 and 64 Ki
 
 The 4 KiB x-ray level 3 single and paired inputs reached only 0.1111× and 0.1611× reference throughput. They were also the two unknown-size broad rows below 0.98× baseline (0.9696× and 0.9768×). Neither entered the terminal staging executor. Independent branch observations across 288 known/unknown calls confirmed that 45 of the 72 distinct unknown members completed the staging trial. On those single-member rows throughput averaged 1.0657× reference. The 27 others averaged 0.3547×. Per-row timing, lifecycle, file and executable hashes appear in the broad-clock archive. Coverage and separate diagnostic instruction counts appear in coverage.
 
+Both x-ray conditions stayed below the 0.98× direct control floor in a separate adjacent-process confirmation. Twelve qualified pairs per condition gave single-member throughput of 0.97253× (0.97027–0.97495×) and double-member throughput of 0.97737× (0.97444–0.97960×). The reference-normalized point estimates were 0.97004× and 0.98222×. The standalone publication of b725105d was withdrawn before its full-library compilation started. This measured source remains the comparison point for subsequent small-frame repairs. All attempts and metrics are in broad-control-confirm.tar.xz.
+
 ## Validation
 
 The Huffman preparation, FSE construction and output slot have disjoint stack lifetimes. On the 30-row resource matrix all heap traces matched. The four target stack watermarks fell by 3,080–13,544 bytes, ten rows matched, and the other sixteen rose by 112 bytes. Each watermark uses a guarded 4 MiB pthread stack in an isolated process, with two different fill bytes. Stack high-water and glibc usable heap bytes exclude RSS.
