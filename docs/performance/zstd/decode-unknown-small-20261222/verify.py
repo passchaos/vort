@@ -8,7 +8,8 @@ import tarfile
 import tempfile
 
 pkg = Path(__file__).resolve().parent
-archives = ("preflight", "sole-contracts", "sole-cross", "count-contracts", "count-timing")
+archives = ("preflight", "sole-contracts", "sole-cross", "count-contracts", "count-timing",
+            "before-call-site-guard", "call-site-screen", "current-source", "current-contracts", "current-cross")
 with tempfile.TemporaryDirectory() as tmp:
     for label in archives:
         dest = Path(tmp) / label
@@ -26,7 +27,8 @@ with tempfile.TemporaryDirectory() as tmp:
             path = (dest / name).resolve()
             if not path.is_relative_to(dest) or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
                 raise ValueError(name)
-        if label in ("sole-contracts", "count-contracts", "count-timing"):
+        if label in ("sole-contracts", "count-contracts", "count-timing", "before-call-site-guard",
+                     "current-source", "current-contracts", "current-cross"):
             subprocess.run([sys.executable, "-B", "verify.py"], cwd=dest, check=True)
         if label == "sole-cross":
             report = json.loads((dest / "summary.json").read_text())
