@@ -14,8 +14,7 @@ pub inline fn execute(
     output: []u8,
     written: *usize,
     frame_output_start: usize,
-    frame_state: *Codec.FrameState,
-    continuation: Codec.Continuation,
+    next_block_offsets: ?*[3]usize,
     state: *Codec.State,
     comptime allow_wildcopy: bool,
 ) Codec.DecodeError!void {
@@ -169,5 +168,5 @@ pub inline fn execute(
     state.ml_state = ml_state;
     state.of_state = of_state;
     state.repeated_offsets = repeated_offsets;
-    if (continuation.retainsState()) frame_state.repeated_offsets = repeated_offsets;
+    if (next_block_offsets) |dest| dest.* = repeated_offsets;
 }

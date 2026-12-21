@@ -13409,6 +13409,21 @@ fn dictionaryForNativeFrame(frame: []const u8, dictionary_set: NativeDictionaryS
     return dictionary_set.find(header.dictionary_id) orelse error.NeedDictionary;
 }
 
+const terminal_staging = @import("zstd/frame/terminal_staging.zig");
+const TerminalStagingCodec = struct {
+    pub const Dense = DenseSequenceCodec;
+    pub const Tree = StdZstdHuffmanTree;
+    pub const Spec = SequenceModeSpec;
+    pub const literal_capacity = split_huffman_literal_capacity;
+    pub const initial_offsets = initial_repeated_offsets;
+    pub const parseLiterals = parseLiteralsSectionWithPreviousTree;
+    pub const decodeLiterals = decodeLargeFourStreamHuffman;
+    pub const parseModes = parseSequenceModeSpecInto;
+    pub const allFse = allCompressedFse;
+    pub const expectEnd = expectConsumedBlock;
+    pub const initSequences = initSequenceDecodeState;
+};
+
 fn decodeRawOrRleZstandardFrameInto(
     allocator: std.mem.Allocator,
     out: *std.ArrayList(u8),
@@ -13419,6 +13434,24 @@ fn decodeRawOrRleZstandardFrameInto(
 ) Error!void {
     const header = try parseRawOrRleFrameHeaderWithOptions(frame, offset, true);
     const dictionary_history = try validateNativeDictionary(header, dictionary);
+    if (builtin.cpu.arch == .x86_64 and dictionary == null and header.content_size == null and
+        try terminal_staging.tryAppend(TerminalStagingCodec, allocator, out, frame, offset, header, ignore_content_checksum))
+        return;
+    return decodeParsedOwnedMember(allocator, out, frame, offset, dictionary, ignore_content_checksum, header, dictionary_history);
+}
+
+// The usual member workspace is needed only after the bounded terminal
+// decoder declines. Keep it out of that decoder's peak stack.
+noinline fn decodeParsedOwnedMember(
+    allocator: std.mem.Allocator,
+    out: *std.ArrayList(u8),
+    frame: []const u8,
+    offset: *usize,
+    dictionary: ?NativeDictionary,
+    ignore_content_checksum: bool,
+    header: RawOrRleFrameHeader,
+    dictionary_history: []const u8,
+) Error!void {
     const frame_out_start = out.items.len;
     const member_size = if (header.content_size) |size| try checkedU64ToUsize(size) else null;
     if (member_size) |size| try out.ensureUnusedCapacity(allocator, size);
@@ -13491,6 +13524,10 @@ test "Zstd frame block size limit and reserved block decode contracts" {
 
 test "Zstd frame block size limit and sized sole block contracts" {
     try @import("zstd/frame/reserved_block_tests.zig").sizedSoleBlock(@This());
+}
+
+test "Zstd frame block size limit and staged terminal decode" {
+    try @import("zstd/frame/terminal_staging_tests.zig").check(TerminalStagingCodec);
 }
 
 fn decodeRawOrRleZstandardFrameIntoBuffer(
@@ -17900,8 +17937,6 @@ noinline fn tryDecodeAllFseSplitDenseHuffmanSequencesPortable(
 const DenseSequenceCodec = struct {
     pub const DecodeError = Error;
     pub const State = SequenceDecodeState;
-    pub const FrameState = SequenceFrameState;
-    pub const Continuation = sequence_continuation.Context;
     pub const entryUnchecked = SequenceFseTable.entryUnchecked;
     pub const readUngrouped = readUngroupedSequenceFields;
     pub const resolveOffset = resolveSequenceOffset;
@@ -17941,8 +17976,7 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
         output,
         written,
         frame_output_start,
-        frame_state,
-        continuation,
+        if (continuation.retainsState()) &frame_state.repeated_offsets else null,
         state,
         allow_wildcopy,
     );
@@ -41664,7 +41698,7 @@ test "zstd split Huffman all-FSE path matches generic decode" {
         &dense_specialized_written,
         0,
         &dense_specialized_frame_state,
-        .terminal,
+        .followed_by_block,
         &dense_specialized_state,
         false,
     ));
@@ -41674,6 +41708,7 @@ test "zstd split Huffman all-FSE path matches generic decode" {
     try std.testing.expectEqual(dense_state.ml_state, dense_specialized_state.ml_state);
     try std.testing.expectEqual(dense_state.of_state, dense_specialized_state.of_state);
     try std.testing.expectEqual(dense_state.repeated_offsets, dense_specialized_state.repeated_offsets);
+    try std.testing.expectEqual(dense_state.repeated_offsets, dense_specialized_frame_state.repeated_offsets);
     try std.testing.expectEqualSlices(u8, dense_output, dense_specialized_output);
 
     const wide_output = try std.testing.allocator.alloc(u8, output_len);
