@@ -1397,6 +1397,7 @@ pub const encodeFrameIntoSliceWithLevelAndOptionsAndPrefix = prefix_facade.level
 const formatted_decode = @import("zstd/frame/formatted_decode.zig");
 const decode_budget = @import("zstd/decode/budget.zig");
 const decode_operation = @import("zstd/decode/operation.zig");
+const huffman_count = @import("zstd/literals/huffman_count.zig");
 const huffman_lookup = @import("zstd/literals/huffman_lookup.zig");
 const huffman_reservoir = @import("zstd/literals/huffman_reservoir.zig");
 const huffman_x2_abi = @import("zstd/literals/huffman_x2_abi.zig");
@@ -14390,6 +14391,18 @@ inline fn copyLiteralsFromHuffmanStateFast(
 
 fn validateHuffmanLiteralsConsumed(block: []const u8, section: LiteralOnlySection) Error!void {
     if (section.kind != .compressed and section.kind != .treeless) return;
+    if (builtin.cpu.arch == .x86_64 and huffman_count.tryCount(&section, finishHuffmanCount)) return;
+    return validateHuffmanLiteralsScalar(block, section);
+}
+
+fn finishHuffmanCount(reader: ReverseBitReader, tree: *const StdZstdHuffmanTree, remaining: usize) bool {
+    var cursor: HuffmanLiteralCursor = .{ .streams = .one, .reader = reader };
+    for (0..remaining) |_| _ = readHuffmanLiteralSymbolFromCursorCold(&cursor, tree) catch return false;
+    cursor.reader.expectEnd() catch return false;
+    return true;
+}
+
+fn validateHuffmanLiteralsScalar(block: []const u8, section: LiteralOnlySection) Error!void {
     const huffman_tree = section.huffman_tree orelse return error.CorruptFrame;
     var cursor = try initHuffmanLiteralCursor(block, section);
     const lookup = HuffmanLiteralLookup.build(&huffman_tree);
@@ -14397,6 +14410,15 @@ fn validateHuffmanLiteralsConsumed(block: []const u8, section: LiteralOnlySectio
         _ = try cursor.readSymbol(&huffman_tree, &lookup);
     }
     try cursor.expectEnd();
+}
+
+test "Zstd four-stream Huffman preflight matches the checked cursor" {
+    try @import("zstd/literals/huffman_count_tests.zig").check(struct {
+        pub const Section = LiteralOnlySection;
+        pub const finishTail = finishHuffmanCount;
+        pub const scalar = validateHuffmanLiteralsScalar;
+        pub const validate = validateHuffmanLiteralsConsumed;
+    });
 }
 
 fn huffmanLiteralStreamReader(block: []const u8, section: anytype) Error!ReverseBitReader {
