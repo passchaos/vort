@@ -52,7 +52,7 @@ inline fn stagePayload(comptime Codec: type, allocator: std.mem.Allocator, out: 
         }
     }
     if (limit > small_capacity) return false;
-    return appendOutput(Codec, .ordinary, small_capacity, allocator, out, payload, limit);
+    return appendSmallOutput(Codec, .ordinary, small_capacity, allocator, out, payload, limit);
 }
 
 const HeaderKind = enum { dense, mixed, other };
@@ -82,7 +82,7 @@ test "Zstd staged terminal decode short header admission" {
 }
 
 const Preparation = enum { dense, short_dense, mixed };
-const Executor = enum { dense, mixed, ordinary };
+const Executor = enum { mixed, ordinary };
 const Literals = struct {
     count: usize,
     sequences: usize,
@@ -139,17 +139,21 @@ noinline fn decodeSequences(
     Codec.expectEnd(offset, payload.len) catch return false;
     const reader = Reader.init(payload[spec.bitstream_offset..]) catch return false;
     var state = Codec.initSequences(&spec, section.sequences, reader, Codec.initial_offsets) catch return false;
-    const prepared = .{ .literals = literals, .count = section.count, .state = &state };
-    if (prep == .mixed) return appendOutput(Codec, .mixed, small_capacity, allocator, out, prepared, limit);
-    if (limit <= small_capacity) return appendOutput(Codec, .dense, small_capacity, allocator, out, prepared, limit);
-    if (prep == .short_dense and limit <= 16 * 1024) return appendOutput(Codec, .dense, 16 * 1024, allocator, out, prepared, limit);
-    return appendOutput(Codec, .dense, large_capacity, allocator, out, prepared, limit);
+    if (prep == .mixed) {
+        const prepared = .{ .literals = literals, .count = section.count, .state = &state };
+        return appendSmallOutput(Codec, .mixed, small_capacity, allocator, out, prepared, limit);
+    }
+    if (limit <= small_capacity)
+        return appendOutput(Codec, small_capacity, allocator, out, section.count, literals, &state, limit);
+    if (prep == .short_dense and limit <= 16 * 1024)
+        return appendOutput(Codec, 16 * 1024, allocator, out, section.count, literals, &state, limit);
+    return appendOutput(Codec, large_capacity, allocator, out, section.count, literals, &state, limit);
 }
 
 // Each executor and capacity gets its own stack frame. The ordinary executor
 // takes a compressed payload; split executors take decoded literals and FSE
 // state. All three publish only after complete decoding into the wire bound.
-noinline fn appendOutput(
+noinline fn appendSmallOutput(
     comptime Codec: type,
     comptime executor: Executor,
     comptime capacity: usize,
@@ -164,8 +168,25 @@ noinline fn appendOutput(
     switch (executor) {
         .ordinary => Codec.decodeFresh(input, dest, &written) catch return false,
         .mixed => Codec.executeLiterals(input.literals[0..input.count], dest, &written, 0, input.state) catch return false,
-        .dense => dense.execute(Codec.Dense, input.literals, input.count, dest, &written, 0, null, input.state, true) catch return false,
     }
     try out.appendSlice(allocator, dest[0..written]);
+    return true;
+}
+
+// Keep the dense kernel ABI identical across long and admitted short blocks.
+noinline fn appendOutput(
+    comptime Codec: type,
+    comptime capacity: usize,
+    allocator: std.mem.Allocator,
+    out: *std.ArrayList(u8),
+    literal_count: usize,
+    literals: *[Codec.literal_capacity + 16]u8,
+    state: *Codec.Dense.State,
+    limit: usize,
+) Codec.Dense.DecodeError!bool {
+    var buffer: [capacity]u8 = undefined;
+    var written: usize = 0;
+    dense.execute(Codec.Dense, literals, literal_count, buffer[0..limit], &written, 0, null, state, true) catch return false;
+    try out.appendSlice(allocator, buffer[0..written]);
     return true;
 }
