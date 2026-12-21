@@ -14348,13 +14348,14 @@ fn huffmanLiteralStreamReader(block: []const u8, section: anytype) Error!Reverse
 
 const HuffmanLiteralCursor = struct {
     streams: HuffmanLiteralStreams,
-    stream_index: usize = 0,
+    stream_index: u2 = 0,
+    last_stream_index: u2 = 3,
     reader: ReverseBitReader,
 
     fn read(self: *HuffmanLiteralCursor, bit_count: u4) sequence_bit_reader.Error!usize {
         return self.reader.read(bit_count) catch |err| switch (err) {
             error.TruncatedFrame => {
-                if (self.streams == .four and self.stream_index < 3) {
+                if (self.streams == .four and self.stream_index < self.last_stream_index) {
                     self.stream_index += 1;
                     self.reader = try ReverseBitReader.init(self.streams.four[self.stream_index]);
                     return self.reader.read(bit_count) catch |next_err| switch (next_err) {
@@ -14372,7 +14373,7 @@ const HuffmanLiteralCursor = struct {
         switch (self.streams) {
             .one => try self.reader.expectEnd(),
             .four => {
-                if (self.stream_index != 3) return error.CorruptFrame;
+                if (self.stream_index != self.last_stream_index) return error.CorruptFrame;
                 try self.reader.expectEnd();
             },
             .none => return error.CorruptFrame,
@@ -14442,10 +14443,35 @@ fn initHuffmanLiteralCursor(block: []const u8, section: anytype) Error!HuffmanLi
         },
         .four => |streams| return .{
             .streams = .{ .four = streams },
+            .last_stream_index = if ((section.regenerated_size == 6 or section.regenerated_size == 9) and
+                hasValidEmptyFourthStream(streams, section)) 2 else 3,
             .reader = try ReverseBitReader.init(streams[0]),
         },
         .none => return error.CorruptFrame,
     }
+}
+
+// For six or nine literals the first three segments consume the entire
+// regenerated section. Verify each segment and the marker-only fourth stream
+// before letting a sequential cursor finish at the third stream.
+noinline fn hasValidEmptyFourthStream(streams: [4][]const u8, section: anytype) bool {
+    if (comptime !@hasField(@TypeOf(section), "huffman_tree")) return false;
+    if (!std.mem.eql(u8, streams[3], "\x01")) return false;
+    const tree = section.huffman_tree orelse return false;
+    for (streams[0..3]) |bytes| {
+        var lane: HuffmanLiteralCursor = .{
+            .streams = .one,
+            .reader = ReverseBitReader.init(bytes) catch return false,
+        };
+        for (0..section.regenerated_size / 3) |_|
+            _ = readHuffmanLiteralSymbolFromCursor(&lane, &tree) catch return false;
+        lane.reader.expectEnd() catch return false;
+    }
+    return true;
+}
+
+test "Zstd four-stream Huffman accepts an empty fourth segment" {
+    try @import("zstd/literals/empty_fourth_stream_tests.zig").check();
 }
 
 fn readHuffmanLiteralSymbolFromCursor(cursor: *HuffmanLiteralCursor, huffman_tree: *const StdZstdHuffmanTree) sequence_bit_reader.Error!u8 {
@@ -51392,6 +51418,10 @@ inline fn tryDecodeSmallPredefinedOffsetFseFrameImpl(frame: []const u8, output: 
         .sequence_payload_offset = literal_offset,
         .huffman_width = decoded_huffman.max_bit_count,
     };
+    // The canonical-tree path checks the three nonempty segment boundaries
+    // before accepting an empty fourth segment.
+    if ((section.regenerated_size == 6 or section.regenerated_size == 9) and
+        section.huffman_streams == .four and std.mem.eql(u8, section.huffman_streams.four[3], "\x01")) return null;
     if (section.regenerated_size > header.block_size_max or
         section.sequence_count < 2 or section.sequence_count > 256 or
         section.sequence_payload_offset >= block.len or
