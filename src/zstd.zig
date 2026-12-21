@@ -6376,16 +6376,26 @@ fn decodeRawOrRleFrameAllocWithDictionaryInternal(
 ) Error![]u8 {
     if (dictionary == null) {
         if (known_size_frame.plan(frame)) |plan| {
-            const output = try allocator.alloc(u8, plan.content_size);
-            errdefer allocator.free(output);
-            const written = decodeFrameInto(frame, output) catch |err| switch (err) {
-                error.OutputTooSmall => return error.SizeMismatch,
-                else => return err,
-            };
-            if (written != output.len) return error.SizeMismatch;
-            return output;
+            return decodeKnownMemberAlloc(allocator, frame, plan.content_size);
         }
     }
+    return decodeMembersAlloc(allocator, frame, dictionary);
+}
+
+// Keep the two owned decoding paths in separate stack frames. A single known
+// member only needs the caller-buffer decoder's workspace.
+noinline fn decodeKnownMemberAlloc(allocator: std.mem.Allocator, frame: []const u8, size: usize) Error![]u8 {
+    const output = try allocator.alloc(u8, size);
+    errdefer allocator.free(output);
+    const written = decodeFrameInto(frame, output) catch |err| switch (err) {
+        error.OutputTooSmall => return error.SizeMismatch,
+        else => return err,
+    };
+    if (written != output.len) return error.SizeMismatch;
+    return output;
+}
+
+noinline fn decodeMembersAlloc(allocator: std.mem.Allocator, frame: []const u8, dictionary: ?NativeDictionary) Error![]u8 {
     var out: std.ArrayList(u8) = .empty;
     errdefer out.deinit(allocator);
 
