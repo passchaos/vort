@@ -1,0 +1,71 @@
+{
+  "base": "a0bdcce1af718877d7d7d062218f7d2683dcfc3c",
+  "candidate": "53f1af5abe40a480f7329125a2204cc43d8e317f",
+  "tree": "fe6747d5f25bd34e69af909e78ac6bce2a25857d",
+  "source_patch_sha256": "2b5e0b185f71e15d1d7c729422abaf4dedad8ebfbbf26682c2a7e4b0f34aa0d2",
+  "source_sha256": "e338dc55e42eab2a997a1fa78d722ae89dd2da844f05f7a18642f45f035ffb90",
+  "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           39 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  16\nOn-line CPU(s) list:                     0-15\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz\nCPU family:                              6\nModel:                                   165\nThread(s) per core:                      2\nCore(s) per socket:                      8\nSocket(s):                               1\nStepping:                                5\nCPU max MHz:                             5100.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                7599.80\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid mpx rdseed adx smap clflushopt intel_pt xsaveopt xsavec xgetbv1 xsaves dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp vnmi pku ospke md_clear flush_l1d arch_capabilities ibpb_exit_to_user\nVirtualization:                          VT-x\nL1d cache:                               256 KiB (8 instances)\nL1i cache:                               256 KiB (8 instances)\nL2 cache:                                2 MiB (8 instances)\nL3 cache:                                16 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-15\nVulnerability Gather data sampling:      Mitigation; Microcode\nVulnerability Indirect target selection: Mitigation; Aligned branch/return thunks\nVulnerability Itlb multihit:             KVM: Mitigation: VMX disabled\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT vulnerable\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Mitigation; Enhanced IBRS\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop\nVulnerability Srbds:                     Mitigation; Microcode\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace\n",
+  "kernel": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "zig": "0.16.0",
+  "compiler": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0",
+  "build_mode": "ReleaseFast",
+  "target": "x86_64-linux-gnu",
+  "target_cpu": "skylake+pku+sgx",
+  "governor": "powersave",
+  "clocksource": "tsc",
+  "reference_commit": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+  "reference_version": "1.6.0",
+  "reference_sha256": "8e36d14e2cae38855a61a5ffdbd645d3bf24ec5c6e29ea7216ec3e112c676e2b",
+  "reference_path": "/home/passchaos/project-z/vort-reference-zstd-default-asm-20261215/lib/libzstd.so.1.6.0",
+  "core": 6,
+  "smt_peer": 14,
+  "coordinator": 0,
+  "threads": 1,
+  "host_scope": "shared development host; windows qualified using observed host activity; OS and independent builds subject to scheduling changes",
+  "binary_sha256": {
+    "base.so": "0803a3eb4083771cb7137b5bc452c611c4124d7f36b6e89407e1e8c2c7de11ac",
+    "candidate.so": "6d716fe802b5f9f76f265761e71c8f18ff2b9babd5d88388f94f01c9cf88873b",
+    "huffman.o": "b49f3f99e69f7a49f7295bab2038313241d7871ef72c6e0813476c4cec9f286d",
+    "probe": "1b866e6df34b77c7bf084fc9960e3e9e995cab67b8663d236b6f07731ca0302d",
+    "trace.so": "484685334cbfe86ae47b2bc8bc3007037550cd8820e63e86b3a7c4695e9e2eca",
+    "confirm/triplet": "1e06d3d46553aa5f0a9128d83159352882350984b0a82ee8c7c8b0a07365c9aa",
+    "stack/measure": "dc916f91384805921b59ccaaa4b8aff1e4be58e3345082252804f6d347b30486"
+  },
+  "whole_bytes_cases": 432,
+  "contract_cases": 1168,
+  "static_bridge_layout": {
+    "base": {
+      "text_bytes": 262742,
+      "symbols": {
+        "vort_concat_alloc": {
+          "symbol_bytes": 14757,
+          "stack_subtraction": 56168,
+          "prologue": "\n/dev/shm/vort-zstd-reserved-release-zaUUkQIB/base.so:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000147120 <vort_concat_alloc>:\n  147120:\t55                   \tpush   %rbp\n  147121:\t48 89 e5             \tmov    %rsp,%rbp\n  147124:\t41 57                \tpush   %r15\n  147126:\t41 56                \tpush   %r14\n  147128:\t41 55                \tpush   %r13\n  14712a:\t41 54                \tpush   %r12\n  14712c:\t53                   \tpush   %rbx\n  14712d:\t48 81 ec 68 db 00 00 \tsub    $0xdb68,%rsp\n  147134:\t48 89 95 d8 fc ff ff \tmov    %rdx,-0x328(%rbp)\n  14713b:\t49 89 f5             \tmov    %rsi,%r13\n  14713e:\t48 83 fe 06          \tcmp    $0x6,%rsi\n  147142:\t48 89 7d a8          \tmov    %rdi,-0x58(%rbp)\n  147146:\t48 89 b5 40 ff ff ff \tmov    %rsi,-0xc0(%rbp)\n  14714d:\t73 42                \tjae    147191 <vort_concat_alloc+0x71>\n  14714f:\t48 c7 85 38 ff ff ff \tmovq   $0x0,-0xc8(%rbp)\n  147156:\t00 00 00 00 \n  14715a:\t4d 85 ed             \ttest   %r13,%r13\n  14715d:\t0f 85 84 00 00 00    \tjne    1471e7 <vort_concat_alloc+0xc7>\n  147163:\t41 bf 01 00 00 00    \tmov    $0x1,%r15d\n  147169:\t41 b6 01             \tmov    $0x1,%r14b\n  14716c:\tb1 01                \tmov    $0x1,%cl\n  14716e:\t45 31 e4             \txor    %r12d,%r12d\n  147171:\t4c 89 f8             \tmov    %r15,%rax\n  147174:\t31 d2                \txor    %edx,%edx\n  147176:\t48 85 c0             \ttest   %rax,%rax\n  147179:\t0f 84 12 16 00 00    \tje     148791 <vort_concat_alloc+0x1671>\n  14717f:\t49                   \trex.WB\n"
+        }
+      }
+    },
+    "candidate": {
+      "text_bytes": 263286,
+      "symbols": {
+        "vort_concat_alloc": {
+          "symbol_bytes": 532,
+          "stack_subtraction": 24,
+          "prologue": "\n/dev/shm/vort-zstd-reserved-release-zaUUkQIB/candidate.so:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000147320 <vort_concat_alloc>:\n  147320:\t55                   \tpush   %rbp\n  147321:\t48 89 e5             \tmov    %rsp,%rbp\n  147324:\t41 57                \tpush   %r15\n  147326:\t41 56                \tpush   %r14\n  147328:\t41 55                \tpush   %r13\n  14732a:\t41 54                \tpush   %r12\n  14732c:\t53                   \tpush   %rbx\n  14732d:\t48 83 ec 18          \tsub    $0x18,%rsp\n  147331:\t48 89 d3             \tmov    %rdx,%rbx\n  147334:\t48 89 f2             \tmov    %rsi,%rdx\n  147337:\t48 89 fe             \tmov    %rdi,%rsi\n  14733a:\t48 83 fa 06          \tcmp    $0x6,%rdx\n  14733e:\t72 3e                \tjb     14737e <vort_concat_alloc+0x5e>\n  147340:\t81 3e 28 b5 2f fd    \tcmpl   $0xfd2fb528,(%rsi)\n  147346:\t75 36                \tjne    14737e <vort_concat_alloc+0x5e>\n  147348:\t0f b6 46 04          \tmovzbl 0x4(%rsi),%eax\n  14734c:\ta8 0b                \ttest   $0xb,%al\n  14734e:\t75 2e                \tjne    14737e <vort_concat_alloc+0x5e>\n  147350:\t3c 20                \tcmp    $0x20,%al\n  147352:\t72 2a                \tjb     14737e <vort_concat_alloc+0x5e>\n  147354:\t41 89 c0             \tmov    %eax,%r8d\n  147357:\t41 c1 e8 06          \tshr    $0x6,%r8d\n  14735b:\t89 c1                \tmov    %eax,%ecx\n  14735d:\t80 e1 20             \tand    $0x20,%cl\n  147360:\t31 ff                \txor    %edi,%edi\n  147362:\t80 f9 01             \tcmp    $0x1,%cl\n  147365:\t48 83 d7 05          \tadc    $0x5,%rdi\n  147369:\tb9 01 00 00 00       \tmov    $0x1,%ecx\n  14736e:\tc4 62 b9 f7 c9       \tshlx   %r8,%rcx,%r9\n  147373:\t48 89 d1             \tmov    %rdx,%rcx\n  147376:\t48 29 f9             \tsub    %rdi,%rcx\n  147379:\t4c 39 c9             \tcmp    %r9,%rcx\n  14737c:\t73 1f                \tjae    14739d <vort_concat_alloc+0x7d>\n  14737e:\t4c                   \trex.WR\n  14737f:\t8d                   \t.byte 0x8d\n"
+        },
+        "zstd.decodeKnownMemberAlloc": {
+          "symbol_bytes": 2407,
+          "stack_subtraction": 27368,
+          "prologue": "\n/dev/shm/vort-zstd-reserved-release-zaUUkQIB/candidate.so:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000183390 <zstd.decodeKnownMemberAlloc>:\n  183390:\t55                   \tpush   %rbp\n  183391:\t48 89 e5             \tmov    %rsp,%rbp\n  183394:\t41 57                \tpush   %r15\n  183396:\t41 56                \tpush   %r14\n  183398:\t41 55                \tpush   %r13\n  18339a:\t41 54                \tpush   %r12\n  18339c:\t53                   \tpush   %rbx\n  18339d:\t48 81 ec e8 6a 00 00 \tsub    $0x6ae8,%rsp\n  1833a4:\t49 89 fc             \tmov    %rdi,%r12\n  1833a7:\t31 c0                \txor    %eax,%eax\n  1833a9:\t84 c0                \ttest   %al,%al\n  1833ab:\t74 0d                \tje     1833ba <zstd.decodeKnownMemberAlloc+0x2a>\n  1833ad:\t66 41 c7 44 24 10 20 \tmovw   $0x20,0x10(%r12)\n  1833b4:\t00 \n  1833b5:\te9 45 08 00 00       \tjmp    183bff <zstd.decodeKnownMemberAlloc+0x86f>\n  1833ba:\t49 89 cd             \tmov    %rcx,%r13\n  1833bd:\t48 85 c9             \ttest   %rcx,%rcx\n  1833c0:\t48 89 75 c0          \tmov    %rsi,-0x40(%rbp)\n  1833c4:\t48 89 55 c8          \tmov    %rdx,-0x38(%rbp)\n  1833c8:\t74 7f                \tje     183449 <zstd.decodeKnownMemberAlloc+0xb9>\n  1833ca:\t49 83 fd 11          \tcmp    $0x11,%r13\n  1833ce:\tbf 10 00 00 00       \tmov    $0x10,%edi\n  1833d3:\t49 0f 43 fd          \tcmovae %r13,%rdi\n  1833d7:\te8 64 bd 01 00       \tcall   19f140 <malloc@plt>\n  1833dc:\t48 8b 55 c8          \tmov    -0x38(%rbp),%rdx\n  1833e0:\t48 8b 75 c0          \tmov    -0x40(%rbp),%rsi\n  1833e4:\t48 85 c0             \ttest   %rax,%rax\n  1833e7:\t74 c4                \tje     1833ad <zstd.decodeKnownMemberAlloc+0x1d>\n  1833e9:\t49 89 c6             \tmov    %rax,%r14\n  1833ec:\t49                   \trex.WB\n  1833ed:\t81                   \t.byte 0x81\n  1833ee:\tfd                   \tstd    \n  1833ef:\tff                   \t.byte 0xff\n"
+        },
+        "zstd.decodeMembersAlloc": {
+          "symbol_bytes": 6366,
+          "stack_subtraction": 55688,
+          "prologue": "\n/dev/shm/vort-zstd-reserved-release-zaUUkQIB/candidate.so:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000147540 <zstd.decodeMembersAlloc>:\n  147540:\t55                   \tpush   %rbp\n  147541:\t48 89 e5             \tmov    %rsp,%rbp\n  147544:\t41 57                \tpush   %r15\n  147546:\t41 56                \tpush   %r14\n  147548:\t41 55                \tpush   %r13\n  14754a:\t41 54                \tpush   %r12\n  14754c:\t53                   \tpush   %rbx\n  14754d:\t48 81 ec 88 d9 00 00 \tsub    $0xd988,%rsp\n  147554:\t48 89 7d 80          \tmov    %rdi,-0x80(%rbp)\n  147558:\t48 c7 45 90 00 00 00 \tmovq   $0x0,-0x70(%rbp)\n  14755f:\t00 \n  147560:\tb1 01                \tmov    $0x1,%cl\n  147562:\t48 85 d2             \ttest   %rdx,%rdx\n  147565:\t0f 84 e1 15 00 00    \tje     148b4c <zstd.decodeMembersAlloc+0x160c>\n  14756b:\t49 89 d7             \tmov    %rdx,%r15\n  14756e:\t49 89 f5             \tmov    %rsi,%r13\n  147571:\t4c 8d a5 c0 26 ff ff \tlea    -0xd940(%rbp),%r12\n  147578:\t31 f6                \txor    %esi,%esi\n  14757a:\t41 b8 01 00 00 00    \tmov    $0x1,%r8d\n  147580:\t45 31 db             \txor    %r11d,%r11d\n  147583:\t45 31 f6             \txor    %r14d,%r14d\n  147586:\t48 89 95 18 ff ff ff \tmov    %rdx,-0xe8(%rbp)\n  14758d:\t4c 89 ad 78 ff ff ff \tmov    %r13,-0x88(%rbp)\n  147594:\t66 66 66 2e 0f 1f 84 \tdata16 data16 cs nopw 0x0(%rax,%rax,1)\n  14759b:\t00 00 00 00 00 \n"
+        }
+      }
+    }
+  },
+  "adjacent_process_core": 5,
+  "adjacent_process_peer": 13,
+  "topology": "6,14"
+}
