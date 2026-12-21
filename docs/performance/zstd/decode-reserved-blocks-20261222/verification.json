@@ -1,0 +1,74 @@
+{
+  "source": "53f1af5abe40a480f7329125a2204cc43d8e317f",
+  "src_tree": "fe6747d5f25bd34e69af909e78ac6bce2a25857d",
+  "begin": 1797879006974438672,
+  "local_initial_entries": 0,
+  "global_initial_entries": 0,
+  "local_cache": "/home/passchaos/project-z/.vort-zstd-verified-53f1af5a-wj3y235d",
+  "global_cache": "/dev/shm/vort-zstd-reserved-release-zaUUkQIB/clean-global",
+  "command": [
+    "taskset",
+    "-c",
+    "0-4,7-12,15",
+    "zig",
+    "build",
+    "--cache-dir",
+    "/home/passchaos/project-z/.vort-zstd-verified-53f1af5a-wj3y235d",
+    "--global-cache-dir",
+    "/dev/shm/vort-zstd-reserved-release-zaUUkQIB/clean-global",
+    "--prefix",
+    "/dev/shm/vort-zstd-reserved-release-zaUUkQIB/verified-install",
+    "-j8",
+    "test",
+    "check",
+    "check-wasm",
+    "-Doptimize=ReleaseSafe",
+    "--summary",
+    "all",
+    "--verbose"
+  ],
+  "exit_code": 0,
+  "end": 1797892510885945487,
+  "summary": "Build Summary: 573/573 steps succeeded; 6558/6560 tests passed (2 skipped)",
+  "root_run_summary": "+- run test vort-tests 6295 pass, 2 skip (6297 total) 32m MaxRSS:265M",
+  "root_artifact": "/home/passchaos/project-z/.vort-zstd-verified-53f1af5a-wj3y235d/o/3824314182b5fefeeebcb49ce32e7c3e/vort-tests",
+  "executable_sha256": "711989bfb0aa0c641e5a5981b6f44e357da22cc9e25404636887544d8b86cac6",
+  "executable_bytes": 474749600,
+  "checked_test_names": [
+    "Generic bulk counting preserves size, history and repeat tables",
+    "Zstd four-stream Huffman accepts an empty fourth segment",
+    "Zstd frame block size limit and reserved block decode contracts",
+    "Zstd dense short pair executor respects caller output capacity"
+  ],
+  "root_compile_commands": [
+    "/home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig test /home/passchaos/project-z/.vort-zstd-verified-53f1af5a-wj3y235d/o/cee0eb16a8535f7964c7dcc97f70a69d/vort-br-record-optimal.o /home/passchaos/project-z/.vort-zstd-verified-53f1af5a-wj3y235d/o/5bfa0de1933f9816015dd36800e1c845/vort-zstd-huffman-x2.o /home/passchaos/project-z/.vort-zstd-verified-53f1af5a-wj3y235d/o/1c3137b0e36a781bc2dc30da8759b639/vort-crc32-pclmul.o /home/passchaos/project-z/.vort-zstd-verified-53f1af5a-wj3y235d/o/7c1b7113e0bd86df3a48525a791d058b/vort-crc32c-sse42.o -OReleaseSafe -I /home/passchaos/project-z/.vort-zstd-verified-53f1af5a-wj3y235d/o/2fb5824d4233e9fe32370ab196a5b16d -I /home/passchaos/project-z/.vort-zstd-verified-53f1af5a-wj3y235d/o/2fb5824d4233e9fe32370ab196a5b16d -I /home/passchaos/project-z/.vort-zstd-verified-53f1af5a-wj3y235d/o/2fb5824d4233e9fe32370ab196a5b16d -I /home/passchaos/project-z/.vort-zstd-verified-53f1af5a-wj3y235d/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mroot=/home/passchaos/project-z/vort-zstd-reserved-block-20261222/src/root.zig -OReleaseSafe -Mvail_archive_crypto=/home/passchaos/project-z/vail/archive_crypto/src/root.zig --cache-dir /home/passchaos/project-z/.vort-zstd-verified-53f1af5a-wj3y235d --global-cache-dir /dev/shm/vort-zstd-reserved-release-zaUUkQIB/clean-global --name vort-tests --zig-lib-dir /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib/ --listen=-"
+  ],
+  "log_sha256": "25c1274bb782f6b4becd2c957d233f6baa2ba37c2dd5c3fe5198f1f9001ed38b",
+  "cross_tests": {
+    "x86-linux": {
+      "exit_code": 0,
+      "tests": 15,
+      "artifact_sha256": "dae2b24ecd95d59dfb8f0c80a3701c3b45b8cb2e44ba347a8e076319eefa1f27"
+    },
+    "wasm32-wasi": {
+      "exit_code": 0,
+      "tests": 15,
+      "artifact_sha256": "b2e03b2c6454d33ba8c7654bd928c66021ac200a3e74e2f63865cea2cfbf7c4f"
+    },
+    "aarch64-linux-musl": {
+      "zig": "0.16.0",
+      "target": "aarch64-linux-musl",
+      "mode": "ReleaseSafe",
+      "filters": [
+        "empty fourth segment",
+        "reserved block decode contracts",
+        "dense short pair executor respects caller output capacity"
+      ],
+      "tests": 15,
+      "exit_code": 0,
+      "sha256": "2f0f4cfda093914eb7857f25315831b6e92c4b6ae983a683131bd08eda9a0dc4",
+      "qemu": "qemu-aarch64 version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.30)",
+      "classification": "emulated functionality only"
+    }
+  }
+}

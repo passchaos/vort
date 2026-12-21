@@ -61,6 +61,12 @@ Separately, the pinned upstream decodecorpus generator produced 1,024 valid dict
 
 The 32-bit Linux and WASI test binaries each ran 15 tests successfully, including the new Huffman, state-publication and fixed-length copy checks. The same 15 tests passed in an AArch64 Linux musl binary run under QEMU 6.2.0 with ReleaseSafe. This emulated execution checks correctness.
 
+## Independent full release gate
+
+The final `test check check-wasm -Doptimize=ReleaseSafe` operation exited 0. Its terminal result was `Build Summary: 573/573 steps succeeded; 6558/6560 tests passed (2 skipped)`. Both the local and global Zig caches were empty at launch. The verbose compiler command named this checkout’s `src/root.zig`. The root test executable that actually ran had SHA-256 `711989bfb0aa0c641e5a5981b6f44e357da22cc9e25404636887544d8b86cac6` and contained the counted-fields, dense-copy, reserved-block and empty-fourth-stream regression names. The source tree was `fe6747d5f25bd34e69af909e78ac6bce2a25857d`. The executable identity, cross-target test receipts, full command and build log are recorded in `verification.json` and `release-gate.log.gz`.
+
+A prior shared cache returned a root-test artifact from a different checkout. The historical counted-fields report now identifies that coverage limitation. This run used a new cache pair dedicated to the current source.
+
 ## Other experiments
 
 The ordinary copy executor inside the same reserved bounds reached 1.73–2.62× baseline on the four primary known-size targets. Selecting wide copies increased that target gain. The first wide version raised known single-frame stack peaks by about 20 KiB. Forcing one call site inline or isolating only one path moved stack costs to other calls. The final two-path split lowered stack use across the measured matrix.
