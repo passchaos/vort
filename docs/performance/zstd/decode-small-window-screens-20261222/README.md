@@ -1,0 +1,25 @@
+# Routing small Zstandard frames after terminal staging
+
+The allocating decoder at b725105d sped up selected dense blocks, while the 12-file clock still measured only 39.90% of reference throughput on the forty-eight 4 KiB unknown-size conditions. These experiments use identical Silesia prefixes, levels 3 and 19, one decoding thread and pinned default-assembly libzstd 1.6.0. All timing roles allocate and release output; the reference determines its bound, allocates, decodes, shrinks and releases the result. The shared i7-10700K host used CPU 6 and SMT sibling 14 with observed physical admission and batch-spread checks. All timed children compare full output and check input identity.
+
+## Short-header admission
+
+Commit 025a397f uses the literal header and sequence count to admit short dense compressed blocks to bounded staging. The 216-row comparison includes all 144 unknown-size and 24 known-size conditions from the broad terminal-staging screen and 48 unknown-size 256-byte controls. In the 44 newly admitted conditions its speed was 1.92345× b725105d and 0.80086× libzstd. Across all 144 unknown-size conditions it reached 1.22086× b725105d and 0.82659× libzstd. The original 100 other unknown conditions averaged 0.99955× baseline and the 24 known controls averaged 1.00070×.
+
+The 48 micro-payload controls averaged **0.96200×** baseline. Thirty-six fell below the 0.98× minimum; the lowest was Mozilla 256 B L19 single at 0.91003×. The main schedule retained all 2,099 attempts and filled 862/864 slots. The missing Dickens single and NCI paired conditions each received a separate four-slot confirmation. Both original partial rows and the independent completion view are retained. The candidate was rejected for standalone publication.
+
+Inlining a cheap preliminary literal-type check and excluding the entire minimum window were also measured. Across six registered weak 256-byte conditions with three shared qualified epochs, the two variants reached 0.93443× and 0.93796× b725105d. Excluding the minimum window reduced the MR 1 KiB L19 positive control to 0.22112× the short-admission candidate. Seventy of seventy-eight slots passed across that four-binary screen, including all six epochs for the Mozilla and MR comparisons. Its results remained experimental.
+
+## Generic small-window execution
+
+The x-ray 4 KiB L3 member contains 3,839 literals and only 32 mixed-mode sequences. On b725105d, the actual scalar Huffman symbol reader accounted for 47.75% of sampled user-cycle periods, plus 13.56% in the stateful literal-copy function. A separate generic 8 KiB scratch-output experiment removed sizing work but retained per-symbol Huffman output. The corresponding two shares rose to 64.22% and 16.54%. Linux perf sampled the actual instruction pointer from the committed and experimental binaries.
+
+A prototype preserved the existing dense path, decoded complete four-stream literals once in bounded storage, and reused checked sequence and match execution for the mixed modes. Its exact combined patch from b725105d has SHA-256 `dc1ea1103d1dcf9f8b7d582bfaa4a4dc9c8825e642777d9f99b898a3abfd6dc6`. On 48 unknown-size 4 KiB conditions it reached **1.94226×** b725105d (fixed-row interval 1.94073–1.94373×) and **0.77394×** libzstd. The 24 known controls averaged 0.99960× baseline, the 24 larger unknown controls 1.00322×, and 48 unknown 256-byte conditions 2.52129×. No row fell below 0.98× baseline in this 144-condition screen. All 576 slots qualified in 998 attempts. The x-ray single and paired streams reached 5.2849× and 4.0828× b725105d, or 0.5976× and 0.6538× reference throughput.
+
+The earlier generic-only variant reduced x-ray single's retired instructions from approximately 440,000 to 347,476. Mixed literal materialization reduced that to 94,384. Against the generic-only stage, all 111 heap traces agreed. The x-ray single stack watermark fell from 62,760 to 34,704 bytes. Fourteen other high-watermarks rose by 16 bytes. The exact resource and instruction baseline differs from the clock baseline.
+
+The 1,728 original differential cases, 15,179 allocation-failure observations and 1,792 upstream valid inputs passed the prototype screen. Subsequent boundary review found a missing format check: this prototype accepted a four-stream section declaring only four regenerated literals. The strict baseline and libzstd 1.6.0 rejected it. The integrated source b0cd0d33 invokes the existing supported-section check before using that path and adds a regression for the malformed input and its allocation priority. The prototype clock does not establish the final integrated binary's performance.
+
+## Replay
+
+Run `sha256sum -c SHA256SUMS` and `python3 -B verify.py` here. The packages include the original clocks, condition identities and distributions; the exploratory source and resource subset includes the per-case outcomes, generator inputs, source patches and identity records. The x-ray cycle profiles and the two incremental production-source patches are preserved separately. The full raw coverage scope and benchmark classifications are in the corresponding archived reports.
