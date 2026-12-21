@@ -102,6 +102,15 @@
           "sha256": "05d7b70c8a75dcac786ea8fe1f9ae50208e6f8c54aca0a8cbcbdb06e6452cba6"
         }
       ]
+    },
+    "coverage_audit": {
+      "status": "partial-current-source",
+      "object": "f33566d472ab8567a81937202e7c69e0/vort-tests",
+      "executable_sha256": "c389f58fcfe4f3ffc0db6de410b777afda8bb1b7f577e785f2d94bd3ed9857da",
+      "executable_size": 474556920,
+      "embedded_checkout": "vort-zstd-decode-20261221",
+      "counted_fields_test_name_found": false,
+      "dense_short_pair_test_name_found": true
     }
   }
 }
