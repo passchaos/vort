@@ -1,0 +1,107 @@
+{
+  "kernel": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "cpuinfo": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           39 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  16\nOn-line CPU(s) list:                     0-15\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz\nCPU family:                              6\nModel:                                   165\nThread(s) per core:                      2\nCore(s) per socket:                      8\nSocket(s):                               1\nStepping:                                5\nCPU max MHz:                             5100.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                7599.80\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid mpx rdseed adx smap clflushopt intel_pt xsaveopt xsavec xgetbv1 xsaves dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp vnmi pku ospke md_clear flush_l1d arch_capabilities ibpb_exit_to_user\nVirtualization:                          VT-x\nL1d cache:                               256 KiB (8 instances)\nL1i cache:                               256 KiB (8 instances)\nL2 cache:                                2 MiB (8 instances)\nL3 cache:                                16 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-15\nVulnerability Gather data sampling:      Mitigation; Microcode\nVulnerability Indirect target selection: Mitigation; Aligned branch/return thunks\nVulnerability Itlb multihit:             KVM: Mitigation: VMX disabled\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT vulnerable\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Mitigation; Enhanced IBRS\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop\nVulnerability Srbds:                     Mitigation; Microcode\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace\n",
+  "zig": "0.16.0",
+  "cc": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0",
+  "clocksource": "tsc",
+  "governor": "powersave",
+  "thread_siblings": "5,13",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "reference_commit": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+  "candidate": "c32a788d9572797debac4212e65d740626c9527b",
+  "host_scope": "shared development machine; every attempted child retained; qualified runs record sibling CPU ticks and child CPU/wall time",
+  "final_source_sha256": {
+    "src/zstd.zig": "19384205c3ab96c83f31cfd6d3de7079c2b9f95697003a54ccb5671b79c1e7ae",
+    "src/zstd/sequence/generic_bulk_tests.zig": "b81528cf5cbb912d858e96f3986d99c590954a4eae9f97d48cfdf46d9b7b18f1"
+  },
+  "bridge_layout": {
+    "base": {
+      "text_section_bytes": 261462,
+      "alloc_prologue_rsp_debit_bytes": 68360,
+      "alloc_prologue": "\n/dev/shm/vort-nofcs-main-icc4w2hl/base.so:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000147120 <vort_concat_alloc>:\n  147120:\t55                   \tpush   %rbp\n  147121:\t48 89 e5             \tmov    %rsp,%rbp\n  147124:\t41 57                \tpush   %r15\n  147126:\t41 56                \tpush   %r14\n  147128:\t41 55                \tpush   %r13\n  14712a:\t41 54                \tpush   %r12\n  14712c:\t53                   \tpush   %rbx\n  14712d:\t48 81 ec 08 0b 01 00 \tsub    $0x10b08,%rsp\n  147134:\t48                   \trex.W\n  147135:\t89                   \t.byte 0x89\n  147136:\t95                   \txchg   %eax,%ebp\n  147137:\ta0                   \t.byte 0xa0\n"
+    },
+    "candidate": {
+      "text_section_bytes": 262742,
+      "alloc_prologue_rsp_debit_bytes": 56168,
+      "alloc_prologue": "\n/dev/shm/vort-nofcs-main-icc4w2hl/candidate.so:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000147120 <vort_concat_alloc>:\n  147120:\t55                   \tpush   %rbp\n  147121:\t48 89 e5             \tmov    %rsp,%rbp\n  147124:\t41 57                \tpush   %r15\n  147126:\t41 56                \tpush   %r14\n  147128:\t41 55                \tpush   %r13\n  14712a:\t41 54                \tpush   %r12\n  14712c:\t53                   \tpush   %rbx\n  14712d:\t48 81 ec 68 db 00 00 \tsub    $0xdb68,%rsp\n  147134:\t48                   \trex.W\n  147135:\t89                   \t.byte 0x89\n  147136:\t95                   \txchg   %eax,%ebp\n  147137:\td8                   \t.byte 0xd8\n"
+    }
+  },
+  "release_validation": {
+    "exit_code": 0,
+    "summary": "Build Summary: 573/573 steps succeeded; 6553/6555 tests passed (2 skipped)",
+    "source_revision": "c32a788d9572797debac4212e65d740626c9527b",
+    "command": "taskset -c 0-15 zig build -j10 --cache-dir /dev/shm/vort-zstd-gate-20261221 --prefix /dev/shm/vort-nofcs-main-icc4w2hl/release-install test check check-wasm -Doptimize=ReleaseSafe --summary all",
+    "raw_log_sha256": "afbbcac4c9afacc959aa4bca7148771f24dd536974537cbf80d790f1ddb9a02b",
+    "wasm_source_reverse": {
+      "schema": "vort.zstd.source-primitives.wasm.v1",
+      "pointer_bits": 32,
+      "minimum_page_len": 9,
+      "tested_page_lengths": [
+        9,
+        10,
+        17
+      ],
+      "maximum_tree_description_len": 128,
+      "coverage": [
+        "reverse-bit-reader",
+        "frame-block-layout",
+        "literals-layout",
+        "huffman-table-preparation",
+        "huffman-literal-execution",
+        "literal-stream-execution",
+        "sequence-metadata",
+        "sequence-reverse-execution",
+        "compressed-block-execution",
+        "frame-execution",
+        "stream-cursor",
+        "frame-decode-api",
+        "stream-decode-api",
+        "stream-decode-cursor",
+        "output-alias-rejection",
+        "source-resource-admission",
+        "frame-window-admission",
+        "frame-count-admission",
+        "chunk-window-admission",
+        "seekable-window-admission",
+        "source-seekable-range",
+        "source-seekable-dictionary-rotation",
+        "source-seekable-range-progress",
+        "source-seekable-range-writer",
+        "source-stream-checkpoint-retry",
+        "source-verified-frame-publication",
+        "source-verified-sink-publication",
+        "source-sink-checkpoint",
+        "skippable-payload-quota",
+        "reusable-output-limit",
+        "in-place-frame-decode",
+        "frame-scan"
+      ],
+      "status": "ok",
+      "executions": [
+        {
+          "path": "/dev/shm/vort-zstd-gate-20261221/o/bcc197c1b257bd9944cedd28dbc284e6/vort-zstd-source-reverse-wasm-tests.wasm",
+          "exit_code": 0,
+          "bytes": 19323099,
+          "sha256": "05d7b70c8a75dcac786ea8fe1f9ae50208e6f8c54aca0a8cbcbdb06e6452cba6"
+        }
+      ]
+    }
+  }
+}
