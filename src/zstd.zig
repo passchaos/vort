@@ -13417,12 +13417,20 @@ const TerminalStagingCodec = struct {
     pub const literal_capacity = split_huffman_literal_capacity;
     pub const initial_offsets = initial_repeated_offsets;
     pub const parseLiterals = parseLiteralsSectionWithPreviousTree;
+    pub const validateLiterals = validateSupportedLiteralSection;
     pub const decodeLiterals = decodeLargeFourStreamHuffman;
     pub const parseModes = parseSequenceModeSpecInto;
     pub const allFse = allCompressedFse;
     pub const expectEnd = expectConsumedBlock;
     pub const initSequences = initSequenceDecodeState;
+    pub const executeLiterals = executeGenericSplitLiterals;
+    pub const decodeFresh = decodeFreshTerminalBlock;
 };
+
+inline fn decodeFreshTerminalBlock(payload: []const u8, dest: []u8, written: *usize) Error!void {
+    var state: SequenceFrameState = .{ .retain_sequence_tables = false };
+    return decodeLiteralOnlyCompressedBlockIntoBuffer(payload, dest, written, dest.len, 0, &.{}, &state, .terminal, true);
+}
 
 fn decodeRawOrRleZstandardFrameInto(
     allocator: std.mem.Allocator,
@@ -18797,11 +18805,28 @@ noinline fn tryDecodeGenericSplitHuffmanSequences(
     var literals: [split_wide_huffman_literal_capacity]u8 = undefined;
     if (!try decodeLargeFourStreamHuffman(section, literals[0..section.regenerated_size])) return false;
     if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .sequence = .generic });
+    try executeGenericSplitLiterals(literals[0..section.regenerated_size], output, written, frame_output_start, state);
+    if (continuation.retainsState()) {
+        snapshotSequenceTables(&frame_state.previous_tables, state.spec);
+        frame_state.repeated_offsets = state.repeated_offsets;
+    }
+    return true;
+}
+
+// Consume prepared literal bytes using the checked sequence reader and the
+// caller's output/history bounds. Both terminal and continuing blocks use it.
+inline fn executeGenericSplitLiterals(
+    literals: []const u8,
+    output: []u8,
+    written: *usize,
+    frame_output_start: usize,
+    state: *SequenceDecodeState,
+) Error!void {
     var literal_offset: usize = 0;
     while (state.remaining != 0) {
         const sequence = try readModeSequence(state);
-        if (literal_offset > section.regenerated_size or
-            section.regenerated_size - literal_offset < sequence.literal_len)
+        if (literal_offset > literals.len or
+            literals.len - literal_offset < sequence.literal_len)
             return error.CorruptFrame;
         if (output.len - written.* < sequence.literal_len) return error.OutputTooSmall;
         if (sequence.literal_len != 0) {
@@ -18822,15 +18847,10 @@ noinline fn tryDecodeGenericSplitHuffmanSequences(
         );
     }
 
-    const last_literals = section.regenerated_size - literal_offset;
+    const last_literals = literals.len - literal_offset;
     if (output.len - written.* < last_literals) return error.OutputTooSmall;
     @memcpy(output[written.*..][0..last_literals], literals[literal_offset..][0..last_literals]);
     written.* += last_literals;
-    if (continuation.retainsState()) {
-        snapshotSequenceTables(&frame_state.previous_tables, state.spec);
-        frame_state.repeated_offsets = state.repeated_offsets;
-    }
-    return true;
 }
 
 noinline fn executeWideSplitLastSequence(
