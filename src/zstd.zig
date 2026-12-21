@@ -13422,9 +13422,11 @@ fn decodeRawOrRleZstandardFrameInto(
     const member_size = if (header.content_size) |size| try checkedU64ToUsize(size) else null;
     if (member_size) |size| try out.ensureUnusedCapacity(allocator, size);
     var frame_state = try initialSequenceFrameState(dictionary);
+    const first_block_offset = offset.*;
 
     while (true) {
-        const block = try frame_block.parse(frame[offset.*..]);
+        const block_offset = offset.*;
+        const block = try frame_block.parse(frame[block_offset..]);
         try frame_block.validateSize(block, header.block_size_max);
         offset.* += 3;
         if (frame.len - offset.* < block.wire_len) return error.TruncatedFrame;
@@ -13433,17 +13435,20 @@ fn decodeRawOrRleZstandardFrameInto(
         switch (block.kind) {
             .raw => try out.appendSlice(allocator, payload),
             .rle => try out.appendNTimes(allocator, payload[0], block.declared_len),
-            .compressed => {
+            .compressed => compressed: {
                 const continuation = sequence_continuation.forLastBlock(block.last);
                 const bound = if (member_size) |size|
                     @min(header.block_size_max, size -| (out.items.len - frame_out_start))
                 else
                     header.block_size_max;
-                if (dictionary != null or out.capacity - out.items.len < bound or
-                    !tryDecodeReservedBlock(out, payload, frame_out_start, header.block_size_max, bound, &frame_state, continuation))
-                {
-                    try decodeLiteralOnlyCompressedBlockInto(allocator, out, payload, header.block_size_max, frame_out_start, dictionary_history, &frame_state, continuation);
-                }
+                const has_reserve = out.capacity - out.items.len >= bound;
+                if (dictionary == null and has_reserve and
+                    tryDecodeReservedBlock(out, payload, frame_out_start, header.block_size_max, bound, &frame_state, continuation))
+                    break :compressed;
+
+                const sole_block = block.last and block_offset == first_block_offset;
+                const use_sized_output = sole_block and dictionary == null and !has_reserve;
+                try decodeLiteralOnlyCompressedBlockInto(allocator, out, payload, header.block_size_max, frame_out_start, dictionary_history, &frame_state, continuation, use_sized_output);
             },
         }
 
@@ -13481,6 +13486,10 @@ fn tryDecodeReservedBlock(
 
 test "Zstd frame block size limit and reserved block decode contracts" {
     try @import("zstd/frame/reserved_block_tests.zig").contracts(@This());
+}
+
+test "Zstd frame block size limit and sized sole block contracts" {
+    try @import("zstd/frame/reserved_block_tests.zig").sizedSoleBlock(@This());
 }
 
 fn decodeRawOrRleZstandardFrameIntoBuffer(
@@ -13674,6 +13683,7 @@ fn decodeLiteralOnlyCompressedBlockInto(
     dictionary_history: []const u8,
     frame_state: *SequenceFrameState,
     continuation: sequence_continuation.Context,
+    use_sized_output: bool,
 ) Error!void {
     const start = out.items.len;
     // Size preflight and decode both advance sequence-table and repeat-offset
@@ -13685,6 +13695,24 @@ fn decodeLiteralOnlyCompressedBlockInto(
     const initial_history_len = std.math.add(usize, dictionary_history.len, frame_decoded_before_block) catch return error.IntegerOverflow;
     const decoded_len = try compressedLiteralOnlyBlockDecodedSize(block, block_size_max, initial_history_len, &preflight_state);
     try out.ensureUnusedCapacity(allocator, decoded_len);
+    if (use_sized_output) {
+        // An ordinary member's sole block starts with empty history and default
+        // entropy state. Its preflight gives the exact writable output span.
+        std.debug.assert(frame_output_start == start and dictionary_history.len == 0);
+        const output = out.unusedCapacitySlice()[0..decoded_len];
+        var produced: usize = 0;
+        const complete = if (decodeLiteralOnlyCompressedBlockIntoBuffer(block, output, &produced, block_size_max, 0, &.{}, frame_state, continuation, true))
+            produced == decoded_len
+        else |_|
+            false;
+        if (complete) {
+            out.items.len += decoded_len;
+            return;
+        }
+        // Discard the speculative writes and replay from the same initial state
+        // so the checked executor reports its original error.
+        frame_state.* = .{};
+    }
     var written = out.items.len;
     try decodeLiteralOnlyCompressedBlockIntoBuffer(block, out.items.ptr[0..out.capacity], &written, block_size_max, frame_output_start, dictionary_history, frame_state, continuation, false);
     out.items.len = written;

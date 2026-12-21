@@ -137,3 +137,31 @@ pub fn contracts(comptime Z: type) !void {
     };
     try t.checkAllAllocationFailures(a, Call.run, .{});
 }
+
+pub fn sizedSoleBlock(comptime Z: type) !void {
+    for ([_][]const u8{ unknown, first ++ skip ++ unknown }) |wire| {
+        const output = try decodeCompared(Z, wire);
+        defer a.free(output);
+        const expected = if (wire.len == unknown.len) "a" ** 132 else "abc" ++ "a" ** 132;
+        try t.expectEqualSlices(u8, expected, output);
+    }
+
+    // This first compressed block installs a Huffman tree while producing no
+    // literals. Its treeless successor begins at the same output position.
+    const unknown_header = magic ++ "\x00\x00";
+    const tree_only = "\x3c\x00\x00\x02\xc0\x00\x80\x10\x01\x00";
+    const treeless = "\x2d\x00\x00\x33\x40\x00\x0b\x00";
+    const output = try decodeCompared(Z, unknown_header ++ tree_only ++ treeless);
+    defer a.free(output);
+    try t.expectEqualSlices(u8, &.{ 0, 1, 1 }, output);
+    try expectErrorOnBoth(Z, error.CorruptFrame, unknown_header ++ treeless);
+
+    // Preflight detects a history error before the output allocation. A valid
+    // block requests its output before the trailing checksum is validated.
+    const match_only = "\x3d\x00\x00\x00\x01\x54\x00\x02\x00\x07";
+    const bad_checksum = magic ++ "\x04\x00" ++ sequence ++ "\x00\x00\x00\x00";
+    var failing = t.FailingAllocator.init(a, .{ .fail_index = 0 });
+    try t.expectError(error.InvalidMatch, Z.decodeFrameAlloc(failing.allocator(), unknown_header ++ match_only));
+    try t.expectError(error.OutOfMemory, Z.decodeFrameAlloc(failing.allocator(), bad_checksum));
+    try expectErrorOnBoth(Z, error.ChecksumMismatch, bad_checksum);
+}
