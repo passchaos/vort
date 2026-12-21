@@ -18621,6 +18621,7 @@ const GenericBulkTestSupport = struct {
     pub const Continuation = sequence_continuation.Context;
     pub const Sequence = DecodedSequence;
     pub const readReference = readModeSequence;
+    pub const countBlock = rleSequencesCompressedBlockDecodedSize;
     pub const executeReference = tryDecodeGenericSplitHuffmanSequences;
     pub const executeCandidate = tryDecodeProvenGenericBulk;
     pub const parseSpec = parseSequenceModeSpec;
@@ -18641,6 +18642,10 @@ const GenericBulkTestSupport = struct {
 
 test "Zstd Generic bulk body and checked tail contracts" {
     try @import("zstd/sequence/generic_bulk_tests.zig").check(GenericBulkTestSupport);
+}
+
+test "Zstd Generic bulk counting preserves size, history and repeat tables" {
+    try @import("zstd/sequence/generic_bulk_tests.zig").checkCounting(GenericBulkTestSupport);
 }
 
 noinline fn tryDecodeGenericSplitHuffmanSequences(
@@ -19557,17 +19562,23 @@ fn rleSequencesCompressedBlockDecodedSize(
     frame_output: Count,
 ) Error!usize {
     var offset = section.sequence_payload_offset;
-    const parsed_spec = try parseSequenceModeSpec(block, &offset, section.sequence_count);
-    var spec = parsed_spec;
+    var spec: SequenceModeSpec = undefined;
+    try parseSequenceModeSpecInto(&spec, block, &offset, section.sequence_count);
+    const fresh_full_fse = allCompressedFse(&spec);
     try resolveSequenceModeSpecInPlace(&spec, if (frame_state.previous_tables) |*tables| tables else null);
     try expectConsumedBlock(offset, block.len);
     const bit_reader = try ReverseBitReader.init(block[spec.bitstream_offset..]);
 
     var state = try initSequenceDecodeState(&spec, section.sequence_count, bit_reader, frame_state.repeated_offsets);
+    const grouped = builtin.cpu.arch == .x86_64 and fresh_full_fse and
+        state.remaining > 1 and state.reader.remaining_bits >= 64 and generic_bulk.fits(GenericBulkCodec, &spec);
     var literal_offset: usize = 0;
     var produced: usize = 0;
     while (state.remaining != 0) {
-        const sequence = try readModeSequence(&state);
+        const sequence = if (grouped and state.remaining > 1 and state.reader.remaining_bits >= 64)
+            try generic_bulk.readOne(GenericBulkCodec, &state)
+        else
+            try readModeSequence(&state);
         const literal_len = sequence.literal_len;
         if (literal_offset > section.regenerated_size or section.regenerated_size - literal_offset < literal_len) {
             return error.CorruptFrame;

@@ -236,6 +236,34 @@ fn offsetEdges(comptime S: type, fixture: *const Prepared(S)) !void {
     }
 }
 
+pub fn checkCounting(comptime S: type) !void {
+    var fixture = try prepare(S);
+    defer fixture.deinit();
+    var expected = try initialState(S, &fixture, fixture.block[fixture.spec.bitstream_offset..]);
+    var size = fixture.section.regenerated_size;
+    while (expected.remaining != 0) {
+        const sequence = try S.readReference(&expected);
+        size += sequence.match_len;
+    }
+    try testing.expectEqual(fixture.plain.len, size);
+
+    var frame = fixture.frame;
+    try testing.expectEqual(size, try S.countBlock(fixture.block, fixture.section, 0, &frame, std.math.maxInt(u64), 0));
+    try testing.expectEqual(expected.repeated_offsets, frame.repeated_offsets);
+    const tables = frame.previous_tables.?;
+    inline for (.{ "literal_fse", "offset_fse", "match_fse" }) |name| {
+        const actual_table = &@field(tables, name);
+        const expected_table = &@field(fixture.spec, name);
+        try testing.expectEqual(expected_table.accuracy_log, actual_table.accuracy_log);
+        try testing.expectEqualSlices(@TypeOf(actual_table.entries[0]), expected_table.entries[0..expected_table.len], actual_table.entries[0..actual_table.len]);
+    }
+
+    var limited = fixture.frame;
+    try testing.expectError(error.InvalidMatch, S.countBlock(fixture.block, fixture.section, 0, &limited, 0, 0));
+    try testing.expectEqual(fixture.frame.repeated_offsets, limited.repeated_offsets);
+    try testing.expect(limited.previous_tables == null);
+}
+
 pub fn check(comptime S: type) !void {
     const fixture = try prepare(S);
     defer fixture.deinit();
