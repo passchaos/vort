@@ -1,0 +1,154 @@
+{
+  "kodim07.png": {
+    "worker_pid": 3933811,
+    "idat_count": 2,
+    "idat_bytes": 566192,
+    "output_bytes": 1179648,
+    "pixel_sha256": "4e3664bf6fe865b49f15f7b554efa7dbecaf73ae0e8699f2e307bf07849f1264",
+    "scratch": {
+      "standard": {
+        "history_bytes": 131072,
+        "filtered_row_bytes": 0,
+        "previous_row_bytes": 0,
+        "total_bytes": 131072
+      },
+      "batch": {
+        "history_bytes": 131072,
+        "filtered_row_bytes": 0,
+        "previous_row_bytes": 0,
+        "total_bytes": 131072
+      }
+    },
+    "median_ns_per_decode": {
+      "standard": 3240390.0,
+      "batch": 2557591.6354166665
+    },
+    "median_paired_speedup": 1.2571756201721744,
+    "harnessz": {
+      "cohort": "vort-paeth-row-batch",
+      "fixture": "kodim07.png",
+      "peer": "standard",
+      "pairs": 18,
+      "median": 1.2571756201721744,
+      "geomean": 1.2735827004762916,
+      "geomean_ci95": [
+        1.2289265025060967,
+        1.3198615959903077
+      ]
+    }
+  },
+  "kodim02.png": {
+    "worker_pid": 3935264,
+    "idat_count": 2,
+    "idat_bytes": 617865,
+    "output_bytes": 1179648,
+    "pixel_sha256": "ae5a495df4ec40e0941265440ccf98973915b4190ab803e37a23ca93dd43a07e",
+    "scratch": {
+      "batch": {
+        "history_bytes": 131072,
+        "filtered_row_bytes": 0,
+        "previous_row_bytes": 0,
+        "total_bytes": 131072
+      },
+      "standard": {
+        "history_bytes": 131072,
+        "filtered_row_bytes": 0,
+        "previous_row_bytes": 0,
+        "total_bytes": 131072
+      }
+    },
+    "median_ns_per_decode": {
+      "standard": 2941247.90625,
+      "batch": 2787724.427083333
+    },
+    "median_paired_speedup": 1.0526004015236206,
+    "harnessz": {
+      "cohort": "vort-paeth-row-batch",
+      "fixture": "kodim02.png",
+      "peer": "standard",
+      "pairs": 18,
+      "median": 1.0526004015236206,
+      "geomean": 1.0485456976339274,
+      "geomean_ci95": [
+        0.9784368643127154,
+        1.1236781034399252
+      ]
+    }
+  },
+  "kodim23.png": {
+    "worker_pid": 3935838,
+    "idat_count": 2,
+    "idat_bytes": 557466,
+    "output_bytes": 1179648,
+    "pixel_sha256": "81992a83592267e69125666f3e3e04c1819529b4c4c1e55fde0a6a741bac4219",
+    "scratch": {
+      "standard": {
+        "history_bytes": 131072,
+        "filtered_row_bytes": 0,
+        "previous_row_bytes": 0,
+        "total_bytes": 131072
+      },
+      "batch": {
+        "history_bytes": 131072,
+        "filtered_row_bytes": 0,
+        "previous_row_bytes": 0,
+        "total_bytes": 131072
+      }
+    },
+    "median_ns_per_decode": {
+      "standard": 2722043.21875,
+      "batch": 2638952.09375
+    },
+    "median_paired_speedup": 1.0305016709466561,
+    "harnessz": {
+      "cohort": "vort-paeth-row-batch",
+      "fixture": "kodim23.png",
+      "peer": "standard",
+      "pairs": 18,
+      "median": 1.0305016709466561,
+      "geomean": 1.0328778308854671,
+      "geomean_ci95": [
+        1.0211629837178458,
+        1.0447270715302797
+      ]
+    }
+  },
+  "lorem_ipsum_screenshot.png": {
+    "worker_pid": 3936642,
+    "idat_count": 21,
+    "idat_bytes": 170703,
+    "output_bytes": 1997160,
+    "pixel_sha256": "cfe19daf14d6f381b738fe22a2ae5b251f7fa3dd55fde206ccc725603c0cfa61",
+    "scratch": {
+      "batch": {
+        "history_bytes": 131072,
+        "filtered_row_bytes": 0,
+        "previous_row_bytes": 0,
+        "total_bytes": 131072
+      },
+      "standard": {
+        "history_bytes": 131072,
+        "filtered_row_bytes": 0,
+        "previous_row_bytes": 0,
+        "total_bytes": 131072
+      }
+    },
+    "median_ns_per_decode": {
+      "standard": 1091140.9583333335,
+      "batch": 1092317.75
+    },
+    "median_paired_speedup": 0.9966714627683595,
+    "harnessz": {
+      "cohort": "vort-paeth-row-batch",
+      "fixture": "lorem_ipsum_screenshot.png",
+      "peer": "standard",
+      "pairs": 18,
+      "median": 0.9966714627683595,
+      "geomean": 0.9939519812391546,
+      "geomean_ci95": [
+        0.9855673407203133,
+        1.0024079534607884
+      ]
+    }
+  }
+}

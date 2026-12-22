@@ -1727,6 +1727,13 @@ strict/no-Adler aggregate ratios of `1.000183x/1.000912x` and fixture
 geomeans of `1.009268x/1.012307x`; non-selected dimensions short-circuit
 before the policy's differing color immediate.
 
+## Windowed PNG reconstruction kernels
+
+The two windowed PNG APIs support a compile-time kernel for batches of
+equally filtered rows. The strict IDAT benchmark compares both paths on real
+RGB and RGBA images with the same reusable history and caller output.
+[Results and reconstruction contract](evidence/png-window-row-kernel-20261223/README.md)
+
 ## Windowed PNG decoding over split IDAT input
 
 The caller-owned window decoder accepts a list of borrowed IDAT payloads.
