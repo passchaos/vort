@@ -1,0 +1,312 @@
+{
+  "roles": [
+    "base",
+    "candidate",
+    "ref"
+  ],
+  "clock_cpu": 6,
+  "smt_peer": 14,
+  "coordinator_cpu": 0,
+  "shared_lock": "/home/passchaos/project-z/vort/docs/performance/data/zstd-small-staging-stack-20261222/coordinator.lock",
+  "primary_visits_per_row": 6,
+  "first_phase_batches": {
+    "full": 3,
+    "other": 7
+  },
+  "role_order": "six permutations of base,candidate,ref once per row for the first six accepted slots, row rotation = row index mod six; retry keeps its predeclared ordinal. Eight-slot confirmations cycle the same six orders with different rotation (+3).",
+  "bootstrap_resamples": 10000,
+  "confidence": "Resample complete qualified baseline/candidate/reference triplets within each row. Recompute the equal-weight log mean of the 8 checksum-on target rows across 10,000 bootstrap draws; sorted zero-based endpoints 249 and 9749.",
+  "memory": "measure both decoders and upstream through the same runner; caller output/history outside Vort heap, fixed context separate, libzstd ZSTD_sizeof_DCtx includes fixed context. Additional allocator hooks run outside timing.",
+  "physical": {
+    "clock_must_be_idle": true,
+    "idle_precheck_ms": 200,
+    "eligible_idle_ticks": "CPU6 and CPU14 each positive total ticks entirely idle+iowait in immediately preceding interval; before every individual child",
+    "sibling_busy_max": 0.01,
+    "minimum_sample_thread_cpu_over_wall": 0.95,
+    "maximum_frame_batch_spread": 1.2,
+    "timeout_seconds": 45,
+    "shared_lock_scope": "An adjacent triplet holds the previous shared inode. Before-lock waiting uses zero child processes. Within a visit, each planned role receives at most 10 immediately preceding 200 ms checks; busy or foreign checks cannot launch timing. A partial visit never fills a slot.",
+    "max_locked_prechecks": 10,
+    "foreign_clock": "Any live matched.py declaring clock CPU or SMT peer, or no explicit CPU list, excludes preflight or completed visit."
+  },
+  "schema": "vort.zstd.block-local-checksum.public-push-clock.v1",
+  "registered_at": "2026-12-23T02:31:17.187100+08:00",
+  "rows": [
+    {
+      "group": "checksum-target",
+      "case": "on-dickens-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-target",
+      "case": "on-dickens-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-target",
+      "case": "on-ooffice-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-target",
+      "case": "on-ooffice-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-target",
+      "case": "on-mr-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 8192
+    },
+    {
+      "group": "checksum-target",
+      "case": "on-mozilla-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 16384,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-target",
+      "case": "on-reymont-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 8192,
+      "oc": 8192
+    },
+    {
+      "group": "checksum-target",
+      "case": "on-samba-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 32768,
+      "oc": 8192
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-dickens-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-dickens-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-ooffice-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-ooffice-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-mr-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 8192
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-mozilla-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 16384,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-reymont-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 8192,
+      "oc": 8192
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-samba-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 32768,
+      "oc": 8192
+    },
+    {
+      "group": "history-control",
+      "case": "on-dickens-1m",
+      "mode": "bound",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "stable-control",
+      "case": "on-dickens-1m",
+      "mode": "stable",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 1073741824
+    },
+    {
+      "group": "history-control",
+      "case": "on-ooffice-1m",
+      "mode": "bound",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "stable-control",
+      "case": "on-ooffice-1m",
+      "mode": "stable",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 1073741824
+    },
+    {
+      "group": "cold-control",
+      "case": "on-ooffice-1m",
+      "mode": "owned",
+      "life": "cold",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "64k-control",
+      "case": "on-dickens-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 65536,
+      "oc": 65536
+    }
+  ],
+  "primary_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "control_indices": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "input_pairs": [
+    "dickens-1m",
+    "dickens-full",
+    "ooffice-1m",
+    "ooffice-full",
+    "mr-slice",
+    "mozilla-slice",
+    "reymont-slice",
+    "samba-slice"
+  ],
+  "confirmation": {
+    "activate_if": "Any of the 14 control point estimates in the complete first phase is below 0.98.",
+    "fixed_anchor_indices": [
+      0,
+      12
+    ],
+    "visits": 8,
+    "batches": {
+      "full": 9,
+      "other": 21
+    },
+    "separate": true
+  },
+  "row_order_seed": 2026122301,
+  "confirmation_row_order_seed": 2026122302,
+  "bootstrap_seed": 2026122303,
+  "budget": {
+    "main_seconds": 10800,
+    "confirm_seconds": 7200,
+    "max_launched_triplets_per_planned_slot_pooled": 40,
+    "soft_deadline": "Start no new triplet at or after a phase deadline; allow an already locked triplet to finish with the registered child timeout."
+  },
+  "acceptance": "All 22 rows x six role permutations required for the main decision. The 8 warm ordinary checksum-on targets require equal-weight geometric mean >=1.03 and paired 95% lower endpoint >1.00. Each checksum-off and additional API/lifecycle control must reach 0.98. No cliff criterion applies.",
+  "confirmation_decision": "Retain initial estimates. If controls fall below 0.98, run a single independent eight-slot long batch on the flagged rows and fixed anchors 0/12. Use the independent point estimates for confirmed controls including anchor 12, original main points for the others, and the complete original eight-row target group. An incomplete required phase cannot pass. No repeated confirmation or alternate candidate run.",
+  "stopping": "Fill each registered slot with its first fully qualified triplet, retry only unfilled slots in the preregistered role schedule. Preserve all idle intervals, rejected or partial visits and raw children. Hard pooled visit and soft elapsed limits apply independently to each required phase. No subsequent budget extension.",
+  "baseline": "d282c8fdd6fc8934c3e1a92be35df90a221726d7",
+  "baseline_src_tree": "7013c1f4294f6bea1f8d08a791b01a9d19b0a758",
+  "baseline_sha256": "8f05c9c46fcd99a57b8be076fbb81eb32ac4a9977fd52a08d833a3857b618503",
+  "bridge_sha256": "139611bf2277ce96ba6c0ee901aba9501c032a06472881a1527bb333e0d51b9a",
+  "runner_source_sha256": "245fb062481bae0e0a00366b5262b75259f71fa2adf940782e9ace78616bb1b1",
+  "fixture_pairs_sha256": "677deb45e4ef5c8fcc99cc4a335cfd89a5978f064f8edc72a9797719c3369398",
+  "fixtures_sha256": "a9ba51c67ab82c8626a152051f1d5c19292d83c57443828e33db094ec02e5cac",
+  "previous_production_clock_seal": "86e87fc94e26441d9ab6c9f7a59988c5c3e301da98d3805943d935db95a71a04",
+  "checksum_input_study_seal": "a1ad9f29ea65d2424c591c10a0b373509eeade09901d73ed6922110fe9f9525c",
+  "bound_ns": 1797964498080665603,
+  "registered_protocol_sha256": "86b0672decbf6ce3ddeafe16ca515c5e44bc5d31262115aea518f139f28ef9a5",
+  "candidate": "863e6b94cf928ea86ff0b374fff28e6025ea77f3",
+  "target_src_tree": "ff6b9e12d6cdb4c5e6756ae6862ce84f39b64f64",
+  "base_sha256": "8f05c9c46fcd99a57b8be076fbb81eb32ac4a9977fd52a08d833a3857b618503",
+  "candidate_sha256": "6bea97e5bad2f7630f9fcea8ff76dfcf0d01d118add6c5f82017de345c0d0e99",
+  "source_artifacts": {
+    "protocol.json": "86b0672decbf6ce3ddeafe16ca515c5e44bc5d31262115aea518f139f28ef9a5",
+    "protocol.sha256": "721fa2525c81b8f682e040b52c0c84830be25a94d9aaa6c6865037656ef28605",
+    "identity.json": "8da36e05a4d54e63579bdcf9d282e46c40b56dcb53a20394b7e2a4a6b610856e",
+    "fixture-pairs.json": "677deb45e4ef5c8fcc99cc4a335cfd89a5978f064f8edc72a9797719c3369398",
+    "fixtures.json": "a9ba51c67ab82c8626a152051f1d5c19292d83c57443828e33db094ec02e5cac",
+    "source-test.json": "7ca0c3589298edb8f7e7e169260228732f96f918bcabdac33a80352d139d6059",
+    "source-test.log": "0957e514a24b274d3868e036465649f2dd427d3215d6ed0756aa197b50e039c7",
+    "bridge.zig": "139611bf2277ce96ba6c0ee901aba9501c032a06472881a1527bb333e0d51b9a",
+    "runner.c": "245fb062481bae0e0a00366b5262b75259f71fa2adf940782e9ace78616bb1b1",
+    "clock.py": "9144f6d60a75cbaebaee50c3c3f158f8d0c411f04e5156ef37a544165be258e1",
+    "child.py": "c14c2339fdd309036c86a6e69f4de67f4f1502ff8a33774d217831988f9f0b98",
+    "bind.py": "14085576d420fd4f0fd578d8f720d7d69da7cf47056ee9365e4576dcac2b7966",
+    "freeze-protocol.py": "6923d24f90d4af986a3edc2ac4e96eadb01c5042c0d5cc3fa28c2adb355aad48",
+    "fixtures.py": "4ad4ee666111748fd0a03c17f40b95d3b77aa778bacdd32e4d2406a9875ff92e",
+    "build.py": "0ab5a2350667a150d6c996a92b2fc3c187da758662f227c9f921643a36c84502",
+    "builds/base.json": "23d25fe44de0516cd6d2b81ded6ad8d7fc63147943d67546bd1e50ae52d29590",
+    "builds/candidate.json": "46e5cf1980de0d613e3dfc045b1dfba929fa927bd9b11c668d50e8a999282608",
+    "source-proof.tar.zst": "2a391aaf7f5d2e096aa766ddf83fe8ded840e0f899125d36e30f2a23c859ad7a",
+    "candidate.patch.gz": "2eed6a2e12c77b2b08b24a5f6078ead30347f182bab548510ea7b829628aba99",
+    "previous-finish.json": "de1b052631792899e79c343bf5885d451d6af0b2f4b426a606a331634e4692ca",
+    "replay_core.py": "2be4573bd009c4a7dfe77784331b087f7002d36328c5335d6d5242d62eb36869",
+    "progress-check.py": "e65483597b667aecc27e879056f09ef3c04a6899890e2c5149e2f5741385626b"
+  }
+}

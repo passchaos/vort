@@ -1,0 +1,46 @@
+{
+  "verified_at": "2026-12-23T03:20:49.309025+08:00",
+  "decision": "pass",
+  "promotable": true,
+  "phase_replay": {
+    "main": {
+      "complete": true,
+      "reason": "complete",
+      "planned": 132,
+      "qualified": 132,
+      "visits": 416,
+      "children": 1111,
+      "idle_sha256": "5278da126dff98d08a08a628c5818f01be46c0ad882234878f86f2e133a0cf51",
+      "visits_sha256": "debdb8a0fcf7a94daffdec6dfe8efa6e783ce8c16b438b1f305446e1fa96344b",
+      "end_monotonic_ns": 143412164343046,
+      "deadline_monotonic_ns": 151855779900894
+    }
+  },
+  "offline_exit": 0,
+  "clean_published_layout_exit": 0,
+  "images": 6,
+  "registered_pairs": 8,
+  "registered_wires": 16,
+  "source": {
+    "baseline": "d282c8fdd6fc8934c3e1a92be35df90a221726d7",
+    "baseline_src_tree": "7013c1f4294f6bea1f8d08a791b01a9d19b0a758",
+    "candidate": "863e6b94cf928ea86ff0b374fff28e6025ea77f3",
+    "target_src_tree": "ff6b9e12d6cdb4c5e6756ae6862ce84f39b64f64",
+    "bridge_sha256": "139611bf2277ce96ba6c0ee901aba9501c032a06472881a1527bb333e0d51b9a",
+    "runner_source_sha256": "245fb062481bae0e0a00366b5262b75259f71fa2adf940782e9ace78616bb1b1",
+    "base_sha256": "8f05c9c46fcd99a57b8be076fbb81eb32ac4a9977fd52a08d833a3857b618503",
+    "candidate_sha256": "6bea97e5bad2f7630f9fcea8ff76dfcf0d01d118add6c5f82017de345c0d0e99",
+    "baseline_object_sha256": "6467267402640e1055b3db1589f8717d7f589fc2e05bfd495659add8061d3e69",
+    "candidate_object_sha256": "4e123ac8b604c546bcd747d9c35cfd3d9efd29d3c2432c0384cf84f8dfe70fb0",
+    "patch_sha256": "851152a437f52ff24ebd2242dba46895775f733ce7eef627574c1d68324baebc",
+    "src_proof_sha256": "2a391aaf7f5d2e096aa766ddf83fe8ded840e0f899125d36e30f2a23c859ad7a",
+    "changed_source_files": [
+      "src/zstd.zig",
+      "src/zstd/incremental/decoder_tests.zig"
+    ]
+  },
+  "protocol_sha256": "86b0672decbf6ce3ddeafe16ca515c5e44bc5d31262115aea518f139f28ef9a5",
+  "plan_sha256": "107deca0393f0f89df51123c61ac725f046dd87e61bc60d205569cb1cdf4a4ff",
+  "observations_sha256": "3399222194afd0a02d4c15020309829d0031184df340832d98046ea34f5a2c76",
+  "verification_log_sha256": "965b8b85c7205fe033e455c285b98f0ca42a534ddfd39f79fb18f94c8aa37984"
+}

@@ -1,0 +1,79 @@
+{
+  "source": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+  "reference": "1.6.0",
+  "library_sha256": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+  "cases": [
+    {
+      "pair": "dickens-1m",
+      "on": "ee6499ac2cce996bab0b230ae9f966e76fe3ea50f52c70a683094a4118632b8e",
+      "off": "5e16e1c370c3d9238d860603cdb83540780e0bf0bc728902e876f1ff4e96d492",
+      "plaintext": "afd479dd0e0339643530bf4ee3d10423265c515a06e7994bbe26ccba39aea9ab",
+      "same_payload": "b6b1af1dc59ee4e955403323d740496cefe1a9845f313e7b6cd3818bcdce7ef4",
+      "footer": "a4b8b738",
+      "upstream_full_byte_matches": 2
+    },
+    {
+      "pair": "dickens-full",
+      "on": "f3cb4f9b630de6b191b8df53f194217d7d648694d13a2c0927a730753cf33bda",
+      "off": "da3c74d379ff0ef6700cd07c4748d469df1fe4b62276cf519386e2c19d188d52",
+      "plaintext": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+      "same_payload": "072b4366a26e927c5c43a819780e9a66b83610a5200f7b40392b3ba5fc968e74",
+      "footer": "16563f85",
+      "upstream_full_byte_matches": 2
+    },
+    {
+      "pair": "ooffice-1m",
+      "on": "3b49d0f5778205b41672a0af767e84305b1ec5a294a207889502c04ba2257ebe",
+      "off": "14bd1b4af9a3d55c9b7dfa953566bc81ae9170746cfb2adfba8e3c5518debc09",
+      "plaintext": "1ed1cfc6b104bb390188e22082608ac8a79b59e367cdbb82796d99b980a9e2bd",
+      "same_payload": "153779bb0ef8a5924c82a6b34cbf16652802bd394212171d96cd5bce075a7dcd",
+      "footer": "c454988c",
+      "upstream_full_byte_matches": 2
+    },
+    {
+      "pair": "ooffice-full",
+      "on": "270eadcad7bd66ed46794099418f48417d1e230205fb68b2c9b3ecd9081cbd2f",
+      "off": "78fcc6dbcf691bc4ad742b74b9d5f64422ee79513a5d94e04e6160a5be7201a8",
+      "plaintext": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb",
+      "same_payload": "18e9a95cd7379af45a3af6281a32ecc0c82000c6055291d2e51b5e55a9ce0db6",
+      "footer": "cb49c3b0",
+      "upstream_full_byte_matches": 2
+    },
+    {
+      "pair": "mr-slice",
+      "on": "ece21f707d5ec5324346169a5df81d2d269b385d2281a40563fc8f89bb0c9e0a",
+      "off": "25351b5ae6c24898d9a52554779dcd68027f0e7b47719c2764c7ec2a79cb6418",
+      "plaintext": "97763ce64089b513c35b6066873c5f5b088aae35c3f76df16e5a988ef301a693",
+      "same_payload": "7d81199c02917cc050aa8c42c30001608a6dcb14d66181ec426969381356b18c",
+      "footer": "bb768545",
+      "upstream_full_byte_matches": 2
+    },
+    {
+      "pair": "mozilla-slice",
+      "on": "90f3e6c26f0f44f21ae82ae1a41217fa4171bdb140895c754d212734b9a51e92",
+      "off": "b3cd83f7a1b7a3a8bfa620f363a5aacc59fd68965cf547154b7fc93618539ff9",
+      "plaintext": "8e355dfc0835991af6c4cb10bb189c3ed58c41b76422adce2cf64d344828f5b5",
+      "same_payload": "ce98f32f5be328cf04fd7f54dbb717f7044c415b321dd79a496352f4f01063f6",
+      "footer": "b9cf4dad",
+      "upstream_full_byte_matches": 2
+    },
+    {
+      "pair": "reymont-slice",
+      "on": "3c9fdeff1249b151fda51f34de4112fb1c0789459b47bef7739829bc3dd32789",
+      "off": "2e9b51ec61cea9d386f89dac15377327189d63b91b7600f691a282d51dee1b89",
+      "plaintext": "9ce6f76cdc382025e3189f27a2bc7389305639f223db09d95bed2a18767fcbfb",
+      "same_payload": "df5b01dd49c8374fa16d92128a5566e8f8e0bae4a9a6b5ab26732c6599d1cae9",
+      "footer": "c038f435",
+      "upstream_full_byte_matches": 2
+    },
+    {
+      "pair": "samba-slice",
+      "on": "8011b9b86faff53fc15e34293a12c01fa8a14963081f3be8ddfc62f6c58fe574",
+      "off": "00767bc6ea71fe46fc143a95ad21945ed565940ca6e3f25d9c32f070b318d88c",
+      "plaintext": "bf2eeb6e692c5ed14825c46b05110488ee6c9465a00ed62405deab8e0ec6e562",
+      "same_payload": "9785c166a2224b557b3c1bb14c641e2bf0d8274036ddb5b6ed4a51a9dd07b303",
+      "footer": "de725c50",
+      "upstream_full_byte_matches": 2
+    }
+  ]
+}

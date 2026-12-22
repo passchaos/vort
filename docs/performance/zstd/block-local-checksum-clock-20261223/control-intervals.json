@@ -1,0 +1,78 @@
+{
+  "scope": "Descriptive checksum-off group interval and weakest control intervals from the main phase. Each column resamples complete three-role visits. The registered per-control floor uses point estimates.",
+  "available": true,
+  "bootstrap_draws": 10000,
+  "decision": "pass",
+  "checksum_on": {
+    "candidate_over_base": {
+      "gm": 1.1814945357958433,
+      "ci95": [
+        1.1760538637798148,
+        1.1872011054547453
+      ]
+    },
+    "candidate_over_ref": {
+      "gm": 0.15304442194469386,
+      "ci95": [
+        0.15223950939019887,
+        0.15389944794430033
+      ]
+    }
+  },
+  "checksum_off": {
+    "candidate_over_base": {
+      "gm": 0.9923018946418461,
+      "ci95": [
+        0.9878466907339474,
+        0.9968914014084991
+      ]
+    },
+    "candidate_over_ref": {
+      "gm": 0.14272639607839527,
+      "ci95": [
+        0.1418970453852361,
+        0.14364539977279647
+      ]
+    }
+  },
+  "weakest_off": {
+    "index": 11,
+    "case": "off-ooffice-full",
+    "mode": "owned",
+    "life": "warm",
+    "candidate_over_base": {
+      "gm": 0.9805542643455714,
+      "ci95": [
+        0.9692812103525532,
+        0.9890860718891658
+      ]
+    },
+    "candidate_over_ref": {
+      "gm": 0.13423211512866887,
+      "ci95": [
+        0.13197054847301004,
+        0.13638833588438207
+      ]
+    }
+  },
+  "weakest_additional": {
+    "index": 19,
+    "case": "on-ooffice-1m",
+    "mode": "stable",
+    "life": "warm",
+    "candidate_over_base": {
+      "gm": 1.0985876598148694,
+      "ci95": [
+        1.0938464906506182,
+        1.103981192398745
+      ]
+    },
+    "candidate_over_ref": {
+      "gm": 0.11292463561666206,
+      "ci95": [
+        0.11196171426373087,
+        0.11388669591448881
+      ]
+    }
+  }
+}

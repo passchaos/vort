@@ -1,0 +1,2 @@
+Checksum-on/off clock: pass
+{"on_off_fixtures": 16, "phases": {"main": {"children": 1111, "complete": true, "idle_and_lock_events": 10256, "planned_slots": 132, "qualified": 132, "reason": "complete", "rejected": 284, "sessions": 1, "visits": 416}}, "producer_files": 1159, "registered_fixture_pairs": 8, "runtime_images_and_objects": 6}

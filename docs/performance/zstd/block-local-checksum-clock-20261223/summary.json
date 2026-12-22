@@ -1,0 +1,6986 @@
+{
+  "schema": "vort.zstd.block-local-checksum.public-clock-results.v1",
+  "decision": "pass",
+  "promotable": true,
+  "registration_sha256": "107deca0393f0f89df51123c61ac725f046dd87e61bc60d205569cb1cdf4a4ff",
+  "protocol_sha256": "86b0672decbf6ce3ddeafe16ca515c5e44bc5d31262115aea518f139f28ef9a5",
+  "fixture_sha256": "a9ba51c67ab82c8626a152051f1d5c19292d83c57443828e33db094ec02e5cac",
+  "pair_ledger_sha256": "677deb45e4ef5c8fcc99cc4a335cfd89a5978f064f8edc72a9797719c3369398",
+  "baseline_revision": "d282c8fdd6fc8934c3e1a92be35df90a221726d7",
+  "candidate_revision": "863e6b94cf928ea86ff0b374fff28e6025ea77f3",
+  "candidate_src_tree": "ff6b9e12d6cdb4c5e6756ae6862ce84f39b64f64",
+  "clock_image_sha256": {
+    "base": "8f05c9c46fcd99a57b8be076fbb81eb32ac4a9977fd52a08d833a3857b618503",
+    "candidate": "6bea97e5bad2f7630f9fcea8ff76dfcf0d01d118add6c5f82017de345c0d0e99",
+    "ref": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e"
+  },
+  "runner_sha256": "cd42220f26dc28e2a9c2ccd85e2b35109acffef0c6f645d51efd72a221e5a072",
+  "libzstd_version": "1.6.0",
+  "libzstd_revision": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+  "clock_cpu": 6,
+  "smt_peer": 14,
+  "main": {
+    "phase": "main",
+    "rows": [
+      {
+        "index": 0,
+        "group": "checksum-target",
+        "case": "on-dickens-1m",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 4096,
+        "oc": 4096,
+        "qualified": 6,
+        "attempted_visits": 19,
+        "plain_bytes": 1048576,
+        "wire_bytes": 421399,
+        "estimates": {
+          "base_mibs": {
+            "gm": 108.65311715719487,
+            "ci95": [
+              105.53228419039715,
+              110.8474069646281
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 127.39900315743996,
+            "ci95": [
+              125.34410989605094,
+              128.91030563522358
+            ]
+          },
+          "ref_mibs": {
+            "gm": 1032.1088158197279,
+            "ci95": [
+              1021.4350415757763,
+              1043.2885708834963
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 1.1725296658827042,
+            "ci95": [
+              1.1611949826623904,
+              1.18771502382322
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.12343563120934714,
+            "ci95": [
+              0.12140357275747211,
+              0.12542216730331018
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 9203601.57319039,
+          "candidate": 7849354.980934961,
+          "ref": 968890.0866579377
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              343,
+              343
+            ],
+            "live": [
+              98252,
+              98252
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              98252,
+              98252
+            ],
+            "decoder_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_peak_bytes": [
+              119604,
+              119604
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 421399,
+            "decoder_plus_caller_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1589579,
+              1589579
+            ]
+          },
+          "candidate": {
+            "steps": [
+              343,
+              343
+            ],
+            "live": [
+              98252,
+              98252
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              98252,
+              98252
+            ],
+            "decoder_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_peak_bytes": [
+              119604,
+              119604
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 421399,
+            "decoder_plus_caller_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1589579,
+              1589579
+            ]
+          },
+          "ref": {
+            "steps": [
+              343,
+              343
+            ],
+            "live": [
+              358184,
+              358184
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 421399,
+            "decoder_plus_caller_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1828159,
+              1828159
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 43,
+            "slot": 0,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 9257646,
+              "candidate": 7891340,
+              "ref": 974626
+            },
+            "base_mibs": 108.01882033510462,
+            "candidate_mibs": 126.72119057092965,
+            "ref_mibs": 1026.0346019909175,
+            "candidate_over_base": 1.1731399230042046,
+            "candidate_over_ref": 0.12350576708138289
+          },
+          {
+            "serial": 45,
+            "slot": 1,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 9043290,
+              "ref": 979946,
+              "candidate": 7738145
+            },
+            "base_mibs": 110.57922503867509,
+            "ref_mibs": 1020.4643929359373,
+            "candidate_mibs": 129.22993818285906,
+            "candidate_over_base": 1.1686638076696676,
+            "candidate_over_ref": 0.12663836100254
+          },
+          {
+            "serial": 52,
+            "slot": 2,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 8143565,
+              "base": 9842388,
+              "ref": 974089
+            },
+            "candidate_mibs": 122.79634287931637,
+            "base_mibs": 101.60135934490695,
+            "ref_mibs": 1026.6002387872156,
+            "candidate_over_base": 1.2086092515992688,
+            "candidate_over_ref": 0.1196145668389704
+          },
+          {
+            "serial": 302,
+            "slot": 3,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 7773555,
+              "ref": 983604,
+              "base": 9100921
+            },
+            "candidate_mibs": 128.64127159324144,
+            "ref_mibs": 1016.6693100068727,
+            "base_mibs": 109.87898917043671,
+            "candidate_over_base": 1.1707540501096345,
+            "candidate_over_ref": 0.12653206930419866
+          },
+          {
+            "serial": 308,
+            "slot": 4,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 952455,
+              "base": 9069002,
+              "candidate": 7819575
+            },
+            "ref_mibs": 1049.9183688468222,
+            "base_mibs": 110.26571611738535,
+            "candidate_mibs": 127.8841880792754,
+            "candidate_over_base": 1.1597819574593249,
+            "candidate_over_ref": 0.12180393435704626
+          },
+          {
+            "serial": 358,
+            "slot": 5,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 949169,
+              "candidate": 7737467,
+              "base": 8936645
+            },
+            "ref_mibs": 1053.5531607121598,
+            "candidate_mibs": 129.24126203058444,
+            "base_mibs": 111.8988166140649,
+            "candidate_over_base": 1.1549832781193121,
+            "candidate_over_ref": 0.12267179944030779
+          }
+        ],
+        "pair": "dickens-1m",
+        "checksum": true,
+        "wire_sha256": "ee6499ac2cce996bab0b230ae9f966e76fe3ea50f52c70a683094a4118632b8e",
+        "plaintext_sha256": "afd479dd0e0339643530bf4ee3d10423265c515a06e7994bbe26ccba39aea9ab"
+      },
+      {
+        "index": 1,
+        "group": "checksum-target",
+        "case": "on-dickens-full",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 4096,
+        "oc": 4096,
+        "qualified": 6,
+        "attempted_visits": 42,
+        "plain_bytes": 10192446,
+        "wire_bytes": 4180397,
+        "estimates": {
+          "base_mibs": {
+            "gm": 108.83704798257912,
+            "ci95": [
+              108.0956734070818,
+              109.54368031515618
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 127.65678444139468,
+            "ci95": [
+              127.22418471549815,
+              128.08280842212724
+            ]
+          },
+          "ref_mibs": {
+            "gm": 975.1936339032595,
+            "ci95": [
+              966.5400712978511,
+              981.7612859237742
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 1.172916638292394,
+            "ci95": [
+              1.1674020717828533,
+              1.17927525283812
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.13090403792982355,
+            "ci95": [
+              0.1301640021991774,
+              0.13178805990940037
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 89310341.94453256,
+          "candidate": 76143810.2494276,
+          "ref": 9967532.22501232
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              3354,
+              3354
+            ],
+            "live": [
+              98252,
+              98252
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              98252,
+              98252
+            ],
+            "decoder_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_peak_bytes": [
+              119604,
+              119604
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 10192446,
+            "wire_bytes": 4180397,
+            "decoder_plus_caller_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              14492447,
+              14492447
+            ]
+          },
+          "candidate": {
+            "steps": [
+              3354,
+              3354
+            ],
+            "live": [
+              98252,
+              98252
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              98252,
+              98252
+            ],
+            "decoder_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_peak_bytes": [
+              119604,
+              119604
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 10192446,
+            "wire_bytes": 4180397,
+            "decoder_plus_caller_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              14492447,
+              14492447
+            ]
+          },
+          "ref": {
+            "steps": [
+              3354,
+              3354
+            ],
+            "live": [
+              358184,
+              358184
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 10192446,
+            "wire_bytes": 4180397,
+            "decoder_plus_caller_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              14731027,
+              14731027
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 146,
+            "slot": 0,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 89882605,
+              "ref": 9960167,
+              "candidate": 76599872
+            },
+            "base_mibs": 108.14410609881207,
+            "ref_mibs": 975.914758412948,
+            "candidate_mibs": 126.8967390906034,
+            "candidate_over_base": 1.1734041148267194,
+            "candidate_over_ref": 0.13002850709724423
+          },
+          {
+            "serial": 313,
+            "slot": 1,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 76637338,
+              "base": 90377579,
+              "ref": 10172297
+            },
+            "candidate_mibs": 126.83470257745144,
+            "base_mibs": 107.55182954787512,
+            "ref_mibs": 955.563327688684,
+            "candidate_over_base": 1.179289121446259,
+            "candidate_over_ref": 0.1327329114693415
+          },
+          {
+            "serial": 353,
+            "slot": 2,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 75891127,
+              "ref": 9875783,
+              "base": 88689927
+            },
+            "candidate_mibs": 128.0818239997624,
+            "ref_mibs": 984.2534988423315,
+            "base_mibs": 109.59839860458581,
+            "candidate_over_base": 1.1686468564368533,
+            "candidate_over_ref": 0.13013093085308905
+          },
+          {
+            "serial": 359,
+            "slot": 3,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 9992096,
+              "base": 89888906,
+              "candidate": 75847935
+            },
+            "ref_mibs": 972.7962953476044,
+            "base_mibs": 108.13652545240251,
+            "candidate_mibs": 128.15476085878433,
+            "candidate_over_base": 1.1851200167809446,
+            "candidate_over_ref": 0.13173853711376585
+          },
+          {
+            "serial": 361,
+            "slot": 4,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 9927032,
+              "candidate": 75873779,
+              "base": 88645626
+            },
+            "ref_mibs": 979.1722210180865,
+            "candidate_mibs": 128.1111089979796,
+            "base_mibs": 109.65317083504624,
+            "candidate_over_base": 1.1683301816296774,
+            "candidate_over_ref": 0.13083613510274741
+          },
+          {
+            "serial": 412,
+            "slot": 5,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 88396782,
+              "candidate": 76017345,
+              "ref": 9880813
+            },
+            "base_mibs": 109.9618532669845,
+            "candidate_mibs": 127.86915896046642,
+            "ref_mibs": 983.7524474511983,
+            "candidate_over_base": 1.1628501626832666,
+            "candidate_over_ref": 0.12998103261827942
+          }
+        ],
+        "pair": "dickens-full",
+        "checksum": true,
+        "wire_sha256": "f3cb4f9b630de6b191b8df53f194217d7d648694d13a2c0927a730753cf33bda",
+        "plaintext_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a"
+      },
+      {
+        "index": 2,
+        "group": "checksum-target",
+        "case": "on-ooffice-1m",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 4096,
+        "oc": 4096,
+        "qualified": 6,
+        "attempted_visits": 13,
+        "plain_bytes": 1048576,
+        "wire_bytes": 596929,
+        "estimates": {
+          "base_mibs": {
+            "gm": 100.39395890845385,
+            "ci95": [
+              99.24723119801287,
+              101.19831086644393
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 114.30605042952486,
+            "ci95": [
+              113.55344780097408,
+              114.83636768186663
+            ]
+          },
+          "ref_mibs": {
+            "gm": 896.9609866906496,
+            "ci95": [
+              889.9732551860708,
+              904.0035832052689
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 1.1385749867056938,
+            "ci95": [
+              1.132768066362772,
+              1.1452621716670932
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.12743703697889755,
+            "ci95": [
+              0.12675042589639127,
+              0.1282719285278262
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 9960758.703737037,
+          "candidate": 8748443.290992266,
+          "ref": 1114875.6911819715
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              386,
+              386
+            ],
+            "live": [
+              393008,
+              393008
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393008,
+              393008
+            ],
+            "decoder_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_peak_bytes": [
+              414360,
+              414360
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 596929,
+            "decoder_plus_caller_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2059865,
+              2059865
+            ]
+          },
+          "candidate": {
+            "steps": [
+              386,
+              386
+            ],
+            "live": [
+              393008,
+              393008
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393008,
+              393008
+            ],
+            "decoder_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_peak_bytes": [
+              414360,
+              414360
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 596929,
+            "decoder_plus_caller_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2059865,
+              2059865
+            ]
+          },
+          "ref": {
+            "steps": [
+              386,
+              386
+            ],
+            "live": [
+              751400,
+              751400
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 596929,
+            "decoder_plus_caller_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2396905,
+              2396905
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 63,
+            "slot": 0,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 8733185,
+              "base": 10004265,
+              "ref": 1117192
+            },
+            "candidate_mibs": 114.5057616436615,
+            "base_mibs": 99.95736818247018,
+            "ref_mibs": 895.1012896619382,
+            "candidate_over_base": 1.1455459835100252,
+            "candidate_over_ref": 0.12792492086220547
+          },
+          {
+            "serial": 287,
+            "slot": 1,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 8885987,
+              "ref": 1129813,
+              "base": 10227234
+            },
+            "candidate_mibs": 112.536739025164,
+            "ref_mibs": 885.1022248814627,
+            "base_mibs": 97.77814803103165,
+            "candidate_over_base": 1.150939563607284,
+            "candidate_over_ref": 0.12714547072823762
+          },
+          {
+            "serial": 310,
+            "slot": 2,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 1114898,
+              "base": 9878892,
+              "candidate": 8756650
+            },
+            "ref_mibs": 896.9430387353821,
+            "base_mibs": 101.22592695618091,
+            "candidate_mibs": 114.19892310415513,
+            "candidate_over_base": 1.1281588278622532,
+            "candidate_over_ref": 0.12732015097097635
+          },
+          {
+            "serial": 330,
+            "slot": 3,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 1125074,
+              "candidate": 8706254,
+              "base": 9872816
+            },
+            "ref_mibs": 888.8304235988032,
+            "candidate_mibs": 114.85996158623445,
+            "base_mibs": 101.28822415002973,
+            "candidate_over_base": 1.1339912665079608,
+            "candidate_over_ref": 0.12922595642167115
+          },
+          {
+            "serial": 336,
+            "slot": 4,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 9903502,
+              "candidate": 8690111,
+              "ref": 1102833
+            },
+            "base_mibs": 100.97438259718633,
+            "candidate_mibs": 115.0733287526477,
+            "ref_mibs": 906.7556012560378,
+            "candidate_over_base": 1.139628941448504,
+            "candidate_over_ref": 0.12690666436826872
+          },
+          {
+            "serial": 338,
+            "slot": 5,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 9882642,
+              "ref": 1099761,
+              "candidate": 8719904
+            },
+            "base_mibs": 101.18751645561986,
+            "ref_mibs": 909.2884726772453,
+            "candidate_mibs": 114.68016161645816,
+            "candidate_over_base": 1.1333429817575973,
+            "candidate_over_ref": 0.12612076921947765
+          }
+        ],
+        "pair": "ooffice-1m",
+        "checksum": true,
+        "wire_sha256": "3b49d0f5778205b41672a0af767e84305b1ec5a294a207889502c04ba2257ebe",
+        "plaintext_sha256": "1ed1cfc6b104bb390188e22082608ac8a79b59e367cdbb82796d99b980a9e2bd"
+      },
+      {
+        "index": 3,
+        "group": "checksum-target",
+        "case": "on-ooffice-full",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 4096,
+        "oc": 4096,
+        "qualified": 6,
+        "attempted_visits": 23,
+        "plain_bytes": 6152192,
+        "wire_bytes": 3171224,
+        "estimates": {
+          "base_mibs": {
+            "gm": 107.51775536917069,
+            "ci95": [
+              107.05207243867983,
+              107.86251944794132
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 123.40914309664632,
+            "ci95": [
+              122.3959444817744,
+              124.55753033016673
+            ]
+          },
+          "ref_mibs": {
+            "gm": 866.2004894897904,
+            "ci95": [
+              847.0281094327661,
+              880.6871453323969
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 1.1478024506083788,
+            "ci95": [
+              1.14001362419681,
+              1.1582386771104631
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.1424718002287631,
+            "ci95": [
+              0.1407342944199596,
+              0.14530831903407526
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 54569475.33785978,
+          "candidate": 47542567.372055866,
+          "ref": 6773475.160994077
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              2176,
+              2176
+            ],
+            "live": [
+              393008,
+              393008
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393008,
+              393008
+            ],
+            "decoder_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_peak_bytes": [
+              414360,
+              414360
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 6152192,
+            "wire_bytes": 3171224,
+            "decoder_plus_caller_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              9737776,
+              9737776
+            ]
+          },
+          "candidate": {
+            "steps": [
+              2176,
+              2176
+            ],
+            "live": [
+              393008,
+              393008
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393008,
+              393008
+            ],
+            "decoder_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_peak_bytes": [
+              414360,
+              414360
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 6152192,
+            "wire_bytes": 3171224,
+            "decoder_plus_caller_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              9737776,
+              9737776
+            ]
+          },
+          "ref": {
+            "steps": [
+              2176,
+              2176
+            ],
+            "live": [
+              751400,
+              751400
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 6152192,
+            "wire_bytes": 3171224,
+            "decoder_plus_caller_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              10074816,
+              10074816
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 20,
+            "slot": 0,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 48258438,
+              "ref": 6821234,
+              "base": 55120919
+            },
+            "candidate_mibs": 121.57847918741174,
+            "ref_mibs": 860.1357906795164,
+            "base_mibs": 106.44212045884068,
+            "candidate_over_base": 1.1422027169631972,
+            "candidate_over_ref": 0.14134800633207398
+          },
+          {
+            "serial": 95,
+            "slot": 1,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 6719003,
+              "base": 54271494,
+              "candidate": 47387094
+            },
+            "ref_mibs": 873.2229320332198,
+            "base_mibs": 108.10808893523367,
+            "candidate_mibs": 123.81403890265987,
+            "candidate_over_base": 1.1452800629639792,
+            "candidate_over_ref": 0.14178972443425208
+          },
+          {
+            "serial": 228,
+            "slot": 2,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 6715798,
+              "candidate": 47471690,
+              "base": 54549664
+            },
+            "ref_mibs": 873.6396627772307,
+            "candidate_mibs": 123.5933985076158,
+            "base_mibs": 107.55680364960635,
+            "candidate_over_base": 1.1490988418571153,
+            "candidate_over_ref": 0.14146953689662198
+          },
+          {
+            "serial": 306,
+            "slot": 3,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 54506127,
+              "candidate": 47613340,
+              "ref": 7107418
+            },
+            "base_mibs": 107.64271510246913,
+            "candidate_mibs": 123.22570733328097,
+            "ref_mibs": 825.5019614718032,
+            "candidate_over_base": 1.1447658786382136,
+            "candidate_over_ref": 0.14927366994207925
+          },
+          {
+            "serial": 344,
+            "slot": 4,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 54544437,
+              "ref": 6573472,
+              "candidate": 46551751
+            },
+            "base_mibs": 107.56711083111922,
+            "ref_mibs": 892.5553345324967,
+            "candidate_mibs": 126.03580690230105,
+            "candidate_over_base": 1.1716946372221315,
+            "candidate_over_ref": 0.141207835554886
+          },
+          {
+            "serial": 367,
+            "slot": 5,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 47991363,
+              "base": 54428025,
+              "ref": 6715791
+            },
+            "candidate_mibs": 122.25507118853865,
+            "base_mibs": 107.79717801628848,
+            "ref_mibs": 873.6405733888979,
+            "candidate_over_base": 1.1341212584439413,
+            "candidate_over_ref": 0.1399374925025572
+          }
+        ],
+        "pair": "ooffice-full",
+        "checksum": true,
+        "wire_sha256": "270eadcad7bd66ed46794099418f48417d1e230205fb68b2c9b3ecd9081cbd2f",
+        "plaintext_sha256": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb"
+      },
+      {
+        "index": 4,
+        "group": "checksum-target",
+        "case": "on-mr-slice",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 4096,
+        "oc": 8192,
+        "qualified": 6,
+        "attempted_visits": 15,
+        "plain_bytes": 1048576,
+        "wire_bytes": 368525,
+        "estimates": {
+          "base_mibs": {
+            "gm": 132.207999106805,
+            "ci95": [
+              131.00299724393057,
+              133.5211923129496
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 153.24099930404034,
+            "ci95": [
+              151.95555325388773,
+              154.1211905378646
+            ]
+          },
+          "ref_mibs": {
+            "gm": 1130.638474627215,
+            "ci95": [
+              1108.0525522317303,
+              1148.2786725392336
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 1.159090224035868,
+            "ci95": [
+              1.148954619660119,
+              1.1693152405383485
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.1355349236231907,
+            "ci95": [
+              0.13319280481232645,
+              0.1383373758976113
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 7563838.850568666,
+          "candidate": 6525668.747538848,
+          "ref": 884456.0152879207
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              210,
+              210
+            ],
+            "live": [
+              196504,
+              196504
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              196504,
+              196504
+            ],
+            "decoder_retained_bytes": [
+              217856,
+              217856
+            ],
+            "decoder_peak_bytes": [
+              217856,
+              217856
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 368525,
+            "decoder_plus_caller_retained_bytes": [
+              217856,
+              217856
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1634957,
+              1634957
+            ]
+          },
+          "candidate": {
+            "steps": [
+              210,
+              210
+            ],
+            "live": [
+              196504,
+              196504
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              196504,
+              196504
+            ],
+            "decoder_retained_bytes": [
+              217856,
+              217856
+            ],
+            "decoder_peak_bytes": [
+              217856,
+              217856
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 368525,
+            "decoder_plus_caller_retained_bytes": [
+              217856,
+              217856
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1634957,
+              1634957
+            ]
+          },
+          "ref": {
+            "steps": [
+              210,
+              210
+            ],
+            "live": [
+              620328,
+              620328
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              620328,
+              620328
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 368525,
+            "decoder_plus_caller_retained_bytes": [
+              620328,
+              620328
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2037429,
+              2037429
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 114,
+            "slot": 0,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 926159,
+              "base": 7501886,
+              "candidate": 6537529
+            },
+            "ref_mibs": 1079.7282108147738,
+            "base_mibs": 133.2998128737227,
+            "candidate_mibs": 152.96299259246115,
+            "candidate_over_base": 1.1475109326474882,
+            "candidate_over_ref": 0.14166805225644125
+          },
+          {
+            "serial": 132,
+            "slot": 1,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 862778,
+              "candidate": 6494914,
+              "base": 7439269
+            },
+            "ref_mibs": 1159.0467072642093,
+            "candidate_mibs": 153.9666268098392,
+            "base_mibs": 134.4218094546655,
+            "candidate_over_base": 1.1453991538610058,
+            "candidate_over_ref": 0.13283901834573944
+          },
+          {
+            "serial": 200,
+            "slot": 2,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 7476499,
+              "candidate": 6471026,
+              "ref": 887853
+            },
+            "base_mibs": 133.75244215240315,
+            "candidate_mibs": 154.53499955030316,
+            "ref_mibs": 1126.3125765188606,
+            "candidate_over_base": 1.155380769602842,
+            "candidate_over_ref": 0.1372043629557353
+          },
+          {
+            "serial": 271,
+            "slot": 3,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 7668518,
+              "ref": 876876,
+              "candidate": 6653447
+            },
+            "base_mibs": 130.4032930482787,
+            "ref_mibs": 1140.412099316209,
+            "candidate_mibs": 150.29803348550007,
+            "candidate_over_base": 1.15256317514816,
+            "candidate_over_ref": 0.13179273841063135
+          },
+          {
+            "serial": 307,
+            "slot": 4,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 6503683,
+              "base": 7659994,
+              "ref": 885946
+            },
+            "candidate_mibs": 153.75903161331817,
+            "base_mibs": 130.54840512929906,
+            "ref_mibs": 1128.736965909886,
+            "candidate_over_base": 1.1777932596038276,
+            "candidate_over_ref": 0.13622219902169277
+          },
+          {
+            "serial": 311,
+            "slot": 5,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 6495071,
+              "ref": 868533,
+              "base": 7640376
+            },
+            "candidate_mibs": 153.9629051014223,
+            "ref_mibs": 1151.3667298767002,
+            "base_mibs": 130.88361096364892,
+            "candidate_over_base": 1.1763344850271844,
+            "candidate_over_ref": 0.1337218638564536
+          }
+        ],
+        "pair": "mr-slice",
+        "checksum": true,
+        "wire_sha256": "ece21f707d5ec5324346169a5df81d2d269b385d2281a40563fc8f89bb0c9e0a",
+        "plaintext_sha256": "97763ce64089b513c35b6066873c5f5b088aae35c3f76df16e5a988ef301a693"
+      },
+      {
+        "index": 5,
+        "group": "checksum-target",
+        "case": "on-mozilla-slice",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 16384,
+        "oc": 4096,
+        "qualified": 6,
+        "attempted_visits": 17,
+        "plain_bytes": 1048576,
+        "wire_bytes": 913253,
+        "estimates": {
+          "base_mibs": {
+            "gm": 651.0815718243457,
+            "ci95": [
+              628.524974155833,
+              669.4529902973791
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 833.3405501526479,
+            "ci95": [
+              825.5076050779749,
+              841.5915578937393
+            ]
+          },
+          "ref_mibs": {
+            "gm": 2938.4455132480616,
+            "ci95": [
+              2863.938021933872,
+              3011.2907748597886
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 1.2799326324313074,
+            "ci95": [
+              1.2439904850710681,
+              1.3189033124058909
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.28359911606170995,
+            "ci95": [
+              0.27848124455904155,
+              0.28897763390224646
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 1535905.8576914978,
+          "candidate": 1199989.607870185,
+          "ref": 340315.99207522214
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              302,
+              302
+            ],
+            "live": [
+              393112,
+              393112
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393112,
+              393112
+            ],
+            "decoder_retained_bytes": [
+              414464,
+              414464
+            ],
+            "decoder_peak_bytes": [
+              414464,
+              414464
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 913253,
+            "decoder_plus_caller_retained_bytes": [
+              414464,
+              414464
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2376293,
+              2376293
+            ]
+          },
+          "candidate": {
+            "steps": [
+              302,
+              302
+            ],
+            "live": [
+              393112,
+              393112
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393112,
+              393112
+            ],
+            "decoder_retained_bytes": [
+              414464,
+              414464
+            ],
+            "decoder_peak_bytes": [
+              414464,
+              414464
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 913253,
+            "decoder_plus_caller_retained_bytes": [
+              414464,
+              414464
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2376293,
+              2376293
+            ]
+          },
+          "ref": {
+            "steps": [
+              302,
+              302
+            ],
+            "live": [
+              751400,
+              751400
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 913253,
+            "decoder_plus_caller_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2713229,
+              2713229
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 7,
+            "slot": 0,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 329355,
+              "candidate": 1173767,
+              "base": 1520214
+            },
+            "ref_mibs": 3036.2374944968196,
+            "candidate_mibs": 851.9578417181605,
+            "base_mibs": 657.8021252271062,
+            "candidate_over_base": 1.2951582383897315,
+            "candidate_over_ref": 0.28059657495908474
+          },
+          {
+            "serial": 27,
+            "slot": 1,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 1509888,
+              "candidate": 1197094,
+              "ref": 337285
+            },
+            "base_mibs": 662.3007799253984,
+            "candidate_mibs": 835.356287810314,
+            "ref_mibs": 2964.8516832945434,
+            "candidate_over_base": 1.2612944346893393,
+            "candidate_over_ref": 0.28175314553410175
+          },
+          {
+            "serial": 71,
+            "slot": 2,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 1568942,
+              "ref": 327002,
+              "candidate": 1194320
+            },
+            "base_mibs": 637.3721909414114,
+            "ref_mibs": 3058.0852716497147,
+            "candidate_mibs": 837.2965369415232,
+            "candidate_over_base": 1.3136697032621074,
+            "candidate_over_ref": 0.273797642172952
+          },
+          {
+            "serial": 75,
+            "slot": 3,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 1201900,
+              "base": 1461674,
+              "ref": 352454
+            },
+            "candidate_mibs": 832.0159747067144,
+            "base_mibs": 684.147080675992,
+            "ref_mibs": 2837.2496836466603,
+            "candidate_over_base": 1.216136117813462,
+            "candidate_over_ref": 0.2932473583492803
+          },
+          {
+            "serial": 208,
+            "slot": 4,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 1213280,
+              "ref": 340364,
+              "base": 1505097
+            },
+            "candidate_mibs": 824.2120532770671,
+            "ref_mibs": 2938.031049112127,
+            "base_mibs": 664.4090048681247,
+            "candidate_over_base": 1.240519088751154,
+            "candidate_over_ref": 0.28053211130159567
+          },
+          {
+            "serial": 292,
+            "slot": 5,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 356481,
+              "base": 1656976,
+              "candidate": 1220126
+            },
+            "ref_mibs": 2805.198594034465,
+            "base_mibs": 603.5090429795,
+            "candidate_mibs": 819.5874852269355,
+            "candidate_over_base": 1.3580367929213868,
+            "candidate_over_ref": 0.29216736632118323
+          }
+        ],
+        "pair": "mozilla-slice",
+        "checksum": true,
+        "wire_sha256": "90f3e6c26f0f44f21ae82ae1a41217fa4171bdb140895c754d212734b9a51e92",
+        "plaintext_sha256": "8e355dfc0835991af6c4cb10bb189c3ed58c41b76422adce2cf64d344828f5b5"
+      },
+      {
+        "index": 6,
+        "group": "checksum-target",
+        "case": "on-reymont-slice",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 8192,
+        "oc": 8192,
+        "qualified": 6,
+        "attempted_visits": 10,
+        "plain_bytes": 1048576,
+        "wire_bytes": 337012,
+        "estimates": {
+          "base_mibs": {
+            "gm": 128.2576586489778,
+            "ci95": [
+              127.01381096336051,
+              129.6238450833612
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 152.20448137225,
+            "ci95": [
+              151.19429556866535,
+              152.83722607552735
+            ]
+          },
+          "ref_mibs": {
+            "gm": 1122.8977507989273,
+            "ci95": [
+              1113.5596965279412,
+              1129.7202064303247
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 1.1867087156862202,
+            "ci95": [
+              1.1755165222523634,
+              1.1951146537135662
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.13554616283090642,
+            "ci95": [
+              0.1350865960548793,
+              0.1360231727536722
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 7796805.356761204,
+          "candidate": 6570108.783816142,
+          "ref": 890553.0350279107
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              154,
+              154
+            ],
+            "live": [
+              98278,
+              98278
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              98278,
+              98278
+            ],
+            "decoder_retained_bytes": [
+              119630,
+              119630
+            ],
+            "decoder_peak_bytes": [
+              119630,
+              119630
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 337012,
+            "decoder_plus_caller_retained_bytes": [
+              119630,
+              119630
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1505218,
+              1505218
+            ]
+          },
+          "candidate": {
+            "steps": [
+              154,
+              154
+            ],
+            "live": [
+              98278,
+              98278
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              98278,
+              98278
+            ],
+            "decoder_retained_bytes": [
+              119630,
+              119630
+            ],
+            "decoder_peak_bytes": [
+              119630,
+              119630
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 337012,
+            "decoder_plus_caller_retained_bytes": [
+              119630,
+              119630
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1505218,
+              1505218
+            ]
+          },
+          "ref": {
+            "steps": [
+              154,
+              154
+            ],
+            "live": [
+              358184,
+              358184
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 337012,
+            "decoder_plus_caller_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1743772,
+              1743772
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 6,
+            "slot": 0,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 7943334,
+              "candidate": 6676445,
+              "ref": 908186
+            },
+            "base_mibs": 125.89172254370771,
+            "candidate_mibs": 149.7803097307025,
+            "ref_mibs": 1101.0960309892466,
+            "candidate_over_base": 1.18975502681442,
+            "candidate_over_ref": 0.1360283803730878
+          },
+          {
+            "serial": 46,
+            "slot": 1,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 7818519,
+              "ref": 887654,
+              "candidate": 6534187
+            },
+            "base_mibs": 127.90146062189015,
+            "ref_mibs": 1126.5650805381376,
+            "candidate_mibs": 153.0412276232682,
+            "candidate_over_base": 1.1965557459558473,
+            "candidate_over_ref": 0.1358476578647045
+          },
+          {
+            "serial": 62,
+            "slot": 2,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 6549096,
+              "base": 7756606,
+              "ref": 893309
+            },
+            "candidate_mibs": 152.6928296668731,
+            "base_mibs": 128.92236630299385,
+            "ref_mibs": 1119.4334771059061,
+            "candidate_over_base": 1.184378118751046,
+            "candidate_over_ref": 0.13640187897688474
+          },
+          {
+            "serial": 70,
+            "slot": 3,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 6554609,
+              "ref": 886533,
+              "base": 7865729
+            },
+            "candidate_mibs": 152.56440162944884,
+            "ref_mibs": 1127.9895954239719,
+            "base_mibs": 127.13379777004776,
+            "candidate_over_base": 1.200030238264403,
+            "candidate_over_ref": 0.13525337666976017
+          },
+          {
+            "serial": 130,
+            "slot": 4,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 883783,
+              "base": 7775615,
+              "candidate": 6542168
+            },
+            "ref_mibs": 1131.4994744184942,
+            "base_mibs": 128.60719055663122,
+            "candidate_mibs": 152.85452773453693,
+            "candidate_over_base": 1.1885379586705813,
+            "candidate_over_ref": 0.13509023308481224
+          },
+          {
+            "serial": 147,
+            "slot": 5,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 884093,
+              "candidate": 6565211,
+              "base": 7624781
+            },
+            "ref_mibs": 1131.1027233560271,
+            "candidate_mibs": 152.3180290778164,
+            "base_mibs": 131.1513078211689,
+            "candidate_over_base": 1.1613916140699818,
+            "candidate_over_ref": 0.13466330328149392
+          }
+        ],
+        "pair": "reymont-slice",
+        "checksum": true,
+        "wire_sha256": "3c9fdeff1249b151fda51f34de4112fb1c0789459b47bef7739829bc3dd32789",
+        "plaintext_sha256": "9ce6f76cdc382025e3189f27a2bc7389305639f223db09d95bed2a18767fcbfb"
+      },
+      {
+        "index": 7,
+        "group": "checksum-target",
+        "case": "on-samba-slice",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 32768,
+        "oc": 8192,
+        "qualified": 6,
+        "attempted_visits": 19,
+        "plain_bytes": 2097152,
+        "wire_bytes": 1131406,
+        "estimates": {
+          "base_mibs": {
+            "gm": 275.115377447877,
+            "ci95": [
+              269.1626305495586,
+              280.0247797984201
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 330.1416715682346,
+            "ci95": [
+              322.98048638113124,
+              335.5207570670412
+            ]
+          },
+          "ref_mibs": {
+            "gm": 1676.5703501610606,
+            "ci95": [
+              1629.811200130242,
+              1730.3580911219922
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 1.2000116992034824,
+            "ci95": [
+              1.1858742449763282,
+              1.2146991152649487
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.19691489327395018,
+            "ci95": [
+              0.1926595555424549,
+              0.20111369956164982
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 7269677.2479717815,
+          "candidate": 6058005.3117791135,
+          "ref": 1192911.4694220053
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              278,
+              278
+            ],
+            "live": [
+              393216,
+              393216
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393216,
+              393216
+            ],
+            "decoder_retained_bytes": [
+              414568,
+              414568
+            ],
+            "decoder_peak_bytes": [
+              414568,
+              414568
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 2097152,
+            "wire_bytes": 1131406,
+            "decoder_plus_caller_retained_bytes": [
+              414568,
+              414568
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              3643126,
+              3643126
+            ]
+          },
+          "candidate": {
+            "steps": [
+              278,
+              278
+            ],
+            "live": [
+              393216,
+              393216
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393216,
+              393216
+            ],
+            "decoder_retained_bytes": [
+              414568,
+              414568
+            ],
+            "decoder_peak_bytes": [
+              414568,
+              414568
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 2097152,
+            "wire_bytes": 1131406,
+            "decoder_plus_caller_retained_bytes": [
+              414568,
+              414568
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              3643126,
+              3643126
+            ]
+          },
+          "ref": {
+            "steps": [
+              278,
+              278
+            ],
+            "live": [
+              751400,
+              751400
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 2097152,
+            "wire_bytes": 1131406,
+            "decoder_plus_caller_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              3979958,
+              3979958
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 77,
+            "slot": 0,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 7267007,
+              "ref": 1147304,
+              "candidate": 5901462
+            },
+            "base_mibs": 275.21646807275675,
+            "ref_mibs": 1743.2171421000885,
+            "candidate_mibs": 338.8990728060267,
+            "candidate_over_base": 1.2313909671874528,
+            "candidate_over_ref": 0.19441013091332282
+          },
+          {
+            "serial": 155,
+            "slot": 1,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 5985750,
+              "base": 7058214,
+              "ref": 1126068
+            },
+            "candidate_mibs": 334.1268846844589,
+            "base_mibs": 283.3578012794738,
+            "ref_mibs": 1776.0916747478839,
+            "candidate_over_base": 1.1791695276281169,
+            "candidate_over_ref": 0.18812479639142965
+          },
+          {
+            "serial": 217,
+            "slot": 2,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 6004453,
+              "ref": 1193484,
+              "base": 7292223
+            },
+            "candidate_mibs": 333.0861279120679,
+            "ref_mibs": 1675.7660764618545,
+            "base_mibs": 274.2647886659528,
+            "candidate_over_base": 1.2144691614706618,
+            "candidate_over_ref": 0.19876648214250323
+          },
+          {
+            "serial": 294,
+            "slot": 3,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 1217735,
+              "base": 7218540,
+              "candidate": 6038556
+            },
+            "ref_mibs": 1642.3934599892423,
+            "base_mibs": 277.06433710972027,
+            "candidate_mibs": 331.20500993946234,
+            "candidate_over_base": 1.1954083062242034,
+            "candidate_over_ref": 0.2016599663893156
+          },
+          {
+            "serial": 324,
+            "slot": 4,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 1240400,
+              "candidate": 6375563,
+              "base": 7647606
+            },
+            "ref_mibs": 1612.3831022250886,
+            "candidate_mibs": 313.6977863758855,
+            "base_mibs": 261.5197487945901,
+            "candidate_over_base": 1.1995185366374703,
+            "candidate_over_ref": 0.19455536711032423
+          },
+          {
+            "serial": 355,
+            "slot": 5,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 7148346,
+              "candidate": 6053055,
+              "ref": 1237300
+            },
+            "base_mibs": 279.7850020130531,
+            "candidate_mibs": 330.41166815764933,
+            "ref_mibs": 1616.422856219187,
+            "candidate_over_base": 1.18094846321403,
+            "candidate_over_ref": 0.20440917850572976
+          }
+        ],
+        "pair": "samba-slice",
+        "checksum": true,
+        "wire_sha256": "8011b9b86faff53fc15e34293a12c01fa8a14963081f3be8ddfc62f6c58fe574",
+        "plaintext_sha256": "bf2eeb6e692c5ed14825c46b05110488ee6c9465a00ed62405deab8e0ec6e562"
+      },
+      {
+        "index": 8,
+        "group": "checksum-off-control",
+        "case": "off-dickens-1m",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 4096,
+        "oc": 4096,
+        "qualified": 6,
+        "attempted_visits": 13,
+        "plain_bytes": 1048576,
+        "wire_bytes": 421395,
+        "estimates": {
+          "base_mibs": {
+            "gm": 132.06401416786656,
+            "ci95": [
+              130.33024868714455,
+              133.65054037625936
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 130.417157203548,
+            "ci95": [
+              129.14176613015877,
+              131.95042458909765
+            ]
+          },
+          "ref_mibs": {
+            "gm": 1104.683276448977,
+            "ci95": [
+              1086.9611390751893,
+              1118.8760209751104
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 0.987529858344112,
+            "ci95": [
+              0.9818082971341088,
+              0.9929365005763956
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.1180584154607429,
+            "ci95": [
+              0.11655780263824297,
+              0.11977536437146011
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 7572085.448871031,
+          "candidate": 7667702.788822905,
+          "ref": 905236.8414723512
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              343,
+              343
+            ],
+            "live": [
+              98252,
+              98252
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              98252,
+              98252
+            ],
+            "decoder_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_peak_bytes": [
+              119604,
+              119604
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 421395,
+            "decoder_plus_caller_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1589575,
+              1589575
+            ]
+          },
+          "candidate": {
+            "steps": [
+              343,
+              343
+            ],
+            "live": [
+              98252,
+              98252
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              98252,
+              98252
+            ],
+            "decoder_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_peak_bytes": [
+              119604,
+              119604
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 421395,
+            "decoder_plus_caller_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1589575,
+              1589575
+            ]
+          },
+          "ref": {
+            "steps": [
+              343,
+              343
+            ],
+            "live": [
+              358184,
+              358184
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 421395,
+            "decoder_plus_caller_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1828155,
+              1828155
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 3,
+            "slot": 0,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 7688320,
+              "base": 7627114,
+              "ref": 895329
+            },
+            "candidate_mibs": 130.06742695413303,
+            "base_mibs": 131.1111909432585,
+            "ref_mibs": 1116.9078629196642,
+            "candidate_over_base": 0.9920390930658454,
+            "candidate_over_ref": 0.11645313930741696
+          },
+          {
+            "serial": 13,
+            "slot": 1,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 7806520,
+              "ref": 937009,
+              "base": 7776068
+            },
+            "candidate_mibs": 128.0980513724425,
+            "ref_mibs": 1067.2256082919162,
+            "base_mibs": 128.59969845942706,
+            "candidate_over_base": 0.9960991581396064,
+            "candidate_over_ref": 0.120029027018441
+          },
+          {
+            "serial": 86,
+            "slot": 2,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 908085,
+              "base": 7427518,
+              "candidate": 7472664
+            },
+            "ref_mibs": 1101.2184982683339,
+            "base_mibs": 134.6344768198475,
+            "candidate_mibs": 133.82108442183403,
+            "candidate_over_base": 0.9939585133226919,
+            "candidate_over_ref": 0.12152091944720116
+          },
+          {
+            "serial": 126,
+            "slot": 3,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 911091,
+              "candidate": 7733865,
+              "base": 7621575
+            },
+            "ref_mibs": 1097.58520279533,
+            "candidate_mibs": 129.30145535253072,
+            "base_mibs": 131.2064763516727,
+            "candidate_over_base": 0.9854807395784643,
+            "candidate_over_ref": 0.11780539225859257
+          },
+          {
+            "serial": 150,
+            "slot": 4,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 7465236,
+              "candidate": 7646708,
+              "ref": 887007
+            },
+            "base_mibs": 133.95423801739156,
+            "candidate_mibs": 130.77523033441318,
+            "ref_mibs": 1127.3868188187917,
+            "candidate_over_base": 0.9762679574007533,
+            "candidate_over_ref": 0.11599854473323684
+          },
+          {
+            "serial": 173,
+            "slot": 5,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 7520397,
+              "ref": 893782,
+              "candidate": 7662247
+            },
+            "base_mibs": 132.97170348852595,
+            "ref_mibs": 1118.8410596767444,
+            "candidate_mibs": 130.51001879735801,
+            "candidate_over_base": 0.9814871538335947,
+            "candidate_over_ref": 0.11664750562074024
+          }
+        ],
+        "pair": "dickens-1m",
+        "checksum": false,
+        "wire_sha256": "5e16e1c370c3d9238d860603cdb83540780e0bf0bc728902e876f1ff4e96d492",
+        "plaintext_sha256": "afd479dd0e0339643530bf4ee3d10423265c515a06e7994bbe26ccba39aea9ab"
+      },
+      {
+        "index": 9,
+        "group": "checksum-off-control",
+        "case": "off-dickens-full",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 4096,
+        "oc": 4096,
+        "qualified": 6,
+        "attempted_visits": 45,
+        "plain_bytes": 10192446,
+        "wire_bytes": 4180393,
+        "estimates": {
+          "base_mibs": {
+            "gm": 127.77934265011626,
+            "ci95": [
+              126.66724624606167,
+              128.6734078728029
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 126.86650626420361,
+            "ci95": [
+              125.83326017608488,
+              127.64907612779687
+            ]
+          },
+          "ref_mibs": {
+            "gm": 1038.1768056215024,
+            "ci95": [
+              1032.4461699478222,
+              1044.19833132846
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 0.9928561505562585,
+            "ci95": [
+              0.9864237608799539,
+              0.9994108224384456
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.12220125278974536,
+            "ci95": [
+              0.12135941994233045,
+              0.12291336857626009
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 76070777.71697085,
+          "candidate": 76618126.07430701,
+          "ref": 9362830.992682986
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              3354,
+              3354
+            ],
+            "live": [
+              98252,
+              98252
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              98252,
+              98252
+            ],
+            "decoder_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_peak_bytes": [
+              119604,
+              119604
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 10192446,
+            "wire_bytes": 4180393,
+            "decoder_plus_caller_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              14492443,
+              14492443
+            ]
+          },
+          "candidate": {
+            "steps": [
+              3354,
+              3354
+            ],
+            "live": [
+              98252,
+              98252
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              98252,
+              98252
+            ],
+            "decoder_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_peak_bytes": [
+              119604,
+              119604
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 10192446,
+            "wire_bytes": 4180393,
+            "decoder_plus_caller_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              14492443,
+              14492443
+            ]
+          },
+          "ref": {
+            "steps": [
+              3354,
+              3354
+            ],
+            "live": [
+              358184,
+              358184
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 10192446,
+            "wire_bytes": 4180393,
+            "decoder_plus_caller_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              14731023,
+              14731023
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 61,
+            "slot": 0,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 78007582,
+              "ref": 9390846,
+              "base": 77507366
+            },
+            "candidate_mibs": 124.6067846527741,
+            "ref_mibs": 1035.07969053668,
+            "base_mibs": 125.4109702496872,
+            "candidate_over_base": 0.9935875976773643,
+            "candidate_over_ref": 0.12038375961967389
+          },
+          {
+            "serial": 360,
+            "slot": 1,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 9269492,
+              "base": 76367767,
+              "candidate": 75892658
+            },
+            "ref_mibs": 1048.6307093805806,
+            "base_mibs": 127.28241709041482,
+            "candidate_mibs": 128.07924017574425,
+            "candidate_over_base": 1.0062602761916706,
+            "candidate_over_ref": 0.12213950919995449
+          },
+          {
+            "serial": 366,
+            "slot": 2,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 9263942,
+              "candidate": 76054179,
+              "base": 75408211
+            },
+            "ref_mibs": 1049.2589409084833,
+            "candidate_mibs": 127.80723031087638,
+            "base_mibs": 128.9020630864405,
+            "candidate_over_base": 0.9915064759294818,
+            "candidate_over_ref": 0.12180713961819245
+          },
+          {
+            "serial": 381,
+            "slot": 3,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 76160081,
+              "candidate": 76610251,
+              "ref": 9403982
+            },
+            "base_mibs": 127.62951199536693,
+            "candidate_mibs": 126.87954738012303,
+            "ref_mibs": 1033.633834215933,
+            "candidate_over_base": 0.994123893419955,
+            "candidate_over_ref": 0.12275096187845672
+          },
+          {
+            "serial": 386,
+            "slot": 4,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 75277556,
+              "ref": 9425630,
+              "candidate": 76841763
+            },
+            "base_mibs": 129.12579111305922,
+            "ref_mibs": 1031.2598703277783,
+            "candidate_mibs": 126.49727950096118,
+            "candidate_over_base": 0.9796437908380629,
+            "candidate_over_ref": 0.12266285457297485
+          },
+          {
+            "serial": 415,
+            "slot": 5,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 76321217,
+              "base": 75725565,
+              "ref": 9424633
+            },
+            "candidate_mibs": 127.36004945463091,
+            "base_mibs": 128.36185469936893,
+            "ref_mibs": 1031.3689638161632,
+            "candidate_over_base": 0.992195459881097,
+            "candidate_over_ref": 0.12348640876625434
+          }
+        ],
+        "pair": "dickens-full",
+        "checksum": false,
+        "wire_sha256": "da3c74d379ff0ef6700cd07c4748d469df1fe4b62276cf519386e2c19d188d52",
+        "plaintext_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a"
+      },
+      {
+        "index": 10,
+        "group": "checksum-off-control",
+        "case": "off-ooffice-1m",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 4096,
+        "oc": 4096,
+        "qualified": 6,
+        "attempted_visits": 19,
+        "plain_bytes": 1048576,
+        "wire_bytes": 596925,
+        "estimates": {
+          "base_mibs": {
+            "gm": 116.416675246671,
+            "ci95": [
+              115.6044651559738,
+              117.09603867275527
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 115.1192910458182,
+            "ci95": [
+              114.03141981237157,
+              116.44960186217843
+            ]
+          },
+          "ref_mibs": {
+            "gm": 954.6542320836193,
+            "ci95": [
+              942.0038669108365,
+              969.1028079609601
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 0.9888556841354232,
+            "ci95": [
+              0.9809846174089855,
+              0.9979027441610203
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.12058742021659505,
+            "ci95": [
+              0.12006134186193135,
+              0.1211384581612809
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 8589834.728410996,
+          "candidate": 8686641.404019697,
+          "ref": 1047499.6772573998
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              386,
+              386
+            ],
+            "live": [
+              393008,
+              393008
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393008,
+              393008
+            ],
+            "decoder_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_peak_bytes": [
+              414360,
+              414360
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 596925,
+            "decoder_plus_caller_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2059861,
+              2059861
+            ]
+          },
+          "candidate": {
+            "steps": [
+              386,
+              386
+            ],
+            "live": [
+              393008,
+              393008
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393008,
+              393008
+            ],
+            "decoder_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_peak_bytes": [
+              414360,
+              414360
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 596925,
+            "decoder_plus_caller_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2059861,
+              2059861
+            ]
+          },
+          "ref": {
+            "steps": [
+              386,
+              386
+            ],
+            "live": [
+              751400,
+              751400
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 596925,
+            "decoder_plus_caller_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2396901,
+              2396901
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 23,
+            "slot": 0,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 1038951,
+              "base": 8538911,
+              "candidate": 8646345
+            },
+            "ref_mibs": 962.5093002461136,
+            "base_mibs": 117.11095243878289,
+            "candidate_mibs": 115.65580600820347,
+            "candidate_over_base": 0.9875746341373147,
+            "candidate_over_ref": 0.120160715308029
+          },
+          {
+            "serial": 99,
+            "slot": 1,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 1055254,
+              "candidate": 8703201,
+              "base": 8633938
+            },
+            "ref_mibs": 947.6391465940901,
+            "candidate_mibs": 114.9002533665487,
+            "base_mibs": 115.82200381795653,
+            "candidate_over_base": 0.9920416637510727,
+            "candidate_over_ref": 0.12124895196606399
+          },
+          {
+            "serial": 152,
+            "slot": 2,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 8545096,
+              "candidate": 8460087,
+              "ref": 1013378
+            },
+            "base_mibs": 117.026186715749,
+            "candidate_mibs": 118.20209413922103,
+            "ref_mibs": 986.798608219243,
+            "candidate_over_base": 1.010048241820681,
+            "candidate_over_ref": 0.11978340175461552
+          },
+          {
+            "serial": 232,
+            "slot": 3,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 8575572,
+              "ref": 1058070,
+              "candidate": 8742545
+            },
+            "base_mibs": 116.61029724897651,
+            "ref_mibs": 945.1170527469827,
+            "candidate_mibs": 114.38316874548543,
+            "candidate_over_base": 0.9809010991650601,
+            "candidate_over_ref": 0.12102539935453578
+          },
+          {
+            "serial": 239,
+            "slot": 4,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 8743583,
+              "base": 8520810,
+              "ref": 1047803
+            },
+            "candidate_mibs": 114.36958967507942,
+            "base_mibs": 117.35973457922428,
+            "ref_mibs": 954.3778744668607,
+            "candidate_over_base": 0.9745215433993135,
+            "candidate_over_ref": 0.11983679917031725
+          },
+          {
+            "serial": 275,
+            "slot": 5,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 8828718,
+              "ref": 1072521,
+              "base": 8726428
+            },
+            "candidate_mibs": 113.26672796661984,
+            "ref_mibs": 932.3826759569276,
+            "base_mibs": 114.59442511873128,
+            "candidate_over_base": 0.9884139463962944,
+            "candidate_over_ref": 0.12148094434548708
+          }
+        ],
+        "pair": "ooffice-1m",
+        "checksum": false,
+        "wire_sha256": "14bd1b4af9a3d55c9b7dfa953566bc81ae9170746cfb2adfba8e3c5518debc09",
+        "plaintext_sha256": "1ed1cfc6b104bb390188e22082608ac8a79b59e367cdbb82796d99b980a9e2bd"
+      },
+      {
+        "index": 11,
+        "group": "checksum-off-control",
+        "case": "off-ooffice-full",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 4096,
+        "oc": 4096,
+        "qualified": 6,
+        "attempted_visits": 18,
+        "plain_bytes": 6152192,
+        "wire_bytes": 3171220,
+        "estimates": {
+          "base_mibs": {
+            "gm": 126.35840674812823,
+            "ci95": [
+              125.34895750445664,
+              127.55188707308895
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 123.9012745727894,
+            "ci95": [
+              121.99710605240521,
+              125.76173396069377
+            ]
+          },
+          "ref_mibs": {
+            "gm": 923.0374896053977,
+            "ci95": [
+              907.9952074890917,
+              942.3680730772006
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 0.9805542643455714,
+            "ci95": [
+              0.9692812103525532,
+              0.9890860718891658
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.13423211512866887,
+            "ci95": [
+              0.13197054847301004,
+              0.13638833588438207
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 46432901.86220168,
+          "candidate": 47353729.977597214,
+          "ref": 6356391.3341247365
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              2176,
+              2176
+            ],
+            "live": [
+              393008,
+              393008
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393008,
+              393008
+            ],
+            "decoder_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_peak_bytes": [
+              414360,
+              414360
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 6152192,
+            "wire_bytes": 3171220,
+            "decoder_plus_caller_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              9737772,
+              9737772
+            ]
+          },
+          "candidate": {
+            "steps": [
+              2176,
+              2176
+            ],
+            "live": [
+              393008,
+              393008
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393008,
+              393008
+            ],
+            "decoder_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_peak_bytes": [
+              414360,
+              414360
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 6152192,
+            "wire_bytes": 3171220,
+            "decoder_plus_caller_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              9737772,
+              9737772
+            ]
+          },
+          "ref": {
+            "steps": [
+              2176,
+              2176
+            ],
+            "live": [
+              751400,
+              751400
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 6152192,
+            "wire_bytes": 3171220,
+            "decoder_plus_caller_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              10074812,
+              10074812
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 22,
+            "slot": 0,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 6436647,
+              "candidate": 48794506,
+              "base": 46593848
+            },
+            "ref_mibs": 911.5285489479228,
+            "candidate_mibs": 120.2427892189338,
+            "base_mibs": 125.92193501597035,
+            "candidate_over_base": 0.9548994716741266,
+            "candidate_over_ref": 0.13191335516338662
+          },
+          {
+            "serial": 69,
+            "slot": 1,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 46328203,
+              "candidate": 46741153,
+              "ref": 6073405
+            },
+            "base_mibs": 126.64396890162134,
+            "candidate_mibs": 125.52509134723313,
+            "ref_mibs": 966.0458177908439,
+            "candidate_over_base": 0.9911651730114573,
+            "candidate_over_ref": 0.12993699577757528
+          },
+          {
+            "serial": 109,
+            "slot": 2,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 47089372,
+              "ref": 6467789,
+              "candidate": 47563677
+            },
+            "base_mibs": 124.59685170573097,
+            "ref_mibs": 907.1395959268307,
+            "candidate_mibs": 123.35437186658214,
+            "candidate_over_base": 0.9900279997276072,
+            "candidate_over_ref": 0.13598168619301657
+          },
+          {
+            "serial": 136,
+            "slot": 3,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 46925123,
+              "base": 46323811,
+              "ref": 6493690
+            },
+            "candidate_mibs": 125.03297007873586,
+            "base_mibs": 126.65597612424418,
+            "ref_mibs": 903.5213414868896,
+            "candidate_over_base": 0.9871857128643009,
+            "candidate_over_ref": 0.13838408052760992
+          },
+          {
+            "serial": 151,
+            "slot": 4,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 46065744,
+              "ref": 6249981,
+              "base": 45425036
+            },
+            "candidate_mibs": 127.36552132968914,
+            "ref_mibs": 938.7528538086756,
+            "base_mibs": 129.16197798940655,
+            "candidate_over_base": 0.9860914435681317,
+            "candidate_over_ref": 0.13567524275739473
+          },
+          {
+            "serial": 266,
+            "slot": 5,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 6427554,
+              "base": 46855272,
+              "candidate": 48083479
+            },
+            "ref_mibs": 912.8180797858719,
+            "base_mibs": 125.21936699033569,
+            "candidate_mibs": 122.02086084494843,
+            "candidate_over_base": 0.9744567775555508,
+            "candidate_over_ref": 0.13367489486357673
+          }
+        ],
+        "pair": "ooffice-full",
+        "checksum": false,
+        "wire_sha256": "78fcc6dbcf691bc4ad742b74b9d5f64422ee79513a5d94e04e6160a5be7201a8",
+        "plaintext_sha256": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb"
+      },
+      {
+        "index": 12,
+        "group": "checksum-off-control",
+        "case": "off-mr-slice",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 4096,
+        "oc": 8192,
+        "qualified": 6,
+        "attempted_visits": 13,
+        "plain_bytes": 1048576,
+        "wire_bytes": 368521,
+        "estimates": {
+          "base_mibs": {
+            "gm": 156.71194304063013,
+            "ci95": [
+              155.2665802663444,
+              158.2359504133805
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 155.9001130832915,
+            "ci95": [
+              154.62252567080404,
+              157.19586019505564
+            ]
+          },
+          "ref_mibs": {
+            "gm": 1236.491128829039,
+            "ci95": [
+              1222.327373366542,
+              1248.4816411326444
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 0.9948196037801151,
+            "ci95": [
+              0.9906460263037864,
+              0.9993331044120091
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.12608267819190047,
+            "ci95": [
+              0.1253112685294926,
+              0.12701360346530788
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 6381134.587430479,
+          "candidate": 6414363.532024749,
+          "ref": 808740.1330141398
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              210,
+              210
+            ],
+            "live": [
+              196504,
+              196504
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              196504,
+              196504
+            ],
+            "decoder_retained_bytes": [
+              217856,
+              217856
+            ],
+            "decoder_peak_bytes": [
+              217856,
+              217856
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 368521,
+            "decoder_plus_caller_retained_bytes": [
+              217856,
+              217856
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1634953,
+              1634953
+            ]
+          },
+          "candidate": {
+            "steps": [
+              210,
+              210
+            ],
+            "live": [
+              196504,
+              196504
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              196504,
+              196504
+            ],
+            "decoder_retained_bytes": [
+              217856,
+              217856
+            ],
+            "decoder_peak_bytes": [
+              217856,
+              217856
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 368521,
+            "decoder_plus_caller_retained_bytes": [
+              217856,
+              217856
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1634953,
+              1634953
+            ]
+          },
+          "ref": {
+            "steps": [
+              210,
+              210
+            ],
+            "live": [
+              620328,
+              620328
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              620328,
+              620328
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 368521,
+            "decoder_plus_caller_retained_bytes": [
+              620328,
+              620328
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2037425,
+              2037425
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 18,
+            "slot": 0,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 6426176,
+              "candidate": 6509515,
+              "ref": 816236
+            },
+            "base_mibs": 155.61354061886883,
+            "candidate_mibs": 153.6212759322315,
+            "ref_mibs": 1225.1358675677131,
+            "candidate_over_base": 0.9871973564850838,
+            "candidate_over_ref": 0.1253912157818209
+          },
+          {
+            "serial": 92,
+            "slot": 1,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 6329998,
+              "ref": 795220,
+              "candidate": 6345849
+            },
+            "base_mibs": 157.97793301040537,
+            "ref_mibs": 1257.5136440230376,
+            "candidate_mibs": 157.58332730577106,
+            "candidate_over_base": 0.9975021466788763,
+            "candidate_over_ref": 0.12531341354009526
+          },
+          {
+            "serial": 197,
+            "slot": 2,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 6422131,
+              "base": 6383179,
+              "ref": 807127
+            },
+            "candidate_mibs": 155.71155431117802,
+            "base_mibs": 156.66175114312162,
+            "ref_mibs": 1238.9623937744618,
+            "candidate_over_base": 0.9939347235364709,
+            "candidate_over_ref": 0.1256789996965182
+          },
+          {
+            "serial": 222,
+            "slot": 3,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 6428150,
+              "ref": 803943,
+              "base": 6403230
+            },
+            "candidate_mibs": 155.56575375496837,
+            "ref_mibs": 1243.869279289701,
+            "base_mibs": 156.1711823564045,
+            "candidate_over_base": 0.9961233014164262,
+            "candidate_over_ref": 0.12506599877103056
+          },
+          {
+            "serial": 226,
+            "slot": 4,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 802200,
+              "base": 6251768,
+              "candidate": 6313997
+            },
+            "ref_mibs": 1246.5719272001995,
+            "base_mibs": 159.9547519997543,
+            "candidate_mibs": 158.37828240970023,
+            "candidate_over_base": 0.9901442778639268,
+            "candidate_over_ref": 0.12705105814906154
+          },
+          {
+            "serial": 241,
+            "slot": 5,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 828135,
+              "candidate": 6468648,
+              "base": 6495196
+            },
+            "ref_mibs": 1207.5325882857264,
+            "candidate_mibs": 154.59180960225382,
+            "base_mibs": 153.95994208642819,
+            "candidate_over_base": 1.0041041033613207,
+            "candidate_over_ref": 0.12802288824496247
+          }
+        ],
+        "pair": "mr-slice",
+        "checksum": false,
+        "wire_sha256": "25351b5ae6c24898d9a52554779dcd68027f0e7b47719c2764c7ec2a79cb6418",
+        "plaintext_sha256": "97763ce64089b513c35b6066873c5f5b088aae35c3f76df16e5a988ef301a693"
+      },
+      {
+        "index": 13,
+        "group": "checksum-off-control",
+        "case": "off-mozilla-slice",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 16384,
+        "oc": 4096,
+        "qualified": 6,
+        "attempted_visits": 7,
+        "plain_bytes": 1048576,
+        "wire_bytes": 913249,
+        "estimates": {
+          "base_mibs": {
+            "gm": 873.0199810372367,
+            "ci95": [
+              861.928747664986,
+              883.5519427558602
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 872.3155924294441,
+            "ci95": [
+              859.3185438915755,
+              886.4895137968517
+            ]
+          },
+          "ref_mibs": {
+            "gm": 3500.962381780778,
+            "ci95": [
+              3375.989222238601,
+              3602.118229510595
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 0.9991931586640707,
+            "ci95": [
+              0.9756065483635664,
+              1.0236523847524006
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.24916451458291225,
+            "ci95": [
+              0.24218516995912953,
+              0.2579160238428505
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 1145449.1554842726,
+          "candidate": 1146374.0974925696,
+          "ref": 285635.74553216004
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              302,
+              302
+            ],
+            "live": [
+              393112,
+              393112
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393112,
+              393112
+            ],
+            "decoder_retained_bytes": [
+              414464,
+              414464
+            ],
+            "decoder_peak_bytes": [
+              414464,
+              414464
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 913249,
+            "decoder_plus_caller_retained_bytes": [
+              414464,
+              414464
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2376289,
+              2376289
+            ]
+          },
+          "candidate": {
+            "steps": [
+              302,
+              302
+            ],
+            "live": [
+              393112,
+              393112
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393112,
+              393112
+            ],
+            "decoder_retained_bytes": [
+              414464,
+              414464
+            ],
+            "decoder_peak_bytes": [
+              414464,
+              414464
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 913249,
+            "decoder_plus_caller_retained_bytes": [
+              414464,
+              414464
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2376289,
+              2376289
+            ]
+          },
+          "ref": {
+            "steps": [
+              302,
+              302
+            ],
+            "live": [
+              751400,
+              751400
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 913249,
+            "decoder_plus_caller_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2713225,
+              2713225
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 24,
+            "slot": 0,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 1131846,
+              "ref": 283457,
+              "candidate": 1114326
+            },
+            "base_mibs": 883.5124213011311,
+            "ref_mibs": 3527.8719523596174,
+            "candidate_mibs": 897.4034528495251,
+            "candidate_over_base": 1.0157225084939236,
+            "candidate_over_ref": 0.25437529053436786
+          },
+          {
+            "serial": 39,
+            "slot": 1,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 1119209,
+              "base": 1178330,
+              "ref": 277077
+            },
+            "candidate_mibs": 893.4881688764118,
+            "base_mibs": 848.6586949326589,
+            "ref_mibs": 3609.1050502206967,
+            "candidate_over_base": 1.0528239140321423,
+            "candidate_over_ref": 0.24756502136776956
+          },
+          {
+            "serial": 100,
+            "slot": 2,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 1172116,
+              "ref": 287571,
+              "base": 1120910
+            },
+            "candidate_mibs": 853.1578785717454,
+            "ref_mibs": 3477.402102437311,
+            "base_mibs": 892.1322853752755,
+            "candidate_over_base": 0.9563131976698552,
+            "candidate_over_ref": 0.24534346429875542
+          },
+          {
+            "serial": 110,
+            "slot": 3,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 285286,
+              "base": 1142582,
+              "candidate": 1166954
+            },
+            "ref_mibs": 3505.254376310089,
+            "base_mibs": 875.2107069777048,
+            "candidate_mibs": 856.9318070806561,
+            "candidate_over_base": 0.9791148579978303,
+            "candidate_over_ref": 0.24447064751481207
+          },
+          {
+            "serial": 154,
+            "slot": 4,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 271545,
+              "candidate": 1149621,
+              "base": 1152518
+            },
+            "ref_mibs": 3682.630871494596,
+            "candidate_mibs": 869.8518903186355,
+            "base_mibs": 867.6654073949387,
+            "candidate_over_base": 1.0025199609262532,
+            "candidate_over_ref": 0.23620393155657385
+          },
+          {
+            "serial": 187,
+            "slot": 5,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 1147347,
+              "candidate": 1157326,
+              "ref": 310399
+            },
+            "base_mibs": 871.5759051097881,
+            "candidate_mibs": 864.0607745786408,
+            "ref_mibs": 3221.6598635949213,
+            "candidate_over_base": 0.9913775375304797,
+            "candidate_over_ref": 0.2682036003684355
+          }
+        ],
+        "pair": "mozilla-slice",
+        "checksum": false,
+        "wire_sha256": "b3cd83f7a1b7a3a8bfa620f363a5aacc59fd68965cf547154b7fc93618539ff9",
+        "plaintext_sha256": "8e355dfc0835991af6c4cb10bb189c3ed58c41b76422adce2cf64d344828f5b5"
+      },
+      {
+        "index": 14,
+        "group": "checksum-off-control",
+        "case": "off-reymont-slice",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 8192,
+        "oc": 8192,
+        "qualified": 6,
+        "attempted_visits": 11,
+        "plain_bytes": 1048576,
+        "wire_bytes": 337008,
+        "estimates": {
+          "base_mibs": {
+            "gm": 155.18251367971612,
+            "ci95": [
+              153.8566492059742,
+              156.22735963681478
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 154.49885837376826,
+            "ci95": [
+              153.2736643510257,
+              155.8531923146281
+            ]
+          },
+          "ref_mibs": {
+            "gm": 1203.9798046151097,
+            "ci95": [
+              1193.6599114190776,
+              1215.9920283743606
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 0.9955945081070224,
+            "ci95": [
+              0.9901199164925575,
+              1.0015438133139545
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.12832346338496825,
+            "ci95": [
+              0.1271291317486597,
+              0.12953763897950965
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 6444025.01472502,
+          "candidate": 6472539.736059216,
+          "ref": 830578.7158279468
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              154,
+              154
+            ],
+            "live": [
+              98278,
+              98278
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              98278,
+              98278
+            ],
+            "decoder_retained_bytes": [
+              119630,
+              119630
+            ],
+            "decoder_peak_bytes": [
+              119630,
+              119630
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 337008,
+            "decoder_plus_caller_retained_bytes": [
+              119630,
+              119630
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1505214,
+              1505214
+            ]
+          },
+          "candidate": {
+            "steps": [
+              154,
+              154
+            ],
+            "live": [
+              98278,
+              98278
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              98278,
+              98278
+            ],
+            "decoder_retained_bytes": [
+              119630,
+              119630
+            ],
+            "decoder_peak_bytes": [
+              119630,
+              119630
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 337008,
+            "decoder_plus_caller_retained_bytes": [
+              119630,
+              119630
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1505214,
+              1505214
+            ]
+          },
+          "ref": {
+            "steps": [
+              154,
+              154
+            ],
+            "live": [
+              358184,
+              358184
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 337008,
+            "decoder_plus_caller_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1743768,
+              1743768
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 96,
+            "slot": 0,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 6352458,
+              "base": 6403567,
+              "ref": 824110
+            },
+            "candidate_mibs": 157.41938002581048,
+            "base_mibs": 156.1629635482849,
+            "ref_mibs": 1213.430245962311,
+            "candidate_over_base": 1.008045547093739,
+            "candidate_over_ref": 0.12973088527307067
+          },
+          {
+            "serial": 144,
+            "slot": 1,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 6464559,
+              "ref": 812920,
+              "base": 6368758
+            },
+            "candidate_mibs": 154.68959290185146,
+            "ref_mibs": 1230.1333464547556,
+            "base_mibs": 157.0164857889089,
+            "candidate_over_base": 0.9851805823104097,
+            "candidate_over_ref": 0.1257502638617731
+          },
+          {
+            "serial": 192,
+            "slot": 2,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 841533,
+              "base": 6434413,
+              "candidate": 6447187
+            },
+            "ref_mibs": 1188.307529235336,
+            "base_mibs": 155.41433227863988,
+            "candidate_mibs": 155.10640532064605,
+            "candidate_over_base": 0.9980186707784341,
+            "candidate_over_ref": 0.13052715858869923
+          },
+          {
+            "serial": 199,
+            "slot": 3,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 832390,
+              "candidate": 6500899,
+              "base": 6430953
+            },
+            "ref_mibs": 1201.359939451459,
+            "candidate_mibs": 153.8248786821638,
+            "base_mibs": 155.49794874880908,
+            "candidate_over_base": 0.9892405650356974,
+            "candidate_over_ref": 0.12804229076624632
+          },
+          {
+            "serial": 277,
+            "slot": 4,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 6568427,
+              "candidate": 6577900,
+              "ref": 839383
+            },
+            "base_mibs": 152.24345189495142,
+            "candidate_mibs": 152.0242022529987,
+            "ref_mibs": 1191.3512663468287,
+            "candidate_over_base": 0.9985598747320573,
+            "candidate_over_ref": 0.1276065309597288
+          },
+          {
+            "serial": 319,
+            "slot": 5,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 6459828,
+              "ref": 833477,
+              "candidate": 6494365
+            },
+            "base_mibs": 154.80288329658313,
+            "ref_mibs": 1199.7931556599642,
+            "candidate_mibs": 153.9796423514847,
+            "candidate_over_base": 0.9946820050921068,
+            "candidate_over_ref": 0.12833849036818842
+          }
+        ],
+        "pair": "reymont-slice",
+        "checksum": false,
+        "wire_sha256": "2e9b51ec61cea9d386f89dac15377327189d63b91b7600f691a282d51dee1b89",
+        "plaintext_sha256": "9ce6f76cdc382025e3189f27a2bc7389305639f223db09d95bed2a18767fcbfb"
+      },
+      {
+        "index": 15,
+        "group": "checksum-off-control",
+        "case": "off-samba-slice",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 32768,
+        "oc": 8192,
+        "qualified": 6,
+        "attempted_visits": 24,
+        "plain_bytes": 2097152,
+        "wire_bytes": 1131402,
+        "estimates": {
+          "base_mibs": {
+            "gm": 334.19015502065605,
+            "ci95": [
+              324.90195989069025,
+              341.3631243945095
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 333.9079999931106,
+            "ci95": [
+              328.339432351427,
+              339.5361287239782
+            ]
+          },
+          "ref_mibs": {
+            "gm": 1825.4551252704193,
+            "ci95": [
+              1780.3924665084917,
+              1864.1899540927911
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 0.9991557051477828,
+            "ci95": [
+              0.9778647193105564,
+              1.0211171306447022
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.18291767098007733,
+            "ci95": [
+              0.17919154736995804,
+              0.18861319326474466
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 5984616.751730409,
+          "candidate": 5989673.8024883075,
+          "ref": 1095617.1818815437
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              278,
+              278
+            ],
+            "live": [
+              393216,
+              393216
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393216,
+              393216
+            ],
+            "decoder_retained_bytes": [
+              414568,
+              414568
+            ],
+            "decoder_peak_bytes": [
+              414568,
+              414568
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 2097152,
+            "wire_bytes": 1131402,
+            "decoder_plus_caller_retained_bytes": [
+              414568,
+              414568
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              3643122,
+              3643122
+            ]
+          },
+          "candidate": {
+            "steps": [
+              278,
+              278
+            ],
+            "live": [
+              393216,
+              393216
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393216,
+              393216
+            ],
+            "decoder_retained_bytes": [
+              414568,
+              414568
+            ],
+            "decoder_peak_bytes": [
+              414568,
+              414568
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 2097152,
+            "wire_bytes": 1131402,
+            "decoder_plus_caller_retained_bytes": [
+              414568,
+              414568
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              3643122,
+              3643122
+            ]
+          },
+          "ref": {
+            "steps": [
+              278,
+              278
+            ],
+            "live": [
+              751400,
+              751400
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 2097152,
+            "wire_bytes": 1131402,
+            "decoder_plus_caller_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              3979954,
+              3979954
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 237,
+            "slot": 0,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 5876759,
+              "ref": 1155944,
+              "base": 5892268
+            },
+            "candidate_mibs": 340.32363756961956,
+            "ref_mibs": 1730.1876215456805,
+            "base_mibs": 339.42787395278015,
+            "candidate_over_base": 1.0026390396475335,
+            "candidate_over_ref": 0.19669753345338817
+          },
+          {
+            "serial": 283,
+            "slot": 1,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 1072099,
+              "base": 5930744,
+              "candidate": 5967604
+            },
+            "ref_mibs": 1865.4993615328435,
+            "base_mibs": 337.22581854822937,
+            "candidate_mibs": 335.1428814646548,
+            "candidate_over_base": 0.9938233166946064,
+            "candidate_over_ref": 0.1796531740376875
+          },
+          {
+            "serial": 303,
+            "slot": 2,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 1087392,
+              "candidate": 6140321,
+              "base": 5942986
+            },
+            "ref_mibs": 1839.263117624555,
+            "candidate_mibs": 325.71587055465017,
+            "base_mibs": 336.5311646367668,
+            "candidate_over_base": 0.967862429342049,
+            "candidate_over_ref": 0.17709041595708108
+          },
+          {
+            "serial": 321,
+            "slot": 3,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 6380418,
+              "candidate": 6169694,
+              "ref": 1115974
+            },
+            "base_mibs": 313.4590868497957,
+            "candidate_mibs": 324.1651855019066,
+            "ref_mibs": 1792.1564480892923,
+            "candidate_over_base": 1.034154692274852,
+            "candidate_over_ref": 0.18087995936265233
+          },
+          {
+            "serial": 362,
+            "slot": 4,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 6007064,
+              "ref": 1059250,
+              "candidate": 5827659
+            },
+            "base_mibs": 332.94135038348185,
+            "ref_mibs": 1888.1283927307056,
+            "candidate_mibs": 343.19097943102025,
+            "candidate_over_base": 1.030785088832411,
+            "candidate_over_ref": 0.1817625224811541
+          },
+          {
+            "serial": 379,
+            "slot": 5,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 5963927,
+              "base": 5771787,
+              "ref": 1085782
+            },
+            "candidate_mibs": 335.3495104819358,
+            "base_mibs": 346.51313362741905,
+            "ref_mibs": 1841.9903811262297,
+            "candidate_over_base": 0.9677829725280004,
+            "candidate_over_ref": 0.18205823109504862
+          }
+        ],
+        "pair": "samba-slice",
+        "checksum": false,
+        "wire_sha256": "00767bc6ea71fe46fc143a95ad21945ed565940ca6e3f25d9c32f070b318d88c",
+        "plaintext_sha256": "bf2eeb6e692c5ed14825c46b05110488ee6c9465a00ed62405deab8e0ec6e562"
+      },
+      {
+        "index": 16,
+        "group": "history-control",
+        "case": "on-dickens-1m",
+        "mode": "bound",
+        "life": "warm",
+        "ic": 4096,
+        "oc": 4096,
+        "qualified": 6,
+        "attempted_visits": 21,
+        "plain_bytes": 1048576,
+        "wire_bytes": 421399,
+        "estimates": {
+          "base_mibs": {
+            "gm": 100.37476852719865,
+            "ci95": [
+              99.52143561540846,
+              101.11877774574992
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 119.14954994440042,
+            "ci95": [
+              117.44756980020972,
+              120.88230715757581
+            ]
+          },
+          "ref_mibs": {
+            "gm": 1011.9400123768487,
+            "ci95": [
+              987.3239159563433,
+              1035.1666549654112
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 1.1870468215537084,
+            "ci95": [
+              1.1713179319792846,
+              1.202004816354226
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.11774368884232721,
+            "ci95": [
+              0.1147171125352884,
+              0.12105447703510716
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 9962663.07432661,
+          "candidate": 8392813.908794772,
+          "ref": 988200.8693886857
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              343,
+              343
+            ],
+            "live": [
+              32716,
+              32716
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              32716,
+              32716
+            ],
+            "decoder_retained_bytes": [
+              54068,
+              54068
+            ],
+            "decoder_peak_bytes": [
+              54068,
+              54068
+            ],
+            "caller_bound_history_bytes": 65536,
+            "output_bytes": 1048576,
+            "wire_bytes": 421399,
+            "decoder_plus_caller_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1589579,
+              1589579
+            ]
+          },
+          "candidate": {
+            "steps": [
+              343,
+              343
+            ],
+            "live": [
+              32716,
+              32716
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              32716,
+              32716
+            ],
+            "decoder_retained_bytes": [
+              54068,
+              54068
+            ],
+            "decoder_peak_bytes": [
+              54068,
+              54068
+            ],
+            "caller_bound_history_bytes": 65536,
+            "output_bytes": 1048576,
+            "wire_bytes": 421399,
+            "decoder_plus_caller_retained_bytes": [
+              119604,
+              119604
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1589579,
+              1589579
+            ]
+          },
+          "ref": {
+            "steps": [
+              343,
+              343
+            ],
+            "live": [
+              358184,
+              358184
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 421399,
+            "decoder_plus_caller_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1828159,
+              1828159
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 116,
+            "slot": 0,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 983155,
+              "base": 9976336,
+              "candidate": 8401489
+            },
+            "ref_mibs": 1017.133615757434,
+            "base_mibs": 100.23720131318753,
+            "candidate_mibs": 119.02652017993478,
+            "candidate_over_base": 1.1874485582258096,
+            "candidate_over_ref": 0.11702151844750378
+          },
+          {
+            "serial": 198,
+            "slot": 1,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 1003796,
+              "candidate": 8574555,
+              "base": 9984886
+            },
+            "ref_mibs": 996.2183551239494,
+            "candidate_mibs": 116.62412801597284,
+            "base_mibs": 100.15136877877224,
+            "candidate_over_base": 1.164478623088895,
+            "candidate_over_ref": 0.11706683320592147
+          },
+          {
+            "serial": 227,
+            "slot": 2,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 9932513,
+              "candidate": 8571480,
+              "ref": 955737
+            },
+            "base_mibs": 100.67945544093423,
+            "candidate_mibs": 116.66596667086664,
+            "ref_mibs": 1046.3129501107521,
+            "candidate_over_base": 1.1587862306159495,
+            "candidate_over_ref": 0.11150198098811408
+          },
+          {
+            "serial": 333,
+            "slot": 3,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 10160832,
+              "ref": 1042712,
+              "candidate": 8398012
+            },
+            "base_mibs": 98.41713749425244,
+            "ref_mibs": 959.0375866010941,
+            "candidate_mibs": 119.07580032036154,
+            "candidate_over_base": 1.2099092023207396,
+            "candidate_over_ref": 0.12416176590364482
+          },
+          {
+            "serial": 349,
+            "slot": 4,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 8228069,
+              "base": 9892593,
+              "ref": 953973
+            },
+            "candidate_mibs": 121.535198598845,
+            "base_mibs": 101.08573151649927,
+            "ref_mibs": 1048.2476967377484,
+            "candidate_over_base": 1.2022982549125438,
+            "candidate_over_ref": 0.11594129801293597
+          },
+          {
+            "serial": 356,
+            "slot": 5,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 8191199,
+              "ref": 992579,
+              "base": 9831956
+            },
+            "candidate_mibs": 122.08224949729582,
+            "ref_mibs": 1007.476482980196,
+            "base_mibs": 101.70916143237419,
+            "candidate_over_base": 1.2003073054384346,
+            "candidate_over_ref": 0.12117627712377639
+          }
+        ],
+        "pair": "dickens-1m",
+        "checksum": true,
+        "wire_sha256": "ee6499ac2cce996bab0b230ae9f966e76fe3ea50f52c70a683094a4118632b8e",
+        "plaintext_sha256": "afd479dd0e0339643530bf4ee3d10423265c515a06e7994bbe26ccba39aea9ab"
+      },
+      {
+        "index": 17,
+        "group": "stable-control",
+        "case": "on-dickens-1m",
+        "mode": "stable",
+        "life": "warm",
+        "ic": 4096,
+        "oc": 1073741824,
+        "qualified": 6,
+        "attempted_visits": 12,
+        "plain_bytes": 1048576,
+        "wire_bytes": 421399,
+        "estimates": {
+          "base_mibs": {
+            "gm": 107.07935319297214,
+            "ci95": [
+              106.27325322858319,
+              107.92928243629297
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 119.42216375205543,
+            "ci95": [
+              118.72520471210326,
+              120.35578177172773
+            ]
+          },
+          "ref_mibs": {
+            "gm": 1057.9161866679528,
+            "ci95": [
+              1032.1279122366836,
+              1079.5455117671816
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 1.1152678849006474,
+            "ci95": [
+              1.1123317409844513,
+              1.1190807990459373
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.11288433361454782,
+            "ci95": [
+              0.11122477100315897,
+              0.11556262777934971
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 9338868.513688702,
+          "candidate": 8373655.011612438,
+          "ref": 945254.4659039904
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              103,
+              103
+            ],
+            "live": [
+              32716,
+              32716
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              32716,
+              32716
+            ],
+            "decoder_retained_bytes": [
+              54068,
+              54068
+            ],
+            "decoder_peak_bytes": [
+              54068,
+              54068
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 421399,
+            "decoder_plus_caller_retained_bytes": [
+              54068,
+              54068
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1524043,
+              1524043
+            ]
+          },
+          "candidate": {
+            "steps": [
+              103,
+              103
+            ],
+            "live": [
+              32716,
+              32716
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              32716,
+              32716
+            ],
+            "decoder_retained_bytes": [
+              54068,
+              54068
+            ],
+            "decoder_peak_bytes": [
+              54068,
+              54068
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 421399,
+            "decoder_plus_caller_retained_bytes": [
+              54068,
+              54068
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1524043,
+              1524043
+            ]
+          },
+          "ref": {
+            "steps": [
+              103,
+              103
+            ],
+            "live": [
+              161512,
+              161512
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              161512,
+              161512
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 421399,
+            "decoder_plus_caller_retained_bytes": [
+              161512,
+              161512
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1631487,
+              1631487
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 4,
+            "slot": 0,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 934535,
+              "candidate": 8378361,
+              "base": 9344126
+            },
+            "ref_mibs": 1070.0508809193877,
+            "candidate_mibs": 119.35508627522734,
+            "base_mibs": 107.01910483655722,
+            "candidate_over_base": 1.115268964896595,
+            "candidate_over_ref": 0.11154150555221957
+          },
+          {
+            "serial": 89,
+            "slot": 1,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 9297009,
+              "candidate": 8360108,
+              "ref": 998552
+            },
+            "base_mibs": 107.56147487864108,
+            "candidate_mibs": 119.61567960605294,
+            "ref_mibs": 1001.45009974443,
+            "candidate_over_base": 1.1120680498385906,
+            "candidate_over_ref": 0.11944247610198337
+          },
+          {
+            "serial": 138,
+            "slot": 2,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 9344295,
+              "ref": 936443,
+              "candidate": 8396763
+            },
+            "base_mibs": 107.01716929955657,
+            "ref_mibs": 1067.8706552347553,
+            "candidate_mibs": 119.09351258336099,
+            "candidate_over_base": 1.1128449141651373,
+            "candidate_over_ref": 0.11152428620410032
+          },
+          {
+            "serial": 153,
+            "slot": 3,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 8227574,
+              "base": 9187080,
+              "ref": 909105
+            },
+            "candidate_mibs": 121.54251058696039,
+            "base_mibs": 108.84851334700471,
+            "ref_mibs": 1099.9829502642708,
+            "candidate_over_base": 1.116620768163252,
+            "candidate_over_ref": 0.11049490408715862
+          },
+          {
+            "serial": 233,
+            "slot": 4,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 8448659,
+              "ref": 949314,
+              "base": 9385389
+            },
+            "candidate_mibs": 118.3619791022457,
+            "ref_mibs": 1053.3922390273397,
+            "base_mibs": 106.54859377698676,
+            "candidate_over_base": 1.1108732166844466,
+            "candidate_over_ref": 0.11236268382946926
+          },
+          {
+            "serial": 259,
+            "slot": 5,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 945847,
+              "base": 9477795,
+              "candidate": 8432337
+            },
+            "ref_mibs": 1057.2534458532934,
+            "base_mibs": 105.50977310650842,
+            "candidate_mibs": 118.59108572155027,
+            "candidate_over_base": 1.1239819992962805,
+            "candidate_over_ref": 0.11216902265647115
+          }
+        ],
+        "pair": "dickens-1m",
+        "checksum": true,
+        "wire_sha256": "ee6499ac2cce996bab0b230ae9f966e76fe3ea50f52c70a683094a4118632b8e",
+        "plaintext_sha256": "afd479dd0e0339643530bf4ee3d10423265c515a06e7994bbe26ccba39aea9ab"
+      },
+      {
+        "index": 18,
+        "group": "history-control",
+        "case": "on-ooffice-1m",
+        "mode": "bound",
+        "life": "warm",
+        "ic": 4096,
+        "oc": 4096,
+        "qualified": 6,
+        "attempted_visits": 15,
+        "plain_bytes": 1048576,
+        "wire_bytes": 596929,
+        "estimates": {
+          "base_mibs": {
+            "gm": 95.26812324815091,
+            "ci95": [
+              94.53954783200075,
+              96.45250167628413
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 110.05819453013679,
+            "ci95": [
+              109.31985926060707,
+              111.22440564089376
+            ]
+          },
+          "ref_mibs": {
+            "gm": 908.0982420931684,
+            "ci95": [
+              893.6661276484291,
+              922.8157143970532
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 1.1552468000598826,
+            "ci95": [
+              1.1510641818389982,
+              1.1591535294690343
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.12119635236431282,
+            "ci95": [
+              0.11951124518306837,
+              0.12279148616824609
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 10496690.455371296,
+          "candidate": 9086102.168668345,
+          "ref": 1101202.4400520783
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              386,
+              386
+            ],
+            "live": [
+              130864,
+              130864
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              130864,
+              130864
+            ],
+            "decoder_retained_bytes": [
+              152216,
+              152216
+            ],
+            "decoder_peak_bytes": [
+              152216,
+              152216
+            ],
+            "caller_bound_history_bytes": 262144,
+            "output_bytes": 1048576,
+            "wire_bytes": 596929,
+            "decoder_plus_caller_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2059865,
+              2059865
+            ]
+          },
+          "candidate": {
+            "steps": [
+              386,
+              386
+            ],
+            "live": [
+              130864,
+              130864
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              130864,
+              130864
+            ],
+            "decoder_retained_bytes": [
+              152216,
+              152216
+            ],
+            "decoder_peak_bytes": [
+              152216,
+              152216
+            ],
+            "caller_bound_history_bytes": 262144,
+            "output_bytes": 1048576,
+            "wire_bytes": 596929,
+            "decoder_plus_caller_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2059865,
+              2059865
+            ]
+          },
+          "ref": {
+            "steps": [
+              386,
+              386
+            ],
+            "live": [
+              751400,
+              751400
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 596929,
+            "decoder_plus_caller_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2396905,
+              2396905
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 78,
+            "slot": 0,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 10522242,
+              "candidate": 9136866,
+              "ref": 1073987
+            },
+            "base_mibs": 95.03678018429913,
+            "candidate_mibs": 109.44671838243003,
+            "ref_mibs": 931.1099668804185,
+            "candidate_over_base": 1.1516248569257774,
+            "candidate_over_ref": 0.11754435273539089
+          },
+          {
+            "serial": 90,
+            "slot": 1,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 10188519,
+              "ref": 1069520,
+              "candidate": 8860420
+            },
+            "base_mibs": 98.14969182469012,
+            "ref_mibs": 934.9988780013464,
+            "candidate_mibs": 112.86146706363807,
+            "candidate_over_base": 1.1498912015457508,
+            "candidate_over_ref": 0.12070759625390219
+          },
+          {
+            "serial": 164,
+            "slot": 2,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 9134937,
+              "base": 10606431,
+              "ref": 1112361
+            },
+            "candidate_mibs": 109.46982995066085,
+            "base_mibs": 94.28242167417108,
+            "ref_mibs": 898.9887275803449,
+            "candidate_over_base": 1.1610841979534177,
+            "candidate_over_ref": 0.12176996951374705
+          },
+          {
+            "serial": 196,
+            "slot": 3,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 9173129,
+              "ref": 1107895,
+              "base": 10534044
+            },
+            "candidate_mibs": 109.01405616338765,
+            "ref_mibs": 902.6126122060303,
+            "base_mibs": 94.93030406935836,
+            "candidate_over_base": 1.1483588642435967,
+            "candidate_over_ref": 0.12077612775313636
+          },
+          {
+            "serial": 210,
+            "slot": 4,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 1134635,
+              "base": 10578420,
+              "candidate": 9119039
+            },
+            "ref_mibs": 881.3406954659428,
+            "base_mibs": 94.5320756785985,
+            "candidate_mibs": 109.66067806048423,
+            "candidate_over_base": 1.1600367100085875,
+            "candidate_over_ref": 0.12442484345115752
+          },
+          {
+            "serial": 263,
+            "slot": 5,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 1110234,
+              "candidate": 9095823,
+              "base": 10556253
+            },
+            "ref_mibs": 900.7110212801986,
+            "candidate_mibs": 109.9405738216322,
+            "base_mibs": 94.73058290664311,
+            "candidate_over_base": 1.1605605122263263,
+            "candidate_over_ref": 0.12205976303628599
+          }
+        ],
+        "pair": "ooffice-1m",
+        "checksum": true,
+        "wire_sha256": "3b49d0f5778205b41672a0af767e84305b1ec5a294a207889502c04ba2257ebe",
+        "plaintext_sha256": "1ed1cfc6b104bb390188e22082608ac8a79b59e367cdbb82796d99b980a9e2bd"
+      },
+      {
+        "index": 19,
+        "group": "stable-control",
+        "case": "on-ooffice-1m",
+        "mode": "stable",
+        "life": "warm",
+        "ic": 4096,
+        "oc": 1073741824,
+        "qualified": 6,
+        "attempted_visits": 17,
+        "plain_bytes": 1048576,
+        "wire_bytes": 596929,
+        "estimates": {
+          "base_mibs": {
+            "gm": 97.35289765403996,
+            "ci95": [
+              96.38047747347363,
+              98.24605000843424
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 106.95069200994828,
+            "ci95": [
+              105.6958346975521,
+              108.01916757832863
+            ]
+          },
+          "ref_mibs": {
+            "gm": 947.097959855339,
+            "ci95": [
+              941.3127561364666,
+              952.6185871559127
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 1.0985876598148694,
+            "ci95": [
+              1.0938464906506182,
+              1.103981192398745
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.11292463561666206,
+            "ci95": [
+              0.11196171426373087,
+              0.11388669591448881
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 10271907.915403511,
+          "candidate": 9350103.128897795,
+          "ref": 1055856.9888089926
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              146,
+              146
+            ],
+            "live": [
+              130864,
+              130864
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              130864,
+              130864
+            ],
+            "decoder_retained_bytes": [
+              152216,
+              152216
+            ],
+            "decoder_peak_bytes": [
+              152216,
+              152216
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 596929,
+            "decoder_plus_caller_retained_bytes": [
+              152216,
+              152216
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1797721,
+              1797721
+            ]
+          },
+          "candidate": {
+            "steps": [
+              146,
+              146
+            ],
+            "live": [
+              130864,
+              130864
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              130864,
+              130864
+            ],
+            "decoder_retained_bytes": [
+              152216,
+              152216
+            ],
+            "decoder_peak_bytes": [
+              152216,
+              152216
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 596929,
+            "decoder_plus_caller_retained_bytes": [
+              152216,
+              152216
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1797721,
+              1797721
+            ]
+          },
+          "ref": {
+            "steps": [
+              146,
+              146
+            ],
+            "live": [
+              227048,
+              227048
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              227048,
+              227048
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 596929,
+            "decoder_plus_caller_retained_bytes": [
+              227048,
+              227048
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              1872553,
+              1872553
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 8,
+            "slot": 0,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 10290918,
+              "ref": 1059779,
+              "candidate": 9271545
+            },
+            "base_mibs": 97.17306075123716,
+            "ref_mibs": 943.5929566447344,
+            "candidate_mibs": 107.85688900825052,
+            "candidate_over_base": 1.1099464005190074,
+            "candidate_over_ref": 0.11430446597627472
+          },
+          {
+            "serial": 58,
+            "slot": 1,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 9189799,
+              "base": 10075501,
+              "ref": 1050086
+            },
+            "candidate_mibs": 108.8163081695258,
+            "base_mibs": 99.25064768491413,
+            "ref_mibs": 952.3029542342247,
+            "candidate_over_base": 1.0963788217783654,
+            "candidate_over_ref": 0.11426648178050466
+          },
+          {
+            "serial": 148,
+            "slot": 2,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 9254833,
+              "ref": 1047338,
+              "base": 10218432
+            },
+            "candidate_mibs": 108.05165257979263,
+            "ref_mibs": 954.8016017751671,
+            "base_mibs": 97.8623726223358,
+            "candidate_over_base": 1.1041184643742357,
+            "candidate_over_ref": 0.11316660170961486
+          },
+          {
+            "serial": 184,
+            "slot": 3,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 1046974,
+              "base": 10282708,
+              "candidate": 9404117
+            },
+            "ref_mibs": 955.133556325181,
+            "base_mibs": 97.25064642504678,
+            "candidate_mibs": 106.33640564021056,
+            "candidate_over_base": 1.0934262089678382,
+            "candidate_over_ref": 0.11133145195875381
+          },
+          {
+            "serial": 255,
+            "slot": 4,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 1066582,
+              "candidate": 9570729,
+              "base": 10489783
+            },
+            "ref_mibs": 937.574419969585,
+            "candidate_mibs": 104.48524872034304,
+            "base_mibs": 95.33085670123015,
+            "candidate_over_base": 1.0960275857774262,
+            "candidate_over_ref": 0.11144208555064092
+          },
+          {
+            "serial": 300,
+            "slot": 5,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 10278451,
+              "candidate": 9414747,
+              "ref": 1064568
+            },
+            "base_mibs": 97.29092447879549,
+            "candidate_mibs": 106.21634336004993,
+            "ref_mibs": 939.3481675195948,
+            "candidate_over_base": 1.0917394806254486,
+            "candidate_over_ref": 0.11307452021812163
+          }
+        ],
+        "pair": "ooffice-1m",
+        "checksum": true,
+        "wire_sha256": "3b49d0f5778205b41672a0af767e84305b1ec5a294a207889502c04ba2257ebe",
+        "plaintext_sha256": "1ed1cfc6b104bb390188e22082608ac8a79b59e367cdbb82796d99b980a9e2bd"
+      },
+      {
+        "index": 20,
+        "group": "cold-control",
+        "case": "on-ooffice-1m",
+        "mode": "owned",
+        "life": "cold",
+        "ic": 4096,
+        "oc": 4096,
+        "qualified": 6,
+        "attempted_visits": 11,
+        "plain_bytes": 1048576,
+        "wire_bytes": 596929,
+        "estimates": {
+          "base_mibs": {
+            "gm": 99.53777950747867,
+            "ci95": [
+              97.50022498036084,
+              101.34601011836794
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 112.67828086144597,
+            "ci95": [
+              110.87896775677274,
+              114.11120194445024
+            ]
+          },
+          "ref_mibs": {
+            "gm": 884.1355403362478,
+            "ci95": [
+              874.5481570943024,
+              890.6774206245464
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 1.132015214916262,
+            "ci95": [
+              1.1143111730474964,
+              1.152192658255785
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.12744457803222453,
+            "ci95": [
+              0.12635464910378694,
+              0.12867344866580288
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 10046436.689145403,
+          "candidate": 8874824.78748183,
+          "ref": 1131048.300150547
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              386,
+              386
+            ],
+            "live": [
+              393008,
+              393008
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393008,
+              393008
+            ],
+            "decoder_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_peak_bytes": [
+              414360,
+              414360
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 596929,
+            "decoder_plus_caller_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2059865,
+              2059865
+            ]
+          },
+          "candidate": {
+            "steps": [
+              386,
+              386
+            ],
+            "live": [
+              393008,
+              393008
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              393008,
+              393008
+            ],
+            "decoder_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_peak_bytes": [
+              414360,
+              414360
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 596929,
+            "decoder_plus_caller_retained_bytes": [
+              414360,
+              414360
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2059865,
+              2059865
+            ]
+          },
+          "ref": {
+            "steps": [
+              386,
+              386
+            ],
+            "live": [
+              751400,
+              751400
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 1048576,
+            "wire_bytes": 596929,
+            "decoder_plus_caller_retained_bytes": [
+              751400,
+              751400
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              2396905,
+              2396905
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 19,
+            "slot": 0,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 8878249,
+              "base": 9976905,
+              "ref": 1118284
+            },
+            "candidate_mibs": 112.63482247456677,
+            "base_mibs": 100.23148461371538,
+            "ref_mibs": 894.2272267152173,
+            "candidate_over_base": 1.1237469235206177,
+            "candidate_over_ref": 0.12595771981614842
+          },
+          {
+            "serial": 73,
+            "slot": 1,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 9209511,
+              "ref": 1160475,
+              "base": 10270802
+            },
+            "candidate_mibs": 108.5833981847679,
+            "ref_mibs": 861.7161076283419,
+            "base_mibs": 97.36338019173186,
+            "candidate_over_base": 1.1152385832429106,
+            "candidate_over_ref": 0.12600831900846854
+          },
+          {
+            "serial": 93,
+            "slot": 2,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 1128731,
+              "base": 9731137,
+              "candidate": 8847496
+            },
+            "ref_mibs": 885.9506826692985,
+            "base_mibs": 102.7629145494509,
+            "candidate_mibs": 113.0263297095585,
+            "candidate_over_base": 1.099874699010884,
+            "candidate_over_ref": 0.12757632215939968
+          },
+          {
+            "serial": 203,
+            "slot": 3,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 1129454,
+              "candidate": 8689380,
+              "base": 9913749
+            },
+            "ref_mibs": 885.3835570107326,
+            "candidate_mibs": 115.08300937466194,
+            "base_mibs": 100.87001395738383,
+            "candidate_over_base": 1.1409040691050454,
+            "candidate_over_ref": 0.12998096527024944
+          },
+          {
+            "serial": 213,
+            "slot": 4,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 9939424,
+              "candidate": 8740587,
+              "ref": 1124191
+            },
+            "base_mibs": 100.60945181531646,
+            "candidate_mibs": 114.40879199532023,
+            "ref_mibs": 889.5285587591433,
+            "candidate_over_base": 1.1371574929692938,
+            "candidate_over_ref": 0.12861733428201103
+          },
+          {
+            "serial": 269,
+            "slot": 5,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 10464281,
+              "ref": 1125641,
+              "candidate": 8892934
+            },
+            "base_mibs": 95.56318298409609,
+            "ref_mibs": 888.3827081636152,
+            "candidate_mibs": 112.44882734989375,
+            "candidate_over_base": 1.1766961275097736,
+            "candidate_over_ref": 0.12657701046696174
+          }
+        ],
+        "pair": "ooffice-1m",
+        "checksum": true,
+        "wire_sha256": "3b49d0f5778205b41672a0af767e84305b1ec5a294a207889502c04ba2257ebe",
+        "plaintext_sha256": "1ed1cfc6b104bb390188e22082608ac8a79b59e367cdbb82796d99b980a9e2bd"
+      },
+      {
+        "index": 21,
+        "group": "64k-control",
+        "case": "on-dickens-full",
+        "mode": "owned",
+        "life": "warm",
+        "ic": 65536,
+        "oc": 65536,
+        "qualified": 6,
+        "attempted_visits": 32,
+        "plain_bytes": 10192446,
+        "wire_bytes": 4180397,
+        "estimates": {
+          "base_mibs": {
+            "gm": 114.76854987128775,
+            "ci95": [
+              114.11150011450752,
+              115.38105147758296
+            ]
+          },
+          "candidate_mibs": {
+            "gm": 134.72231308604648,
+            "ci95": [
+              133.51544540334285,
+              135.80517171053728
+            ]
+          },
+          "ref_mibs": {
+            "gm": 1001.0436518695003,
+            "ci95": [
+              993.2152411955348,
+              1007.0687874166509
+            ]
+          },
+          "candidate_over_base": {
+            "gm": 1.1738608986271661,
+            "ci95": [
+              1.1652838163604815,
+              1.1860620475223176
+            ]
+          },
+          "candidate_over_ref": {
+            "gm": 0.1345818564799305,
+            "ci95": [
+              0.1341220388400436,
+              0.1350432505368163
+            ]
+          }
+        },
+        "ns_per_decode": {
+          "base": 84694578.63202828,
+          "candidate": 72150438.54947247,
+          "ref": 9710139.965829192
+        },
+        "resources": {
+          "base": {
+            "steps": [
+              156,
+              156
+            ],
+            "live": [
+              119594,
+              119594
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              119594,
+              119594
+            ],
+            "decoder_retained_bytes": [
+              140946,
+              140946
+            ],
+            "decoder_peak_bytes": [
+              140946,
+              140946
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 10192446,
+            "wire_bytes": 4180397,
+            "decoder_plus_caller_retained_bytes": [
+              140946,
+              140946
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              14513789,
+              14513789
+            ]
+          },
+          "candidate": {
+            "steps": [
+              156,
+              156
+            ],
+            "live": [
+              119594,
+              119594
+            ],
+            "fixed": [
+              21352,
+              21352
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": [
+              119594,
+              119594
+            ],
+            "decoder_retained_bytes": [
+              140946,
+              140946
+            ],
+            "decoder_peak_bytes": [
+              140946,
+              140946
+            ],
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 10192446,
+            "wire_bytes": 4180397,
+            "decoder_plus_caller_retained_bytes": [
+              140946,
+              140946
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              14513789,
+              14513789
+            ]
+          },
+          "ref": {
+            "steps": [
+              156,
+              156
+            ],
+            "live": [
+              358184,
+              358184
+            ],
+            "fixed": [
+              0,
+              0
+            ],
+            "shifted": [
+              0,
+              0
+            ],
+            "shift_calls": [
+              0,
+              0
+            ],
+            "peak": null,
+            "decoder_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_peak_bytes": null,
+            "caller_bound_history_bytes": 0,
+            "output_bytes": 10192446,
+            "wire_bytes": 4180397,
+            "decoder_plus_caller_retained_bytes": [
+              358184,
+              358184
+            ],
+            "decoder_plus_caller_and_io_bytes": [
+              14731027,
+              14731027
+            ]
+          }
+        },
+        "accepted_visits": [
+          {
+            "serial": 30,
+            "slot": 0,
+            "order": [
+              "candidate",
+              "ref",
+              "base"
+            ],
+            "median_ns": {
+              "candidate": 72650149,
+              "ref": 9752006,
+              "base": 85058697
+            },
+            "candidate_mibs": 133.79565087413127,
+            "ref_mibs": 996.7461024488313,
+            "base_mibs": 114.27724988025172,
+            "candidate_over_base": 1.1707986586510648,
+            "candidate_over_ref": 0.13423242944759825
+          },
+          {
+            "serial": 209,
+            "slot": 1,
+            "order": [
+              "ref",
+              "base",
+              "candidate"
+            ],
+            "median_ns": {
+              "ref": 9886700,
+              "base": 85276052,
+              "candidate": 73526417
+            },
+            "ref_mibs": 983.1666755901987,
+            "base_mibs": 113.98597547125678,
+            "candidate_mibs": 132.2011104057691,
+            "candidate_over_base": 1.1598015445251466,
+            "candidate_over_ref": 0.13446459658166127
+          },
+          {
+            "serial": 354,
+            "slot": 2,
+            "order": [
+              "ref",
+              "candidate",
+              "base"
+            ],
+            "median_ns": {
+              "ref": 9633047,
+              "candidate": 71144824,
+              "base": 85516236
+            },
+            "ref_mibs": 1009.054972072452,
+            "candidate_mibs": 136.62657977139162,
+            "base_mibs": 113.66583032908063,
+            "candidate_over_base": 1.2020022145251212,
+            "candidate_over_ref": 0.1354005317379097
+          },
+          {
+            "serial": 370,
+            "slot": 3,
+            "order": [
+              "base",
+              "candidate",
+              "ref"
+            ],
+            "median_ns": {
+              "base": 84239569,
+              "candidate": 72239888,
+              "ref": 9656662
+            },
+            "base_mibs": 115.38845802448986,
+            "candidate_mibs": 134.55549614857676,
+            "ref_mibs": 1006.5873664789776,
+            "candidate_over_base": 1.1661087985075502,
+            "candidate_over_ref": 0.13367493039302608
+          },
+          {
+            "serial": 388,
+            "slot": 4,
+            "order": [
+              "base",
+              "ref",
+              "candidate"
+            ],
+            "median_ns": {
+              "base": 84021553,
+              "ref": 9680130,
+              "candidate": 71560923
+            },
+            "base_mibs": 115.68786370275276,
+            "ref_mibs": 1004.1470488059166,
+            "candidate_mibs": 135.83214922420183,
+            "candidate_over_base": 1.1741261777744258,
+            "candidate_over_ref": 0.1352711730674575
+          },
+          {
+            "serial": 394,
+            "slot": 5,
+            "order": [
+              "candidate",
+              "base",
+              "ref"
+            ],
+            "median_ns": {
+              "candidate": 71805487,
+              "base": 84068334,
+              "ref": 9654632
+            },
+            "candidate_mibs": 135.36951530678454,
+            "base_mibs": 115.62348757330693,
+            "ref_mibs": 1006.7990133189559,
+            "candidate_over_base": 1.1707786899349348,
+            "candidate_over_ref": 0.13445535158058325
+          }
+        ],
+        "pair": "dickens-full",
+        "checksum": true,
+        "wire_sha256": "f3cb4f9b630de6b191b8df53f194217d7d648694d13a2c0927a730753cf33bda",
+        "plaintext_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a"
+      }
+    ],
+    "raw": {
+      "completed_children": 1111,
+      "decode_samples": 6057,
+      "partial_visits": 89,
+      "foreign_after_visits": 0,
+      "visits": 416,
+      "sessions": 1,
+      "interrupted_files": 0
+    },
+    "rejected_visit_reasons": {
+      "busy-before-candidate": 28,
+      "complete": 195,
+      "busy-before-ref": 33,
+      "busy-before-base": 28
+    },
+    "overlapping_child_guard_failures": {
+      "sibling": 342,
+      "spread": 62,
+      "cpu_wall": 2
+    },
+    "preflight": {
+      "foreign_preflights": 0,
+      "before-lock": 6092,
+      "rejected_preflights": 8647,
+      "locked-before-child": 4164
+    },
+    "raw_visits_sha256": "debdb8a0fcf7a94daffdec6dfe8efa6e783ce8c16b438b1f305446e1fa96344b",
+    "idle_sha256": "5278da126dff98d08a08a628c5818f01be46c0ad882234878f86f2e133a0cf51",
+    "completed_ns": 1797966858566737049,
+    "primary": {
+      "candidate_over_base": 1.1814945357958433,
+      "ci95": [
+        1.1760538637798148,
+        1.1872011054547453
+      ],
+      "candidate_over_ref": 0.15304442194469386,
+      "ref_ci95": [
+        0.15223950939019887,
+        0.15389944794430033
+      ]
+    },
+    "primary_throughput_pass": true,
+    "control_min": 0.9805542643455714,
+    "below_floor_indices": [],
+    "first_pass_acceptance": true,
+    "complete": true,
+    "terminal_reason": "complete",
+    "operation_failures": [],
+    "start_monotonic_ns": 141055779900894,
+    "end_monotonic_ns": 143412164343046,
+    "deadline_monotonic_ns": 151855779900894,
+    "ended_before_deadline": true,
+    "max_attempted_visits": 5280,
+    "planned_slots": 132,
+    "qualified_slots": 132,
+    "missing": {}
+  },
+  "long_confirmation": null,
+  "confirmation_selection": {
+    "main_complete": true,
+    "trigger": [],
+    "indices": [],
+    "first_phase_hash": "debdb8a0fcf7a94daffdec6dfe8efa6e783ce8c16b438b1f305446e1fa96344b",
+    "selected_ns": 1797966858593344568
+  },
+  "checksum_comparison": {
+    "pairs": [
+      {
+        "pair": "dickens-1m",
+        "on_index": 0,
+        "off_index": 8,
+        "plaintext_bytes": 1048576,
+        "on_wire_bytes": 421399,
+        "off_wire_bytes": 421395,
+        "shared_bytes_after_descriptor_sha256": "b6b1af1dc59ee4e955403323d740496cefe1a9845f313e7b6cd3818bcdce7ef4",
+        "on_candidate_over_base": 1.1725296658827042,
+        "off_candidate_over_base": 0.987529858344112,
+        "observed_speedup_ratio_on_over_off": 1.1873359129098127,
+        "baseline_on_mibs": 108.65311715719487,
+        "baseline_off_mibs": 132.06401416786656,
+        "candidate_on_mibs": 127.39900315743996,
+        "candidate_off_mibs": 130.417157203548,
+        "ref_on_mibs": 1032.1088158197279,
+        "ref_off_mibs": 1104.683276448977
+      },
+      {
+        "pair": "dickens-full",
+        "on_index": 1,
+        "off_index": 9,
+        "plaintext_bytes": 10192446,
+        "on_wire_bytes": 4180397,
+        "off_wire_bytes": 4180393,
+        "shared_bytes_after_descriptor_sha256": "072b4366a26e927c5c43a819780e9a66b83610a5200f7b40392b3ba5fc968e74",
+        "on_candidate_over_base": 1.172916638292394,
+        "off_candidate_over_base": 0.9928561505562585,
+        "observed_speedup_ratio_on_over_off": 1.1813560681829431,
+        "baseline_on_mibs": 108.83704798257912,
+        "baseline_off_mibs": 127.77934265011626,
+        "candidate_on_mibs": 127.65678444139468,
+        "candidate_off_mibs": 126.86650626420361,
+        "ref_on_mibs": 975.1936339032595,
+        "ref_off_mibs": 1038.1768056215024
+      },
+      {
+        "pair": "ooffice-1m",
+        "on_index": 2,
+        "off_index": 10,
+        "plaintext_bytes": 1048576,
+        "on_wire_bytes": 596929,
+        "off_wire_bytes": 596925,
+        "shared_bytes_after_descriptor_sha256": "153779bb0ef8a5924c82a6b34cbf16652802bd394212171d96cd5bce075a7dcd",
+        "on_candidate_over_base": 1.1385749867056938,
+        "off_candidate_over_base": 0.9888556841354232,
+        "observed_speedup_ratio_on_over_off": 1.1514066258325382,
+        "baseline_on_mibs": 100.39395890845385,
+        "baseline_off_mibs": 116.416675246671,
+        "candidate_on_mibs": 114.30605042952486,
+        "candidate_off_mibs": 115.1192910458182,
+        "ref_on_mibs": 896.9609866906496,
+        "ref_off_mibs": 954.6542320836193
+      },
+      {
+        "pair": "ooffice-full",
+        "on_index": 3,
+        "off_index": 11,
+        "plaintext_bytes": 6152192,
+        "on_wire_bytes": 3171224,
+        "off_wire_bytes": 3171220,
+        "shared_bytes_after_descriptor_sha256": "18e9a95cd7379af45a3af6281a32ecc0c82000c6055291d2e51b5e55a9ce0db6",
+        "on_candidate_over_base": 1.1478024506083788,
+        "off_candidate_over_base": 0.9805542643455714,
+        "observed_speedup_ratio_on_over_off": 1.17056494713674,
+        "baseline_on_mibs": 107.51775536917069,
+        "baseline_off_mibs": 126.35840674812823,
+        "candidate_on_mibs": 123.40914309664632,
+        "candidate_off_mibs": 123.9012745727894,
+        "ref_on_mibs": 866.2004894897904,
+        "ref_off_mibs": 923.0374896053977
+      },
+      {
+        "pair": "mr-slice",
+        "on_index": 4,
+        "off_index": 12,
+        "plaintext_bytes": 1048576,
+        "on_wire_bytes": 368525,
+        "off_wire_bytes": 368521,
+        "shared_bytes_after_descriptor_sha256": "7d81199c02917cc050aa8c42c30001608a6dcb14d66181ec426969381356b18c",
+        "on_candidate_over_base": 1.159090224035868,
+        "off_candidate_over_base": 0.9948196037801151,
+        "observed_speedup_ratio_on_over_off": 1.1651260385617226,
+        "baseline_on_mibs": 132.207999106805,
+        "baseline_off_mibs": 156.71194304063013,
+        "candidate_on_mibs": 153.24099930404034,
+        "candidate_off_mibs": 155.9001130832915,
+        "ref_on_mibs": 1130.638474627215,
+        "ref_off_mibs": 1236.491128829039
+      },
+      {
+        "pair": "mozilla-slice",
+        "on_index": 5,
+        "off_index": 13,
+        "plaintext_bytes": 1048576,
+        "on_wire_bytes": 913253,
+        "off_wire_bytes": 913249,
+        "shared_bytes_after_descriptor_sha256": "ce98f32f5be328cf04fd7f54dbb717f7044c415b321dd79a496352f4f01063f6",
+        "on_candidate_over_base": 1.2799326324313074,
+        "off_candidate_over_base": 0.9991931586640707,
+        "observed_speedup_ratio_on_over_off": 1.280966168886292,
+        "baseline_on_mibs": 651.0815718243457,
+        "baseline_off_mibs": 873.0199810372367,
+        "candidate_on_mibs": 833.3405501526479,
+        "candidate_off_mibs": 872.3155924294441,
+        "ref_on_mibs": 2938.4455132480616,
+        "ref_off_mibs": 3500.962381780778
+      },
+      {
+        "pair": "reymont-slice",
+        "on_index": 6,
+        "off_index": 14,
+        "plaintext_bytes": 1048576,
+        "on_wire_bytes": 337012,
+        "off_wire_bytes": 337008,
+        "shared_bytes_after_descriptor_sha256": "df5b01dd49c8374fa16d92128a5566e8f8e0bae4a9a6b5ab26732c6599d1cae9",
+        "on_candidate_over_base": 1.1867087156862202,
+        "off_candidate_over_base": 0.9955945081070224,
+        "observed_speedup_ratio_on_over_off": 1.1919598852976534,
+        "baseline_on_mibs": 128.2576586489778,
+        "baseline_off_mibs": 155.18251367971612,
+        "candidate_on_mibs": 152.20448137225,
+        "candidate_off_mibs": 154.49885837376826,
+        "ref_on_mibs": 1122.8977507989273,
+        "ref_off_mibs": 1203.9798046151097
+      },
+      {
+        "pair": "samba-slice",
+        "on_index": 7,
+        "off_index": 15,
+        "plaintext_bytes": 2097152,
+        "on_wire_bytes": 1131406,
+        "off_wire_bytes": 1131402,
+        "shared_bytes_after_descriptor_sha256": "9785c166a2224b557b3c1bb14c641e2bf0d8274036ddb5b6ed4a51a9dd07b303",
+        "on_candidate_over_base": 1.2000116992034824,
+        "off_candidate_over_base": 0.9991557051477828,
+        "observed_speedup_ratio_on_over_off": 1.2010257190354443,
+        "baseline_on_mibs": 275.115377447877,
+        "baseline_off_mibs": 334.19015502065605,
+        "candidate_on_mibs": 330.1416715682346,
+        "candidate_off_mibs": 333.9079999931106,
+        "ref_on_mibs": 1676.5703501610606,
+        "ref_off_mibs": 1825.4551252704193
+      }
+    ],
+    "on_candidate_over_base": 1.1814945357958433,
+    "off_candidate_over_base": 0.9923018946418461,
+    "observed_speedup_ratio_on_over_off": 1.1906603647293075,
+    "description": "Each on and off point pairs the three roles within its own visits. The ratio of these points compares separately sampled conditions on the same compressed payload."
+  },
+  "first_pass_acceptance": true,
+  "acceptance_after_independent_confirmation": true,
+  "postconfirmation_control_min": 0.9805542643455714,
+  "below_floor_after_independent_confirmation": [],
+  "method": {
+    "unit": "median frame time per role in the same physically qualified adjacent triplet",
+    "ci": "10000 within-row paired visit resamples, zero-based sorted endpoints 249 and 9749; recompute the equal-weight geometric mean for the eight primary rows",
+    "memory": "min/max across every completed observation, including physically rejected visits. Vort reports live and peak plus fixed context. libzstd retained includes context and reports no peak. Inclusive totals add one compressed input, one decoded output and caller-bound Vort history where applicable. Process RSS and harness scratch are outside these totals.",
+    "budget": "Per phase the monotonic cap is checked before the next before-lock 200 ms preflight. A final preflight and ensuing triplet may cross the boundary. An end time below the deadline establishes that all child observations preceded it.",
+    "incomplete": "No group gate on incomplete required coverage. Rows with fewer than their registered slots have descriptive means and no CI."
+  }
+}
