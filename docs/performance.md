@@ -2911,3 +2911,7 @@ not an overall Zstd encoder parity claim.
 consolidates the 2026-11-01/02 session: current gaps, adopted live-range and
 alignment wins, every rejected table/cursor/check/layout direction, and the
 four remaining structural options.
+
+## Deflate scratch-reuse stream alignment (2026-12-22)
+
+Scratch-reuse encoders now seal the primary member before comparing complete byte lengths and before replacing it with a refinement/fallback. This fixes a level-8/9 compatibility defect where stale pending bits appended an extra byte before the zlib or gzip trailer. Raw/zlib/gzip owned and append paths, plus raw/zlib dictionary reuse, retain allocating-reference bytes. Debug and ReleaseFast reuse gates each pass23 tests;27 packets emitted through the public facade decode exactly with Python zlib1.3. Eligible retained hash/lazy paths can avoid warmed planning allocations; other planners/refinement/fallbacks may still allocate. No throughput or RSS comparison is claimed. The broad232-dependency aggregate check is recorded as cancelled, rather than successful. [Evidence](evidence/deflate-reuse-alignment-2026-12-22/README.md).

@@ -1708,8 +1708,9 @@ fn writeFixedStreamScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz
 
 /// Append form of `encodeRawFixedWithOptionsScratchReuse`. The BitWriter
 /// appends directly to the caller's output list, so a caller that retains the
-/// tokens, the tables and the output capacity allocates nothing on a warmed
-/// call. Returns the number of bytes appended. A requested total working
+/// tokens, the tables and the output capacity avoids warmed planning allocations
+/// on retained hash/lazy routes; other planners may still allocate.
+/// Returns the number of bytes appended. A requested total working
 /// memory takes the one-shot path and appends its wire, because the budget
 /// ledger does not yet describe retained scratch.
 pub fn encodeRawFixedWithOptionsScratchReuseAppend(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions) !usize {
@@ -1745,8 +1746,10 @@ pub fn encodeRawBestWithOptionsScratchReuse(tokens: *std.ArrayList(lz77.Token), 
 
 /// Append form of `encodeRawBestWithOptionsScratchReuse`. The block writers
 /// append directly to the caller's output list, so a caller that retains the
-/// tokens, the tables and the output capacity allocates nothing on a warmed
-/// call. Returns the number of bytes appended; on failure the pre-call prefix
+/// tokens, the tables and the output capacity avoids warmed planning allocations
+/// on eligible retained routes. Other planners, refinement and fallback
+/// candidates may still allocate. Returns the number of bytes appended;
+/// on failure the pre-call prefix
 /// is retained. A requested total working memory takes the one-shot path.
 pub fn encodeRawBestWithOptionsScratchReuseAppend(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions) !usize {
     if (encode_total_budget.requested(options)) {
@@ -1768,7 +1771,8 @@ pub fn encodeRawBestWithOptionsScratchReuseAppend(tokens: *std.ArrayList(lz77.To
 
 /// Best-block dispatch over the retained scratch for the raw, zlib and gzip
 /// reuse encoders. Appends one complete raw Deflate stream to the byte-aligned
-/// `writer`; the caller flushes the final partial byte. The stored fast path
+/// `writer` and seals its final partial byte before candidate comparisons.
+/// The stored fast path
 /// and the refined optimal path are unchanged; the one-pass stats path of the
 /// fastest level and the remaining path, which the default lazy level takes,
 /// plan through the retained tables and token capacity. A shorter
@@ -1790,6 +1794,10 @@ fn writeBestStreamScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz7
     } else {
         _ = try planTokensScratchReuse(tokens, scratch, lazy_scratch, allocator, input, options);
         try writeBestTokensBlock(allocator, writer, input, tokens.items, true, options);
+        // Seal the primary before comparing complete byte lengths. Candidate
+        // streams contain their own final padding, so no primary bits may
+        // remain pending when their bytes replace the primary stream.
+        try writer.alignToByte(allocator);
         if (input.len > dynamic_refinement_max_input_len and
             options.parser == .optimal and options.strategy == .default and
             options.block_selection == .stored_fixed_dynamic)
@@ -1803,6 +1811,7 @@ fn writeBestStreamScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz7
             }
         }
     }
+    try writer.alignToByte(allocator);
     for (bestFallbackCandidates(options).slice()) |fallback_options| {
         const fallback = try encodeRawBestWithOptionsScratchReuse(tokens, scratch, lazy_scratch, allocator, input, fallback_options);
         errdefer allocator.free(fallback);
@@ -1817,6 +1826,14 @@ fn writeBestStreamScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz7
 noinline fn writeOneShotStatsStreamScratchReuse(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, allocator: std.mem.Allocator, writer: *bitstream.BitWriter, input: []const u8, options: CompressionOptions) !void {
     const dynamic = try planOneShotBestTokensScratchReuse(tokens, scratch, allocator, input, options);
     try writeBestTokensBlockWithOneShotStats(allocator, writer, input, tokens.items, true, &dynamic);
+}
+
+test "best scratch reuse candidate replacement matches raw zlib gzip scalar encoders" {
+    try @import("deflate/reuse_alignment_tests.zig").owned(@This(), lz77);
+}
+
+test "best scratch reuse candidate replacement preserves complete append prefixes" {
+    try @import("deflate/reuse_alignment_tests.zig").prefixes(@This(), lz77);
 }
 
 fn fillScratchReuseInput(input: []u8, seed: u32) void {
@@ -3348,6 +3365,9 @@ fn writeBestStreamWithDictionaryScratchReuse(tokens: *std.ArrayList(lz77.Token),
         _ = try planTokensWithDictionaryScratchReuse(tokens, dict_scratch, scratch, lazy_scratch, allocator, input, dictionary, options);
         try writeBestTokensBlock(allocator, writer, input, tokens.items, true, options);
     }
+    // As in the non-dictionary stream, compare sealed lengths and leave no
+    // pending primary byte when replacing it with a complete fallback.
+    try writer.alignToByte(allocator);
     for (bestFallbackCandidates(options).slice()) |fallback_options| {
         const fallback = try encodeRawBestWithDictionaryScratchReuse(tokens, trimmed, dict_scratch, scratch, lazy_scratch, allocator, input, dictionary, fallback_options);
         errdefer allocator.free(fallback);
@@ -3357,6 +3377,10 @@ fn writeBestStreamWithDictionaryScratchReuse(tokens: *std.ArrayList(lz77.Token),
         }
         allocator.free(fallback);
     }
+}
+
+test "best scratch reuse dictionary candidate replacement matches scalar encoders" {
+    try @import("deflate/reuse_alignment_tests.zig").dictionaries(@This(), lz77);
 }
 
 pub fn encodeRawBestWithDictionaryAlloc(allocator: std.mem.Allocator, input: []const u8, dictionary: []const u8, options: CompressionOptions) ![]u8 {
@@ -9572,7 +9596,9 @@ pub fn encodeZlibBestWithOptionsScratchReuse(tokens: *std.ArrayList(lz77.Token),
 /// Append form of `encodeZlibBestWithOptionsScratchReuse`. The header, the
 /// Deflate blocks and the trailer append to the caller's output list, so a
 /// caller that retains the tokens, the tables and the output capacity
-/// allocates nothing on a warmed call. Returns the number of bytes appended;
+/// avoids warmed planning allocations on eligible retained routes. Other
+/// planners, refinement and fallback candidates may still allocate.
+/// Returns the number of bytes appended;
 /// on failure the pre-call prefix is retained.
 pub fn encodeZlibBestWithOptionsScratchReuseAppend(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions) !usize {
     if (encode_total_budget.requested(options)) {
@@ -17619,7 +17645,9 @@ pub fn encodeGzipBestWithHeaderScratchReuse(tokens: *std.ArrayList(lz77.Token), 
 /// Append form of `encodeGzipBestWithHeaderScratchReuse`. The header, the
 /// Deflate blocks and the trailer append to the caller's output list, so a
 /// caller that retains the tokens, the tables and the output capacity
-/// allocates nothing on a warmed call. Returns the number of bytes appended;
+/// avoids warmed planning allocations on eligible retained routes. Other
+/// planners, refinement and fallback candidates may still allocate.
+/// Returns the number of bytes appended;
 /// on failure the pre-call prefix is retained.
 pub fn encodeGzipBestWithHeaderScratchReuseAppend(tokens: *std.ArrayList(lz77.Token), scratch: *lz77.HashGreedyScratch, lazy_scratch: *lz77.LazyHashGreedyScratch, allocator: std.mem.Allocator, out: *std.ArrayList(u8), input: []const u8, options: CompressionOptions, header_options: GzipHeaderOptions) !usize {
     if (encode_total_budget.requested(options)) {

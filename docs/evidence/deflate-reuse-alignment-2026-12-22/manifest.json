@@ -1,0 +1,456 @@
+{
+  "schema": "vort.deflate_reuse_alignment.evidence.v1",
+  "created_at_utc": "2026-12-22T05:25:53+00:00",
+  "scope": "scratch_reuse_complete_stream_alignment_correctness_and_wire_compatibility",
+  "performance_claim": false,
+  "baseline_commit": "e3146d052d12469dee4a54a6524ccc883a14225b",
+  "source_snapshot": {
+    "src/deflate.zig": {
+      "baseline_sha256": "7fa1340f7c42e0ed0063966ec46c458dc7af110a897987c72b7653a60db896cc",
+      "baseline_bytes": 1322514,
+      "current_sha256": "c0308293d693694ba74d51f785c0c3f0abd8f5c261c3f8331701d5547642847a",
+      "current_bytes": 1323921,
+      "patch_archive": "deflate-source.patch.gz"
+    },
+    "src/deflate/reuse_alignment_tests.zig": {
+      "sha256": "5d49d99e6b3ba6b0fd7f1791183eaddbdc36a1ef795771f9bbb054752d4409a8",
+      "bytes": 7283,
+      "archive": "reuse_alignment_tests.zig.gz"
+    }
+  },
+  "fix": {
+    "primary_before_refinement_comparison": "writeBestStreamScratchReuse: alignToByte after writeBestTokensBlock",
+    "before_fallback_comparison": [
+      "writeBestStreamScratchReuse",
+      "writeBestStreamWithDictionaryScratchReuse"
+    ],
+    "invariant": "Compare complete sealed stream byte lengths; replacement must leave no stale pending primary byte.",
+    "allocation_contract": "Retained eligible routes avoid warmed planning allocations; other planners, refinement and fallback candidates may allocate.",
+    "classifier_changed": false,
+    "split_adaptive_block_boundaries_changed": false
+  },
+  "input_identity": {
+    "generator_archive": "probe-vort-reuse-alignment-search.zig.gz",
+    "raw_bytes": 81920,
+    "width": 640,
+    "height": 32,
+    "bytes_per_pixel": 4,
+    "search_shifts": {
+      "first": 0,
+      "last": 63,
+      "count": 64
+    },
+    "witness_shift": 1,
+    "witness_anchors": [
+      129,
+      257,
+      385,
+      513
+    ],
+    "witness_generated_input_sha256": "58711449d42aefa4f32efa159fb8ddfa28a153c747cf72bf1800fc9061cdb890",
+    "witness_hash_method": "Static in-memory reconstruction of archived generator; no raw fixture written."
+  },
+  "observed_checks": {
+    "original_baseline_witness": {
+      "status": "expected_failure_reproduced_in_parent_log",
+      "source_revision": "e3146d052d12469dee4a54a6524ccc883a14225b",
+      "archive": "probe-vort-reuse-alignment-search.log.gz",
+      "format": "zlib",
+      "level": 8,
+      "allocating_wire_bytes": 7236,
+      "reuse_wire_bytes": 7237,
+      "reuse_decode_error": "ChecksumMismatch",
+      "test_summary": {
+        "passed": 10,
+        "skipped": 0,
+        "failed": 1
+      },
+      "stopped_at_shift": 1
+    },
+    "fixed_search": {
+      "status": "passed_in_parent_log",
+      "archive": "probe-vort-reuse-alignment-fixed.log.gz",
+      "test_summary": {
+        "passed": 11,
+        "skipped": 0,
+        "failed": 0
+      },
+      "completed_variants": 64,
+      "assertions": "All 64 reuse zlib wires equal allocating wires; this probe decodes only the mismatch branch."
+    },
+    "scratch_reuse_debug": {
+      "status": "passed_in_parent_log",
+      "archive": "test-vort-alignment-debug.log.gz",
+      "passed_tests": 23,
+      "optimization": "Debug",
+      "filter": "scratch reuse"
+    },
+    "scratch_reuse_releasefast": {
+      "status": "passed_in_parent_log",
+      "archive": "test-vort-alignment-releasefast.log.gz",
+      "passed_tests": 23,
+      "optimization": "ReleaseFast",
+      "filter": "scratch reuse"
+    },
+    "run_configuration_provenance": "Optimization labels and filter are supplied by parent task; logs do not record full argv, compiler version or CPU affinity.",
+    "package_check": {
+      "status": "pending",
+      "owner": "parent",
+      "description": "zig build check; no completion evidence archived in this snapshot."
+    },
+    "foreign_zlib_oracle": {
+      "status": "pending",
+      "owner": "parent",
+      "intended_packets": 27,
+      "description": "Independent raw/zlib/gzip and dictionary packet validation; no completion evidence archived in this snapshot."
+    }
+  },
+  "new_test_coverage": {
+    "levels": [
+      6,
+      8,
+      9
+    ],
+    "owned": {
+      "formats": [
+        "raw",
+        "zlib",
+        "gzip"
+      ],
+      "combinations": 9,
+      "assertions": [
+        "complete allocating/reuse wire equality",
+        "decoded bytes equal full input"
+      ]
+    },
+    "append_prefixes": {
+      "formats": [
+        "raw",
+        "zlib",
+        "gzip"
+      ],
+      "combinations": 9,
+      "appends_per_combination": 2,
+      "prefix_bytes": 5,
+      "assertions": [
+        "exact appended byte count",
+        "prefix preservation",
+        "all appended complete streams equal allocating wire"
+      ]
+    },
+    "dictionaries": {
+      "formats": [
+        "raw",
+        "zlib"
+      ],
+      "dictionary_kinds": [
+        "empty",
+        "unrelated text",
+        "first 1024 input bytes"
+      ],
+      "combinations": 18,
+      "assertions": [
+        "complete allocating/reuse wire equality",
+        "dictionary decode equals full input"
+      ]
+    }
+  },
+  "artifact_policy": {
+    "text_archives_only": true,
+    "raw_fixtures": 0,
+    "binaries": 0,
+    "git_lfs": false,
+    "gzip_mtime": 0
+  },
+  "artifact_totals": {
+    "files": 7,
+    "source_bytes": 25012,
+    "compressed_bytes": 6641
+  },
+  "artifacts": [
+    {
+      "file": "deflate-source.patch.gz",
+      "role": "Alignment repair, test registration and allocation documentation.",
+      "origin": {
+        "kind": "git_diff",
+        "repository_path": "src/deflate.zig",
+        "baseline_commit": "e3146d052d12469dee4a54a6524ccc883a14225b",
+        "argv": [
+          "git",
+          "--no-pager",
+          "diff",
+          "--no-ext-diff",
+          "--no-color",
+          "e3146d052d12469dee4a54a6524ccc883a14225b",
+          "--",
+          "src/deflate.zig"
+        ]
+      },
+      "source_sha256": "d695476728f022605db001813c62493453aa35ecd2fd2412487e28fb99134272",
+      "source_bytes": 8344,
+      "compressed_sha256": "e0c7247f5d4b04a19d7e63ca792c21b7c370a90c795e6153ebd995ec93bba621",
+      "compressed_bytes": 1988,
+      "encoding": "utf-8",
+      "compression": {
+        "format": "gzip",
+        "level": 9,
+        "mtime": 0,
+        "original_filename": ""
+      }
+    },
+    {
+      "file": "reuse_alignment_tests.zig.gz",
+      "role": "New owned, append-prefix and dictionary tests.",
+      "origin": {
+        "kind": "file",
+        "repository_path": "src/deflate/reuse_alignment_tests.zig",
+        "staging_path": "/tmp/imx-tiff-deflate-20261222-k2ryoelv/alignment-fix/vort/src/deflate/reuse_alignment_tests.zig"
+      },
+      "source_sha256": "5d49d99e6b3ba6b0fd7f1791183eaddbdc36a1ef795771f9bbb054752d4409a8",
+      "source_bytes": 7283,
+      "compressed_sha256": "2b5d12a315b28c81d24e05b857c7d24e5838d1e4834c24553775db159846c929",
+      "compressed_bytes": 1597,
+      "encoding": "utf-8",
+      "compression": {
+        "format": "gzip",
+        "level": 9,
+        "mtime": 0,
+        "original_filename": ""
+      }
+    },
+    {
+      "file": "probe-vort-reuse-alignment-search.zig.gz",
+      "role": "Independent original-base level-8 64-variant witness generator.",
+      "origin": {
+        "kind": "file",
+        "staging_path": "/tmp/imx-tiff-deflate-20261222-k2ryoelv/probe-vort-reuse-alignment-search.zig"
+      },
+      "source_sha256": "1152b1a4298b4df07c841667430703e74e87f4fa7d6f3cc4d764cb818d4dd05b",
+      "source_bytes": 1939,
+      "compressed_sha256": "ddcb83fda7a5a8d59cf7664e510a51630e750f607c6639b70628212792bda6ce",
+      "compressed_bytes": 816,
+      "encoding": "utf-8",
+      "compression": {
+        "format": "gzip",
+        "level": 9,
+        "mtime": 0,
+        "original_filename": ""
+      }
+    },
+    {
+      "file": "probe-vort-reuse-alignment-search.log.gz",
+      "role": "Expected original-baseline failure with ChecksumMismatch.",
+      "origin": {
+        "kind": "file",
+        "staging_path": "/tmp/imx-tiff-deflate-20261222-k2ryoelv/probe-vort-reuse-alignment-search.log"
+      },
+      "source_sha256": "317d15f54f83793e87fe519c328cc0a0af0d23fcdb1450f6966de6358090c5e1",
+      "source_bytes": 3048,
+      "compressed_sha256": "b7461cbe70af0cefa482f4e06a93669952bc07336b517351c8c07e28e4a4f7ea",
+      "compressed_bytes": 865,
+      "encoding": "utf-8",
+      "compression": {
+        "format": "gzip",
+        "level": 9,
+        "mtime": 0,
+        "original_filename": ""
+      }
+    },
+    {
+      "file": "probe-vort-reuse-alignment-fixed.log.gz",
+      "role": "Successful same-probe completion on fixed source.",
+      "origin": {
+        "kind": "file",
+        "staging_path": "/tmp/imx-tiff-deflate-20261222-k2ryoelv/probe-vort-reuse-alignment-fixed.log"
+      },
+      "source_sha256": "6668fbcbdfbd93effd2b6847fa5c6b480a7b14903e6574e8da287c8a771edd64",
+      "source_bytes": 852,
+      "compressed_sha256": "c064cf39b5b9f3ba595c3bab82b5af1512a4bf33c07d153a0a304c7def7b9abc",
+      "compressed_bytes": 333,
+      "encoding": "utf-8",
+      "compression": {
+        "format": "gzip",
+        "level": 9,
+        "mtime": 0,
+        "original_filename": ""
+      }
+    },
+    {
+      "file": "test-vort-alignment-debug.log.gz",
+      "role": "Parent-provided Debug scratch-reuse run.",
+      "origin": {
+        "kind": "file",
+        "staging_path": "/tmp/imx-tiff-deflate-20261222-k2ryoelv/test-vort-alignment-debug.log"
+      },
+      "source_sha256": "9381b3930f54b480dda1f3e50d1e6a38e93b68fdaacc554714d28c5464e48565",
+      "source_bytes": 1773,
+      "compressed_sha256": "5d6644cceabff4e6bff343db951c4b41fb9d8578daef82fa1614c7ced789bec8",
+      "compressed_bytes": 521,
+      "encoding": "utf-8",
+      "compression": {
+        "format": "gzip",
+        "level": 9,
+        "mtime": 0,
+        "original_filename": ""
+      }
+    },
+    {
+      "file": "test-vort-alignment-releasefast.log.gz",
+      "role": "Parent-provided ReleaseFast scratch-reuse run.",
+      "origin": {
+        "kind": "file",
+        "staging_path": "/tmp/imx-tiff-deflate-20261222-k2ryoelv/test-vort-alignment-releasefast.log"
+      },
+      "source_sha256": "25c05c4559769f8af4af1e86710b5901a7a434871c6e31f275edfe25b2a4cc68",
+      "source_bytes": 1773,
+      "compressed_sha256": "eac41bcb4b327ae9b38b1e4e7e825459201e2d83f327a74baa889fd9cdbb5a79",
+      "compressed_bytes": 521,
+      "encoding": "utf-8",
+      "compression": {
+        "format": "gzip",
+        "level": 9,
+        "mtime": 0,
+        "original_filename": ""
+      }
+    }
+  ],
+  "parent_validation_artifacts": [
+    {
+      "path": "vort-alignment-foreign-oracle.json.gz",
+      "source": "vort-alignment-foreign-oracle.json",
+      "source_bytes": 9854,
+      "source_sha256": "ca5101330dca430d956e72d97c73f3c97e78610299160227a1a4e44c93355e60",
+      "bytes": 1298,
+      "sha256": "b46a17eec33cbefda6f63ac0f58da462b9decebdca2e6e8cf64aba4a7de92fd1"
+    },
+    {
+      "path": "emit-vort-alignment-oracle.zig.gz",
+      "source": "emit-vort-alignment-oracle.zig",
+      "source_bytes": 4033,
+      "source_sha256": "7f4e31191fd1497fa372e88134f6d4f330448709175b660e181388751ae745b8",
+      "bytes": 1100,
+      "sha256": "7825adf96c1f537b46cecafd191ce496649fa564287ada43e8e144878920dfab"
+    },
+    {
+      "path": "emit-vort-alignment-oracle.log.gz",
+      "source": "emit-vort-alignment-oracle.log",
+      "source_bytes": 83,
+      "source_sha256": "844fc53e01bf751084d6ece7bd1982f4d2d7917fba5e54e07a33ad7e275b57a1",
+      "bytes": 100,
+      "sha256": "3ff3cb15e5142a40225af450f952189e9e4640d314bf51baa4bcf3ccca5a407c"
+    },
+    {
+      "path": "check-vort-alignment-scope.json.gz",
+      "source": "check-vort-alignment-scope.json",
+      "source_bytes": 359,
+      "source_sha256": "53854913be8c0cd34d0ec9e52afce88cd9114ef7480cbeb0ee4a6472743fdcb7",
+      "bytes": 258,
+      "sha256": "54373a1f3664e90bf0d9d548232137d77fe0b31f27bf58569672ec936a36fcfc"
+    },
+    {
+      "path": "check-vort-alignment.log.gz",
+      "source": "check-vort-alignment.log",
+      "source_bytes": 83,
+      "source_sha256": "b44fcfdc63513ef3b5997d886acdac11a7e021da4001a9c42bea387b664cb234",
+      "bytes": 100,
+      "sha256": "bd7e6a2ab06531d7c7d2a478211f90be59976223df9ba77d131bf6f524835b21"
+    }
+  ],
+  "parent_validation": {
+    "module_debug_tests": 23,
+    "module_releasefast_tests": 23,
+    "foreign_oracle_packets": 27,
+    "foreign_decoder": "Python zlib 1.3",
+    "foreign_complete_bytes": true,
+    "public_facade_compiled": true,
+    "aggregate_check_passed": false,
+    "aggregate_check_status": "cancelled by controller:232 unrelated aggregate dependencies",
+    "performance_claim": false
+  },
+  "parent_execution_commands": [
+    {
+      "cwd": "alignment-fix/vort",
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "-p",
+        "MemoryMax=25G",
+        "-p",
+        "MemorySwapMax=0",
+        "--collect",
+        "--",
+        "taskset",
+        "-c",
+        "0",
+        "zig",
+        "test",
+        "src/deflate.zig",
+        "-O",
+        "Debug",
+        "--test-filter",
+        "scratch reuse"
+      ]
+    },
+    {
+      "cwd": "alignment-fix/vort",
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "-p",
+        "MemoryMax=25G",
+        "-p",
+        "MemorySwapMax=0",
+        "--collect",
+        "--",
+        "taskset",
+        "-c",
+        "0",
+        "zig",
+        "test",
+        "src/deflate.zig",
+        "-O",
+        "ReleaseFast",
+        "--test-filter",
+        "scratch reuse"
+      ]
+    },
+    {
+      "cwd": "staging root",
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "-p",
+        "MemoryMax=25G",
+        "-p",
+        "MemorySwapMax=0",
+        "--collect",
+        "--",
+        "taskset",
+        "-c",
+        "0",
+        "zig",
+        "run",
+        "-O",
+        "ReleaseFast",
+        "--dep",
+        "vort",
+        "-Mroot=emit-vort-alignment-oracle.zig",
+        "-O",
+        "ReleaseFast",
+        "--dep",
+        "vail_archive_crypto",
+        "-Mvort=alignment-fix/vort/src/root.zig",
+        "-O",
+        "ReleaseFast",
+        "-Mvail_archive_crypto=vail/archive_crypto/src/root.zig"
+      ]
+    }
+  ],
+  "parent_validation_totals": {
+    "artifacts": 5,
+    "compressed_bytes": 2856
+  }
+}

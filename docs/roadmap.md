@@ -27109,3 +27109,5 @@ reuse, so production keeps the simpler independently owned plans.
   lookup-state resets now write all three cursors, and a poisoned-header
   regression parses the maximum-command-type fixture. Evidence:
   `docs/performance/br/packed-cache-rotation-20261207.md`.
+
+- 2026-12-22: Seal scratch-reused Deflate members before comparing or replacing complete refinement/fallback candidates, including dictionary reuse. A generated original-classifier level-8 witness previously emitted 7237 zlib bytes instead of the valid allocating 7236 and failed Adler verification. Debug/ReleaseFast reuse gates each pass23 tests; the real public facade and27 foreign-zlib packets pass complete-output checks. Warmed allocation documentation now limits its guarantee to eligible retained routes. Evidence: `docs/evidence/deflate-reuse-alignment-2026-12-22/README.md`.
