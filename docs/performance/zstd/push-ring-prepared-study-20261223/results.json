@@ -1,0 +1,67 @@
+{
+  "status": "sealed",
+  "created": "2026-12-23T01:42:04+08:00",
+  "plan_sha256": "3ac032183c28d36644c50d5cf926fd73d1714adb57107be4621f1cab2e1d7721",
+  "main": {
+    "qualified": 96,
+    "rows": 16,
+    "attempted": 881,
+    "decode_frames": 8561,
+    "completed": "2026-12-23T01:10:34+08:00",
+    "ledger_sha256": "ce9ed06d0566095e3c2f5423c8bd7d0184df7f69f53c16e6e7d530e76860e211",
+    "idle_sha256": "441e85bc454c3b892909f2a98a64a6b9f97308b91f2156500252efed36b4e83d"
+  },
+  "confirmation": {
+    "qualified": 32,
+    "rows": 4,
+    "attempted": 381,
+    "decode_frames": 15687,
+    "completed": "2026-12-23T01:41:03+08:00",
+    "ledger_sha256": "c74c65c4c34847357126d2dda7513329afd68999f24affe4c80c2942de6ffdba",
+    "idle_sha256": "913635dfead1846d10370196b1b58109b1a55a1037be914daaceff24920576f1"
+  },
+  "primary": {
+    "candidate_over_base": 1.7232878888358272,
+    "ci95": [
+      1.7155198889093493,
+      1.7308729673359415
+    ],
+    "candidate_over_ref": 0.1013234177916827,
+    "ref_ci95": [
+      0.10057104610824388,
+      0.10205301676047643
+    ]
+  },
+  "first_pass_control_floor": 0.9735865392335261,
+  "first_pass_below_floor": [
+    5,
+    11
+  ],
+  "first_pass_acceptance": false,
+  "confirmation_rows": [
+    0,
+    4,
+    5,
+    11
+  ],
+  "confirmation_flagged_still_below_floor": [
+    5,
+    11
+  ],
+  "memory_lifecycles": 64,
+  "second_frames_without_new_events": 64,
+  "verification": "Verified paired statistics, 16 conditions, 8 exact fixture pairs and 64 allocator lifecycles; replayed 64 clock and 64 independent two-frame allocator runs.",
+  "artifacts": {
+    "summary.json": "edeb188bf9de128c77f31932d19567c9b2cc0e5b4ee488cc361cdcc9d7302043",
+    "per-row.csv": "950461ce50a081ddb2545be2a9ad438fb234e99ffb37f37a63304010eeb4aa4a",
+    "README.md": "43bc94a4488a0f22c545d1d2e607398a4575c688e993f90fe99455bd52416fce",
+    "memory/observations.json": "da528d3426713a802c7f15f734699ac5c69d9458b4312493f2800a737ddc3c99",
+    "memory/per-row.csv": "48f1eeb44c11d3121af5d5e0b66e0f6adc789cdc8361a74a9367604c06124f11",
+    "memory/clock-snapshots.csv": "9bf233f67348a4b137da9312a50071c0a59f4db24eb7770b083da6560bb0ce56",
+    "historical-ring.csv": "bccc7953ca520fd60803c18e0c457552e694fc91ca143577924b1047355aa985",
+    "frozen/source-trees.json": "aab03e22b270bfc4cf694b479cfb79f40a12e69711b176e1e3ffab720b4b0682",
+    "frozen/manifest.json": "309ecb6ba914805692b1be924396c8d713b72d277eed007ed0f683a192068073",
+    "source-verification.log": "7c371ad83e4229e80cf4a9cd270f5765de953bfec4b2d9fa4ae3adaf21c5caaa",
+    "verification.log": "e62e48351d27e5cfc11748a05e67391032dfd72bbdb5eca6eea6369dd0e0a76f"
+  }
+}

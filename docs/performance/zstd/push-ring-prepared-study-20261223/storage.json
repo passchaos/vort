@@ -1,0 +1,364 @@
+{
+  "format": 1,
+  "original_manifest_sha256": "48f05e052d54c7626e3fc15e6ce8eb615cf30b2690b46aea23dc00163b721b57",
+  "original_manifest_entries": 2475,
+  "original_files": 2476,
+  "published_dependencies": {
+    "push-owned-history-screen-20261222/objects/push-images.tar.xz": "b63b054344a761ee8dc7f8d3c868349f0455a54bb114afaecf59b90a3d355513",
+    "push-owned-history-screen-20261222/objects/push-memory-images.tar.xz": "6d1a7bcb121ced5ba34f4391dec13ca8260aff689d4b4ae95ed73e3514a786a7",
+    "push-owned-history-screen-20261222/objects/push-records.tar.xz": "576da91d14f69ac915037de03ea564f29f9d9dd364f97a926296441b62d2448f",
+    "push-buffered-output-study-20261223/objects/slice-wires.tar.xz": "9c1b208dfc5c2dc86ca1d13dc606a24d58fc54996e75b5a7eaa124b4816098eb",
+    "push-buffered-output-study-20261223/materialize.py": "0745003a556f0a6c88f30bb3d8961a1e4dac83ee7932978f8e80a1f871e8025a",
+    "push-buffered-output-study-20261223/inputs.json": "d8551ea9f231a0caba4663ed779ca88d2f4788588b3270cc6271f5244a8d0696",
+    "push-owned-history-screen-20261222/materialize.py": "c103f9203cf7ced84e8c4290ead121ee23338f31d1373496884363ac4ad37ab2",
+    "push-owned-history-screen-20261222/wire-storage.json": "65da12cd6d4143c41b09dc6929448765acaac1b8dd672e2018bce8e5d8c7feb4",
+    "push-owned-history-screen-20261222/objects/wires.tar.xz": "8de774c0f4e7a5aa3801821c594efc8b27fad06b9d67f76fbe2953a220966f36",
+    "push-sequence-loop-study-20261223/storage.json": "40a71ae3ae1911509b774cc1b18947ceb1e810e6c7986daa3cc3e1f615ac9ac5",
+    "push-sequence-loop-study-20261223/objects/images.tar.xz": "95cf667b7655900de44bdd2a39918b75fcff0cce6e34c00e48483bc1ccb616c4",
+    "push-owned-history-screen-20261222/candidate.patch.gz": "bad36a807e1410f2a3e69402736e0ccb86f792e6485182d2c6bceb358219336f"
+  },
+  "objects": {
+    "bin/base.so": {
+      "sha256": "de2dab77deaa2eae100f1e5f1394a64ce93eb67ed522844c1d82e4b86e3eca09",
+      "bytes": 5184784,
+      "kind": "loop",
+      "path": "cycle/base.so"
+    },
+    "bin/candidate.so": {
+      "sha256": "6f908849c814cfdf08be6c0f7ffd790f446568abb62b0b49daaf168707c4b6dd",
+      "bytes": 5191648,
+      "kind": "loop",
+      "path": "cycle/candidate.so"
+    },
+    "bin/runner.so": {
+      "sha256": "cd42220f26dc28e2a9c2ccd85e2b35109acffef0c6f645d51efd72a221e5a072",
+      "bytes": 21000,
+      "kind": "loop",
+      "path": "cycle/runner.so"
+    },
+    "lib/libzstd.so.1.6.0": {
+      "sha256": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+      "bytes": 896992,
+      "kind": "loop",
+      "path": "cycle/libzstd.so"
+    },
+    "previous/ring.so": {
+      "sha256": "2e8d8f3c06941be61c54d332c019081673f5f49adc3845c5a6c52ada4797476f",
+      "bytes": 5194624,
+      "kind": "archive",
+      "file": "push-owned-history-screen-20261222/objects/push-images.tar.xz",
+      "member": "candidate.so"
+    },
+    "previous/heap-base.so": {
+      "sha256": "ffa56e6cb79d73ae06e5e3cf03928653c458156039710cd159a62daf6cac1399",
+      "bytes": 5190504,
+      "kind": "archive",
+      "file": "push-owned-history-screen-20261222/objects/push-memory-images.tar.xz",
+      "member": "heap-base.so"
+    },
+    "previous/heap-candidate.so": {
+      "sha256": "d442495b521c9a78212de9b3beff0bda5786fae5c3cecd2adc4766e59bcb29bf",
+      "bytes": 5201752,
+      "kind": "archive",
+      "file": "push-owned-history-screen-20261222/objects/push-memory-images.tar.xz",
+      "member": "heap-candidate.so"
+    },
+    "previous/heap-runner.so": {
+      "sha256": "0d4ceaae13845919abdaba2dee1668c55572e926fdda973613cb40ae43802c5a",
+      "bytes": 21224,
+      "kind": "archive",
+      "file": "push-owned-history-screen-20261222/objects/push-memory-images.tar.xz",
+      "member": "heap-runner.so"
+    },
+    "bin/ring.so": {
+      "sha256": "bd21886cb7f4bfb853ae6585e0679eaa502a6839d2be93c612949be7af5585d5",
+      "bytes": 5194432,
+      "kind": "bsdiff",
+      "base": "previous/ring.so",
+      "delta": "3432e86e44f7fab09cc49d5832ccc42b278c2c1b396efb6740f090bb640b0c44"
+    },
+    "heap-base.so": {
+      "sha256": "4ed77354be3a146051d4eb72fc8b26834a1876628a54c1510e372a53dc78bb90",
+      "bytes": 5190616,
+      "kind": "bsdiff",
+      "base": "previous/heap-base.so",
+      "delta": "2e258e5311fa164bdf192cb229d8d5b0f7155b1cf0780e478aeb3a4d07f141fb"
+    },
+    "heap-ring.so": {
+      "sha256": "f36797481af8bf5627397bac426d8c71b058241b019c63060d792306a2ebcd37",
+      "bytes": 5201784,
+      "kind": "bsdiff",
+      "base": "previous/heap-candidate.so",
+      "delta": "ab3b385e3844362d94d2054b1bf784226872b90a135ae76f0da1355ffb5668ad"
+    },
+    "heap-candidate.so": {
+      "sha256": "12e2f845c06e4ee4ad5cc81389c4af7af9a8a0e698632a36ebfd09ebf658d002",
+      "bytes": 5198984,
+      "kind": "bsdiff",
+      "base": "heap-ring.so",
+      "delta": "06bb4e8e9295c73b6d25fc4f6452cec4d6d6e11ff6e667b1d1aee2754bd0bfab"
+    },
+    "heap-runner.so": {
+      "sha256": "0d4ceaae13845919abdaba2dee1668c55572e926fdda973613cb40ae43802c5a",
+      "bytes": 21224,
+      "kind": "same",
+      "base": "previous/heap-runner.so"
+    },
+    "runner-initial-unresolved.so": {
+      "sha256": "d8713d927a0ef4537bdaeb9c31671deec37a91b375593b6c2e0f8058a72b3012",
+      "bytes": 21000,
+      "kind": "bsdiff",
+      "base": "bin/runner.so",
+      "delta": "d29039bf6a815c9bb2827e353f0564aa80ec7a0024421711804607097d5cf264"
+    },
+    "wire/dickens-1m.zst": {
+      "kind": "ring-wire",
+      "member": "dickens-1m.zst",
+      "sha256": "ee6499ac2cce996bab0b230ae9f966e76fe3ea50f52c70a683094a4118632b8e",
+      "bytes": 421399
+    },
+    "dickens-1m.raw": {
+      "kind": "decompress",
+      "base": "wire/dickens-1m.zst",
+      "sha256": "afd479dd0e0339643530bf4ee3d10423265c515a06e7994bbe26ccba39aea9ab",
+      "bytes": 1048576
+    },
+    "wire/dickens-full.zst": {
+      "kind": "ring-wire",
+      "member": "dickens-full.zst",
+      "sha256": "f3cb4f9b630de6b191b8df53f194217d7d648694d13a2c0927a730753cf33bda",
+      "bytes": 4180397
+    },
+    "dickens-full.raw": {
+      "kind": "decompress",
+      "base": "wire/dickens-full.zst",
+      "sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+      "bytes": 10192446
+    },
+    "wire/ooffice-1m.zst": {
+      "kind": "ring-wire",
+      "member": "ooffice-1m.zst",
+      "sha256": "3b49d0f5778205b41672a0af767e84305b1ec5a294a207889502c04ba2257ebe",
+      "bytes": 596929
+    },
+    "ooffice-1m.raw": {
+      "kind": "decompress",
+      "base": "wire/ooffice-1m.zst",
+      "sha256": "1ed1cfc6b104bb390188e22082608ac8a79b59e367cdbb82796d99b980a9e2bd",
+      "bytes": 1048576
+    },
+    "wire/ooffice-full.zst": {
+      "kind": "ring-wire",
+      "member": "ooffice-full.zst",
+      "sha256": "270eadcad7bd66ed46794099418f48417d1e230205fb68b2c9b3ecd9081cbd2f",
+      "bytes": 3171224
+    },
+    "ooffice-full.raw": {
+      "kind": "decompress",
+      "base": "wire/ooffice-full.zst",
+      "sha256": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb",
+      "bytes": 6152192
+    },
+    "wire/mr-slice.zst": {
+      "kind": "archive",
+      "file": "push-buffered-output-study-20261223/objects/slice-wires.tar.xz",
+      "member": "mr-slice.on",
+      "sha256": "ece21f707d5ec5324346169a5df81d2d269b385d2281a40563fc8f89bb0c9e0a",
+      "bytes": 368525
+    },
+    "mr-slice.raw": {
+      "kind": "decompress",
+      "base": "wire/mr-slice.zst",
+      "sha256": "97763ce64089b513c35b6066873c5f5b088aae35c3f76df16e5a988ef301a693",
+      "bytes": 1048576
+    },
+    "wire/mozilla-slice.zst": {
+      "kind": "archive",
+      "file": "push-buffered-output-study-20261223/objects/slice-wires.tar.xz",
+      "member": "mozilla-slice.on",
+      "sha256": "90f3e6c26f0f44f21ae82ae1a41217fa4171bdb140895c754d212734b9a51e92",
+      "bytes": 913253
+    },
+    "mozilla-slice.raw": {
+      "kind": "decompress",
+      "base": "wire/mozilla-slice.zst",
+      "sha256": "8e355dfc0835991af6c4cb10bb189c3ed58c41b76422adce2cf64d344828f5b5",
+      "bytes": 1048576
+    },
+    "wire/reymont-slice.zst": {
+      "kind": "archive",
+      "file": "push-buffered-output-study-20261223/objects/slice-wires.tar.xz",
+      "member": "reymont-slice.on",
+      "sha256": "3c9fdeff1249b151fda51f34de4112fb1c0789459b47bef7739829bc3dd32789",
+      "bytes": 337012
+    },
+    "reymont-slice.raw": {
+      "kind": "decompress",
+      "base": "wire/reymont-slice.zst",
+      "sha256": "9ce6f76cdc382025e3189f27a2bc7389305639f223db09d95bed2a18767fcbfb",
+      "bytes": 1048576
+    },
+    "wire/samba-slice.zst": {
+      "kind": "archive",
+      "file": "push-buffered-output-study-20261223/objects/slice-wires.tar.xz",
+      "member": "samba-slice.on",
+      "sha256": "8011b9b86faff53fc15e34293a12c01fa8a14963081f3be8ddfc62f6c58fe574",
+      "bytes": 1131406
+    },
+    "samba-slice.raw": {
+      "kind": "decompress",
+      "base": "wire/samba-slice.zst",
+      "sha256": "bf2eeb6e692c5ed14825c46b05110488ee6c9465a00ed62405deab8e0ec6e562",
+      "bytes": 2097152
+    }
+  },
+  "images": [
+    "bin/base.so",
+    "bin/candidate.so",
+    "bin/ring.so",
+    "bin/runner.so",
+    "lib/libzstd.so.1.6.0",
+    "heap-base.so",
+    "heap-ring.so",
+    "heap-candidate.so",
+    "heap-runner.so",
+    "runner-initial-unresolved.so"
+  ],
+  "inputs": [
+    "dickens-1m.raw",
+    "wire/dickens-1m.zst",
+    "dickens-full.raw",
+    "wire/dickens-full.zst",
+    "ooffice-1m.raw",
+    "wire/ooffice-1m.zst",
+    "ooffice-full.raw",
+    "wire/ooffice-full.zst",
+    "mr-slice.raw",
+    "wire/mr-slice.zst",
+    "mozilla-slice.raw",
+    "wire/mozilla-slice.zst",
+    "reymont-slice.raw",
+    "wire/reymont-slice.zst",
+    "samba-slice.raw",
+    "wire/samba-slice.zst"
+  ],
+  "original_archives": {
+    "clock-images.tar.xz": {
+      "preset": 1,
+      "sha256": "14ab7743b750b7908b38af1e61cdc0282e6ac24df2628f295ec33e318eb85a45",
+      "members": [
+        {
+          "name": "bin/base.so",
+          "mode": 493
+        },
+        {
+          "name": "bin/candidate.so",
+          "mode": 493
+        },
+        {
+          "name": "bin/ring.so",
+          "mode": 493
+        },
+        {
+          "name": "bin/runner.so",
+          "mode": 493
+        },
+        {
+          "name": "lib/libzstd.so.1.6.0",
+          "mode": 420
+        }
+      ]
+    },
+    "audit-images.tar.xz": {
+      "preset": 3,
+      "sha256": "347118449c59d0b9dae6124d393025ecb275aa5ac35cd9e2cf75285405cc3615",
+      "members": [
+        {
+          "name": "heap-base.so",
+          "mode": 493
+        },
+        {
+          "name": "heap-candidate.so",
+          "mode": 493
+        },
+        {
+          "name": "heap-ring.so",
+          "mode": 493
+        },
+        {
+          "name": "heap-runner.so",
+          "mode": 493
+        },
+        {
+          "name": "runner-initial-unresolved.so",
+          "mode": 493
+        }
+      ]
+    },
+    "additional-inputs.tar.xz": {
+      "preset": 1,
+      "sha256": "d71bd74afa571ab5f839dac5ba6db27ae81dfd990d0b88c4f0537f9d98ed67d1",
+      "members": [
+        {
+          "name": "mozilla-slice.raw",
+          "mode": 420
+        },
+        {
+          "name": "mr-slice.raw",
+          "mode": 420
+        },
+        {
+          "name": "reymont-slice.raw",
+          "mode": 420
+        },
+        {
+          "name": "samba-slice.raw",
+          "mode": 420
+        },
+        {
+          "name": "wire/mozilla-slice.zst",
+          "mode": 420
+        },
+        {
+          "name": "wire/mr-slice.zst",
+          "mode": 420
+        },
+        {
+          "name": "wire/reymont-slice.zst",
+          "mode": 420
+        },
+        {
+          "name": "wire/samba-slice.zst",
+          "mode": 420
+        }
+      ]
+    }
+  },
+  "public_files": {
+    "receipt.json": "results.json",
+    "per-row.csv": "rows.csv",
+    "memory/per-row.csv": "memory.csv",
+    "frozen/prepared-source.patch.gz": "prepared-source.patch.gz"
+  },
+  "ring_record_files": {
+    "bridge.zig": "bridge.zig",
+    "historical-ring.csv": "supplement/per-row.csv",
+    "memory/audit.c": "memory/audit.c",
+    "memory/tracker.zig": "memory/tracker.zig",
+    "original-fixtures.json": "fixtures.json",
+    "original-plan.json": "plan.json",
+    "prior-terminal.json": "supplement/terminal.json",
+    "runner.c": "runner.c"
+  },
+  "published_files": {
+    "frozen/ring-source.patch.gz": "push-owned-history-screen-20261222/candidate.patch.gz"
+  },
+  "local_archives": {
+    "records.tar.xz": "e883e8681cacda0ed8985296c69ee4602a488bb425d7939141010bbed24b80d1",
+    "image-deltas.tar.xz": "bd5a33ce2bc0550ec4da1849b423d3aef3292536c4e03ecf8ef0849ae9065024"
+  },
+  "public_crlf_sources": [
+    "per-row.csv",
+    "memory/per-row.csv"
+  ]
+}

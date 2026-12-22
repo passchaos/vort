@@ -1,0 +1,42 @@
+{
+  "original_manifest_entries": 2475,
+  "original_manifest_sha256": "48f05e052d54c7626e3fc15e6ce8eb615cf30b2690b46aea23dc00163b721b57",
+  "original_files_including_manifest": 2476,
+  "exact_fixtures": 8,
+  "qualified_main": 96,
+  "qualified_confirmation": 32,
+  "observed_timed_frames": 24248,
+  "reproduced_statistics": {
+    "candidate_over_base": 1.7232878888358272,
+    "ci95": [
+      1.7155198889093493,
+      1.7308729673359415
+    ],
+    "candidate_over_ref": 0.1013234177916827,
+    "ref_ci95": [
+      0.10057104610824388,
+      0.10205301676047643
+    ]
+  },
+  "first_pass_acceptance": false,
+  "independent_rejected_controls": {
+    "5": {
+      "candidate_over_base": 0.9731582122591977,
+      "ci95": [
+        0.969686349949619,
+        0.9774154728181907
+      ]
+    },
+    "11": {
+      "candidate_over_base": 0.9748611653673848,
+      "ci95": [
+        0.9714910189436695,
+        0.9790105477855808
+      ]
+    }
+  },
+  "allocator_lifecycles": 64,
+  "reexecuted_native_clock_conditions": 64,
+  "reexecuted_native_allocation_lifecycles": 64,
+  "verifier": "Verified paired statistics, 16 conditions, 8 exact fixture pairs and 64 allocator lifecycles; replayed 64 clock and 64 independent two-frame allocator runs."
+}
