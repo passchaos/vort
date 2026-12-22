@@ -1,0 +1,2 @@
+First phase: True after confirmation: True
+{"candidate_src": "7013c1f4294f6bea1f8d08a791b01a9d19b0a758", "elf_objects": 6, "fixture_pairs": 8, "phase_counts": {"main": {"children": 833, "coordinator_sessions": 1, "prechecks_and_lock_events": 5202, "qualified_visits": 96, "rejected_visits": 206, "visits": 302}}, "statistical_replay": true, "verified_records": 876}

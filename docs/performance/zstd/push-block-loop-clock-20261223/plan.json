@@ -1,0 +1,284 @@
+{
+  "roles": [
+    "base",
+    "candidate",
+    "ref"
+  ],
+  "rows": [
+    {
+      "group": "primary-4k",
+      "case": "dickens-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "primary-4k",
+      "case": "dickens-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "64k-control",
+      "case": "dickens-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 65536,
+      "oc": 65536
+    },
+    {
+      "group": "cold",
+      "case": "dickens-1m",
+      "mode": "owned",
+      "life": "cold",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "history-control",
+      "case": "dickens-1m",
+      "mode": "bound",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "stable-control",
+      "case": "dickens-1m",
+      "mode": "stable",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 1073741824
+    },
+    {
+      "group": "primary-4k",
+      "case": "ooffice-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "primary-4k",
+      "case": "ooffice-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "moderate-shift",
+      "case": "ooffice-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 65536,
+      "oc": 65536
+    },
+    {
+      "group": "cold",
+      "case": "ooffice-1m",
+      "mode": "owned",
+      "life": "cold",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "history-control",
+      "case": "ooffice-1m",
+      "mode": "bound",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "stable-control",
+      "case": "ooffice-1m",
+      "mode": "stable",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 1073741824
+    },
+    {
+      "group": "additional-control",
+      "case": "mr-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 8192
+    },
+    {
+      "group": "additional-control",
+      "case": "mozilla-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 16384,
+      "oc": 4096
+    },
+    {
+      "group": "additional-control",
+      "case": "reymont-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 8192,
+      "oc": 8192
+    },
+    {
+      "group": "additional-control",
+      "case": "samba-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 32768,
+      "oc": 8192
+    }
+  ],
+  "primary_indices": [
+    0,
+    1,
+    6,
+    7
+  ],
+  "control_indices": [
+    2,
+    3,
+    4,
+    5,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "additional_inputs": [
+    {
+      "case": "mr-slice",
+      "corpus": "mr",
+      "offset": 2097152,
+      "size": 1048576,
+      "level": 3,
+      "window_log": 17,
+      "ic": 4096,
+      "oc": 8192
+    },
+    {
+      "case": "mozilla-slice",
+      "corpus": "mozilla",
+      "offset": 3145728,
+      "size": 1048576,
+      "level": 19,
+      "window_log": 18,
+      "ic": 16384,
+      "oc": 4096
+    },
+    {
+      "case": "reymont-slice",
+      "corpus": "reymont",
+      "offset": 2621440,
+      "size": 1048576,
+      "level": 3,
+      "window_log": 16,
+      "ic": 8192,
+      "oc": 8192
+    },
+    {
+      "case": "samba-slice",
+      "corpus": "samba",
+      "offset": 4194304,
+      "size": 2097152,
+      "level": 19,
+      "window_log": 18,
+      "ic": 32768,
+      "oc": 8192
+    }
+  ],
+  "clock_cpu": 6,
+  "smt_peer": 14,
+  "coordinator_cpu": 0,
+  "shared_lock": "/home/passchaos/project-z/vort/docs/performance/data/zstd-small-staging-stack-20261222/coordinator.lock",
+  "primary_visits_per_row": 6,
+  "first_phase_batches": {
+    "full": 3,
+    "other": 7
+  },
+  "confirmation": {
+    "activate_if": "any original or added control whose first qualified geometric mean candidate/base is below 0.98",
+    "trigger_includes_old_weak_indices": [
+      2,
+      5,
+      11
+    ],
+    "fixed_anchor_indices": [
+      0,
+      4
+    ],
+    "visits": 8,
+    "batches": {
+      "full": 9,
+      "other": 21
+    },
+    "separate": true
+  },
+  "role_order": "six permutations of base,candidate,ref once per row for the first six accepted slots, row rotation = row index mod six; retry keeps its predeclared ordinal. Eight-slot confirmations cycle the same six orders with different rotation (+3).",
+  "row_order_seed": 2730228,
+  "confirmation_row_order_seed": 2730236,
+  "bootstrap_seed": 20261222,
+  "bootstrap_resamples": 10000,
+  "confidence": "paired resample accepted visits within each row; recompute across four primary geometric means; percentile endpoints 249 and 9749",
+  "memory": "measure both decoders and upstream through the same runner; caller output/history outside Vort heap, fixed context separate, libzstd ZSTD_sizeof_DCtx includes fixed context. Additional allocator hooks run outside timing.",
+  "acceptance": "four warm-owned 4KiB primary geomean >=1.03 and paired 95% lower endpoint >1.00; >=1.20 for a cliff claim, each control candidate/base >=0.98; publish first phase and independent flagged-row/anchors confirmation separately",
+  "physical": {
+    "clock_must_be_idle": true,
+    "idle_precheck_ms": 200,
+    "eligible_idle_ticks": "CPU6 and CPU14 each positive total ticks entirely idle+iowait in immediately preceding interval; before every individual child",
+    "sibling_busy_max": 0.01,
+    "minimum_sample_thread_cpu_over_wall": 0.95,
+    "maximum_frame_batch_spread": 1.2,
+    "timeout_seconds": 45,
+    "shared_lock_scope": "An adjacent triplet holds the previous shared inode. Before-lock waiting uses zero child processes. Within a visit, each planned role receives at most 10 immediately preceding 200 ms checks; busy or foreign checks cannot launch timing. A partial visit never fills a slot.",
+    "max_locked_prechecks": 10,
+    "foreign_clock": "Any live matched.py declaring clock CPU or SMT peer, or no explicit CPU list, excludes preflight or completed visit."
+  },
+  "schema": "vort.zstd.push-ring-prepared-block-loop.clock.v1",
+  "registered_at": "2026-12-23T00:22:59.898324+08:00",
+  "baseline": "273cc7a4f2e99630d2b5badda60684e8ca07103d",
+  "candidate": "d282c8fdd6fc8934c3e1a92be35df90a221726d7",
+  "target_src_tree": "7013c1f4294f6bea1f8d08a791b01a9d19b0a758",
+  "baseline_src_tree": "241bd493b54fc6569820b19b596417d0230bb8d0",
+  "base_sha256": "de2dab77deaa2eae100f1e5f1394a64ce93eb67ed522844c1d82e4b86e3eca09",
+  "candidate_sha256": "8f05c9c46fcd99a57b8be076fbb81eb32ac4a9977fd52a08d833a3857b618503",
+  "bridge_sha256": "139611bf2277ce96ba6c0ee901aba9501c032a06472881a1527bb333e0d51b9a",
+  "runner_source_sha256": "245fb062481bae0e0a00366b5262b75259f71fa2adf940782e9ace78616bb1b1",
+  "previous_registration_sha256": "3ac032183c28d36644c50d5cf926fd73d1714adb57107be4621f1cab2e1d7721",
+  "fixtures_sha256": "c8427399f6215bc90a811f74c2c659789c418367acc59e65b432927791b04c64",
+  "source_artifacts": {
+    "identity.json": "21345d223acfd7e3bc2a0a4581b33b35847ec79972ea7a83b6ee563a8c6dc22c",
+    "core-survey.json": "f0a384181f99f6d4c4d7bd3727fa5bc820cc9160b91c3733b92e1113d972641b",
+    "bridge.zig": "139611bf2277ce96ba6c0ee901aba9501c032a06472881a1527bb333e0d51b9a",
+    "runner.c": "245fb062481bae0e0a00366b5262b75259f71fa2adf940782e9ace78616bb1b1",
+    "clock.py": "dba3d9a7db2f961aa4298c303af1bfd77ea1f175bf1bb777a360c092caf33414",
+    "child.py": "c14c2339fdd309036c86a6e69f4de67f4f1502ff8a33774d217831988f9f0b98",
+    "fixtures.json": "c8427399f6215bc90a811f74c2c659789c418367acc59e65b432927791b04c64",
+    "build.py": "b547b67bd193aaffba5e0cce8fae5a004bcd1407d12247d95f799501c13eaddd",
+    "inputs.py": "e607180b991f4be9e5c8db7f8ac2e863376066e5c779a77c2fedf2ff68334d8d",
+    "register.py": "01085fe8e67226659079edcd11058c23b916f005cf917296236631eaeee19328",
+    "survey.py": "2669cebac74c19f0445280502e05a54e5e84cfb7aaea7313e20b3518cf4e95aa",
+    "builds/base.json": "71c925bb6960d08f0d69c4242bf854b231d7cf6623e7bc584127db3f064b29a0",
+    "builds/candidate.json": "89f1f7ee95e15a33db89d290bbcf156dc642c52f0406d298aa84b78c995dd65e",
+    "candidate.patch.gz": "becf9a7c46af7535636145f1381053a6fd6f5b3ecee982021e15de43b364667a",
+    "source-proof.tar.zst": "4d8ef41c7d99ff0837ada7e7912c08441726ec47ecc3fa1dbf1e6c41ed39669b"
+  },
+  "cpu_selection": "All alternate pairs failed the 45-interval predeclared idle screen. Use historical CPU 6/14 and same flock only after ring+tables original main and any required separate confirmation have finished.",
+  "confirmation_decision": "The primary gain and its paired confidence interval always come from the original main matrix. Review each flagged control against its own independent long-batch point estimate >=0.98 while retaining the full original result. All long-batch controls, including fixed control index 4, must also reach 0.98. Report the initial and post-confirmation floors separately.",
+  "target_cliff": "Report >=1.20 against baseline for the primary small-buffer group and each of the four constituent rows; any per-row repaired-cliff claim requires that row to reach 1.20.",
+  "stopping": "Continue until all required fresh qualified slots are present; archive all preflights, full and partial visits, failed children, every source byte identity and independent confirmation. Historical scores do not enter the estimates.",
+  "preclock_recovery_amendment": {
+    "original_registration_sha256": "2d0321f1406c7e73009a8281fccbe635a9ef71af8fa9d657ad691744c8153469",
+    "when_ns": 1797956617790139484,
+    "reason": "Preserve exact phase restart positions and existing confirmation selection. No sample existed at registration update."
+  }
+}

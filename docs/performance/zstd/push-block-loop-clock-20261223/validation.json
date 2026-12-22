@@ -1,0 +1,40 @@
+{
+  "verified_at": "2026-12-23T02:08:17.039701+08:00",
+  "offline_exit": 0,
+  "registration_sha256": "e1715f76282add8a4ca91741a6306ecd68bb50c7e66cdfdbe32b4efee6be8b88",
+  "source": {
+    "baseline": "273cc7a4f2e99630d2b5badda60684e8ca07103d",
+    "baseline_src_tree": "241bd493b54fc6569820b19b596417d0230bb8d0",
+    "candidate": "d282c8fdd6fc8934c3e1a92be35df90a221726d7",
+    "target_src_tree": "7013c1f4294f6bea1f8d08a791b01a9d19b0a758",
+    "bridge_sha256": "139611bf2277ce96ba6c0ee901aba9501c032a06472881a1527bb333e0d51b9a",
+    "runner_source_sha256": "245fb062481bae0e0a00366b5262b75259f71fa2adf940782e9ace78616bb1b1",
+    "base_sha256": "de2dab77deaa2eae100f1e5f1394a64ce93eb67ed522844c1d82e4b86e3eca09",
+    "candidate_sha256": "8f05c9c46fcd99a57b8be076fbb81eb32ac4a9977fd52a08d833a3857b618503",
+    "baseline_object_sha256": "5c83414a430f33e1572e1732d30f5aa544f182b84674f244b9c38be992a30ea8",
+    "candidate_object_sha256": "6467267402640e1055b3db1589f8717d7f589fc2e05bfd495659add8061d3e69",
+    "patch_sha256": "6527bd317b3285dcf5bf843295a66445de46397f6fa659da676c430e0384577a",
+    "src_proof_sha256": "4d8ef41c7d99ff0837ada7e7912c08441726ec47ecc3fa1dbf1e6c41ed39669b",
+    "changed_source_files": [
+      "src/zstd.zig",
+      "src/zstd/decode/stable_driver.zig",
+      "src/zstd/incremental/decoder_tests.zig",
+      "src/zstd/incremental/owned_history.zig",
+      "src/zstd/incremental/owned_history_tests.zig"
+    ]
+  },
+  "phases": {
+    "main": {
+      "qualified": 96,
+      "attempted": 302,
+      "children": 833,
+      "visits_sha256": "8ad0ab7f56085ae11236f09e2fbbc5998078a2beaa11502d3292acff9c26f377",
+      "idle_sha256": "3b037878e5c15e61c33650e775d1fcdc4869a5ecbe2a45c45c322b8f79c93db6"
+    }
+  },
+  "first_pass_acceptance": true,
+  "acceptance_after_independent_confirmation": true,
+  "target_cliff": true,
+  "archive_sha256": "88a55feb9c91e18497c4f18aa38c9a362c91169a1bdb9c110dfcaec8ecd23bed",
+  "replay_log_sha256": "d9bd26d414cb10289a6bfab24773047ab08b15165b1279b04618fe0c4329d640"
+}
