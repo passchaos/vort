@@ -1727,6 +1727,14 @@ strict/no-Adler aggregate ratios of `1.000183x/1.000912x` and fixture
 geomeans of `1.009268x/1.012307x`; non-selected dimensions short-circuit
 before the policy's differing color immediate.
 
+## Windowed PNG decoding over split IDAT input
+
+The caller-owned window decoder accepts a list of borrowed IDAT payloads.
+The strict CPU 6 comparison against the existing streaming span decoder
+measures 4.010× on Kodak17 and 2.782× on the RGBA screenshot. It uses up to
+128 KiB of recommended history scratch for the measured workloads.
+[Inputs, resource scopes and paired results](evidence/png-idat-windows-20261223/README.md)
+
 ## General bounded-history PNG decode (2026-08-17)
 
 The bounded-history architecture now extends beyond the single canonical

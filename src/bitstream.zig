@@ -688,6 +688,51 @@ pub const ChunkedSpanBitReader = struct {
         return std.mem.readInt(T, &bytes, endian);
     }
 
+    /// Borrow input beginning at the current logical byte. The returned reader
+    /// starts at the same bit within that byte and has slice-local offsets.
+    /// At a split, bridge can supply additional consecutive stream bytes.
+    pub fn borrowBuffered(self: *const ChunkedSpanBitReader, bridge: []u8) BufferedBitReader {
+        // Source refill may already have staged bytes from the next chunk.
+        var index = self.source_chunk_index;
+        var start = self.source_chunk_start;
+        while (self.byte_index < start) {
+            index -= 1;
+            start -= self.chunks[index].len;
+        }
+        while (index < self.chunks.len and self.byte_index - start >= self.chunks[index].len) {
+            start += self.chunks[index].len;
+            index += 1;
+        }
+        const suffix = if (index < self.chunks.len) self.chunks[index][self.byte_index - start ..] else &.{};
+        const input = if (suffix.len >= bridge.len or suffix.len == self.total_len - self.byte_index)
+            suffix
+        else fill_bridge: {
+            var written = suffix.len;
+            @memcpy(bridge[0..written], suffix);
+            for (self.chunks[index + 1 ..]) |chunk| {
+                const count = @min(chunk.len, bridge.len - written);
+                @memcpy(bridge[written..][0..count], chunk[0..count]);
+                written += count;
+                if (written == bridge.len) break;
+            }
+            break :fill_bridge bridge[0..written];
+        };
+        var reader = BufferedBitReader.init(input);
+        if (self.bit_index != 0) reader.advanceBitsAssumeAvailable(self.bit_index);
+        return reader;
+    }
+
+    /// Commit a reader borrowed at the current position before advancing this
+    /// source or reusing the bridge. Preserve any bytes still in its reservoir.
+    pub fn commitBuffered(self: *ChunkedSpanBitReader, reader: BufferedBitReader) void {
+        self.source_absolute = self.byte_index + reader.byte_index;
+        self.byte_index += @intCast(reader.consumed_bits / 8);
+        self.bit_index = @truncate(reader.consumed_bits);
+        self.bit_buffer = reader.bit_buffer;
+        self.bit_count = reader.bit_count;
+        self.syncSourceCursor();
+    }
+
     fn fill(self: *ChunkedSpanBitReader, requested_bits: usize) void {
         std.debug.assert(requested_bits <= 63);
         while (self.bit_count < requested_bits and self.source_absolute < self.total_len and self.bit_count <= 56) {
@@ -1214,4 +1259,27 @@ test "BitWriter emits LSB-first bytes readable by BitReader" {
 
 test {
     _ = @import("bitstream/wide_reader_tests.zig");
+}
+
+test "borrowed buffered spans preserve bit position and slice-local aligned reads" {
+    const input = [_]u8{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
+    const chunks = [_][]const u8{ input[0..2], "", input[2..3], input[3..9], "", input[9..] };
+    for (0..40) |offset| {
+        var source = try ChunkedSpanBitReader.init(&chunks);
+        try source.skipBits(@intCast(offset));
+        _ = source.peekBitsPadded(u32, 23);
+        var bridge: [6]u8 = undefined;
+        var local = source.borrowBuffered(&bridge);
+        try std.testing.expectEqual(@as(BitCount, offset % 8), local.bitPosition());
+        var reference = BufferedBitReader.init(&input);
+        try reference.skipBits(@intCast(offset));
+        try std.testing.expectEqual(try reference.readBits(u8, 5), try local.readBits(u8, 5));
+        reference.alignToByte();
+        local.alignToByte();
+        try std.testing.expectEqual(try reference.readAlignedInt(u16, .little), try local.readAlignedInt(u16, .little));
+        _ = local.peekBitsPadded(u8, 8);
+        source.commitBuffered(local);
+        try std.testing.expectEqual(reference.bitPosition(), source.bitPosition());
+        try std.testing.expectEqual(try reference.readBits(u32, 25), try source.readBits(u32, 25));
+    }
 }

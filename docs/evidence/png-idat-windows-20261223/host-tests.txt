@@ -1,0 +1,34 @@
+++ dirname test-token.sh
++ cd .
++ for mode in Debug ReleaseSafe
++ zig test -fllvm -ODebug -mcpu=native --test-filter 'PNG windowed chunk contracts' --test-filter 'borrowed buffered spans' --test-filter 'PNG windowed decoder crosses deferred' --dep vail_archive_crypto -Mroot=/tmp/imx-png-idat-window-20261223.QaCAyZ/token/vort/src/deflate.zig -ODebug -Mvail_archive_crypto=/tmp/imx-png-idat-window-20261223.QaCAyZ/vail/archive_crypto/src/root.zig --cache-dir /tmp/imx-png-idat-window-20261223.QaCAyZ/cache-vort
+1/13 deflate.test_0...OK
+2/13 deflate.test.PNG windowed chunk contracts...OK
+3/13 deflate.test.PNG windowed decoder crosses deferred dynamic EOB into stored block...OK
+4/13 lz77.test_0...OK
+5/13 lz77.test_1...OK
+6/13 io.requested_heap_budget.test_0...OK
+7/13 bitstream.test_0...OK
+8/13 bitstream.test.borrowed buffered spans preserve bit position and slice-local aligned reads...OK
+9/13 deflate.bt_optimal.test_0...OK
+10/13 deflate.incremental.tests.test_0...OK
+11/13 deflate.incremental.tests.step_borrows.test_0...OK
+12/13 deflate.incremental.tests.dictionary_borrows.test_0...OK
+13/13 deflate.incremental.encoder.png_ultrafast.root.test_0...OK
+All 13 tests passed.
++ for mode in Debug ReleaseSafe
++ zig test -fllvm -OReleaseSafe -mcpu=native --test-filter 'PNG windowed chunk contracts' --test-filter 'borrowed buffered spans' --test-filter 'PNG windowed decoder crosses deferred' --dep vail_archive_crypto -Mroot=/tmp/imx-png-idat-window-20261223.QaCAyZ/token/vort/src/deflate.zig -OReleaseSafe -Mvail_archive_crypto=/tmp/imx-png-idat-window-20261223.QaCAyZ/vail/archive_crypto/src/root.zig --cache-dir /tmp/imx-png-idat-window-20261223.QaCAyZ/cache-vort
+1/13 deflate.test_0...OK
+2/13 deflate.test.PNG windowed chunk contracts...OK
+3/13 deflate.test.PNG windowed decoder crosses deferred dynamic EOB into stored block...OK
+4/13 lz77.test_0...OK
+5/13 lz77.test_1...OK
+6/13 io.requested_heap_budget.test_0...OK
+7/13 bitstream.test_0...OK
+8/13 bitstream.test.borrowed buffered spans preserve bit position and slice-local aligned reads...OK
+9/13 deflate.bt_optimal.test_0...OK
+10/13 deflate.incremental.tests.test_0...OK
+11/13 deflate.incremental.tests.step_borrows.test_0...OK
+12/13 deflate.incremental.tests.dictionary_borrows.test_0...OK
+13/13 deflate.incremental.encoder.png_ultrafast.root.test_0...OK
+All 13 tests passed.

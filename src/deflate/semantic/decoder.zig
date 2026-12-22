@@ -369,19 +369,13 @@ fn LinearResult(comptime resumable: bool) type {
     return if (resumable) LinearStep else usize;
 }
 
-inline fn linearResult(
-    comptime resumable: bool,
+pub const SpanStep = struct {
     output_written: usize,
-    status: LinearStatus,
-) LinearResult(resumable) {
-    if (comptime resumable) {
-        return .{
-            .output_written = output_written,
-            .status = status,
-        };
-    }
-    std.debug.assert(status == .end_of_block);
-    return output_written;
+    status: enum { need_input, need_output, end_of_block },
+};
+
+inline fn endOfBlock(comptime Result: type, written: usize) Result {
+    return if (Result == usize) written else .{ .output_written = written, .status = .end_of_block };
 }
 
 /// Decode one dynamic block into a linear history/output window. Tokens are
@@ -424,6 +418,34 @@ pub inline fn decodeDynamicBlockIntoLinearMode(
     initial_out_offset: usize,
     noalias decoder: anytype,
 ) Error!LinearResult(pause_at_output_boundary) {
+    return decodeLinear(LinearResult(pause_at_output_boundary), single_distance, rle1_distance, inline_non_overlap, rle258_pair, reader, output, initial_out_offset, decoder);
+}
+
+/// Decode a non-final input span into the current history window. A partial
+/// token stays unread when the next span is needed.
+pub noinline fn decodeDynamicBlockIntoSpan(
+    comptime single_distance: bool,
+    comptime inline_non_overlap: bool,
+    noalias reader: *bitstream.BufferedBitReader,
+    noalias output: []u8,
+    initial_out_offset: usize,
+    noalias decoder: *const SemanticDynamicDecoder,
+) Error!SpanStep {
+    return decodeLinear(SpanStep, single_distance, false, inline_non_overlap, false, reader, output, initial_out_offset, decoder);
+}
+
+inline fn decodeLinear(
+    comptime Result: type,
+    comptime single_distance: bool,
+    comptime rle1_distance: bool,
+    comptime inline_non_overlap: bool,
+    comptime rle258_pair: bool,
+    noalias reader: *bitstream.BufferedBitReader,
+    noalias output: []u8,
+    initial_out_offset: usize,
+    noalias decoder: anytype,
+) Error!Result {
+    const pause_at_output_boundary = Result != usize;
     comptime std.debug.assert(!rle1_distance or single_distance);
     const Decoder = @TypeOf(decoder.*);
     const input = reader.input;
@@ -585,11 +607,7 @@ pub inline fn decodeDynamicBlockIntoLinearMode(
                         initial_byte_index,
                         initial_consumed_bits,
                     );
-                    return linearResult(
-                        pause_at_output_boundary,
-                        out_pos,
-                        .end_of_block,
-                    );
+                    return endOfBlock(Result, out_pos);
                 }
                 if (symbol > 285) return error.InvalidHuffmanCode;
                 const metadata = length_table[symbol - 257];
@@ -609,11 +627,7 @@ pub inline fn decodeDynamicBlockIntoLinearMode(
                     initial_byte_index,
                     initial_consumed_bits,
                 );
-                return linearResult(
-                    pause_at_output_boundary,
-                    out_pos,
-                    .end_of_block,
-                );
+                return endOfBlock(Result, out_pos);
             }
         }
 
@@ -789,7 +803,7 @@ pub inline fn decodeDynamicBlockIntoLinearMode(
         initial_consumed_bits,
     );
     if (comptime pause_at_output_boundary) {
-        return decodeTailWindow(reader, decoder, output, out_pos);
+        return decodeTailWindow(Result, reader, decoder, output, out_pos);
     }
     while (true) {
         switch (try decodeTailSymbol(reader, decoder)) {
@@ -811,23 +825,25 @@ pub inline fn decodeDynamicBlockIntoLinearMode(
                 try copyMatchAt(output, out_pos, length, distance);
                 out_pos += length;
             },
-            .eob => return linearResult(
-                pause_at_output_boundary,
-                out_pos,
-                .end_of_block,
-            ),
+            .eob => return endOfBlock(Result, out_pos),
         }
     }
 }
 
 fn decodeTailWindow(
+    comptime Result: type,
     reader: *bitstream.BufferedBitReader,
     decoder: *const SemanticDynamicDecoder,
     output: []u8,
     initial_out_pos: usize,
-) Error!LinearStep {
+) Error!Result {
     var out_pos = initial_out_pos;
     while (true) {
+        // The contiguous hot loop stops when fewer than eight unbuffered
+        // bytes remain. Carry the unread suffix across to the next span
+        // before the checked tail consumes any part of another token.
+        if (Result == SpanStep and reader.input.len - reader.byte_index < 8)
+            return .{ .output_written = out_pos, .status = .need_input };
         const saved_reader = reader.*;
         switch (try decodeTailSymbol(reader, decoder)) {
             .literal => |literal| {

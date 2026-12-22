@@ -21,6 +21,9 @@ The library is under active development. Its current capabilities include:
 - gzip/zip-compatible IEEE CRC-32;
 - storage/network-oriented CRC-32C/Castagnoli;
 - portable slice-by-4/slice-by-8/slice-by-16 IEEE CRC-32, slice-by-32 IEEE CRC-32, compile-time feature-gated ARMv8 CRC32 and x86 PCLMUL hardware dispatch, slice-by-8/slice-by-16/slice-by-32 CRC-32C fast paths, checksum dispatch reporting, and Adler-32/CRC-32/CRC-32C combine helpers for block/parallel checksum composition;
+- windowed PNG reconstruction from borrowed IDAT payloads into caller storage,
+  with checked zlib framing and bounded filtered history.
+  [API benchmark and replay](docs/evidence/png-idat-windows-20261223/README.md)
 - shared progress/error/frame metadata types;
 - pure Zig LZ4 frame/block
   decode/fallback encode plus byte-exact liblz4-1.9.3-compatible LZ4HC block

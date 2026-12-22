@@ -1,0 +1,92 @@
+{
+  "Exoplanet_Phase_Curve_(Diagram)_indexed_gimp.png": {
+    "input": "05908123bdd131711a3910c7790fe5535a329b8894183d4d9c27bf8a3793960b",
+    "pixels": "600387ce85fe584015bd959a3bdda700f8e3fd2bdaf35cbdd8cd4c2df07ab235",
+    "bytes": 24883200,
+    "iterations": 3
+  },
+  "Exoplanet_Phase_Curve_(Diagram).png": {
+    "input": "d5e890c61a417080178cad3e4769e75bfdc0cc2d39edff23df559c7c66b948ee",
+    "pixels": "5657672f816cbebfd6a6a116aa69767079e3188ab289ddeef79e0bcdc7e98cd9",
+    "bytes": 24883200,
+    "iterations": 3
+  },
+  "Fantasy_Digital_Painting.png": {
+    "input": "58ce3816783e839b569501c13c8f09893370d402812fd5c571a3e802a5edcdae",
+    "pixels": "9e150961e0e2b3906464fd8c9e0fa341a6dde0ec7a1efe760bcb67774c20551a",
+    "bytes": 6633504,
+    "iterations": 12
+  },
+  "kodim02.png": {
+    "input": "4f4b74a79237e311d72cad958237b5f7088d8bce1c82305ebefe1a70e3022dfd",
+    "pixels": "ae5a495df4ec40e0941265440ccf98973915b4190ab803e37a23ca93dd43a07e",
+    "bytes": 1179648,
+    "iterations": 48
+  },
+  "kodim07.png": {
+    "input": "b77d3f006f42414bb242222e0482e750c0fb9e5ee8d4bed2f6f11c5605fe54a4",
+    "pixels": "4e3664bf6fe865b49f15f7b554efa7dbecaf73ae0e8699f2e307bf07849f1264",
+    "bytes": 1179648,
+    "iterations": 48
+  },
+  "kodim17.png": {
+    "input": "37afcc89fbdcb76d9518e04b2fc011027e2f4cd14b3b2f83cefd721641a47c5b",
+    "pixels": "566bc866664e9b06dc86e2654051b454844efe17322dbf7e24156d8243f1943e",
+    "bytes": 1179648,
+    "iterations": 48
+  },
+  "kodim23.png": {
+    "input": "e3111a2fd4da24af15d6459ef9eacfe54106b38e27b4a21821b75c3f5d2d5baf",
+    "pixels": "81992a83592267e69125666f3e3e04c1819529b4c4c1e55fde0a6a741bac4219",
+    "bytes": 1179648,
+    "iterations": 48
+  },
+  "Lohengrin_-_Illustrated_Sporting_and_Dramatic_News.png": {
+    "input": "b58c56d71c87caf25f6d3deb25de2708d1fcbee645ece35b49814d3dfd3feab8",
+    "pixels": "6624fc56803d2564493247cb865a3264e1c6a529d49f87d3f66b653d4b182f67",
+    "bytes": 11197384,
+    "iterations": 3
+  },
+  "lorem_ipsum_oxipng.png": {
+    "input": "2ac17fc2d99b86075065c4085459ffcc69b32f17b89a14289728bce581a5f691",
+    "pixels": "091337291eb36464bac27cb268642eac62439d30507027a435dea90c5c051879",
+    "bytes": 1497870,
+    "iterations": 12
+  },
+  "lorem_ipsum_screenshot.png": {
+    "input": "ddbc4e33d5cb15e2acf5de9948c7949a16434ef7d85f2e64d432f830801b21ac",
+    "pixels": "cfe19daf14d6f381b738fe22a2ae5b251f7fa3dd55fde206ccc725603c0cfa61",
+    "bytes": 1997160,
+    "iterations": 12
+  },
+  "paletted-zune.png": {
+    "input": "f7628b053c25f3d411d3bf75720182443be789ecfadcc8713aa52649147ce194",
+    "pixels": "ea007ed71091fb4e17c9da0303dd4b385968b2aebda59e7dfad4d3e504e67f1a",
+    "bytes": 13842432,
+    "iterations": 3
+  },
+  "tango-icon-address-book-new-128-rsvg-convert.png": {
+    "input": "a65385332a9615dde2e0a4d6c2eebe21e3eaca3e7a602a760583ba8358c3a070",
+    "pixels": "8885455cd786a1fcaaf87a0b6b3516aec167ddaf187fd6b997a0a6d7985f5013",
+    "bytes": 65536,
+    "iterations": 256
+  },
+  "tango-icon-address-book-new-16.png": {
+    "input": "316e0186ae0b8e94b7357e502d3c480a413003f07a5d3d20ee11417918c40e00",
+    "pixels": "1342cd8740bc71ca4268a2770f42c59150e640a32c764b5e2500c08262c8c3aa",
+    "bytes": 1024,
+    "iterations": 4096
+  },
+  "tango-icon-address-book-new-32.png": {
+    "input": "d670df4b2f48ab777575030875806288549678d6b0e91576d14d11c73f6fb9c9",
+    "pixels": "1730cd826cbde345d704d0220ee8e25de587398ab940247e0a36ecca8133eee0",
+    "bytes": 4096,
+    "iterations": 4096
+  },
+  "Transparency.png": {
+    "input": "8947778c698bed6d3da7dd81b670848580974e718c796575f1f64db2557d5ef4",
+    "pixels": "ced594b4372ff7ed4d6a73da36b12abb0fb40e114292a8aff802129c3bf2c597",
+    "bytes": 360000,
+    "iterations": 256
+  }
+}

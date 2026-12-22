@@ -8492,7 +8492,7 @@ noinline fn decodeSemanticDynamicBlockIntoSingleDistanceWindow(
 }
 
 fn decodeCompactBlockIntoWindow(
-    reader: *bitstream.BufferedBitReader,
+    reader: anytype,
     output: []u8,
     initial_out_pos: usize,
     literal_table_: anytype,
@@ -14261,112 +14261,7 @@ pub fn decodePngWindowedZlibImageWithOptions(
     var reader = bitstream.BufferedBitReader.init(
         input[zlib_header.data_offset..],
     );
-    var stream_done = false;
-    while (!stream_done) {
-        const header = try readBlockHeader(&reader);
-        switch (header.block_type) {
-            0 => {
-                reader.alignToByte();
-                const len = try reader.readAlignedInt(u16, .little);
-                const nlen = try reader.readAlignedInt(u16, .little);
-                if (nlen != ~len) return error.StoredLengthMismatch;
-                var remaining: usize = len;
-                while (remaining != 0) {
-                    const old_write_pos = image.window.write_pos;
-                    const available =
-                        image.decodeOutput().len - old_write_pos;
-                    if (available == 0) {
-                        const released = try commitPngWindowStep(
-                            &image,
-                            old_write_pos,
-                            false,
-                            false,
-                        );
-                        if (!released) return error.OutputTooSmall;
-                        continue;
-                    }
-                    const count = @min(remaining, available);
-                    try reader.readAlignedBytes(
-                        image.decodeOutput()[old_write_pos..][0..count],
-                    );
-                    remaining -= count;
-                    const block_done = remaining == 0;
-                    const final_stream = block_done and header.final;
-                    const released = try commitPngWindowStep(
-                        &image,
-                        old_write_pos + count,
-                        final_stream,
-                        block_done,
-                    );
-                    if (!block_done and !released and count == available) {
-                        return error.OutputTooSmall;
-                    }
-                }
-                if (len == 0) {
-                    _ = try commitPngWindowStep(
-                        &image,
-                        image.window.write_pos,
-                        header.final,
-                        true,
-                    );
-                }
-                stream_done = header.final;
-            },
-            1 => {
-                const literal_table_ = try huffman.fixedLiteralTable();
-                const distance_table_ = try huffman.fixedDistanceTable();
-                stream_done = try decodePngWindowedBlock(
-                    &reader,
-                    &image,
-                    header.final,
-                    &literal_table_,
-                    &distance_table_,
-                    null,
-                    false,
-                    false,
-                    zlib_header.max_distance,
-                );
-            },
-            2 => {
-                const parsed = try huffman.parseDynamicLengthsAfterHeader(
-                    header.final,
-                    &reader,
-                );
-                const literal_table_ = try huffman.HuffmanTable(286).init(
-                    parsed.literal_lengths[0..parsed.header.hlit],
-                );
-                const distance_table_ = try huffman.HuffmanTable(30).init(
-                    parsed.distance_lengths[0..parsed.header.hdist],
-                );
-                var semantic_decoder: SemanticDynamicDecoder = undefined;
-                const single_distance =
-                    distance_table_.len == 1 and
-                    semantic_decoder.initSingleDistance(
-                        &literal_table_,
-                        &distance_table_,
-                    );
-                const semantic = zlib_header.max_distance == lz77.default_window_len and
-                    (single_distance or semantic_decoder.init(&literal_table_, &distance_table_));
-                stream_done = try decodePngWindowedBlock(
-                    &reader,
-                    &image,
-                    header.final,
-                    &literal_table_,
-                    &distance_table_,
-                    if (semantic) &semantic_decoder else null,
-                    single_distance,
-                    png_non_overlap.shouldUse(
-                        parsed.literal_max_bits,
-                        parsed.distance_max_bits,
-                    ),
-                    zlib_header.max_distance,
-                );
-            },
-            else => return error.InvalidDeflateBlockType,
-        }
-    }
-
-    try image.finish();
+    try decodePngWindowedBlocks(&reader, &image, zlib_header.max_distance);
     const footer_offset =
         zlib_header.data_offset + reader.byteOffset();
     const actual_adler =
@@ -14384,8 +14279,168 @@ pub fn decodePngWindowedZlibImageWithOptions(
     };
 }
 
+/// Decode the logical zlib stream in borrowed PNG IDAT spans. The caller
+/// supplies the same history and output storage as for contiguous input.
+/// Payloads and their descriptor table must be disjoint from both writers.
+pub fn decodePngWindowedZlibImageFromChunksWithOptions(
+    chunks: []const []const u8,
+    history_scratch: []u8,
+    info: PngImageInfo,
+    options: ZlibDecodeOptions,
+    output: []u8,
+) Error!PngImageDecodeResult {
+    const output_len = try pngImageOutputLen(info);
+    if (output.len < output_len) return error.OutputTooSmall;
+    var image = try png_windowed_history.ImageState.init(
+        history_scratch,
+        info,
+        output[0..output_len],
+        !options.ignore_adler,
+    );
+    const total_len = try chunksTotalLen(chunks);
+    try validatePngWindowedStorage(try decode_direct_borrows.descriptorBytes(chunks), &image);
+    for (chunks) |chunk| try validatePngWindowedStorage(chunk, &image);
+
+    const header = try parseZlibHeaderFromChunks(chunks, null, options);
+    var reader = try bitstream.ChunkedSpanBitReader.initAtKnownTotal(chunks, header.data_offset, total_len);
+    try decodePngWindowedBlocks(&reader, &image, header.max_distance);
+    const footer_offset = reader.byteOffset();
+    try validateZlibFooterChunksWithKnownTotal(
+        chunks,
+        total_len,
+        footer_offset,
+        if (options.ignore_adler) 0 else image.adlerDigest(),
+        options,
+    );
+    return .{
+        .rows = image.row_index,
+        .output_written = output_len,
+        .zlib_input_read = footer_offset + 4,
+    };
+}
+
+inline fn decodePngWindowedBlocks(reader: anytype, image: *png_windowed_history.ImageState, max_distance: usize) Error!void {
+    var stream_done = false;
+    while (!stream_done) {
+        const header = try readBlockHeader(reader);
+        switch (header.block_type) {
+            0 => {
+                reader.alignToByte();
+                const len = try reader.readAlignedInt(u16, .little);
+                const nlen = try reader.readAlignedInt(u16, .little);
+                if (nlen != ~len) return error.StoredLengthMismatch;
+                var remaining: usize = len;
+                while (remaining != 0) {
+                    const old_write_pos = image.window.write_pos;
+                    const available =
+                        image.decodeOutput().len - old_write_pos;
+                    if (available == 0) {
+                        const released = try commitPngWindowStep(
+                            image,
+                            old_write_pos,
+                            false,
+                            false,
+                        );
+                        if (!released) return error.OutputTooSmall;
+                        continue;
+                    }
+                    const count = @min(remaining, available);
+                    try reader.readAlignedBytes(
+                        image.decodeOutput()[old_write_pos..][0..count],
+                    );
+                    remaining -= count;
+                    const block_done = remaining == 0;
+                    const final_stream = block_done and header.final;
+                    const released = try commitPngWindowStep(
+                        image,
+                        old_write_pos + count,
+                        final_stream,
+                        block_done,
+                    );
+                    if (!block_done and !released and count == available) {
+                        return error.OutputTooSmall;
+                    }
+                }
+                if (len == 0) {
+                    _ = try commitPngWindowStep(
+                        image,
+                        image.window.write_pos,
+                        header.final,
+                        true,
+                    );
+                }
+                stream_done = header.final;
+            },
+            1 => {
+                const literal_table_ = try huffman.fixedLiteralTable();
+                const distance_table_ = try huffman.fixedDistanceTable();
+                stream_done = try decodePngWindowedBlock(
+                    reader,
+                    image,
+                    header.final,
+                    &literal_table_,
+                    &distance_table_,
+                    null,
+                    false,
+                    false,
+                    max_distance,
+                );
+            },
+            2 => {
+                const parsed = try readPngWindowedDynamicLengths(header.final, reader);
+                const literal_table_ = try huffman.HuffmanTable(286).init(
+                    parsed.literal_lengths[0..parsed.header.hlit],
+                );
+                const distance_table_ = try huffman.HuffmanTable(30).init(
+                    parsed.distance_lengths[0..parsed.header.hdist],
+                );
+                var semantic_decoder: SemanticDynamicDecoder = undefined;
+                const single_distance =
+                    distance_table_.len == 1 and
+                    semantic_decoder.initSingleDistance(
+                        &literal_table_,
+                        &distance_table_,
+                    );
+                const semantic = max_distance == lz77.default_window_len and
+                    (single_distance or semantic_decoder.init(&literal_table_, &distance_table_));
+                stream_done = try decodePngWindowedBlock(
+                    reader,
+                    image,
+                    header.final,
+                    &literal_table_,
+                    &distance_table_,
+                    if (semantic) &semantic_decoder else null,
+                    single_distance,
+                    png_non_overlap.shouldUse(
+                        parsed.literal_max_bits,
+                        parsed.distance_max_bits,
+                    ),
+                    max_distance,
+                );
+            },
+            else => return error.InvalidDeflateBlockType,
+        }
+    }
+
+    try image.finish();
+}
+
+inline fn readPngWindowedDynamicLengths(final: bool, reader: anytype) Error!huffman.DynamicLengths {
+    if (comptime @TypeOf(reader) == *bitstream.ChunkedSpanBitReader) {
+        // At most 316 lengths, each using at most seven code bits and seven
+        // extra bits, plus 71 header bits and the starting bit alignment.
+        // A complete header fits even when it crosses multiple IDATs.
+        var bridge: [576]u8 = undefined;
+        var span = reader.borrowBuffered(&bridge);
+        const parsed = try huffman.parseDynamicLengthsAfterHeader(final, &span);
+        reader.commitBuffered(span);
+        return parsed;
+    }
+    return huffman.parseDynamicLengthsAfterHeader(final, reader);
+}
+
 fn decodePngWindowedBlock(
-    reader: *bitstream.BufferedBitReader,
+    reader: anytype,
     image: *png_windowed_history.ImageState,
     final_block: bool,
     literal_table_: anytype,
@@ -14397,27 +14452,10 @@ fn decodePngWindowedBlock(
 ) Error!bool {
     while (true) {
         const step = if (semantic_decoder) |decoder|
-            if (single_distance)
-                try decodeSemanticDynamicBlockIntoSingleDistanceWindow(
-                    reader,
-                    image.decodeOutput(),
-                    image.window.write_pos,
-                    decoder,
-                )
-            else if (prefer_non_overlap)
-                try decodeSemanticDynamicBlockIntoNonOverlapWindow(
-                    reader,
-                    image.decodeOutput(),
-                    image.window.write_pos,
-                    decoder,
-                )
+            if (comptime @TypeOf(reader) == *bitstream.ChunkedSpanBitReader)
+                try decodePngChunkedSemanticWindow(reader, image.decodeOutput(), image.window.write_pos, decoder, single_distance, prefer_non_overlap)
             else
-                try decodeSemanticDynamicBlockIntoWindow(
-                    reader,
-                    image.decodeOutput(),
-                    image.window.write_pos,
-                    decoder,
-                )
+                try decodePngSemanticWindow(reader, image.decodeOutput(), image.window.write_pos, decoder, single_distance, prefer_non_overlap)
         else
             try decodeCompactBlockIntoWindow(
                 reader,
@@ -14437,6 +14475,52 @@ fn decodePngWindowedBlock(
         );
         if (block_done) return stream_done;
         if (!released) return error.OutputTooSmall;
+    }
+}
+
+inline fn decodePngSemanticWindow(
+    reader: *bitstream.BufferedBitReader,
+    output: []u8,
+    start: usize,
+    decoder: *const SemanticDynamicDecoder,
+    single_distance: bool,
+    prefer_non_overlap: bool,
+) Error!SemanticLinearStep {
+    if (single_distance) return decodeSemanticDynamicBlockIntoSingleDistanceWindow(reader, output, start, decoder);
+    if (prefer_non_overlap) return decodeSemanticDynamicBlockIntoNonOverlapWindow(reader, output, start, decoder);
+    return decodeSemanticDynamicBlockIntoWindow(reader, output, start, decoder);
+}
+
+fn decodePngChunkedSemanticWindow(
+    input: *bitstream.ChunkedSpanBitReader,
+    output: []u8,
+    start: usize,
+    decoder: *const SemanticDynamicDecoder,
+    single_distance: bool,
+    prefer_non_overlap: bool,
+) Error!SemanticLinearStep {
+    var bridge: [256]u8 = undefined;
+    var written = start;
+    while (true) {
+        var reader = input.borrowBuffered(&bridge);
+        if (reader.input.len == input.total_len - input.byte_index) {
+            const step = try decodePngSemanticWindow(&reader, output, written, decoder, single_distance, prefer_non_overlap);
+            input.commitBuffered(reader);
+            return step;
+        }
+        const step = if (single_distance)
+            try semantic_module.decodeDynamicBlockIntoSpan(true, false, &reader, output, written, decoder)
+        else if (prefer_non_overlap)
+            try semantic_module.decodeDynamicBlockIntoSpan(false, true, &reader, output, written, decoder)
+        else
+            try semantic_module.decodeDynamicBlockIntoSpan(false, false, &reader, output, written, decoder);
+        input.commitBuffered(reader);
+        written = step.output_written;
+        switch (step.status) {
+            .need_input => continue,
+            .need_output => return .{ .output_written = written, .status = .need_output },
+            .end_of_block => return .{ .output_written = written, .status = .end_of_block },
+        }
     }
 }
 
@@ -14479,6 +14563,10 @@ fn validatePngWindowedStorage(
     {
         return error.UnsupportedDeflateFeature;
     }
+}
+
+test "PNG windowed chunk contracts" {
+    try @import("deflate/png_windowed_chunks_test.zig").contracts(@This());
 }
 
 test "PNG windowed decoder crosses deferred dynamic EOB into stored block" {

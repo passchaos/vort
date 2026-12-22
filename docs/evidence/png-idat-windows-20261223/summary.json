@@ -1,0 +1,78 @@
+{
+  "kodim17.png": {
+    "worker_pid": 3028106,
+    "idat_count": 2,
+    "idat_bytes": 601948,
+    "output_bytes": 1179648,
+    "pixel_sha256": "566bc866664e9b06dc86e2654051b454844efe17322dbf7e24156d8243f1943e",
+    "scratch": {
+      "streaming": {
+        "history_bytes": 32768,
+        "filtered_row_bytes": 1536,
+        "previous_row_bytes": 1536,
+        "total_bytes": 35840
+      },
+      "windowed": {
+        "history_bytes": 131072,
+        "filtered_row_bytes": 0,
+        "previous_row_bytes": 0,
+        "total_bytes": 131072
+      }
+    },
+    "median_ns_per_decode": {
+      "streaming": 8041568.125,
+      "windowed": 2032725.21875
+    },
+    "median_paired_speedup": 4.0097575837575,
+    "harnessz": {
+      "cohort": "vort-prepared-idat",
+      "fixture": "kodim17.png",
+      "peer": "streaming",
+      "pairs": 16,
+      "median": 4.0097575837575,
+      "geomean": 3.8838435986696624,
+      "geomean_ci95": [
+        3.6518084228128314,
+        4.130622243131958
+      ]
+    }
+  },
+  "lorem_ipsum_screenshot.png": {
+    "worker_pid": 3030034,
+    "idat_count": 21,
+    "idat_bytes": 170703,
+    "output_bytes": 1997160,
+    "pixel_sha256": "cfe19daf14d6f381b738fe22a2ae5b251f7fa3dd55fde206ccc725603c0cfa61",
+    "scratch": {
+      "windowed": {
+        "history_bytes": 131072,
+        "filtered_row_bytes": 0,
+        "previous_row_bytes": 0,
+        "total_bytes": 131072
+      },
+      "streaming": {
+        "history_bytes": 32768,
+        "filtered_row_bytes": 3740,
+        "previous_row_bytes": 3740,
+        "total_bytes": 40248
+      }
+    },
+    "median_ns_per_decode": {
+      "streaming": 2091937.625,
+      "windowed": 748221.5
+    },
+    "median_paired_speedup": 2.7822693425225404,
+    "harnessz": {
+      "cohort": "vort-prepared-idat",
+      "fixture": "lorem_ipsum_screenshot.png",
+      "peer": "streaming",
+      "pairs": 16,
+      "median": 2.7822693425225404,
+      "geomean": 2.7834427001970807,
+      "geomean_ci95": [
+        2.7646173437512127,
+        2.8023962458283767
+      ]
+    }
+  }
+}
