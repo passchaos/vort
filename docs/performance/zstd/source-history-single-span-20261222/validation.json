@@ -1,0 +1,30 @@
+{
+  "verified_asia_shanghai": "2026-12-22T19:00:40+08:00",
+  "archive_bytes": 1028160,
+  "archive_sha256": "34bd0d66f63008f47398212c07e1f3ea94d8952c43f6aee799b245c0bf92898a",
+  "original_frozen_archive_bytes": 19435000,
+  "original_frozen_archive_sha256": "9dfc6c1d1b8fbdda9c5f2c16a6e34f1b1c392546980e83329c1776ac71ecd155",
+  "timing_rows": 10,
+  "physical_slots": 80,
+  "physical_pairs": 472,
+  "rejected_pairs": 392,
+  "child_reports": 944,
+  "unlaunched_idle_preflight_misses": 1721,
+  "pmu_children": 44,
+  "tested_ordinary_elf_sha256": [
+    "765b4bc45f6d879372188a80a39387d952d442c8a5b868b8d79d494bc8a397f2",
+    "6ea1dce1e7331caec86e8f719839bf9a14b307662a62ea09927f4b56097590b7"
+  ],
+  "default_clean_layout": "Only this package plus the adjacent admission observations.tar.xz, no full corpus supplied.",
+  "native_full_source": "Original frozen Dickens/Reymont members provided and hash-checked; all 172 independent single-block members regenerated.",
+  "full": [
+    "verified all slots",
+    "verified all slots",
+    "Verified both ordinary terminal ELFs, code identities, ten frozen inputs, 172 independent members and twenty hardware-breakpoint decodes.",
+    "Reproduced 3 phases, all 472 attempted pairs and 944 children; 80 qualified, 392 unqualified, 1,721 idle preflight misses; PMU attribution and 10/10 exact wire reproductions verified."
+  ],
+  "default_portable": [
+    "verified all slots",
+    "Reproduced 3 phases, all 472 attempted pairs and 944 children; 80 qualified, 392 unqualified, 1,721 idle preflight misses; PMU attribution and 7/10 exact wire reproductions verified."
+  ]
+}
