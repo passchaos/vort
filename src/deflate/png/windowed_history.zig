@@ -16,6 +16,30 @@ pub const minimum_scratch_len: usize = 2 * lookback_len;
 pub const scratch_len: usize = 2 * lookback_len;
 pub const general_scratch_len: usize = 4 * lookback_len;
 
+/// Reconstruct exactly `rows` complete scanlines of a single filter method
+/// and byte stride. The first scanline of an image always uses the built-in
+/// reconstruction. `filtered` includes each row's filter byte. `previous` is
+/// the preceding reconstructed row, and `output` holds exactly the new rows.
+/// All three slices are disjoint and valid only for the duration of the call.
+pub const RowKernel = struct {
+    filter: u8,
+    bytes_per_pixel: usize,
+    rows: usize,
+    /// Minimum unfiltered bytes per row. Only whole pixels are offered.
+    min_row_len: usize = 0,
+    reconstruct: *const fn (filtered: []const u8, previous: []const u8, output: []u8) void,
+
+    pub fn supportsImage(comptime kernel: RowKernel, info: png.PngImageInfo) bool {
+        comptime {
+            if (kernel.filter > @intFromEnum(png.PngFilterMethod.paeth) or
+                kernel.bytes_per_pixel == 0 or kernel.rows == 0)
+                @compileError("invalid PNG row kernel filter, pixel stride, or row count");
+        }
+        return info.bytes_per_pixel == kernel.bytes_per_pixel and info.height > kernel.rows and
+            info.row_len >= kernel.min_row_len and info.row_len % kernel.bytes_per_pixel == 0;
+    }
+};
+
 pub const Window = struct {
     scratch: []u8,
     write_pos: usize = 0,
@@ -143,6 +167,16 @@ pub const ImageState = struct {
         new_write_pos: usize,
         final: bool,
     ) Error!bool {
+        return self.consumeStepWithRowKernel(null, old_write_pos, new_write_pos, final);
+    }
+
+    pub inline fn consumeStepWithRowKernel(
+        self: *ImageState,
+        comptime kernel: ?RowKernel,
+        old_write_pos: usize,
+        new_write_pos: usize,
+        final: bool,
+    ) Error!bool {
         if (new_write_pos < old_write_pos) return error.SizeMismatch;
         self.window.write_pos = new_write_pos;
         self.inflated_total = std.math.add(
@@ -155,7 +189,7 @@ pub const ImageState = struct {
         }
 
         const rows_before = self.row_index;
-        try self.drainRows(final);
+        try self.drainRows(kernel, final);
         return self.row_index != rows_before;
     }
 
@@ -177,7 +211,7 @@ pub const ImageState = struct {
         return self.adler.digest();
     }
 
-    inline fn drainRows(self: *ImageState, final: bool) Error!void {
+    inline fn drainRows(self: *ImageState, comptime kernel: ?RowKernel, final: bool) Error!void {
         const stride = self.info.row_len + 1;
         while (self.row_index < self.info.height and
             (final or self.window.hasReleasableRow(stride)))
@@ -188,6 +222,9 @@ pub const ImageState = struct {
             const filter = encoded_row[0];
             if (filter > @intFromEnum(png.PngFilterMethod.paeth)) {
                 return error.CorruptFrame;
+            }
+            if (kernel) |k| {
+                if (filter == k.filter and self.tryReconstructBatch(k, stride, final)) continue;
             }
             if (self.check_adler) self.adler.update(encoded_row);
 
@@ -208,6 +245,26 @@ pub const ImageState = struct {
             try self.window.releaseRow(stride);
             self.row_index += 1;
         }
+    }
+
+    inline fn tryReconstructBatch(self: *ImageState, comptime kernel: RowKernel, stride: usize, final: bool) bool {
+        if (self.row_index == 0 or self.info.height - self.row_index < kernel.rows) return false;
+        const end = if (final) self.window.write_pos else self.window.write_pos -| lookback_len;
+        // drainRows has already checked that the first row is releasable.
+        // Division by the compile-time batch size also bounds the product.
+        if (stride > (end - self.window.row_start) / kernel.rows) return false;
+        const filtered = self.window.scratch[self.window.row_start..][0 .. kernel.rows * stride];
+        for (1..kernel.rows) |row| {
+            if (filtered[row * stride] != kernel.filter) return false;
+        }
+
+        const row_len = self.info.row_len;
+        const offset = self.row_index * row_len;
+        if (self.check_adler) self.adler.update(filtered);
+        kernel.reconstruct(filtered, self.output[offset - row_len .. offset], self.output[offset..][0 .. kernel.rows * row_len]);
+        self.window.row_start += filtered.len;
+        self.row_index += kernel.rows;
+        return true;
     }
 };
 

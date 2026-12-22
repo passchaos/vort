@@ -70,6 +70,7 @@ const png_up_dominant = @import("png/up_dominant.zig");
 pub const PngFilterMethod = png.PngFilterMethod;
 pub const PngColorType = png.PngColorType;
 pub const PngImageInfo = png.PngImageInfo;
+pub const PngWindowedRowKernel = png_windowed_history.RowKernel;
 pub const PngZlibDecodeBufferSizes = png.PngZlibDecodeBufferSizes;
 pub const PngAdam7PassInfo = png.PngAdam7PassInfo;
 pub const PngAdam7Info = png.PngAdam7Info;
@@ -14247,6 +14248,31 @@ pub fn decodePngWindowedZlibImageWithOptions(
     options: ZlibDecodeOptions,
     output: []u8,
 ) Error!PngImageDecodeResult {
+    return decodePngWindowedInput(null, input, history_scratch, info, options, output);
+}
+
+/// Decode contiguous input with the same row kernel contract as the borrowed
+/// IDAT entry point, using the contiguous bit reader.
+pub fn decodePngWindowedZlibImageWithRowKernel(
+    comptime kernel: PngWindowedRowKernel,
+    input: []const u8,
+    history_scratch: []u8,
+    info: PngImageInfo,
+    options: ZlibDecodeOptions,
+    output: []u8,
+) Error!PngImageDecodeResult {
+    if (!kernel.supportsImage(info)) return decodePngWindowedZlibImageWithOptions(input, history_scratch, info, options, output);
+    return decodePngWindowedInput(kernel, input, history_scratch, info, options, output);
+}
+
+fn decodePngWindowedInput(
+    comptime kernel: ?PngWindowedRowKernel,
+    input: []const u8,
+    history_scratch: []u8,
+    info: PngImageInfo,
+    options: ZlibDecodeOptions,
+    output: []u8,
+) Error!PngImageDecodeResult {
     const output_len = try pngImageOutputLen(info);
     if (output.len < output_len) return error.OutputTooSmall;
     var image = try png_windowed_history.ImageState.init(
@@ -14261,7 +14287,7 @@ pub fn decodePngWindowedZlibImageWithOptions(
     var reader = bitstream.BufferedBitReader.init(
         input[zlib_header.data_offset..],
     );
-    try decodePngWindowedBlocks(&reader, &image, zlib_header.max_distance);
+    try decodePngWindowedBlocks(kernel, &reader, &image, zlib_header.max_distance);
     const footer_offset =
         zlib_header.data_offset + reader.byteOffset();
     const actual_adler =
@@ -14289,6 +14315,32 @@ pub fn decodePngWindowedZlibImageFromChunksWithOptions(
     options: ZlibDecodeOptions,
     output: []u8,
 ) Error!PngImageDecodeResult {
+    return decodePngWindowedChunks(null, chunks, history_scratch, info, options, output);
+}
+
+/// Decode borrowed IDAT spans with a compile-time reconstruction kernel for a
+/// run of equally filtered rows. See `PngWindowedRowKernel` for its slice
+/// contract. All other rows use Vort's normal PNG reconstruction.
+pub fn decodePngWindowedZlibImageFromChunksWithRowKernel(
+    comptime kernel: PngWindowedRowKernel,
+    chunks: []const []const u8,
+    history_scratch: []u8,
+    info: PngImageInfo,
+    options: ZlibDecodeOptions,
+    output: []u8,
+) Error!PngImageDecodeResult {
+    if (!kernel.supportsImage(info)) return decodePngWindowedZlibImageFromChunksWithOptions(chunks, history_scratch, info, options, output);
+    return decodePngWindowedChunks(kernel, chunks, history_scratch, info, options, output);
+}
+
+fn decodePngWindowedChunks(
+    comptime kernel: ?PngWindowedRowKernel,
+    chunks: []const []const u8,
+    history_scratch: []u8,
+    info: PngImageInfo,
+    options: ZlibDecodeOptions,
+    output: []u8,
+) Error!PngImageDecodeResult {
     const output_len = try pngImageOutputLen(info);
     if (output.len < output_len) return error.OutputTooSmall;
     var image = try png_windowed_history.ImageState.init(
@@ -14303,7 +14355,7 @@ pub fn decodePngWindowedZlibImageFromChunksWithOptions(
 
     const header = try parseZlibHeaderFromChunks(chunks, null, options);
     var reader = try bitstream.ChunkedSpanBitReader.initAtKnownTotal(chunks, header.data_offset, total_len);
-    try decodePngWindowedBlocks(&reader, &image, header.max_distance);
+    try decodePngWindowedBlocks(kernel, &reader, &image, header.max_distance);
     const footer_offset = reader.byteOffset();
     try validateZlibFooterChunksWithKnownTotal(
         chunks,
@@ -14319,7 +14371,7 @@ pub fn decodePngWindowedZlibImageFromChunksWithOptions(
     };
 }
 
-inline fn decodePngWindowedBlocks(reader: anytype, image: *png_windowed_history.ImageState, max_distance: usize) Error!void {
+inline fn decodePngWindowedBlocks(comptime kernel: ?PngWindowedRowKernel, reader: anytype, image: *png_windowed_history.ImageState, max_distance: usize) Error!void {
     var stream_done = false;
     while (!stream_done) {
         const header = try readBlockHeader(reader);
@@ -14336,6 +14388,7 @@ inline fn decodePngWindowedBlocks(reader: anytype, image: *png_windowed_history.
                         image.decodeOutput().len - old_write_pos;
                     if (available == 0) {
                         const released = try commitPngWindowStep(
+                            kernel,
                             image,
                             old_write_pos,
                             false,
@@ -14352,6 +14405,7 @@ inline fn decodePngWindowedBlocks(reader: anytype, image: *png_windowed_history.
                     const block_done = remaining == 0;
                     const final_stream = block_done and header.final;
                     const released = try commitPngWindowStep(
+                        kernel,
                         image,
                         old_write_pos + count,
                         final_stream,
@@ -14363,6 +14417,7 @@ inline fn decodePngWindowedBlocks(reader: anytype, image: *png_windowed_history.
                 }
                 if (len == 0) {
                     _ = try commitPngWindowStep(
+                        kernel,
                         image,
                         image.window.write_pos,
                         header.final,
@@ -14375,6 +14430,7 @@ inline fn decodePngWindowedBlocks(reader: anytype, image: *png_windowed_history.
                 const literal_table_ = try huffman.fixedLiteralTable();
                 const distance_table_ = try huffman.fixedDistanceTable();
                 stream_done = try decodePngWindowedBlock(
+                    kernel,
                     reader,
                     image,
                     header.final,
@@ -14404,6 +14460,7 @@ inline fn decodePngWindowedBlocks(reader: anytype, image: *png_windowed_history.
                 const semantic = max_distance == lz77.default_window_len and
                     (single_distance or semantic_decoder.init(&literal_table_, &distance_table_));
                 stream_done = try decodePngWindowedBlock(
+                    kernel,
                     reader,
                     image,
                     header.final,
@@ -14440,6 +14497,7 @@ inline fn readPngWindowedDynamicLengths(final: bool, reader: anytype) Error!huff
 }
 
 fn decodePngWindowedBlock(
+    comptime kernel: ?PngWindowedRowKernel,
     reader: anytype,
     image: *png_windowed_history.ImageState,
     final_block: bool,
@@ -14468,6 +14526,7 @@ fn decodePngWindowedBlock(
         const block_done = step.status == .end_of_block;
         const stream_done = block_done and final_block;
         const released = try commitPngWindowStep(
+            kernel,
             image,
             step.output_written,
             stream_done,
@@ -14525,13 +14584,15 @@ fn decodePngChunkedSemanticWindow(
 }
 
 fn commitPngWindowStep(
+    comptime kernel: ?PngWindowedRowKernel,
     image: *png_windowed_history.ImageState,
     new_write_pos: usize,
     stream_done: bool,
     block_done: bool,
 ) Error!bool {
     const old_write_pos = image.window.write_pos;
-    const released = try image.consumeStep(
+    const released = try image.consumeStepWithRowKernel(
+        kernel,
         old_write_pos,
         new_write_pos,
         stream_done,
@@ -14563,6 +14624,10 @@ fn validatePngWindowedStorage(
     {
         return error.UnsupportedDeflateFeature;
     }
+}
+
+test "PNG windowed row kernel reconstructs only complete released runs" {
+    try @import("deflate/png_windowed_chunks_test.zig").rowKernel(@This());
 }
 
 test "PNG windowed chunk contracts" {

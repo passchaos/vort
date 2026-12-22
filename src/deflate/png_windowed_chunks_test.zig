@@ -163,3 +163,82 @@ pub fn contracts(comptime D: type) !void {
     try framing(D, info);
     try storage(D, info);
 }
+
+pub fn rowKernel(comptime D: type) !void {
+    const Probe = struct {
+        var starts: [16]u8 = undefined;
+        var count: usize = 0;
+
+        fn reconstruct(filtered: []const u8, previous: []const u8, output: []u8) void {
+            const len = previous.len;
+            const stride = len + 1;
+            std.debug.assert(filtered.len == 4 * stride and output.len == 4 * len);
+            starts[count] = filtered[1];
+            count += 1;
+            var prev = previous;
+            for (0..4) |r| {
+                const row = output[r * len ..][0..len];
+                const encoded = filtered[r * stride ..][0..stride];
+                std.debug.assert(encoded[0] == 4);
+                _ = D.reconstructPngScanline(4, encoded[1..], prev, 3, row) catch unreachable;
+                prev = row;
+            }
+        }
+    };
+    const kernel: D.PngWindowedRowKernel = .{ .filter = 4, .bytes_per_pixel = 3, .rows = 4, .reconstruct = Probe.reconstruct };
+    const info = try D.pngImageInfo(2730, 16, 8, .truecolor);
+    const stride = info.row_len + 1;
+    const filtered = try a.alloc(u8, info.zlib_payload_len);
+    defer a.free(filtered);
+    for (0..info.height) |r| {
+        const encoded = filtered[r * stride ..][0..stride];
+        encoded[0] = if (r == 10) 2 else 4;
+        for (encoded[1..], 0..) |*b, x| b.* = @truncate(r + x * 17);
+    }
+    const wire = try D.encodeZlibStoredAlloc(a, filtered);
+    defer a.free(wire);
+    const chunks = [_][]const u8{ wire[0..1], "", wire[1..65535], wire[65535 .. wire.len - 2], "", wire[wire.len - 2 ..] };
+    var history: [D.png_windowed_history_scratch_len]u8 = undefined;
+    const expected = try a.alloc(u8, info.row_len * info.height);
+    defer a.free(expected);
+    const actual = try a.alloc(u8, expected.len);
+    defer a.free(actual);
+    const reference = try D.decodePngWindowedZlibImageWithOptions(wire, &history, info, .{}, expected);
+
+    // The first stored block leaves exactly four releasable rows, including
+    // the first row. At final EOB, row 10 splits the remaining Paeth runs.
+    inline for (.{ false, true }) |chunked| {
+        Probe.count = 0;
+        @memset(actual, 0xab);
+        const result = if (chunked)
+            try D.decodePngWindowedZlibImageFromChunksWithRowKernel(kernel, &chunks, &history, info, .{}, actual)
+        else
+            try D.decodePngWindowedZlibImageWithRowKernel(kernel, wire, &history, info, .{}, actual);
+        try t.expectEqualDeep(reference, result);
+        try t.expectEqualSlices(u8, expected, actual);
+        try t.expectEqualSlices(u8, &.{ 4, 11 }, Probe.starts[0..Probe.count]);
+    }
+
+    const wide_rows: D.PngWindowedRowKernel = .{ .filter = 4, .bytes_per_pixel = 3, .rows = 4, .min_row_len = 8192, .reconstruct = Probe.reconstruct };
+    Probe.count = 0;
+    _ = try D.decodePngWindowedZlibImageFromChunksWithRowKernel(wide_rows, &chunks, &history, info, .{}, actual);
+    try t.expectEqual(0, Probe.count);
+    try t.expectEqualSlices(u8, expected, actual);
+
+    Probe.count = 0;
+    wire[wire.len - 1] ^= 1;
+    try t.expectError(error.ChecksumMismatch, D.decodePngWindowedZlibImageFromChunksWithRowKernel(kernel, &chunks, &history, info, .{}, actual));
+    _ = try D.decodePngWindowedZlibImageFromChunksWithRowKernel(kernel, &chunks, &history, info, .{ .ignore_adler = true }, actual);
+    try t.expectEqualSlices(u8, expected, actual);
+
+    // A bad marker inside a candidate batch must fail on its own row, even
+    // with a bad footer. Compare all writes up to and beyond that marker.
+    wire[2 + 5 + 6 * stride] = 5;
+    Probe.count = 0;
+    @memset(actual, 0xbd);
+    @memset(expected, 0xbd);
+    try t.expectError(error.CorruptFrame, D.decodePngWindowedZlibImageFromChunksWithOptions(&chunks, &history, info, .{}, expected));
+    try t.expectError(error.CorruptFrame, D.decodePngWindowedZlibImageFromChunksWithRowKernel(kernel, &chunks, &history, info, .{}, actual));
+    try t.expectEqual(0, Probe.count);
+    try t.expectEqualSlices(u8, expected, actual);
+}
