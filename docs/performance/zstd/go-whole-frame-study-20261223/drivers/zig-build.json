@@ -1,0 +1,29 @@
+{
+  "source": "273cc7a4f2e99630d2b5badda60684e8ca07103d",
+  "tree": "241bd493b54fc6569820b19b596417d0230bb8d0",
+  "argv": [
+    "zig",
+    "build-lib",
+    "/tmp/vort-push-ring-tables-jg69tCoH/base-huffman.o",
+    "-dynamic",
+    "-fPIC",
+    "-lc",
+    "-OReleaseFast",
+    "-mcpu=skylake+pku+sgx",
+    "--dep",
+    "codec",
+    "-Mroot=/home/passchaos/project-z/vort/docs/performance/data/zstd-go-whole-frame-study-20261223/bridge.zig",
+    "-OReleaseFast",
+    "-mcpu=skylake+pku+sgx",
+    "-Mcodec=/tmp/vort-push-ring-tables-jg69tCoH/base-tree/src/zstd.zig",
+    "--name",
+    "push",
+    "-femit-bin=/dev/shm/vort-go-whole-f9iekdbz/vort.so",
+    "--cache-dir",
+    "/dev/shm/vort-go-whole-f9iekdbz/zcache",
+    "--global-cache-dir",
+    "/dev/shm/vort-push-ring-caches-58PevwTq/global"
+  ],
+  "elf": "90d86125a34c344b65550ee06096e99e907eb92b0016d65f3294af2e66483729",
+  "bridge": "05dae8db714f0e860a9f7c4654b9251e7fc473ebc47dd8b0ce2b7f6f241bc33a"
+}

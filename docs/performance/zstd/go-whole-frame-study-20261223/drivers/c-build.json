@@ -1,0 +1,20 @@
+{
+  "cmd": [
+    "cc",
+    "-O3",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I/home/passchaos/Work/zstd/lib",
+    "/home/passchaos/project-z/vort/docs/performance/data/zstd-go-whole-frame-study-20261223/whole.c",
+    "/home/passchaos/Work/zstd/lib/obj/conf_5c583a1f84006a106cd7292ce5d65f11/dynamic/libzstd.so.1.6.0",
+    "-Wl,-rpath,/home/passchaos/Work/zstd/lib",
+    "-ldl",
+    "-o",
+    "/dev/shm/vort-go-whole-f9iekdbz/whole"
+  ],
+  "driver": "4a7cb3f55d1811df2e60ea0d9b525b70c49947b2e7cf03ef79f8b41fe214af46",
+  "linked": "/home/passchaos/Work/zstd/lib/obj/conf_5c583a1f84006a106cd7292ce5d65f11/dynamic/libzstd.so.1.6.0",
+  "reference": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+  "cc": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0"
+}

@@ -1,0 +1,12 @@
+{
+  "rebuilt_replay_visits": 24,
+  "guarded_decodes_with_warmups": 48,
+  "sha256": {
+    "whole": "09ebdc73c2010af590927000f4342eb176f36036daa26343f7381164f189cf66",
+    "vort.so": "266335c78361b8780d4f0eac1e0eae63fc77cb1bfd39749a5422205f33d86604",
+    "go-probe": "242fd02fc691d7f6612dd0752637b77a58c991cc274355fbfef59b1579ead94c",
+    "x2.o": "85bd7bdfb20efa9cd399ae554363b7fdb61746dd3ff4b53c3f63c253ef655bc6"
+  },
+  "go_matches_measured_image": true,
+  "zig_native_source_tree": "241bd493b54fc6569820b19b596417d0230bb8d0"
+}

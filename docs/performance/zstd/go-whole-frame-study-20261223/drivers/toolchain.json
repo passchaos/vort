@@ -1,0 +1,13 @@
+{
+  "official_tar": {
+    "filename": "go1.27.5.linux-amd64.tar.gz",
+    "os": "linux",
+    "arch": "amd64",
+    "version": "go1.27.5",
+    "sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
+    "size": 70771336,
+    "kind": "archive"
+  },
+  "download": "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz",
+  "go_version": "go version go1.27.5 linux/amd64"
+}

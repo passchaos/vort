@@ -1,0 +1,72 @@
+{
+  "archive_members": {
+    "initial-clock.json": "936080acd040933d833c6af662d8ccced9f33be5c957d0f7da8d4d6081433a3a",
+    "initial-plan.json": "4787d0eee7c6ac97c0dffe8b760839908206efc095d92686f85782af385dd1a9",
+    "initial-rusage-visits.jsonl": "972b836b0861bc00e6b988e1b4393a7d6ab3d4347ff9227026cf5686c854c0a5",
+    "plan.json": "7760a1e476b93ae1e32999ee34f9951105806a0b8c2e29fb178a04df62d96cca",
+    "visits.jsonl": "4aeeaf044cf9944b759bab96ebe4950b66f701e8af96512deda0ee0568abdcb2"
+  },
+  "clock_ticks": 100,
+  "cpu": "Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz",
+  "go_elf_module_string": "/dev/shm/vort-go-whole-f9iekdbz/go-probe: go1.27.5\n\tpath\tvort-compare\n\tmod\tvort-compare\t(devel)\t\n\tdep\tgithub.com/klauspost/compress\tv1.21.0\th1:sGk6j2IOVftytfzKQhHFlCqk29knNsn5S4tp4k0vNGw=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tDefaultGODEBUG=cryptocustomrand=1,httpservecontentmaxranges=1,tlssecpmlkem=0,tracebacklabels=0,urlstrictcolons=0,x509sslcertoverrideplatform=0\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v3\n",
+  "go_module_header": [
+    "module github.com/klauspost/compress",
+    "go 1.25"
+  ],
+  "go_revision": "b2f84ef9461aa8e944dfe8c6a9d6494a419de451",
+  "helper_object_sha256": "5c83414a430f33e1572e1732d30f5aa544f182b84674f244b9c38be992a30ea8",
+  "images": {
+    "go-probe": {
+      "gnu_build_ids": [
+        "8f34fb9a6f3cbb3562d5375f2f6bfc708a988617"
+      ],
+      "go_build_id": "IoKbOlSPdquMzkuTyPiP/RkEIKGb0KvoKEgxSvw7E/-Q6zZYb0upNzbaYIuT8d/zkYM4lhq3k6_oD9g2-cS",
+      "sha256": "242fd02fc691d7f6612dd0752637b77a58c991cc274355fbfef59b1579ead94c",
+      "size": 4855219
+    },
+    "libzstd.so.1.6.0": {
+      "gnu_build_ids": [
+        "642450f4a5536c16bd7ebe57451fc79802036721"
+      ],
+      "sha256": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+      "size": 896992
+    },
+    "vort.so": {
+      "gnu_build_ids": [],
+      "sha256": "90d86125a34c344b65550ee06096e99e907eb92b0016d65f3294af2e66483729",
+      "size": 3558712
+    },
+    "whole": {
+      "gnu_build_ids": [
+        "9f47ecdc4345734282a343f81f479f92b15fae1d"
+      ],
+      "sha256": "4a7cb3f55d1811df2e60ea0d9b525b70c49947b2e7cf03ef79f8b41fe214af46",
+      "size": 17088
+    }
+  },
+  "loader_reference_path": "/home/passchaos/Work/zstd/lib/obj/conf_5c583a1f84006a106cd7292ce5d65f11/dynamic/libzstd.so.1.6.0",
+  "logical_cpu": 4,
+  "native_sources": {
+    "bridge.zig": "05dae8db714f0e860a9f7c4654b9251e7fc473ebc47dd8b0ce2b7f6f241bc33a",
+    "probe.go": "945b15879a92e839c8b34f02b25a345ae4f79ebf1e9f74ce2e7046f9fdaa0276",
+    "whole.c": "fea990432c2e427eaa6e4218320f686019756e80b23d45da28a6c6bc5181ab17"
+  },
+  "os": "6.8.0-149-generic",
+  "published_dependencies": {
+    "push-buffered-output-study-20261223/objects/slice-wires.tar.xz": "9c1b208dfc5c2dc86ca1d13dc606a24d58fc54996e75b5a7eaa124b4816098eb",
+    "push-owned-history-screen-20261222/objects/push-images.tar.xz": "b63b054344a761ee8dc7f8d3c868349f0455a54bb114afaecf59b90a3d355513",
+    "push-owned-history-screen-20261222/objects/wires.tar.xz": "8de774c0f4e7a5aa3801821c594efc8b27fad06b9d67f76fbe2953a220966f36",
+    "push-owned-history-screen-20261222/results.json": "a85a74824e167fee52ad00b7a3502234dfc08a46eb7488817566f0cee566f3dd",
+    "push-owned-history-screen-20261222/rows.csv": "0f96113e598ea57fe1a08c12640903f82c050dcab592cea7ffc6d6be2ed1dbab",
+    "push-owned-history-screen-20261222/wire-storage.json": "65da12cd6d4143c41b09dc6929448765acaac1b8dd672e2018bce8e5d8c7feb4",
+    "reference-implementation-study-20261222/upstream/source-files.tar.xz": "0e605036d3f40c234a6b80d324783bb3f24a9dcabe2631ca764dd2c80bbf3c6e"
+  },
+  "revision": "273cc7a4f2e99630d2b5badda60684e8ca07103d",
+  "same_tree_revision": "41cfef6cf168fc93bb11d29b30bf39f4c6ec2991",
+  "smt_sibling": 12,
+  "source_file_count": 2468,
+  "source_tree": "241bd493b54fc6569820b19b596417d0230bb8d0",
+  "upstream_revision": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+  "vort_source_sha256": "d142ed63b0fd3ae807a55799118fdf558e9b523742bf1c63d14d11c591152045",
+  "zig": "0.16.0"
+}

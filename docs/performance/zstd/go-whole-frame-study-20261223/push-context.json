@@ -1,0 +1,11 @@
+{
+  "cases": [
+    "dickens-1m",
+    "dickens-full",
+    "ooffice-1m",
+    "ooffice-full"
+  ],
+  "push_baseline_over_libzstd": 0.05888096911640632,
+  "push_rejected_ring_over_libzstd": 0.09916203079497045,
+  "whole_baseline_over_libzstd": 1.0121737528302803
+}

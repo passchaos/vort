@@ -1,0 +1,39 @@
+{
+  "module": {
+    "Path": "github.com/klauspost/compress",
+    "Version": "v1.21.0",
+    "Info": "/dev/shm/vort-go-whole-f9iekdbz/modules/cache/download/github.com/klauspost/compress/@v/v1.21.0.info",
+    "GoMod": "/dev/shm/vort-go-whole-f9iekdbz/modules/cache/download/github.com/klauspost/compress/@v/v1.21.0.mod",
+    "Zip": "/dev/shm/vort-go-whole-f9iekdbz/modules/cache/download/github.com/klauspost/compress/@v/v1.21.0.zip",
+    "Dir": "/dev/shm/vort-go-whole-f9iekdbz/modules/github.com/klauspost/compress@v1.21.0",
+    "Sum": "h1:sGk6j2IOVftytfzKQhHFlCqk29knNsn5S4tp4k0vNGw=",
+    "GoModSum": "h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=",
+    "Origin": {
+      "VCS": "git",
+      "URL": "https://github.com/klauspost/compress",
+      "Hash": "b2f84ef9461aa8e944dfe8c6a9d6494a419de451",
+      "Ref": "refs/tags/v1.21.0"
+    }
+  },
+  "matched_source_files": [
+    "klauspost/huff0/decompress.go",
+    "klauspost/huff0/decompress_asm.go",
+    "klauspost/zstd/blockdec.go",
+    "klauspost/zstd/decoder.go",
+    "klauspost/zstd/decoder_options.go",
+    "klauspost/zstd/fse_decoder.go",
+    "klauspost/zstd/history.go",
+    "klauspost/zstd/seqdec.go",
+    "klauspost/zstd/seqdec_amd64.go",
+    "klauspost/zstd/seqdec_asm.go",
+    "klauspost/zstd/seqdec_generic.go"
+  ],
+  "omitted_generator": [
+    "klauspost/huff0/_generate/gen.go"
+  ],
+  "toolchain": "go version go1.27.5 linux/amd64\n",
+  "target": "GOAMD64=v3",
+  "compiler_metadata": "/dev/shm/vort-go-whole-f9iekdbz/go-probe: go1.27.5\n\tpath\tvort-compare\n\tmod\tvort-compare\t(devel)\t\n\tdep\tgithub.com/klauspost/compress\tv1.21.0\th1:sGk6j2IOVftytfzKQhHFlCqk29knNsn5S4tp4k0vNGw=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tDefaultGODEBUG=cryptocustomrand=1,httpservecontentmaxranges=1,tlssecpmlkem=0,tracebacklabels=0,urlstrictcolons=0,x509sslcertoverrideplatform=0\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v3\n",
+  "elf": "242fd02fc691d7f6612dd0752637b77a58c991cc274355fbfef59b1579ead94c",
+  "go_sum": "github.com/klauspost/compress v1.21.0 h1:sGk6j2IOVftytfzKQhHFlCqk29knNsn5S4tp4k0vNGw=\ngithub.com/klauspost/compress v1.21.0/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=\n"
+}

@@ -1,0 +1,157 @@
+{
+  "default_build_files": {
+    "huff0": {
+      "GoFiles": [
+        "bitreader.go",
+        "bitwriter.go",
+        "build_table.go",
+        "compress.go",
+        "decompress.go",
+        "decompress_amd64.go",
+        "decompress_asm.go",
+        "huff0.go"
+      ],
+      "IgnoredGoFiles": [
+        "decompress_arm64.go",
+        "decompress_generic.go"
+      ],
+      "IgnoredOtherFiles": [
+        "decompress_arm64.s"
+      ],
+      "SFiles": [
+        "decompress_amd64.s"
+      ]
+    },
+    "zstd": {
+      "GoFiles": [
+        "bitreader.go",
+        "bitwriter.go",
+        "blockdec.go",
+        "blockenc.go",
+        "blocktype_string.go",
+        "bytebuf.go",
+        "bytereader.go",
+        "decodeheader.go",
+        "decoder.go",
+        "decoder_frames.go",
+        "decoder_options.go",
+        "dict.go",
+        "enc_base.go",
+        "enc_best.go",
+        "enc_better.go",
+        "enc_dfast.go",
+        "enc_fast.go",
+        "enc_jobs.go",
+        "enc_ultra.go",
+        "encoder.go",
+        "encoder_options.go",
+        "framedec.go",
+        "frameenc.go",
+        "fse_decoder.go",
+        "fse_decoder_asm.go",
+        "fse_encoder.go",
+        "fse_predefined.go",
+        "hash.go",
+        "history.go",
+        "matchlen.go",
+        "seqdec.go",
+        "seqdec_amd64.go",
+        "seqdec_asm.go",
+        "seqenc.go",
+        "seqenc_amd64.go",
+        "seqenc_asm.go",
+        "simple.go",
+        "snappy.go",
+        "zip.go",
+        "zstd.go"
+      ],
+      "IgnoredGoFiles": [
+        "fse_decoder_arm64_test.go",
+        "fse_decoder_generic.go",
+        "fuzz_dict_other_test.go",
+        "race_enabled_test.go",
+        "seqdec_arm.go",
+        "seqdec_arm64.go",
+        "seqdec_arm_test.go",
+        "seqdec_fallback.go",
+        "seqdec_generic.go",
+        "seqdec_path_arm_test.go",
+        "seqdec_path_noasm_test.go",
+        "seqenc_arm64.go",
+        "seqenc_generic.go"
+      ],
+      "IgnoredOtherFiles": [
+        "fse_decoder_arm64.s",
+        "seqdec_arm.s",
+        "seqdec_arm64.s",
+        "seqenc_arm64.s"
+      ],
+      "SFiles": [
+        "fse_decoder_amd64.s",
+        "seqdec_amd64.s",
+        "seqenc_amd64.s"
+      ]
+    }
+  },
+  "matched": {
+    "huff0/decompress.go": {
+      "archive": "klauspost/huff0/decompress.go",
+      "compiled": true,
+      "sha256": "ae4dce76303bbf529c82099a3f9f5cfd02c314c1015af1292ec8738c93b4a76f"
+    },
+    "huff0/decompress_asm.go": {
+      "archive": "klauspost/huff0/decompress_asm.go",
+      "compiled": true,
+      "sha256": "d16f1a45e5db793b1e2f2751b58cc5213f77ba7b7c54fb678a8b9c53d24013df"
+    },
+    "zstd/blockdec.go": {
+      "archive": "klauspost/zstd/blockdec.go",
+      "compiled": true,
+      "sha256": "881691f38ea24c5e8cd0b3042dd27840794246b13952b17816fa77bd8964e0e2"
+    },
+    "zstd/decoder.go": {
+      "archive": "klauspost/zstd/decoder.go",
+      "compiled": true,
+      "sha256": "b6fb71ccbc644a0cf393552a1b9d34d25725087540a5644e0fb4d834d786cd0e"
+    },
+    "zstd/decoder_options.go": {
+      "archive": "klauspost/zstd/decoder_options.go",
+      "compiled": true,
+      "sha256": "1cfb900273929737dbc7828285a4cc7195d0db1e6e298d642a1564ad4a8f57f8"
+    },
+    "zstd/fse_decoder.go": {
+      "archive": "klauspost/zstd/fse_decoder.go",
+      "compiled": true,
+      "sha256": "0e7f7b2b103f8da60c650b68e1790316fe9cdd4af0fb1418e9d1601fb5cfd837"
+    },
+    "zstd/history.go": {
+      "archive": "klauspost/zstd/history.go",
+      "compiled": true,
+      "sha256": "b11b08f575e813e5529242ba236aaaeaa19f3a7c446645f19f37e4436da33529"
+    },
+    "zstd/seqdec.go": {
+      "archive": "klauspost/zstd/seqdec.go",
+      "compiled": true,
+      "sha256": "eea18601396468a565f86d0c29776d261d2b3ff3060d5df562d5e6a105d6ee4a"
+    },
+    "zstd/seqdec_amd64.go": {
+      "archive": "klauspost/zstd/seqdec_amd64.go",
+      "compiled": true,
+      "sha256": "20b6f8bac8eafc127af36aa9f7277d9980389bb5f204a4eb259c2addc496b4e6"
+    },
+    "zstd/seqdec_asm.go": {
+      "archive": "klauspost/zstd/seqdec_asm.go",
+      "compiled": true,
+      "sha256": "614728798b0eeebae80cc21a58508185b6c92fae55bf39cde71a40629d14a2a2"
+    },
+    "zstd/seqdec_generic.go": {
+      "archive": "klauspost/zstd/seqdec_generic.go",
+      "compiled": false,
+      "sha256": "5a2f05172126a690912cca835653882a95bc49cabf7a118da8f891236348041f"
+    }
+  },
+  "module_sum": "h1:sGk6j2IOVftytfzKQhHFlCqk29knNsn5S4tp4k0vNGw=",
+  "omitted_generator": [
+    "klauspost/huff0/_generate/gen.go"
+  ]
+}
