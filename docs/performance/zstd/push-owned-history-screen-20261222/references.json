@@ -1,0 +1,110 @@
+{
+  "archive_sha256": "0e605036d3f40c234a6b80d324783bb3f24a9dcabe2631ca764dd2c80bbf3c6e",
+  "source_manifest": "b677cd85f7ae3d62eec24b3f2a6f3e72dbab07bb16c477fd0edd357286c2f2ac",
+  "study_path": "docs/performance/zstd/reference-implementation-study-20261222/upstream",
+  "revisions": {
+    "facebook": {
+      "project": "facebook/zstd",
+      "revision": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+      "header_version": "1.6.0"
+    },
+    "klauspost": {
+      "project": "klauspost/compress",
+      "revision": "b2f84ef9461aa8e944dfe8c6a9d6494a419de451",
+      "tag": "v1.21.0",
+      "module_origin": {
+        "VCS": "git",
+        "URL": "https://github.com/klauspost/compress",
+        "Hash": "b2f84ef9461aa8e944dfe8c6a9d6494a419de451",
+        "Ref": "refs/tags/v1.21.0"
+      },
+      "raw_base": "https://raw.githubusercontent.com/klauspost/compress/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/",
+      "tag_ref_url": "https://github.com/klauspost/compress/releases/tag/v1.21.0",
+      "module_info_url": "https://proxy.golang.org/github.com/klauspost/compress/@v/v1.21.0.info"
+    },
+    "vort": {
+      "project": "passchaos/vort",
+      "revision": "273cc7a4f2e99630d2b5badda60684e8ca07103d"
+    }
+  },
+  "files": {
+    "facebook/lib/decompress/zstd_decompress.c": {
+      "sha256": "8620e54da9e8f75e7bb9dc911950c2a20a3c2fc6854ccea6ae02e661000ec5ad",
+      "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress.c",
+      "passages": [
+        {
+          "begin": 2033,
+          "end": 2048,
+          "sha256": "85da9026b773013530557b8b2ad51b692a5d7bdcf431c521c048c5d72d5b23e0",
+          "text": "/* Checks that the output buffer hasn't changed if ZSTD_obm_stable is used. */\nstatic size_t ZSTD_checkOutBuffer(ZSTD_DStream const* zds, ZSTD_outBuffer const* output)\n{\n    ZSTD_outBuffer const expect = zds->expectedOutBuffer;\n    /* No requirement when ZSTD_obm_stable is not enabled. */\n    if (zds->outBufferMode != ZSTD_bm_stable)\n        return 0;\n    /* Any buffer is allowed in zdss_init, this must be the same for every other call until\n     * the context is reset.\n     */\n    if (zds->streamStage == zdss_init)\n        return 0;\n    /* The buffer must match our expectation exactly. */\n    if (expect.dst == output->dst && expect.pos == output->pos && expect.size == output->size)\n        return 0;\n    RETURN_ERROR(dstBuffer_wrong, \"ZSTD_d_stableOutBuffer enabled but output differs!\");\n"
+        },
+        {
+          "begin": 2056,
+          "end": 2080,
+          "sha256": "f7cca4fb814d5d2c568ecd806364cce81ba3812c832fa689a31ba3e4e7d35d15",
+          "text": "static size_t ZSTD_decompressContinueStream(\n            ZSTD_DStream* zds, char** op, char* oend,\n            void const* src, size_t srcSize) {\n    int const isSkipFrame = ZSTD_isSkipFrame(zds);\n    if (zds->outBufferMode == ZSTD_bm_buffered) {\n        size_t const dstSize = isSkipFrame ? 0 : zds->outBuffSize - zds->outStart;\n        size_t const decodedSize = ZSTD_decompressContinue(zds,\n                zds->outBuff + zds->outStart, dstSize, src, srcSize);\n        FORWARD_IF_ERROR(decodedSize, \"\");\n        if (!decodedSize && !isSkipFrame) {\n            zds->streamStage = zdss_read;\n        } else {\n            zds->outEnd = zds->outStart + decodedSize;\n            zds->streamStage = zdss_flush;\n        }\n    } else {\n        /* Write directly into the output buffer */\n        size_t const dstSize = isSkipFrame ? 0 : (size_t)(oend - *op);\n        size_t const decodedSize = ZSTD_decompressContinue(zds, *op, dstSize, src, srcSize);\n        FORWARD_IF_ERROR(decodedSize, \"\");\n        *op += decodedSize;\n        /* Flushing is not needed. */\n        zds->streamStage = zdss_read;\n        assert(*op <= oend);\n        assert(zds->outBufferMode == ZSTD_bm_stable);\n"
+        },
+        {
+          "begin": 2184,
+          "end": 2209,
+          "sha256": "ed9a0c4a89a2ba8418b8520c7debc5aa402c0c3f32182ee2e61769fadf946c5e",
+          "text": "            /* check for single-pass mode opportunity */\n            if (zds->fParams.frameContentSize != ZSTD_CONTENTSIZE_UNKNOWN\n                && zds->fParams.frameType != ZSTD_skippableFrame\n                && (U64)(size_t)(oend-op) >= zds->fParams.frameContentSize) {\n                size_t const cSize = ZSTD_findFrameCompressedSize_advanced(istart, (size_t)(iend-istart), zds->format);\n                if (cSize <= (size_t)(iend-istart)) {\n                    /* shortcut : using single-pass mode */\n                    size_t const decompressedSize = ZSTD_decompress_usingDDict(zds, op, (size_t)(oend-op), istart, cSize, ZSTD_getDDict(zds));\n                    if (ZSTD_isError(decompressedSize)) return decompressedSize;\n                    DEBUGLOG(4, \"shortcut to single-pass ZSTD_decompress_usingDDict()\");\n                    assert(istart != NULL);\n                    ip = istart + cSize;\n                    op = op ? op + decompressedSize : op; /* can occur if frameContentSize = 0 (empty frame) */\n                    zds->expected = 0;\n                    zds->streamStage = zdss_init;\n                    someMoreWork = 0;\n                    break;\n            }   }\n\n            /* Check output buffer is large enough for ZSTD_odm_stable. */\n            if (zds->outBufferMode == ZSTD_bm_stable\n                && zds->fParams.frameType != ZSTD_skippableFrame\n                && zds->fParams.frameContentSize != ZSTD_CONTENTSIZE_UNKNOWN\n                && (U64)(size_t)(oend-op) < zds->fParams.frameContentSize) {\n                RETURN_ERROR(dstSize_tooSmall, \"ZSTD_obm_stable passed but ZSTD_outBuffer is too small\");\n            }\n"
+        },
+        {
+          "begin": 2235,
+          "end": 2239,
+          "sha256": "778a2db62ac2113120c753ac54359d4159e628308a614f63230a99dbc1f8ba6a",
+          "text": "            /* Adapt buffer sizes to frame header instructions */\n            {   size_t const neededInBuffSize = MAX(zds->fParams.blockSizeMax, 4 /* frame checksum */);\n                size_t const neededOutBuffSize = zds->outBufferMode == ZSTD_bm_buffered\n                        ? ZSTD_decodingBufferSize_internal(zds->fParams.windowSize, zds->fParams.frameContentSize, zds->fParams.blockSizeMax)\n                        : 0;\n"
+        },
+        {
+          "begin": 2281,
+          "end": 2289,
+          "sha256": "926ea2f6b8bef718675d0ae48c2d8c8cc6811770892c755e4dceac66490db2ac",
+          "text": "                if ((size_t)(iend-ip) >= neededInSize) {  /* decode directly from src */\n                    FORWARD_IF_ERROR(ZSTD_decompressContinueStream(zds, &op, oend, ip, neededInSize), \"\");\n                    assert(ip != NULL);\n                    ip += neededInSize;\n                    /* Function modifies the stage so we must break */\n                    break;\n            }   }\n            if (ip==iend) { someMoreWork = 0; break; }   /* no more input */\n            zds->streamStage = zdss_load;\n"
+        },
+        {
+          "begin": 2314,
+          "end": 2336,
+          "sha256": "e2e04d0cf9472cd461db92084a2d4275d3f15d4dd810c8c0fc69bc26f18e124e",
+          "text": "                /* decode loaded input */\n                zds->inPos = 0;   /* input is consumed */\n                FORWARD_IF_ERROR(ZSTD_decompressContinueStream(zds, &op, oend, zds->inBuff, neededInSize), \"\");\n                /* Function modifies the stage so we must break */\n                break;\n            }\n        case zdss_flush:\n            {\n                size_t const toFlushSize = zds->outEnd - zds->outStart;\n                size_t const flushedSize = ZSTD_limitCopy(op, (size_t)(oend-op), zds->outBuff + zds->outStart, toFlushSize);\n\n                op = op ? op + flushedSize : op;\n\n                zds->outStart += flushedSize;\n                if (flushedSize == toFlushSize) {  /* flush completed */\n                    zds->streamStage = zdss_read;\n                    if ( (zds->outBuffSize < zds->fParams.frameContentSize)\n                        && (zds->outStart + zds->fParams.blockSizeMax > zds->outBuffSize) ) {\n                        DEBUGLOG(5, \"restart filling outBuff from beginning (left:%i, needed:%u)\",\n                                (int)(zds->outBuffSize - zds->outStart),\n                                (U32)zds->fParams.blockSizeMax);\n                        zds->outStart = zds->outEnd = 0;\n                    }\n"
+        }
+      ]
+    },
+    "facebook/lib/zstd.h": {
+      "sha256": "17d279cd45a6881e87eb1801e08d2d29be200ff47811a1ff3168947cad2029bd",
+      "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/zstd.h",
+      "passages": [
+        {
+          "begin": 2501,
+          "end": 2519,
+          "sha256": "7cfd668c55d129feddaed9f2485ca17e760efa1255a14264521b5ff86e042024",
+          "text": "/* ZSTD_d_stableOutBuffer\n * Experimental parameter.\n * Default is 0 == disabled. Set to 1 to enable.\n *\n * Tells the decompressor that the ZSTD_outBuffer will ALWAYS be the same\n * between calls, except for the modifications that zstd makes to pos (the\n * caller must not modify pos). This is checked by the decompressor, and\n * decompression will fail if it ever changes. Therefore the ZSTD_outBuffer\n * MUST be large enough to fit the entire decompressed frame. This will be\n * checked when the frame content size is known. The data in the ZSTD_outBuffer\n * in the range [dst, dst + pos) MUST not be modified during decompression\n * or you will get data corruption.\n *\n * When this flag is enabled zstd won't allocate an output buffer, because\n * it can write directly to the ZSTD_outBuffer, but it will still allocate\n * an input buffer large enough to fit any compressed block. This will also\n * avoid the memcpy() from the internal output buffer to the ZSTD_outBuffer.\n * If you need to avoid the input buffer allocation use the buffer-less\n * streaming API.\n"
+        }
+      ]
+    },
+    "klauspost/zstd/history.go": {
+      "sha256": "b11b08f575e813e5529242ba236aaaeaa19f3a7c446645f19f37e4436da33529",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/history.go",
+      "passages": [
+        {
+          "begin": 89,
+          "end": 123,
+          "sha256": "f9448e30aa955c7bcb6662fd12742907cd15fe27f32158b1d71d41ce9003fbaa",
+          "text": "// ensureBlockRing makes room for the next block without moving history,\n// as the reference decoder does. b is a prefix of ring capped to one block\n// of space. When a block no longer fits, the data written so far becomes\n// ext and writing restarts at the front of ring. ext is trimmed so the\n// block space ahead of b never overlaps it; with ring sized to window plus\n// two blocks of space, b and ext together always hold a full window.\nfunc (h *history) ensureBlockRing() {\n\t// Room for the largest block plus the overrun of the fast copies.\n\tringBlockSpace := min(h.windowSize, maxCompressedBlockSize) + compressedBlockOverAlloc\n\tsize := h.windowSize + 2*ringBlockSpace\n\tpos := len(h.b)\n\tif cap(h.ring) < size || (pos > 0 && &h.b[0] != &h.ring[0]) {\n\t\t// No ring yet, or b no longer lives in it: start one, keeping up\n\t\t// to a window of what was decoded so far as the previous lap.\n\t\tkeep := min(pos, h.windowSize)\n\t\tif cap(h.ring) < size {\n\t\t\th.ring = make([]byte, size)\n\t\t}\n\t\th.ring = h.ring[:size]\n\t\tcopy(h.ring[size-keep:], h.b[pos-keep:])\n\t\th.extStart, h.extEnd = size-keep, size\n\t\tpos = 0\n\t} else if pos+ringBlockSpace > size {\n\t\t// Wrap: everything written this lap becomes the previous lap.\n\t\th.extStart, h.extEnd = 0, pos\n\t\tpos = 0\n\t}\n\th.ring = h.ring[:size]\n\tend := pos + ringBlockSpace\n\th.b = h.ring[:pos:end]\n\th.ext = nil\n\tif start := max(end, h.extStart); start < h.extEnd {\n\t\th.ext = h.ring[start:h.extEnd]\n\t}\n}\n"
+        }
+      ]
+    },
+    "klauspost/zstd/decoder.go": {
+      "sha256": "b6fb71ccbc644a0cf393552a1b9d34d25725087540a5644e0fb4d834d786cd0e",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/decoder.go",
+      "passages": [
+        {
+          "begin": 610,
+          "end": 630,
+          "sha256": "03b612d50d11a87122635fded2e379dec3ad63feab55bf8d9f9f0e95f469671d",
+          "text": "\t\td.current.err = d.frame.next(d.current.d)\n\t\tif d.current.err != nil {\n\t\t\treturn false\n\t\t}\n\t\td.frame.history.ensureBlockRing()\n\t\tif debugDecoder {\n\t\t\tprintln(\"History trimmed:\", len(d.frame.history.b), \"decoded already:\", d.syncStream.decodedFrame)\n\t\t}\n\t\thistBefore := len(d.frame.history.b)\n\t\td.frame.history.expireDict(d.syncStream.decodedFrame)\n\t\td.current.err = d.current.d.decodeBuf(&d.frame.history)\n\n\t\tif d.current.err != nil {\n\t\t\tprintln(\"error after:\", d.current.err)\n\t\t\treturn false\n\t\t}\n\t\tif debugDecoder {\n\t\t\tprintln(\"history after:\", len(d.frame.history.b))\n\t\t}\n\n\t\tb := d.frame.history.b[histBefore:]\n"
+        }
+      ]
+    }
+  }
+}

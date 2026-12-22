@@ -1,0 +1,55 @@
+{
+  "result": "rejected",
+  "manifests": {
+    "push": 81,
+    "contract": 43,
+    "cross": 83
+  },
+  "sources": {
+    "base_src": "241bd493b54fc6569820b19b596417d0230bb8d0",
+    "candidate_src": "76f1a5c6fd228cf74c419816a417b18281217f7a",
+    "changed_files": 4,
+    "base_blobs": 2468,
+    "candidate_blobs": 2470
+  },
+  "references": {
+    "archived_excerpts": 9,
+    "published_source_archive_verified": true
+  },
+  "original_and_supplement_slots": {
+    "qualified": 60,
+    "visits": 470,
+    "unique_image_sides": 1410,
+    "timed_frame_batches": 6726,
+    "preflights": 5849,
+    "busy_preflights": 4545
+  },
+  "candidate_over_base": 1.6841100322063205,
+  "paired_ci": [
+    1.6765260624944676,
+    1.6919391713636807
+  ],
+  "candidate_over_libzstd": 0.09916203079497045,
+  "controls_below_floor": [
+    {
+      "case": "dickens-full",
+      "group": "64k-control",
+      "ratio": 0.976503050993346
+    },
+    {
+      "case": "dickens-1m",
+      "group": "stable-control",
+      "ratio": 0.9794794372862587
+    },
+    {
+      "case": "ooffice-1m",
+      "group": "stable-control",
+      "ratio": 0.977735619650432
+    }
+  ],
+  "contracts": 86,
+  "contract_steps": 37086,
+  "cross_images": 9,
+  "native_live_replay": true,
+  "cross_live_replay": 9
+}

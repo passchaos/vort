@@ -1,0 +1,59 @@
+{
+  "base-x86-linux-musl": {
+    "sha256": "b80db8acb2890b7476019a23cab27411149d74cc2bea997cdbbea7ab7bd3fe92",
+    "original_gzip": "c3b02782c388ac8e8b008505eccf73f062fc5776769be87f1530ae8d74aaef01",
+    "gzip_header": "1f8b08000000000000ff"
+  },
+  "candidate-x86-linux-musl": {
+    "sha256": "6dfb8af94750bdf47a515a5a1859e73c07ead8f7038a2f8b7cd89dafd31dfe2d",
+    "original_gzip": "edf8887893c5bd2e15112b87126bd63d25219ffbcb80ac701f636bfdfde58265",
+    "gzip_header": "1f8b08000000000000ff",
+    "against": "base-x86-linux-musl",
+    "delta": "candidate-x86-linux-musl.delta"
+  },
+  "diag-x86-linux-musl": {
+    "sha256": "cafd59a9b802aa3a08114e11c7596562dd6d15e8e1ddca2e11c58b75092a34b2",
+    "original_gzip": "e1dddaa1867af9327e77d1d33052a13dc6e6cf4d7e2e90d96ee4971e25d6528f",
+    "gzip_header": "1f8b08000000000000ff",
+    "against": "candidate-x86-linux-musl",
+    "delta": "diag-x86-linux-musl.delta"
+  },
+  "base-aarch64-linux-musl": {
+    "sha256": "dac23848fc0ab57163f9871419a2fd5980a2d729f15e2a90c0667aad28c22dbf",
+    "original_gzip": "7fea2386987c5e427aac40b751a18d202dce8efb5a26b1634bd7ddaedcb69c50",
+    "gzip_header": "1f8b08000000000000ff"
+  },
+  "candidate-aarch64-linux-musl": {
+    "sha256": "9b96c429a652750e3bafbe50714b342fb392c7a96ccfb8a002a18e2ca80e03e2",
+    "original_gzip": "b18f20cb0cc592a3b05ce55571cc84d80c42214e708cf86004f7a9df95dcd14e",
+    "gzip_header": "1f8b08000000000000ff",
+    "against": "base-aarch64-linux-musl",
+    "delta": "candidate-aarch64-linux-musl.delta"
+  },
+  "diag-aarch64-linux-musl": {
+    "sha256": "d2fd5ace6563069e3133c143a178f575478d2a1bbb9bb9e73fe997a6798396d5",
+    "original_gzip": "4b6117ecd3e048c7e6fce861a6583549cd98bf5d8ee7a037ce13032c04630197",
+    "gzip_header": "1f8b08000000000000ff",
+    "against": "candidate-aarch64-linux-musl",
+    "delta": "diag-aarch64-linux-musl.delta"
+  },
+  "base-wasm32-wasi": {
+    "sha256": "2984aa2a522a30afbb173dd72e14f57a7de4110cda8f4bb6edd7a6ad41dd24d6",
+    "original_gzip": "bdf06031bea894bbb9e732db5abb9670f29b3c2dd17735cd3451a26da677a4b5",
+    "gzip_header": "1f8b08000000000000ff"
+  },
+  "candidate-wasm32-wasi": {
+    "sha256": "dfa4802ad52c1d022ee01a83b8c34592664ba9837e1f0fd743b686d59ea490af",
+    "original_gzip": "110c4addfc040a72df3f49c93c1b7e6fc7fb4212e5e3a3041936eca083a4ff67",
+    "gzip_header": "1f8b08000000000000ff",
+    "against": "base-wasm32-wasi",
+    "delta": "candidate-wasm32-wasi.delta"
+  },
+  "diag-wasm32-wasi": {
+    "sha256": "e7a91c1af0cd50e35e9e154e0cf923100cfbc78375be01a20a2e33cd94ee89bc",
+    "original_gzip": "768527b73ca788a741f90ef5d6cef60fd913cc07c04b0693bcef225d084a0195",
+    "gzip_header": "1f8b08000000000000ff",
+    "against": "candidate-wasm32-wasi",
+    "delta": "diag-wasm32-wasi.delta"
+  }
+}

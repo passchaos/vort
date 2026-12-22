@@ -1,0 +1,31 @@
+{
+  "deltas": {
+    "dickens-1m.zst": {
+      "against": "dickens-full.zst",
+      "delta": "dickens-1m.zst.delta"
+    },
+    "dickens-dict.zst": {
+      "against": "dickens-full.zst",
+      "delta": "dickens-dict.zst.delta"
+    },
+    "ooffice-1m.zst": {
+      "against": "ooffice-full.zst",
+      "delta": "ooffice-1m.zst.delta"
+    },
+    "ooffice-dict.zst": {
+      "against": "ooffice-full.zst",
+      "delta": "ooffice-dict.zst.delta"
+    }
+  },
+  "original_archive": "12d02310909eeeaa05575652f285a856ce9474ed5e774f1c0423e083224eddf3",
+  "original_members": {
+    "raw/dickens": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+    "raw/ooffice": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb",
+    "wire/dickens-1m.zst": "ee6499ac2cce996bab0b230ae9f966e76fe3ea50f52c70a683094a4118632b8e",
+    "wire/dickens-dict.zst": "4503ed4a5705f41f3a5b6e4afa1f7be82cbc9ac11a8bdb9241318bb012bc5848",
+    "wire/dickens-full.zst": "f3cb4f9b630de6b191b8df53f194217d7d648694d13a2c0927a730753cf33bda",
+    "wire/ooffice-1m.zst": "3b49d0f5778205b41672a0af767e84305b1ec5a294a207889502c04ba2257ebe",
+    "wire/ooffice-dict.zst": "ed73622db278cc19e42cb797226a3ab0ef0a3c0bc872f39de3a9dc7a35bc53a5",
+    "wire/ooffice-full.zst": "270eadcad7bd66ed46794099418f48417d1e230205fb68b2c9b3ecd9081cbd2f"
+  }
+}
