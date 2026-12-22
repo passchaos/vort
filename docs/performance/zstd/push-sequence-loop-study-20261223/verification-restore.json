@@ -1,0 +1,16 @@
+{
+  "status": "ok",
+  "layout": "isolated docs/performance/zstd with only the two published dependencies",
+  "default_result_sha256": "af5ec5910258caed73e74ca18aa0653f3ff1a1931c7ada78ab5bb2426603b4e2",
+  "restored_grouped_sha256_entries_verified": 154,
+  "derived_fixture_files": 28,
+  "elf_sha256": {
+    "loop/base.so": "de2dab77deaa2eae100f1e5f1394a64ce93eb67ed522844c1d82e4b86e3eca09",
+    "loop/candidate.so": "bbe0854a1dc440d4727ffc152bfe9348daccc9392f21f73de8bc6f40c041c480",
+    "cycle/base.so": "de2dab77deaa2eae100f1e5f1394a64ce93eb67ed522844c1d82e4b86e3eca09",
+    "cycle/candidate.so": "6f908849c814cfdf08be6c0f7ffd790f446568abb62b0b49daaf168707c4b6dd",
+    "cycle/libzstd.so": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+    "grouped/base/push.so": "dd46b3165bcdae54be6a1738eea71b1de7833d49a7a43b18c182c09178a8f679",
+    "grouped/candidate/push.so": "6909ddc225362fc7e44662984e0007167e160d7cae0c3909a61beaad7936e5cc"
+  }
+}

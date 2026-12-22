@@ -1,0 +1,494 @@
+{
+  "block": {
+    "rows": 16,
+    "visits": 64,
+    "samples": 192,
+    "declines": 16,
+    "gm_candidate_over_base": 0.9045017281975327,
+    "minimum_reduction_percent": 1.814177838149611,
+    "maximum_reduction_percent": 15.794650121484588
+  },
+  "cycles": [
+    {
+      "case": "dickens-full",
+      "role": "base",
+      "image_sha256": "de2dab77deaa2eae100f1e5f1394a64ce93eb67ed522844c1d82e4b86e3eca09",
+      "raw_samples": 21131,
+      "own_samples": 19479,
+      "throttles": 4224,
+      "unthrottles": 4224,
+      "lost_records": 0,
+      "top": [
+        {
+          "symbol": "zstd.NativeIncrementalFrameDecoder.rememberDirectOutput",
+          "samples": 4871,
+          "percent_own": 25.006417167205708
+        },
+        {
+          "symbol": "zstd.readStreamingModeSequence",
+          "samples": 3987,
+          "percent_own": 20.468196519328508
+        },
+        {
+          "symbol": "zstd.NativeIncrementalFrameDecoder.stepInternal",
+          "samples": 2899,
+          "percent_own": 14.882694183479645
+        },
+        {
+          "symbol": "zstd.HuffmanLiteralCursor.readSymbol",
+          "samples": 1732,
+          "percent_own": 8.89162688022999
+        },
+        {
+          "symbol": "zstd.copyMatchFromHistory",
+          "samples": 1614,
+          "percent_own": 8.285846296011089
+        }
+      ]
+    },
+    {
+      "case": "ooffice-full",
+      "role": "base",
+      "image_sha256": "de2dab77deaa2eae100f1e5f1394a64ce93eb67ed522844c1d82e4b86e3eca09",
+      "raw_samples": 23201,
+      "own_samples": 22162,
+      "throttles": 4638,
+      "unthrottles": 4638,
+      "lost_records": 0,
+      "top": [
+        {
+          "symbol": "zstd.NativeIncrementalFrameDecoder.rememberDirectOutput",
+          "samples": 12742,
+          "percent_own": 57.494810937641006
+        },
+        {
+          "symbol": "zstd.HuffmanLiteralCursor.readSymbol",
+          "samples": 2087,
+          "percent_own": 9.417020124537496
+        },
+        {
+          "symbol": "zstd.readStreamingModeSequence",
+          "samples": 1873,
+          "percent_own": 8.451403302950997
+        },
+        {
+          "symbol": "zstd.NativeIncrementalFrameDecoder.stepInternal",
+          "samples": 1602,
+          "percent_own": 7.228589477483982
+        },
+        {
+          "symbol": "zstd.copyLiteralsFromHuffmanState",
+          "samples": 807,
+          "percent_own": 3.6413681075715187
+        }
+      ]
+    },
+    {
+      "case": "mozilla-slice",
+      "role": "base",
+      "image_sha256": "de2dab77deaa2eae100f1e5f1394a64ce93eb67ed522844c1d82e4b86e3eca09",
+      "raw_samples": 9152,
+      "own_samples": 8487,
+      "throttles": 1830,
+      "unthrottles": 1830,
+      "lost_records": 0,
+      "top": [
+        {
+          "symbol": "zstd.NativeIncrementalFrameDecoder.rememberDirectOutput",
+          "samples": 7408,
+          "percent_own": 87.28643808177212
+        },
+        {
+          "symbol": "zstd.readStreamingModeSequence",
+          "samples": 278,
+          "percent_own": 3.275597973371038
+        },
+        {
+          "symbol": "zstd.NativeIncrementalFrameDecoder.stepInternal",
+          "samples": 236,
+          "percent_own": 2.7807234594085073
+        },
+        {
+          "symbol": "hash.xxhash.XxHash64.update__anon_2783",
+          "samples": 141,
+          "percent_own": 1.6613644397313538
+        },
+        {
+          "symbol": "zstd.copyMatchFromHistory",
+          "samples": 128,
+          "percent_own": 1.5081889949334275
+        }
+      ]
+    },
+    {
+      "case": "mr-slice",
+      "role": "base",
+      "image_sha256": "de2dab77deaa2eae100f1e5f1394a64ce93eb67ed522844c1d82e4b86e3eca09",
+      "raw_samples": 11553,
+      "own_samples": 10618,
+      "throttles": 2308,
+      "unthrottles": 2307,
+      "lost_records": 0,
+      "top": [
+        {
+          "symbol": "zstd.NativeIncrementalFrameDecoder.rememberDirectOutput",
+          "samples": 2524,
+          "percent_own": 23.77095498210586
+        },
+        {
+          "symbol": "zstd.readStreamingModeSequence",
+          "samples": 2132,
+          "percent_own": 20.079110943680543
+        },
+        {
+          "symbol": "zstd.NativeIncrementalFrameDecoder.stepInternal",
+          "samples": 1528,
+          "percent_own": 14.390657374270107
+        },
+        {
+          "symbol": "zstd.HuffmanLiteralCursor.readSymbol",
+          "samples": 1085,
+          "percent_own": 10.21849689207007
+        },
+        {
+          "symbol": "zstd.copyMatchFromHistory",
+          "samples": 795,
+          "percent_own": 7.487285741194198
+        }
+      ]
+    },
+    {
+      "case": "dickens-full",
+      "role": "candidate",
+      "image_sha256": "6f908849c814cfdf08be6c0f7ffd790f446568abb62b0b49daaf168707c4b6dd",
+      "raw_samples": 11515,
+      "own_samples": 9734,
+      "throttles": 2302,
+      "unthrottles": 2302,
+      "lost_records": 0,
+      "top": [
+        {
+          "symbol": "zstd.readStreamingModeSequence",
+          "samples": 2701,
+          "percent_own": 27.748099445243476
+        },
+        {
+          "symbol": "zstd.NativeIncrementalFrameDecoder.stepInternal",
+          "samples": 2076,
+          "percent_own": 21.327306348880214
+        },
+        {
+          "symbol": "zstd.HuffmanLiteralCursor.readSymbol",
+          "samples": 1272,
+          "percent_own": 13.067598109718512
+        },
+        {
+          "symbol": "zstd.parsedCompressedBlockDecodedSize",
+          "samples": 831,
+          "percent_own": 8.537086500924595
+        },
+        {
+          "symbol": "hash.xxhash.XxHash64.update__anon_2782",
+          "samples": 795,
+          "percent_own": 8.16724881857407
+        }
+      ]
+    },
+    {
+      "case": "ooffice-full",
+      "role": "candidate",
+      "image_sha256": "6f908849c814cfdf08be6c0f7ffd790f446568abb62b0b49daaf168707c4b6dd",
+      "raw_samples": 13883,
+      "own_samples": 11887,
+      "throttles": 2773,
+      "unthrottles": 2772,
+      "lost_records": 0,
+      "top": [
+        {
+          "symbol": "zstd.readStreamingModeSequence",
+          "samples": 2644,
+          "percent_own": 22.2427862370657
+        },
+        {
+          "symbol": "zstd.HuffmanLiteralCursor.readSymbol",
+          "samples": 2547,
+          "percent_own": 21.426768738958526
+        },
+        {
+          "symbol": "zstd.NativeIncrementalFrameDecoder.stepInternal",
+          "samples": 1972,
+          "percent_own": 16.589551611003618
+        },
+        {
+          "symbol": "zstd.copyLiteralsFromHuffmanState",
+          "samples": 1123,
+          "percent_own": 9.44729536468411
+        },
+        {
+          "symbol": "zstd.parsedCompressedBlockDecodedSize",
+          "samples": 855,
+          "percent_own": 7.192731555480777
+        }
+      ]
+    },
+    {
+      "case": "mozilla-slice",
+      "role": "candidate",
+      "image_sha256": "6f908849c814cfdf08be6c0f7ffd790f446568abb62b0b49daaf168707c4b6dd",
+      "raw_samples": 1361,
+      "own_samples": 802,
+      "throttles": 271,
+      "unthrottles": 271,
+      "lost_records": 0,
+      "top": [
+        {
+          "symbol": "zstd.readStreamingModeSequence",
+          "samples": 229,
+          "percent_own": 28.55361596009975
+        },
+        {
+          "symbol": "zstd.NativeIncrementalFrameDecoder.stepInternal",
+          "samples": 171,
+          "percent_own": 21.321695760598505
+        },
+        {
+          "symbol": "hash.xxhash.XxHash64.update__anon_2782",
+          "samples": 126,
+          "percent_own": 15.71072319201995
+        },
+        {
+          "symbol": "zstd.readModeSequence",
+          "samples": 87,
+          "percent_own": 10.84788029925187
+        },
+        {
+          "symbol": "zstd.parsedCompressedBlockDecodedSize",
+          "samples": 69,
+          "percent_own": 8.603491271820449
+        }
+      ]
+    },
+    {
+      "case": "mr-slice",
+      "role": "candidate",
+      "image_sha256": "6f908849c814cfdf08be6c0f7ffd790f446568abb62b0b49daaf168707c4b6dd",
+      "raw_samples": 6435,
+      "own_samples": 5461,
+      "throttles": 1286,
+      "unthrottles": 1285,
+      "lost_records": 0,
+      "top": [
+        {
+          "symbol": "zstd.readStreamingModeSequence",
+          "samples": 1423,
+          "percent_own": 26.05749862662516
+        },
+        {
+          "symbol": "zstd.NativeIncrementalFrameDecoder.stepInternal",
+          "samples": 1075,
+          "percent_own": 19.68503937007874
+        },
+        {
+          "symbol": "zstd.HuffmanLiteralCursor.readSymbol",
+          "samples": 715,
+          "percent_own": 13.09284013916865
+        },
+        {
+          "symbol": "zstd.NativeIncrementalFrameDecoder.copyOwnedHistoryMatch",
+          "samples": 404,
+          "percent_own": 7.397912470243545
+        },
+        {
+          "symbol": "hash.xxhash.XxHash64.update__anon_2782",
+          "samples": 398,
+          "percent_own": 7.2880424830617105
+        }
+      ]
+    },
+    {
+      "case": "dickens-full",
+      "role": "ref",
+      "image_sha256": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+      "raw_samples": 1478,
+      "own_samples": 966,
+      "throttles": 295,
+      "unthrottles": 294,
+      "lost_records": 0,
+      "top": [
+        {
+          "symbol": "ZSTD_decompressSequences_bmi2.constprop.0",
+          "samples": 757,
+          "percent_own": 78.36438923395445
+        },
+        {
+          "symbol": "_HUF_decompress4X2_usingDTable_internal_fast_asm_loop",
+          "samples": 72,
+          "percent_own": 7.453416149068323
+        },
+        {
+          "symbol": "ZSTD_XXH64_update",
+          "samples": 46,
+          "percent_own": 4.761904761904762
+        },
+        {
+          "symbol": "ZSTD_buildFSETable_body_bmi2.constprop.0",
+          "samples": 43,
+          "percent_own": 4.451345755693581
+        },
+        {
+          "symbol": "HUF_decompress4X2_usingDTable_internal_fast",
+          "samples": 12,
+          "percent_own": 1.2422360248447204
+        }
+      ]
+    },
+    {
+      "case": "ooffice-full",
+      "role": "ref",
+      "image_sha256": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+      "raw_samples": 2105,
+      "own_samples": 1404,
+      "throttles": 420,
+      "unthrottles": 419,
+      "lost_records": 0,
+      "top": [
+        {
+          "symbol": "ZSTD_decompressSequences_bmi2.constprop.0",
+          "samples": 960,
+          "percent_own": 68.37606837606837
+        },
+        {
+          "symbol": "HUF_decompress4X1_usingDTable_internal_fast_asm_loop",
+          "samples": 266,
+          "percent_own": 18.945868945868945
+        },
+        {
+          "symbol": "ZSTD_XXH64_update",
+          "samples": 78,
+          "percent_own": 5.555555555555555
+        },
+        {
+          "symbol": "ZSTD_buildFSETable_body_bmi2.constprop.0",
+          "samples": 37,
+          "percent_own": 2.635327635327635
+        },
+        {
+          "symbol": "HUF_readDTableX1_wksp",
+          "samples": 19,
+          "percent_own": 1.3532763532763532
+        }
+      ]
+    },
+    {
+      "case": "mozilla-slice",
+      "role": "ref",
+      "image_sha256": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+      "raw_samples": 592,
+      "own_samples": 246,
+      "throttles": 118,
+      "unthrottles": 118,
+      "lost_records": 0,
+      "top": [
+        {
+          "symbol": "ZSTD_decompressSequences_bmi2.constprop.0",
+          "samples": 169,
+          "percent_own": 68.69918699186992
+        },
+        {
+          "symbol": "ZSTD_XXH64_update",
+          "samples": 51,
+          "percent_own": 20.73170731707317
+        },
+        {
+          "symbol": "ZSTD_buildFSETable_body_bmi2.constprop.0",
+          "samples": 15,
+          "percent_own": 6.097560975609756
+        },
+        {
+          "symbol": "FSE_readNCount_body_default",
+          "samples": 6,
+          "percent_own": 2.4390243902439024
+        },
+        {
+          "symbol": "ZSTD_decodeSeqHeaders",
+          "samples": 1,
+          "percent_own": 0.4065040650406504
+        }
+      ]
+    },
+    {
+      "case": "mr-slice",
+      "role": "ref",
+      "image_sha256": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+      "raw_samples": 1180,
+      "own_samples": 840,
+      "throttles": 236,
+      "unthrottles": 236,
+      "lost_records": 0,
+      "top": [
+        {
+          "symbol": "ZSTD_decompressSequences_bmi2.constprop.0",
+          "samples": 634,
+          "percent_own": 75.47619047619048
+        },
+        {
+          "symbol": "ZSTD_XXH64_update",
+          "samples": 70,
+          "percent_own": 8.333333333333334
+        },
+        {
+          "symbol": "_HUF_decompress4X2_usingDTable_internal_fast_asm_loop",
+          "samples": 65,
+          "percent_own": 7.738095238095238
+        },
+        {
+          "symbol": "HUF_decompress4X2_usingDTable_internal_fast",
+          "samples": 27,
+          "percent_own": 3.2142857142857144
+        },
+        {
+          "symbol": "ZSTD_buildFSETable_body_bmi2.constprop.0",
+          "samples": 18,
+          "percent_own": 2.142857142857143
+        }
+      ]
+    }
+  ],
+  "grouped": {
+    "rows": 15,
+    "pmu_visits": 60,
+    "diagnostic_decodes": 36,
+    "real_owned_gm_candidate_over_base": 1.0023881613693963,
+    "contracts": {
+      "cases": 80,
+      "steps": 33937,
+      "allocation_events": 1612,
+      "stack": {
+        "base": [
+          237360,
+          237360,
+          237360
+        ],
+        "candidate": [
+          237648,
+          237648,
+          237648
+        ]
+      }
+    }
+  },
+  "source_trees": {
+    "block-loop": {
+      "base_tree": "241bd493b54fc6569820b19b596417d0230bb8d0",
+      "derived_candidate_src_tree": "7c527215c3db8b0518fc213667c3819915cbac3a",
+      "baseline_zstd_zig": "d142ed63b0fd3ae807a55799118fdf558e9b523742bf1c63d14d11c591152045",
+      "candidate_zstd_zig": "e84a3ef19e8973cf91ebd94148086745fa0105f9ee38e9093c8ef93200fdd85d"
+    },
+    "grouped": {
+      "base_tree": "9df3651e12b18d9775d9a8f3856b2f357ca1a5c9",
+      "derived_candidate_src_tree": "e3306916e068715026dd58a435ff5303363de476",
+      "baseline_zstd_zig": "1406d54385d1295bd9b922c962271055d4469f7687747fe80427876e000574ef",
+      "candidate_zstd_zig": "65417f7f59bc7d14f35ee8ae56e4513fae0d614b93f0caaec319666f59929adf"
+    }
+  }
+}

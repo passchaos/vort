@@ -1,0 +1,59 @@
+# Public Zstd push sequence-loop studies, 2026-12-23
+
+Keeping compressed-sequence output inside one block loop reduced **retired instructions in all 16 tested conditions**. The candidate/base geometric mean was **0.90450** (9.55% fewer instructions). A separate experiment grouping FSE reads achieved over 99.8% coverage on each of six real owned-history inputs, but increased their geometric-mean instruction count by **0.239%**. Neither instruction result establishes throughput. [Block-loop rows](block-loop.csv) · [Grouped-reader rows](grouped.csv)
+
+## Independent block-output loop
+
+Starting from `273cc7a4f2e99630d2b5badda60684e8ca07103d`, the patch moves compressed-sequence execution into `writeBlockSequences`. On entry the helper reserves the current output slice's history space and acquires the block's literal section and sequence state. It keeps a block-relative written position while emitting pending literals and matches and returns when the output slice fills or the block completes. This removes repeated dispatch through the outer frame state machine between sequence phases. The exact measured patch is `dff1e29012b324ea5d8049789bbe1254dfd5cc29f2c07ec374a9e8f9398dcd07`. [Independent patch](block-loop.patch.gz)
+
+| Public incremental push condition | Baseline instructions/frame | Candidate instructions/frame | Change |
+|---|---:|---:|---:|
+| Dickens 1 MiB, warm owned, 4 KiB input/output | 153,390,754 | 134,981,964 | −12.00% |
+| Dickens full, warm owned, 4 KiB input/output | 1,536,489,661 | 1,355,543,579 | −11.78% |
+| ooffice 1 MiB, warm owned, 4 KiB input/output | 235,627,329 | 221,856,080 | −5.84% |
+| ooffice full, warm owned, 4 KiB input/output | 1,535,341,876 | 1,456,722,065 | −5.12% |
+
+Across all rows the smallest decrease was 1.81% on the Mozilla slice with 16 KiB input and 4 KiB output. The largest was 15.79% on full Dickens with 64 KiB input/output. The 16 rows include owned, caller-bound history, stable output, cold/warm calls and asymmetric input/output. The public decoder used one host thread with Zig 0.16.0 ReleaseFast and skylake+pku+sgx on the i7-10700K. On CPU 3 the external C runner gated user instructions around complete public push decoding, including reset/step/finish. Allocation/setup, memory queries and complete guarded output checks were outside the counted span. There were two opposite implementation orders and 64 implementation visits, three frames per visit. The row statistic is the ratio of the median of six candidate counts to the median of six baseline counts. For each row the six baseline and six candidate samples passed full input/output checks, matched the per-round byte/step/memory fingerprint and had fully scheduled counters. This study contains the standalone patch on the original base. The separate `d282c8fd` integration, its release tests and its clocks are outside these observations. [All 192 samples and row reconstruction](verify.py)
+
+## Where the sampled cycles landed
+
+CPU 1 sampled the ordinary warm owned push path on four original wires, comparing **the original 273cc7a4 ELF**, **the ring plus preflight-table-reuse 028c2493 ELF**, and **pinned Facebook libzstd 1.6.0**. These twelve captures preceded the standalone output-loop PMU. Each cell below is the most frequently sampled leaf in that column's own decoder DSO, as a percentage of samples attributed to that DSO. The Go decoder supplies source context only.
+
+| Wire | Vort 273cc7a4 | Vort 028c2493 | libzstd 1.6.0 |
+|---|---|---|---|
+| Dickens full | rememberDirectOutput 25.0% | readStreamingModeSequence 27.7% | ZSTD_decompressSequences_bmi2 78.4% |
+| ooffice full | rememberDirectOutput 57.5% | readStreamingModeSequence 22.2% | ZSTD_decompressSequences_bmi2 68.4% |
+| Mozilla slice | rememberDirectOutput 87.3% | readStreamingModeSequence 28.6% | ZSTD_decompressSequences_bmi2 68.7% |
+| mr slice | rememberDirectOutput 23.8% | readStreamingModeSequence 26.1% | ZSTD_decompressSequences_bmi2 75.5% |
+
+The captures used `cycles:u` at period 200,003. Each role passed exact output, input preservation, guards, and byte-count checks. All twelve captures encountered sampling throttles (20,701 throttle records in total); no lost-event or lost-sample record appeared. The verifier cross-checks all 103,586 sampled instruction addresses in the raw perf files against the exported addresses, recomputes DSO and leaf counts, and resolves the Vort IPs against the retained ELF debug information. Full process/sample counts and top-five own-DSO leaves are in results.json. These profiles do not estimate whole-frame cycle counts, absolute per-function cost, or a speed ratio between implementations. [Profile results](results.json)
+
+## Grouped FSE reads in the existing push loop
+
+This experiment starts from `028c24930ed9f8a97dc72ae27889fb20c5d37748`. Its step-local validated table views enable a speculative resident read for nonterminal sequences, keeping the original checked reader for tails, unbound tables and error replay. This is a different change on a different baseline. The patch SHA-256 is `8727168c92f5510a6167bd797a5a6dc674ebf8ebeeefec7f6fcc72bfbc50c55c`. [Grouped-reader patch](grouped.patch.gz)
+
+CPU 2 measured 60 implementation visits and 15 distinct conditions through uninstrumented public push ELFs. In the six real owned 4 KiB rows, Dickens 1 MiB/full changed −0.332%/−0.444%, and ooffice 1 MiB/full changed +0.354%/+0.912%. The two dictionary rows increased by 0.357%/0.593%. On Dickens 1 MiB, 118,114 of 118,163 sequences hit the grouped path. On full ooffice, 468,751 of 469,266 hit it. Separate diagnostic runs checked each successful fast sequence and state against the scalar reader. Zero-sequence and RLE controls exercised fallbacks. The two-pattern stack probe on three real operations measured 237,360 B for the baseline and 237,648 B for the candidate. The fixed public decoder size was 21,344 B in both builds, and all 80 public contract transcripts matched, covering 33,937 steps and 1,612 allocation events. The private direct differential exercised 288,000 calls, including 288 speculative errors that required replay and 90 overly wide groups. Moving and erasing the previous decoder location after each public step reproduced 65,536 bytes in 3,528 steps on both versions. These results do not warrant promoting the grouped reader on its own. [Grouped-reader results](grouped.csv)
+
+## Source precedents
+
+Facebook zstd 1.6.0, commit `01b7154f1172432f8abe9b3bb9909e14a1176b7d`, implements `ZSTD_decompressSequences_body` in lib/decompress/zstd_decompress_block.c:1712–1770. Its regular loop decodes one sequence at line 1757, executes it at 1758, checks the result and advances the output pointer at 1766. The ownership of the complete sequence iteration by the block routine motivated the output-loop experiment. [Pinned C implementation](https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress_block.c#L1712-L1770)
+
+klauspost/compress v1.21.0, commit `b2f84ef9461aa8e944dfe8c6a9d6494a419de451`, illustrates a second organization in zstd/seqdec_generic.go. The generic `decode` method at line 18 iterates the caller's sequence array at line 36. Its `executeSimple` method at line 165 iterates that array at line 182 to execute it. These references describe the generic source path; the study did not run a Go benchmark or assume that this file selects the optimized amd64 path. The existing source archive supplies both upstream files, versions and licenses. [Pinned Go decode](https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/seqdec_generic.go#L18-L36) · [Pinned Go execute](https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/seqdec_generic.go#L165-L182) · [Published reference study](../reference-implementation-study-20261222/README.md)
+
+## Exact identities and object reuse
+
+| Study | Baseline ELF SHA-256 | Candidate/reference ELF SHA-256 |
+|---|---|---|
+| Block-loop PMU, single-factor patch | `de2dab77deaa2eae100f1e5f1394a64ce93eb67ed522844c1d82e4b86e3eca09` | `bbe0854a1dc440d4727ffc152bfe9348daccc9392f21f73de8bc6f40c041c480` |
+| Own-DSO cycles, 273cc7a4 → 028c2493 | same `de2dab77…` ELF | `6f908849c814cfdf08be6c0f7ffd790f446568abb62b0b49daaf168707c4b6dd` and libzstd `c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e` |
+| Grouped PMU, 028c2493 → private patch | `dd46b3165bcdae54be6a1738eea71b1de7833d49a7a43b18c182c09178a8f679` | `6909ddc225362fc7e44662984e0007167e160d7cae0c3909a61beaad7936e5cc` |
+
+The cycle candidate and grouped baseline share source revision 028c2493 but have different ELF hashes. Both PMU studies used the same external instruction runner `f31dee24cd0f7f3a75ed242fbc8672746fd961517edc4341f1cf2a994db725fd`. The profile child used `cd42220f26dc28e2a9c2ccd85e2b35109acffef0c6f645d51efd72a221e5a072`. The verifier derives the standalone candidate src subtree `7c527215c3db8b0518fc213667c3819915cbac3a` and grouped candidate src subtree `e3306916e068715026dd58a435ff5303363de476` by applying the patches and recomputing Git tree objects. These are derived tree identities for private snapshots.
+
+The independent block-loop comparator linked two separately produced HUF objects with different whole-object hashes. All three SHF_ALLOC sections match byte-for-byte and in type, flags, alignment and size: .text 5,929 B (`739be95244d1…`), .vort_zstd_huffman_wide_x2 5,874 B and .eh_frame 416 B. The 2, 2 and 8 runtime relocation entries for these sections match in raw bytes and resolved target-symbol, addend and offset semantics. All 13 definitions in allocated sections match in location/size/binding, and all external names match. Two local anonymous function suffixes differ (1718/1719 and 1759/1760). The non-allocated .rela.debug_info and .rela.debug_line tables differ. The separately built grouped ReleaseFast HUF object has the same three loaded sections and runtime relocations, with no local symbol renaming relative to the block-loop baseline HUF object. The comparison is rerun on the three recovered original object files. [Block HUF audit](huffman-objects.json) · [Grouped HUF audit](huffman-grouped.json)
+
+## Offline verification and restoration
+
+`python3 -B verify.py` uses the three local compressed archives and the two published sibling packages to reconstruct source identities, original ELF bytes, all 13 wire/plain pairs and raw measurements. It checks the row order, guard/byte/status/resource invariants, fully scheduled PMU counts, the original profiler outputs and the two independent sets of statistics. It compares its results with the committed JSON and CSV. The source lists verify the identity of unchanged blobs without vendoring an entire checkout. No benchmark or build runs. Python 3, zstd, patch and GNU nm/addr2line are required. [Published history fixtures and shared objects](../push-owned-history-screen-20261222/README.md) · [Published source snapshots](../reference-implementation-study-20261222/README.md)
+
+`python3 -B verify.py --restore /absolute/empty/directory` also materializes the exact measured libraries, runners, patches' changed source views, verified plain/wire/dictionary bytes, human-readable hot-function assembly, raw perf files and their original exports. Historical producer scripts in the reconstructed records include their original host paths; archive verification and restoration need only the published dependencies. Use `--siblings /absolute/path/to/docs/performance/zstd` for a package stored outside the repository. The grouped directory's original 154-file checksum list is checked in full, including reconstruction of its original images.tar.gz wrapper from the recovered libraries. The storage manifest resolves each byte identity to either a local literal, a checked binary delta or a byte-identical member of a pinned sibling archive. [Storage map](storage.json)

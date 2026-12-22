@@ -1,0 +1,40 @@
+{
+  "status": "ok",
+  "original_grouped_files_verified": 154,
+  "block": {
+    "rows": 16,
+    "visits": 64,
+    "samples": 192,
+    "declines": 16,
+    "gm_candidate_over_base": 0.9045017281975327,
+    "minimum_reduction_percent": 1.814177838149611,
+    "maximum_reduction_percent": 15.794650121484588
+  },
+  "cycle_profiles": 12,
+  "cycle_sample_records": 103586,
+  "grouped": {
+    "rows": 15,
+    "pmu_visits": 60,
+    "diagnostic_decodes": 36,
+    "real_owned_gm_candidate_over_base": 1.0023881613693963,
+    "contracts": {
+      "cases": 80,
+      "steps": 33937,
+      "allocation_events": 1612,
+      "stack": {
+        "base": [
+          237360,
+          237360,
+          237360
+        ],
+        "candidate": [
+          237648,
+          237648,
+          237648
+        ]
+      }
+    }
+  },
+  "wire_sets": 13,
+  "assets": 238
+}
