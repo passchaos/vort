@@ -2,6 +2,8 @@
 const std = @import("std");
 const core = @import("../../../core.zig");
 const block_limit = @import("../../frame/block_limit.zig");
+const literal_copy = @import("../../literals/copy.zig");
+const short_copy_shape = @import("short_copy_shape.zig");
 const match_copy = @import("../../sequence/match_copy.zig");
 const output_history = @import("../output_history.zig");
 const source_input = @import("../input.zig");
@@ -71,7 +73,19 @@ noinline fn driveWholePage(
     ceiling: usize,
 ) Error!usize {
     var whole = initial;
-    const written = try driveSequences(self, &whole, mode, block, ceiling);
+    const source = self.prepared.literals.header_range.source;
+    // validateHistory bounds the retained frame history by initial_frame_decoded.
+    // Before the first output byte, a dictionary-free match can only use this block.
+    const written = if (mode == .staging and self.initial_frame_decoded == 0 and
+        self.dictionary_history.len == 0 and self.literals == .huffman and
+        !source.allowsBlockReads() and source.residentBacking() == null and
+        short_copy_shape.prefer(whole.tables.literal, whole.tables.match, whole.remaining_count))
+        if (self.literals.huffman.borrowDecodedSegment()) |first|
+            try driveStagedSegments(self, &whole, first, ceiling)
+        else
+            try driveSequences(self, &whole, mode, block, ceiling)
+    else
+        try driveSequences(self, &whole, mode, block, ceiling);
     whole.publish(cursor);
     return written;
 }
@@ -84,7 +98,11 @@ inline fn driveSequences(
     ceiling: usize,
 ) Error!usize {
     if (mode == .wrapping) return driveWrapped(self, cursor, block, ceiling);
-    var written: usize = 0;
+    return driveSequencesAt(self, cursor, mode, ceiling, 0);
+}
+
+inline fn driveSequencesAt(self: anytype, cursor: anytype, comptime mode: output_history.Mode, ceiling: usize, start: usize) Error!usize {
+    var written = start;
     var remaining_literals = self.literals.remaining();
     while (cursor.remaining_count != 0) {
         const sequence = try cursor.nextNonEmpty();
@@ -107,6 +125,76 @@ inline fn driveSequences(
             try copyLinearMatch(self, &written, sequence.match_offset, sequence.match_len);
     }
     return written;
+}
+
+/// Entropy pages are already resident. Keep the materialized literals, their
+/// local position and the staged output cursor live for a complete segment.
+noinline fn driveStagedSegments(self: anytype, cursor: anytype, first: []const u8, ceiling: usize) Error!usize {
+    const huf = &self.literals.huffman;
+    var segment = first;
+    var written: usize = 0;
+    while (true) {
+        var used: usize = 0;
+        while (cursor.remaining_count != 0) {
+            const sequence = try cursor.nextNonEmpty();
+            const ll = sequence.literal_len;
+            const ml = sequence.match_len;
+            const distance = sequence.match_offset;
+            const available = segment.len - used;
+            const room = ceiling - written;
+
+            // These two 16-byte copies stay wholly within the initialized
+            // literal segment and private output. The next operation replaces
+            // any speculative bytes before block publication.
+            if (available > 16 and room >= 32 and ll <= 16 and ml <= 16 and
+                distance >= 16 and distance <= written + ll)
+            {
+                literal_copy.appendUpTo16Wildcopy16(self.staging, &written, segment, &used, ll);
+                match_copy.appendForwardWildcopy16Once(self.staging, &written, written - distance, ml);
+                continue;
+            }
+            if (ll > huf.remaining() - used) return error.CorruptFrame;
+            const length = std.math.add(usize, ll, ml) catch return error.IntegerOverflow;
+            if (length > room) {
+                self.written = written;
+                try validateGrowth(self, length);
+                return error.OutputTooSmall;
+            }
+            if (ll < available) {
+                @memcpy(self.staging[written..][0..ll], segment[used..][0..ll]);
+                written += ll;
+                used += ll;
+                try copyStagedMatch(self, &written, distance, ml);
+                continue;
+            }
+
+            // A checked copy may initialize later source segments. Complete
+            // the current segment at the original literal boundary, before
+            // validating or executing this pending match.
+            @memcpy(self.staging[written..][0..available], segment[used..]);
+            written += available;
+            try huf.finishBorrowedSegment();
+            if (ll > available) {
+                try copyFreshLiterals(self, written, ll - available);
+                written += ll - available;
+            }
+            try copyStagedMatch(self, &written, distance, ml);
+            if (cursor.remaining_count == 0) return written;
+            segment = huf.borrowDecodedSegment() orelse
+                return driveSequencesAt(self, cursor, .staging, ceiling, written);
+            break;
+        } else {
+            // The checked tail validates its entire growth before one more
+            // source call. Preserve that precedence while consuming the
+            // uncommitted suffix of a materialized segment.
+            self.written = written;
+            try validateGrowth(self, huf.remaining() - used);
+            @memcpy(self.staging[written..][0 .. segment.len - used], segment[used..]);
+            written += segment.len - used;
+            try huf.finishBorrowedSegment();
+            return written;
+        }
+    }
 }
 
 inline fn driveWrapped(self: anytype, cursor: anytype, block: output_history.Block, ceiling: usize) Error!usize {

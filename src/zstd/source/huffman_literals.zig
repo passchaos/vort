@@ -40,6 +40,26 @@ pub fn Cursor(comptime Codec: type) type {
             return self.regenerated_size - self.decoded;
         }
 
+        /// Materialize the unread, fully resident part of this segment in disjoint
+        /// caller-page slack. The live source reader and decoded count stay unchanged.
+        pub fn borrowDecodedSegment(self: *Self) ?[]const u8 {
+            if (!@hasDecl(Codec, "decodeSegmentSuffix")) return null;
+            if (self.finished or self.reader.page_start != 0 or
+                self.reader.page_len != self.reader.range_len) return null;
+            const needed = self.segment_end - self.decoded;
+            if (needed < 32 or self.reader.page.len - self.reader.page_len < needed) return null;
+            const output = self.reader.page[self.reader.page_len..][0..needed];
+            Codec.decodeSegmentSuffix(&self.reader, self.table, output) catch return null;
+            return output;
+        }
+
+        /// All symbols of the borrowed segment have now been logically consumed.
+        pub fn finishBorrowedSegment(self: *Self) Error!void {
+            self.decoded = self.segment_end;
+            self.reader.remaining_bits = 0;
+            try self.advanceCompletedStreams();
+        }
+
         pub fn isFinished(self: Self) bool {
             return self.finished;
         }

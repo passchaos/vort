@@ -2056,6 +2056,18 @@ const SourceHuffmanTable = struct {
 const SourceHuffmanCodec = struct {
     pub const Table = SourceHuffmanTable;
 
+    pub noinline fn decodeSegmentSuffix(original: *const source_reverse_bit_reader.Reader, table: *const Table, output: []u8) source_reverse_bit_reader.Error!void {
+        // Admission guarantees every requested bit belongs to the initialized
+        // page prefix. Only the private cursor advances during speculation.
+        var reader = original.*;
+        std.debug.assert(reader.page_start == 0 and reader.page_len == reader.range_len);
+        reader.page = reader.page[0..reader.page_len];
+        var decoded: usize = 0;
+        try @call(.always_inline, copySymbols, .{ &reader, table, output, &decoded });
+        std.debug.assert(decoded == output.len);
+        try reader.expectEnd();
+    }
+
     pub fn decodeResident(
         streams: source_literals.Streams,
         table: *const Table,
@@ -52102,4 +52114,16 @@ test "zstd fast adaptive gate classifies repetitive text" {
     const decoded = try decodeNativeFrameAlloc(std.testing.allocator, result.frame);
     defer std.testing.allocator.free(decoded);
     try std.testing.expectEqualSlices(u8, payload, decoded);
+}
+
+test "Zstd short copy shape cutoffs cover exactly the legal length code ranges" {
+    _ = @import("zstd/source/compressed_block/short_copy_shape.zig");
+    for (ll_base, ll_bits) |base, bits| {
+        const maximum = base + (@as(usize, 1) << @intCast(bits)) - 1;
+        try std.testing.expectEqual(maximum <= 16, base < 16);
+    }
+    for (ml_base, ml_bits) |base, bits| {
+        const maximum = base + (@as(usize, 1) << @intCast(bits)) - 1;
+        try std.testing.expectEqual(maximum <= 16, base <= 16);
+    }
 }
