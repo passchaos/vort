@@ -1,0 +1,15 @@
+{
+  "registered_ns": 1797966590839505222,
+  "plan_sha256": "d4a5268dc6ba2af8477584bd508731fa57aea364d814f97fefd114d452571b09",
+  "resamples": 10000,
+  "seed": 616231,
+  "row_seeds": "616231 + row in main; 616231 + 1000000 + row in confirm",
+  "eight_row_seed": 626231,
+  "within_row": "resample six complete triplets with replacement; reuse sampled indices for all three ratios",
+  "main_aggregate": "equal geometric weight for eight row means, samples independent per row in fixed row order, using the same triplets for all three ratios in each draw",
+  "range_indices": [
+    249,
+    9749
+  ],
+  "confirmation": "six separate balanced triplets on main rows below 0.98, use distinct phase rotation and larger batches. Report independently for triggered rows without selection-mixing into the main eight-row CI."
+}

@@ -1,0 +1,197 @@
+{
+  "schema": "vort.zstd.whole-artifact-identity.v1",
+  "images": {
+    "whole": {
+      "sha256": "4a7cb3f55d1811df2e60ea0d9b525b70c49947b2e7cf03ef79f8b41fe214af46",
+      "bytes": 17088
+    },
+    "base.so": {
+      "sha256": "90d86125a34c344b65550ee06096e99e907eb92b0016d65f3294af2e66483729",
+      "bytes": 3558712
+    },
+    "candidate.so": {
+      "sha256": "bd4932a6be72442e3111b4e54fa1632ddcd5013a716363d8dbf4f6b044dcc8e2",
+      "bytes": 3560664
+    },
+    "libzstd.so.1.6.0": {
+      "sha256": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+      "bytes": 896992
+    }
+  },
+  "scope": "frozen retained whole frame decode",
+  "source": {
+    "base": {
+      "revision": "273cc7a4f2e99630d2b5badda60684e8ca07103d",
+      "src_tree": "241bd493b54fc6569820b19b596417d0230bb8d0",
+      "directory": "/tmp/vort-push-ring-tables-jg69tCoH/base-tree/src",
+      "file_count": 2468,
+      "zstd_zig_sha256": "d142ed63b0fd3ae807a55799118fdf558e9b523742bf1c63d14d11c591152045"
+    },
+    "candidate": {
+      "revision": "cafdc3585b9703af5aac69b9e9b5d36b9b5a5159",
+      "src_tree": "b7023b78af9de92e81ab5cae85c7281f5ffb9e75",
+      "directory": "/home/passchaos/project-z/vort-zstd-push-block-loop-release-20261223/src",
+      "file_count": 2470,
+      "zstd_zig_sha256": "05e36b336b07163279419286829afd5083235634debaadf4815fc09d0cf696a5"
+    }
+  },
+  "source_diff_numstat": [
+    "224\t209\tsrc/zstd.zig",
+    "1\t0\tsrc/zstd/decode/stable_driver.zig",
+    "74\t0\tsrc/zstd/incremental/decoder_tests.zig",
+    "80\t0\tsrc/zstd/incremental/owned_history.zig",
+    "57\t0\tsrc/zstd/incremental/owned_history_tests.zig",
+    "2\t2\tsrc/zstd/sequence/generic_bulk_tests.zig"
+  ],
+  "whole_bridge": "05dae8db714f0e860a9f7c4654b9251e7fc473ebc47dd8b0ce2b7f6f241bc33a",
+  "c_source": "fea990432c2e427eaa6e4218320f686019756e80b23d45da28a6c6bc5181ab17",
+  "input_rows": 8,
+  "run_library_path": "private/bin",
+  "library_alias": {
+    "path": "private/bin/libzstd.so.1",
+    "target": "libzstd.so.1.6.0"
+  },
+  "target": "skylake+pku+sgx",
+  "optimize": "ReleaseFast",
+  "zig": "0.16.0",
+  "shared_huffman_object": {
+    "path": "/tmp/vort-push-ring-tables-jg69tCoH/base-huffman.o",
+    "sha256": "5c83414a430f33e1572e1732d30f5aa544f182b84674f244b9c38be992a30ea8",
+    "source": [
+      "zig",
+      "build-obj",
+      "/tmp/vort-push-ring-tables-jg69tCoH/base-tree/src/zstd_huffman_x2_object.zig",
+      "-OReleaseFast",
+      "-mcpu=skylake+pku+sgx",
+      "-fPIC",
+      "-femit-bin=/tmp/vort-push-ring-tables-jg69tCoH/base-huffman.o",
+      "--cache-dir",
+      "/dev/shm/vort-push-ring-caches-58PevwTq/base-local",
+      "--global-cache-dir",
+      "/dev/shm/vort-push-ring-caches-58PevwTq/global"
+    ],
+    "both_link_args_identical": true
+  },
+  "build_args": {
+    "base": [
+      "zig",
+      "build-lib",
+      "/tmp/vort-push-ring-tables-jg69tCoH/base-huffman.o",
+      "-dynamic",
+      "-fPIC",
+      "-lc",
+      "-OReleaseFast",
+      "-mcpu=skylake+pku+sgx",
+      "--dep",
+      "codec",
+      "-Mroot=/home/passchaos/project-z/vort/docs/performance/data/zstd-go-whole-frame-study-20261223/bridge.zig",
+      "-OReleaseFast",
+      "-mcpu=skylake+pku+sgx",
+      "-Mcodec=/tmp/vort-push-ring-tables-jg69tCoH/base-tree/src/zstd.zig",
+      "--name",
+      "push",
+      "-femit-bin=/dev/shm/vort-go-whole-f9iekdbz/vort.so",
+      "--cache-dir",
+      "/dev/shm/vort-go-whole-f9iekdbz/zcache",
+      "--global-cache-dir",
+      "/dev/shm/vort-push-ring-caches-58PevwTq/global"
+    ],
+    "candidate": [
+      "zig",
+      "build-lib",
+      "/tmp/vort-push-ring-tables-jg69tCoH/base-huffman.o",
+      "-dynamic",
+      "-fPIC",
+      "-lc",
+      "-OReleaseFast",
+      "-mcpu=skylake+pku+sgx",
+      "--dep",
+      "codec",
+      "-Mroot=/home/passchaos/project-z/vort/docs/performance/data/zstd-go-whole-frame-study-20261223/bridge.zig",
+      "-OReleaseFast",
+      "-mcpu=skylake+pku+sgx",
+      "-Mcodec=/home/passchaos/project-z/vort-zstd-push-block-loop-release-20261223/src/zstd.zig",
+      "--name",
+      "push",
+      "-femit-bin=/dev/shm/vort-push-whole-control-66dgc5s6/candidate/whole.so",
+      "--cache-dir",
+      "/dev/shm/vort-push-whole-control-66dgc5s6/cache",
+      "--global-cache-dir",
+      "/dev/shm/vort-push-ring-caches-58PevwTq/global"
+    ],
+    "differing_indices": [
+      {
+        "position": 13,
+        "base": "-Mcodec=/tmp/vort-push-ring-tables-jg69tCoH/base-tree/src/zstd.zig",
+        "candidate": "-Mcodec=/home/passchaos/project-z/vort-zstd-push-block-loop-release-20261223/src/zstd.zig"
+      },
+      {
+        "position": 16,
+        "base": "-femit-bin=/dev/shm/vort-go-whole-f9iekdbz/vort.so",
+        "candidate": "-femit-bin=/dev/shm/vort-push-whole-control-66dgc5s6/candidate/whole.so"
+      },
+      {
+        "position": 18,
+        "base": "/dev/shm/vort-go-whole-f9iekdbz/zcache",
+        "candidate": "/dev/shm/vort-push-whole-control-66dgc5s6/cache"
+      }
+    ],
+    "whole_c": [
+      "cc",
+      "-O3",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I/home/passchaos/Work/zstd/lib",
+      "/home/passchaos/project-z/vort/docs/performance/data/zstd-go-whole-frame-study-20261223/whole.c",
+      "/home/passchaos/Work/zstd/lib/obj/conf_5c583a1f84006a106cd7292ce5d65f11/dynamic/libzstd.so.1.6.0",
+      "-Wl,-rpath,/home/passchaos/Work/zstd/lib",
+      "-ldl",
+      "-o",
+      "/dev/shm/vort-go-whole-f9iekdbz/whole"
+    ]
+  },
+  "original_reference": {
+    "version": "1.6.0",
+    "revision": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+    "sha256": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+    "source_sha256": {
+      "lib/zstd.h": "17d279cd45a6881e87eb1801e08d2d29be200ff47811a1ff3168947cad2029bd",
+      "lib/decompress/zstd_decompress.c": "8620e54da9e8f75e7bb9dc911950c2a20a3c2fc6854ccea6ae02e661000ec5ad",
+      "lib/decompress/zstd_decompress_block.c": "b99af02de9e8a6369c2baebe71d852b0b25d7e3dac7dc4df0d13b19981258c3f"
+    },
+    "compiler": "String dump of section '.comment':\n  [     0]  GCC: (Ubuntu 11.4.0-1ubuntu1~22.04.2) 11.4.0",
+    "original_compiler_argv": "not captured in the parent whole-frame or linked-library build records"
+  },
+  "common_path": {
+    "base": {
+      "identical_executable": 23,
+      "identical_allocated": 39
+    },
+    "candidate": {
+      "identical_executable": 23,
+      "identical_allocated": 39
+    }
+  },
+  "public_replay": "provenance/public-replay.json",
+  "source_body_identity": "provenance/source-ranges.json",
+  "smoke": {
+    "verified_calls": 48,
+    "sha256": "81ad5f944bf22b03c001cea9b1f342fa2bd21d394bbc6e0b8fcd7a95a4db12e3"
+  },
+  "ordinary_frame_abi": "NativeFrameDecoder.init, decodeIntoSlice and deinit; reference ZSTD_createDCtx, ZSTD_decompressDCtx and ZSTD_freeDCtx",
+  "evidence_sha": {
+    "base-build.json": "41f6820b8c077644c7e533039e43c353e7268f526bbc2d4601d20064ec997db6",
+    "bridge.zig": "05dae8db714f0e860a9f7c4654b9251e7fc473ebc47dd8b0ce2b7f6f241bc33a",
+    "c-build.json": "f4e6531cb86ca78d971d1a07d0bd9a9741db10cfee7d205cb194eb529846d837",
+    "candidate-original-plan.json": "3e0c84001912d1492c9ae420bc70da79cdd0dbc09b4c7a9ccd29bddcae5be6ab",
+    "original-control.py": "04ed34541dc95366d55430e635f4735a7ad97d2a66e84e484f5e346a1f6acb23",
+    "production-source.diff.xz": "7c6b04c0dcd7af72ec5c8f013f00c74554e03ab742a54f6739336ac9d45cd49e",
+    "public-replay.json": "3776819b573fab9da5f49f801c6d9dc1d13bfb1e51aa8b09dbf9a23af8aac91f",
+    "same-path.json": "52660795670d4d362ffeab355bab294dec15161f72b8d486cd3d951abef8ad6d",
+    "same_path.py": "7504653c528bbfecc1e75af0544ca1fd26aae5e4b59fda668cdee9707ce819c0",
+    "shared-huffman-build.json": "d3a27625e435fe4d4e3a0f8f79f37ff7ea97d12d54569b1cfc5c53d2c38e33ce",
+    "source-ranges.json": "b11b2f9664f01ed2d7ce4a2a2c321bbc2998fee3e2c408b6c66b815ca91b4ebf",
+    "whole.c": "fea990432c2e427eaa6e4218320f686019756e80b23d45da28a6c6bc5181ab17"
+  }
+}

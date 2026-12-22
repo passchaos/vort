@@ -1,0 +1,129 @@
+{
+  "plan_sha256": "d4a5268dc6ba2af8477584bd508731fa57aea364d814f97fefd114d452571b09",
+  "gate": "pass",
+  "row_floor": 0.98,
+  "role_ratios": "throughput from paired visit median frame time",
+  "phase_summary": {
+    "main": {
+      "status": "complete",
+      "goal": 6,
+      "attempted": 96,
+      "physical": {
+        "prechecks": 1432,
+        "unlaunched": 557,
+        "checked_children": 271,
+        "measured_samples": 1533,
+        "uncommitted_admissions": 0,
+        "uncommitted_stdout": [],
+        "interrupted_stdout": [],
+        "rejected_visits": {
+          "complete": 37,
+          "busy-before-base": 6,
+          "busy-before-candidate": 3,
+          "busy-before-ref": 2
+        },
+        "child_rejection_reasons": {
+          "sibling_busy": 39,
+          "batch_spread": 14,
+          "thread_cpu_over_wall": 1
+        }
+      },
+      "terminal_reason": "complete",
+      "eight_equal_weight": {
+        "candidate_over_base": {
+          "gm": 0.9913573033670008,
+          "ci95": [
+            0.9818969601572374,
+            1.0000727737802717
+          ]
+        },
+        "candidate_over_ref": {
+          "gm": 0.9527749889950449,
+          "ci95": [
+            0.9444431621231641,
+            0.9605147565218934
+          ]
+        },
+        "base_over_ref": {
+          "gm": 0.9610813233120726,
+          "ci95": [
+            0.9565131946523808,
+            0.9656370778073904
+          ]
+        }
+      }
+    },
+    "confirm": {
+      "status": "complete",
+      "goal": 6,
+      "attempted": 34,
+      "physical": {
+        "prechecks": 1225,
+        "unlaunched": 894,
+        "checked_children": 93,
+        "measured_samples": 1953,
+        "uncommitted_admissions": 0,
+        "uncommitted_stdout": [],
+        "interrupted_stdout": [],
+        "rejected_visits": {
+          "complete": 16,
+          "busy-before-base": 2,
+          "busy-before-ref": 3,
+          "busy-before-candidate": 1
+        },
+        "child_rejection_reasons": {
+          "sibling_busy": 16,
+          "batch_spread": 16,
+          "thread_cpu_over_wall": 1
+        }
+      },
+      "terminal_reason": "complete"
+    }
+  },
+  "confirm_rows": [
+    "dickens-1m",
+    "ooffice-1m"
+  ],
+  "row_decisions": {
+    "dickens-1m": {
+      "status": "pass-confirmation",
+      "main": 0.9744045339465318,
+      "confirmed": 0.9832505919365596
+    },
+    "dickens-full": {
+      "status": "pass-main",
+      "main": 0.9918553209138625,
+      "confirmed": null
+    },
+    "ooffice-1m": {
+      "status": "pass-confirmation",
+      "main": 0.979215964718082,
+      "confirmed": 1.0048124166815793
+    },
+    "ooffice-full": {
+      "status": "pass-main",
+      "main": 1.007213984082419,
+      "confirmed": null
+    },
+    "mr-slice": {
+      "status": "pass-main",
+      "main": 1.0013687781950364,
+      "confirmed": null
+    },
+    "mozilla-slice": {
+      "status": "pass-main",
+      "main": 1.0040591495847442,
+      "confirmed": null
+    },
+    "reymont-slice": {
+      "status": "pass-main",
+      "main": 0.9817377666276418,
+      "confirmed": null
+    },
+    "samba-slice": {
+      "status": "pass-main",
+      "main": 0.9915280042433388,
+      "confirmed": null
+    }
+  }
+}

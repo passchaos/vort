@@ -1,0 +1,186 @@
+{
+  "schema": "vort.zstd.retained-whole-release-control.v1",
+  "scope": "Only cross-API retained warm whole frame decode into a caller-owned destination, original NativeFrameDecoder.decodeIntoSlice vs corrected source and ZSTD_decompressDCtx. No streaming, Go, cold setup or new implementation.",
+  "registered_at": "2026-12-23T03:09:13.337148+08:00",
+  "roles": [
+    "base",
+    "candidate",
+    "ref"
+  ],
+  "baseline": "273cc7a4f2e99630d2b5badda60684e8ca07103d",
+  "baseline_src": "241bd493b54fc6569820b19b596417d0230bb8d0",
+  "corrected": "cafdc358",
+  "corrected_src": "b7023b78af9de92e81ab5cae85c7281f5ffb9e75",
+  "clock_cpu": 6,
+  "smt_peer": 14,
+  "coordinator_cpu": 0,
+  "shared_lock": "/home/passchaos/project-z/vort/docs/performance/data/zstd-small-staging-stack-20261222/coordinator.lock",
+  "lock_device": 66306,
+  "lock_inode": 15993754,
+  "predecessor_plan_sha256": "107deca0393f0f89df51123c61ac725f046dd87e61bc60d205569cb1cdf4a4ff",
+  "predecessor": "Wait without acquiring this inode until the prior 863e main terminal, selection, all selected confirmation terminals, absence of its clock process and observed free lock. Then nonblocking exclusive flock around each three-role visit.",
+  "physical": {
+    "clock_must_be_idle": true,
+    "idle_precheck_ms": 200,
+    "eligible_idle_ticks": "CPU6 and CPU14 each positive total ticks entirely idle+iowait in immediately preceding interval; before every individual child",
+    "sibling_busy_max": 0.01,
+    "minimum_sample_thread_cpu_over_wall": 0.95,
+    "maximum_frame_batch_spread": 1.2,
+    "timeout_seconds": 45,
+    "shared_lock_scope": "An adjacent triplet holds the previous shared inode. Before-lock waiting uses zero child processes. Within a visit, each planned role receives at most 10 immediately preceding 200 ms checks; busy or foreign checks cannot launch timing. A partial visit never fills a slot.",
+    "max_locked_prechecks": 10,
+    "foreign_clock": "Any live matched.py declaring clock CPU or SMT peer, or no explicit CPU list, excludes preflight or completed visit."
+  },
+  "guard": "The unchanged single C driver rejects wrong length, full-output memcmp mismatch, changed compressed source and both 64-byte output canaries after warmup and after every measured decode; reject an entire failed child.",
+  "unit": "One fresh child and one retained context and caller-owned output. One untimed full warmup, followed by the specified number of frame decodes. Only the public decode call is timed. Input, clearing, checks and deallocation lie outside.",
+  "primary_visits_per_row": 6,
+  "control_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "first_phase_batches": {
+    "full": 3,
+    "other": 7
+  },
+  "row_order_seed": 2026122309,
+  "confirmation_row_order_seed": 2026122327,
+  "bootstrap_seed": 616231,
+  "bootstrap_resamples": 10000,
+  "role_order": "All six permutations of the role list once per row. Use (row + accepted_slot + phase_rotation) modulo 6; phase_rotation=0 in main and 3 in confirm. Rejected or partial attempts repeat the registered slot.",
+  "comparison": "Use the ratio of baseline to corrected median frame nanoseconds in each qualified triplet. Row estimate is the geometric mean of the six ratios. Each of the eight rows is a 0.98x throughput control. Libzstd-normalized baselines and candidates are measured contemporaneously for interpretation.",
+  "threshold": 0.98,
+  "confirmation": {
+    "activate_if": "Every row with main baseline_ns/candidate_ns geometric mean < 0.98 receives an independent six-slot longer run. No untriggered row is selected or pooled.",
+    "fixed_anchor_indices": [],
+    "visits": 6,
+    "batches": {
+      "full": 9,
+      "other": 21
+    }
+  },
+  "decision": "All eight independent controls must pass. A triggered row uses its separate confirmation point estimate against 0.98. An incomplete mandatory phase has no passing decision. Report all main and selected confirmation estimates even when different. Confidence intervals describe observed paired variation and do not prove hardware-independent equivalence.",
+  "confidence": "Resample six entire qualified role triplets with replacement independently per row, recompute the equal-weight geometric mean for each aggregate; 10,000 draws and sorted zero-based endpoints 249/9749. The exact row/phase seed derivation appears in audit.py.",
+  "budget": {
+    "main_seconds": 21600,
+    "confirm_seconds": 14400,
+    "max_launched_triplets_per_planned_slot_pooled": 80,
+    "scope": "Deadline starts only after observing predecessor release and phase start. A locked visit may finish."
+  },
+  "rows": [
+    {
+      "case": "dickens-1m",
+      "mode": "caller-owned complete destination",
+      "life": "warm",
+      "size": 1048576,
+      "wire": "ee6499ac2cce996bab0b230ae9f966e76fe3ea50f52c70a683094a4118632b8e",
+      "raw": "afd479dd0e0339643530bf4ee3d10423265c515a06e7994bbe26ccba39aea9ab",
+      "window": 65536,
+      "level": 3
+    },
+    {
+      "case": "dickens-full",
+      "mode": "caller-owned complete destination",
+      "life": "warm",
+      "size": 10192446,
+      "wire": "f3cb4f9b630de6b191b8df53f194217d7d648694d13a2c0927a730753cf33bda",
+      "raw": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+      "window": 65536,
+      "level": 3
+    },
+    {
+      "case": "ooffice-1m",
+      "mode": "caller-owned complete destination",
+      "life": "warm",
+      "size": 1048576,
+      "wire": "3b49d0f5778205b41672a0af767e84305b1ec5a294a207889502c04ba2257ebe",
+      "raw": "1ed1cfc6b104bb390188e22082608ac8a79b59e367cdbb82796d99b980a9e2bd",
+      "window": 262144,
+      "level": 3
+    },
+    {
+      "case": "ooffice-full",
+      "mode": "caller-owned complete destination",
+      "life": "warm",
+      "size": 6152192,
+      "wire": "270eadcad7bd66ed46794099418f48417d1e230205fb68b2c9b3ecd9081cbd2f",
+      "raw": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb",
+      "window": 262144,
+      "level": 3
+    },
+    {
+      "case": "mr-slice",
+      "mode": "caller-owned complete destination",
+      "life": "warm",
+      "size": 1048576,
+      "wire": "ece21f707d5ec5324346169a5df81d2d269b385d2281a40563fc8f89bb0c9e0a",
+      "raw": "97763ce64089b513c35b6066873c5f5b088aae35c3f76df16e5a988ef301a693",
+      "window": 131072,
+      "level": 3
+    },
+    {
+      "case": "mozilla-slice",
+      "mode": "caller-owned complete destination",
+      "life": "warm",
+      "size": 1048576,
+      "wire": "90f3e6c26f0f44f21ae82ae1a41217fa4171bdb140895c754d212734b9a51e92",
+      "raw": "8e355dfc0835991af6c4cb10bb189c3ed58c41b76422adce2cf64d344828f5b5",
+      "window": 262144,
+      "level": 19
+    },
+    {
+      "case": "reymont-slice",
+      "mode": "caller-owned complete destination",
+      "life": "warm",
+      "size": 1048576,
+      "wire": "3c9fdeff1249b151fda51f34de4112fb1c0789459b47bef7739829bc3dd32789",
+      "raw": "9ce6f76cdc382025e3189f27a2bc7389305639f223db09d95bed2a18767fcbfb",
+      "window": 65536,
+      "level": 3
+    },
+    {
+      "case": "samba-slice",
+      "mode": "caller-owned complete destination",
+      "life": "warm",
+      "size": 2097152,
+      "wire": "8011b9b86faff53fc15e34293a12c01fa8a14963081f3be8ddfc62f6c58fe574",
+      "raw": "bf2eeb6e692c5ed14825c46b05110488ee6c9465a00ed62405deab8e0ec6e562",
+      "window": 262144,
+      "level": 19
+    }
+  ],
+  "source_artifacts": {
+    "clock.py": "672ebef90f348e549e592f7390ca1c3798cf57b95c508cce1c92dac87aefcc07",
+    "child.py": "d034e652b43c270ec88b5892f4a6957334753560d4ea1124c8e4e85f1b129326",
+    "whole.c": "fea990432c2e427eaa6e4218320f686019756e80b23d45da28a6c6bc5181ab17",
+    "bridge.zig": "05dae8db714f0e860a9f7c4654b9251e7fc473ebc47dd8b0ce2b7f6f241bc33a",
+    "predecessor.py": "c550f605a55e0257791b56cf1bd25d9b4c475576c95d9e176e110d6731e60517",
+    "protocol.py": "be5f98c564d3ef2472ed9a252c1eb3f0b07781fa884ad17374c68111a19338f9",
+    "fixtures.json": "c8427399f6215bc90a811f74c2c659789c418367acc59e65b432927791b04c64",
+    "private/bin/whole": "4a7cb3f55d1811df2e60ea0d9b525b70c49947b2e7cf03ef79f8b41fe214af46",
+    "private/bin/base.so": "90d86125a34c344b65550ee06096e99e907eb92b0016d65f3294af2e66483729",
+    "private/bin/candidate.so": "bd4932a6be72442e3111b4e54fa1632ddcd5013a716363d8dbf4f6b044dcc8e2",
+    "private/bin/libzstd.so.1.6.0": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+    "private/inputs/dickens-1m.raw": "afd479dd0e0339643530bf4ee3d10423265c515a06e7994bbe26ccba39aea9ab",
+    "private/inputs/dickens-1m.zst": "ee6499ac2cce996bab0b230ae9f966e76fe3ea50f52c70a683094a4118632b8e",
+    "private/inputs/dickens-full.raw": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+    "private/inputs/dickens-full.zst": "f3cb4f9b630de6b191b8df53f194217d7d648694d13a2c0927a730753cf33bda",
+    "private/inputs/ooffice-1m.raw": "1ed1cfc6b104bb390188e22082608ac8a79b59e367cdbb82796d99b980a9e2bd",
+    "private/inputs/ooffice-1m.zst": "3b49d0f5778205b41672a0af767e84305b1ec5a294a207889502c04ba2257ebe",
+    "private/inputs/ooffice-full.raw": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb",
+    "private/inputs/ooffice-full.zst": "270eadcad7bd66ed46794099418f48417d1e230205fb68b2c9b3ecd9081cbd2f",
+    "private/inputs/mr-slice.raw": "97763ce64089b513c35b6066873c5f5b088aae35c3f76df16e5a988ef301a693",
+    "private/inputs/mr-slice.zst": "ece21f707d5ec5324346169a5df81d2d269b385d2281a40563fc8f89bb0c9e0a",
+    "private/inputs/mozilla-slice.raw": "8e355dfc0835991af6c4cb10bb189c3ed58c41b76422adce2cf64d344828f5b5",
+    "private/inputs/mozilla-slice.zst": "90f3e6c26f0f44f21ae82ae1a41217fa4171bdb140895c754d212734b9a51e92",
+    "private/inputs/reymont-slice.raw": "9ce6f76cdc382025e3189f27a2bc7389305639f223db09d95bed2a18767fcbfb",
+    "private/inputs/reymont-slice.zst": "3c9fdeff1249b151fda51f34de4112fb1c0789459b47bef7739829bc3dd32789",
+    "private/inputs/samba-slice.raw": "bf2eeb6e692c5ed14825c46b05110488ee6c9465a00ed62405deab8e0ec6e562",
+    "private/inputs/samba-slice.zst": "8011b9b86faff53fc15e34293a12c01fa8a14963081f3be8ddfc62f6c58fe574"
+  }
+}
