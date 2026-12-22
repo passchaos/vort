@@ -1,0 +1,122 @@
+{
+  "dickens": {
+    "registry_filename": "dickens.full.plain",
+    "full_bytes": 10192446,
+    "full_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+    "offset": 2097152,
+    "slices": {
+      "32768": "ab5ec2f3825fb0341cef00fc025d65488f48cefb85d9934f43299172cda6d7c4",
+      "131072": "a6fd8e4071f85e3d63356ce8b684d64fa28dd5d12c3f04821cad02dd6bb1c88a"
+    }
+  },
+  "mozilla": {
+    "registry_filename": "mozilla.full.plain",
+    "full_bytes": 51220480,
+    "full_sha256": "657fc3764b0c75ac9de9623125705831ebbfbe08fed248df73bc2dc66e2a963b",
+    "offset": 2097152,
+    "slices": {
+      "32768": "a1ad7dafffd1d31831d6004d3c909865c95e63252c4e83d840caac9440fda8eb",
+      "131072": "23f468a952595c22b1afba3c052f0ef8043f5ba0b201c3d8d3c77ab6f12c1e58"
+    }
+  },
+  "mr": {
+    "registry_filename": "mr.full.plain",
+    "full_bytes": 9970564,
+    "full_sha256": "68637ed52e3e4860174ed2dc0840ac77d5f1a60abbcb13770d5754e3774d53e6",
+    "offset": 2097152,
+    "slices": {
+      "32768": "3184eeda590188e40c9532a5e243ae20696623c1f401c8ad29fcafe46bd33d22",
+      "131072": "6e2cca791596e5930bdff405c526bd29b9f348695695852d4b0c861ffe8ef970"
+    }
+  },
+  "nci": {
+    "registry_filename": "nci.full.plain",
+    "full_bytes": 33553445,
+    "full_sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+    "offset": 2097152,
+    "slices": {
+      "32768": "0b22aab32f75d06294ee9b07f9737ec0613a0ee93b48d8ef9aebfcfec0ac74fb",
+      "131072": "30381fd0bdb376f88695d443eaff07c380df4495d181be53123b82fb734271e6"
+    }
+  },
+  "ooffice": {
+    "registry_filename": "ooffice.full.plain",
+    "full_bytes": 6152192,
+    "full_sha256": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb",
+    "offset": 2097152,
+    "slices": {
+      "32768": "9e2e019bc09d044661f337c0c61babc75986abbee60d45fd47a98b53868dd1e6",
+      "131072": "42937c4f3521e5afc4391899b7a62b5b04b0334812e550f7f334512df059177a"
+    }
+  },
+  "osdb": {
+    "registry_filename": "osdb.full.plain",
+    "full_bytes": 10085684,
+    "full_sha256": "60f027179302ca3ad87c58ac90b6be72ec23588aaa7a3b7fe8ecc0f11def3fa3",
+    "offset": 2097152,
+    "slices": {
+      "32768": "1e83f9bc89cb8215919c3ad5e1f98e89a1f9a4affd36722049a9b6f697c68c3a",
+      "131072": "39881c664e66c297922b32d41ce1ea018132465085f43996e8be1c61a3721032"
+    }
+  },
+  "reymont": {
+    "registry_filename": "reymont.full.plain",
+    "full_bytes": 6627202,
+    "full_sha256": "0eac0114a3dfe6e2ee1f345a0f79d653cb26c3bc9f0ed79238af4933422b7578",
+    "offset": 2097152,
+    "slices": {
+      "32768": "ad6b5520f2513fe92606284fc73b4c1b2ae9136cc5e6dd9dfe55750ac10ef53a",
+      "131072": "f0e3e0784841696f5e3094939b15ee88d3efda2ed395e55a9dbeac94151d947c"
+    }
+  },
+  "samba": {
+    "registry_filename": "samba.full.plain",
+    "full_bytes": 21606400,
+    "full_sha256": "93ba07bc44d8267789c1d911992f40b089ffa2140b4a160fac11ccae9a40e7b2",
+    "offset": 2097152,
+    "slices": {
+      "32768": "98962a6c10bce6a3dc206be99b7a335de075f43ac5a0768b200da419225cd17b",
+      "131072": "965b2c1af5c9cb0f0f54b33879e6e10a2305d89d26327ed0f2965253bcd79205"
+    }
+  },
+  "sao": {
+    "registry_filename": "sao.full.plain",
+    "full_bytes": 7251944,
+    "full_sha256": "c2d0ea2cc59d4c21b7fe43a71499342a00cbe530a1d5548770e91ecd6214adcc",
+    "offset": 2097152,
+    "slices": {
+      "32768": "2d25f77d32000c07864018819c96bce9326840ebedde7cc3b74c8e68d683a2d4",
+      "131072": "91750a79c84cbb5713749cf3b2f9cff032f0d295b5b6664c73cd3eda94a2102a"
+    }
+  },
+  "webster": {
+    "registry_filename": "webster.full.plain",
+    "full_bytes": 41458703,
+    "full_sha256": "6a68f69b26daf09f9dd84f7470368553194a0b294fcfa80f1604efb11143a383",
+    "offset": 2097152,
+    "slices": {
+      "32768": "288907054c1c1b1bacb4f3295ed186f22eb0518fbef990068e2c80202acd7225",
+      "131072": "03eb9960b4ef57c7d270f5a67dd4d6861cc91403a11aaa8be3189a7c6b02c3a4"
+    }
+  },
+  "x-ray": {
+    "registry_filename": "x-ray.full.plain",
+    "full_bytes": 8474240,
+    "full_sha256": "7de9fce1405dc44ae5e6813ed21cd5751e761bd4265655a005d39b9685d1c9ad",
+    "offset": 2097152,
+    "slices": {
+      "32768": "48a8c2247e68151efa601a582952d29342501cd8456f5cdeff0b1a4fb4ae322e",
+      "131072": "905a1b76f8dfaab3fbca11d0ac3f3d0c66325791f73e1b9994a6d8405cbf4172"
+    }
+  },
+  "xml": {
+    "registry_filename": "xml.full.plain",
+    "full_bytes": 5345280,
+    "full_sha256": "0e82e54e695c1938e4193448022543845b33020c8be6bf3bf3ead2224903e08c",
+    "offset": 2097152,
+    "slices": {
+      "32768": "648e41741681035fa07c3e1d64d92fe2a59ce36eb2ac99faa1f84bee4332dff8",
+      "131072": "5354c406aac5916837df14ef37a9185ca15e0f36a54424174b1ba7d5704932f1"
+    }
+  }
+}
