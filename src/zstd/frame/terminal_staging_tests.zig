@@ -197,6 +197,7 @@ pub fn check(comptime Codec: type) !void {
     try checkSmallMembers(Codec);
     var wire: [hex.len / 2]u8 = undefined;
     _ = try std.fmt.hexToBytes(&wire, hex);
+    try checkLiteralCapacity(Codec, &wire);
     const decoded = try zstd.decodeFrameAlloc(allocator, &wire);
     defer allocator.free(decoded);
     try expectDigest(decoded);
@@ -238,4 +239,34 @@ pub fn check(comptime Codec: type) !void {
     try t.expectError(error.TruncatedFrame, zstd.decodeFrameAlloc(allocator, checksummed[0 .. checksummed.len - 1]));
     var denied = t.FailingAllocator.init(allocator, .{ .fail_index = 0 });
     try t.expectError(error.OutOfMemory, zstd.decodeFrameAlloc(denied.allocator(), &checksummed));
+}
+
+fn checkLiteralCapacity(comptime Codec: type, original: *const [hex.len / 2]u8) !void {
+    var wire = original.*;
+    const block = try zstd.inspectNativeFrameFirstBlock(&wire);
+    const payload = wire[block.payload_offset..][0..block.payload_len];
+    const header = try @import("../literals/header.zig").parse(payload);
+    var previous: ?Codec.Tree = null;
+    try t.expectError(error.OutputTooSmall, Codec.parseLiterals(payload, &previous, header.regenerated_size - 1));
+    try t.expect(previous == null);
+    const section = try Codec.parseLiterals(payload, &previous, header.regenerated_size);
+    try t.expectEqual(header.regenerated_size, section.regenerated_size);
+    try t.expect(previous != null);
+
+    // Keep the complete terminal block envelope, but declare an oversized
+    // literal count and a compressed literal section longer than its payload.
+    // The speculative decoder declines. The ordinary parser reports truncation.
+    wire[5] = 48; // 64 KiB window.
+    const n: u40 = Codec.literal_capacity + 1;
+    const compressed: u40 = @intCast(payload.len);
+    std.mem.writeInt(u40, payload[0..5], 0x0e | (n << 4) | (compressed << 22), .little);
+    var failing = t.FailingAllocator.init(allocator, .{ .fail_index = 0 });
+    if (builtin.cpu.arch == .x86_64) {
+        var out: std.ArrayList(u8) = .empty;
+        defer out.deinit(allocator);
+        try t.expect(!try tryStage(Codec, failing.allocator(), &out, &wire));
+        try t.expectEqual(@as(usize, 0), out.items.len);
+    }
+    try t.expectError(error.TruncatedFrame, zstd.decodeFrameAlloc(failing.allocator(), &wire));
+    try t.expect(!failing.has_induced_failure);
 }

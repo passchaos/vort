@@ -13416,7 +13416,9 @@ const TerminalStagingCodec = struct {
     pub const Spec = SequenceModeSpec;
     pub const literal_capacity = split_huffman_literal_capacity;
     pub const initial_offsets = initial_repeated_offsets;
-    pub const parseLiterals = parseLiteralsSectionWithPreviousTree;
+    pub inline fn parseLiterals(block: []const u8, previous: *?Tree, limit: usize) Error!LiteralOnlySection {
+        return parseLiteralsSectionCore(block, previous, null, null, limit);
+    }
     pub const validateLiterals = validateSupportedLiteralSection;
     pub const decodeLiterals = decodeLargeFourStreamHuffman;
     pub const parseModes = parseSequenceModeSpecInto;
@@ -14768,9 +14770,22 @@ inline fn parseLiteralsSectionWithPreviousTreeAndCache(
     cache: ?*huffman_tree_cache.Cache(CachedHuffmanTree),
     prepared_narrow: ?*PreparedNarrowHuffmanLookup,
 ) Error!LiteralOnlySection {
+    return parseLiteralsSectionCore(block, previous_huffman_tree, cache, prepared_narrow, null);
+}
+
+inline fn parseLiteralsSectionCore(
+    block: []const u8,
+    previous_huffman_tree: *?StdZstdHuffmanTree,
+    cache: ?*huffman_tree_cache.Cache(CachedHuffmanTree),
+    prepared_narrow: ?*PreparedNarrowHuffmanLookup,
+    terminal_literal_limit: ?usize,
+) Error!LiteralOnlySection {
     if (prepared_narrow) |prepared| prepared.complete = false;
     var offset: usize = 0;
     const literal_header = try parseLiteralsHeader(block, &offset);
+    if (terminal_literal_limit) |limit| {
+        if (literal_header.regenerated_size > limit) return error.OutputTooSmall;
+    }
     const literal_payload_offset = offset;
     const literal_payload_len: usize = switch (literal_header.kind) {
         .raw => literal_header.regenerated_size,

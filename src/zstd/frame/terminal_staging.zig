@@ -107,12 +107,12 @@ noinline fn stageBlock(
 
 noinline fn decodeLiterals(comptime Codec: type, comptime mixed: bool, payload: []const u8, limit: usize, literals: anytype) ?Literals {
     var previous: ?Codec.Tree = null;
-    const section = Codec.parseLiterals(payload, &previous) catch return null;
-    Codec.validateLiterals(section) catch return null;
     const capacity = if (mixed) small_capacity else Codec.literal_capacity;
+    const section = Codec.parseLiterals(payload, &previous, @min(capacity, limit)) catch return null;
+    Codec.validateLiterals(section) catch return null;
     const minimum_sequences: usize = if (mixed) 1 else 64;
     if (section.kind != .compressed or section.huffman_streams != .four or
-        section.regenerated_size > @min(capacity, limit) or section.sequence_count < minimum_sequences)
+        section.sequence_count < minimum_sequences)
         return null;
     const n = section.regenerated_size;
     if (!(Codec.decodeLiterals(section, literals[0..n]) catch return null)) return null;
