@@ -1,0 +1,75 @@
+{
+  "verified_at": "2026-12-22T12:28:53.834114+08:00",
+  "default_offline_exit": 0,
+  "default_layout": "only handoff plus two sibling observations.tar.xz archives; no original Git repository or tool bundles",
+  "external_acquisition_opens": 0,
+  "full_source_and_tool_archive_verification": "Separate successful source, compiler, original runtime, image, linked object, and main-clock replay from frozen inputs; no compilation or timing.",
+  "primary_archive_bytes": 15063099,
+  "confirmation_archive_bytes": 168227,
+  "source_proof_bytes": 411740,
+  "original_primary_logical_files": 2870,
+  "objects": {
+    "shared": 119,
+    "literal": 2823,
+    "delta": 10
+  },
+  "optional_tool_archives": {
+    "zstd-stream-fse-cross-20261222/tools/runtimes.tar.xz": [
+      43178064,
+      "4adaced8a90d382fd59121f22c3904624b45f7b833bad8e0bc989292858a9448"
+    ],
+    "zstd-stream-fse-cross-20261222/tools/zig-x86_64-linux-0.16.0.tar.xz": [
+      55478392,
+      "70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00"
+    ]
+  },
+  "primary": {
+    "phases": [
+      "clock",
+      "makeup-1"
+    ],
+    "rows": 80,
+    "qualified_slots": 320,
+    "attempted_pairs": 1254,
+    "child_reports": 2508,
+    "rejected_pairs": 934,
+    "primary_group_pass": {
+      "original-64k": true,
+      "independent-offset": true
+    },
+    "dickens_pass": true,
+    "history_pass": true,
+    "below_floor": {
+      "dickens.1048576.L19.cap65536-staging": 0.9753912405057551,
+      "mozilla-offset2097152.32768.L3.cap65536-staging": 0.9768240991284647
+    }
+  },
+  "confirmation": {
+    "phases": [
+      "clock",
+      "makeup-1"
+    ],
+    "rows": 10,
+    "qualified_slots": 60,
+    "attempted_pairs": 299,
+    "child_reports": 598,
+    "rejected_pairs": 239,
+    "original_flagged": {
+      "dickens.1048576.L19.cap65536-staging": 0.969707998972796,
+      "mozilla-offset2097152.32768.L3.cap65536-staging": 1.0135945669397513
+    },
+    "all_fixed_controls_pass": true,
+    "dickens_anchor_pass": true,
+    "below_floor": {
+      "dickens.1048576.L19.cap65536-staging": 0.969707998972796
+    }
+  },
+  "archived_stdout": [
+    "Verified 78 ordinary wires, 251 modeled blocks, 103 actual selected block offsets, 9 controls, 5 unequal-page and capability controls, 3,324 public callback failures and identical retried output, 24 + 94 ReleaseSafe entries.",
+    "verified ['clock', 'makeup-1']",
+    "verified ['clock', 'makeup-1']",
+    "Verified six actual cross-target images, archive receipts and linked objects. Optional tool archives checked by recorded identity.",
+    "Recomputed 78 wires, 251 modeled blocks, all native contracts and 320/320 primary clock slots.",
+    "Verified 299 independent long-batch attempts, 60/60 accepted slots and one confirmed below-floor row."
+  ]
+}

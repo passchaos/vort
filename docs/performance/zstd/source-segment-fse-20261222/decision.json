@@ -1,0 +1,46 @@
+{
+  "base": "f48ce57ea4dc59a4d22bde23fb50b1183c8e4dc8",
+  "candidate_patch": "513226c086f8eeebcfe90b098d1d73a3a5bbb448a413cda796700fa773e04027",
+  "meets_primary_and_confirmation_release_conditions": false,
+  "primary": {
+    "phases": [
+      "clock",
+      "makeup-1"
+    ],
+    "rows": 80,
+    "qualified_slots": 320,
+    "attempted_pairs": 1254,
+    "child_reports": 2508,
+    "rejected_pairs": 934,
+    "primary_group_pass": {
+      "original-64k": true,
+      "independent-offset": true
+    },
+    "dickens_pass": true,
+    "history_pass": true,
+    "below_floor": {
+      "dickens.1048576.L19.cap65536-staging": 0.9753912405057551,
+      "mozilla-offset2097152.32768.L3.cap65536-staging": 0.9768240991284647
+    }
+  },
+  "confirmation": {
+    "phases": [
+      "clock",
+      "makeup-1"
+    ],
+    "rows": 10,
+    "qualified_slots": 60,
+    "attempted_pairs": 299,
+    "child_reports": 598,
+    "rejected_pairs": 239,
+    "original_flagged": {
+      "dickens.1048576.L19.cap65536-staging": 0.969707998972796,
+      "mozilla-offset2097152.32768.L3.cap65536-staging": 1.0135945669397513
+    },
+    "all_fixed_controls_pass": true,
+    "dickens_anchor_pass": true,
+    "below_floor": {
+      "dickens.1048576.L19.cap65536-staging": 0.969707998972796
+    }
+  }
+}

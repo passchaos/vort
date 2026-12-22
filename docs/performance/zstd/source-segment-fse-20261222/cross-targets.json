@@ -1,0 +1,80 @@
+{
+  "checked_at": "2026-12-22T10:13:09.162375+08:00",
+  "baseline": "f48ce57ea4dc59a4d22bde23fb50b1183c8e4dc8",
+  "baseline_src_tree": "efc64c92d4f2119e4103783d78bb13cd732f41f3",
+  "candidate_patch_sha256": "513226c086f8eeebcfe90b098d1d73a3a5bbb448a413cda796700fa773e04027",
+  "source_archive_sha256": "4efcc773394a21a1a191009183eb444a82e70a6d47c5744a39fab087da2b843b",
+  "fixture_archive_sha256": "8b3d978eeddceda61997412f323d0369e8d80366ff3464823944ba75f84f84ea",
+  "contract_source_sha256": "42a760d4df66fdcda6d18f7b06d3fc3f0dc5b75a9bc1d75c5cb613ec9e76defd",
+  "model_source_sha256": "171da5122726c510fe81897930236cd6c9c2456240f7fef61fe0f6e10fdb1213",
+  "diagnostic_source_hashes": {
+    "src/zstd/source/huffman_literals.zig": "a161f6b400727423b1ba6fcd2378fe5bb8c7f450b144df76c243d8e758436d7a",
+    "src/zstd/source/compressed_block/execute.zig": "0d42a08dae3bc50ca2ae0efbc1e45592be64808e2e4946b53f8759cbd3b622ef",
+    "src/zstd/source/compressed_block/short_copy_shape.zig": "7351cbd5d7b3447275ec46cc2c2fda630fbbf4004bff2153323749ec4a935219",
+    "contract_events.zig": "d7b88b590f56d101dc8afa15554d5af1adb031487b2f6c9e8ed8153c3bb04b1e"
+  },
+  "tool_manifest_sha256": "139edea237c0ef1a27b57d33c0be6a53e5294b95dfaec6732d35957b01170b06",
+  "targets": {
+    "x86-linux-musl": {
+      "source": {
+        "tests": 18,
+        "image_sha256": "b0fd6b5722c02409f416e9a548ae4677aef3ff33948bb9685bbbee6a1a41b4c9",
+        "object_sha256": "d5636bb8d8ab678b12b13e1cabff249731b819449a7886d73c4596bf66c6f60a",
+        "format": "ELF 32-bit LSB executable, Intel 80386, version 1 (SYSV), statically linked, with debug_info, not stripped"
+      },
+      "diagnostic": {
+        "tests": 18,
+        "image_sha256": "a0e412d0054c5debc63b77c0277c58517ad11d4172e7d3b7cb41bb7c53288e14",
+        "object_sha256": "d5636bb8d8ab678b12b13e1cabff249731b819449a7886d73c4596bf66c6f60a",
+        "format": "ELF 32-bit LSB executable, Intel 80386, version 1 (SYSV), statically linked, with debug_info, not stripped"
+      }
+    },
+    "aarch64-linux-musl": {
+      "source": {
+        "tests": 18,
+        "image_sha256": "b46a7a28cbfa02f5d92632a4970fba5bbd8aa4c07f744bb2f7d7a15870a206e3",
+        "object_sha256": "0af761bc05ec0869eea2661459490f907a1333e5a7dbe1d95bf4ad8b7e6208ba",
+        "format": "ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, with debug_info, not stripped"
+      },
+      "diagnostic": {
+        "tests": 18,
+        "image_sha256": "ddb00850c45d4143d9949977bf313ea247a4a0bb70481e6c98bf9bf6657416cb",
+        "object_sha256": "0af761bc05ec0869eea2661459490f907a1333e5a7dbe1d95bf4ad8b7e6208ba",
+        "format": "ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, with debug_info, not stripped"
+      }
+    },
+    "wasm32-wasi": {
+      "source": {
+        "tests": 18,
+        "image_sha256": "be050e3c51bb7b970ed6ad9baf3a02a2ec5031d4571b5750a2dff174bb8e1a74",
+        "object_sha256": "832fdbfa7e15dea567e914a65f0bb95fc7ba65a12a4fc0c78a3b21803685b7b6",
+        "format": "WebAssembly (wasm) binary module version 0x1 (MVP)"
+      },
+      "diagnostic": {
+        "tests": 18,
+        "image_sha256": "327729535a1885f34c9f8de776c5702fe901b11075e615125162362b223a8aad",
+        "object_sha256": "832fdbfa7e15dea567e914a65f0bb95fc7ba65a12a4fc0c78a3b21803685b7b6",
+        "format": "WebAssembly (wasm) binary module version 0x1 (MVP)"
+      }
+    }
+  },
+  "affinity": [
+    7,
+    15
+  ],
+  "independent_short_table_assertions_per_image": 7500,
+  "extra_empty_table_cases_per_image": 3,
+  "l19_model_checks_per_clean_decode": 1,
+  "l19_selected_blocks_per_clean_decode": 1,
+  "l19_short_copies_per_clean_decode": 6603,
+  "l19_materialized_segments_per_clean_decode": 4,
+  "l3_model_checked_then_declined": true,
+  "same_L19_with_127_byte_literal_page_model_admitted_kernel_declined": true,
+  "full_plaintext_compared": 65536,
+  "fault_at_read": 56,
+  "fault_prefix_bytes": 0,
+  "unchanged_decoder_retry_full_output": true,
+  "frozen_runtime_replay_passes": 6,
+  "temporary_directory": "/tmp/vort-stream-fse-cross-EcoI9Lbo",
+  "unexpected_differences": []
+}
