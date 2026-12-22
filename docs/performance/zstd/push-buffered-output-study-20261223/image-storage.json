@@ -1,0 +1,191 @@
+{
+  "nodes": {
+    "lit-base.so": {
+      "against": "prior-push",
+      "method": "bsdiff",
+      "member": "lit-base.so.bsdiff",
+      "bytes": 5184880,
+      "sha256": "512eb22aafb8431ebbdfecdd624682e021f73cc161b124890448a0001abe59cc"
+    },
+    "lit-base-contract.so": {
+      "against": "prior-contract",
+      "method": "bsdiff",
+      "member": "lit-base-contract.so.bsdiff",
+      "bytes": 10500936,
+      "sha256": "2d87b62ec95784888df8867931808fb49691f65571a889b1546d3d1893f6779f"
+    },
+    "lit-counted.so": {
+      "against": "prior-runner",
+      "method": "bsdiff",
+      "member": "lit-counted.so.bsdiff",
+      "bytes": 21336,
+      "sha256": "3634e2cfaab5187a9b24fb5989e6d050d4367bcc7a55d13c2eb0c6d655856a80"
+    },
+    "ck-base-push.so": {
+      "against": "lit-base.so",
+      "method": "bsdiff",
+      "member": "ck-base-push.so.bsdiff",
+      "bytes": 5184936,
+      "sha256": "249f9668448689b4c72bd53d4f687dc1fe0f29a78021199c5ee67b0b00709551"
+    },
+    "ck-candidate-push.so": {
+      "against": "ck-base-push.so",
+      "method": "bsdiff",
+      "member": "ck-candidate-push.so.bsdiff",
+      "bytes": 5233504,
+      "sha256": "b15132749b3d1a868808dc920bd87046b2439ddb8901c2f3b2447f9fdc936aa8"
+    },
+    "ck-base-observe.so": {
+      "against": "ck-base-push.so",
+      "method": "bsdiff",
+      "member": "ck-base-observe.so.bsdiff",
+      "bytes": 5236752,
+      "sha256": "050144e9d751feee07c82ee6a20c932c45e662c5df0efdf2f3a9827ef733f017"
+    },
+    "ck-candidate-observe.so": {
+      "against": "ck-candidate-push.so",
+      "method": "bsdiff",
+      "member": "ck-candidate-observe.so.bsdiff",
+      "bytes": 5199840,
+      "sha256": "8f6b9ca55f253e6bab3294891f786c33ebf7bf239294030b3f9f0dc76f7f695d"
+    },
+    "ck-base-contract.so": {
+      "against": "lit-base-contract.so",
+      "method": "bsdiff",
+      "member": "ck-base-contract.so.bsdiff",
+      "bytes": 10490328,
+      "sha256": "ea02aa9e4c3dac4aa1c3756dd0f38ba0d1bffd1b5d670e9f77a3ca475ec62106"
+    },
+    "ck-candidate-contract.so": {
+      "against": "ck-base-contract.so",
+      "method": "bsdiff",
+      "member": "ck-candidate-contract.so.bsdiff",
+      "bytes": 10553144,
+      "sha256": "689c3d37167587a7139bfe44a628f46a686d0c65878f9cd1867a11f71a4da641"
+    },
+    "ck-base-state.so": {
+      "against": "ck-base-contract.so",
+      "method": "bsdiff",
+      "member": "ck-base-state.so.bsdiff",
+      "bytes": 10526152,
+      "sha256": "cda4976b6f45020eea26b6684eb9724083a25dae03de15938567034e299cfeae"
+    },
+    "ck-candidate-state.so": {
+      "against": "ck-candidate-contract.so",
+      "method": "bsdiff",
+      "member": "ck-candidate-state.so.bsdiff",
+      "bytes": 10588440,
+      "sha256": "877630ae3eebaa98a409ccfdada2475a6005ae1e48d7747c82466469e9e5b713"
+    },
+    "ck-base-fault.so": {
+      "against": "ck-base-state.so",
+      "method": "bsdiff",
+      "member": "ck-base-fault.so.bsdiff",
+      "bytes": 10529360,
+      "sha256": "3edbbb8af5c16349b0297caddd7d50c554dcdae9b43d80965e7eb33ae3c9c285"
+    },
+    "ck-candidate-fault.so": {
+      "against": "ck-candidate-state.so",
+      "method": "bsdiff",
+      "member": "ck-candidate-fault.so.bsdiff",
+      "bytes": 10590264,
+      "sha256": "f6a7b42f176f92847ec6a4d55582cd9c2a49ddd4d6f373ab1e90ea282d076db2"
+    },
+    "ck-directed": {
+      "against": null,
+      "method": "raw",
+      "member": "ck-directed.raw",
+      "bytes": 15100672,
+      "sha256": "402bf3e9d5c67dcd8d5e1703f43e993109f4dc8654531c1030f8ded0f290724e"
+    },
+    "ck-ignore-checksum-directed": {
+      "against": "ck-directed",
+      "method": "bsdiff",
+      "member": "ck-ignore-checksum-directed.bsdiff",
+      "bytes": 14713584,
+      "sha256": "7dd46344a5f4d500bac3f687654576ccb11d610e02480f8d6e4af64b7d268df8"
+    },
+    "ck-pmu-runner.so": {
+      "against": "prior-runner",
+      "method": "bsdiff",
+      "member": "ck-pmu-runner.so.bsdiff",
+      "bytes": 21192,
+      "sha256": "ce32ffc716071aa4e17c68b3c4a1359adf8eec1c7178de214b42fae8fef4a276"
+    },
+    "ck-reference.so": {
+      "against": "prior-reference",
+      "method": "same",
+      "member": null,
+      "bytes": 896992,
+      "sha256": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e"
+    }
+  },
+  "literal_archive_sha": "6000b66ddc84ac242cc9b54d89fe2afa60674409cb1f8bceff823cfb3428f23f",
+  "literal_members": {
+    "base-contract.so": "2d87b62ec95784888df8867931808fb49691f65571a889b1546d3d1893f6779f",
+    "base.so": "512eb22aafb8431ebbdfecdd624682e021f73cc161b124890448a0001abe59cc",
+    "candidate-contract.so.delta": "61799dc118519bc9c6399297c68fbae0a0d21d95132d0c5711df8ebde474eea9",
+    "candidate-trace.so.delta": "f83c9bb62ef2f4222d79de9fc8bf83e88ba1a9f2d022f62c3b27f2fe58ee8e3b",
+    "candidate.so.delta": "7754e6df5c7e74fbea6e5ad3621b813e1b4d1bbc8a0283032603f1a52caba38e",
+    "counted.so": "3634e2cfaab5187a9b24fb5989e6d050d4367bcc7a55d13c2eb0c6d655856a80",
+    "trace.so.delta": "689f2c2004df7a82a88548a2863de02f6736a1e73c821212af5ce2606e368986"
+  },
+  "checksum_gzip": {
+    "base-contract.so.gz": {
+      "sha256": "ed88325704eb58a63cdd48379edf63010b66cf37e725e992269ac4f1cabf5757",
+      "header": "1f8b08000000000000ff"
+    },
+    "base-fault.so.gz": {
+      "sha256": "67d88508211243cf18aa8b6dc9967fabe272b74eabfb581c6c507d5a23b8ed95",
+      "header": "1f8b08000000000000ff"
+    },
+    "base-observe.so.gz": {
+      "sha256": "3ca8da33adbf66f6b0f60cec5e489e75df487323419ced3a05791fed912c65d3",
+      "header": "1f8b08000000000000ff"
+    },
+    "base-push.so.gz": {
+      "sha256": "754222c682b28c528798cdfa1d0cc79ce27054226608bf95dfad86014d7d50d6",
+      "header": "1f8b08000000000000ff"
+    },
+    "base-state.so.gz": {
+      "sha256": "a27dbf67cdaac22a18cc7911f73d39fabeb26dee612869486b8fa37c9273a0d7",
+      "header": "1f8b08000000000000ff"
+    },
+    "candidate-contract.so.gz": {
+      "sha256": "06a3353536c2d92748df5da63f83d467ec0c6ff9cb8dce836782262ea9ce174e",
+      "header": "1f8b08000000000000ff"
+    },
+    "candidate-fault.so.gz": {
+      "sha256": "363bb654ddb4963711c0b5ca3e1794811cf5cb1fdcf08ad833baf85c34d82138",
+      "header": "1f8b08000000000000ff"
+    },
+    "candidate-observe.so.gz": {
+      "sha256": "972a1e58c7873b449552533e28250d6bf7075ebcc97ab990e4b8e96946fe0bd8",
+      "header": "1f8b08000000000000ff"
+    },
+    "candidate-push.so.gz": {
+      "sha256": "486be7c9e91e2b6e7b8fbe136dd1164baa5d84963ce7b106fa423bb2fec22705",
+      "header": "1f8b08000000000000ff"
+    },
+    "candidate-state.so.gz": {
+      "sha256": "28f51513724b492a2395ac81d25448f8785085e88e597c49d276ff13af327aed",
+      "header": "1f8b08000000000000ff"
+    },
+    "directed.gz": {
+      "sha256": "4e5e954db69263ca49c46e71caaf32a10680a2f68f12d82424beee7a3f393bac",
+      "header": "1f8b08000000000000ff"
+    },
+    "ignore-checksum-directed.gz": {
+      "sha256": "765537497f38ca06fa2bec49c4c2653ac975b6f21ce5357e5b97c1e4c172ec11",
+      "header": "1f8b08000000000000ff"
+    },
+    "pmu-runner.so.gz": {
+      "sha256": "116ce39db93c2a8e110a45d1e2151f2b32ca51f9a18aa956944781adf4acbd8b",
+      "header": "1f8b08000000000000ff"
+    },
+    "reference.so.gz": {
+      "sha256": "f4735105ab6d087d065ad7fae159c8208ad9364608288ebb1b8e70991d4bbbe5",
+      "header": "1f8b08000000000000ff"
+    }
+  }
+}

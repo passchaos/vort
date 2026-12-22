@@ -1,0 +1,11 @@
+{
+  "published_package": "push-owned-history-screen-20261222",
+  "commit": "41cfef6cf168fc93bb11d29b30bf39f4c6ec2991",
+  "files": {
+    "wire-storage.json": "65da12cd6d4143c41b09dc6929448765acaac1b8dd672e2018bce8e5d8c7feb4",
+    "objects/wires.tar.xz": "8de774c0f4e7a5aa3801821c594efc8b27fad06b9d67f76fbe2953a220966f36",
+    "objects/source.tar.xz": "c632c6adda27a15f87819520b9517d893cd691acf84dfa899fafc6cc56cd4941",
+    "objects/push-images.tar.xz": "b63b054344a761ee8dc7f8d3c868349f0455a54bb114afaecf59b90a3d355513",
+    "objects/contract-images.tar.xz": "c612b166a53214ba1afd0d34467b347f33ac50806d4d02ca03d2bbca5156543a"
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "original_files": {
+    "literal": 61,
+    "checksum": 233
+  },
+  "common_cases": 8,
+  "materialized_raw_and_wires": 24,
+  "sources": {
+    "literal": {
+      "base_src": "241bd493b54fc6569820b19b596417d0230bb8d0",
+      "candidate_src": "0c2bea805169cfb5e751a1233cefd9a102f03db5",
+      "candidate_source_sha256": "0a4ca3aa6bd7f2a1cf0f90c451b36cc20eda3b0cae0dd6c852274634f0f7bdef",
+      "patch_sha256": "a7eb4088e55717487ff4dc36214276cb2b90bae1f0cd439de92586b23e7daa83"
+    },
+    "checksum": {
+      "base_src": "241bd493b54fc6569820b19b596417d0230bb8d0",
+      "candidate_src": "0e50df58ae3ca7a6017cd8001f3aa616cfbbff92",
+      "candidate_source_sha256": "cc9a9a5d04d8f7e2bfdc92d75ccc52beb19579dbf6d1640e99f2bce44cde44c2",
+      "patch_sha256": "e23258c6489fb2e16211b080f1faaea3de6f15a0448df00fac8a1ee79f3de1f9"
+    }
+  },
+  "literal": {
+    "cases": 69,
+    "steps": 30630,
+    "allocator_events": 3151,
+    "pmu_pairs": 48,
+    "eight_wire_conditions": 16,
+    "step_errors": {
+      "ChecksumMismatch": 4,
+      "CorruptFrame": 44,
+      "OutOfMemory": 62,
+      "WorkingMemoryLimitExceeded": 8
+    },
+    "sampled_symbol_fractions": {
+      "ooffice-full-base": {
+        "HuffmanLiteralCursor.readSymbol": 0.0850926787375653,
+        "copyLiteralsFromHuffmanState": 0.04523008659557719
+      },
+      "ooffice-full-candidate": {
+        "HuffmanLiteralCursor.readSymbol": 0.015250373398317743,
+        "copyLiteralsFromHuffmanState": 0.006446034116814716
+      },
+      "dickens-1m-base": {
+        "HuffmanLiteralCursor.readSymbol": 0.0827319587628866,
+        "copyLiteralsFromHuffmanState": 0.048195876288659796
+      },
+      "dickens-1m-candidate": {
+        "HuffmanLiteralCursor.readSymbol": 0.08052631578947368,
+        "copyLiteralsFromHuffmanState": 0.045263157894736845
+      }
+    },
+    "elf_objects": 7,
+    "ooffice_full_4k": {
+      "four_sequence_blocks": 102,
+      "staged_blocks": 96,
+      "staged_literals": 1970791,
+      "available_four_literals": 2318690,
+      "instructions_ratio": 1.1041577644326415,
+      "cycles_ratio": 1.0958966289344365
+    }
+  },
+  "checksum": {
+    "cases": {
+      "owned": {
+        "cases": 82,
+        "steps": 45092
+      },
+      "bound_stable": {
+        "cases": 18,
+        "steps": 13239
+      },
+      "fault": {
+        "cases": 8,
+        "steps": 56
+      }
+    },
+    "real_public_decodes": 400,
+    "real_count_pairs": 96,
+    "pmu_children": 128,
+    "pmu_groups": 384,
+    "elf_objects": 14,
+    "observed_faults": {
+      "fault-dickens-1m-2-on-1-1": [
+        0,
+        178
+      ],
+      "fault-dickens-1m-2-on-1-17": [
+        635,
+        636
+      ],
+      "fault-dickens-1m-0-on-2-1": [
+        1,
+        1
+      ],
+      "fault-dickens-1m-0-on-2-17": [
+        699,
+        699
+      ],
+      "fault-dickens-1m-1-on-2-1": [
+        1,
+        1
+      ],
+      "fault-dickens-1m-1-on-2-17": [
+        699,
+        699
+      ],
+      "fault-dickens-1m-2-on-2-1": [
+        1,
+        1
+      ],
+      "fault-dickens-1m-2-on-2-17": [
+        699,
+        699
+      ]
+    },
+    "group_ratios": {
+      "on": {
+        "base_over_candidate_instructions": 1.0569719926592893,
+        "base_over_candidate_cycles": 1.1101164193135804
+      },
+      "off": {
+        "base_over_candidate_instructions": 1.0040064587600965,
+        "base_over_candidate_cycles": 1.0032892749471376
+      }
+    }
+  }
+}

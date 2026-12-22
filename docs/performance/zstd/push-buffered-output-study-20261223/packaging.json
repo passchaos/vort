@@ -1,0 +1,28 @@
+{
+  "studies": {
+    "literal": {
+      "original_files": 61,
+      "original_bytes": 8207846,
+      "original_SHA256SUMS": "13329aa3aa1432293935d4e40fe104fa5663f49887067ac128493e398dd22b5c"
+    },
+    "checksum": {
+      "original_files": 233,
+      "original_bytes": 74937016,
+      "original_SHA256SUMS": "39a9d740866b670e2d27e097a7db1691fc97ed7765a46c0b0dfb54cc85ae20af"
+    }
+  },
+  "generation": {
+    "binary_delta": "BSDIFF40",
+    "package": "Ubuntu jammy bsdiff 4.3-23 amd64",
+    "deb_sha256": "74359bc075366cd244dfdfa64b2cb1fcef0ecd00da45ff4a699349d09a6970d6",
+    "encoder_sha256": "6ae0f6bb3e47193eb14c62be3ea1eee164cfe1974f7fc7479b8beaa50aa9d0d9",
+    "gzip_level": 4,
+    "zlib": "1.2.11",
+    "affinity": [
+      4,
+      12
+    ],
+    "temporary_filesystem": "/dev/shm",
+    "original_gzip_and_tar_files_reproduced": true
+  }
+}
