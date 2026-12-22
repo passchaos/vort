@@ -1,0 +1,14 @@
+inconclusive
+independent-descriptive-complete
+Verified 384 indexed archive members and three original ELF identities
+Verified 225 long-batch producer files against the original pilot
+Verified frozen source and clock ELFs, both targeted ReleaseSafe runs, 6 actual callback/hit comparisons, one X2 table for four segments, 6010 two-symbol entries, all 37 public cases, 314 same-decoder fault retries and six zero-heap stack comparisons.
+Recomputed the bitwise census from 78 original wires and their recorded kernel offsets; 9 targets, 118 verified shared objects. The pinned upstream selector returned 1 for all 9 selected literal sections.
+ordinary_source 78 wires; 0 / 251 sequence blocks using RLE; 0 / 871754 sequences
+mixed_size 72 wires; 26 / 7419 sequence blocks using RLE; 7920 / 30673388 sequences
+Verified 29 source/provenance files and the continuation literal histogram.
+ordinary_source 78 wires; 0 / 251 sequence blocks using RLE; 0 / 871754 sequences
+mixed_size 72 wires; 26 / 7419 sequence blocks using RLE; 7920 / 30673388 sequences
+Verified 29 source/provenance files and the continuation literal histogram.
+{"full_trace_gzip_files_rebuilt": 6, "hot_symbol_bytes": {"segment": {"base": 6436, "candidate": 6345, "difference": -91}, "wholepage": {"base": 5315, "candidate": 5214, "difference": -101}}, "native_differential_cases_in_recorded_run": 12600, "original_sequence_section_bytes": 3548861, "original_trace_inputs_rechecked": 0, "pmu": {"conditions": 11, "measured_events": 528, "processes": 44, "warmup_events": 176}, "producer_files": 131, "trace_sequence_triples": 1247101, "whole_wires_rechecked": 0}
+Verified the pinned source study, X2 behavioral and timing evidence and early-offset instruction-count evidence.

@@ -1,0 +1,84 @@
+{
+  "schema": "vort.zstd.reference-study-validation.v1",
+  "time": "2026-12-22T23:43:18.724879+08:00",
+  "baseline": "273cc7a4f2e99630d2b5badda60684e8ca07103d",
+  "offline_default": {
+    "exit_code": 0,
+    "command": "python3 -B -u verify.py",
+    "layout": "Fresh docs/performance/zstd/reference-implementation-study-20261222 directory with published siblings",
+    "log_sha256": "d2bc13065e08a819402eb042e97b9bd80308ad647869e64f42553766320208ab"
+  },
+  "full_mixed_wires": {
+    "exit_code": 0,
+    "command": "python3 -B -u verify.py --mixed-wires FROZEN_FIXTURES",
+    "count": 72,
+    "log_sha256": "a28f301fde6f3973ae183bfabc1fd523a48b01672eca2c60db1e7e994eb64932"
+  },
+  "producer_manifests": {
+    "public_contract_source_manifest": "9868e6c2a5f686138eebb56bcf6fe73853430dfdbecb17c22c275f6e802c180b",
+    "public_contract_receipt": "fc11b2c7142a5eb974b150d6a2c9b84625eb26b9c7fb854b313ac3e6e190ca31",
+    "early_offset_source_manifest": "b82a62eefddb6ef6c0cd08ff1f62178449f3e3a285517fe2d5bcae72750f6e56",
+    "primary_timing_manifest": "f06abd3b8bed5d0c2247c3403f2ddb3b3db387cd91bf7d100b006ec8b1ff3de1",
+    "descriptive_timing_manifest": "9acabaebd8e272d6ca2fedebe3e0dad0e84be6ca1f8310947195fed1c4441279"
+  },
+  "x2": {
+    "wires": 78,
+    "predicted_targets": 9,
+    "selector_returned_one": 9,
+    "dickens_all_greedy_pair_upper_bound": 6042,
+    "dickens_actual_double_entries": 6010,
+    "public_conditions": 37,
+    "source_read_faults": 314,
+    "original_eight_epochs": {
+      "status": "inconclusive",
+      "planned": 128,
+      "qualified": 72,
+      "attempted_pairs": 171,
+      "raw_reports": 342
+    },
+    "independent_two_epochs": {
+      "status": "independent-descriptive-complete",
+      "planned": 32,
+      "qualified": 32,
+      "attempted_pairs": 100,
+      "raw_reports": 200
+    }
+  },
+  "early_offset": {
+    "full_trace_gzip_files_rebuilt": 6,
+    "hot_symbol_bytes": {
+      "segment": {
+        "base": 6436,
+        "candidate": 6345,
+        "difference": -91
+      },
+      "wholepage": {
+        "base": 5315,
+        "candidate": 5214,
+        "difference": -101
+      }
+    },
+    "native_differential_cases_in_recorded_run": 12600,
+    "original_sequence_section_bytes": 3548861,
+    "original_trace_inputs_rechecked": 0,
+    "pmu": {
+      "conditions": 11,
+      "measured_events": 528,
+      "processes": 44,
+      "warmup_events": 176
+    },
+    "producer_files": 131,
+    "trace_sequence_triples": 1247101,
+    "whole_wires_rechecked": 0
+  },
+  "sources": {
+    "archives": "0e605036d3f40c234a6b80d324783bb3f24a9dcabe2631ca764dd2c80bbf3c6e",
+    "files": 29,
+    "pinned_passages": 60,
+    "rle_scope": "sequence-table encoding with repeat inheritance checked",
+    "distinct_wire_hashes": 120,
+    "distinct_mixed_rle_corpus_members": 4,
+    "mixed_rle_wires": 5,
+    "one_x_refill": "unmeasured proposal"
+  }
+}

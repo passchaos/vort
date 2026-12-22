@@ -1,0 +1,903 @@
+{
+  "cohorts": {
+    "ordinary_source": {
+      "inputs_sha256": "aba4a43a2a47619bed671c96e9d75f2a4fe5a629a214fce93eb4ce436ea576b2",
+      "ledger_directory": "zstd-stream-first-block-clock-20261222",
+      "result": {
+        "wires": 78,
+        "all_blocks": 279,
+        "sequence_blocks": 251,
+        "sequences": 871754,
+        "rle_blocks": 0,
+        "sequences_in_rle_blocks": 0,
+        "explicit_rle_fields": 0,
+        "inherited_rle_fields": 0,
+        "affected_wires": 0,
+        "affected_members": [],
+        "affected": []
+      }
+    },
+    "mixed_size": {
+      "inputs_sha256": "da0be3816d7f04eec84011aa7871db97af7ae738f487592b689ceec1beedda94",
+      "ledger_directory": "zstd-stream-fse-extended-20261222",
+      "result": {
+        "wires": 72,
+        "all_blocks": 7600,
+        "sequence_blocks": 7419,
+        "sequences": 30673388,
+        "rle_blocks": 26,
+        "sequences_in_rle_blocks": 7920,
+        "explicit_rle_fields": 26,
+        "inherited_rle_fields": 0,
+        "affected_wires": 5,
+        "affected_members": [
+          "mozilla",
+          "mr",
+          "ooffice",
+          "samba"
+        ],
+        "affected": [
+          {
+            "key": "zstd/mozilla/full/19",
+            "blocks": 14,
+            "sequences": 3660
+          },
+          {
+            "key": "zstd/mozilla/full/3",
+            "blocks": 3,
+            "sequences": 71
+          },
+          {
+            "key": "zstd/mr/full/19",
+            "blocks": 3,
+            "sequences": 1227
+          },
+          {
+            "key": "zstd/ooffice/full/19",
+            "blocks": 1,
+            "sequences": 394
+          },
+          {
+            "key": "zstd/samba/full/19",
+            "blocks": 5,
+            "sequences": 2568
+          }
+        ]
+      }
+    }
+  },
+  "wire_headers_sha256": "e5ddbd8523145e8ef7dfe539b2f3ed8adc659d0ff27782002bbf7b9a0bf4979b",
+  "proposal": {
+    "exposure": {
+      "trace_sha256": "82e115bf999cc9ff6a3589cda6fbd871c3b2eccf1247be820e54e1d2102677a6",
+      "trace_name": "docs/performance/data/zstd-stream-continuation-cost-20261222/geometry-full.trace.gz",
+      "scope": "First captured frame, Dickens full L19, output-producing blocks after the first. Sequence literal lengths exclude final block literals. Histogram represents literal-run exposure only. It does not measure selector or refill hits or imply speedup.",
+      "literal_run_histogram": {
+        "0": 868610,
+        "1": 48758,
+        "2": 20768,
+        "3": 2719,
+        "4": 867,
+        "5": 477,
+        "6": 250,
+        "7": 118,
+        "8": 76,
+        "9": 45,
+        "10": 26,
+        "11": 6,
+        "12": 8,
+        "13": 10,
+        "14": 5,
+        "15": 2,
+        "16": 3,
+        "17": 2,
+        "20": 1
+      },
+      "counts": {
+        "continuation_sequences": 942751,
+        "nonempty_runs": 74141,
+        "literal_bytes": 108397,
+        "runs_at_least_five": 1029,
+        "literal_bytes_in_runs_at_least_five": 6478
+      }
+    },
+    "status": "unimplemented and unmeasured for Vort at the study revision",
+    "name": "Independent consumed-bit counter in a resident single-lane Huffman refill",
+    "scope": "The fixed -8 input load must stay inside the same initialized Huffman lane. Preserve five symbols per inner iteration, table ABI, routing, checked tail and exact end bits. Publish no new source reads or partial bytes on failure. The ordinary four-stream frame may use this primitive per resident lane. The proposal is distinct from the already measured X2 double-symbol table.",
+    "rle_followup": "A resident one-entry view could model resolved RLE sequence tables if it refers to a stable pending table and preserves zero state bits, final-state validation and retry behavior. Coverage is the effective LL/OF/ML mode after resolving Repeat in the same frame."
+  },
+  "schema": "vort.zstd.reference-source-and-rle-study.v1",
+  "revisions": {
+    "facebook": {
+      "project": "facebook/zstd",
+      "revision": "01b7154f1172432f8abe9b3bb9909e14a1176b7d",
+      "header_version": "1.6.0"
+    },
+    "klauspost": {
+      "project": "klauspost/compress",
+      "revision": "b2f84ef9461aa8e944dfe8c6a9d6494a419de451",
+      "tag": "v1.21.0",
+      "module_origin": {
+        "VCS": "git",
+        "URL": "https://github.com/klauspost/compress",
+        "Hash": "b2f84ef9461aa8e944dfe8c6a9d6494a419de451",
+        "Ref": "refs/tags/v1.21.0"
+      },
+      "raw_base": "https://raw.githubusercontent.com/klauspost/compress/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/",
+      "tag_ref_url": "https://github.com/klauspost/compress/releases/tag/v1.21.0",
+      "module_info_url": "https://proxy.golang.org/github.com/klauspost/compress/@v/v1.21.0.info"
+    },
+    "vort": {
+      "project": "passchaos/vort",
+      "revision": "273cc7a4f2e99630d2b5badda60684e8ca07103d"
+    }
+  },
+  "archive_sha256": "0e605036d3f40c234a6b80d324783bb3f24a9dcabe2631ca764dd2c80bbf3c6e",
+  "files": {
+    "facebook/LICENSE": {
+      "bytes": 1549,
+      "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+      "git_blob": "75800288cc243f164b9d130f125e2ffae28f8e39",
+      "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/LICENSE",
+      "passages": []
+    },
+    "facebook/lib/zstd.h": {
+      "bytes": 182200,
+      "sha256": "17d279cd45a6881e87eb1801e08d2d29be200ff47811a1ff3168947cad2029bd",
+      "git_blob": "97fef316fd650484c3f51f16e94cb9c7b6f0bc24",
+      "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/zstd.h",
+      "passages": [
+        {
+          "lines": [
+            112,
+            116
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/zstd.h#L112-L116",
+          "sha256": "ab68d1f650cef145ab704ebecf56ffb7dc0e31f0730926d77e274f3f82483397",
+          "finding": "Version macros identify libzstd 1.6.0 at the pinned commit."
+        }
+      ]
+    },
+    "facebook/lib/decompress/zstd_decompress.c": {
+      "bytes": 102430,
+      "sha256": "8620e54da9e8f75e7bb9dc911950c2a20a3c2fc6854ccea6ae02e661000ec5ad",
+      "git_blob": "325f0b54dfcb2c77706c224d2c3afb30fe0d1937",
+      "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress.c",
+      "passages": [
+        {
+          "lines": [
+            1179,
+            1198
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress.c#L1179-L1198",
+          "sha256": "119dfef08328083322666e89faf6f5af4fdbb8c40e2f1f931df8809fb40e6541",
+          "finding": "Dictionary-use state consumes a one-shot reference on frame initialization."
+        },
+        {
+          "lines": [
+            1434,
+            1445
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress.c#L1434-L1445",
+          "sha256": "9a1c8b640bc026df716e33ae5f794ce55b1f8209d0d0fdbc7c9ec6dddcb57ec7",
+          "finding": "Raw dictionary content becomes the current history prefix, extending previousDstEnd."
+        },
+        {
+          "lines": [
+            1525,
+            1557
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress.c#L1525-L1557",
+          "sha256": "927c9c3b5fbca985df9bcfee115fca4697b88a964a97530a1f3ca4bc9228fdaa",
+          "finding": "Full dictionaries validate three nonzero repeat distances against content size, load entropy state, then reference the remaining content."
+        },
+        {
+          "lines": [
+            1569,
+            1582
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress.c#L1569-L1582",
+          "sha256": "f6b4fef1894dd06cd0d0552c643b37c500f4ffaecda93339ffa2bd7f99db5a30",
+          "finding": "Frame initialization resets history, entropy availability and starting repeat offsets."
+        },
+        {
+          "lines": [
+            1724,
+            1734
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress.c#L1724-L1734",
+          "sha256": "6cb3abbc7eb9758d2157983a470dfe2d17beff12e7ffe381c237d2b4a342fd26",
+          "finding": "ZSTD_DCtx_refPrefix supplies raw content by reference for one frame."
+        },
+        {
+          "lines": [
+            1969,
+            1985
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress.c#L1969-L1985",
+          "sha256": "0363447c2e8826c705ec119df554d836f16605ce87862bbdfaaeb4c14c752c95",
+          "finding": "The streaming output buffer accounts for the window, two bounded blocks and wild-copy slack, capped by a known frame content size."
+        }
+      ]
+    },
+    "facebook/lib/decompress/zstd_decompress_block.c": {
+      "bytes": 106747,
+      "sha256": "b99af02de9e8a6369c2baebe71d852b0b25d7e3dac7dc4df0d13b19981258c3f",
+      "git_blob": "8d108c72ece8b889b6b6a5701412686afa7544ff",
+      "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress_block.c",
+      "passages": [
+        {
+          "lines": [
+            463,
+            477
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress_block.c#L463-L477",
+          "sha256": "99cbeccf2d054420d131daa8952faea95ea4c7195e1facc4e5154c98f4312417",
+          "finding": "A one-entry RLE sequence table has tableLog zero, the symbol base and its extra-bit width."
+        },
+        {
+          "lines": [
+            651,
+            677
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress_block.c#L651-L677",
+          "sha256": "aef11ff5df272b9f425d7a7b116cd26985711ab190d18c57945523203194d6b4",
+          "finding": "Mode dispatch binds RLE, default or a previously valid repeated sequence table."
+        },
+        {
+          "lines": [
+            1059,
+            1081
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress_block.c#L1059-L1081",
+          "sha256": "a941092af508ddc6a5b8f0de17583506711e40a8654b96ad7125f9575684b05d",
+          "finding": "Offsets beyond the live prefix must fit virtual history. A cross-boundary match copies from dictEnd and resumes at prefixStart."
+        },
+        {
+          "lines": [
+            1271,
+            1278
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress_block.c#L1271-L1278",
+          "sha256": "36a8377d364818ca12c322c4541a29c6f98aac933f030351a6aa44b17b5699c5",
+          "finding": "LL, ML and OF states supply independent base and additional-bit counts."
+        },
+        {
+          "lines": [
+            1288,
+            1336
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress_block.c#L1288-L1336",
+          "sha256": "6a35e814fddf251b387aa2dc66aaba43ac394e2a9473cce39841629a47a4a2b5",
+          "finding": "Direct offsets rotate rep history. For repcodes the LL base zero predicate is available before reading LL extras. Zero LL shifts rep1/2/3 to rep2/3/rep1-minus-one. Invalid distance zero is poisoned for subsequent rejection."
+        },
+        {
+          "lines": [
+            2281,
+            2289
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/zstd_decompress_block.c#L2281-L2289",
+          "sha256": "ad9db0e6e0b4d046b4bc1ad3628982c49b55c7e51f5a96cda3d8de9503e97d13",
+          "finding": "A discontiguous output destination reclassifies the previous prefix as extDict and establishes the new prefix. A contiguous destination preserves history."
+        }
+      ]
+    },
+    "facebook/lib/decompress/huf_decompress.c": {
+      "bytes": 77545,
+      "sha256": "d984e741b520bc0e211c331c529b324ffc4718d27e4640b5d8beb51703e38352",
+      "git_blob": "1cf329aae758611503c6415cfe3a25bfb6ff1f54",
+      "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/huf_decompress.c",
+      "passages": [
+        {
+          "lines": [
+            330,
+            334
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/huf_decompress.c#L330-L334",
+          "sha256": "4b73960132c6032b43dbd73173a7572e461687538fd5acb4543c5b2b1fe2f7c7",
+          "finding": "X1 stores bit count and one output byte per entry."
+        },
+        {
+          "lines": [
+            525,
+            532
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/huf_decompress.c#L525-L532",
+          "sha256": "e64d4902551daad41caf3cf12e46f1623e8835af1e615e76cde40d1574f8aa90",
+          "finding": "X1 consumes the selected bit count and returns one byte."
+        },
+        {
+          "lines": [
+            955,
+            970
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/huf_decompress.c#L955-L970",
+          "sha256": "f43fd4ddca9d4b0ed0ad38a08e6b4b255b1155f21ef00f1c0df9208ea0f114ba",
+          "finding": "X2 has a four-byte entry with packed output symbols, consumed bits and emitted length."
+        },
+        {
+          "lines": [
+            1268,
+            1292
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/huf_decompress.c#L1268-L1292",
+          "sha256": "0c2af0722e1e446e56978fb7b1798bd09abcbbe9e18ca905ef20b44715957ea4",
+          "finding": "X2 emits one or two bytes per lookup. The final-symbol helper handles an output with only one byte remaining."
+        },
+        {
+          "lines": [
+            1827,
+            1853
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/huf_decompress.c#L1827-L1853",
+          "sha256": "2c2d5239a3f28ebfd23e2658356de86a5a88056fc41e1b67ddbec63d2f56dcea",
+          "finding": "The default selector uses compressed/regenerated ratio plus regenerated size to balance table and decode costs, with a small memory bias toward X1."
+        },
+        {
+          "lines": [
+            1887,
+            1901
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/huf_decompress.c#L1887-L1901",
+          "sha256": "5cde4d378fcf13b87b856555b7a2f41ffc8e6c2d095c3df9f1eaf0b6d5432775",
+          "finding": "The 1X stream decoder can use either an X1 or X2 table."
+        },
+        {
+          "lines": [
+            1918,
+            1932
+          ],
+          "url": "https://github.com/facebook/zstd/blob/01b7154f1172432f8abe9b3bb9909e14a1176b7d/lib/decompress/huf_decompress.c#L1918-L1932",
+          "sha256": "1619f78a03f8e4f1f8425be38803d76c4cca8708e6c2ee4ab6d7b96211231c4a",
+          "finding": "The 4X stream decoder can also use either table type."
+        }
+      ]
+    },
+    "klauspost/LICENSE": {
+      "bytes": 16733,
+      "sha256": "0d9e582ee4bff57bf1189c9e514e6da7ce277f9cd3bc2d488b22fbb39a6d87cf",
+      "git_blob": "87d55747778c572bda5a21a2e9ad4578b088e832",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/LICENSE",
+      "passages": []
+    },
+    "klauspost/zstd/history.go": {
+      "bytes": 3771,
+      "sha256": "b11b08f575e813e5529242ba236aaaeaa19f3a7c446645f19f37e4436da33529",
+      "git_blob": "9974412a971c3f6732ab262e7dbd3014a672f354",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/history.go",
+      "passages": [
+        {
+          "lines": [
+            41,
+            55
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/history.go#L41-L55",
+          "sha256": "11944f06603ec3af27ed59d8365c992063dc8372f02258f6ddc039e2e57c1123",
+          "finding": "Reset restores repeat offsets 1,4,8, clears current dictionary and releases decoders."
+        },
+        {
+          "lines": [
+            67,
+            87
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/history.go#L67-L87",
+          "sha256": "c72371710b1c3cb6129a176cb83591e125b46a5109f92c530ddfc11c8e15c95b",
+          "finding": "setDict installs dictionary content, LL/OF/ML tables, repeat offsets and Huffman tree. expireDict drops the matchable dictionary once decoded bytes exceed the window."
+        },
+        {
+          "lines": [
+            89,
+            123
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/history.go#L89-L123",
+          "sha256": "f9448e30aa955c7bcb6662fd12742907cd15fe27f32158b1d71d41ce9003fbaa",
+          "finding": "The ring holds window plus two block-and-overrun spans. Wrap retains preceding initialized data as ext, excluding overlap with the reserved output span."
+        }
+      ]
+    },
+    "klauspost/zstd/decoder_options.go": {
+      "bytes": 8183,
+      "sha256": "1cfb900273929737dbc7828285a4cc7195d0db1e6e298d642a1564ad4a8f57f8",
+      "git_blob": "fd56f4379b11cdcc4e7d00bc0fa7d16c06b72e62",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/decoder_options.go",
+      "passages": [
+        {
+          "lines": [
+            59,
+            72
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/decoder_options.go#L59-L72",
+          "sha256": "6231fde794be34b3954de590cb63d19894e770bacb7bb880cac584cbc71c96aa",
+          "finding": "WithDecoderConcurrency(1) is the synchronous comparison configuration."
+        }
+      ]
+    },
+    "klauspost/zstd/decoder.go": {
+      "bytes": 27354,
+      "sha256": "b6fb71ccbc644a0cf393552a1b9d34d25725087540a5644e0fb4d834d786cd0e",
+      "git_blob": "5c1e943ee0f9c723733cf1f2bdcfc7b1279e4432",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/decoder.go",
+      "passages": [
+        {
+          "lines": [
+            610,
+            630
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/decoder.go#L610-L630",
+          "sha256": "03b612d50d11a87122635fded2e379dec3ad63feab55bf8d9f9f0e95f469671d",
+          "finding": "Synchronous streaming reserves history ring output, expires old dictionary access, decodes into history and publishes the decoded block slice."
+        }
+      ]
+    },
+    "klauspost/zstd/seqdec.go": {
+      "bytes": 18777,
+      "sha256": "eea18601396468a565f86d0c29776d261d2b3ff3060d5df562d5e6a105d6ee4a",
+      "git_blob": "f632a73aadcb015add2c7d770e010176ccce4ed3",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/seqdec.go",
+      "passages": [
+        {
+          "lines": [
+            499,
+            518
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/seqdec.go#L499-L518",
+          "sha256": "c19b93eeee30e0b2b27cde2b156cfa3ca0012d43ce62bae7ce0032f9a880eb7f",
+          "finding": "matchSource distinguishes non-overlapping current output, older history and the referenced dictionary."
+        },
+        {
+          "lines": [
+            541,
+            570
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/seqdec.go#L541-L570",
+          "sha256": "4857e9a907262d7a514f43a8b25ff92fbe362f58a626228b07a59bd976cd89ef",
+          "finding": "The general executor rejects zero distance, checks dictionary/history bounds and handles a crossing match."
+        },
+        {
+          "lines": [
+            608,
+            639
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/seqdec.go#L608-L639",
+          "sha256": "d93bb6541b961190ccff035b2780c9c9e9f2ba243ad4e8dd74e79df81e046780",
+          "finding": "The generic repcode helper rotates new direct offsets, increments a repeat selector on zero literals, promotes rep2/3, and uses rep1-1 for selector three."
+        }
+      ]
+    },
+    "klauspost/zstd/seqdec_asm.go": {
+      "bytes": 11180,
+      "sha256": "614728798b0eeebae80cc21a58508185b6c92fae55bf39cde71a40629d14a2a2",
+      "git_blob": "ea1ad3520e779d5e75fddb83eb7cb3855aa9f9a7",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/seqdec_asm.go",
+      "passages": [
+        {
+          "lines": [
+            99,
+            115
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/seqdec_asm.go#L99-L115",
+          "sha256": "0ea8113069a8323d69eddeea57c598612509102551bdf20d77ba378b07f8086c",
+          "finding": "Safe-copy selection checks the actual output and literal capacity against the block size and copy slack."
+        },
+        {
+          "lines": [
+            149,
+            171
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/seqdec_asm.go#L149-L171",
+          "sha256": "0fc71cc856aebd059c5568e37735105730cf9f9bfa88edfafb8accb2bbcde474",
+          "finding": "The fused assembly context receives the three FSE tables, states, history and reader. Dispatch also uses a 56-bit-width predicate."
+        }
+      ]
+    },
+    "klauspost/zstd/seqdec_amd64.go": {
+      "bytes": 4706,
+      "sha256": "20b6f8bac8eafc127af36aa9f7277d9980389bb5f204a4eb259c2addc496b4e6",
+      "git_blob": "e915d398365adb0a011bbc3827548efb4846f089",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/seqdec_amd64.go",
+      "passages": [
+        {
+          "lines": [
+            15,
+            25
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/seqdec_amd64.go#L15-L25",
+          "sha256": "072cc81eb46094183b48e775bd84212be7617c8488934727496e373b3d000358",
+          "finding": "The pinned amd64 implementation disables the optional two-pass path. Its comment describes CPU-specific costs outside this study."
+        },
+        {
+          "lines": [
+            91,
+            109
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/seqdec_amd64.go#L91-L109",
+          "sha256": "0b4d5771e673addcff3f776b42d45029f76b017f38bd07f7038a30065533cee4",
+          "finding": "Dispatch selects architecture and 56-bit variants of the fused loop."
+        }
+      ]
+    },
+    "klauspost/zstd/seqdec_generic.go": {
+      "bytes": 6684,
+      "sha256": "5a2f05172126a690912cca835653882a95bc49cabf7a118da8f891236348041f",
+      "git_blob": "a4137d3c74f2cd774ffcdd3c6d375b4670eb33bb",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/seqdec_generic.go",
+      "passages": [
+        {
+          "lines": [
+            43,
+            99
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/seqdec_generic.go#L43-L99",
+          "sha256": "fb376848bee93c5c48f06c112389c82101879fa3237ad445ec010a87e09bd444",
+          "finding": "The generic synchronous loop distinguishes direct offsets and zero-literal repcode resolution."
+        }
+      ]
+    },
+    "klauspost/zstd/blockdec.go": {
+      "bytes": 20102,
+      "sha256": "881691f38ea24c5e8cd0b3042dd27840794246b13952b17816fa77bd8964e0e2",
+      "git_blob": "391fc38ea7110229541417f5c5dbd1e9408aac0a",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/blockdec.go",
+      "passages": [
+        {
+          "lines": [
+            194,
+            204
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/blockdec.go#L194-L204",
+          "sha256": "4f500c786678261c68e2fd4e55b31df6cbbf35fc769e294f134d4504009b29a0",
+          "finding": "The ordinary reader fetches the compressed block payload."
+        },
+        {
+          "lines": [
+            405,
+            419
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/blockdec.go#L405-L419",
+          "sha256": "c965fdfe55637f1c42ddf63f60f8f1e9590ff7a9b08a722e3b9ae0911bf1f8c8",
+          "finding": "Treeless Huffman literals dispatch to single- or four-stream decompression."
+        },
+        {
+          "lines": [
+            450,
+            480
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/blockdec.go#L450-L480",
+          "sha256": "927890b1e7e945ee9f17581d869f7e7da89bd07cb8509a217c6301d7f5b31bba",
+          "finding": "Fresh Huffman tables dispatch to 1X/4X decompression into literalBuf."
+        },
+        {
+          "lines": [
+            606,
+            625
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/blockdec.go#L606-L625",
+          "sha256": "c56f45bc7a5f9332c8f9304b8610f8bda45cff7eed1bcf0e32ee756c32fafa14",
+          "finding": "RLE consumes exactly one symbol and initializes the one-entry decoder."
+        }
+      ]
+    },
+    "klauspost/zstd/fse_decoder.go": {
+      "bytes": 9692,
+      "sha256": "0e7f7b2b103f8da60c650b68e1790316fe9cdd4af0fb1418e9d1601fb5cfd837",
+      "git_blob": "005cab363f954965dd21781e8f493e54a68bf200",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/fse_decoder.go",
+      "passages": [
+        {
+          "lines": [
+            303,
+            317
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/zstd/fse_decoder.go#L303-L317",
+          "sha256": "fb652f44e66c2b72d4378b05492357a6f179a141adaeb2dba7a3bae4bd82ac6c",
+          "finding": "setRLE uses a tableLog of zero and a single entry with zero state bits and the selected base/extra bits."
+        }
+      ]
+    },
+    "klauspost/huff0/decompress.go": {
+      "bytes": 30500,
+      "sha256": "ae4dce76303bbf529c82099a3f9f5cfd02c314c1015af1292ec8738c93b4a76f",
+      "git_blob": "722872dc6109a4d9efa192b59a8dce428587287f",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/huff0/decompress.go",
+      "passages": [
+        {
+          "lines": [
+            16,
+            22
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/huff0/decompress.go#L16-L22",
+          "sha256": "7288b3c22e8b09a80fbe9f74ff82c61045a50f867241626298d16c091bfaab76",
+          "finding": "The decode entry is a uint16 single-symbol entry."
+        },
+        {
+          "lines": [
+            136,
+            169
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/huff0/decompress.go#L136-L169",
+          "sha256": "481c5a6953a3ebf798ce201662c76b3cf57310194b3afd6ef752d745fc102afa",
+          "finding": "The source marks single/double-symbol selection TODO and fills the single-symbol lookup."
+        }
+      ]
+    },
+    "klauspost/huff0/decompress_asm.go": {
+      "bytes": 7590,
+      "sha256": "d16f1a45e5db793b1e2f2751b58cc5213f77ba7b7c54fb678a8b9c53d24013df",
+      "git_blob": "db429b9144d30b831f74dde57adb5dabcb5b4877",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/huff0/decompress_asm.go",
+      "passages": [
+        {
+          "lines": [
+            81,
+            137
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/huff0/decompress_asm.go#L81-L137",
+          "sha256": "45a11d8f6716a843ae16ba224b6915315bd072115e72d8f50988d18545fe38b3",
+          "finding": "Four logically distinct streams share an initialized compressed-literal buffer. The 4X assembly loop uses one-symbol entries and can physically load across a stream start inside that buffer; restoreFromAsm and per-lane tails reconcile/check the limits."
+        },
+        {
+          "lines": [
+            140,
+            175
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/huff0/decompress_asm.go#L140-L175",
+          "sha256": "7b936c9db44b47242a3d37d7ec1ec90e4880460152c36695aa78131839d47b37",
+          "finding": "Per-stream tail handling and bounds are checked after the grouped loop."
+        }
+      ]
+    },
+    "klauspost/huff0/_generate/gen.go": {
+      "bytes": 16809,
+      "sha256": "fc4ff0cf4472d6fcf2ffbbefb72038623f9bb4737edd682a403bef5041c278f7",
+      "git_blob": "c92f45381ded3d7d3532fae38cbf064311b21c81",
+      "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/huff0/_generate/gen.go",
+      "passages": [
+        {
+          "lines": [
+            62,
+            82
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/huff0/_generate/gen.go#L62-L82",
+          "sha256": "60bc9cf4b9caf4347bd795d4393478c4ed83f5168898f68812dbf3bc1044f5e7",
+          "finding": "Grouped decode counts depend on table width. Multiple lookups per refill still emit one symbol per lookup."
+        },
+        {
+          "lines": [
+            312,
+            339
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/huff0/_generate/gen.go#L312-L339",
+          "sha256": "34553c3c3a15b585fc8cf43e4382dbed37f706799bd04b70a80dfe61698b05c3",
+          "finding": "For 1X, the consumed-bit count is carried separately from the shifted bit word."
+        },
+        {
+          "lines": [
+            430,
+            456
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/huff0/_generate/gen.go#L430-L456",
+          "sha256": "26d52c669a8aeab655c3b4283dbd1f7168bae7a3ba7e2f598b8f0409f4087053",
+          "finding": "Each lookup consumes its length from the low byte of the table entry and emits the symbol."
+        },
+        {
+          "lines": [
+            457,
+            490
+          ],
+          "url": "https://github.com/klauspost/compress/blob/b2f84ef9461aa8e944dfe8c6a9d6494a419de451/huff0/_generate/gen.go#L457-L490",
+          "sha256": "0aea361c75f34da216762cf31a7f08f10891243b54fda2904a476c31940a487c",
+          "finding": "Refill loads exactly eight bytes before the current pointer, derives the byte advance from the independent count and combines new bits at the final OR."
+        }
+      ]
+    },
+    "vort/LICENSE": {
+      "bytes": 1070,
+      "sha256": "7815b1869d5e09e38e0bcdbf4c73d22859f18e21103815aa63a5548941aef209",
+      "git_blob": "67a8defe5d4d5a553b9ab08cd280c5638938d1b4",
+      "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/LICENSE",
+      "passages": []
+    },
+    "vort/src/zstd.zig": {
+      "bytes": 2601826,
+      "sha256": "d142ed63b0fd3ae807a55799118fdf558e9b523742bf1c63d14d11c591152045",
+      "git_blob": "c112321a93e1591a41fd490f1c72e0f9ae2726c8",
+      "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd.zig",
+      "passages": [
+        {
+          "lines": [
+            387,
+            402
+          ],
+          "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd.zig#L387-L402",
+          "sha256": "7a9b3a22319b67414e2ec86f10581894b482f8374726711928207e2473f07a5e",
+          "finding": "RLE symbol preparation validates the code and stores a zero-transition symbol."
+        },
+        {
+          "lines": [
+            509,
+            519
+          ],
+          "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd.zig#L509-L519",
+          "sha256": "6c6b1d2b39d7bba5f7681585d669f5c34664ae38d186137c9050005446940ea7",
+          "finding": "The grouped WholePage view accepts predefined and compressed tables and declines RLE/repeat in this mode selection."
+        },
+        {
+          "lines": [
+            527,
+            558
+          ],
+          "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd.zig#L527-L558",
+          "sha256": "479bea79a615758dca51e27f5ff08c1f1617a8286fbf9e2145e685f3df916cd8",
+          "finding": "The resident group proves bit bounds, reads OF/ML/LL extras and stages rep updates for a retryable paged sequence."
+        },
+        {
+          "lines": [
+            578,
+            595
+          ],
+          "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd.zig#L578-L595",
+          "sha256": "bb5dd485a8be5fbda95be83b96b559063c8bf821101cd49bc82a7f8c6718d67b",
+          "finding": "RLE state initialization uses state zero."
+        },
+        {
+          "lines": [
+            1989,
+            2002
+          ],
+          "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd.zig#L1989-L2002",
+          "sha256": "0f0afd8351dc0bbba81685b40f8bf310061cd84710550592d4dc28316f93e6a7",
+          "finding": "LL code zero has base zero and no extra bits. All other bases are positive."
+        },
+        {
+          "lines": [
+            2058,
+            2070
+          ],
+          "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd.zig#L2058-L2070",
+          "sha256": "889fbaaf6414ef4e3f98c6f6cc486dad3d726ee2ababb3f0baa9631bbaaf8d7c",
+          "finding": "A suffix decoder operates on a copied segment reader, writes the exact destination and verifies the end."
+        },
+        {
+          "lines": [
+            2136,
+            2175
+          ],
+          "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd.zig#L2136-L2175",
+          "sha256": "370f4e6eb32cb3894bd054739dc856b6a341ddf8f1c2c91b67be6150115875cb",
+          "finding": "The single-lane loop currently decodes groups of five lookup entries then reloads, handing boundaries to checked logic."
+        },
+        {
+          "lines": [
+            20292,
+            20341
+          ],
+          "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd.zig#L20292-L20341",
+          "sha256": "2754c963de5a4672887fbb92698efb6222bb254308f172c09927ed51609b3703",
+          "finding": "Direct and repeated offsets preserve error behavior, including invalid rep1-minus-one results and the exact history promotion order."
+        }
+      ]
+    },
+    "vort/src/zstd/source/output_history.zig": {
+      "bytes": 3505,
+      "sha256": "e1dbdb60d4b164173102387dcc13f9bc164e572c5cb5ec6f50e4523268121d7f",
+      "git_blob": "0229b093ab4a2200ad4550178a181d0864d3ed1d",
+      "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd/source/output_history.zig",
+      "passages": [
+        {
+          "lines": [
+            20,
+            39
+          ],
+          "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd/source/output_history.zig#L20-L39",
+          "sha256": "1ee6b2780d7f1b4630efd841f8682d07baf1331a5655d436ed22e6c3d662e0fd",
+          "finding": "History output is admitted only when caller storage covers window plus two bounded blocks. Reservation and commit keep the earlier lap visible."
+        }
+      ]
+    },
+    "vort/src/zstd/source/compressed_block/execute.zig": {
+      "bytes": 18765,
+      "sha256": "be6fe68782265298b522e72b717830b1162aa92341d90055c6ab2d40c17ca052",
+      "git_blob": "f7697c52509587605f72474b011987d004215477",
+      "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd/source/compressed_block/execute.zig",
+      "passages": [
+        {
+          "lines": [
+            58,
+            92
+          ],
+          "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd/source/compressed_block/execute.zig#L58-L92",
+          "sha256": "21fb985070bc01e186718dd9f5a69ed724cb6d374172822b6b61885fb5d8b02b",
+          "finding": "Current staged whole-segment specialization requires the first output-producing frame block, compatible tables and no dictionary history. Other paths continue through the checked executor."
+        }
+      ]
+    },
+    "vort/src/zstd/source/compressed_block.zig": {
+      "bytes": 21969,
+      "sha256": "ca7dfc4d1bda1a033c03a388dae5cd371add783c3d7867cd0ec35f3af054fbeb",
+      "git_blob": "0475888826c461e5966cb26e8fe15ea2f9180392",
+      "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd/source/compressed_block.zig",
+      "passages": [
+        {
+          "lines": [
+            418,
+            439
+          ],
+          "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd/source/compressed_block.zig#L418-L439",
+          "sha256": "ae39955d7a6e5e6a39d7838e939f59d03cfae68d089cb3450d86841f6dedcd15",
+          "finding": "Source read/truncation retries preserve literal progress and per-sequence atomicity, and validate the committed frame/history state."
+        }
+      ]
+    },
+    "vort/src/zstd/source/huffman_literals.zig": {
+      "bytes": 9781,
+      "sha256": "5996da6161313016fc7a6498667181403c6b23bafaa9e6845a06a40b2166eafd",
+      "git_blob": "50ffc7127c4ed7fcb502e1d878c41da5c8c9aa85",
+      "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd/source/huffman_literals.zig",
+      "passages": [
+        {
+          "lines": [
+            43,
+            61
+          ],
+          "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd/source/huffman_literals.zig#L43-L61",
+          "sha256": "e763509028279ab3e172ce61b4f0e3517edb9754838084f1e27117df0ea3a77e",
+          "finding": "The entire compressed lane must be resident. Disjoint writable caller-page slack receives its materialized suffix and stream completion is explicit."
+        }
+      ]
+    },
+    "vort/src/zstd/literals/huffman_lookup.zig": {
+      "bytes": 20239,
+      "sha256": "1e148f0d377ba63ea21b82740f94b44e49c00f838492723257571394a7697946",
+      "git_blob": "ad3f0bc5fa5eadf115222d50c93a098619b6e281",
+      "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd/literals/huffman_lookup.zig",
+      "passages": [
+        {
+          "lines": [
+            145,
+            160
+          ],
+          "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd/literals/huffman_lookup.zig#L145-L160",
+          "sha256": "4148bf1d86c56d00fdbf3a2f1ffacb3ec8bf3748f837423bb5396fabb95f0bd0",
+          "finding": "The complete-entry bit count already occupies the low byte."
+        }
+      ]
+    },
+    "vort/src/zstd/literals/huffman_reservoir.zig": {
+      "bytes": 7827,
+      "sha256": "bb5428be7121f9c2749c21f0f9319a7b915b8a2e3b68274e4da00fc886e9e006",
+      "git_blob": "f621feb0ba7cedc15cd1318aca8d9d8699c33129",
+      "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd/literals/huffman_reservoir.zig",
+      "passages": [
+        {
+          "lines": [
+            56,
+            82
+          ],
+          "url": "https://github.com/passchaos/vort/blob/273cc7a4f2e99630d2b5badda60684e8ca07103d/src/zstd/literals/huffman_reservoir.zig#L56-L82",
+          "sha256": "821dce9bef8ed50a6ee4d9ae3a285add3cfaa4c0f125257894c1c9a4fcb0aba1",
+          "finding": "Current refill derives byte advance from the live reservoir via CTZ and then loads the preceding word."
+        }
+      ]
+    },
+    "provenance/source-receipt.json": {
+      "bytes": 2685,
+      "sha256": "02fcc2239eddd3f72858f88dfdad43fa3cb993f9dcdba76d90bee9bb89c7ba5c",
+      "git_blob": "e7221435c8b55025b947179f715d52e3eafbd205"
+    },
+    "provenance/v1.21.0.info": {
+      "bytes": 196,
+      "sha256": "45825fd8379c40a628c975832e394f2ed16331035259fbe7364d626e080857e9",
+      "git_blob": "dd5c0eeddf1e56c16e9dab2f6860b0b8b4d61ebe"
+    },
+    "provenance/v1.21.0.ls-remote": {
+      "bytes": 59,
+      "sha256": "5195172fd4d4fadc9556e071e87b59c132fc7ade734f484e47a4ba41bad07b43",
+      "git_blob": "c91204da0925f0625be4c8f49912cd614de5937c"
+    }
+  },
+  "default_verification": "All full source/provenance files and selected line ranges are checked locally. The default census replays frame and block headers, literal header geometry and sequence count/mode bytes from the frozen wires. The default trace check uses the run-length histogram. Full wire bytes and the original trace are required only for their optional re-projection.",
+  "cohort_overlap": {
+    "shared_wire_hashes": 30,
+    "distinct_wire_hashes": 120
+  }
+}

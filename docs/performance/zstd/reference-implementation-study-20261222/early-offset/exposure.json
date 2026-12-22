@@ -1,0 +1,81 @@
+{
+  "dickens.65536.L3": {
+    "total": 7172,
+    "grouped": 7169,
+    "grouped_rep": 45,
+    "rep_ll0": 14
+  },
+  "dickens.65536.L19": {
+    "total": 9152,
+    "grouped": 9149,
+    "grouped_rep": 64,
+    "rep_ll_bits": 1,
+    "rep_1bit": 31,
+    "rep_ll0": 46
+  },
+  "dickens.1048576.L3": {
+    "total": 122409,
+    "grouped": 122386,
+    "grouped_rep": 478,
+    "rep_ll0": 227,
+    "rep_ll_bits": 1,
+    "rep_ml_bits": 2
+  },
+  "dickens.1048576.L19": {
+    "total": 113712,
+    "grouped": 113677,
+    "grouped_rep": 300,
+    "rep_ll_bits": 1,
+    "rep_1bit": 127,
+    "rep_ll0": 250,
+    "rep_ml_bits": 5
+  },
+  "mozilla.65536.L3": {
+    "total": 3222,
+    "grouped": 3219,
+    "grouped_rep": 1501,
+    "rep_ml_bits": 57,
+    "rep_ll_bits": 3,
+    "rep_ll0": 220
+  },
+  "mozilla.65536.L19": {
+    "total": 4446,
+    "grouped": 4442,
+    "grouped_rep": 2167,
+    "rep_ml_bits": 62,
+    "rep_1bit": 534,
+    "rep_ll0": 264,
+    "rep_ll_bits": 2
+  },
+  "mozilla.1048576.L3": {
+    "total": 18270,
+    "grouped": 18098,
+    "grouped_rep": 5073,
+    "rep_ml_bits": 972,
+    "rep_ll_bits": 71,
+    "rep_ll0": 1967
+  },
+  "mozilla.1048576.L19": {
+    "total": 23360,
+    "grouped": 23280,
+    "grouped_rep": 7703,
+    "rep_ml_bits": 1435,
+    "rep_1bit": 2078,
+    "rep_ll0": 3314,
+    "rep_ll_bits": 78
+  },
+  "dickens.full.L19": {
+    "total": 944939,
+    "grouped": 944736,
+    "grouped_rep": 1792,
+    "rep_ll_bits": 1,
+    "rep_1bit": 843,
+    "rep_ll0": 1469,
+    "rep_ml_bits": 151
+  },
+  "x-ray-offset2097152.32768.L3": {
+    "total": 419,
+    "grouped": 416
+  },
+  "mozilla-offset2097152.32768.L3": {}
+}
