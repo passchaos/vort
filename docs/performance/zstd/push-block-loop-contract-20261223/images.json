@@ -1,0 +1,114 @@
+{
+  "donors": {
+    "donor-base.so": {
+      "archive": "contract-images.tar.xz",
+      "member": "base.so",
+      "sha256": "ef7d3fed8b721ec59abbfbbc5875c316c910db3a23f15900e6f8d965cb7c746e",
+      "archive_sha256": "c612b166a53214ba1afd0d34467b347f33ac50806d4d02ca03d2bbca5156543a"
+    },
+    "donor-base-x86-linux-musl": {
+      "archive": "cross-images.tar.xz",
+      "member": "base-x86-linux-musl",
+      "sha256": "b80db8acb2890b7476019a23cab27411149d74cc2bea997cdbbea7ab7bd3fe92",
+      "archive_sha256": "a310d718186c07271dc896ed8abde1c8890faa96d5a2ac91731773018d81d3a2"
+    },
+    "donor-base-aarch64-linux-musl": {
+      "archive": "cross-images.tar.xz",
+      "member": "base-aarch64-linux-musl",
+      "sha256": "dac23848fc0ab57163f9871419a2fd5980a2d729f15e2a90c0667aad28c22dbf",
+      "archive_sha256": "a310d718186c07271dc896ed8abde1c8890faa96d5a2ac91731773018d81d3a2"
+    },
+    "donor-base-wasm32-wasi": {
+      "archive": "cross-images.tar.xz",
+      "member": "base-wasm32-wasi",
+      "sha256": "2984aa2a522a30afbb173dd72e14f57a7de4110cda8f4bb6edd7a6ad41dd24d6",
+      "archive_sha256": "a310d718186c07271dc896ed8abde1c8890faa96d5a2ac91731773018d81d3a2"
+    }
+  },
+  "images": [
+    {
+      "name": "base-native.elf",
+      "sha256": "f2ea8b64e102c9bec3fbbed74c11034b974aae3b4da73566009f9ee890f1d217",
+      "base": null,
+      "size": 10512152
+    },
+    {
+      "name": "base-huffman.elf",
+      "sha256": "fecca8e6de03735f38433c04eb2f1dfa0398722b24c5ae3ef1c1bcbbcdc4d73b",
+      "base": "base-native.elf",
+      "size": 10496448
+    },
+    {
+      "name": "combined-huffman.elf",
+      "sha256": "ec7b8eb71ac9bd5a1321a4605fbebd74ba34322afeeb55716e9dc0bb7b7c211d",
+      "base": "base-huffman.elf",
+      "size": 10498240
+    },
+    {
+      "name": "isolated-native.elf",
+      "sha256": "6d503bc3a699a7917e60f7ce59383abc7367cd9137a3cd69875aaa669da393e8",
+      "base": "base-native.elf",
+      "size": 10509640
+    },
+    {
+      "name": "combined-native.elf",
+      "sha256": "9f272c05ab456ddb1df51a819b13b5b4f911c2f9497f801d95c9bc0b1fb3021f",
+      "base": "isolated-native.elf",
+      "size": 10512520
+    },
+    {
+      "name": "combined-x86-linux-musl.elf",
+      "sha256": "66e39b21e30a22b12f103e3197fa3f3e267df0fbdcb0ddd9ad298f552c7f37b8",
+      "base": "donor-base-x86-linux-musl",
+      "size": 9471728
+    },
+    {
+      "name": "combined-aarch64-linux-musl.elf",
+      "sha256": "52516f57daed7c6106857b70d43782bc3d8853eedd9c1ba7a5a9a351e3a0cdb4",
+      "base": "donor-base-aarch64-linux-musl",
+      "size": 10626448
+    },
+    {
+      "name": "combined-wasm32-wasi.wasm",
+      "sha256": "ceabc0c4915d1e361adf61edb58c2d07984f4959db9a4f28706e38184e56145b",
+      "base": "donor-base-wasm32-wasi",
+      "size": 5993154
+    },
+    {
+      "name": "isolated-fallback.so",
+      "sha256": "01afcaf4e5384358f163bd004eb1eb73375e5841318cdd94f5666829bfd4a798",
+      "base": "donor-base.so",
+      "size": 10485080
+    },
+    {
+      "name": "combined-fallback.so",
+      "sha256": "017b7eace8f55639cf1f4d1de3ded8dc7512554d45912917aae8af3fee36476e",
+      "base": "isolated-fallback.so",
+      "size": 10486752
+    },
+    {
+      "name": "isolated-elastic.so",
+      "sha256": "73f0eed070677b57fe86c9379f8fdaf0723fa912f620be06ae106bec9c451c18",
+      "base": "isolated-fallback.so",
+      "size": 10488064
+    },
+    {
+      "name": "combined-elastic.so",
+      "sha256": "eed41923fd63e8b3c093629ebcb0b83a63888432be2c37c1ffa215f34083cea5",
+      "base": "combined-fallback.so",
+      "size": 10489656
+    },
+    {
+      "name": "stack-runner.so",
+      "sha256": "862e4915f61f7882be6635aa2920f730c5020a7aa708ae0b25e97a0ab287a9a9",
+      "base": null,
+      "size": 21320
+    },
+    {
+      "name": "libresourceprobe.so",
+      "sha256": "0ee800b4f8f30eab09f0af4268104af715e1d9ec0318e07d982d1af8f41509d5",
+      "base": null,
+      "size": 16976
+    }
+  ]
+}

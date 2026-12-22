@@ -1,0 +1,60 @@
+{
+  "source": "7013c1f4294f6bea1f8d08a791b01a9d19b0a758",
+  "contract": {
+    "status": "verified",
+    "replay": false,
+    "event_sha256": "70d9f9c815bec757aaf32f7ab858d39b1acb21e12b09336aa202fc14dc5b0851",
+    "public_roles": {
+      "base-native": 2673,
+      "combined-aarch64-linux-musl": 2673,
+      "combined-native": 2673,
+      "combined-wasm32-wasi": 2673,
+      "combined-x86-linux-musl": 2673,
+      "isolated-native": 2673
+    },
+    "huffman_steps": 210,
+    "contract": {
+      "isolated": {
+        "cases": 86,
+        "steps": 37086,
+        "allocator_events": 1740
+      },
+      "combined": {
+        "cases": 86,
+        "steps": 37086,
+        "allocator_events": 1740
+      }
+    },
+    "stack": {
+      "dickens-1m": {
+        "base": 264760,
+        "combined": 238352,
+        "isolated": 265736
+      },
+      "dickens-dict": {
+        "base": 264760,
+        "combined": 238352,
+        "isolated": 265736
+      },
+      "ooffice-1m": {
+        "base": 264760,
+        "combined": 238352,
+        "isolated": 265736
+      },
+      "three-frames-one-step": {
+        "base": 259832,
+        "combined": 233752,
+        "isolated": 260808
+      }
+    },
+    "images": 14
+  },
+  "pmu": {
+    "visits": 96,
+    "samples": 288,
+    "comparisons": 16,
+    "gm_loop_over_prepared": 0.9044960702352592,
+    "min": 0.8907817605643927,
+    "max": 0.920663115390414
+  }
+}
