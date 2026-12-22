@@ -1,0 +1,52 @@
+{
+  "tested_revision": "006bf8777640bf56691a16f9e439c8fc96315688",
+  "src_tree": "5a04d9de2b9c8ec25ae4f79762ad32b95275d8e0",
+  "cwd": "/home/passchaos/project-z/vort-zstd-counted-literals-20261222",
+  "stage": "/home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b",
+  "command": [
+    "taskset",
+    "-c",
+    "0-4,7-12,15",
+    "zig",
+    "build",
+    "--cache-dir",
+    "/home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b/local",
+    "--global-cache-dir",
+    "/home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b/global",
+    "--prefix",
+    "/home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b/install",
+    "-j6",
+    "test",
+    "check",
+    "check-wasm",
+    "-Doptimize=ReleaseSafe",
+    "--summary",
+    "all",
+    "--verbose"
+  ],
+  "driver_pid": 1459236,
+  "queued_at_ns": 1797889585750009462,
+  "free_at_queue_bytes": 89433157632,
+  "free_before_build_bytes": 76555571200,
+  "start_ns": 1797890553282048266,
+  "initial_local_entries": 0,
+  "initial_global_entries": 0,
+  "exit_code": 0,
+  "end_ns": 1797907189576290255,
+  "summary": "Build Summary: 573/573 steps succeeded; 6563/6565 tests passed (2 skipped)",
+  "root_summary": "+- run test vort-tests 6298 pass, 2 skip (6300 total) 37m MaxRSS:265M",
+  "root_path": "/home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b/local/o/e168b123cc25e2e5547d189d7d524dd9/vort-tests",
+  "root_sha256": "06287c3442cc42fcb0084985cc7e20a59cadf33450eac622c05241ed2e5d8516",
+  "markers": [
+    "Generic bulk counting preserves size, history and repeat tables",
+    "Zstd frame block size limit and sized sole block contracts",
+    "Zstd four-stream Huffman preflight matches the checked cursor",
+    "Zstd four-stream Huffman checks literal positions on stream boundaries",
+    "Zstd four-stream Huffman accepts an empty fourth segment",
+    "Zstd dense short pair executor respects caller output capacity"
+  ],
+  "compile_root": [
+    "/home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig test /home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b/local/o/cee0eb16a8535f7964c7dcc97f70a69d/vort-br-record-optimal.o /home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b/local/o/5bfa0de1933f9816015dd36800e1c845/vort-zstd-huffman-x2.o /home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b/local/o/1c3137b0e36a781bc2dc30da8759b639/vort-crc32-pclmul.o /home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b/local/o/7c1b7113e0bd86df3a48525a791d058b/vort-crc32c-sse42.o -OReleaseSafe -I /home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b/local/o/2fb5824d4233e9fe32370ab196a5b16d -I /home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b/local/o/2fb5824d4233e9fe32370ab196a5b16d -I /home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b/local/o/2fb5824d4233e9fe32370ab196a5b16d -I /home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b/local/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mroot=/home/passchaos/project-z/vort-zstd-counted-literals-20261222/src/root.zig -OReleaseSafe -Mvail_archive_crypto=/home/passchaos/project-z/vail/archive_crypto/src/root.zig --cache-dir /home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b/local --global-cache-dir /home/passchaos/project-z/.vort-zstd-integrated-006bf877-eyk1o03b/global --name vort-tests --zig-lib-dir /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib/ --listen=-"
+  ],
+  "log_sha256": "70684856d7f185ac2bb8426f1b9d888cc973ccb375f9a48767c64828c7558320"
+}

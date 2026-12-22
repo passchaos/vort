@@ -32,6 +32,8 @@ The second comparison independently filled 240 paired windows in 353 attempts on
 
 ## Validation
 
+The integrated full ReleaseSafe verification completed with Build Summary: 573/573 steps succeeded; 6563/6565 tests passed (2 skipped). The executed root test binary had SHA-256 06287c3442cc42fcb0084985cc7e20a59cadf33450eac622c05241ed2e5d8516. Both Zig caches started empty. The source tree, execution command, six regression names, actual binary identity and full verbose log are in verification.json and release-gate.log.gz.
+
 The sole-block experiment matched the production baseline in 432 Silesia byte comparisons, 1,792 upstream-generated inputs and 2,330 paired allocation and failure observations. The two separately injected fallbacks restored the same public outcomes. Each of the native 32-bit x86, emulated AArch64 and WASI ReleaseSafe binaries passed all 16 selected tests, including four full real two-member outputs.
 
 The four-stream experiment matched its scalar baseline on 639 inputs and 5,968 paired allocation observations. All 563 valid inputs produced the expected bytes, including states with an empty fourth segment. On the other 76 inputs both versions accepted 13 cases with invalid stream boundaries. All 13 were already accepted at a0bdcce1 and 53f1af5a. The pinned 1.6.0 decoder and the system 1.4.8 decoder disagreed on 60 malformed cases. The per-version size and allocation outputs are in the count-contracts archive.
