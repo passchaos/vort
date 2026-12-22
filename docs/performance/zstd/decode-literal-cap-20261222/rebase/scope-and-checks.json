@@ -1,0 +1,614 @@
+{
+  "measured_tree": "efc64c92d4f2119e4103783d78bb13cd732f41f3",
+  "rebased_tree": "60025e4ca0f596064279c013924660c8ec0d65a5",
+  "upstream": "06070415a52732df89507e5ceb1505e04f3834c9",
+  "projection": {
+    "measured": "f48ce57ea4dc59a4d22bde23fb50b1183c8e4dc8",
+    "measured_src": "efc64c92d4f2119e4103783d78bb13cd732f41f3",
+    "rebased": "e0edff48c07580009c61a7017140f6d502e56e3d",
+    "rebased_src": "60025e4ca0f596064279c013924660c8ec0d65a5",
+    "checked_paths": 3351,
+    "unchanged": 3349,
+    "changed": {
+      "src/deflate.zig": {
+        "measured": "100644 blob b381a974e6c4c0b9a1241532300594b1c229cf10",
+        "rebased": "100644 blob 03a8fa73d9e285b99f61a6a3f8620ac36779957f"
+      },
+      "src/deflate/reuse_alignment_tests.zig": {
+        "measured": null,
+        "rebased": "100644 blob 044d2ca26059500287ba9ff37d36b271ab872fbe"
+      }
+    }
+  },
+  "images": {
+    "f48": {
+      "role": "f48",
+      "actual_bin": "/tmp/vort-rebased-release-elf-ipi9kz2n/f48/install/bin/vort-zstd-source-sink-compare",
+      "measured_sha": "8a94cc7e2c75eec9db0867d0d90d10f4d08a495564f0e3098fe8d6bd15556934",
+      "rebased_sha": "59fa0e88a2e80e4d6b93574919f23eecde0d6faeb45b043a080a661d4618cc31",
+      "unchanged_executable": true,
+      "changed_alloc_sections": [],
+      "source": {
+        "measured": "f48ce57ea4dc59a4d22bde23fb50b1183c8e4dc8",
+        "measured_src": "efc64c92d4f2119e4103783d78bb13cd732f41f3",
+        "rebased": "e0edff48c07580009c61a7017140f6d502e56e3d",
+        "rebased_src": "60025e4ca0f596064279c013924660c8ec0d65a5",
+        "checked_paths": 3351,
+        "unchanged": 3349,
+        "changed": {
+          "src/deflate.zig": {
+            "measured": "100644 blob b381a974e6c4c0b9a1241532300594b1c229cf10",
+            "rebased": "100644 blob 03a8fa73d9e285b99f61a6a3f8620ac36779957f"
+          },
+          "src/deflate/reuse_alignment_tests.zig": {
+            "measured": null,
+            "rebased": "100644 blob 044d2ca26059500287ba9ff37d36b271ab872fbe"
+          }
+        }
+      }
+    },
+    "alloc-f48": {
+      "measured_f48_sha256": "ae95ea0fff721f61bb1a2dc2309a7fe438e71225eb4c23cd137580d5298cb85b",
+      "current_sha256": "5343b894d874c1f8b66c7094d7044241ba4c841dd7ca64619bda5c122e8f3511",
+      "current_source": "60025e4ca0f596064279c013924660c8ec0d65a5",
+      "changed": []
+    },
+    "caller-f48": {
+      "measured_f48": "a35b322aed29bddfeb68bdd3b58cdc435a11db137b22e947529ea41f92fb6bde",
+      "current_image": "c7de794f8b94a1098a22e211b9f3f4b58eef70f164d6f77041e383384bd6ad15",
+      "measured": {
+        ".interp": [
+          2,
+          16777952,
+          28,
+          "9097c98ea70f6f3b01d50145eb72bf55ad1f4e9713bccf27bd6405d6254eed00"
+        ],
+        ".note.ABI-tag": [
+          2,
+          16777980,
+          32,
+          "6e48317ad93a8ac2dc04321465ede06d1274543fc8ab172e68171a9d684bb313"
+        ],
+        ".dynsym": [
+          2,
+          16778016,
+          2400,
+          "883cadd859415f541d412ecdf4c7311f05c577676704ca6dd6021b37e3324bcd"
+        ],
+        ".gnu.version": [
+          2,
+          16780416,
+          200,
+          "7bda0493575a6c96e6f69ad86d9e7f5509835966be02178a8cbf50554e18a517"
+        ],
+        ".gnu.version_r": [
+          2,
+          16780616,
+          272,
+          "e0ebdc0c33d006be867daad0c599f14d63e108ff94d65da6f69417d2a7acf43c"
+        ],
+        ".gnu.hash": [
+          2,
+          16780888,
+          28,
+          "e0a3eff7d84c26d16d811e8a0fd755028ad986350371c873c4640294de66fe8f"
+        ],
+        ".hash": [
+          2,
+          16780916,
+          808,
+          "daf144d4a772a51619e032015dc3a024a8d4082666a571ccb7b1cd2277ece08d"
+        ],
+        ".dynstr": [
+          2,
+          16781724,
+          1149,
+          "a4a29579d4452b833b7a601aa8f5226dc3cd1808cfadb8cd08542fca8def7798"
+        ],
+        ".rela.dyn": [
+          2,
+          16782880,
+          48,
+          "1e3e5ea4ae10a314ebc57c82d2cc8180a1c254267abc6e2e6945272f1e7384e2"
+        ],
+        ".rela.plt": [
+          66,
+          16782928,
+          2304,
+          "6951379732ed3d5183390cce049239a113f7cfd62b47d46e6fab32935761081c"
+        ],
+        ".rodata": [
+          50,
+          16785248,
+          1670456,
+          "ade4aa08bf12272b9d2d8ade28b1bb9ace49377f1eabfb1733fbfd3a6130ceab"
+        ],
+        ".eh_frame_hdr": [
+          2,
+          18455704,
+          5060,
+          "795f2eef72c874d27d529dc4e5ab1dcaeecc5b0d0c3e6647de3f95f18e4c8377"
+        ],
+        ".eh_frame": [
+          2,
+          18460768,
+          28872,
+          "27ae717fd0e4270b675d4a377048435130dd81e634582942086826209c047236"
+        ],
+        ".text": [
+          6,
+          18493952,
+          1069753,
+          "0876c74ba287c98fb860427820f95b6b8586ebfe377bed134a3458c8be89b38e"
+        ],
+        ".init": [
+          6,
+          19563708,
+          27,
+          "663e1dbe3d13a6e545b3eb0dc88d21b699afde78b6af762818fece4698f1ad45"
+        ],
+        ".fini": [
+          6,
+          19563736,
+          13,
+          "6a4f3e5efc7c1f7ee7d6f21afd9ed040ba1d7f0b97bb12b016f5b176cc558bd8"
+        ],
+        ".vort_zstd_huffman_wide_x2": [
+          6,
+          19563776,
+          5874,
+          "9d841dba9aa48a59aebc3af3267a6f27efa9eda03436999dd1c2dc018c0d6673"
+        ],
+        ".vort_br_wide_lookup10_aux": [
+          6,
+          19569664,
+          7793,
+          "f9dcc428960670b5757a9cc3fb4950631af59891710cc090b53e3d3098d971db"
+        ],
+        ".vort_br_paired_literal": [
+          6,
+          19577472,
+          15035,
+          "c1d074e3bdc2a3db51c2c484da11882d9393bc0d7218c6d5272f32b9c2092f14"
+        ],
+        ".vort_br_wide_lookup9": [
+          6,
+          19592512,
+          27305,
+          "01f42cc10ce1e2027896a1530db1934db4ef4f9164c31fdf39f5f6c0e3bb718b"
+        ],
+        ".vort_br_wide_lookup9_independent": [
+          6,
+          19619840,
+          16229,
+          "d5de4d146216c5d7fe5cd5c291b15f5ee6b9817952e94800ba7cefa23bffa759"
+        ],
+        ".vort_zstd_huffman_only_decode": [
+          6,
+          19636096,
+          4114,
+          "9d59991c358c68423e646c0d5867f264fc024428299bec8372c881f3f98180b6"
+        ],
+        ".vort_zstd_frr_decode": [
+          6,
+          19640224,
+          2332,
+          "85dd455cbcb36d83705be4f0c3b1a259cd949bba3426ac0ea99ad22a1c968cae"
+        ],
+        ".vort_zstd_ffr_decode": [
+          6,
+          19642560,
+          2942,
+          "6aee1ebe22310b3b1ac0cbdcf23f1399644af957ef730e6334418ad1d5d92fc4"
+        ],
+        ".vort_zstd_zz_frr_pair": [
+          6,
+          19645504,
+          656,
+          "30226570deaa1beaedb16c25741e80269e2784339c14b8c2d5cb0d19d6956175"
+        ],
+        ".vort_zstd_zz_ffr_pair": [
+          6,
+          19646160,
+          907,
+          "769f5e6a84ad67d060e194149dbba925f23b56bff0e0a16a307189e5d73cd204"
+        ],
+        ".vort_zstd_raw_fse_decode": [
+          6,
+          19647072,
+          14535,
+          "f3d01b027d82f8630e68a3d40c54227329c85f82c33d1e353c1569747db209ed"
+        ],
+        ".vort_zstd_split_zz": [
+          6,
+          19661616,
+          4056,
+          "0ef1aa7cca783621df6780b4a3e274540e8ac19e993c420571c95edbdfd597f1"
+        ],
+        ".vort_zstd_split_wide_literal_decode": [
+          6,
+          19665728,
+          5848,
+          "0409cec24f80f4c81491424fa7e28196db74440ac1280997224f306ac214be41"
+        ],
+        ".vort_zstd_split_dense_literal_decode": [
+          6,
+          19671616,
+          3609,
+          "3458763102214658dcbdcf75b28505f07f269bd3f442e0592a39b314ab76ed08"
+        ],
+        ".vort_zstd_split_literal_decode": [
+          6,
+          19675264,
+          22354,
+          "7620553c2f677a663f334a43026c558d1cdd73f0e56d913def618ed4a4d6ebfe"
+        ],
+        ".vort_zstd_zzz_long_match": [
+          6,
+          19697632,
+          270,
+          "2a421e946714ab14712750e67273599710b32ebe2459e18d98c584a015ec1051"
+        ],
+        ".vort_zstd_zz_fse_mapped": [
+          6,
+          19697904,
+          4254,
+          "2259f09eff0d9587f2b0e1815883dde255904bf2a867e4c9fdb848d77d76d4bd"
+        ],
+        ".vort_zstd_fse_counts": [
+          6,
+          19702160,
+          5439,
+          "9ff00c28f18304f584e89400856d0d0aea89556a0dfd3606877eebda55bffef2"
+        ],
+        ".vort_zstd_huffman_build": [
+          6,
+          19707600,
+          7258,
+          "ad4366ca56280c8bdbb2ad6c1402cc49b7ff70aa3c3ab9a6251ca8e2999395b3"
+        ],
+        ".vort_zstd_medium_split": [
+          6,
+          19715072,
+          2262,
+          "b4fda68ec2741e2bfe7b6d7e58d129319ce4447b0df5e8e8636acc033e809648"
+        ],
+        ".vort_zstd_tiny_raw": [
+          6,
+          19717334,
+          234,
+          "be0d99872fe67c33779bed431ef8848abfbdf1a31465aa5deaa1266622ed68ff"
+        ],
+        ".vort_zstd_small_frame_decode": [
+          6,
+          19717568,
+          1017,
+          "447059db81c2645720e0a0a602988c34094d0337233a1a965d1d3b590049b506"
+        ],
+        ".vort_zstd_small_sequence_decode": [
+          6,
+          19718656,
+          35099,
+          "4a8d59764d737aefd582d5d0b10b21259aa1a4051466340804e335780d3b7fa6"
+        ],
+        ".vort_zstd_reusable_decode": [
+          6,
+          19753760,
+          21493,
+          "eb22368dbc71e5f11711212f407f39057ba46d19bfd205654734a8f80842bde6"
+        ],
+        ".vort_png_rle258": [
+          6,
+          19775264,
+          5433,
+          "f959573711d36b5524c96df1cebb36f1d1c687de7c11edd47c49b2c1171e2f54"
+        ],
+        ".plt": [
+          6,
+          19780704,
+          1552,
+          "f63fbf539039708fa86ed67852b1b9bf4083e629c7c9a437396149f68c9dcff7"
+        ],
+        ".tbss": [
+          1027,
+          19782256,
+          262165,
+          null
+        ],
+        ".data.rel.ro": [
+          3,
+          19786352,
+          178736,
+          "13d2b1fc8a58d51a7a95b0b4b87851bac208528a12c37a1e4c59253b4ea246f1"
+        ],
+        ".dynamic": [
+          3,
+          19965088,
+          384,
+          "c662ac62556e04bdbcd7eff2e9831223249318cf11ffb8ba3abf5a98add4cd3c"
+        ],
+        ".got": [
+          3,
+          19965472,
+          16,
+          "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        ],
+        ".got.plt": [
+          3,
+          19965488,
+          792,
+          "dfc81ccea2583a78209bc4f33e1871d5cd92d0fa08e572d01dfd63a33a60c744"
+        ],
+        ".relro_padding": [
+          3,
+          19966280,
+          1720,
+          null
+        ],
+        ".data": [
+          3,
+          19970376,
+          19408,
+          "bd606fa353251723772181a0bbf11184aea9b25e9fc9aa36c76b964a96d86ae0"
+        ],
+        ".bss": [
+          3,
+          19989784,
+          16,
+          null
+        ]
+      },
+      "changed": []
+    }
+  },
+  "focused": {
+    "checked_at": "2026-12-22T19:01:38.975048+08:00",
+    "exit_code": 0,
+    "status": "requested narrowed post-rebase gate and Deflate tests passed; separate duplicate check-library-tests compilation canceled",
+    "head": "e0edff48c07580009c61a7017140f6d502e56e3d",
+    "checkout_head": "e0edff48c07580009c61a7017140f6d502e56e3d",
+    "src_tree": "60025e4ca0f596064279c013924660c8ec0d65a5",
+    "checkout": "/home/passchaos/project-z/vort-zstd-header-cap-20261222",
+    "build_summary": "Build Summary: 5/5 steps succeeded; 16/16 tests passed",
+    "zstd_code_identity": {
+      "src/zstd": "e6e39e34a1f25e7a899b6871345c57ad475e4280",
+      "src/zstd.zig": "b5b88556c897e6cce350c6f9c311f2b89b02ee55"
+    },
+    "upstream_deflate_commit": "06070415a52732df89507e5ceb1505e04f3834c9",
+    "deflate_source_blobs": {
+      "src/deflate.zig": {
+        "git_blob": "03a8fa73d9e285b99f61a6a3f8620ac36779957f",
+        "sha256": "c0308293d693694ba74d51f785c0c3f0abd8f5c261c3f8331701d5547642847a",
+        "bytes": 1323921
+      },
+      "src/deflate/reuse_alignment_tests.zig": {
+        "git_blob": "044d2ca26059500287ba9ff37d36b271ab872fbe",
+        "sha256": "5d49d99e6b3ba6b0fd7f1791183eaddbdc36a1ef795771f9bbb054752d4409a8",
+        "bytes": 7283
+      }
+    },
+    "changed_src_since_measured_revision": [
+      "src/deflate.zig",
+      "src/deflate/reuse_alignment_tests.zig"
+    ],
+    "working_tree_clean_at_verification": true,
+    "zstd_incremental": {
+      "exit_code": 0,
+      "build_summary": "Build Summary: 5/5 steps succeeded; 16/16 tests passed",
+      "command": [
+        "taskset",
+        "-c",
+        "1,9",
+        "zig",
+        "build",
+        "--cache-dir",
+        "/home/passchaos/project-z/.vort-zstd-cap-f48ce57e-fr1twv5u/local",
+        "--global-cache-dir",
+        "/home/passchaos/project-z/.vort-zstd-cap-f48ce57e-fr1twv5u/global",
+        "--prefix",
+        "/home/passchaos/project-z/.vort-zstd-cap-f48ce57e-fr1twv5u/install",
+        "-j2",
+        "test-zstd",
+        "-Dzstd-test-filter=frame block size limit",
+        "-Doptimize=ReleaseSafe",
+        "--summary",
+        "all",
+        "--verbose"
+      ],
+      "log_sha256": "3a6b9272c5435c4288e9e71680f8be879dad5a22bc0ded2a8151aa57cf4d2971",
+      "direct_run_exit_code": 0,
+      "direct_run_summary": "All 16 tests passed.",
+      "artifact": {
+        "path": "/home/passchaos/project-z/.vort-zstd-cap-f48ce57e-fr1twv5u/local/o/672c8cdc8e0cbeabe8b772ea82ad9cf9/vort-zstd-tests",
+        "sha256": "0336e4bba034f390021cf21a2fd736429bb3a3f9042fe3580cc876a41e96315b",
+        "bytes": 9690600,
+        "format": "ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, with debug_info, not stripped",
+        "actual_test_symbols": [
+          {
+            "symbol": "zstd.test.Zstd frame block size limit and staged terminal decode",
+            "address": "00000000011da8d0",
+            "resolved": [
+              "zstd.test.Zstd frame block size limit and staged terminal decode",
+              "/home/passchaos/project-z/vort-zstd-header-cap-20261222/src/zstd.zig:13539"
+            ]
+          },
+          {
+            "symbol": "zstd.test.Zstd frame block size limit and sized sole block contracts",
+            "address": "0000000001219e30",
+            "resolved": [
+              "zstd.test.Zstd frame block size limit and sized sole block contracts",
+              "/home/passchaos/project-z/vort-zstd-header-cap-20261222/src/zstd.zig:13535"
+            ]
+          },
+          {
+            "symbol": "zstd.test.Zstd frame block size limit and reserved block decode contracts",
+            "address": "000000000121a150",
+            "resolved": [
+              "zstd.test.Zstd frame block size limit and reserved block decode contracts",
+              "/home/passchaos/project-z/vort-zstd-header-cap-20261222/src/zstd.zig:13531"
+            ]
+          },
+          {
+            "symbol": "zstd.test.Zstd frame block size limit contracts",
+            "address": "00000000012212a0",
+            "resolved": [
+              "zstd.test.Zstd frame block size limit contracts",
+              "/home/passchaos/project-z/vort-zstd-header-cap-20261222/src/zstd.zig:1585"
+            ]
+          }
+        ]
+      },
+      "retained_elf": "zstd-regressions"
+    },
+    "deflate_tests": [
+      "best scratch reuse candidate replacement matches raw zlib gzip scalar encoders",
+      "best scratch reuse candidate replacement preserves complete append prefixes",
+      "best scratch reuse dictionary candidate replacement matches scalar encoders"
+    ],
+    "deflate_incremental": {
+      "compile_exit_code": 0,
+      "compile_command": [
+        "taskset",
+        "-c",
+        "2,10",
+        "zig",
+        "test",
+        "src/deflate.zig",
+        "-OReleaseSafe",
+        "--cache-dir",
+        "/home/passchaos/project-z/.vort-zstd-cap-f48ce57e-fr1twv5u/local",
+        "--global-cache-dir",
+        "/home/passchaos/project-z/.vort-zstd-cap-f48ce57e-fr1twv5u/global",
+        "--test-filter",
+        "scratch reuse candidate replacement",
+        "--test-filter",
+        "scratch reuse dictionary candidate replacement",
+        "--test-no-exec",
+        "-femit-bin=/home/passchaos/project-z/vort/docs/performance/data/zstd-upstream-deflate-integration-20261222/f48-checks/deflate-regressions"
+      ],
+      "native_run_command": [
+        "taskset",
+        "-c",
+        "2,10",
+        "/home/passchaos/project-z/vort/docs/performance/data/zstd-upstream-deflate-integration-20261222/f48-checks/deflate-regressions"
+      ],
+      "run_exit_code": 0,
+      "summary": "All 13 tests passed.",
+      "actual_tests": [
+        "best scratch reuse candidate replacement matches raw zlib gzip scalar encoders",
+        "best scratch reuse candidate replacement preserves complete append prefixes",
+        "best scratch reuse dictionary candidate replacement matches scalar encoders"
+      ],
+      "artifact": {
+        "path": "/home/passchaos/project-z/vort/docs/performance/data/zstd-upstream-deflate-integration-20261222/f48-checks/deflate-regressions",
+        "sha256": "aa91fe8309a8badad0d72aa6cf7ccca412c0dc57b285cb24de934cd3932fb5fc",
+        "bytes": 6809152,
+        "format": "ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, with debug_info, not stripped",
+        "actual_test_symbols": [
+          {
+            "symbol": "deflate.test.best scratch reuse dictionary candidate replacement matches scalar encoders",
+            "address": "00000000010d0220",
+            "resolved": [
+              "deflate.test.best scratch reuse dictionary candidate replacement matches scalar encoders",
+              "/home/passchaos/project-z/vort-zstd-header-cap-20261222/src/deflate.zig:3382"
+            ]
+          },
+          {
+            "symbol": "deflate.test.best scratch reuse candidate replacement preserves complete append prefixes",
+            "address": "0000000001121780",
+            "resolved": [
+              "deflate.test.best scratch reuse candidate replacement preserves complete append prefixes",
+              "/home/passchaos/project-z/vort-zstd-header-cap-20261222/src/deflate.zig:1835"
+            ]
+          },
+          {
+            "symbol": "deflate.test.best scratch reuse candidate replacement matches raw zlib gzip scalar encoders",
+            "address": "000000000112efb0",
+            "resolved": [
+              "deflate.test.best scratch reuse candidate replacement matches raw zlib gzip scalar encoders",
+              "/home/passchaos/project-z/vort-zstd-header-cap-20261222/src/deflate.zig:1831"
+            ]
+          }
+        ]
+      },
+      "retained_elf": "deflate-regressions"
+    },
+    "check_library_tests": {
+      "status": "canceled; did not pass",
+      "exit_code": 1,
+      "build_summary": "Build Summary: 11/13 steps succeeded (1 failed); 16/16 tests passed",
+      "command": [
+        "taskset",
+        "-c",
+        "1,9",
+        "zig",
+        "build",
+        "--cache-dir",
+        "/home/passchaos/project-z/.vort-zstd-cap-f48ce57e-fr1twv5u/local",
+        "--global-cache-dir",
+        "/home/passchaos/project-z/.vort-zstd-cap-f48ce57e-fr1twv5u/global",
+        "--prefix",
+        "/home/passchaos/project-z/.vort-zstd-cap-f48ce57e-fr1twv5u/install",
+        "-j2",
+        "test-zstd",
+        "check-library-tests",
+        "-Dzstd-test-filter=frame block size limit",
+        "-Doptimize=ReleaseSafe",
+        "--summary",
+        "all",
+        "--verbose"
+      ],
+      "log_sha256": "912df4b2a8f8fd065f1569aea9ad688964bf8c27780f9e8413bf9a18bebbd588",
+      "termination": "Parent reported pidfd SIGTERM to the duplicate root compiler PID 2700997. It had exited by local recheck. The simultaneous combined-tree compiler PID 2706313 was not touched by this check.",
+      "reason": "Avoid repeating a full root-test compilation concurrently with the combined-tree gate after each exceeded 7 GiB RSS. No passing root compile is claimed here."
+    },
+    "package": {
+      "path": "/home/passchaos/project-z/vort-zstd-header-cap-20261222/docs/performance/zstd/decode-literal-cap-20261222",
+      "manifest_sha256": "0520c1b8e4e1570d70a10c4b9837deaff57018af2d47e6bc5fa22297da2d1a94",
+      "manifest_entries": 16,
+      "sha256sum_exit_code": 0,
+      "verify_exit_code": 0,
+      "verify_command": [
+        "env",
+        "TMPDIR=/home/passchaos/project-z/vort/docs/performance/data/zstd-upstream-deflate-integration-20261222/f48-checks/verify-tmp",
+        "GIT_CEILING_DIRECTORIES=/home/passchaos/project-z/vort/docs/performance/data/zstd-upstream-deflate-integration-20261222/f48-checks/verify-tmp",
+        "taskset",
+        "-c",
+        "3,11",
+        "python3",
+        "-B",
+        "verify.py"
+      ],
+      "verify_log_sha256": "07a67a713ae5f1b3a876eb105691ded239c4e2617058ddd9f54565c6e23c0c13",
+      "subpackages": [
+        "current-source",
+        "cross",
+        "contracts",
+        "source-sink",
+        "caller-buffer",
+        "header-screen",
+        "tail-screen",
+        "release-clock"
+      ],
+      "initial_verify_exit_code": 1,
+      "initial_error": "source.tar.gz hash mismatch using an extraction directory nested in the main Git repository; the independent extraction git ceiling restored standalone git apply semantics."
+    },
+    "static_checks": {
+      "format": 0,
+      "diff-check": 0
+    },
+    "pre_rebase_full_gate_only": {
+      "commit": "f48ce57ea4dc59a4d22bde23fb50b1183c8e4dc8",
+      "src_tree": "efc64c92d4f2119e4103783d78bb13cd732f41f3",
+      "exit_code": 0,
+      "summary": "Build Summary: 573/573 steps succeeded; 6567/6569 tests passed (2 skipped)",
+      "stage": "/home/passchaos/project-z/.vort-zstd-cap-f48ce57e-fr1twv5u"
+    },
+    "unexpected_test_failures": [],
+    "source_evidence_sha256": "1be8c1c1c1932160a152b4410c8a25307a20adadb9775c896e29a1afe39060bb"
+  },
+  "full_before_rebase": "Build Summary: 573/573 steps succeeded; 6567/6569 tests passed (2 skipped)",
+  "full_root_sha256": "22b323ed665b6c8ddec53f256825756a3312e350a70ab4043cc4f81978bfb9bd",
+  "minimum_release_control": 0.9886869908568118,
+  "minimum_other_control": 0.9926899108019225
+}

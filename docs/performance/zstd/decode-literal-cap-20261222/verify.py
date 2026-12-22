@@ -3,6 +3,7 @@ from pathlib import Path
 import gzip
 import hashlib
 import json
+import os
 import subprocess
 import tarfile
 import tempfile
@@ -27,7 +28,9 @@ def cross_source(root):
     with tarfile.open(previous) as archive:
         (root/'source.tar').write_bytes(gzip.decompress(archive.extractfile('source.tar.gz').read()))
     diff=gzip.decompress((pkg/'cross-source.delta.gz').read_bytes())
-    subprocess.run(['git','apply','--binary','-p2','-'],cwd=root,input=diff,check=True)
+    # Treat the extracted tar as a standalone patch target when TMPDIR is inside a checkout.
+    env=dict(os.environ, GIT_CEILING_DIRECTORIES=str(root.parent))
+    subprocess.run(['git','apply','--binary','-p2','-'],cwd=root,env=env,input=diff,check=True)
     with (root/'source.tar.gz').open('wb') as out:
         subprocess.run(['gzip','-n','-1','-c','source.tar'],cwd=root,stdout=out,check=True)
     (root/'source.tar').unlink()
