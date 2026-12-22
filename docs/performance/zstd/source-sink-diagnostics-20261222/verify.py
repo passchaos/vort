@@ -134,6 +134,45 @@ def replay(directory, script, *args, env=None):
     subprocess.run([sys.executable, "-B", str(directory / script), *args], cwd=directory, env=env, check=True)
 
 
+def verify_sequence_attribution(tree):
+    with tarfile.open(HERE / "sequence-output.tar.gz") as archive:
+        unpack(archive, tree)
+    study = tree / "zstd-source-sequence-output-diagnosis-20261222"
+    manifest = (study / "SHA256SUMS").read_text().splitlines()
+    assert len(manifest) == 59
+    for line in manifest:
+        expected, name = line.split(maxsplit=1)
+        assert sha((study / relative(name)).read_bytes()) == expected
+
+    # Bind the two sampled public executables to the corresponding API baselines.
+    with tarfile.open(BASELINE.with_name("caller-buffer.tar.xz")) as archive:
+        caller = sha(gzip.decompress(archive.extractfile("vort-decode-compare.gz").read()))
+        assert caller == json.load(archive.extractfile("build-identity.json"))["binary_sha256"]
+    source = read(tree / "archive-index.json")["baseline_probe_sha256"]
+    for role, identity in [("source", source), ("caller", caller)]:
+        command = read(study / f"profile-{role}-command.json")
+        report = read(study / f"profile-{role}-report.json")
+        assert command["exit_code"] == 0 and command["binary_sha256"] == identity
+        assert report["provenance"]["executable_sha256"] == identity
+
+    outputs = ("summary.json", "profiles.json")
+    recorded = {name: sha((study / name).read_bytes()) for name in outputs}
+    replay(study, "analyze.py")
+    replay(study, "classify.py")
+    assert all(sha((study / name).read_bytes()) == value for name, value in recorded.items())
+    rows = read(study / "summary.json")
+    assert [rows[row]["counts"]["sequences"] for row in
+            ("dickens.65536.L3", "mozilla.1048576.L3", "mozilla.1048576.L19")] == [7172, 18270, 23360]
+    dickens = rows["dickens.65536.L3"]
+    difference = dickens["source_whole"] - dickens["caller_whole_median"]
+    assert round(difference) == 991759
+    profiles = read(study / "profiles.json")
+    for bucket, expected in [("literal_decode_or_output", 42.1), ("sequence_extraction", 31.4), ("match_output", 28.0)]:
+        delta = profiles["source"]["per_frame_estimate"][bucket] - profiles["caller"]["per_frame_estimate"][bucket]
+        assert round(100 * delta / difference, 1) == expected
+    print("Verified all 59 attribution artifacts, both Vort API identities and the 991,759-instruction Dickens difference.")
+
+
 def verify(tmp):
     tree = restore(tmp)
     callback = tree / "zstd-stream-callback-cost-20261222"
@@ -174,6 +213,7 @@ def verify(tmp):
     for role in ("base", "candidate"):
         field = "baseline" if role == "base" else "candidate"
         assert contracts[field + "_actual_executable_sha256"] == cursor_ids[role + "_sha256"]
+    verify_sequence_attribution(tree)
     print("Verified callback costs, the 30/48 segment screen, reservoir contracts,",
           "the 5/72 raw-cursor screen and 4,275 fault/retry cases.")
 
