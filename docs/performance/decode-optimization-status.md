@@ -4,6 +4,10 @@ This note consolidates the 2026-11-01/02 decoder-performance session so the
 next work does not repeat rejected experiments. Raw evidence stays in
 `docs/performance/` and `/tmp/vort-decode-priority-20261031/`.
 
+## Zstd first-output-block source/sink decoding, 2026-12-22
+
+The ordinary callback decoder can predecode a resident Huffman segment into spare caller-page space while the frame has no prior output. On 24 fixed Silesia 64 KiB conditions, throughput was 1.17736× the f48 baseline and 0.51929× matched libzstd 1.6.0. The 48 disjoint-offset conditions reached 1.10856× f48. Full files, 1 MiB frames and 64 KiB frames with 4 KiB callbacks reached 1.01043×, 1.01761× and 1.17405× f48 respectively. All 72 extended point estimates exceeded the 0.98× floor. The independently confirmed Mozilla slice reached 0.99368× with a 0.95770–1.02396× interval. [Matched clocks and contracts](zstd/source-first-block-fse-20261222/README.md) · [Merged source verification](zstd/source-first-block-fse-20261222/release/README.md)
+
 ## Zstd FSE spread prefixes, Medium and four-stream decoding, 2026-12-17
 
 On source `f835b31`, the prefix-table and Medium combination reaches 1.2484×

@@ -1,0 +1,402 @@
+{
+  "offline_exit": 0,
+  "formal_candidate": "ef95dd5b7703d336fb29acec20d7b7208927bcf3",
+  "bytes_source": "restored in a new directory from six or seven sealed archives and three predecessor handoffs",
+  "replay_log_sha256": "ce57af7776d261d551517331bda88dac704d3874a5d1989f2cca3876d664056a",
+  "stages": {
+    "primary": {
+      "receipt": {
+        "phases": [
+          "clock"
+        ],
+        "summary_sha256": "15b04c131aa69ced3cc7dddd703ba3df634189d0dc9059a842d02bf8a8aadad9",
+        "per_row_sha256": "37bd5dc7ef11bdd6f9cf647eb8caf944440b3c020fbfb45777485dd647adb16c"
+      },
+      "groups": {
+        "original-64k": {
+          "direct": [
+            1.1773575580274485,
+            1.171626019690387,
+            1.182216144267783
+          ],
+          "normalized": [
+            1.1875035582977218,
+            1.1800213983844932,
+            1.1941019859587694
+          ],
+          "candidate_ref": [
+            0.5192901049875325,
+            0.5161104149185098,
+            0.5225537151845159
+          ],
+          "baseline_ref": [
+            0.43729562017644075,
+            0.43635412579412036,
+            0.4380326481945799
+          ]
+        },
+        "original-1MiB": {
+          "direct": [
+            1.020005439534442,
+            1.0191754576769243,
+            1.0214024136425683
+          ],
+          "normalized": [
+            1.0220829758008567,
+            1.0177345330687189,
+            1.0264499979892088
+          ],
+          "candidate_ref": [
+            0.47771672298093054,
+            0.47714810715733497,
+            0.4784056798551876
+          ],
+          "baseline_ref": [
+            0.4673952450940824,
+            0.46516766046651575,
+            0.46963349712975744
+          ]
+        },
+        "history": {
+          "direct": [
+            1.000028706786576,
+            0.9945568160345875,
+            1.0063115959151179
+          ],
+          "normalized": [
+            1.0004018521634006,
+            0.9970765724419505,
+            1.0037382217906126
+          ],
+          "candidate_ref": [
+            0.4181822536340711,
+            0.41738360898400373,
+            0.4194604180361264
+          ],
+          "baseline_ref": [
+            0.4180142736938549,
+            0.4159669345118288,
+            0.42007168963289826
+          ]
+        },
+        "independent-offset": {
+          "direct": [
+            1.1085572410151232,
+            1.1053480665692828,
+            1.11201542840383
+          ],
+          "normalized": [
+            1.1105549476267897,
+            1.1060281875987954,
+            1.1185512140908267
+          ],
+          "candidate_ref": [
+            0.4983505462667452,
+            0.49675207807078325,
+            0.5011559463421646
+          ],
+          "baseline_ref": [
+            0.448740107215496,
+            0.448018385268786,
+            0.44936652157495277
+          ]
+        }
+      },
+      "below_floor": {
+        "mozilla-offset2097152.32768.L3.cap65536-staging": 0.961146506339005
+      },
+      "conditions": 80,
+      "slots": 320,
+      "attempted_pairs": 683,
+      "rejected_pairs": 363,
+      "child_reports": 1366
+    },
+    "confirmation": {
+      "receipt": {
+        "phases": [
+          "clock",
+          "makeup-1"
+        ],
+        "summary_sha256": "ffa0eb48f416b73d7b3edf7decc1fce46d248566ae4d5456a91d7603123eae3e",
+        "per_row_sha256": "61fcbf88874888e4c51511dc401d195d3cd36a5c0cbd38532e0ff5a60871b409"
+      },
+      "groups": {
+        "below-floor": {
+          "direct": [
+            0.99367920233023,
+            0.957696863157908,
+            1.023959902753232
+          ],
+          "normalized": [
+            0.9807266483149697,
+            0.938164581900359,
+            1.016531042257638
+          ],
+          "candidate_ref": [
+            0.7025846273504276,
+            0.6721229465640755,
+            0.7328351327285755
+          ],
+          "baseline_ref": [
+            0.71639190039097,
+            0.7024597015184837,
+            0.7305847699948075
+          ]
+        },
+        "fixed-anchors": {
+          "direct": [
+            1.0398870968247744,
+            1.0374005871846215,
+            1.0421968282302891
+          ],
+          "normalized": [
+            1.0426617338976882,
+            1.0416676980408164,
+            1.0435148448857272
+          ],
+          "candidate_ref": [
+            0.4415974762172791,
+            0.4410214575658547,
+            0.4422492356708849
+          ],
+          "baseline_ref": [
+            0.4235289949373083,
+            0.4229133399103599,
+            0.4241854065144624
+          ]
+        }
+      },
+      "below_floor": {},
+      "conditions": 10,
+      "slots": 60,
+      "attempted_pairs": 671,
+      "rejected_pairs": 611,
+      "child_reports": 1342
+    },
+    "previous-extended": {
+      "receipt": {
+        "phases": [
+          "clock",
+          "makeup-1"
+        ],
+        "summary_sha256": "f49b30fb009748b530e3d8d23fb9bc0174a59dcd1fb741a1ca1f8ab7abb8a23e",
+        "per_row_sha256": "ab87b5adbc299f322af33ff98e9cc75872094fdd818af850901775386a290a1e"
+      },
+      "groups": {
+        "full-size-64k-cap": {
+          "direct": [
+            1.0141622975776012,
+            1.0089352246716312,
+            1.0194384580774971
+          ],
+          "normalized": [
+            1.0128173648835819,
+            1.0095602514070747,
+            1.0158761337098823
+          ],
+          "candidate_ref": [
+            0.5183376772909276,
+            0.5173950253271311,
+            0.5192820466904963
+          ],
+          "baseline_ref": [
+            0.5117780315215151,
+            0.510449687353718,
+            0.5131098324418031
+          ]
+        },
+        "1MiB-64k-cap": {
+          "direct": [
+            1.039143697385093,
+            1.0369683102326475,
+            1.042043557505308
+          ],
+          "normalized": [
+            1.0438109510824833,
+            1.0398986418239213,
+            1.0477379792406756
+          ],
+          "candidate_ref": [
+            0.5016069746720623,
+            0.5000328681786711,
+            0.5032792753820577
+          ],
+          "baseline_ref": [
+            0.4805534701009519,
+            0.4793897629568297,
+            0.4815334814585335
+          ]
+        },
+        "64KiB-4k-cap": {
+          "direct": [
+            1.178643893896064,
+            1.1756389863404526,
+            1.180961000210703
+          ],
+          "normalized": [
+            1.1770835530288637,
+            1.1747780649728803,
+            1.1793935655778849
+          ],
+          "candidate_ref": [
+            0.5395978097178237,
+            0.5391378753290006,
+            0.5401143084015643
+          ],
+          "baseline_ref": [
+            0.4584192926061486,
+            0.4574738299856182,
+            0.4596947064789752
+          ]
+        }
+      },
+      "below_floor": {
+        "dickens.full.L3.cap65536-staging": 0.9768533437657202,
+        "dickens.full.L19.cap65536-staging": 0.8624454209845852,
+        "mr.full.L19.cap65536-staging": 0.9580636346272285,
+        "reymont.full.L3.cap65536-staging": 0.9461108404644631,
+        "dickens.1048576.L19.cap65536-staging": 0.9775434336899126
+      },
+      "conditions": 72,
+      "slots": 288,
+      "attempted_pairs": 1087,
+      "rejected_pairs": 799,
+      "child_reports": 2174
+    },
+    "extended": {
+      "receipt": {
+        "phases": [
+          "clock",
+          "makeup-1",
+          "makeup-2",
+          "makeup-3",
+          "makeup-4"
+        ],
+        "summary_sha256": "3688f85791c1e30270b7a23d91e0b4f26930ffa648404c15aa8fc4837579c499",
+        "per_row_sha256": "3bf76238e9af39338ad452495c0fec0d4fe71b5e5834b73346c118e0f3dac2b1"
+      },
+      "groups": {
+        "full-size-64k-cap": {
+          "direct": [
+            1.0104344729279304,
+            1.0067322776570777,
+            1.0129752555626748
+          ],
+          "normalized": [
+            1.0047398242097452,
+            0.9997371408839895,
+            1.008364350637079
+          ],
+          "candidate_ref": [
+            0.5141273128034641,
+            0.5130894753466453,
+            0.5152060570177885
+          ],
+          "baseline_ref": [
+            0.5117019355810237,
+            0.5101458925966817,
+            0.514224753594299
+          ]
+        },
+        "1MiB-64k-cap": {
+          "direct": [
+            1.0176113789309513,
+            1.0150201761409205,
+            1.0197296200704362
+          ],
+          "normalized": [
+            1.0192367680608383,
+            1.0181080637616102,
+            1.0199129480978035
+          ],
+          "candidate_ref": [
+            0.4872777256886931,
+            0.4865744524320265,
+            0.48798201542551206
+          ],
+          "baseline_ref": [
+            0.47808099252126607,
+            0.47707449281776043,
+            0.4792484129689356
+          ]
+        },
+        "64KiB-4k-cap": {
+          "direct": [
+            1.1740492385673928,
+            1.169715239114509,
+            1.1786344526408201
+          ],
+          "normalized": [
+            1.1725668910292961,
+            1.1712134252783724,
+            1.1739219208585503
+          ],
+          "candidate_ref": [
+            0.5390027357032172,
+            0.5387739530988355,
+            0.5392912285135928
+          ],
+          "baseline_ref": [
+            0.4596776011900463,
+            0.45911490741065875,
+            0.4602285931566567
+          ]
+        }
+      },
+      "below_floor": {},
+      "conditions": 72,
+      "slots": 288,
+      "attempted_pairs": 2840,
+      "rejected_pairs": 2552,
+      "child_reports": 5680
+    }
+  },
+  "cross": {
+    "formal_commit": "ef95dd5b7703d336fb29acec20d7b7208927bcf3",
+    "formal_src_tree": "846c1a7164cae5cae38838daed778db4d693c43a",
+    "source_blobs": 4,
+    "images": {
+      "source-x86-linux-musl": "807e9d7c234dae794a70072660243f3a0347c84bc28e0f8870c73bf02633c261",
+      "diagnostic-x86-linux-musl": "ef9f55fba36447ea079a36dd4426cfd8133375687a89e218c7bc00c0fdef8370",
+      "source-aarch64-linux-musl": "3a65025e9b705cc98fa99f22a9db447dd2742724eefc2cb50e2be92ae89771cb",
+      "diagnostic-aarch64-linux-musl": "f9390881aaae427740f700d53f0334e9135ad6877b3b0055738daac79e642fe9",
+      "source-wasm32-wasi": "f7e870c4c0bddfc550e021cf07f99f1edfc2f8f217d069caab9ed5f751a07411",
+      "diagnostic-wasm32-wasi": "5904e8a274b6cb1b2651bc1904854f0caafe2a5d6c10b76925c88734d3507413"
+    },
+    "tests_per_image": 20,
+    "model_trials_per_image": 7500,
+    "recorded_block_observations_per_image": 35,
+    "verified_frozen_runtime_transcripts": 6
+  },
+  "corpus": {
+    "schema": "vort.zstd-source-first-block.extended-corpus-verification.v1",
+    "manifest_sha256": "8296d0e6255cac1c0523a9120b246997268378a308500efcc324c199f152a399",
+    "verifier_sha256": "ff56e3906ebc8a4f878ade8a59423325587fa0e4798312cb39966dcbd505c164",
+    "conditions": 72,
+    "input_ledger_sha256": [
+      "da0be3816d7f04eec84011aa7871db97af7ae738f487592b689ceec1beedda94",
+      "da0be3816d7f04eec84011aa7871db97af7ae738f487592b689ceec1beedda94"
+    ],
+    "verified_zip_sha256": "0626e25f45c0ffb5dc801f13b7c82a3b75743ba07e3a71835a41e3d9f63c77af",
+    "verified_frozen_files": {
+      "plaintext": 36,
+      "encoded": 72
+    },
+    "reproduction": {
+      "verified_source_members": 12,
+      "wire_count": 72,
+      "wire_bytes": 129093345,
+      "library_sha256": "8e36d14e2cae38855a61a5ffdbd645d3bf24ec5c6e29ea7216ec3e112c676e2b",
+      "direct_frozen_wire_comparisons": 72
+    }
+  },
+  "contracts": {
+    "ordinary": 78,
+    "capability_controls": 9,
+    "compressed_blocks": 251,
+    "parent_entries": 103,
+    "first_output_entries": 46,
+    "retry_ordinals": 3324
+  },
+  "performance_passed": true
+}

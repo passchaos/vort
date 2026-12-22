@@ -1,0 +1,14 @@
+{
+  "revision": "ef95dd5b7703d336fb29acec20d7b7208927bcf3",
+  "src": "846c1a7164cae5cae38838daed778db4d693c43a",
+  "base": "f48ce57ea4dc59a4d22bde23fb50b1183c8e4dc8",
+  "patch_sha256": "419ee9cc7aed736037b5bc1e3fc5170b3c73c1ee26e6e2a88e9eefb95b8e43c7",
+  "cwd": "/home/passchaos/project-z/vort-zstd-fse-model-frozen-20261222",
+  "clock_elf": "765b4bc45f6d879372188a80a39387d952d442c8a5b868b8d79d494bc8a397f2",
+  "source_files": {
+    "src/zstd.zig": "d142ed63b0fd3ae807a55799118fdf558e9b523742bf1c63d14d11c591152045",
+    "src/zstd/source/huffman_literals.zig": "5996da6161313016fc7a6498667181403c6b23bafaa9e6845a06a40b2166eafd",
+    "src/zstd/source/compressed_block/short_copy_shape.zig": "79851e0d159ae5b0d257933f981717d0c01329e0fe6180272c5f0346b700cb14",
+    "src/zstd/source/compressed_block/execute.zig": "be6fe68782265298b522e72b717830b1162aa92341d90055c6ab2d40c17ca052"
+  }
+}

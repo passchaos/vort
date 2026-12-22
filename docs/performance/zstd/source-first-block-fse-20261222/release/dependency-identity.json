@@ -1,0 +1,10 @@
+{
+  "measured_revision": "d93847a7e091c835406ee10c0a86fd064f1475dd",
+  "observed_revision": "d93847a7e091c835406ee10c0a86fd064f1475dd",
+  "archive_crypto_tree": "160f05829bc47fdc8ccf23bd7b598b9281a091a7",
+  "tracked_blobs": 19,
+  "git_files_sha256": "f8c0ce9da96892f161415f3140b5f42479db717b864d7c19943314a54641ba16",
+  "dirty": false,
+  "when_ns": 1797939365976498322,
+  "zig": "0.16.0"
+}

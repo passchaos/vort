@@ -1,0 +1,22 @@
+{
+  "schema": "vort.zstd-source-first-block.extended-corpus-verification.v1",
+  "manifest_sha256": "8296d0e6255cac1c0523a9120b246997268378a308500efcc324c199f152a399",
+  "verifier_sha256": "ff56e3906ebc8a4f878ade8a59423325587fa0e4798312cb39966dcbd505c164",
+  "conditions": 72,
+  "input_ledger_sha256": [
+    "da0be3816d7f04eec84011aa7871db97af7ae738f487592b689ceec1beedda94",
+    "da0be3816d7f04eec84011aa7871db97af7ae738f487592b689ceec1beedda94"
+  ],
+  "verified_zip_sha256": "0626e25f45c0ffb5dc801f13b7c82a3b75743ba07e3a71835a41e3d9f63c77af",
+  "verified_frozen_files": {
+    "plaintext": 36,
+    "encoded": 72
+  },
+  "reproduction": {
+    "verified_source_members": 12,
+    "wire_count": 72,
+    "wire_bytes": 129093345,
+    "library_sha256": "8e36d14e2cae38855a61a5ffdbd645d3bf24ec5c6e29ea7216ec3e112c676e2b",
+    "direct_frozen_wire_comparisons": 72
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "source_projection": {
+    "measured": "ef95dd5b7703d336fb29acec20d7b7208927bcf3",
+    "measured_src": "846c1a7164cae5cae38838daed778db4d693c43a",
+    "rebased": "9e5fd67dfcf191107f049859026b4784d1e816bd",
+    "rebased_src": "241bd493b54fc6569820b19b596417d0230bb8d0",
+    "checked_paths": 3352,
+    "unchanged": 3350,
+    "changed": {
+      "src/deflate.zig": {
+        "measured": "100644 blob b381a974e6c4c0b9a1241532300594b1c229cf10",
+        "rebased": "100644 blob 03a8fa73d9e285b99f61a6a3f8620ac36779957f"
+      },
+      "src/deflate/reuse_alignment_tests.zig": {
+        "measured": null,
+        "rebased": "100644 blob 044d2ca26059500287ba9ff37d36b271ab872fbe"
+      }
+    }
+  },
+  "stage": "/home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02",
+  "cwd": "/home/passchaos/project-z/vort-zstd-fse-model-frozen-20261222",
+  "command": [
+    "taskset",
+    "-c",
+    "0-4,7-12,15",
+    "zig",
+    "build",
+    "--cache-dir",
+    "/home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local",
+    "--global-cache-dir",
+    "/home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/global",
+    "--prefix",
+    "/home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/install",
+    "-j4",
+    "test",
+    "check",
+    "check-wasm",
+    "-Doptimize=ReleaseSafe",
+    "--summary",
+    "all",
+    "--verbose"
+  ],
+  "start_ns": 1797935707171885111,
+  "initial_free": 38588788736,
+  "prior_full": "Build Summary: 573/573 steps succeeded; 6569/6571 tests passed (2 skipped)",
+  "cache_origin": "ef95dd5b7703d336fb29acec20d7b7208927bcf3",
+  "prior_elf": "e1b1e3961f9a1ebf4144512748855c75d2c3d189d10fc40dd3aa27ba03750878",
+  "exit_code": 0,
+  "end_ns": 1797947864327916828,
+  "summary": "Build Summary: 573/573 steps succeeded; 6572/6574 tests passed (2 skipped)",
+  "root_summary": "+- run test vort-tests 6305 pass, 2 skip (6307 total) 23m MaxRSS:266M",
+  "root_sha256": "6c8a7e93522b5d490d752bc484c09d71812842f05e177a86bd54abd307b79702",
+  "root_path": "/home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/d8491d5aefcea737fcbdf68543f18313/vort-tests",
+  "retained": "/home/passchaos/project-z/vort/docs/performance/data/zstd-upstream-deflate-integration-20261222/executed-root-6c8a7e93522b5d490d752bc484c09d71812842f05e177a86bd54abd307b79702",
+  "markers": [
+    "Zstd short copy shape uses slot weight and an inclusive coverage bound",
+    "Zstd short copy shape cutoffs cover exactly the legal length code ranges",
+    "Zstd staged terminal decode short header admission",
+    "Zstd four-stream Huffman accepts an empty fourth segment",
+    "best scratch reuse candidate replacement matches raw zlib gzip scalar encoders"
+  ],
+  "root_command": [
+    "/home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig test /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/cee0eb16a8535f7964c7dcc97f70a69d/vort-br-record-optimal.o /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/5bfa0de1933f9816015dd36800e1c845/vort-zstd-huffman-x2.o /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/1c3137b0e36a781bc2dc30da8759b639/vort-crc32-pclmul.o /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/7c1b7113e0bd86df3a48525a791d058b/vort-crc32c-sse42.o -OReleaseSafe -I /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/2fb5824d4233e9fe32370ab196a5b16d -I /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/2fb5824d4233e9fe32370ab196a5b16d -I /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/2fb5824d4233e9fe32370ab196a5b16d -I /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mroot=/home/passchaos/project-z/vort-zstd-fse-model-frozen-20261222/src/root.zig -OReleaseSafe -Mvail_archive_crypto=/home/passchaos/project-z/vail/archive_crypto/src/root.zig --cache-dir /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local --global-cache-dir /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/global --name vort-tests --zig-lib-dir /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib/ --listen=-"
+  ],
+  "log_sha256": "e891056d7dddf6dc0e6450eb2bb37104ced3c79eff4d840dab5fa6043740cc8d"
+}

@@ -1,0 +1,57 @@
+{
+  "revision": "ef95dd5b7703d336fb29acec20d7b7208927bcf3",
+  "src": "846c1a7164cae5cae38838daed778db4d693c43a",
+  "base": "f48ce57ea4dc59a4d22bde23fb50b1183c8e4dc8",
+  "patch_sha256": "419ee9cc7aed736037b5bc1e3fc5170b3c73c1ee26e6e2a88e9eefb95b8e43c7",
+  "cwd": "/home/passchaos/project-z/vort-zstd-fse-model-frozen-20261222",
+  "clock_elf": "765b4bc45f6d879372188a80a39387d952d442c8a5b868b8d79d494bc8a397f2",
+  "source_files": {
+    "src/zstd.zig": "d142ed63b0fd3ae807a55799118fdf558e9b523742bf1c63d14d11c591152045",
+    "src/zstd/source/huffman_literals.zig": "5996da6161313016fc7a6498667181403c6b23bafaa9e6845a06a40b2166eafd",
+    "src/zstd/source/compressed_block/short_copy_shape.zig": "79851e0d159ae5b0d257933f981717d0c01329e0fe6180272c5f0346b700cb14",
+    "src/zstd/source/compressed_block/execute.zig": "be6fe68782265298b522e72b717830b1162aa92341d90055c6ab2d40c17ca052"
+  },
+  "stage": "/home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02",
+  "command": [
+    "taskset",
+    "-c",
+    "0-4,7-12,15",
+    "zig",
+    "build",
+    "--cache-dir",
+    "/home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local",
+    "--global-cache-dir",
+    "/home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/global",
+    "--prefix",
+    "/home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/install",
+    "-j4",
+    "test",
+    "check",
+    "check-wasm",
+    "-Doptimize=ReleaseSafe",
+    "--summary",
+    "all",
+    "--verbose"
+  ],
+  "driver_pid": 2156744,
+  "disk_before": 89896275968,
+  "start_ns": 1797913231091106973,
+  "initial_local_entries": 0,
+  "initial_global_entries": 0,
+  "exit_code": 0,
+  "end_ns": 1797926439817740981,
+  "summary": "Build Summary: 573/573 steps succeeded; 6569/6571 tests passed (2 skipped)",
+  "root_summary": "+- run test vort-tests 6302 pass, 2 skip (6304 total) 22m MaxRSS:265M",
+  "root_sha256": "e1b1e3961f9a1ebf4144512748855c75d2c3d189d10fc40dd3aa27ba03750878",
+  "root_path": "/home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/e2075657328defbe425a669303146fcb/vort-tests",
+  "markers": [
+    "Zstd short copy shape uses slot weight and an inclusive coverage bound",
+    "Zstd short copy shape cutoffs cover exactly the legal length code ranges",
+    "Zstd staged terminal decode short header admission",
+    "Zstd four-stream Huffman accepts an empty fourth segment"
+  ],
+  "compile_root": [
+    "/home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig test /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/cee0eb16a8535f7964c7dcc97f70a69d/vort-br-record-optimal.o /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/5bfa0de1933f9816015dd36800e1c845/vort-zstd-huffman-x2.o /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/1c3137b0e36a781bc2dc30da8759b639/vort-crc32-pclmul.o /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/7c1b7113e0bd86df3a48525a791d058b/vort-crc32c-sse42.o -OReleaseSafe -I /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/2fb5824d4233e9fe32370ab196a5b16d -I /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/2fb5824d4233e9fe32370ab196a5b16d -I /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/2fb5824d4233e9fe32370ab196a5b16d -I /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mroot=/home/passchaos/project-z/vort-zstd-fse-model-frozen-20261222/src/root.zig -OReleaseSafe -Mvail_archive_crypto=/home/passchaos/project-z/vail/archive_crypto/src/root.zig --cache-dir /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/local --global-cache-dir /home/passchaos/project-z/.vort-zstd-first-block-ef95dd5b-mrmuvp02/global --name vort-tests --zig-lib-dir /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib/ --listen=-"
+  ],
+  "log_sha256": "ceeb87cc0047113e1c88a0e1a1c0df18400d40b170c8206525c0bd621b4b7f2b"
+}

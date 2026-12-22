@@ -1,0 +1,17 @@
+{
+  "formal_commit": "ef95dd5b7703d336fb29acec20d7b7208927bcf3",
+  "formal_src_tree": "846c1a7164cae5cae38838daed778db4d693c43a",
+  "source_blobs": 4,
+  "images": {
+    "source-x86-linux-musl": "807e9d7c234dae794a70072660243f3a0347c84bc28e0f8870c73bf02633c261",
+    "diagnostic-x86-linux-musl": "ef9f55fba36447ea079a36dd4426cfd8133375687a89e218c7bc00c0fdef8370",
+    "source-aarch64-linux-musl": "3a65025e9b705cc98fa99f22a9db447dd2742724eefc2cb50e2be92ae89771cb",
+    "diagnostic-aarch64-linux-musl": "f9390881aaae427740f700d53f0334e9135ad6877b3b0055738daac79e642fe9",
+    "source-wasm32-wasi": "f7e870c4c0bddfc550e021cf07f99f1edfc2f8f217d069caab9ed5f751a07411",
+    "diagnostic-wasm32-wasi": "5904e8a274b6cb1b2651bc1904854f0caafe2a5d6c10b76925c88734d3507413"
+  },
+  "tests_per_image": 20,
+  "model_trials_per_image": 7500,
+  "recorded_block_observations_per_image": 35,
+  "verified_frozen_runtime_transcripts": 6
+}
