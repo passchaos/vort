@@ -1,0 +1,9 @@
+{
+  "completed": "2026-12-22T22:06:02+08:00",
+  "offline_restored": true,
+  "archive_bytes": 6568996,
+  "archive_sha256": "2bfc6140a3fb0bc44c8c65e20b72afbff2e5b9714e8867eaefa701567274eab9",
+  "decision": "rejected",
+  "summary_sha256": "29e7016a3aecf91af8d380f8ffa48c624637edbbc2c67ec3e64128d4c9d6c62b",
+  "shared_object_paths": 18
+}
