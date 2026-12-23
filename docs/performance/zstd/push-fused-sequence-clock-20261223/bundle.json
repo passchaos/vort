@@ -1,0 +1,18 @@
+{
+  "original_manifest_sha256": "20f4b1ab8b00c2ee8059d2e8b95b514b5ce30f5337cc5ad8934127dd9d9cdca7",
+  "original_manifest_entries": 1532,
+  "public_files": {
+    "receipt.json": "receipt.json",
+    "rows.csv": "rows.csv",
+    "memory.csv": "memory.csv",
+    "README.md": "README.md",
+    "plan.json": "plan.json",
+    "development/candidate.patch": "candidate.patch",
+    "development/candidate-image.zst": "candidate-image.zst"
+  },
+  "decision": "reject",
+  "candidate_src_tree": "67d0071b67768258dbfc791a0783373ef758e70e",
+  "acquired_frames": 12654,
+  "preregistration": "8ebefb81cd5898948fb176faa9b41fb56cd7c01a76bfe6e3b04251cd16c5c939",
+  "compressed_bytes": 873981
+}

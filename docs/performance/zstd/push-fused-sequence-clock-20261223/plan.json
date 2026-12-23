@@ -1,0 +1,326 @@
+{
+  "roles": [
+    "base",
+    "candidate",
+    "ref"
+  ],
+  "clock_cpu": 6,
+  "smt_peer": 14,
+  "coordinator_cpu": 0,
+  "shared_lock": "/home/passchaos/project-z/vort/docs/performance/data/zstd-small-staging-stack-20261222/coordinator.lock",
+  "primary_visits_per_row": 6,
+  "first_phase_batches": {
+    "full": 3,
+    "other": 7
+  },
+  "role_order": "six permutations of base,candidate,ref once per row for the first six accepted slots, row rotation = row index mod six; retry keeps its predeclared ordinal. Eight-slot confirmations cycle the same six orders with different rotation (+3).",
+  "bootstrap_resamples": 10000,
+  "physical": {
+    "clock_must_be_idle": true,
+    "idle_precheck_ms": 200,
+    "eligible_idle_ticks": "CPU6 and CPU14 each positive total ticks entirely idle+iowait in immediately preceding interval; before every individual child",
+    "sibling_busy_max": 0.01,
+    "minimum_sample_thread_cpu_over_wall": 0.95,
+    "maximum_frame_batch_spread": 1.2,
+    "timeout_seconds": 45,
+    "shared_lock_scope": "An adjacent triplet holds the previous shared inode. Before-lock waiting uses zero child processes. Within a visit, each planned role receives at most 10 immediately preceding 200 ms checks; busy or foreign checks cannot launch timing. A partial visit never fills a slot.",
+    "max_locked_prechecks": 10,
+    "foreign_clock": "Any live matched.py declaring clock CPU or SMT peer, or no explicit CPU list, excludes preflight or completed visit."
+  },
+  "input_pairs": [
+    "dickens-1m",
+    "dickens-full",
+    "ooffice-1m",
+    "ooffice-full",
+    "mr-slice",
+    "mozilla-slice",
+    "reymont-slice",
+    "samba-slice"
+  ],
+  "schema": "vort.zstd.fused-owned-sequence.physical-clock.v1",
+  "registered_at": "2026-12-23T06:47:04.103387+08:00",
+  "rows": [
+    {
+      "group": "checksum-target",
+      "case": "on-dickens-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-target",
+      "case": "on-dickens-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-target",
+      "case": "on-ooffice-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-target",
+      "case": "on-ooffice-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-target",
+      "case": "on-mr-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 8192
+    },
+    {
+      "group": "checksum-target",
+      "case": "on-mozilla-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 16384,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-target",
+      "case": "on-reymont-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 8192,
+      "oc": 8192
+    },
+    {
+      "group": "checksum-target",
+      "case": "on-samba-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 32768,
+      "oc": 8192
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-dickens-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-dickens-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-ooffice-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-ooffice-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-mr-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 8192
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-mozilla-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 16384,
+      "oc": 4096
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-reymont-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 8192,
+      "oc": 8192
+    },
+    {
+      "group": "checksum-off-control",
+      "case": "off-samba-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 32768,
+      "oc": 8192
+    },
+    {
+      "group": "history-control",
+      "case": "on-dickens-1m",
+      "mode": "bound",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "stable-control",
+      "case": "on-dickens-1m",
+      "mode": "stable",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 1073741824
+    },
+    {
+      "group": "history-control",
+      "case": "on-ooffice-1m",
+      "mode": "bound",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "stable-control",
+      "case": "on-ooffice-1m",
+      "mode": "stable",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 1073741824
+    },
+    {
+      "group": "cold-control",
+      "case": "on-ooffice-1m",
+      "mode": "owned",
+      "life": "cold",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "64k-control",
+      "case": "on-dickens-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 65536,
+      "oc": 65536
+    }
+  ],
+  "primary_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "primary_groups": {
+    "on": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "off": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  "control_indices": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "row_order_seed": 2026122361,
+  "confirmation_row_order_seed": 2026122362,
+  "bootstrap_seed": 2026122363,
+  "confidence": "For each group independently, equal-weight log-geometric mean across eight rows of first six physically qualified paired triplets. Resample whole visits within each row 10,000 times with seed bootstrap_seed+row; use the same draws for candidate/base and candidate/libzstd; percentile order statistics 249 and 9749. Confirmation adds 1,000,000 to row seeds.",
+  "acceptance": "Each 8-row owned checksum-on and checksum-off target group separately requires candidate/base GM >=1.03 and paired 95% lower endpoint >1.00. Every one of six additional controls must have first-phase candidate/base GM >=0.98. Full matrix required. No claim of repairing the upstream throughput cliff.",
+  "confirmation": {
+    "activate_if": "Any of six main API/lifecycle control point estimates falls below 0.98.",
+    "fixed_anchor_indices": [
+      0,
+      8
+    ],
+    "visits": 8,
+    "batches": {
+      "full": 9,
+      "other": 21
+    },
+    "separate": true
+  },
+  "confirmation_decision": "One independent 8-visit triplet long-batch confirmation per flagged control plus fixed on/off Dickens 1 MiB anchors. Report both phases. The original full-matrix decision is unchanged by confirmation. Do not repeat a failed target group or a second confirmation.",
+  "stopping": "Take the first physically qualified triplet at each prespecified slot until all slots fill. Retain every rejected precheck, partial attempt, completed child, interruption and operational failure. Functional/timeout failure terminates the phase for diagnosis, an incomplete matrix cannot pass.",
+  "resources": "Every frame must match the prior independent clock-free six-field progress and resource fingerprint plus shift counters and result for its own role. Normal output, caller-bound history, stable full output and cold contexts follow original driver. No new instrumentation inside the timed decoder.",
+  "base_sha256": "6bea97e5bad2f7630f9fcea8ff76dfcf0d01d118add6c5f82017de345c0d0e99",
+  "candidate_sha256": "7dae8f09a25ce7f44c8fec7a8134bcb0804a045f8e3a0a8eb3cd1b058cb100a8",
+  "reference_sha256": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+  "baseline_src_tree": "e6a71c9a983df95758c3f84058f6b8e3c2f30e93",
+  "target_src_tree": "67d0071b67768258dbfc791a0783373ef758e70e",
+  "source_artifacts": {
+    "clock.py": "dad4fd4a2d17979f7ed8a67ad149482a1ca679845eed31cd20b243b0d4e09b59",
+    "child.py": "cd683c01e63698aada13c29343048bf309def958ca2ad11659576c86e76b04e4",
+    "preflight.py": "f7c68c9d47d8731067c9e638bbcdda1c27c978f0ad8b3143b54e43f4ba2c872b",
+    "source_check.py": "321123a300d73f42d224152a32df9812fbd3f1c3e0d0fad0b96b356a3994ae82",
+    "register.py": "c7c9d0517c68ce8d522beb3fdcff4b1908623df146824967d81ddb984362440c",
+    "preflight.json": "e613fb93019522b7eda5503fcd7f296648cc9032d2e027fb4df7be9cdf7458ba",
+    "source-proof.json": "199b8e76d882cb155eb6f291cc05ee38b31f28b93aaede237e2b72745cc5606d",
+    "source-files.json.gz": "7a8c40a839409a03b8ebd415c38b986d531a6d11a3b69b88efecab6276739f3d",
+    "builds/base.json": "55f81c4b95cc46fdf02f540f57368bfb8b20b52b877f7c796feb3693bca11615",
+    "builds/candidate.json": "81a95af811de7a37dd409cb67770a7a4d4644593ff39c3721fefba88124e571a",
+    "previous-finish.json": "aca9b6152ed864ec15d6b886dd3fbb72c5d0dc09ac44b92163c212f3817ae11e",
+    "fixtures.json": "a9ba51c67ab82c8626a152051f1d5c19292d83c57443828e33db094ec02e5cac",
+    "fixture-pairs.json": "677deb45e4ef5c8fcc99cc4a335cfd89a5978f064f8edc72a9797719c3369398",
+    "bridge.zig": "139611bf2277ce96ba6c0ee901aba9501c032a06472881a1527bb333e0d51b9a",
+    "runner.c": "245fb062481bae0e0a00366b5262b75259f71fa2adf940782e9ace78616bb1b1",
+    "replay_core.py": "2be4573bd009c4a7dfe77784331b087f7002d36328c5335d6d5242d62eb36869",
+    "scratch": "d581830f84ba120339059fc784ff784e29bee976a6d2afeae3a0909cd6f109b7",
+    "development/build.json": "bac84a70a7377b933256270e2f35a1d376026a62e7d19fe6f65994b6da1c926f",
+    "development/build.py": "8459e1244145fffbc7b446c60a91af7209462b3d4b8789f9c60ce36bf14827e8",
+    "development/campaign.py": "dca7eb6a4c8a3ff9aecaca851b6cde126b2b7d9c469d06e31690b29a1d7ddd2e",
+    "development/candidate-image.zst": "660301b91f2436ebfe5e436221d071d4679ff98be36d32abed0cddb859e531fd",
+    "development/candidate.patch": "0630d38371e35c7c35367bb961de1123623bc4f50ab329fe6712c94cf9ed90a6",
+    "development/candidate.py": "f252719ab348c25631a66e49aa439e83170d4a991382e83126f99f3fd313da5f",
+    "development/directed-run.log.gz": "32f41fe52d46a975b4942a608539f9885e25496a160f8e0f48cd51e9879ae342",
+    "development/directed.json": "150eb425abc719b016448bac72cec274a8567b3b3a2cbc97fb9ab9b431d2f088",
+    "development/protocol.md": "3a1f56e2e8d3f225ad7ab3c17a8ef44e29c9b2b50bb224562c9e78e553eceba4",
+    "development/public-steps.json.gz": "2dbd8ac8bf25af2d4e7f71e69f46a1bb869e3716c530b5bb0be5c1bcacfc3b35",
+    "development/public.json": "e7c82a618370ca484d1b35d8243b1a4a69ed71ef0f7d98250315d59cd4b336a8",
+    "development/registered.json": "f7f3cb74d8ee766fc48101f21479d5591db3e85ea3febad50f07159278d09604",
+    "development/summary.json": "dbcd5a3a45cf1221c59c6003b99f6cb7cc6a547c1bdf8c22c6eebc54a53f64fd"
+  }
+}

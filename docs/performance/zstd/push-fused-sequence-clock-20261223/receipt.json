@@ -1,0 +1,143 @@
+{
+  "created": "2026-12-23T08:33:24+08:00",
+  "decision": "reject",
+  "groups": {
+    "on": {
+      "indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "estimates": {
+        "base_mibs": {
+          "gm": 188.702042244684,
+          "ci95": [
+            187.6919639743485,
+            189.6789812899341
+          ]
+        },
+        "candidate_mibs": {
+          "gm": 206.4788078106119,
+          "ci95": [
+            205.64721096039574,
+            207.35174664692704
+          ]
+        },
+        "ref_mibs": {
+          "gm": 1244.3265539128022,
+          "ci95": [
+            1234.3329345332809,
+            1253.5620971316216
+          ]
+        },
+        "candidate_over_base": {
+          "gm": 1.0942054752267991,
+          "ci95": [
+            1.0884612618997653,
+            1.0996432633970086
+          ]
+        },
+        "candidate_over_ref": {
+          "gm": 0.16593619027202824,
+          "ci95": [
+            0.16490652157931107,
+            0.16703726504221234
+          ]
+        }
+      },
+      "passed": true
+    },
+    "off": {
+      "indices": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "estimates": {
+        "base_mibs": {
+          "gm": 191.41728187192697,
+          "ci95": [
+            190.66091919800033,
+            192.13830903421857
+          ]
+        },
+        "candidate_mibs": {
+          "gm": 209.61618698853658,
+          "ci95": [
+            208.90362922630726,
+            210.33557319668782
+          ]
+        },
+        "ref_mibs": {
+          "gm": 1345.4118261181536,
+          "ci95": [
+            1336.6215524168754,
+            1353.9478438986775
+          ]
+        },
+        "candidate_over_base": {
+          "gm": 1.0950745143731906,
+          "ci95": [
+            1.0909144039329202,
+            1.0992968770581761
+          ]
+        },
+        "candidate_over_ref": {
+          "gm": 0.15580076146151575,
+          "ci95": [
+            0.1547834024355365,
+            0.15684206989129482
+          ]
+        }
+      },
+      "passed": true
+    }
+  },
+  "minimum_control": 0.9737632101657719,
+  "controls_below_floor": [
+    16
+  ],
+  "confirmation_rows": [
+    0,
+    8,
+    16
+  ],
+  "qualified_main": 132,
+  "qualified_confirmation": 24,
+  "raw_main_frames": 6186,
+  "raw_confirm_frames": 6468,
+  "completed": "2026-12-23T08:33:10+08:00",
+  "base_elf": "6bea97e5bad2f7630f9fcea8ff76dfcf0d01d118add6c5f82017de345c0d0e99",
+  "candidate_elf": "7dae8f09a25ce7f44c8fec7a8134bcb0804a045f8e3a0a8eb3cd1b058cb100a8",
+  "upstream_elf": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+  "historical_baseline_tree": "ff6b9e12d6cdb4c5e6756ae6862ce84f39b64f64",
+  "projected_baseline_tree": "e6a71c9a983df95758c3f84058f6b8e3c2f30e93",
+  "fused_tree": "67d0071b67768258dbfc791a0783373ef758e70e",
+  "source_patch_sha256": "0630d38371e35c7c35367bb961de1123623bc4f50ab329fe6712c94cf9ed90a6",
+  "registered_plan_sha256": "8ebefb81cd5898948fb176faa9b41fb56cd7c01a76bfe6e3b04251cd16c5c939",
+  "main_ledger_sha256": "c3160cbf938360a4f6372bba7fb390378a258d5f5f6e922e54bf70b7748b8d90",
+  "confirm_ledger_sha256": "4f5cf9264ee0d207c280f4ee26d9e61b6d7448e65ab15e1d8b26d506f3a7c681",
+  "functional_replay": {
+    "conditions": 22,
+    "ordinary_guarded_runs": 66,
+    "clock_free_guarded_runs": 66,
+    "vort_step_records": 31852,
+    "source_tree": "67d0071b67768258dbfc791a0783373ef758e70e",
+    "active_elf": [
+      "6bea97e5bad2f7630f9fcea8ff76dfcf0d01d118add6c5f82017de345c0d0e99",
+      "7dae8f09a25ce7f44c8fec7a8134bcb0804a045f8e3a0a8eb3cd1b058cb100a8",
+      "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e"
+    ],
+    "outcome": "All original bytes, progress/resource fingerprints and Vort per-step traces matched."
+  }
+}
