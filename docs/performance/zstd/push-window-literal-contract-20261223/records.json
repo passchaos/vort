@@ -1,0 +1,535 @@
+{
+  "counts": {
+    "cross": 11,
+    "native": 3,
+    "public": 501,
+    "records": 114
+  },
+  "files": {
+    "TAIL-README.md": {
+      "object": "object-0000"
+    },
+    "TAIL-SHA256SUMS": {
+      "object": "object-0001"
+    },
+    "tail-build.json": {
+      "placement": "window-tail-release-screen/build.json"
+    },
+    "tail-cross/README.md": {
+      "object": "object-0002"
+    },
+    "tail-cross/SHA256SUMS": {
+      "object": "object-0003"
+    },
+    "tail-cross/baseline-reuse.json": {
+      "object": "object-0004"
+    },
+    "tail-cross/build.py": {
+      "object": "object-0005"
+    },
+    "tail-cross/candidate.patch": {
+      "placement": "window-tail-release-screen/candidate.patch"
+    },
+    "tail-cross/existing-checksum.zig": {
+      "object": "object-0006"
+    },
+    "tail-cross/existing.py": {
+      "object": "object-0007"
+    },
+    "tail-cross/generate.c": {
+      "object": "object-0008"
+    },
+    "tail-cross/identity.json": {
+      "object": "object-0009"
+    },
+    "tail-cross/identity.py": {
+      "object": "object-0010"
+    },
+    "tail-cross/literal-generator.c": {
+      "object": "object-0011"
+    },
+    "tail-cross/literal_driver.py": {
+      "object": "object-0012"
+    },
+    "tail-cross/native-base-build.json": {
+      "from_public": "tail-public/base-build.json"
+    },
+    "tail-cross/native-compare.json": {
+      "object": "object-0013"
+    },
+    "tail-cross/native-identity.json": {
+      "placement": "window-tail-release-screen/build.json"
+    },
+    "tail-cross/native_compare.py": {
+      "object": "object-0014"
+    },
+    "tail-cross/oracle.json": {
+      "object": "object-0015"
+    },
+    "tail-cross/oracle.py": {
+      "object": "object-0016"
+    },
+    "tail-cross/prefix.raw": {
+      "object": "object-0017"
+    },
+    "tail-cross/prefix.wire": {
+      "object": "object-0018"
+    },
+    "tail-cross/probe.zig": {
+      "object": "object-0019"
+    },
+    "tail-cross/records/arm64-base.json": {
+      "object": "object-0020"
+    },
+    "tail-cross/records/arm64-base.tsv.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0021"
+    },
+    "tail-cross/records/arm64-tail-literal.json": {
+      "object": "object-0022"
+    },
+    "tail-cross/records/arm64-tail-literal.tsv.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0023"
+    },
+    "tail-cross/records/arm64-tail.json": {
+      "object": "object-0024"
+    },
+    "tail-cross/records/arm64-tail.tsv.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0025"
+    },
+    "tail-cross/records/existing-wasi-base.json": {
+      "object": "object-0026"
+    },
+    "tail-cross/records/existing-wasi-tail.json": {
+      "object": "object-0027"
+    },
+    "tail-cross/records/wasi-base.json": {
+      "object": "object-0028"
+    },
+    "tail-cross/records/wasi-base.tsv.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0029"
+    },
+    "tail-cross/records/wasi-tail-literal.json": {
+      "object": "object-0030"
+    },
+    "tail-cross/records/wasi-tail-literal.tsv.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0031"
+    },
+    "tail-cross/records/wasi-tail.json": {
+      "object": "object-0032"
+    },
+    "tail-cross/records/wasi-tail.tsv.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0033"
+    },
+    "tail-cross/records/x86-base.json": {
+      "object": "object-0034"
+    },
+    "tail-cross/records/x86-base.tsv.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0035"
+    },
+    "tail-cross/records/x86-tail-literal.json": {
+      "object": "object-0036"
+    },
+    "tail-cross/records/x86-tail-literal.tsv.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0037"
+    },
+    "tail-cross/records/x86-tail.json": {
+      "object": "object-0038"
+    },
+    "tail-cross/records/x86-tail.tsv.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0039"
+    },
+    "tail-cross/restore.py": {
+      "object": "object-0040"
+    },
+    "tail-cross/summary.json": {
+      "object": "object-0041"
+    },
+    "tail-cross/tail-literals.raw": {
+      "from_public": "tail-public/fixtures/tail-literals.raw"
+    },
+    "tail-cross/tail-literals.wire": {
+      "from_public": "tail-public/fixtures/tail-literals.on"
+    },
+    "tail-cross/transition.raw": {
+      "object": "object-0042"
+    },
+    "tail-cross/transition.wire": {
+      "object": "object-0043"
+    },
+    "tail-cross/verify.py": {
+      "object": "object-0044"
+    },
+    "tail-cross/wasi.cjs": {
+      "object": "object-0045"
+    },
+    "tail-resources/README.md": {
+      "object": "object-0046"
+    },
+    "tail-resources/SHA256SUMS": {
+      "object": "object-0047"
+    },
+    "tail-resources/assembly.txt": {
+      "object": "object-0048"
+    },
+    "tail-resources/freeze.py": {
+      "object": "object-0049"
+    },
+    "tail-resources/heap-base-0.json.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0050"
+    },
+    "tail-resources/heap-tail-0.json.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0051"
+    },
+    "tail-resources/helpers.tar.xz": {
+      "object": "object-0052"
+    },
+    "tail-resources/hits.json.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 8
+      },
+      "object": "object-0053"
+    },
+    "tail-resources/identity.json": {
+      "object": "object-0054"
+    },
+    "tail-resources/label-progress-tail.json.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0055"
+    },
+    "tail-resources/labels.py": {
+      "object": "object-0056"
+    },
+    "tail-resources/layout.json": {
+      "object": "object-0057"
+    },
+    "tail-resources/one-stream.off": {
+      "object": "object-0058"
+    },
+    "tail-resources/one-stream.on": {
+      "object": "object-0059"
+    },
+    "tail-resources/one-stream.raw": {
+      "object": "object-0060"
+    },
+    "tail-resources/rle-tail.off": {
+      "object": "object-0061"
+    },
+    "tail-resources/rle-tail.on": {
+      "object": "object-0062"
+    },
+    "tail-resources/rle-tail.raw": {
+      "object": "object-0063"
+    },
+    "tail-resources/run.py": {
+      "object": "object-0064"
+    },
+    "tail-resources/small-fixtures.json": {
+      "object": "object-0065"
+    },
+    "tail-resources/small_fixture.py": {
+      "object": "object-0066"
+    },
+    "tail-resources/stack-base-165.json.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0067"
+    },
+    "tail-resources/stack-base-90.json.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0068"
+    },
+    "tail-resources/stack-tail-165.json.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0069"
+    },
+    "tail-resources/stack-tail-90.json.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 9
+      },
+      "object": "object-0070"
+    },
+    "tail-resources/stages.csv": {
+      "as_published": "stages.csv"
+    },
+    "tail-resources/summary.json": {
+      "object": "object-0071"
+    },
+    "tail-resources/verify.py": {
+      "object": "object-0072"
+    },
+    "tail-resources/whole-base.json": {
+      "object": "object-0073"
+    },
+    "tail-resources/whole-tail.json": {
+      "object": "object-0074"
+    },
+    "tail-resources/whole.py": {
+      "placement": "early-stack/whole.py"
+    },
+    "tail-resources/wire-headers.json.gz": {
+      "gzip": {
+        "header": "1f8b08000000000002ff",
+        "level": 8
+      },
+      "object": "object-0075"
+    },
+    "tail-transitions/README.md": {
+      "object": "object-0076"
+    },
+    "tail-transitions/SHA256SUMS": {
+      "object": "object-0077"
+    },
+    "tail-transitions/base-observer.patch": {
+      "object": "object-0078"
+    },
+    "tail-transitions/bridge.zig": {
+      "object": "object-0079"
+    },
+    "tail-transitions/build.sh": {
+      "object": "object-0080"
+    },
+    "tail-transitions/drive.py": {
+      "object": "object-0081"
+    },
+    "tail-transitions/generate.c": {
+      "object": "object-0082"
+    },
+    "tail-transitions/images.json": {
+      "object": "object-0083"
+    },
+    "tail-transitions/prefix.raw": {
+      "object": "object-0017"
+    },
+    "tail-transitions/prefix.wire": {
+      "object": "object-0018"
+    },
+    "tail-transitions/prepare.py": {
+      "object": "object-0084"
+    },
+    "tail-transitions/run.log": {
+      "object": "object-0085"
+    },
+    "tail-transitions/tail-build.log": {
+      "object": "object-0086"
+    },
+    "tail-transitions/tail-generator.log": {
+      "object": "object-0087"
+    },
+    "tail-transitions/tail-literals.raw": {
+      "from_public": "tail-public/fixtures/tail-literals.raw"
+    },
+    "tail-transitions/tail-literals.wire": {
+      "from_public": "tail-public/fixtures/tail-literals.on"
+    },
+    "tail-transitions/tail-traces.json.gz": {
+      "gzip": {
+        "header": "1f8b08000000000000ff",
+        "level": 5
+      },
+      "object": "object-0088"
+    },
+    "tail-transitions/transition.raw": {
+      "object": "object-0042"
+    },
+    "tail-transitions/transition.wire": {
+      "object": "object-0043"
+    },
+    "tail-transitions/unaligned.raw": {
+      "object": "object-0089"
+    },
+    "tail-transitions/unaligned.wire": {
+      "object": "object-0090"
+    },
+    "tail-transitions/verify.py": {
+      "object": "object-0091"
+    },
+    "tail-transitions/window_sequences.zig.observer.patch": {
+      "object": "object-0092"
+    },
+    "tail-transitions/zero-generator.log": {
+      "object": "object-0093"
+    },
+    "tail-transitions/zero.raw": {
+      "object": "object-0094"
+    },
+    "tail-transitions/zero.wire": {
+      "object": "object-0095"
+    },
+    "tail-transitions/zstd.zig.observer.patch": {
+      "object": "object-0096"
+    },
+    "tail.patch": {
+      "placement": "window-tail-release-screen/candidate.patch"
+    },
+    "tail_seal.py": {
+      "object": "object-0097"
+    },
+    "tail_verify.py": {
+      "object": "object-0098"
+    }
+  },
+  "objects": {
+    "object-0000": "210fbbf8a4fbb59f32412950294ea4a8e24ce6da22962aad7a75f582e6bee860",
+    "object-0001": "ab3f8d98c38b65e45769e4b62a50ac442f08ab3991958f41a564d028b410dd29",
+    "object-0002": "a30f36d7e4cee5157ad2cea43f5e748fc7f33f1b1a18f0a2fb3981ebd7f5970b",
+    "object-0003": "b4735e9adecc1dd2475e42eed9e70c0450f7809f3e35198e059e3dd56fef35dd",
+    "object-0004": "4be0158c1d34859afa7e7ebd8b28fe11cc0336fd88c94ee736e864858f410459",
+    "object-0005": "9a080e562ad448123b6cfd44c03a73ade252b494fa41e4bc6d802272883c4b56",
+    "object-0006": "d45226a42a6bc79faca9c0d7fbfa0c22a14707b1f5a698c23af7db61ada0d262",
+    "object-0007": "4b82b6253bc3663682691909a371f414298e49c6229974dfff4df6a7f69f73ca",
+    "object-0008": "a04226d1be141f3261cdc349c0d63a5a5af21e50393d1241072bbc67ec7f9ea9",
+    "object-0009": "57e9679c5a6ed8ab35dc34012e39c059d803f6c564f48227417a6619218de524",
+    "object-0010": "6b349cc958ea8648ffc3051e60e30f72ab9b5b082a75ed540b47a20c1b6e7045",
+    "object-0011": "9eef61d99db4b5fa5568ad1604b304d561b93e56ce1c9761e2beea70b2565442",
+    "object-0012": "eab155b7c6bf42d3e81c1ba8b19466a6177d6bed97d6f052c03c573216c1fde8",
+    "object-0013": "9e9a651c103cb75cf13af33d381ad6f595df47ce39b1403b39edfd14710315cb",
+    "object-0014": "b147a6599580403d43f120c2568978adf8d1ceb8496e5e1ab0199fcb7a422fcd",
+    "object-0015": "bfda2fb17267949316162774746bb38009aed7d687c53fd2fd9a051c7a1d8365",
+    "object-0016": "492956cb6a6bf0aa7c4b2b7200370c792d8e6d85c01d021d157ce8d71b15494d",
+    "object-0017": "58f31b348f8eaac8fd612ca4a7643b27804dbb61b086f2f41d45041505fd9889",
+    "object-0018": "238771aff3df436261658cf8a58e0dd8b9f857b7e97799237d94fe9a62729612",
+    "object-0019": "3c4701a7f3b8c035464bdb3d25a26f9d34ec7ef72bcfea4384c3a61b04b43fc7",
+    "object-0020": "afc06cfd4e99eb862db3b216c78bf989ed221db29ce44e92cf61211c7dddfe14",
+    "object-0021": "aecdef8e042b2f9180bdf7d2e6fef4a758716f1b812ea066a1854c9cc5d2abc4",
+    "object-0022": "23dea6096bfa7325eb5455b73c841d1841c69edb88a1b51b8cb4c5a414058134",
+    "object-0023": "16d145cf7aeafc290c7041dd6a3dc061f1a655819e952f3b12f6d3370154cc8b",
+    "object-0024": "b4ab206a03affcf1b68c16786c75d13d53fe060e265987fd65af3dc8c1f5f372",
+    "object-0025": "cb4d9a956fa5528e20ca0b1d1873aabe273140767d0b478bd1c98ee49b0a671c",
+    "object-0026": "d37606bc52fb8cf4e2fa47aba034cc10c7b8d5a1126f70aa63e6cd3509236905",
+    "object-0027": "cf67a8baf69b927d45392690fd79c8c84a799d8f5ff90df16f786449797ddffd",
+    "object-0028": "54aa1ad09f5f266ef813530e17cca18a87f270312bc0cc707ebbe9b432a9e769",
+    "object-0029": "6794f9f13cf6134e5e19c4c26b0e818e4ef80dc6a17850872465f94f1fe8e5f7",
+    "object-0030": "579c8b70421e55518e07853af4bf17cd1968bb15072be0bce2b7cb99bbb40052",
+    "object-0031": "3df28cc42aec7a5d5a89a18224b363ba23cb5a7e2c02d84274230cf128ebb609",
+    "object-0032": "0da12db07bf51caa697c6d63716cfb70fd2df5526866928e7c5d2b8953a16fd1",
+    "object-0033": "c1e95d025d82fdd8de62380e89c3447bb581127e1097f3aa41926f40b4f40b9f",
+    "object-0034": "c04fce70ca4405c67eca384bd6e4589352dc1d6fdb4ec52be3009d3bfb943e30",
+    "object-0035": "32a10809cdd09d0be2b18a2dcff72e78551a4d8ab814db976023651da73d633c",
+    "object-0036": "10990dbae1a7c1185c83b28605d562a11206fb9712880380a6758b3caba45741",
+    "object-0037": "83e845eb8e9c98e2771e951dccccf3e93e78ca41bab2aabe8cc69cfdb9fe9bfc",
+    "object-0038": "5c3368657402638c737008c0063ae0ad0c574f4ddc3e3d05fb91f5dc1ae764a7",
+    "object-0039": "9cdb004285c7972a6527b14b83feaa97120e8fc45bb004fd827b7b419d60e074",
+    "object-0040": "59819951200a0ee595b868100ab36f9d27148b06532c409305cf9b9345920c47",
+    "object-0041": "39642646f1ae12fa33e7a17956fb48a335a54bf6e9103c45c126317d8623d39e",
+    "object-0042": "b4a1e90ffe643e0b74f91eb23438ab811aa22cf181a8cf9c242af5ccb67bb9b8",
+    "object-0043": "c9ec4dbcec2bdbebf3d4877fa2b457c2d218995f92abf1aa16076696e18c969e",
+    "object-0044": "c3d95b3b97c2c4a2350cf4d63b1c95b608838e5f069c7ab5bff969e2afddb2f4",
+    "object-0045": "f820c462c2de5b25ad5163d45ae94fe1d736d5b4d27ce9c83dea26740e8dc557",
+    "object-0046": "697747cb2d5f4b504d150ef7bca061aa9e106dabd431aa58fef41d1e32d6eb65",
+    "object-0047": "e48f9bd0f8ea611d5d2e5e438a2d99e866da30f4d06910e60e9e43d958db44c8",
+    "object-0048": "e0517f761832826df5933dc04d0b0dffac7e13dfb38ac0164b4b52108148a5d3",
+    "object-0049": "0321441543999dfb8370b35624048e2f335e3c8b80640571b89a29fbac159126",
+    "object-0050": "29ea0413afb493e44eff8ecba75d13fa67b1c6ea83701f6779f9908b59244aa8",
+    "object-0051": "4a896403ab1b23d79caf355856bbdf0cb8e28c8d39cdefa42b368b2fe2174dc2",
+    "object-0052": "14774266df7f2adeae4ffbd5d783477997e157442371dba0e02a7a3841586bda",
+    "object-0053": "378e73fb30eabb80c0c1c6d3c475b78cd6228b7427bbb2b0a97004465c613d83",
+    "object-0054": "93dbd84946f0707449b5fc803ae9244733782e19e38e01abc532e4420e32d706",
+    "object-0055": "4af8b015ae5fd3dfd66d68f2d1d88c88c53090bfc68acb7d780959be6ac1272a",
+    "object-0056": "b1d2ea22adaf0d90be543f3ad377a85849aa2f769998984a4632bca00face061",
+    "object-0057": "6a1e7057d9fe6e963bf09c4a60384efd3efae20f99f5c8283f16c5f785c69a3d",
+    "object-0058": "a89303b9d74061f7f703b93556c50b4c0f16eb4dc1b55c0e7d11d95f5cd5c135",
+    "object-0059": "d1bf7e04aa11c8dab961def0eb1eaed0f7334172c2e80322aecbd36c850dc739",
+    "object-0060": "fe12660cf7f7c7ddc319dc49d03a4104c148d8b65aa381049747398cb86864be",
+    "object-0061": "96ee487a6ce46e5c2e46b943524ebef273e08ec096293117111a3b527b319cf7",
+    "object-0062": "c5ab46f7194b830bf011425a8f3ed250960043236e52a724e1b6645c095a131e",
+    "object-0063": "9e7643d3766073fe44f55a4fcb216738f97a0831881da45c325b8ce78a9e7a16",
+    "object-0064": "34e96ae38aeda994b6da622aa600d9bdc48b212de99b22aaf322687731086b7d",
+    "object-0065": "52de1f83f5ae721925bbed7cee9cf1c578494d8a7de57827b4d967776df286c4",
+    "object-0066": "eb7b0eed093873d2833426a987bb6d02a2e77d8a20c0aea905574119c6c41174",
+    "object-0067": "5c9c6ef4e16afcf6126caded0d003d8ae6b2067eee9a83558507ddaa9719dcd2",
+    "object-0068": "bd4c430122e32bd17b6bba85575a92b08022195e9500e8f936982053af214841",
+    "object-0069": "7249d106eaccbeeaf698a9f70546d8525e2338266cc7ffbf9af09b92ca0c5a55",
+    "object-0070": "4d6b646c706151d058479d8995c01d6dcd113f3fd31c3e4aee40e70c5318358a",
+    "object-0071": "04e5489aab110cd15214ce4452b130151d5894bd4fad9fe3a99b1943dedec7f7",
+    "object-0072": "54ace61dbeeb6387cddbc6476745abbd21fdbdff3c4576342c507b6e084ae072",
+    "object-0073": "dc0a0c1872437a25ce7b57638bfb9bf189b400a9e064be0d0bceb4b7b191f7f3",
+    "object-0074": "9945d76d86e1b7e2eb11f8e7bc839a7ac362f5ab78daee64fc3d461721fca2aa",
+    "object-0075": "d36aa9a490a83620d33923e79d93030a6986c35406dc209759511a1826d5c6fb",
+    "object-0076": "efb729817b10ecc3447e0ac6284224aac377d4c65d745af82957666e361750aa",
+    "object-0077": "c10da692744f50439063488a6998d9bae93fc8f67103efecb914d18d67be0eb2",
+    "object-0078": "3c1a728b7c11c253d786d767b4c5faaba147ae5627ae4e7240864124469860b2",
+    "object-0079": "5b1f7cad913f4708df051f51755215ad6991c01c7d7d222b48da7d5a1c078370",
+    "object-0080": "cc25b7c5f9e65f6e8b3f1432f861e863c737e3e1a0dc9390b305d11d4ad8150f",
+    "object-0081": "ee7061f7e193e04a2fa85923d76eb8a69aabcf17cb0ba680ae6cd7b0340cd97c",
+    "object-0082": "bb8d5c44883a834bc971b5df9e346dcde606167c56bf24ca32e0aaee6d651b5f",
+    "object-0083": "e5d7abe1a1fc83331b41554bd5175bd6306a2f8043569a7393c8baf7c11af203",
+    "object-0084": "114e7b401c637701681f394a622176e6e51b022b37cc4cc6f26cbd7f0c5cce12",
+    "object-0085": "dff4dc1620ea0641ae3051e8fbc15ca0652d7799bf287369ac15939bd2f7fe43",
+    "object-0086": "ab22d99dfe3cf2ada88bc7c99ae83362940b1b152e8f194efa220e9cf5330376",
+    "object-0087": "182078d9aa767d063b4abbd3d703a11595cf054a635ea87adaf744ef0db257fe",
+    "object-0088": "3c562d0b5fa067a2265b8b3b3d71c6b4ff7cfc0179f7c42d39e7aff5d345f49f",
+    "object-0089": "9f4f6b160f1de3502a9ed36ad9a18e27d54661a690fa9faa408b8828a6c38e7f",
+    "object-0090": "be6f83df6def810b2f123efe426f29314411de23af65830fa56f61cbe42b3a45",
+    "object-0091": "0b1badc5ba9f33f49f05d48e0d8741ae35c4adab4c5f4e1127edaa594522aaaf",
+    "object-0092": "15a20d8638a1b5b83789ee301bf9e5b9119e64df29a748bf7d89f82d47d98cca",
+    "object-0093": "af2eb261649c32a485f55714a9ecf9dbe0ad3f1d1dc2d75f891357b7b7ebe521",
+    "object-0094": "f73795f705b9b6388e4dad90a0a42f34a9d5bf6488366053357920737babb388",
+    "object-0095": "0871a34693cecb2fa2431ca32763e1e3015e6669a74f5139a86bc56fc356ea14",
+    "object-0096": "8fd2cf33eb5923667176446da64e33b6642ec24f945952beca3dd20bc58023e3",
+    "object-0097": "fe6addfb32329e3d842b3c6b1af5451a46c62995d1b9a9e17495ecf6649a98d3",
+    "object-0098": "a83a45477701bf3b7884b181ce995d9cf70e61b294496baf9ef2d534e5e77001"
+  },
+  "original_bytes": 17494261,
+  "placement_manifest": "bfdca201ab96cda1f38b4a2f7df3f419f1d9b50e05c87035dd8dfad50536dc59",
+  "placement_package": "push-window-literal-placement-20261223",
+  "root_manifest": "ab3f8d98c38b65e45769e4b62a50ac442f08ab3991958f41a564d028b410dd29",
+  "schema": 1,
+  "source_files": 629
+}

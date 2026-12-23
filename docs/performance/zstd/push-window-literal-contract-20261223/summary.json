@@ -1,0 +1,280 @@
+{
+  "baseline_git_src_tree": "e6a71c9a983df95758c3f84058f6b8e3c2f30e93",
+  "cross_target": {
+    "arm64": {
+      "baseline_public_sha256": "f23dc4805c01182488c17c90549731e70508e202cf020786480e94a538502eac",
+      "candidate_public_sha256": "f23dc4805c01182488c17c90549731e70508e202cf020786480e94a538502eac",
+      "extra_literal_pending": {
+        "huffman": 103,
+        "rle": 103,
+        "treeless": 3573
+      },
+      "extra_literal_tail": {
+        "early_finishes": 60,
+        "owned_step_returns": 3779,
+        "public_operations": 6877,
+        "released_bytes": 153600,
+        "scenarios": 15,
+        "steps": 6790,
+        "zero_capacity_steps": 150
+      },
+      "extra_public_sha256": "36e6abd501ad35cdfdda693b8010d89e7df18b7a05f30e944191bee5e414f216",
+      "ordinary": {
+        "early_finishes": 84,
+        "owned_step_returns": 3058,
+        "public_operations": 8740,
+        "released_bytes": 215040,
+        "scenarios": 27,
+        "steps": 8608,
+        "zero_capacity_steps": 210
+      }
+    },
+    "wasi": {
+      "baseline_public_sha256": "f23dc4805c01182488c17c90549731e70508e202cf020786480e94a538502eac",
+      "candidate_public_sha256": "f23dc4805c01182488c17c90549731e70508e202cf020786480e94a538502eac",
+      "extra_literal_pending": {
+        "huffman": 103,
+        "rle": 103,
+        "treeless": 3573
+      },
+      "extra_literal_tail": {
+        "early_finishes": 60,
+        "owned_step_returns": 3779,
+        "public_operations": 6877,
+        "released_bytes": 153600,
+        "scenarios": 15,
+        "steps": 6790,
+        "zero_capacity_steps": 150
+      },
+      "extra_public_sha256": "36e6abd501ad35cdfdda693b8010d89e7df18b7a05f30e944191bee5e414f216",
+      "ordinary": {
+        "early_finishes": 84,
+        "owned_step_returns": 3058,
+        "public_operations": 8740,
+        "released_bytes": 215040,
+        "scenarios": 27,
+        "steps": 8608,
+        "zero_capacity_steps": 210
+      }
+    },
+    "x86": {
+      "baseline_public_sha256": "f23dc4805c01182488c17c90549731e70508e202cf020786480e94a538502eac",
+      "candidate_public_sha256": "f23dc4805c01182488c17c90549731e70508e202cf020786480e94a538502eac",
+      "extra_literal_pending": {
+        "huffman": 103,
+        "rle": 103,
+        "treeless": 3573
+      },
+      "extra_literal_tail": {
+        "early_finishes": 60,
+        "owned_step_returns": 3779,
+        "public_operations": 6877,
+        "released_bytes": 153600,
+        "scenarios": 15,
+        "steps": 6790,
+        "zero_capacity_steps": 150
+      },
+      "extra_public_sha256": "36e6abd501ad35cdfdda693b8010d89e7df18b7a05f30e944191bee5e414f216",
+      "ordinary": {
+        "early_finishes": 84,
+        "owned_step_returns": 3058,
+        "public_operations": 8740,
+        "released_bytes": 215040,
+        "scenarios": 27,
+        "steps": 8608,
+        "zero_capacity_steps": 210
+      }
+    }
+  },
+  "existing_huffman_control": [
+    {
+      "role": "base",
+      "status": "passed",
+      "test": "Zstd incremental limits Huffman tail corruption records partial output before error"
+    },
+    {
+      "role": "tail",
+      "status": "passed",
+      "test": "Zstd incremental limits Huffman tail corruption records partial output before error"
+    }
+  ],
+  "native_release_elf": {
+    "base": "6bea97e5bad2f7630f9fcea8ff76dfcf0d01d118add6c5f82017de345c0d0e99",
+    "tail": "ee7875bf94a3b184447bdc7c5f7c6721e41babb835480de2d0025511a9468c69"
+  },
+  "public": {
+    "allocator_events_per_side": 4091,
+    "inherited_pairs": 216,
+    "long_huffman_fallback_stops": [
+      "forward-tail-long-huf-footer-error",
+      "forward-tail-long-huf-inside",
+      "forward-tail-long-huf-last",
+      "moving-tail-long-huf-footer-error",
+      "moving-tail-long-huf-inside",
+      "moving-tail-long-huf-last"
+    ],
+    "measured_stage_steps": 5414,
+    "outcomes": {
+      "ChecksumMismatch": 10,
+      "OutOfMemory": 86,
+      "OutputLimitExceeded": 16,
+      "WorkingMemoryLimitExceeded": 2,
+      "ok": 120
+    },
+    "owned_stage_observations": 5964,
+    "pairs": 234,
+    "prior_reference_stopped_in_block": [
+      "moving-prior-move",
+      "moving-prior-busy-bind",
+      "moving-prior-reset",
+      "moving-prior-bad",
+      "moving-prior-concat",
+      "moving-prior-limit-max_frames",
+      "moving-prior-limit-max_output",
+      "moving-prior-limit-max_heap",
+      "forward-prior-move",
+      "forward-prior-busy-bind",
+      "forward-prior-reset",
+      "forward-prior-bad",
+      "forward-prior-concat",
+      "forward-prior-limit-max_frames",
+      "forward-prior-limit-max_output",
+      "forward-prior-limit-max_heap"
+    ],
+    "steps_per_side": 15813,
+    "tail_stopped_in_owned_window": [
+      "forward-tail-four-stream-inside",
+      "forward-tail-four-stream-last",
+      "forward-tail-raw-inside",
+      "forward-tail-rle-last",
+      "forward-tail-treeless-footer-error",
+      "forward-tail-treeless-last",
+      "moving-tail-four-stream-inside",
+      "moving-tail-four-stream-last",
+      "moving-tail-raw-inside",
+      "moving-tail-rle-last",
+      "moving-tail-treeless-footer-error",
+      "moving-tail-treeless-last"
+    ]
+  },
+  "resources": {
+    "highest_painted_stage_step_bytes": 238112,
+    "limit_bytes": 262144,
+    "ordinary_4096_byte_schedules": 6,
+    "whole_frame_painted_peaks": {
+      "base": [
+        {
+          "input_index": 0,
+          "stack_bytes": 238352,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        },
+        {
+          "input_index": 2,
+          "stack_bytes": 238352,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        },
+        {
+          "input_index": 5,
+          "stack_bytes": 238352,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        },
+        {
+          "input_index": 6,
+          "stack_bytes": 238352,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        },
+        {
+          "input_index": 8,
+          "stack_bytes": 238352,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        },
+        {
+          "input_index": 11,
+          "stack_bytes": 238352,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        },
+        {
+          "input_index": 12,
+          "stack_bytes": 233752,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        },
+        {
+          "input_index": 15,
+          "stack_bytes": 233752,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        }
+      ],
+      "tail": [
+        {
+          "input_index": 0,
+          "stack_bytes": 238384,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        },
+        {
+          "input_index": 2,
+          "stack_bytes": 238384,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        },
+        {
+          "input_index": 5,
+          "stack_bytes": 238384,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        },
+        {
+          "input_index": 6,
+          "stack_bytes": 238384,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        },
+        {
+          "input_index": 8,
+          "stack_bytes": 238384,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        },
+        {
+          "input_index": 11,
+          "stack_bytes": 238384,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        },
+        {
+          "input_index": 12,
+          "stack_bytes": 233784,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        },
+        {
+          "input_index": 15,
+          "stack_bytes": 233784,
+          "warm_alloc_calls": 0,
+          "warm_free_calls": 0
+        }
+      ]
+    }
+  },
+  "transition": {
+    "complete_literal_preparations": 494,
+    "forced_returns_after_tail_after_literal_after_match": [
+      62,
+      50,
+      70
+    ],
+    "nonempty_same_address_trailing_moves": 109,
+    "overlapping_nonterminal_moves": 301,
+    "paired_cases": 58,
+    "public_events_per_role": 23920
+  },
+  "two_file_production_patch_sha256": "1a33df2888d887fc8e2fbc1330e6ab1d7cd98acaa39d78c2b6aa98e1e61617cf"
+}

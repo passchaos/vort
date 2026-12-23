@@ -1,0 +1,253 @@
+{
+  "schema": "vort.zstd.cross-image-patches.v1",
+  "layout": "Concatenated standard Zstandard frames; per-row against provides the prefix dictionary.",
+  "gzip": "Recorded 10-byte header; zlib raw DEFLATE level 9, windowBits -15, memLevel 8, default strategy, finish; original CRC32 and ISIZE trailer.",
+  "gzip_versions_verified": [
+    "1.2.11",
+    "1.3.1"
+  ],
+  "packer": {
+    "zstd": "1.4.8",
+    "sha256": "d304445daa7e6429293dc02035063b7993fb6a489ee90d8851bff497952836dc",
+    "args": [
+      "--single-thread",
+      "--long=25",
+      "--patch-from=<against>"
+    ]
+  },
+  "dependency": {
+    "path": "push-owned-history-screen-20261222/objects/cross-images.tar.xz",
+    "size": 8031440,
+    "sha256": "a310d718186c07271dc896ed8abde1c8890faa96d5a2ac91731773018d81d3a2",
+    "members": {
+      "base-wasm32-wasi": {
+        "size": 5886812,
+        "sha256": "2984aa2a522a30afbb173dd72e14f57a7de4110cda8f4bb6edd7a6ad41dd24d6"
+      },
+      "base-x86-linux-musl": {
+        "size": 9342020,
+        "sha256": "b80db8acb2890b7476019a23cab27411149d74cc2bea997cdbbea7ab7bd3fe92"
+      },
+      "base-aarch64-linux-musl": {
+        "size": 10498648,
+        "sha256": "dac23848fc0ab57163f9871419a2fd5980a2d729f15e2a90c0667aad28c22dbf"
+      }
+    }
+  },
+  "object": {
+    "path": "objects/cross-images.zst",
+    "size": 542172,
+    "sha256": "c5aa9056b4bac91bc825d7c891354a2a7b8e070fb3fdcfc6672f46512bb4d5f7"
+  },
+  "files": [
+    {
+      "path": "tail-cross/records/wasi-base.image.gz",
+      "size": 236115,
+      "sha256": "c298cc4cb7fb9d173895e3d1a81f06110037a1771fd6c346c6403cb96aa2e486",
+      "id": "wasi-base",
+      "image": {
+        "size": 3237888,
+        "sha256": "edbf509ece16c7d555cbba6b9047206c8b4e4546f527628a811ec03425fff0b7"
+      },
+      "gzip_header": "1f8b08000000000002ff",
+      "gzip_trailer": "cc0df92b00683100",
+      "against": "base-wasm32-wasi",
+      "patch": {
+        "offset": 0,
+        "level": 22,
+        "size": 62141,
+        "sha256": "5330b9809fcc711e8c989a8db21f3ea5fd6b231473cd70f4bebb1a922e429cc3"
+      }
+    },
+    {
+      "path": "tail-cross/records/wasi-tail.image.gz",
+      "size": 237100,
+      "sha256": "b9f20f8d1e128df7ad975589df404e0c152c59cd7742d71960622c6efa8cfcfe",
+      "id": "wasi-tail",
+      "image": {
+        "size": 3241602,
+        "sha256": "2f15d3b1d586745a1a88234ebca14c12cc198243e5e1e9929c0d3af447820fd8"
+      },
+      "gzip_header": "1f8b08000000000002ff",
+      "gzip_trailer": "c97b556182763100",
+      "against": "wasi-base",
+      "patch": {
+        "offset": 62141,
+        "level": 22,
+        "size": 8073,
+        "sha256": "8246e920d67c59e8af1f20cc5f4d896790c1f80e972673ed2ee69a122906e9a8"
+      }
+    },
+    {
+      "path": "tail-cross/records/wasi-tail-literal.image.gz",
+      "size": 245122,
+      "sha256": "706b1209a3177780e62058287d878242a1c0943a4431189c4790aaba2678d1a0",
+      "id": "wasi-tail-literal",
+      "image": {
+        "size": 3236541,
+        "sha256": "433b5dbeed7a799d3116d3943ec6536a157ff4d04d0e6f09d0c702a2314eb1fc"
+      },
+      "gzip_header": "1f8b08000000000002ff",
+      "gzip_trailer": "f48ce607bd623100",
+      "against": "wasi-tail",
+      "patch": {
+        "offset": 70214,
+        "level": 19,
+        "size": 15014,
+        "sha256": "8c69fabf31e7b1a1b401a99a69c1b966c62e4ead08ba739e7f6dd6f4cdcca59e"
+      }
+    },
+    {
+      "path": "tail-cross/records/existing-wasi-base.image.gz",
+      "size": 232376,
+      "sha256": "8fd23dd3e7b9d3f99a941bc24f1e7e3179af47583284b1ebbf8023b89d712d6e",
+      "id": "existing-wasi-base",
+      "image": {
+        "size": 3219254,
+        "sha256": "968865e2e2551dc2a727e18e66374750de55f1f836aa1f62d0d8ddc6e8b40bd5"
+      },
+      "gzip_header": "1f8b08000000000002ff",
+      "gzip_trailer": "0965fe93361f3100",
+      "against": "wasi-base",
+      "patch": {
+        "offset": 85228,
+        "level": 19,
+        "size": 36878,
+        "sha256": "fd9bc446794a8199918ad59c11977221e1413badfa536cda00d6c60f7addd87a"
+      }
+    },
+    {
+      "path": "tail-cross/records/existing-wasi-tail.image.gz",
+      "size": 233445,
+      "sha256": "d426ee9b06370fc9d20348bd12a1a7581636585763dc6e2c16774876cc94f8fc",
+      "id": "existing-wasi-tail",
+      "image": {
+        "size": 3223169,
+        "sha256": "0dcba9f52270d2dd254d10b60655c20ccdbafb533c7d6e20f1f53672932f4460"
+      },
+      "gzip_header": "1f8b08000000000002ff",
+      "gzip_trailer": "6888e90f812e3100",
+      "against": "existing-wasi-base",
+      "patch": {
+        "offset": 122106,
+        "level": 22,
+        "size": 6632,
+        "sha256": "09fe4bf2b2e3f5be71599677a0bb1db9a45bbeae3c1082549dbb48555cf09652"
+      }
+    },
+    {
+      "path": "tail-cross/records/x86-base.image.gz",
+      "size": 393727,
+      "sha256": "15696e852ec3c5e152767deb85ccfb96c6f2da243b524d7939cf36f519ba34cb",
+      "id": "x86-base",
+      "image": {
+        "size": 3383840,
+        "sha256": "b7bc7cc2a9e611bd09e0e431f2f3b2ed2cad065cde09508363f3e3c91561ae8f"
+      },
+      "gzip_header": "1f8b08000000000002ff",
+      "gzip_trailer": "e41c112b20a23300",
+      "against": "base-x86-linux-musl",
+      "patch": {
+        "offset": 128738,
+        "level": 22,
+        "size": 146686,
+        "sha256": "7af205f9403b9dc2be44a44f31c7543e1cfe2578430c8d6bb36472d1db6512e8"
+      }
+    },
+    {
+      "path": "tail-cross/records/x86-tail.image.gz",
+      "size": 395326,
+      "sha256": "327ffbb2ef075bbad6c26c24ed75fd938a5837c82d18cf4e641fcb0161ffe6b2",
+      "id": "x86-tail",
+      "image": {
+        "size": 3386912,
+        "sha256": "b38f59aa53f2299c11cb4f8a244a10e619df49d2e77028ca65ad8d6199107461"
+      },
+      "gzip_header": "1f8b08000000000002ff",
+      "gzip_trailer": "9651527220ae3300",
+      "against": "x86-base",
+      "patch": {
+        "offset": 275424,
+        "level": 19,
+        "size": 30637,
+        "sha256": "6f74f8fb0588f31390874ae3eae38d20fc69240daa666fc98984435d49fda86f"
+      }
+    },
+    {
+      "path": "tail-cross/records/x86-tail-literal.image.gz",
+      "size": 402475,
+      "sha256": "58c260d1f00cbf5453e5e2fe93a65037aa437acdadf726f6c5776e31cbc15a96",
+      "id": "x86-tail-literal",
+      "image": {
+        "size": 3381792,
+        "sha256": "efa8352231db904cbfdc1ae2c07f6db627d5d72c9b6c4dccbe59ca15540c5fe8"
+      },
+      "gzip_header": "1f8b08000000000002ff",
+      "gzip_trailer": "fe6aa485209a3300",
+      "against": "x86-tail",
+      "patch": {
+        "offset": 306061,
+        "level": 19,
+        "size": 33351,
+        "sha256": "f7470e52b14673b27e0b7387452d1274c9eedd2ba1ed0040c6dc5c1a5d450de7"
+      }
+    },
+    {
+      "path": "tail-cross/records/arm64-base.image.gz",
+      "size": 379540,
+      "sha256": "12821c8fdab72b8938d3b70279e5cefa0321bede209a79950f943eccae34153d",
+      "id": "arm64-base",
+      "image": {
+        "size": 3379744,
+        "sha256": "d5c3a265288735fc97d35f81803aa0fa0707d6cdcfac93205902a40da6fc7c67"
+      },
+      "gzip_header": "1f8b08000000000002ff",
+      "gzip_trailer": "3e5498ca20923300",
+      "against": "base-aarch64-linux-musl",
+      "patch": {
+        "offset": 339412,
+        "level": 22,
+        "size": 144522,
+        "sha256": "6e284183787234325fbddccd02ac238220169f902067f714bb8a6e89001cb136"
+      }
+    },
+    {
+      "path": "tail-cross/records/arm64-tail.image.gz",
+      "size": 380991,
+      "sha256": "9c215db6bab35143214455f7dba6dff9e9655588ccdb86fe0818604920238c3f",
+      "id": "arm64-tail",
+      "image": {
+        "size": 3382304,
+        "sha256": "e29012e801b17a3dd87e7bcf6ba0836b5ff091f57daa329b64e5e3a528807f20"
+      },
+      "gzip_header": "1f8b08000000000002ff",
+      "gzip_trailer": "b81221a2209c3300",
+      "against": "arm64-base",
+      "patch": {
+        "offset": 483934,
+        "level": 22,
+        "size": 28429,
+        "sha256": "c2f1ea56b4b1c6ebb189f6b8f7714ec9a76cf9dc21196740a34b26e3e1e48515"
+      }
+    },
+    {
+      "path": "tail-cross/records/arm64-tail-literal.image.gz",
+      "size": 388220,
+      "sha256": "2ea2cbb77356173ca26b82d93bcc4ef836a9d29a7a2eb4f059dedbcc11b0f5b0",
+      "id": "arm64-tail-literal",
+      "image": {
+        "size": 3377440,
+        "sha256": "d875214fdc0cfdbb2d0458f7b820472a1f3d9db199a357273c67f523bbc3b36d"
+      },
+      "gzip_header": "1f8b08000000000002ff",
+      "gzip_trailer": "e60b881d20893300",
+      "against": "arm64-tail",
+      "patch": {
+        "offset": 512363,
+        "level": 19,
+        "size": 29809,
+        "sha256": "731357d7855694d6d4b29b92b18b8af4556cfcb0b6a00bc982cec3da5416c02a"
+      }
+    }
+  ]
+}

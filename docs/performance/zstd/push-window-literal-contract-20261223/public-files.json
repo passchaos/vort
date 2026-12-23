@@ -1,0 +1,61 @@
+{
+  "donor": {
+    "delta": "dickens-1m.zst.delta",
+    "delta_sha256": "05877b723ed41e4494804d341f804a482f2f43921dd45be885c76358b5cf2a68",
+    "derived_wire": "fixtures/dickens-1m.on",
+    "full": "dickens-full.zst",
+    "full_sha256": "f3cb4f9b630de6b191b8df53f194217d7d648694d13a2c0927a730753cf33bda",
+    "path": "push-owned-history-screen-20261222/objects/wires.tar.xz",
+    "sha256": "8de774c0f4e7a5aa3801821c594efc8b27fad06b9d67f76fbe2953a220966f36",
+    "wire_bytes": 421399
+  },
+  "gzip_header_hex": "1f8b08000000000000ff",
+  "gzip_level": 4,
+  "gzip_original_path_bytes": 2200498,
+  "gzip_paths": 468,
+  "gzip_unique_streams": 183,
+  "local": {
+    "bytes": 257140,
+    "members": 208,
+    "path": "objects/public-records.tar.xz",
+    "sha256": "5f74e836824aff4f148735ee504ce6f34d3c45ed40f69e818db96c0c85bd65dc"
+  },
+  "manifest_sha256": "4ccf848043be755178ed5760d418fd0181ff47fc58dda507580ad608390c4455",
+  "original_bytes": 4388293,
+  "original_files": 501,
+  "original_unique_byte_streams": 216,
+  "placement": {
+    "archive": "records.tar.xz",
+    "archive_sha256": "e9802330f30920776597d4afd3eb8271c498b86253f66cd717ee79073e4fd518",
+    "manifest_sha256": "bfdca201ab96cda1f38b4a2f7df3f419f1d9b50e05c87035dd8dfad50536dc59",
+    "members": {
+      "production.json": "window-tail-release-screen/build.json",
+      "production.patch": "window-tail-release-screen/candidate.patch"
+    },
+    "package": "push-window-literal-placement-20261223"
+  },
+  "raw_from_wire": {
+    "fixtures/dickens-1m.raw": {
+      "size": 1048576,
+      "wire": "fixtures/dickens-1m.on"
+    },
+    "fixtures/prior-huf.raw": {
+      "size": 10528,
+      "wire": "fixtures/prior-huf.on"
+    },
+    "fixtures/prior.raw": {
+      "size": 2560,
+      "wire": "fixtures/prior.on"
+    },
+    "fixtures/tail-literals.raw": {
+      "size": 10240,
+      "wire": "fixtures/tail-literals.on"
+    },
+    "fixtures/window-hi.raw": {
+      "size": 65536,
+      "wire": "fixtures/window-hi.on"
+    }
+  },
+  "schema": "vort.zstd.window-literal-contract.public-files.v1",
+  "zlib_pack_runtime": "1.2.11"
+}

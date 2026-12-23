@@ -1,0 +1,76 @@
+{
+  "schema": "vort.native-contract-images.v1",
+  "donor": {
+    "archive": "push-owned-history-screen-20261222/objects/contract-images.tar.xz",
+    "archive_sha256": "c612b166a53214ba1afd0d34467b347f33ac50806d4d02ca03d2bbca5156543a",
+    "member": "base.so",
+    "size": 10487760,
+    "sha256": "ef7d3fed8b721ec59abbfbbc5875c316c910db3a23f15900e6f8d965cb7c746e"
+  },
+  "generator": {
+    "package": "Ubuntu bsdiff 4.3-23 amd64",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/b/bsdiff/bsdiff_4.3-23_amd64.deb",
+    "deb_sha256": "74359bc075366cd244dfdfa64b2cb1fcef0ecd00da45ff4a699349d09a6970d6",
+    "member": "usr/bin/bsdiff",
+    "executable_sha256": "6ae0f6bb3e47193eb14c62be3ea1eee164cfe1974f7fc7479b8beaa50aa9d0d9"
+  },
+  "compression_libraries_at_pack": {
+    "zlib": "1.2.11",
+    "liblzma": "5.2.5"
+  },
+  "images": [
+    {
+      "role": "transitions-base",
+      "base": "published-base",
+      "path": "tail-transitions/executables/base.so.gz",
+      "elf_bytes": 10531152,
+      "elf_sha256": "0f53d2a18c38da54b6ecfeb44bc7816c1f1b79e32d8b4dc8a860761fee37f57e",
+      "original_bytes": 2505773,
+      "original_sha256": "c632c439831683dd0a9804aa5499e548d770ca2341558ea9baccb54f279a8e21",
+      "wrapper": {
+        "format": "gzip",
+        "level": 3,
+        "header_hex": "1f8b08000000000000ff"
+      },
+      "patch": "objects/native-transitions-base.bsdiff",
+      "patch_bytes": 554399,
+      "patch_sha256": "002b75589c76c315eac76e3db9ccd3130162312936659aabd2b27b9d603a2042"
+    },
+    {
+      "role": "cross-base",
+      "base": "transitions-base",
+      "path": "tail-cross/records/native-base.so.xz",
+      "elf_bytes": 10534824,
+      "elf_sha256": "65f7753f886b3feccb2fb5ef23b05a8fa83c1d24a9dbfba24da324e3b3552bcc",
+      "original_bytes": 1891972,
+      "original_sha256": "8b1a77a260fbbff0ce14426c39a259f012eed77741280b75486970617a9263e1",
+      "wrapper": {
+        "format": "xz",
+        "check": "CRC64",
+        "preset": 1
+      },
+      "patch": "objects/native-cross-base.bsdiff",
+      "patch_bytes": 437444,
+      "patch_sha256": "d317458063793335c157c2954d2f6666c2985d81d5356587a356f0b8b016fdee"
+    },
+    {
+      "role": "transitions-tail",
+      "base": "transitions-base",
+      "path": "tail-transitions/executables/tail.so.gz",
+      "elf_bytes": 10555328,
+      "elf_sha256": "4bc377fc96248d43577fb57ef971c524ff60d9a752f4a54293b27187aeb96bbf",
+      "original_bytes": 2512551,
+      "original_sha256": "5edd02b354bf0c5ec280ca6ca473b9424e8e02b6bad50b1027dc72f2d0fe5cd2",
+      "wrapper": {
+        "format": "gzip",
+        "level": 3,
+        "header_hex": "1f8b08000000000000ff"
+      },
+      "patch": "objects/native-transitions-tail.bsdiff",
+      "patch_bytes": 473608,
+      "patch_sha256": "e73ca80d0dbcd3a40f5a66035334f86ed2b7c5bbeb4122ba590b3f4cccf32117"
+    }
+  ],
+  "original_bytes": 6910296,
+  "patch_bytes": 1465451
+}

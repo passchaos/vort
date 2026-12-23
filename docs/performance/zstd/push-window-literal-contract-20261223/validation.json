@@ -1,0 +1,33 @@
+{
+  "default": {
+    "exit_code": 0,
+    "stdout": [
+      "Verified 234 public pairs, 58 tail transition pairs, three actual target ISAs, and guard-page/allocator records for the exact low-stack version.",
+      "Verified 629 original files, 17494261 bytes, 234 public pairs, 58 transition pairs, 3 target ISAs and the 256 KiB stack control."
+    ]
+  },
+  "native_and_cross": {
+    "exit_code": 0,
+    "stdout": [
+      "Verified 234 public pairs, 58 tail transition pairs, three actual target ISAs, and guard-page/allocator records for the exact low-stack version.",
+      "verified 3 targets, 9 public-trace images and 2 existing test consumers; {'scenarios': 27, 'public_operations': 8740, 'steps': 8608, 'owned_step_returns': 3058, 'zero_capacity_steps': 210, 'early_finishes': 84, 'released_bytes': 215040} replay",
+      "Verified 629 original files, 17494261 bytes, 234 public pairs, 58 transition pairs, 3 target ISAs and the 256 KiB stack control."
+    ]
+  },
+  "original_bytes": 17494261,
+  "original_root_manifest_sha256": "ab3f8d98c38b65e45769e4b62a50ac442f08ab3991958f41a564d028b410dd29",
+  "published_directory": "push-window-literal-contract-20261223",
+  "required_sibling_files": {
+    "push-owned-history-screen-20261222": {
+      "objects/contract-images.tar.xz": "c612b166a53214ba1afd0d34467b347f33ac50806d4d02ca03d2bbca5156543a",
+      "objects/cross-images.tar.xz": "a310d718186c07271dc896ed8abde1c8890faa96d5a2ac91731773018d81d3a2",
+      "objects/wires.tar.xz": "8de774c0f4e7a5aa3801821c594efc8b27fad06b9d67f76fbe2953a220966f36"
+    },
+    "push-window-literal-placement-20261223": {
+      "SHA256SUMS": "bfdca201ab96cda1f38b4a2f7df3f419f1d9b50e05c87035dd8dfad50536dc59",
+      "index.json": "37873575ef01aad5f53421709f0e1ea3249d53d3dd0ad332eeaf9cb8bc1776ae",
+      "records.tar.xz": "e9802330f30920776597d4afd3eb8271c498b86253f66cd717ee79073e4fd518"
+    }
+  },
+  "verified_source_files": 629
+}
