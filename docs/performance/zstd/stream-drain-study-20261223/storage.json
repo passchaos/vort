@@ -1,0 +1,61 @@
+{
+  "go_original_manifest_sha256": "822ba9bc64e862fb5846668a542d9f42ed7360518af9a030b79f01e643be39bf",
+  "native_originals": {
+    "calls.c": "854b90e6977a83e6e0657873617caa18997f4b18974c6f4f29d9146f043879c6",
+    "calls.json.gz": "01234b3cd1ef82d62a12775d00705b6b5ad3e26872c53178943225c42c6a0408",
+    "calls.so": "8023bb8b062f1e517351b5a0687f8e56d209bfbf22f304f264700a61f1d5ad36",
+    "identity.json": "69f6e46ca4826a160d85dbcb7df0d031722f6d4d7fbcc4bc0f5be7825a9a1541",
+    "results.json": "283f292320612b5b42497aa7b45c4d1c16480342777a0eae18db5725a6a06767",
+    "study.py": "312053878d98d829d21a67c6a7ee0794b82ff98f4826108c2f2e8f01a417ba1e",
+    "sweep-calls.json.gz": "3d6430d095a10da26e18601fd401e24898b2e246611fa8ccd18561e079edde98",
+    "sweep-identity.json": "8b7c19eb560993bb74097f822d6b6bec12e2a781ac33b7cefb12a65a9c0468ae",
+    "sweep-results.json": "efec4710163f2c24f7cd166237a850470d0c09a8d4e13e665377b12da6e02bb1"
+  },
+  "compression": {
+    "go/calls/on-dickens-1m.1.json.xz": "xz3",
+    "go/calls/on-dickens-1m.2.json.xz": "xz3",
+    "go/calls/on-dickens-1m.3.json.xz": "xz3",
+    "go/calls/on-dickens-full.1.json.xz": "xz3",
+    "go/calls/on-dickens-full.2.json.xz": "xz3",
+    "go/calls/on-dickens-full.3.json.xz": "xz3",
+    "go/calls/on-mozilla-slice.1.json.xz": "xz3",
+    "go/calls/on-mozilla-slice.2.json.xz": "xz3",
+    "go/calls/on-mozilla-slice.3.json.xz": "xz3",
+    "go/calls/on-mr-slice.1.json.xz": "xz3",
+    "go/calls/on-mr-slice.2.json.xz": "xz3",
+    "go/calls/on-mr-slice.3.json.xz": "xz3",
+    "go/calls/on-ooffice-1m.1.json.xz": "xz3",
+    "go/calls/on-ooffice-1m.2.json.xz": "xz3",
+    "go/calls/on-ooffice-1m.3.json.xz": "xz3",
+    "go/calls/on-ooffice-full.1.json.xz": "xz3",
+    "go/calls/on-ooffice-full.2.json.xz": "xz3",
+    "go/calls/on-ooffice-full.3.json.xz": "xz3",
+    "go/calls/on-reymont-slice.1.json.xz": "xz3",
+    "go/calls/on-reymont-slice.2.json.xz": "xz3",
+    "go/calls/on-reymont-slice.3.json.xz": "xz3",
+    "go/calls/on-samba-slice.1.json.xz": "xz3",
+    "go/calls/on-samba-slice.2.json.xz": "xz3",
+    "go/calls/on-samba-slice.3.json.xz": "xz3",
+    "native/calls.json.gz": "gzip",
+    "native/sweep-calls.json.gz": "gzip"
+  },
+  "go_deltas": {
+    "go-measured": {
+      "member": "go-measured.bsdiff",
+      "bytes": 4877172,
+      "sha256": "3d9db49b4ee72f28acec5ebf390076f6b330fa6d0c5e5e50191fb50d881c97de",
+      "base_sha256": "242fd02fc691d7f6612dd0752637b77a58c991cc274355fbfef59b1579ead94c"
+    },
+    "go-clockless": {
+      "member": "go-clockless.bsdiff",
+      "bytes": 3506264,
+      "sha256": "5ded30fef63908a49d5366e2251bce56d9ebf3ea9e17b3d792657b262db32a9b",
+      "base_sha256": "3d9db49b4ee72f28acec5ebf390076f6b330fa6d0c5e5e50191fb50d881c97de"
+    }
+  },
+  "public_images": {
+    "vort": "6bea97e5bad2f7630f9fcea8ff76dfcf0d01d118add6c5f82017de345c0d0e99",
+    "libzstd": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+    "go_basis": "242fd02fc691d7f6612dd0752637b77a58c991cc274355fbfef59b1579ead94c"
+  }
+}

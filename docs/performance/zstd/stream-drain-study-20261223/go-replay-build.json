@@ -1,0 +1,32 @@
+{
+  "probe_source_sha256": "0623b46c1e2b51aea75db0c83870bc0edee8eb61abb404395eaa048ef1b2c4d1",
+  "clockless_source_sha256": "3dd53dcb3b62190ce12da7c77bce5daa72b9a42c1dfe8c8ee59f6823c72eacfb",
+  "frozen_probe_sha256": "3d9db49b4ee72f28acec5ebf390076f6b330fa6d0c5e5e50191fb50d881c97de",
+  "replay_elf_sha256": "5ded30fef63908a49d5366e2251bce56d9ebf3ea9e17b3d792657b262db32a9b",
+  "compiler_sha256": "309fc42328fbde1e2e57f9f464c0114f7c2a87cd9096c054ea7fb258894168c9",
+  "compiled_packages": [
+    "main"
+  ],
+  "dependency": "github.com/klauspost/compress@v1.21.0",
+  "go_amd64": "v3",
+  "build_args": [
+    "build",
+    "-p",
+    "1",
+    "-mod=readonly",
+    "-trimpath",
+    "-o",
+    "<replay-elf>",
+    "."
+  ],
+  "warmups_per_case": 3,
+  "clockless_reads_per_case": "three complete decodes",
+  "cpu_affinity": "portable among compatible GOAMD64 v3 CPUs",
+  "hardware_counter_calls": 0,
+  "unstripped_replay_elf_sha256": "960ca783bdde32d5a0db8dac6f4a30a37b2b7c142be19915f4cc99ed494415ff",
+  "transport": "objcopy --strip-debug; every allocated section retains address, flags, size and contents",
+  "matching_allocated_sections": 14,
+  "existing_cache_packages_compared": 127,
+  "zstd_package_archive_sha256": "fccdf131e6b3ba18bc6751ef50006296bd97fd2115ea857fc65d43ea63a1d279",
+  "cache_package_hashes_sha256": "ccf04335eef233e4e60659fc13693f99dda8787d2242cc14297d71f4b70b5d91"
+}

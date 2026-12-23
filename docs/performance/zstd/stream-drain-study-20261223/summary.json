@@ -1,0 +1,436 @@
+{
+  "metrics": {
+    "native_registered": {
+      "dickens-1m": {
+        "input_offer": 4096,
+        "output_offer": 4096,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 421399,
+        "output_only_plain_percent": 87.5,
+        "vort_raw_instructions": 93089700.5,
+        "libzstd_raw_instructions": 16887464,
+        "vort_over_libzstd": 5.512355229891238,
+        "vort_drain_instruction_percent": 69.88804685218659,
+        "libzstd_drain_instruction_percent": 0.7706544925879026,
+        "public_steps_per_frame": 343
+      },
+      "dickens-full": {
+        "input_offer": 4096,
+        "output_offer": 4096,
+        "plaintext_bytes": 10192446,
+        "wire_bytes": 4180397,
+        "output_only_plain_percent": 87.48628150691208,
+        "vort_raw_instructions": 926403579.5,
+        "libzstd_raw_instructions": 165977639,
+        "vort_over_libzstd": 5.581496309270913,
+        "vort_drain_instruction_percent": 70.08423519373935,
+        "libzstd_drain_instruction_percent": 0.7620529534102172,
+        "public_steps_per_frame": 3354
+      },
+      "ooffice-1m": {
+        "input_offer": 4096,
+        "output_offer": 4096,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 596929,
+        "output_only_plain_percent": 87.5,
+        "vort_raw_instructions": 97347268,
+        "libzstd_raw_instructions": 15351588.5,
+        "vort_over_libzstd": 6.341185343783804,
+        "vort_drain_instruction_percent": 70.56263253325713,
+        "libzstd_drain_instruction_percent": 0.8477559179007026,
+        "public_steps_per_frame": 386
+      },
+      "ooffice-full": {
+        "input_offer": 4096,
+        "output_offer": 4096,
+        "plaintext_bytes": 6152192,
+        "wire_bytes": 3171224,
+        "output_only_plain_percent": 86.48468708388815,
+        "vort_raw_instructions": 534131908.5,
+        "libzstd_raw_instructions": 87374335,
+        "vort_over_libzstd": 6.113144191598139,
+        "vort_drain_instruction_percent": 70.20199112482416,
+        "libzstd_drain_instruction_percent": 0.8637765311747465,
+        "public_steps_per_frame": 2176
+      },
+      "mr-slice": {
+        "input_offer": 4096,
+        "output_offer": 8192,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 368525,
+        "output_only_plain_percent": 87.5,
+        "vort_raw_instructions": 81879002,
+        "libzstd_raw_instructions": 13922792.5,
+        "vort_over_libzstd": 5.880932435070048,
+        "vort_drain_instruction_percent": 67.5564205735583,
+        "libzstd_drain_instruction_percent": 0.7762810513768474,
+        "public_steps_per_frame": 210
+      },
+      "mozilla-slice": {
+        "input_offer": 16384,
+        "output_offer": 4096,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 913253,
+        "output_only_plain_percent": 89.84375,
+        "vort_raw_instructions": 12112994,
+        "libzstd_raw_instructions": 3501454.5,
+        "vort_over_libzstd": 3.4594177933770096,
+        "vort_drain_instruction_percent": 65.38506086576845,
+        "libzstd_drain_instruction_percent": 3.8098448461078744,
+        "public_steps_per_frame": 302
+      },
+      "reymont-slice": {
+        "input_offer": 8192,
+        "output_offer": 8192,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 337012,
+        "output_only_plain_percent": 75.0,
+        "vort_raw_instructions": 77878235.5,
+        "libzstd_raw_instructions": 14946774,
+        "vort_over_libzstd": 5.210370846578666,
+        "vort_drain_instruction_percent": 58.78415799495098,
+        "libzstd_drain_instruction_percent": 0.6197992958212922,
+        "public_steps_per_frame": 154
+      },
+      "samba-slice": {
+        "input_offer": 32768,
+        "output_offer": 8192,
+        "plaintext_bytes": 2097152,
+        "wire_bytes": 1131406,
+        "output_only_plain_percent": 83.203125,
+        "vort_raw_instructions": 65827583,
+        "libzstd_raw_instructions": 14344909,
+        "vort_over_libzstd": 4.58891603982988,
+        "vort_drain_instruction_percent": 59.604966051331914,
+        "libzstd_drain_instruction_percent": 1.4328811705982134,
+        "public_steps_per_frame": 278
+      }
+    },
+    "fixed_input_sweep": {
+      "dickens-1m-4096": {
+        "input_offer": 4096,
+        "output_offer": 4096,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 421399,
+        "output_only_plain_percent": 87.5,
+        "vort_raw_instructions": 93089702.5,
+        "libzstd_raw_instructions": 16887459,
+        "vort_over_libzstd": 5.512356980407769,
+        "vort_drain_instruction_percent": 69.88804642489922,
+        "libzstd_drain_instruction_percent": 0.7706547207609926,
+        "public_steps_per_frame": 343
+      },
+      "dickens-1m-16384": {
+        "input_offer": 4096,
+        "output_offer": 16384,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 421399,
+        "output_only_plain_percent": 50.0,
+        "vort_raw_instructions": 91562684,
+        "libzstd_raw_instructions": 16751534,
+        "vort_over_libzstd": 5.465928314386014,
+        "vort_drain_instruction_percent": 39.57568238170039,
+        "libzstd_drain_instruction_percent": 0.03820545628838102,
+        "public_steps_per_frame": 151
+      },
+      "dickens-1m-65536": {
+        "input_offer": 4096,
+        "output_offer": 65536,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 421399,
+        "output_only_plain_percent": 0.0,
+        "vort_raw_instructions": 89341757,
+        "libzstd_raw_instructions": 16741930,
+        "vort_over_libzstd": 5.336407272040917,
+        "vort_drain_instruction_percent": 0.0,
+        "libzstd_drain_instruction_percent": 0.0,
+        "public_steps_per_frame": 103
+      },
+      "dickens-1m-frame": {
+        "input_offer": 4096,
+        "output_offer": 1048576,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 421399,
+        "output_only_plain_percent": 0.0,
+        "vort_raw_instructions": 89341750.5,
+        "libzstd_raw_instructions": 16742205.5,
+        "vort_over_libzstd": 5.336319070985002,
+        "vort_drain_instruction_percent": 0.0,
+        "libzstd_drain_instruction_percent": 0.0,
+        "public_steps_per_frame": 103
+      },
+      "dickens-full-4096": {
+        "input_offer": 4096,
+        "output_offer": 4096,
+        "plaintext_bytes": 10192446,
+        "wire_bytes": 4180397,
+        "output_only_plain_percent": 87.48628150691208,
+        "vort_raw_instructions": 926401255.5,
+        "libzstd_raw_instructions": 165977639.5,
+        "vort_over_libzstd": 5.5814822905708334,
+        "vort_drain_instruction_percent": 70.08419031647882,
+        "libzstd_drain_instruction_percent": 0.7620538548510052,
+        "public_steps_per_frame": 3354
+      },
+      "dickens-full-16384": {
+        "input_offer": 4096,
+        "output_offer": 16384,
+        "plaintext_bytes": 10192446,
+        "wire_bytes": 4180397,
+        "output_only_plain_percent": 49.992160861092614,
+        "vort_raw_instructions": 911852858,
+        "libzstd_raw_instructions": 164656507.5,
+        "vort_over_libzstd": 5.537909626802937,
+        "vort_drain_instruction_percent": 39.86051623473667,
+        "libzstd_drain_instruction_percent": 0.03777591359400957,
+        "public_steps_per_frame": 1488
+      },
+      "dickens-full-65536": {
+        "input_offer": 4096,
+        "output_offer": 65536,
+        "plaintext_bytes": 10192446,
+        "wire_bytes": 4180397,
+        "output_only_plain_percent": 0.0,
+        "vort_raw_instructions": 890143418.5,
+        "libzstd_raw_instructions": 164562898.5,
+        "vort_over_libzstd": 5.409137944297937,
+        "vort_drain_instruction_percent": 0.0,
+        "libzstd_drain_instruction_percent": 0.0,
+        "public_steps_per_frame": 1021
+      },
+      "dickens-full-frame": {
+        "input_offer": 4096,
+        "output_offer": 10192446,
+        "plaintext_bytes": 10192446,
+        "wire_bytes": 4180397,
+        "output_only_plain_percent": 0.0,
+        "vort_raw_instructions": 890143891.5,
+        "libzstd_raw_instructions": 164563212.5,
+        "vort_over_libzstd": 5.409130497498036,
+        "vort_drain_instruction_percent": 0.0,
+        "libzstd_drain_instruction_percent": 0.0,
+        "public_steps_per_frame": 1021
+      },
+      "ooffice-1m-4096": {
+        "input_offer": 4096,
+        "output_offer": 4096,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 596929,
+        "output_only_plain_percent": 87.5,
+        "vort_raw_instructions": 97347307.5,
+        "libzstd_raw_instructions": 15351333,
+        "vort_over_libzstd": 6.341293456405382,
+        "vort_drain_instruction_percent": 70.56260492874969,
+        "libzstd_drain_instruction_percent": 0.8463108492757057,
+        "public_steps_per_frame": 386
+      },
+      "ooffice-1m-16384": {
+        "input_offer": 4096,
+        "output_offer": 16384,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 596929,
+        "output_only_plain_percent": 62.5,
+        "vort_raw_instructions": 96656029.5,
+        "libzstd_raw_instructions": 15224289.5,
+        "vort_over_libzstd": 6.3488039622473025,
+        "vort_drain_instruction_percent": 50.26504890727331,
+        "libzstd_drain_instruction_percent": 0.05254760821535946,
+        "public_steps_per_frame": 199
+      },
+      "ooffice-1m-65536": {
+        "input_offer": 4096,
+        "output_offer": 65536,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 596929,
+        "output_only_plain_percent": 6.25,
+        "vort_raw_instructions": 96158999.5,
+        "libzstd_raw_instructions": 15211110.5,
+        "vort_over_libzstd": 6.321629147326226,
+        "vort_drain_instruction_percent": 4.977408796771355,
+        "libzstd_drain_instruction_percent": 0.0013148283946818845,
+        "public_steps_per_frame": 156
+      },
+      "ooffice-1m-frame": {
+        "input_offer": 4096,
+        "output_offer": 1048576,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 596929,
+        "output_only_plain_percent": 0.0,
+        "vort_raw_instructions": 95833781.5,
+        "libzstd_raw_instructions": 15207066,
+        "vort_over_libzstd": 6.301924480369849,
+        "vort_drain_instruction_percent": 0.0,
+        "libzstd_drain_instruction_percent": 0.0,
+        "public_steps_per_frame": 146
+      },
+      "ooffice-full-4096": {
+        "input_offer": 4096,
+        "output_offer": 4096,
+        "plaintext_bytes": 6152192,
+        "wire_bytes": 3171224,
+        "output_only_plain_percent": 86.48468708388815,
+        "vort_raw_instructions": 534134994.5,
+        "libzstd_raw_instructions": 87373057,
+        "vort_over_libzstd": 6.113268927971697,
+        "vort_drain_instruction_percent": 70.20207641534725,
+        "libzstd_drain_instruction_percent": 0.8623024116678008,
+        "public_steps_per_frame": 2176
+      },
+      "ooffice-full-16384": {
+        "input_offer": 4096,
+        "output_offer": 16384,
+        "plaintext_bytes": 6152192,
+        "wire_bytes": 3171224,
+        "output_only_plain_percent": 61.51797603195739,
+        "vort_raw_instructions": 530679163,
+        "libzstd_raw_instructions": 86655522,
+        "vort_over_libzstd": 6.124008611938199,
+        "vort_drain_instruction_percent": 49.92728827003356,
+        "libzstd_drain_instruction_percent": 0.05331454814847542,
+        "public_steps_per_frame": 1094
+      },
+      "ooffice-full-65536": {
+        "input_offer": 4096,
+        "output_offer": 65536,
+        "plaintext_bytes": 6152192,
+        "wire_bytes": 3171224,
+        "output_only_plain_percent": 15.978695073235686,
+        "vort_raw_instructions": 528350566.5,
+        "libzstd_raw_instructions": 86561280.5,
+        "vort_over_libzstd": 6.103774845382515,
+        "vort_drain_instruction_percent": 13.520289090105692,
+        "libzstd_drain_instruction_percent": 0.0034657527969457346,
+        "public_steps_per_frame": 852
+      },
+      "ooffice-full-frame": {
+        "input_offer": 4096,
+        "output_offer": 6152192,
+        "plaintext_bytes": 6152192,
+        "wire_bytes": 3171224,
+        "output_only_plain_percent": 0.0,
+        "vort_raw_instructions": 526711819.5,
+        "libzstd_raw_instructions": 86531643,
+        "vort_over_libzstd": 6.086927293175284,
+        "vort_drain_instruction_percent": 0.0,
+        "libzstd_drain_instruction_percent": 0.0,
+        "public_steps_per_frame": 775
+      },
+      "mozilla-slice-4096": {
+        "input_offer": 16384,
+        "output_offer": 4096,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 913253,
+        "output_only_plain_percent": 89.84375,
+        "vort_raw_instructions": 12112976,
+        "libzstd_raw_instructions": 3501710.5,
+        "vort_over_libzstd": 3.4591597449303704,
+        "vort_drain_instruction_percent": 65.38521994655596,
+        "libzstd_drain_instruction_percent": 3.816135000312947,
+        "public_steps_per_frame": 302
+      },
+      "mozilla-slice-16384": {
+        "input_offer": 16384,
+        "output_offer": 16384,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 913253,
+        "output_only_plain_percent": 73.4375,
+        "vort_raw_instructions": 11734405,
+        "libzstd_raw_instructions": 3382551.5,
+        "vort_over_libzstd": 3.4690986966495556,
+        "vort_drain_instruction_percent": 51.04799519062914,
+        "libzstd_drain_instruction_percent": 0.27789672973213075,
+        "public_steps_per_frame": 118
+      },
+      "mozilla-slice-65536": {
+        "input_offer": 16384,
+        "output_offer": 65536,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 913253,
+        "output_only_plain_percent": 25.0,
+        "vort_raw_instructions": 11503736,
+        "libzstd_raw_instructions": 3360149.5,
+        "vort_over_libzstd": 3.4235786235106502,
+        "vort_drain_instruction_percent": 16.446148450170075,
+        "libzstd_drain_instruction_percent": 0.02380846447458492,
+        "public_steps_per_frame": 70
+      },
+      "mozilla-slice-frame": {
+        "input_offer": 16384,
+        "output_offer": 1048576,
+        "plaintext_bytes": 1048576,
+        "wire_bytes": 913253,
+        "output_only_plain_percent": 0.0,
+        "vort_raw_instructions": 11423002.5,
+        "libzstd_raw_instructions": 3356886.5,
+        "vort_over_libzstd": 3.4028563372637115,
+        "vort_drain_instruction_percent": 0.0,
+        "libzstd_drain_instruction_percent": 0.0,
+        "public_steps_per_frame": 56
+      }
+    },
+    "sweep_endpoints": {
+      "dickens-1m": {
+        "vort_instruction_reduction_percent": 4.02617249743601,
+        "frame_capacity_vort_over_libzstd": 5.336319070985002
+      },
+      "dickens-full": {
+        "vort_instruction_reduction_percent": 3.9137861466337354,
+        "frame_capacity_vort_over_libzstd": 5.409130497498036
+      },
+      "ooffice-1m": {
+        "vort_instruction_reduction_percent": 1.554769247213128,
+        "frame_capacity_vort_over_libzstd": 6.301924480369849
+      },
+      "ooffice-full": {
+        "vort_instruction_reduction_percent": 1.3897563493192933,
+        "frame_capacity_vort_over_libzstd": 6.086927293175284
+      },
+      "mozilla-slice": {
+        "vort_instruction_reduction_percent": 5.696151796222493,
+        "frame_capacity_vort_over_libzstd": 3.4028563372637115
+      }
+    },
+    "native_window_counts": [
+      {
+        "conditions": 8,
+        "visits": 32,
+        "empty_windows": 2048,
+        "empty_window_instructions": 25,
+        "reset_windows": 32,
+        "step_windows": 28812,
+        "finish_windows": 16
+      },
+      {
+        "conditions": 20,
+        "visits": 80,
+        "empty_windows": 5120,
+        "empty_window_instructions": 25,
+        "reset_windows": 80,
+        "step_windows": 55656,
+        "finish_windows": 40
+      }
+    ],
+    "go_pooled": {
+      "returns": 15900,
+      "instructions": 1075795242,
+      "no_underlying_call_output_reads": 14772,
+      "no_pull_bytes": 66111534,
+      "no_pull_instructions": 9212226,
+      "no_pull_output_percent": 93.044057611949,
+      "no_pull_instruction_percent": 0.8563177861684574,
+      "input_taking_reads": 1080,
+      "input_taking_instruction_percent": 99.13983733718726,
+      "all_underlying_reads": 9108,
+      "nonempty_underlying_reads": 9084,
+      "underlying_pulls_per_input_taking_read": 8.411111111111111,
+      "empty_windows": 1536,
+      "empty_window_instructions": 39
+    }
+  },
+  "identity": {
+    "original_go_sealed_files": 48,
+    "native_original_files": 9,
+    "replay_symbols_checked": 20,
+    "byte_identical_replay_symbols": []
+  }
+}

@@ -1,0 +1,159 @@
+WORK=<private>/goscratch/go-build4108521573
+mkdir -p $WORK/b001/
+cat ><private>/goscratch/go-build4108521573/b001/importcfg << 'EOF' # internal
+# import config
+packagefile bytes=<private>/build-cache/c9/c9d0f3718071cbbd8f14e9a3a309cbc1111dea5ad59d2e9a1a67c44b94090967-d
+packagefile crypto/sha256=<private>/build-cache/5f/5f1d2abedb12f2ad0cd51870e7911c9087aee0bd1dac0f115fd82fd69fabc01c-d
+packagefile encoding/hex=<private>/build-cache/98/988b6ae30bf4af5841d6005e0829a7b6ac570ec7037d19fd83de8c8097a0f397-d
+packagefile encoding/json=<private>/build-cache/00/007d8cae515d6fe9e584c3436d9fcce5a47d5ee1e9345e0fb7b833e9e618d24e-d
+packagefile fmt=<private>/build-cache/8b/8b412225bb3136d0eda9a4e18485f9990829914682656492f3dd129c9619a72a-d
+packagefile github.com/klauspost/compress/zstd=<private>/build-cache/fc/fccdf131e6b3ba18bc6751ef50006296bd97fd2115ea857fc65d43ea63a1d279-d
+packagefile hash=<private>/build-cache/cb/cbb07cb5117e426bc6569433678117fe9b1e11cd41068ee347b1a1fccdef1fea-d
+packagefile io=<private>/build-cache/c8/c8e4ccf2afcc634e3a5bca9d81b0fddb17852d66608b53a2959b82aa6bee5184-d
+packagefile os=<private>/build-cache/fa/fa82332fcad324fa94ccaf1b36ecb5dfd0b3ce7c647d594a8c59e79348d59209-d
+packagefile runtime=<private>/build-cache/8d/8da22ce2dc6cba362f0d1a6431793ce781bb9e7f7de82ecf38f4eb1d760a65fd-d
+packagefile strconv=<private>/build-cache/f3/f3b5222bc9d1c71310a83028838d0ba0aa85dea783983b84ed169fbafba50ede-d
+packagefile syscall=<private>/build-cache/af/af479a14b77846135f170e8694f730190af7428e22277d94a8a79a1dbd4a3a9b-d
+EOF
+cd <private>/gomodule
+GOAMD64='v3' <go-sdk>/pkg/tool/linux_amd64/compile -o $WORK/b001/_pkg_.a -trimpath "<private>/gomodule=>vort-compare;$WORK/b001=>" -p main -lang=go1.25 -complete -buildid 2615LmlWG8sSG7iNReNF/2615LmlWG8sSG7iNReNF -goversion go1.27.5 -nolocalimports -importcfg $WORK/b001/importcfg -pack ./main.go
+go tool buildid -w $WORK/b001/_pkg_.a # internal
+cp $WORK/b001/_pkg_.a <private>/build-cache/0c/0cf22f4fc76d22c6c067b36e9199cd966ba4cd633922c0ed394bb86371f937d4-d # internal
+cat ><private>/goscratch/go-build4108521573/b001/importcfg.link << 'EOF' # internal
+packagefile vort-compare=<private>/goscratch/go-build4108521573/b001/_pkg_.a
+packagefile bytes=<private>/build-cache/c9/c9d0f3718071cbbd8f14e9a3a309cbc1111dea5ad59d2e9a1a67c44b94090967-d
+packagefile crypto/sha256=<private>/build-cache/5f/5f1d2abedb12f2ad0cd51870e7911c9087aee0bd1dac0f115fd82fd69fabc01c-d
+packagefile encoding/hex=<private>/build-cache/98/988b6ae30bf4af5841d6005e0829a7b6ac570ec7037d19fd83de8c8097a0f397-d
+packagefile encoding/json=<private>/build-cache/00/007d8cae515d6fe9e584c3436d9fcce5a47d5ee1e9345e0fb7b833e9e618d24e-d
+packagefile fmt=<private>/build-cache/8b/8b412225bb3136d0eda9a4e18485f9990829914682656492f3dd129c9619a72a-d
+packagefile github.com/klauspost/compress/zstd=<private>/build-cache/fc/fccdf131e6b3ba18bc6751ef50006296bd97fd2115ea857fc65d43ea63a1d279-d
+packagefile hash=<private>/build-cache/cb/cbb07cb5117e426bc6569433678117fe9b1e11cd41068ee347b1a1fccdef1fea-d
+packagefile io=<private>/build-cache/c8/c8e4ccf2afcc634e3a5bca9d81b0fddb17852d66608b53a2959b82aa6bee5184-d
+packagefile os=<private>/build-cache/fa/fa82332fcad324fa94ccaf1b36ecb5dfd0b3ce7c647d594a8c59e79348d59209-d
+packagefile runtime=<private>/build-cache/8d/8da22ce2dc6cba362f0d1a6431793ce781bb9e7f7de82ecf38f4eb1d760a65fd-d
+packagefile strconv=<private>/build-cache/f3/f3b5222bc9d1c71310a83028838d0ba0aa85dea783983b84ed169fbafba50ede-d
+packagefile syscall=<private>/build-cache/af/af479a14b77846135f170e8694f730190af7428e22277d94a8a79a1dbd4a3a9b-d
+packagefile errors=<private>/build-cache/99/99b7f1608b658e7653eef17c44560b24875479cfaa5721c45528b6cf1fe8d623-d
+packagefile internal/bytealg=<private>/build-cache/20/2053c7c4c7356e25878a93e28c5251ea0f86b86122114c5b14a8539ccb28f22e-d
+packagefile iter=<private>/build-cache/d5/d5496205ca429f0240637efd43c3d4a44109f38dabb2926e5c8d3323b3d80511-d
+packagefile math/bits=<private>/build-cache/01/01502b2d8e9e5071ab9f179181a810a04b8e6d7f4d1e43c201f02962402a5fc3-d
+packagefile unicode=<private>/build-cache/5a/5aeb7b8510a619b6b96f01f80e89fab1c8fdd9a471d69e7bd6ee9f79955d2e48-d
+packagefile unicode/utf8=<private>/build-cache/c8/c8fb71ce27ae52fb588c0ffcf5ea4b86871eb9fb5d1e321c68dfd465b002ce7f-d
+packagefile crypto=<private>/build-cache/8c/8c0d6abcb500cf1f05e16232ff8633a2b1d46b38bab768cb731b16cdd5947e8e-d
+packagefile crypto/internal/boring=<private>/build-cache/d3/d3abf55e53314dc8fb49a1dbd76d241c66f9a95381631ef62cbb0dcd8c475769-d
+packagefile crypto/internal/fips140/sha256=<private>/build-cache/a2/a26a5621ff5b70990ef235f7d92ac0030cb13cb5fc8882b898c9f67ca413e45c-d
+packagefile slices=<private>/build-cache/9e/9e423d218937b4e0c3126646831c4cae7c5486682f62872cf0bd16182efc648c-d
+packagefile strings=<private>/build-cache/54/5454a858ad977a32f533bfbea7761f418847cbd7f08da4ba79d49b3af643c899-d
+packagefile cmp=<private>/build-cache/59/598f232613e359873b4c5a3ee45d8da3c10146eea7696f47694a96b19d75c582-d
+packagefile encoding=<private>/build-cache/5e/5ee15d509d0fd3b16ef260db0ae1fe0e5760a06d7d1f2af1a0c346d0a101f020-d
+packagefile encoding/json/internal=<private>/build-cache/53/5363791e86bb76db2f90abfe238d5a1a1dda2ce89033d686d5c65fdc6954871f-d
+packagefile encoding/json/internal/jsonflags=<private>/build-cache/61/612df5b874e25b689e5c5c8238f00d18fc3e1119390e4f1159078c9a77911332-d
+packagefile encoding/json/internal/jsonopts=<private>/build-cache/df/df9b7c77c77d81c15b72121a630575e2cab31be04331e216fc0dc365e855ccb2-d
+packagefile encoding/json/internal/jsonwire=<private>/build-cache/3a/3a14ba48803cf60911c0f8a331ac773e2591c05d269b6a63bc0f16b0895dc9e6-d
+packagefile encoding/json/jsontext=<private>/build-cache/a0/a045d92848f502048dcbb092e3a9470781c3d40a5f131d6897acb3bfb76f5f65-d
+packagefile encoding/json/v2=<private>/build-cache/b4/b4e86c7c79950c9238d52bd3826f8c63f5999658477a77286744de13edff1409-d
+packagefile reflect=<private>/build-cache/76/765721a6182c6439ef1fa8153b645dad8540fdc6dd042c30453ffa4110ac10c0-d
+packagefile internal/fmtsort=<private>/build-cache/dc/dce0b6d785430898f6350353169d48dd83e03c461fbcb992ad7dbca79a062b9e-d
+packagefile internal/stringslite=<private>/build-cache/80/80cbe6e140075cb59d91d2177ea421ba6f4987866d048919cfb5693bb00905cc-d
+packagefile math=<private>/build-cache/d1/d164f24ee8d06328f16949ae3cbc778721f329ba16322ebab925463c0a39946a-d
+packagefile sync=<private>/build-cache/86/860514a20657054a88bdbf96eff8bf81a85a906c76a967d88cb1fc49702034dc-d
+packagefile context=<private>/build-cache/3c/3ccd9e253728716d2c71eb61ab19b67c9f7f205c1659e2cfee1540c1241c6c0e-d
+packagefile crypto/rand=<private>/build-cache/b9/b9dda1b388defceeecb388d3329d437457e4bff349bcde67c1e4413e2d828e8c-d
+packagefile encoding/binary=<private>/build-cache/3d/3dffc7c932e6aee2dd1991f02460a4a0eb0ba7146562e6428c8b75f124abcb40-d
+packagefile github.com/klauspost/compress=<private>/build-cache/39/3916ca391616da1d0eb0f7e4e5ce9ded97d0013edf1e3269543d85e45406e5fa-d
+packagefile github.com/klauspost/compress/huff0=<private>/build-cache/38/3803523e007893c45701b502e16ffd169d5bddf82aa07e4cdce68a9acd75e8db-d
+packagefile github.com/klauspost/compress/internal/cpuinfo=<private>/build-cache/35/35444276d9c576021050a9ff1d66ceab3b81881833f2e7d91df5e6dbc44fdb5f-d
+packagefile github.com/klauspost/compress/internal/le=<private>/build-cache/95/958fe1c51497cd9ba5fe8958f0720f5fe068a878d36e7addf32bd1609e39d3a8-d
+packagefile github.com/klauspost/compress/internal/pool=<private>/build-cache/5a/5a94270ffd16f4fc0db740a78f3c0f3ba73e91430570f9581ef989db90d0258b-d
+packagefile github.com/klauspost/compress/internal/regmask=<private>/build-cache/61/61d6fe37316fbf41a21ca2543c817dacbd6dbd74d785358e36968b636dd9003f-d
+packagefile github.com/klauspost/compress/internal/snapref=<private>/build-cache/f7/f7f6831965fa8fc05e46c4765b2c1291d654d16a4cc8b533acf8eb8776446163-d
+packagefile github.com/klauspost/compress/zstd/internal/xxhash=<private>/build-cache/c1/c158bf1cc20e7e3b01437259d4fb8c19ccb5c9c08fbbc92dc43b1173a8dc5fab-d
+packagefile hash/crc32=<private>/build-cache/22/222fc183b499372a1f2a5bfeb53ebf7d5efafbe51cb358f3b2cabad7c2422b67-d
+packagefile log=<private>/build-cache/14/14d633feae4f5ecc0a1a86326ddee61f4c9267ec508243d20480047df6c7cfaf-d
+packagefile maps=<private>/build-cache/4e/4e6b0b1b8b6aa3c5c8df699f1f732742764ff9180d648c634d1be0446bf09be1-d
+packagefile runtime/debug=<private>/build-cache/1b/1bb72404eeb2b3e484f86913ffeccd3a9ceb23b77d480b9b7581a84242a3a555-d
+packagefile sort=<private>/build-cache/d8/d89e59305803e1f0fd5b71a34a7267f190be94663a49255ed994f30cded2e153-d
+packagefile sync/atomic=<private>/build-cache/90/9058e8cbf4d660e8ca229bc13d6ba3c1941348b29ae1afadb4fabcb68d20971e-d
+packagefile weak=<private>/build-cache/e5/e53b4eedcad63014c378cee3376afd865a98840a2b60395f9fe941b71fbada60-d
+packagefile internal/byteorder=<private>/build-cache/da/da64168ee01f669e115e201e595ef97e7167cc3cbdeb3b29bb1c08c379f24f08-d
+packagefile internal/filepathlite=<private>/build-cache/94/948808d19d724fd72b0fde1aacd5981f283eb7dc8c7c72670745745f9dc7cc24-d
+packagefile internal/goarch=<private>/build-cache/f0/f062fbed25eeb05f49a2eef561641ff06b83e936db3f573f5d5b08f2edad1bda-d
+packagefile internal/poll=<private>/build-cache/ba/ba194d42b0623863dfc0c25f2550dd54c9fa6f1b682d190a5f3180acb2e8df12-d
+packagefile internal/strconv=<private>/build-cache/fc/fcffca69a4b563ee3925fa3933a16b3dc9966b21ed1acc043b024bf821a1a2e1-d
+packagefile internal/syscall/execenv=<private>/build-cache/d1/d1de820460584915d28d6557852acb5315358958f84bc009dd48171b3a66ef9c-d
+packagefile internal/syscall/unix=<private>/build-cache/1b/1b0fd7ea932aa63d362f85769b2387a24f83c664d3135e6c6a8b8c603d4d984b-d
+packagefile internal/testlog=<private>/build-cache/ff/ff6157bf00fe530722eaec811e27c4460276bf28db9ae972f185276ad35b7293-d
+packagefile io/fs=<private>/build-cache/ef/efab865c9f354b796b6f97480f3851603efd8a66c29b1946edd649e12c8bb4f8-d
+packagefile time=<private>/build-cache/ef/ef5f99c616a2c10c039189218e52297b4a2eb1808321a54a454f1f4fccfefcc4-d
+packagefile internal/abi=<private>/build-cache/c6/c6e60053b9c31e51e7fbfe011b796ccd56b711e5eb95fe9794f74600145156ee-d
+packagefile internal/chacha8rand=<private>/build-cache/61/616a2310feee2059c049090a73102490e5b60a4582ef59de45b6ca8b0f4121e1-d
+packagefile internal/coverage/rtcov=<private>/build-cache/bf/bf4ffa21464bbb281b23871a4d578a49dad8a917444d645b47fa343f736d1477-d
+packagefile internal/cpu=<private>/build-cache/d0/d076f6649f9de74b4cb8f8d4794169e2a8d0adff0212d8e79f3a538263d5a23a-d
+packagefile internal/godebugs=<private>/build-cache/d4/d43f8ee82f3394edbf82967f650d8fe5b5621c2aa1e288de60221c16069d0a8d-d
+packagefile internal/goexperiment=<private>/build-cache/1a/1a89f158f50cec10df355f8b896babd8a2f25bf671ccbcaf8ccfc9432234dcd5-d
+packagefile internal/goos=<private>/build-cache/c7/c7fe18222982acc4beaa4cb7064873286aa0e1b4b1846b8389cfd512449669e4-d
+packagefile internal/profilerecord=<private>/build-cache/5c/5cbb4f9e3cd8771588f09f735dda89998e7bb7f9ee047b71d0846457282ea349-d
+packagefile internal/runtime/atomic=<private>/build-cache/d3/d3026fe9377c7c4f95ae1f18da489ff0169870d821132e7213c97626da5f33a6-d
+packagefile internal/runtime/cgroup=<private>/build-cache/34/34b88d70e98686c3e82a41843a359aa1a04f95fe75e5d1907f00fcd84c6463e7-d
+packagefile internal/runtime/exithook=<private>/build-cache/37/37185db4337d5c24ccabaeb67ca34ef911fb61ea90669d33d9b9d7519a454568-d
+packagefile internal/runtime/gc=<private>/build-cache/24/24008a74e4619ff670fa36c316e8dd0ac5b417b68f195ad0036e2df0a5832d2f-d
+packagefile internal/runtime/gc/scan=<private>/build-cache/61/6104bd1c247d108b583bcaf6eee88030fcb48c890347d8fa876d278a86ea5c4b-d
+packagefile internal/runtime/maps=<private>/build-cache/09/0909943dbbf269ef8f8658aa2a1cac2372e493b6d16aac2d6dad7f398798e49f-d
+packagefile internal/runtime/math=<private>/build-cache/d8/d8de57ec253c97d55225bbcc8c6554684d0a34371fe4d5af5aeb8fa8f497e140-d
+packagefile internal/runtime/pprof/label=<private>/build-cache/95/956172c7a1a9e986f4ebf91460c9c871d3310968bb03d09b8c01544da44b4cc6-d
+packagefile internal/runtime/sys=<private>/build-cache/81/81de30ccfbf1d47663b94fb09cd342e712e5e793f743beba7a2424028b74effb-d
+packagefile internal/runtime/syscall/linux=<private>/build-cache/6c/6ccb456a18d0e97bc1eb284699c80413eee06cf8481a11df074f54bd3a5861e5-d
+packagefile internal/trace/tracev2=<private>/build-cache/01/012e78cfd06748a6a569ba6170202a2b6013cfd377332b8db47e3fa6aef907d4-d
+packagefile internal/asan=<private>/build-cache/2c/2ca26e2de353f8c746dfa0687f26ebe57c9b600d381b73e8d6c5da56ea16e41e-d
+packagefile internal/msan=<private>/build-cache/50/5073041ec038351cf177f9267c7e034302984914a266630a1ee4cf85352808dc-d
+packagefile internal/oserror=<private>/build-cache/54/544c8807612a454bd6fa5c08c463a97f621daf667fd89dfbe88c22fa130386af-d
+packagefile internal/race=<private>/build-cache/5d/5df28359194a4d8232af02ba8e5020bbaf8fc69e80e20d9562f9c866c7e8ec76-d
+packagefile internal/reflectlite=<private>/build-cache/c9/c97991590a4e646ba2201ebb2085d806be4dd534dc5c0de5e737bbd6f99fca09-d
+packagefile crypto/cipher=<private>/build-cache/a1/a1b5182278e706af51d3bce329a6c9a809ae19c70d2c80d013bbdd603a432edc-d
+packagefile crypto/internal/boring/sig=<private>/build-cache/21/2135702406b888b5836498d8afe72f6e8fa1daf607cbb2d37cbd5bdacff14b55-d
+packagefile crypto/internal/fips140=<private>/build-cache/5e/5ecd5d602a4d278b0ff082562f3901137bdc32e10d0f43b6538e6a6901875ae9-d
+packagefile crypto/internal/fips140deps/byteorder=<private>/build-cache/7c/7c5e8163b4d947a23acb5fccb9b91d4d1b63acd50c0bcebd03f02b949def44a0-d
+packagefile crypto/internal/fips140deps/cpu=<private>/build-cache/8d/8de21e6d0f6c25b55fba8b43c04ae9c89d8cd18e60e11ff3a7a58021a633ff19-d
+packagefile crypto/internal/impl=<private>/build-cache/4d/4d1666be4551b6582918f04d484e91ac218903d9d6dab92e8e835a65a7e4a4ce-d
+packagefile unicode/utf16=<private>/build-cache/15/15aba2a28818e3b38e72637e324a605befcbdcf8f08cc1ce6cd2d635bd85e303-d
+packagefile encoding/base32=<private>/build-cache/47/47eeda23037b7b2072b829ddd9873e2661f98ac6baf5a598edbae14e78454163-d
+packagefile encoding/base64=<private>/build-cache/24/24d4d8ca7cd0db7a380c709e7817008859e6f33621155808ec52a9767f4fe47d-d
+packagefile internal/unsafeheader=<private>/build-cache/b4/b43e2563c9d790116f45461d7674d5b852c0b76b9c9d803ee8a821bea31b279a-d
+packagefile internal/sync=<private>/build-cache/83/830f31edcf6b751a5f1037f00428112469faa048d5b926b6bd7ae79cba527904-d
+packagefile internal/synctest=<private>/build-cache/21/21495110dfb07a0944b2f4ea1793f0338cc03a3a47cb6d5c66efd19b83a38f12-d
+packagefile crypto/internal/fips140/drbg=<private>/build-cache/80/805dbef4266d4d5fb7cbb015214e2bd7410a72fa10d85e13cc0909cd69351d3e-d
+packagefile crypto/internal/fips140only=<private>/build-cache/df/df858e0525fa4ccbaf29a946737ca8864e82099572513b1a255b1db13e139c3e-d
+packagefile crypto/internal/rand=<private>/build-cache/12/12d07680e7640acd38be154be9596033d254e3ea80bd54af8435a375f7137d52-d
+packagefile math/big=<private>/build-cache/57/5777235039f0d2f119aabbf4e4ecfece4774890e6c05719ac2179478f73b7810-d
+packagefile github.com/klauspost/compress/fse=<private>/build-cache/15/15ca92f90eb2da97bd47fd62a8ef1c0c2ae3a10ba1e5ee44e0527b0f7823af78-d
+packagefile log/internal=<private>/build-cache/77/775e8ddc13c15c4181f0bb2df20882294e95baeb2d1f5c4708c5e617ca7d5e2d-d
+packagefile path=<private>/build-cache/53/535a272c45bb5a75b230c224290faa07fc38a050491a6ed5ec3b84803a86bf8f-d
+packagefile crypto/internal/fips140/aes=<private>/build-cache/82/82b4055fc381ff2406bc12527c4a04d1fd0e2da855711a035ba37d04800f3f40-d
+packagefile crypto/internal/fips140/aes/gcm=<private>/build-cache/da/dac7635735bb5197b0f58fb806a5e5bf77167b9d5e36981bb8a1563d502ec3e2-d
+packagefile crypto/internal/fips140/alias=<private>/build-cache/51/51a301a995b64b02f8248690cb89b9dc8fe6515a85be5c44a7bfcbc79a60530d-d
+packagefile crypto/subtle=<private>/build-cache/54/54ab1f06bbc2f06fc463a6632e7f0ac1443f0bf5006062a57cf789db75914eaa-d
+packagefile crypto/internal/fips140deps/godebug=<private>/build-cache/7a/7a3d4f0dbc6ea162ab7cd3b3057a91e92a5419a9a50e1eef4752cc1ddf6b5c23-d
+packagefile crypto/internal/entropy/v1.0.0=<private>/build-cache/47/47c4cbccd26f9b53d2d0d61b8646860cf1a4c629888b4197136bb782a98f5a38-d
+packagefile crypto/internal/fips140/check=<private>/build-cache/fc/fc80eac2c6d0a73544f718cf739ae97dc898476b1e75e3f42cb86df593a98e2a-d
+packagefile crypto/internal/fips140/subtle=<private>/build-cache/b4/b4250bd8e80401cef8efa2a0eadf92cba03346f24d5f058c85acce3cbc9454ad-d
+packagefile crypto/internal/sysrand=<private>/build-cache/e8/e8d612d470076e233ff15e4589eb5ce06e1e4e3e2cf9734f4827f45087d01cff-d
+packagefile crypto/fips140=<private>/build-cache/06/06b915b3308ec0563bca605981ab8ce629c52b6a8ea861823eca41c5988ddedc-d
+packagefile crypto/internal/fips140/sha3=<private>/build-cache/4b/4b6cf2eac820150d4ea83ae2cc94b9c94a6fad72b9a6b4250717695606639cc7-d
+packagefile crypto/internal/fips140/sha512=<private>/build-cache/2b/2bb505634f69219449a57dd20e7293f6fcc9ec944cb49ba6af95fe6240c57f29-d
+packagefile crypto/internal/randutil=<private>/build-cache/8d/8d78dccd998e172b85996f715af0e467fdcc18d609f1754473f122227e89873d-d
+packagefile internal/godebug=<private>/build-cache/3b/3ba7c522cb09d72912ba24c9cedcfe4b6a844ef0722ee1cce1c15f55daed1329-d
+packagefile math/rand=<private>/build-cache/93/93d55811dc343183d5309c61e6317f92b96e9aedd1b5d789adbaf7cf5e7f5d72-d
+packagefile crypto/internal/constanttime=<private>/build-cache/26/26928e42dc6b8fee21d4fb5775624cf926f2a356b7e889a7bc46cea8ca3837d7-d
+packagefile crypto/internal/fips140deps/time=<private>/build-cache/4a/4a78b2273571497b9a015b7ee8973f13437da2b4a5c787b75e74741d5a233c52-d
+packagefile crypto/internal/fips140/hmac=<private>/build-cache/2a/2ae64e5991b3c955fe6328cbbf9560fb641d416017d40ebe57904b8b64e698f2-d
+packagefile math/rand/v2=<private>/build-cache/bd/bd329cf13b84e3d0164368119840577a883ffc421f9a8affcfc0e785a0a4a056-d
+packagefile internal/bisect=<private>/build-cache/52/52e333911d9ef2a1cdc6346670f542d85f1564d37bfadc4d1fcca2db688cc5d9-d
+modinfo "0w\xaf\f\x92t\b\x02A\xe1\xc1\a\xe6\xd6\x18\xe6path\tvort-compare\nmod\tvort-compare\t(devel)\t\ndep\tgithub.com/klauspost/compress\tv1.21.0\th1:sGk6j2IOVftytfzKQhHFlCqk29knNsn5S4tp4k0vNGw=\nbuild\t-buildmode=exe\nbuild\t-compiler=gc\nbuild\t-trimpath=true\nbuild\tDefaultGODEBUG=cryptocustomrand=1,httpservecontentmaxranges=1,tlssecpmlkem=0,tracebacklabels=0,urlstrictcolons=0,x509sslcertoverrideplatform=0\nbuild\tCGO_ENABLED=0\nbuild\tGOARCH=amd64\nbuild\tGOOS=linux\nbuild\tGOAMD64=v3\n\xf92C1\x86\x18 r\x00\x82B\x10A\x16\xd8\xf2"
+EOF
+mkdir -p $WORK/b001/exe/
+cd .
+GOAMD64='v3' GOROOT='' <go-sdk>/pkg/tool/linux_amd64/link -o $WORK/b001/exe/a.out -importcfg $WORK/b001/importcfg.link -X=runtime.godebugDefault=cryptocustomrand=1,httpservecontentmaxranges=1,tlssecpmlkem=0,tracebacklabels=0,urlstrictcolons=0,x509sslcertoverrideplatform=0 -buildmode=exe -buildid=sJQwcRI_Oy4uRB-LLY2A/2615LmlWG8sSG7iNReNF/m_BAUe3GoYr2sAjGy1Ls/sJQwcRI_Oy4uRB-LLY2A -extld=gcc $WORK/b001/_pkg_.a
+go tool buildid -w $WORK/b001/exe/a.out # internal
+mkdir -p <private>/
+mv $WORK/b001/exe/a.out <private>/go-clockless
+rm -rf $WORK/b001/

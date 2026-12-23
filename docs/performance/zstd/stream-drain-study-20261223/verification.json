@@ -1,0 +1,52 @@
+{
+  "offline": {
+    "go_empty_windows": 1536,
+    "go_repetitions": 24,
+    "native_conditions": [
+      8,
+      20
+    ],
+    "native_empty_windows": 7168,
+    "native_visits": [
+      32,
+      80
+    ],
+    "original_go_files": 48,
+    "replay": null,
+    "status": "ok"
+  },
+  "clockless": {
+    "go_empty_windows": 1536,
+    "go_repetitions": 24,
+    "native_conditions": [
+      8,
+      20
+    ],
+    "native_empty_windows": 7168,
+    "native_visits": [
+      32,
+      80
+    ],
+    "original_go_files": 48,
+    "replay": {
+      "go": {
+        "public_returns": 15900,
+        "underlying_reads": 9108,
+        "verified_frames": 24,
+        "warmup_frames": 24
+      },
+      "live_pmu_windows": 0,
+      "native_fixed_input_sweep": {
+        "public_steps": 55656,
+        "verified_frames": 80,
+        "warmup_frames": 80
+      },
+      "native_registered": {
+        "public_steps": 28812,
+        "verified_frames": 32,
+        "warmup_frames": 32
+      }
+    },
+    "status": "ok"
+  }
+}
