@@ -1,0 +1,328 @@
+{
+  "coverage": {
+    "schedules": 22,
+    "block_records": 956,
+    "first_four": {
+      "sequences": 1824184,
+      "fits_sequences": 1819972,
+      "fits_current_output": 561390,
+      "fits_bytes": 18345769,
+      "sequence_bytes": 18439557,
+      "match_bytes": 13387518,
+      "sequences_reaching_prior_block": 125507,
+      "matched_bytes_from_prior_block": 952669
+    },
+    "history_by_checked_owned_case": {
+      "on-dickens-1m": {
+        "sequence_blocks": 16,
+        "without_prior_matches": 15,
+        "maximum_preceding_suffix": 12952,
+        "maximum_suffix_plus_block": 78488
+      },
+      "on-dickens-full": {
+        "sequence_blocks": 156,
+        "without_prior_matches": 148,
+        "maximum_preceding_suffix": 31167,
+        "maximum_suffix_plus_block": 94248
+      },
+      "on-ooffice-1m": {
+        "sequence_blocks": 16,
+        "without_prior_matches": 1,
+        "maximum_preceding_suffix": 245628,
+        "maximum_suffix_plus_block": 262109
+      },
+      "on-ooffice-full": {
+        "sequence_blocks": 102,
+        "without_prior_matches": 1,
+        "maximum_preceding_suffix": 252013,
+        "maximum_suffix_plus_block": 369087
+      },
+      "on-mr-slice": {
+        "sequence_blocks": 8,
+        "without_prior_matches": 2,
+        "maximum_preceding_suffix": 24574,
+        "maximum_suffix_plus_block": 155646
+      },
+      "on-mozilla-slice": {
+        "sequence_blocks": 16,
+        "without_prior_matches": 1,
+        "maximum_preceding_suffix": 261381,
+        "maximum_suffix_plus_block": 392453
+      },
+      "on-reymont-slice": {
+        "sequence_blocks": 16,
+        "without_prior_matches": 13,
+        "maximum_preceding_suffix": 23046,
+        "maximum_suffix_plus_block": 88582
+      },
+      "on-samba-slice": {
+        "sequence_blocks": 30,
+        "without_prior_matches": 1,
+        "maximum_preceding_suffix": 260910,
+        "maximum_suffix_plus_block": 391982
+      }
+    }
+  },
+  "plan_storage": {
+    "dickens-1m/4096/4096": {
+      "sequence_blocks": 16,
+      "sequences": 118163,
+      "widths": {
+        "8": {
+          "whole_blocks": 0,
+          "sequences_in_whole_blocks": 0,
+          "prefix_records_possible": 12758
+        },
+        "12": {
+          "whole_blocks": 0,
+          "sequences_in_whole_blocks": 0,
+          "prefix_records_possible": 8503
+        },
+        "16": {
+          "whole_blocks": 0,
+          "sequences_in_whole_blocks": 0,
+          "prefix_records_possible": 6375
+        }
+      }
+    },
+    "dickens-full/4096/4096": {
+      "sequence_blocks": 156,
+      "sequences": 1154962,
+      "widths": {
+        "8": {
+          "whole_blocks": 0,
+          "sequences_in_whole_blocks": 0,
+          "prefix_records_possible": 115407
+        },
+        "12": {
+          "whole_blocks": 0,
+          "sequences_in_whole_blocks": 0,
+          "prefix_records_possible": 76906
+        },
+        "16": {
+          "whole_blocks": 0,
+          "sequences_in_whole_blocks": 0,
+          "prefix_records_possible": 57665
+        }
+      }
+    },
+    "dickens-full/65536/65536": {
+      "sequence_blocks": 156,
+      "sequences": 1154962,
+      "widths": {
+        "8": {
+          "whole_blocks": 1,
+          "sequences_in_whole_blocks": 4170,
+          "prefix_records_possible": 530667
+        },
+        "12": {
+          "whole_blocks": 0,
+          "sequences_in_whole_blocks": 0,
+          "prefix_records_possible": 354356
+        },
+        "16": {
+          "whole_blocks": 0,
+          "sequences_in_whole_blocks": 0,
+          "prefix_records_possible": 265749
+        }
+      }
+    },
+    "ooffice-1m/4096/4096": {
+      "sequence_blocks": 16,
+      "sequences": 81793,
+      "widths": {
+        "8": {
+          "whole_blocks": 11,
+          "sequences_in_whole_blocks": 31202,
+          "prefix_records_possible": 66374
+        },
+        "12": {
+          "whole_blocks": 10,
+          "sequences_in_whole_blocks": 23333,
+          "prefix_records_possible": 52897
+        },
+        "16": {
+          "whole_blocks": 10,
+          "sequences_in_whole_blocks": 23333,
+          "prefix_records_possible": 45505
+        }
+      }
+    },
+    "ooffice-full/4096/4096": {
+      "sequence_blocks": 102,
+      "sequences": 469266,
+      "widths": {
+        "8": {
+          "whole_blocks": 80,
+          "sequences_in_whole_blocks": 244192,
+          "prefix_records_possible": 405987
+        },
+        "12": {
+          "whole_blocks": 74,
+          "sequences_in_whole_blocks": 195703,
+          "prefix_records_possible": 345412
+        },
+        "16": {
+          "whole_blocks": 68,
+          "sequences_in_whole_blocks": 157033,
+          "prefix_records_possible": 302546
+        }
+      }
+    },
+    "ooffice-full/65536/65536": {
+      "sequence_blocks": 102,
+      "sequences": 469266,
+      "widths": {
+        "8": {
+          "whole_blocks": 80,
+          "sequences_in_whole_blocks": 244192,
+          "prefix_records_possible": 406486
+        },
+        "12": {
+          "whole_blocks": 74,
+          "sequences_in_whole_blocks": 195703,
+          "prefix_records_possible": 345840
+        },
+        "16": {
+          "whole_blocks": 68,
+          "sequences_in_whole_blocks": 157033,
+          "prefix_records_possible": 302935
+        }
+      }
+    },
+    "mr-slice/4096/8192": {
+      "sequence_blocks": 8,
+      "sequences": 91670,
+      "widths": {
+        "8": {
+          "whole_blocks": 0,
+          "sequences_in_whole_blocks": 0,
+          "prefix_records_possible": 19368
+        },
+        "12": {
+          "whole_blocks": 0,
+          "sequences_in_whole_blocks": 0,
+          "prefix_records_possible": 12912
+        },
+        "16": {
+          "whole_blocks": 0,
+          "sequences_in_whole_blocks": 0,
+          "prefix_records_possible": 9681
+        }
+      }
+    },
+    "mozilla-slice/16384/4096": {
+      "sequence_blocks": 16,
+      "sequences": 14284,
+      "widths": {
+        "8": {
+          "whole_blocks": 12,
+          "sequences_in_whole_blocks": 7966,
+          "prefix_records_possible": 11339
+        },
+        "12": {
+          "whole_blocks": 12,
+          "sequences_in_whole_blocks": 7966,
+          "prefix_records_possible": 10215
+        },
+        "16": {
+          "whole_blocks": 12,
+          "sequences_in_whole_blocks": 7966,
+          "prefix_records_possible": 9651
+        }
+      }
+    },
+    "reymont-slice/8192/8192": {
+      "sequence_blocks": 16,
+      "sequences": 107007,
+      "widths": {
+        "8": {
+          "whole_blocks": 0,
+          "sequences_in_whole_blocks": 0,
+          "prefix_records_possible": 23358
+        },
+        "12": {
+          "whole_blocks": 0,
+          "sequences_in_whole_blocks": 0,
+          "prefix_records_possible": 15569
+        },
+        "16": {
+          "whole_blocks": 0,
+          "sequences_in_whole_blocks": 0,
+          "prefix_records_possible": 11674
+        }
+      }
+    },
+    "samba-slice/32768/8192": {
+      "sequence_blocks": 30,
+      "sequences": 88583,
+      "widths": {
+        "8": {
+          "whole_blocks": 28,
+          "sequences_in_whole_blocks": 84096,
+          "prefix_records_possible": 88271
+        },
+        "12": {
+          "whole_blocks": 23,
+          "sequences_in_whole_blocks": 54183,
+          "prefix_records_possible": 78942
+        },
+        "16": {
+          "whole_blocks": 22,
+          "sequences_in_whole_blocks": 46323,
+          "prefix_records_possible": 71622
+        }
+      }
+    }
+  },
+  "pmu": {
+    "visits": 88,
+    "frames": 264,
+    "cpu": 5,
+    "ratios": {
+      "on": {
+        "instructions": 0.971186205431422,
+        "cycles": 0.96313024332029
+      },
+      "off": {
+        "instructions": 0.9706028441255811,
+        "cycles": 0.9788578889674356
+      },
+      "controls": {
+        "instructions": 0.9739762505558631,
+        "cycles": 1.018596972031321
+      }
+    },
+    "passed_instruction_screen": false
+  },
+  "source": {
+    "public_comparison": {
+      "build_revision": "863e6b94cf928ea86ff0b374fff28e6025ea77f3",
+      "tree": "ff6b9e12d6cdb4c5e6756ae6862ce84f39b64f64",
+      "zig": "0.16.0"
+    },
+    "capacity_and_fallthrough": {
+      "revision": "ff00f7e3d156df3fa9a37590d68385454788e64a",
+      "tree": "633a7002e1ad7471a80f5e783212b802003826b9"
+    },
+    "history": {
+      "tree": "e6a71c9a983df95758c3f84058f6b8e3c2f30e93"
+    },
+    "literal_storage": {
+      "revision": "f62f13bccae9e85c9c778d0e12bfcb79bb263c6c",
+      "tree": "241bd493b54fc6569820b19b596417d0230bb8d0"
+    }
+  },
+  "x86_64_original_images": {
+    "base": "6bea97e5bad2f7630f9fcea8ff76dfcf0d01d118add6c5f82017de345c0d0e99",
+    "capacity_huf": "5c83414a430f33e1572e1732d30f5aa544f182b84674f244b9c38be992a30ea8",
+    "history_and_fallthrough_huf": "4e123ac8b604c546bcd747d9c35cfd3d9efd29d3c2432c0384cf84f8dfe70fb0",
+    "upstream": "c76f4c4457df67a5e0c7bb6bb4f58b9857cf4f2cdd7925bfb9345daac4e6b83e",
+    "literal_observer": "14516612ee95f0ad8fc2085c88c8a312bcc94affc6cf943c854d26c045627cf1",
+    "capacity": "456813fcd281f82f043f3d13edd9f99f52387fd9c689c2246e184cc2628a4165",
+    "counter_runner": "55820f6d7c1c612924fb6cd00903e20e5c95793bbb6ad0ca4e479d07fd76af92",
+    "history": "c5ab83e846a89bae1305f6e7792df89a39cc7d824407120c01d3583f8152617b",
+    "pmu_runner": "8815eedd2ff9089ad395809fd6f266806c2837549cfdb81b54f9d85a44b1d785",
+    "fallthrough": "0c1b0972ce2a78c3c6d8f651a6fd940b291888721b40675a0a49f5fa7cf28462"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "default": {
+    "block_records": 956,
+    "historical_frames": 264,
+    "native": {
+      "clockless_public_comparisons": 88,
+      "live_pmu_visits": 0,
+      "schedules": 22
+    },
+    "original_elf_objects": 10,
+    "public_packages": 5,
+    "schedules": 22,
+    "status": "ok",
+    "storage_estimates": 30,
+    "visits": 88
+  },
+  "records-only": {
+    "block_records": 956,
+    "historical_frames": 264,
+    "native": null,
+    "original_elf_objects": 10,
+    "public_packages": 5,
+    "schedules": 22,
+    "status": "ok",
+    "storage_estimates": 30,
+    "visits": 88
+  }
+}
