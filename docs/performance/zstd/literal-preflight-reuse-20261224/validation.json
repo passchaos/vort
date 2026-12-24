@@ -1,0 +1,43 @@
+{
+  "recorded_at": "2026-12-24T19:14:31.913473+08:00",
+  "zig": "/home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig",
+  "zig_version": "0.16.0",
+  "passing": [
+    {
+      "scope": "candidate",
+      "command": "zig build test-zstd -Doptimize=ReleaseSafe '-Dzstd-test-filter=zstd default block stream' -j2 --summary all",
+      "summary": "Build Summary: 5/5 steps succeeded; 36/36 tests passed",
+      "log": "candidate-block-stream.log.gz",
+      "uncompressed_log_sha256": "c058bbd10fecf317c74a8e964ed9b58a1635306227ed114c5fd9351df76028cf"
+    },
+    {
+      "scope": "candidate",
+      "command": "zig build test-zstd test-zstd-history-workspace test-zstd-compressed-workspace test-zstd-stable-output -Doptimize=ReleaseSafe -Dzstd-test-filter=incremental -j2 --summary all",
+      "summary": "Build Summary: 34/34 steps succeeded; 669/669 tests passed",
+      "log": "candidate-contracts.log.gz",
+      "uncompressed_log_sha256": "d471435e4673ad4e01e132feb25d6b93cbbcc878ab44e4d6daf839b01e90b9e5"
+    },
+    {
+      "scope": "final-after-withdrawal",
+      "command": "zig build test-zstd -Doptimize=ReleaseSafe '-Dzstd-test-filter=zstd default block stream' -j2 --summary all",
+      "summary": "Build Summary: 5/5 steps succeeded; 36/36 tests passed",
+      "log": "final-block-stream.log.gz",
+      "uncompressed_log_sha256": "c058bbd10fecf317c74a8e964ed9b58a1635306227ed114c5fd9351df76028cf"
+    },
+    {
+      "scope": "final-after-withdrawal",
+      "command": "zig build test-zstd-decode-memory -Doptimize=ReleaseSafe -j2 --summary all",
+      "summary": "Build Summary: 5/5 steps succeeded; 45/45 tests passed",
+      "log": "final-memory.log.gz",
+      "uncompressed_log_sha256": "fdd9050768fb94659f1c5c55b847938499de87b99c51f2107eecbe1eab1085e9"
+    }
+  ],
+  "not_completed": {
+    "command": "zig build check test-zstd-decode-memory test-zstd-history-workspace-wasm test-zstd-compressed-workspace-wasm test-zstd-stable-output-wasm -Doptimize=ReleaseSafe -j2 --summary all",
+    "timeout_seconds": 600,
+    "environment_error": "Node v12.22.9: Cannot find module 'node:fs'",
+    "status": "not a passing gate"
+  },
+  "production_optimization": "withdrawn; src/zstd.zig restored to HEAD",
+  "full_repository_test": "not run"
+}

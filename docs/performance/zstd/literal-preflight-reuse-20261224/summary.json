@@ -1,0 +1,356 @@
+{
+  "scope": "8-row development screen; current HEAD vs frozen dirty candidate; single decoder thread CPU7/SMT15; no production leadership claim",
+  "rows": [
+    {
+      "row": 0,
+      "case": "dickens-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 1.0137944850337,
+      "paired_ratios": [
+        1.0156513111886851,
+        0.9836521564819318,
+        1.0327830591082086,
+        1.0239712180739557,
+        1.0326966439469372,
+        0.9950473409529861
+      ],
+      "candidate_ref_ratio": 0.07175402291393737,
+      "throughput_mib_s": {
+        "base": 76.45976018396219,
+        "candidate": 77.66790918493315,
+        "ref": 1096.212967870546
+      },
+      "memory": {
+        "base": {
+          "live": 98252,
+          "peak": 98252,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 98252,
+          "peak": 98252,
+          "fixed": 21344
+        },
+        "ref": {
+          "live": 358184,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 1,
+      "case": "ooffice-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 0.9981279826315322,
+      "paired_ratios": [
+        1.0027519327065562,
+        0.9695232815457107,
+        1.0202190865242031,
+        1.0029251672573285,
+        1.0001079376529605,
+        0.9939322662985839
+      ],
+      "candidate_ref_ratio": 0.04976997256560068,
+      "throughput_mib_s": {
+        "base": 47.658916572232506,
+        "candidate": 47.73114535035878,
+        "ref": 967.0024905149144
+      },
+      "memory": {
+        "base": {
+          "live": 393008,
+          "peak": 393008,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 393008,
+          "peak": 393008,
+          "fixed": 21344
+        },
+        "ref": {
+          "live": 751400,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 2,
+      "case": "dickens-1m",
+      "mode": "owned",
+      "life": "cold",
+      "ic": 4096,
+      "oc": 4096,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 1.002979078680439,
+      "paired_ratios": [
+        1.0104038065911916,
+        0.9796180615893979,
+        1.0110540480875518,
+        1.002060800485192,
+        1.0150794074109981,
+        1.000071437641674
+      ],
+      "candidate_ref_ratio": 0.07185890210436592,
+      "throughput_mib_s": {
+        "base": 76.53914479751953,
+        "candidate": 77.19513037678557,
+        "ref": 1079.9678385577677
+      },
+      "memory": {
+        "base": {
+          "live": 98252,
+          "peak": 98252,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 98252,
+          "peak": 98252,
+          "fixed": 21344
+        },
+        "ref": {
+          "live": 358184,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 3,
+      "case": "dickens-1m",
+      "mode": "bound",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 0.994129689669943,
+      "paired_ratios": [
+        0.9923699344224306,
+        0.984738073032005,
+        0.9440672149700575,
+        1.0646167439002299,
+        0.992568450444293,
+        0.9901642970504352
+      ],
+      "candidate_ref_ratio": 0.08826942026854828,
+      "throughput_mib_s": {
+        "base": 96.36210876140674,
+        "candidate": 95.26996984800725,
+        "ref": 1078.323487341291
+      },
+      "memory": {
+        "base": {
+          "live": 32716,
+          "peak": 32716,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 32716,
+          "peak": 32716,
+          "fixed": 21344
+        },
+        "ref": {
+          "live": 358184,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 4,
+      "case": "ooffice-1m",
+      "mode": "bound",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 0.9850561739108991,
+      "paired_ratios": [
+        0.9756506903514377,
+        0.9945861827627732,
+        0.9658208419243736,
+        1.046257546354113,
+        0.9824977099995287,
+        0.9483365366015976
+      ],
+      "candidate_ref_ratio": 0.09618957474556324,
+      "throughput_mib_s": {
+        "base": 93.75964405838806,
+        "candidate": 91.33676284610468,
+        "ref": 950.8179887156921
+      },
+      "memory": {
+        "base": {
+          "live": 130864,
+          "peak": 130864,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 130864,
+          "peak": 130864,
+          "fixed": 21344
+        },
+        "ref": {
+          "live": 751400,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 5,
+      "case": "ooffice-1m",
+      "mode": "stable",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 1048576,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 0.9833157949270851,
+      "paired_ratios": [
+        0.950002738311789,
+        0.9660152986519488,
+        0.9801927583820209,
+        1.0139890768128297,
+        1.0033632457077013,
+        0.9877482651397029
+      ],
+      "candidate_ref_ratio": 0.09226825363345656,
+      "throughput_mib_s": {
+        "base": 95.11203103467528,
+        "candidate": 93.87080439159539,
+        "ref": 1008.1036411191362
+      },
+      "memory": {
+        "base": {
+          "live": 130864,
+          "peak": 130864,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 130864,
+          "peak": 130864,
+          "fixed": 21344
+        },
+        "ref": {
+          "live": 227048,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 6,
+      "case": "mr-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 8192,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 1.001988711676495,
+      "paired_ratios": [
+        1.005713802154578,
+        0.9723059204638728,
+        1.0337210274813087,
+        1.0371712910277306,
+        0.9854839107678158,
+        0.9794815428016729
+      ],
+      "candidate_ref_ratio": 0.07731119582936688,
+      "throughput_mib_s": {
+        "base": 93.0731560125282,
+        "candidate": 93.56738278463081,
+        "ref": 1207.0392112722977
+      },
+      "memory": {
+        "base": {
+          "live": 196504,
+          "peak": 196504,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 196504,
+          "peak": 196504,
+          "fixed": 21344
+        },
+        "ref": {
+          "live": 620328,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 7,
+      "case": "mozilla-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 16384,
+      "oc": 4096,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 1.0053298439779201,
+      "paired_ratios": [
+        1.0004925095682171,
+        0.9657530890474982,
+        1.029942511407518,
+        1.028290991090297,
+        1.0238095636943059,
+        0.9854243870086312
+      ],
+      "candidate_ref_ratio": 0.02642730934779428,
+      "throughput_mib_s": {
+        "base": 82.40544798897744,
+        "candidate": 83.7278554997877,
+        "ref": 3164.6270645235813
+      },
+      "memory": {
+        "base": {
+          "live": 393112,
+          "peak": 393112,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 393112,
+          "peak": 393112,
+          "fixed": 21344
+        },
+        "ref": {
+          "live": 751400,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    }
+  ],
+  "geomean": 0.9980437085695082,
+  "bootstrap_95_ci": [
+    0.991373453735438,
+    1.0050816734746306
+  ],
+  "target_geomean": 1.0059307352644415,
+  "below_0_98": [],
+  "full_output_and_guard_checks": true,
+  "raw_ledger": "visits.jsonl",
+  "complete": true,
+  "attempts": 59,
+  "accepted_visits": 48,
+  "elapsed_seconds": 75.27517700195312,
+  "resource_isolation": "preliminary: no concurrent compiler observed at timing start; full-epoch absence of parent check/wasm compilation not independently proved; parent barrier arrived after screen",
+  "decision": "Reject parse-only production change; do not rerun after compilation barrier; preserve raw preliminary screen"
+}

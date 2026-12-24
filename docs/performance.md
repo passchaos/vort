@@ -37,6 +37,12 @@ records the subsequent 1.5 GiB/2 MiB functionality, bounded range payloads,
 actual distances beyond 64 MiB, stream retry, versioned interoperability and
 explicit memory-proof scope.
 
+[Zstd incremental literal-preflight reuse](performance/zstd/literal-preflight-reuse-20261224/README.md)
+records a rejected current-source parse-only candidate. Its eight-row development
+screen did not establish an end-to-end improvement; the production change was
+withdrawn. The retained raw observations, source patch and independent verifier
+are evidence for the next experiment, not a new decoder ranking.
+
 Recent decoder evidence: [Zstd sequence field grouping](performance/zstd-sequence-fields.md)
 records a bounded all-FSE reader optimization, generic-reference safety checks,
 and paired comparison with libzstd 1.5.7 on Apple M1 Pro.

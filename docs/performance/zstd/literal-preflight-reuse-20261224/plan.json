@@ -1,0 +1,106 @@
+{
+  "rows": [
+    [
+      "dickens-1m",
+      "owned",
+      "warm",
+      4096,
+      4096
+    ],
+    [
+      "ooffice-1m",
+      "owned",
+      "warm",
+      4096,
+      4096
+    ],
+    [
+      "dickens-1m",
+      "owned",
+      "cold",
+      4096,
+      4096
+    ],
+    [
+      "dickens-1m",
+      "bound",
+      "warm",
+      4096,
+      4096
+    ],
+    [
+      "ooffice-1m",
+      "bound",
+      "warm",
+      4096,
+      4096
+    ],
+    [
+      "ooffice-1m",
+      "stable",
+      "warm",
+      4096,
+      1048576
+    ],
+    [
+      "mr-slice",
+      "owned",
+      "warm",
+      4096,
+      8192
+    ],
+    [
+      "mozilla-slice",
+      "owned",
+      "warm",
+      16384,
+      4096
+    ]
+  ],
+  "orders": [
+    [
+      "base",
+      "candidate",
+      "ref"
+    ],
+    [
+      "base",
+      "ref",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "base",
+      "ref"
+    ],
+    [
+      "candidate",
+      "ref",
+      "base"
+    ],
+    [
+      "ref",
+      "base",
+      "candidate"
+    ],
+    [
+      "ref",
+      "candidate",
+      "base"
+    ]
+  ],
+  "frames_per_child": 7,
+  "cpu": 7,
+  "smt_sibling": 15,
+  "precheck_seconds": 0.2,
+  "busy_ceiling": 0.01,
+  "minimum_cpu_wall_ratio": 0.95,
+  "maximum_batch_ratio": 1.2,
+  "maximum_attempts_per_slot": 8,
+  "maximum_wall_seconds": 720,
+  "start_ns": 1798109646377698681,
+  "target_rows": [
+    0,
+    1
+  ]
+}

@@ -237,6 +237,42 @@ test "zstd default block stream matches full entropy reference corpus under back
     }
 }
 
+test "zstd default block stream rejects regenerated block limits before output and resets entropy" {
+    const frame = try hexBytes("../testdata/libzstd-large-json-128k.frame.hex");
+    defer std.testing.allocator.free(frame);
+    const expected = try zstd.decodeNativeFrameAlloc(std.testing.allocator, frame);
+    defer std.testing.allocator.free(expected);
+    const first_block = try zstd.inspectNativeFrameFirstBlock(frame);
+    try std.testing.expectEqual(zstd.NativeBlockType.compressed, first_block.block_type);
+    try std.testing.expect(first_block.payload_len < expected.len);
+
+    // The wire block fits the policy, but its regenerated sequences do not.
+    // Preflight must reject without publishing any literals or match bytes.
+    var limited = zstd.NativeIncrementalFrameDecoder.initWithOptions(std.testing.allocator, .{
+        .max_block_size = first_block.payload_len,
+    });
+    defer limited.deinit();
+    const header = try zstd.inspectNativeFrameHeader(frame);
+    const started = try limited.step(frame[0..header.payload_offset], &.{});
+    try std.testing.expectEqual(core.StepResult.Status.need_input, started.status);
+    try std.testing.expectEqual(header.payload_offset, started.progress.input_read);
+    try std.testing.expect(limited.isBlockStreaming());
+    var guarded: [4096]u8 = @splat(0xa5);
+    try std.testing.expectError(error.OutputLimitExceeded, limited.step(frame[header.payload_offset..], &guarded));
+    try std.testing.expectEqual(@as(core.StreamCount, 0), limited.snapshot().output_written);
+    // Public diagnostics intentionally map the internal block stream to direct_output.
+    try std.testing.expectEqualSlices(u8, "direct_output", limited.diagnostics().last_error_phase_name);
+    for (guarded) |byte| try std.testing.expectEqual(@as(u8, 0xa5), byte);
+
+    var decoder = zstd.NativeIncrementalFrameDecoder.init(std.testing.allocator);
+    defer decoder.deinit();
+    for ([_]usize{ 17, 4096, 31 }) |chunk| {
+        decoder.reset();
+        try drain(&decoder, frame, expected, chunk, chunk);
+        try std.testing.expect(decoder.streamedSequenceBlockCount() > 0);
+    }
+}
+
 test "zstd default block stream preserves id-less preset history" {
     const dictionary = zstd.NativeDictionary.initRawContent("wxyz");
     // One RLE-mode sequence references the four-byte raw dictionary without a
