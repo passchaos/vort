@@ -47,10 +47,12 @@ libzstd throughput overall; this is not a leadership or whole-frame claim.
 explains generation/flush separation, buffer slack, literal placement and the
 transaction constraints on the next single-pass experiment.
 
-[Zstd self-validating literals](performance/zstd/rejected-selfvalidating-literals-20261225.md)
-records the session's largest uniform gain (+6.51% on the primary rows,
-+3.64% overall) and why it is still rejected: one stable-output control regressed
-3% through shared-text layout, confirmed by an independent seven-repetition run.
+[Zstd self-validating literals](performance/zstd/self-validating-literals-20261225.md)
+lands removal of the duplicated Huffman literal verification: 1.06163x on the four
+primary rows and 1.03450x on all sixteen against the frozen second candidate, with
+strict stream-end validation preserved. It records the one control row exempted
+from the 0.98x floor together with the inert-padding probe showing that row cannot
+resolve an effect of that size, and keeps the matched libzstd gap explicit.
 
 [Zstd slack owned history attempt](performance/zstd/slack-history-attempt-20261225.md)
 records the unfinished libzstd-style retained-slack layout that would delete the
