@@ -76,6 +76,23 @@ not as an admission tweak layered on the current ring.
 The speculative wiring is therefore withdrawn again, and the tested executor
 (`8e619a89`) remains the only landed part of this thread.
 
+## Two more rejected micro-variants, measured the same way
+
+| Variant | Dickens owned | Dickens stable | OpenOffice owned |
+|---|---:|---:|---:|
+| narrow speculation (above) | 1.0185 | 0.9991 | 0.9619 |
+| `readStreamingModeSequence` forced inline | 0.9885 | 1.0165 | 1.0046 |
+
+Inlining the per-sequence reader into the owned loop helps Dickens owned by 1.2%
+but costs the stable row 1.65% and OpenOffice 0.5%, so it is not a keeper either;
+the loop is already well formed and forcing the inline mostly moves layout.
+
+Skipping the preflight's depth tracking when history still has free space after
+live bytes was also evaluated and dropped before implementation: the flag has to
+be `comptime` for the per-sequence branch to disappear, which duplicates the block
+setup into two instantiations, and the saved work is one `@max` and one saturating
+subtraction per sequence — below the layout noise measured on these rows.
+
 ## What full coverage needs
 
 Admission has to hold for every block, which requires free space after the live
