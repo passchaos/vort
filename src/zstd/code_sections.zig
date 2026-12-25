@@ -91,6 +91,13 @@ pub const huffman_only_decode = switch (builtin.object_format) {
     else => ".text",
 };
 
+pub const owned_literal_decode = switch (builtin.object_format) {
+    .elf => ".vort_zstd_owned_literal_decode",
+    .macho => "__TEXT,__vort_zstd_hod",
+    .coff => ".text$vort_zstd_owned_literal_decode",
+    else => ".text",
+};
+
 pub const small_sequence_decode = switch (builtin.object_format) {
     .elf => ".vort_zstd_small_sequence_decode",
     .macho => "__TEXT,__vort_zstd_ssd",

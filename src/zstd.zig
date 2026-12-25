@@ -1490,6 +1490,7 @@ const fse_fse_rle_pair_text_section = code_sections.fse_fse_rle_pair;
 const fse_rle_rle_decode_text_section = code_sections.fse_rle_rle_decode;
 const fse_rle_rle_pair_text_section = code_sections.fse_rle_rle_pair;
 const huffman_only_decode_text_section = code_sections.huffman_only_decode;
+const owned_literal_decode_text_section = code_sections.owned_literal_decode;
 const small_sequence_decode_text_section = code_sections.small_sequence_decode;
 const small_frame_decode_text_section = code_sections.small_frame_decode;
 const split_literal_decode_text_section = code_sections.split_literal_decode;
@@ -2079,13 +2080,13 @@ const SourceHuffmanCodec = struct {
             .none => return error.CorruptFrame,
             .one => |range| {
                 const input = range.residentBytes() orelse return error.InvalidBlockPlan;
-                try finishCompleteHuffmanStream(try ReverseBitReader.init(input), &table.tree, &table.lookup, dest);
+                try finishCompleteHuffmanStream(try ReverseBitReader.init(input), &table.tree, &table.lookup, dest, false);
             },
             .four => |ranges| {
                 var input: [4][]const u8 = undefined;
                 for (ranges, &input) |range, *bytes|
                     bytes.* = range.residentBytes() orelse return error.InvalidBlockPlan;
-                try decodeCompleteFourStreamHuffman(input, &table.tree, &table.lookup, dest);
+                try decodeCompleteFourStreamHuffman(input, &table.tree, &table.lookup, dest, false);
             },
         }
     }
@@ -9075,9 +9076,11 @@ pub const NativeIncrementalFrameDecoder = struct {
     }
 
     fn decodeWindowHuffman(block: []const u8, section: *const LiteralOnlySection, dest: []u8) Error!void {
-        if (section.huffman_streams == .four and try decodeLargeFourStreamHuffman(section.*, dest)) return;
+        if (section.huffman_streams == .four and try decodeOwnedFourStreamHuffman(section.*, dest)) return;
         var end: usize = 0;
         try copyLiteralsFromSection(block, section.*, 0, dest, &end, dest.len);
+        if (end != dest.len) return error.CorruptFrame;
+        try validateHuffmanLiteralsConsumed(block, section.*);
     }
 
     noinline fn decodeIntoOwnedWindow(
@@ -14167,19 +14170,30 @@ noinline fn decodeLargeFourStreamHuffmanNative(
     section: LiteralOnlySection,
     dest: []u8,
 ) align(64) linksection(huffman_only_decode_text_section) Error!bool {
-    return decodeLargeFourStreamHuffmanImpl(section, dest);
+    return decodeLargeFourStreamHuffmanImpl(section, dest, false);
 }
 
 noinline fn decodeLargeFourStreamHuffmanPortable(
     section: LiteralOnlySection,
     dest: []u8,
 ) Error!bool {
-    return decodeLargeFourStreamHuffmanImpl(section, dest);
+    return decodeLargeFourStreamHuffmanImpl(section, dest, false);
+}
+
+/// Same kernels, separate code section, and an exact stream-end requirement.
+/// Its own placement keeps literal validation from shifting the layout of the
+/// resumable and stable loops that share the unchecked instantiation.
+noinline fn decodeOwnedFourStreamHuffman(
+    section: LiteralOnlySection,
+    dest: []u8,
+) linksection(owned_literal_decode_text_section) Error!bool {
+    return decodeLargeFourStreamHuffmanImpl(section, dest, true);
 }
 
 inline fn decodeLargeFourStreamHuffmanImpl(
     section: LiteralOnlySection,
     dest: []u8,
+    comptime require_end: bool,
 ) Error!bool {
     const huffman_tree = section.huffman_tree orelse return false;
     const streams = switch (section.huffman_streams) {
@@ -14241,7 +14255,7 @@ inline fn decodeLargeFourStreamHuffmanImpl(
         return false;
     }
     if (dest.len != section.regenerated_size) return error.CorruptFrame;
-    try decodeCompleteFourStreamHuffman(streams, &huffman_tree, &lookup, dest);
+    try decodeCompleteFourStreamHuffman(streams, &huffman_tree, &lookup, dest, require_end);
     if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .complete = .x1 });
     return true;
 }
@@ -14251,6 +14265,7 @@ inline fn decodeCompleteFourStreamHuffman(
     tree: *const StdZstdHuffmanTree,
     lookup: *const CompleteHuffmanLiteralLookup,
     dest: []u8,
+    comptime require_end: bool,
 ) sequence_bit_reader.Error!void {
     const segment_len = (dest.len + 3) / 4;
     if (segment_len * 3 > dest.len) return error.CorruptFrame;
@@ -14282,7 +14297,7 @@ inline fn decodeCompleteFourStreamHuffman(
     }
     for (positions, ends, readers, 0..) |start, end, reader, stream| {
         if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .tail_begin = @intCast(stream) });
-        try finishCompleteHuffmanStream(reader, tree, lookup, dest[start..end]);
+        try finishCompleteHuffmanStream(reader, tree, lookup, dest[start..end], require_end);
         if (comptime decode_coverage.enabled) decode_coverage.emit(.tail_end);
     }
 }
@@ -14292,6 +14307,7 @@ inline fn finishCompleteHuffmanStream(
     tree: *const StdZstdHuffmanTree,
     lookup: *const CompleteHuffmanLiteralLookup,
     dest: []u8,
+    comptime require_end: bool,
 ) sequence_bit_reader.Error!void {
     var cursor: HuffmanLiteralCursor = .{ .streams = .one, .reader = reader };
     var written: usize = 0;
@@ -14332,6 +14348,8 @@ inline fn finishCompleteHuffmanStream(
     while (written < dest.len) : (written += 1) {
         dest[written] = try readHuffmanLiteralSymbolFromCursorCold(&cursor, tree);
     }
+    // A decoded section is only valid when its stream ends on a symbol boundary.
+    if (require_end) try cursor.reader.expectEnd();
     try cursor.expectEnd();
 }
 
@@ -19907,7 +19925,9 @@ fn rleSequencesCompressedBlockDecodedSize(
     }
     if (section.regenerated_size < literal_offset) return error.CorruptFrame;
     produced = std.math.add(usize, produced, section.regenerated_size - literal_offset) catch return error.IntegerOverflow;
-    try validateHuffmanLiteralsConsumed(block, section);
+    // The consuming decode proves every literal stream's exact end; the
+    // incremental caller no longer needs a second symbol walk here.
+    if (sequence_start == null) try validateHuffmanLiteralsConsumed(block, section);
     snapshotSequenceTables(&frame_state.previous_tables, &spec);
     frame_state.repeated_offsets = state.repeated_offsets;
     if (sequence_start) |start| {
