@@ -47,6 +47,11 @@ libzstd throughput overall; this is not a leadership or whole-frame claim.
 explains generation/flush separation, buffer slack, literal placement and the
 transaction constraints on the next single-pass experiment.
 
+[Zstd rejected copies and preflight removal](performance/zstd/rejected-copies-and-preflight-20261225.md)
+records two further rejected candidates: a hand-rolled short copy that was 5.6%
+slower than libc, and a preflight shortcut that was 3.7–9.0% faster but would
+have dropped strict Huffman literal-stream boundary validation.
+
 [Zstd unfilled-history single-pass generation](performance/zstd/push-unfilled-singlepass-20261225.md)
 records a rejected prototype, its three sub-0.98x controls, and the `perf`
 attribution showing that duplicate block preflight still costs about 26% of the
