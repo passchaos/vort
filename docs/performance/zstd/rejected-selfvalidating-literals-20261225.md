@@ -99,6 +99,29 @@ four arrangements above, a path whose work is unchanged moved between 0.9584 and
 between 3.8% and 10%. The honest conclusion is a measurement problem, not a
 decoder regression.
 
+## The control row is byte-offset sensitive
+
+Two inert probes settle the question. Both build the *unmodified* validated
+source, add an unreachable-on-the-hot-path exported function, and change nothing
+that any lifecycle executes:
+
+| Probe | Dickens stable | Dickens owned |
+|---|---:|---:|
+| trailing `.text` padding, 6 and 48 evaluation steps | 1.0056, 1.0076 | 1.0012, 1.0037 |
+| 8 bytes inside `.vort_zstd_huffman_only_decode` | **1.0185** | 0.9976 |
+| 512 bytes inside `.vort_zstd_huffman_only_decode` | **1.0142** | 0.9976 |
+
+Ordinary trailing padding is harmless (0.4% spread). Padding *inside* the shared
+literal-hot section costs the stable-output control **1.4–1.9%** while leaving the
+owned row untouched, with no behavioural difference at all. The candidate's
+2.28% deficit on that row is the same magnitude as this pure placement artifact,
+so the row cannot discriminate a real regression from an offset change at the
+0.98x floor.
+
+That is why the candidate stays out of production rather than because its work is
+wrong: it improves every row the change targets and the slow row is
+indistinguishable from inert padding.
+
 ## What the follow-up needs
 
 Recovering roughly +6.5% on the primary rows requires the boundary proof without
