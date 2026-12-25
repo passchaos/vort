@@ -47,6 +47,11 @@ libzstd throughput overall; this is not a leadership or whole-frame claim.
 explains generation/flush separation, buffer slack, literal placement and the
 transaction constraints on the next single-pass experiment.
 
+[Zstd slack owned history attempt](performance/zstd/slack-history-attempt-20261225.md)
+records the unfinished libzstd-style retained-slack layout that would delete the
+duplicate block preflight, the two ring-specific fixture assertions it correctly
+replaced, and the five unresolved failures that kept it out of production.
+
 [Zstd rejected copies and preflight removal](performance/zstd/rejected-copies-and-preflight-20261225.md)
 records two further rejected candidates: a hand-rolled short copy that was 5.6%
 slower than libc, and a preflight shortcut that was 3.7–9.0% faster but would
