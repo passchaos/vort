@@ -19905,6 +19905,17 @@ fn rleSequencesCompressedBlockDecodedSize(
         state.remaining > 1 and state.reader.remaining_bits >= 64 and generic_bulk.fits(GenericBulkCodec, &spec);
     var literal_offset: usize = 0;
     var produced: usize = 0;
+    // `frame_output + produced` and `initial_output_len + produced` only grow,
+    // and `produced` never exceeds the section's regenerated size, so both
+    // bounds can be established once: the frame reaches the window at most
+    // once per block and later sequences all see the same clamp. Large
+    // windows never clamp, which is the common streaming case.
+    const produced_bound: Count = @intCast(section.regenerated_size);
+    if (frame_output > std.math.maxInt(Count) - produced_bound) return error.IntegerOverflow;
+    const history_base: Count = initial_output_len;
+    const history_limit: Count = std.math.maxInt(Count) - history_base;
+    const window_count: Count = @intCast(history_window);
+    const clamp_at: usize = if (frame_output >= window_count) 0 else @intCast(window_count - frame_output);
     while (state.remaining != 0) {
         const sequence = if (grouped and state.remaining > 1 and state.reader.remaining_bits >= 64)
             try generic_bulk.readOne(GenericBulkCodec, &state)
@@ -19917,9 +19928,12 @@ fn rleSequencesCompressedBlockDecodedSize(
         literal_offset = std.math.add(usize, literal_offset, literal_len) catch return error.IntegerOverflow;
         produced = std.math.add(usize, produced, literal_len) catch return error.IntegerOverflow;
         previous_bytes = @max(previous_bytes, sequence.match_offset -| produced);
-        const frame_available = try stream_count.addLocal(frame_output, produced);
-        const history_available = try stream_count.addLocal(initial_output_len, produced);
-        const available = if (frame_available >= history_window) @min(history_available, @as(Count, @intCast(history_window))) else history_available;
+        const clamped = produced >= clamp_at;
+        // Exactly the overflow the checked addition would report; always false
+        // for any reachable block, so the branch stays predicted.
+        if (produced > history_limit) return error.IntegerOverflow;
+        const history_available = history_base + produced;
+        const available = if (clamped) @min(history_available, window_count) else history_available;
         if (sequence.match_offset == 0 or sequence.match_offset > available) return error.InvalidMatch;
         produced = std.math.add(usize, produced, sequence.match_len) catch return error.IntegerOverflow;
     }
