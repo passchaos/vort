@@ -49,34 +49,46 @@ consequence of the ring rather than a contract worth keeping:
   because it would overlap the old external span by one byte. With retained
   slack the block is admitted and no external span is needed.
 
-## The five unresolved failures
+## The unresolved failures
 
-`incremental` reported five failures that were not diagnosed before reverting:
+A second, more careful attempt gated the slack on
+`options.max_working_memory == maxInt(usize)`, so callers that pin an exact
+budget keep the minimal layout. That removed none of the blocking failures; the
+`incremental` suite then reported **seven**:
 
 - `zstd.test.Zstd incremental decoder streams legacy frames`
+- `zstd.incremental.fuzz_driver … honors every deterministic seed without leaks`
 - `zstd.incremental.fuzz_driver … broad deterministic seed sweep`
 - `zstd.incremental.limits_tests … persistent allocation budget exact below reset and reconfigure`
+  (fails at `limits_tests.zig:314`, `expect(produced != 0)`: with a larger
+  up-front reservation the `max_working_memory = peak - 1` case is rejected
+  before any prefix is published, instead of part way through)
+- `zstd.incremental.compressed_workspace_tests … preserves history quota accounting`
 - `Zstd history workspace max window rejects complete headers before payload`
 - `Zstd history workspace can be changed while waiting for a dictionary`
 
-The last two surfaced as `error.OutputTooSmall` from the new reservation, and the
-limits test pins an *exact* requested allocation, which retained slack changes.
-The legacy and fuzz failures are **not** attributed: they may be genuine defects
-in the new append/publish arithmetic. A follow-up must not assume the design is
-correct merely because the first two suites passed.
+None of these is diagnosed to a root cause except the limits test above. They
+are **not** known to be test-expectation churn; several plausibly indicate
+defects in the new append/publish arithmetic. The design must not be assumed
+correct because the window and block-stream suites pass.
 
 ## What the follow-up needs
 
-1. Keep the retained slack out of `workingMemoryBytes()`/`peakWorkingMemoryBytes()`,
-   or publish it as an explicit, separate memory scope so exact-budget contracts
-   and the existing reported resources remain comparable.
-2. Route the bound-history and legacy-frame paths explicitly (they append through
-   different bindings) instead of relying on an early return, and re-derive their
-   capacity invariants.
-3. Diagnose the legacy and fuzz failures with the new arithmetic, not by
-   weakening the tests.
+1. Diagnose each failure above individually against the new append/publish
+   arithmetic; treat the legacy, fuzz and workspace failures as possible defects
+   rather than expectation churn.
+2. Decide the memory contract explicitly: either publish the retained suffix as
+   a separate reported scope, or accept and document that a pinned
+   `max_working_memory` changes *when* the budget is exceeded.
+3. Route the bound-history and legacy-frame paths through their own bindings
+   instead of relying on an early return in the reservation.
 4. Re-run the 16-row current-source screen against the frozen `958a7be7` image,
    plus the cross-ISA window contract, before any claim.
+
+This line was abandoned for the session after two attempts because each
+iteration destabilised a different cluster of pinned invariants; the source was
+restored to the validated `486a141b` tree each time (`src/zstd.zig` SHA
+`9a9a3789…`, `incremental` 270/270).
 
 Expected ceiling if it lands: removing the duplicate preflight is worth up to
 about 1.35x on the profiled lifecycle, and it also removes most
