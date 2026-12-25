@@ -47,6 +47,11 @@ libzstd throughput overall; this is not a leadership or whole-frame claim.
 explains generation/flush separation, buffer slack, literal placement and the
 transaction constraints on the next single-pass experiment.
 
+[Zstd self-validating literals](performance/zstd/rejected-selfvalidating-literals-20261225.md)
+records the session's largest uniform gain (+6.51% on the primary rows,
++3.64% overall) and why it is still rejected: one stable-output control regressed
+3% through shared-text layout, confirmed by an independent seven-repetition run.
+
 [Zstd slack owned history attempt](performance/zstd/slack-history-attempt-20261225.md)
 records the unfinished libzstd-style retained-slack layout that would delete the
 duplicate block preflight, the two ring-specific fixture assertions it correctly
