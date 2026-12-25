@@ -65,6 +65,10 @@ one-way comparison, worth 1.01499x on the primary rows and 1.01034x overall with
 no control below 0.98x. It also re-profiles the landed decoder, where the
 preflight is still a quarter of the loop.
 
+[Zstd narrow free-space speculation](performance/zstd/free-space-speculation-narrow-20261225.md)
+measures the verified free-space executor wired into the first-block-only admission
+and records why it is withdrawn: Dickens owned 1.0185x, OpenOffice owned 0.9619x,
+because a 4 KiB window admits one block per frame. The executor itself stays.
 [Zstd rejected copies and preflight removal](performance/zstd/rejected-copies-and-preflight-20261225.md)
 records two further rejected candidates: a hand-rolled short copy that was 5.6%
 slower than libc, and a preflight shortcut that was 3.7–9.0% faster but would
