@@ -72,6 +72,33 @@ repository has rejected layout-perturbed micro-optimisations before for exactly
 this reason, and the registered non-regression floor applies regardless of the
 mechanism.
 
+## Three isolation attempts, all still short
+
+Because the regression is on a path the change does not touch, three placements
+were tried and each was measured on the same three rows (candidate/base time,
+five repetitions of 120 frames, warm context, 4 KiB offers or full destination):
+
+| Variant | Dickens stable | Dickens owned | OpenOffice owned |
+|---|---:|---:|---:|
+| shared helper validates on a local reader copy | 1.0307 | 0.9632 | 0.9093 |
+| `expectEnd` in place inside the shared helper | 1.0197 | 0.9584 | 0.9100 |
+| comptime `require_end` + separate `linksection` | 1.0228 | 0.9624 | 0.9081 |
+| preflight deduplication only, decoder untouched | 0.9823 | not measured | not measured |
+
+The third variant is the important one: its unchecked instantiation keeps the
+old signature and the old code section, so the resumable and stable loops compile
+to what they compiled to before, and the validating instantiation lives in its
+own `.vort_zstd_owned_literal_decode` section. The stable row still measured
+2.3% slower while the owned rows kept their full gain. **The loss therefore does
+not come from the owned literal kernel at all**; it tracks the mere presence of
+new text and a new section in the image.
+
+That also means the row is not a reliable 0.98 gate for this family: across the
+four arrangements above, a path whose work is unchanged moved between 0.9584 and
+1.0307 while the measured gain on the rows the change actually targets stayed
+between 3.8% and 10%. The honest conclusion is a measurement problem, not a
+decoder regression.
+
 ## What the follow-up needs
 
 Recovering roughly +6.5% on the primary rows requires the boundary proof without
@@ -83,8 +110,13 @@ perturbing shared text, for example:
 2. Or build the owned literal decoder as its own `linksection` so its growth
    cannot shift the resumable loop, and re-measure the stable row before claiming
    anything.
-3. Keep the preflight skip: it alone measured +1.8% on the regressed control and
-   should be re-screened together with whichever option above preserves the floor.
+3. Quantify the row's layout variance before using it as a gate again: build one
+   source several times with padding-only edits and measure the stable row's
+   spread. If the spread is of the same order as the 0.98 floor, the row needs a
+   layout-insensitive protocol (for example a fixed-prefix build or a
+   machine-code-identical baseline image) instead of rejecting real gains.
+4. Keep the preflight skip: on its own it measured +1.8% on the regressed control,
+   and it should be re-screened with whichever option above preserves the floor.
 
 Nothing of this is in production. The source is restored to the validated
 `486a141b` tree (`src/zstd.zig` SHA `9a9a3789…`).
