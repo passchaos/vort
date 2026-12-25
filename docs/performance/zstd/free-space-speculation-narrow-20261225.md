@@ -48,6 +48,34 @@ earlier single-pass prototype: **removing the preflight for the first block only
 does not move the profile**, because the preflight's cost is spread over every
 block.
 
+## Update: full coverage is blocked by the storage shape, not by capacity
+
+A second wiring added retained slack (`capacity = min(2*window, window + block_max)`)
+and a linearising compaction before generating, which is what
+`docs/performance/zstd/slack-history-attempt-20261225.md` proposed. It does not
+compile against the current history for a structural reason worth recording:
+
+- Once the logical window first fills, `owned_history.append` switches to a real
+  ring (`history_workspace.Binding` with `head = oldest`). Live history is then two
+  physical spans, not a contiguous suffix, so `items[0..live]` is not a valid
+  match source and there is nothing linear to compact.
+- Its pre-wrap branch asserts `oldest == 0` and appends into
+  `items.len + bytes.len <= limit`. Retained slack makes `items.len` exceed the
+  window, which that branch does not model.
+- The `owned_window` stage branches on `items.len == window` to decide whether to
+  grow `items.len` or advance `direct_history_start`. A third state
+  (`items.len > window`, slack in use) has no handling.
+
+So slack is not an extra `ensureTotalCapacity` call: it changes the history
+representation itself, and every one of `append`, the stage, and the reported
+working-memory numbers depends on the present two-state model. That is precisely
+the change that failed five and then seven tests in the two earlier attempts, and
+it needs to be done as a single coherent rewrite with those tests as the target —
+not as an admission tweak layered on the current ring.
+
+The speculative wiring is therefore withdrawn again, and the tested executor
+(`8e619a89`) remains the only landed part of this thread.
+
 ## What full coverage needs
 
 Admission has to hold for every block, which requires free space after the live
