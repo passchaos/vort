@@ -37,6 +37,22 @@ records the subsequent 1.5 GiB/2 MiB functionality, bounded range payloads,
 actual distances beyond 64 MiB, stream retry, versioned interoperability and
 explicit memory-proof scope.
 
+[Current-source Zstd push architecture](performance/zstd/push-architecture-current-20261225/README.md)
+records two completed 16-row development screens, including the second matrix's
+separately authorized missing-slot supplement. The combined owned-window,
+prepared-width and external-prefix candidate improves the registered rows by
+2.78257x against its current-HEAD baseline but remains at 0.19318x matched
+libzstd throughput overall; this is not a leadership or whole-frame claim.
+[The libzstd streaming implementation study](performance/zstd/libzstd-stream-architecture-20261225.md)
+explains generation/flush separation, buffer slack, literal placement and the
+transaction constraints on the next single-pass experiment.
+
+[Zstd unfilled-history single-pass generation](performance/zstd/push-unfilled-singlepass-20261225.md)
+records a rejected prototype, its three sub-0.98x controls, and the `perf`
+attribution showing that duplicate block preflight still costs about 26% of the
+Dickens 1 MiB push loop while the candidate remains roughly 3.6x behind matched
+libzstd throughput in that lifecycle.
+
 [Zstd incremental literal-preflight reuse](performance/zstd/literal-preflight-reuse-20261224/README.md)
 records a rejected current-source parse-only candidate. Its eight-row development
 screen did not establish an end-to-end improvement; the production change was

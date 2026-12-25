@@ -1,0 +1,48 @@
+{
+  "verified": true,
+  "groups": {
+    "all": {
+      "geomean": 1.9889807949992475,
+      "bootstrap_95_ci": [
+        1.9823387702705162,
+        1.995625542389022
+      ],
+      "candidate_reference_geomean": 0.1391036882154597
+    },
+    "primary": {
+      "geomean": 2.2130476886091768,
+      "bootstrap_95_ci": [
+        2.200820301227685,
+        2.2238162788025635
+      ],
+      "candidate_reference_geomean": 0.1317865201837406
+    },
+    "controls": {
+      "geomean": 1.9194517318101942,
+      "bootstrap_95_ci": [
+        1.911454095601243,
+        1.9275487254215133
+      ],
+      "candidate_reference_geomean": 0.14163193760473006
+    }
+  },
+  "qualified_triplets": 96,
+  "measured_frames": 1728,
+  "retained_rejected_attempts": 13,
+  "rejection_reasons": {
+    "precheck_cpu_or_sibling_busy": 9,
+    "timing_quality": 4
+  },
+  "source_changed_files": {
+    "src/deflate/zlib/fixtures/__pycache__/generate_small_cinfo.cpython-310.pyc": "9b3100f97df5fd0217ba35216ce7355ee70072302c42e9471f548cb6fc0ebc19",
+    "src/zstd/decode/stable_driver.zig": "bb34966865a78f61e5e8346ab2c9eaef17b98001d4d7fdde753dead00c66fe02",
+    "src/zstd/incremental/decoder_tests.zig": "b7dfee9139f5263fcb5763317d39055e8ea524bc86ad64d850ef3083cc72cac9",
+    "src/zstd/incremental/owned_history.zig": "d179b9e4abe364f370d15e978e953055d8450b8adac967c253ac7c8c0d022b08",
+    "src/zstd/incremental/owned_history_tests.zig": "20b872c5fe1714f7f733b2dfe5713b62e11ddf5d92427a8477f35c932c44ff10",
+    "src/zstd/sequence/generic_bulk_tests.zig": "ca239a05304ab4690c812c93a064483b1fa7624622a440d27c13a15cacfd7eb1",
+    "src/zstd.zig": "5e8a02992f08db63a691e60716afaf31597e9390e07bec854348df06121e7b48"
+  },
+  "source_deleted_files": [],
+  "native_only_no_Node_or_WASM_substitution": true,
+  "verified_ns": 1798113883855491171
+}

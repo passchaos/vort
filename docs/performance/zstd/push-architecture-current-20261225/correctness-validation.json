@@ -1,0 +1,62 @@
+{
+  "recorded_at": "2026-12-25T02:06:23.639772+08:00",
+  "scope": "second architecture candidate; excludes later experimental single-pass candidate",
+  "src_zstd_sha256": "9a9a3789282ca6cc0fea6c13aad1d05f959b0dbe94f0770d920300ad2b8523d8",
+  "compiler": "Zig 0.16.0",
+  "passing": [
+    {
+      "name": "window",
+      "command": "zig build test-zstd -Doptimize=ReleaseSafe '-Dzstd-test-filter=Zstd window' -j2 --summary all",
+      "verified_marker": "21/21 tests passed",
+      "log": "correctness-window.log.gz",
+      "uncompressed_sha256": "235f60a0c760766edf815cce71e59d27cde59578a70b92c39402150b1607499e"
+    },
+    {
+      "name": "default",
+      "command": "zig build test-zstd -Doptimize=ReleaseSafe '-Dzstd-test-filter=zstd default block stream' -j2 --summary all",
+      "verified_marker": "37/37 tests passed",
+      "log": "correctness-default.log.gz",
+      "uncompressed_sha256": "cc46d09160f6548a95722e771ce5a5bc4ad07e92a9f0f4fd498ace8c70fbd59d"
+    },
+    {
+      "name": "incremental",
+      "command": "zig build test-zstd -Doptimize=ReleaseSafe -Dzstd-test-filter=incremental -j2 --summary all",
+      "verified_marker": "270/270 tests passed",
+      "log": "correctness-incremental.log.gz",
+      "uncompressed_sha256": "68234760a9a2f2ebe331233a21a9e45b77f83fcb42fe76147eeec96e8521329a"
+    },
+    {
+      "name": "public",
+      "command": "zig build test-zstd-decode-memory test-zstd-history-workspace test-zstd-compressed-workspace test-zstd-stable-output test-zstd-history-workspace-wasm test-zstd-compressed-workspace-wasm test-zstd-stable-output-wasm -Doptimize=ReleaseSafe -j2 --summary all",
+      "verified_marker": "67/67 steps succeeded; 462/462 tests passed",
+      "log": "correctness-public.log.gz",
+      "uncompressed_sha256": "c2a02cb0f117da332cbf11817a1bceb2b9ad46e15932f9a9f7acb5449812ac51"
+    },
+    {
+      "name": "i386",
+      "command": "zig build test-zstd -Dtarget=x86-linux-musl -Doptimize=ReleaseSafe '-Dzstd-test-filter=Zstd window' -j2 --summary all",
+      "verified_marker": "21/21 tests passed",
+      "log": "correctness-i386.log.gz",
+      "uncompressed_sha256": "6288187db595633cdb818ebaeef720234596e0fcc094e52c650e3e4f0612dbb1"
+    },
+    {
+      "name": "wasi",
+      "command": "Node v22.5.1 runs WASI window-filter test image",
+      "verified_marker": "All 21 tests passed.",
+      "log": "correctness-wasi.log.gz",
+      "uncompressed_sha256": "754e6f06704824cecc630abd9816fb7fa86d35725f6d7d2798d0c26589108b5f"
+    },
+    {
+      "name": "aarch64",
+      "command": "zig test src/zstd.zig -OReleaseSafe -target aarch64-linux-musl --test-filter 'Zstd window' --test-no-exec; qemu-aarch64-static runs test image",
+      "verified_marker": "All 21 tests passed.",
+      "log": "correctness-aarch64.log.gz",
+      "uncompressed_sha256": "3b48d44da7cf707eeef1f7eed67e7c0f560de9cf6c261bbc3342e138162dffd8"
+    }
+  ],
+  "not_completed": [
+    "Full test-zstd invocation was interrupted before any success summary; not a passing codec gate.",
+    "Current complete repository test/check/check-wasm gate has not completed.",
+    "Current-source native touched-stack and whole-frame 144-row controls remain separate pending work."
+  ]
+}

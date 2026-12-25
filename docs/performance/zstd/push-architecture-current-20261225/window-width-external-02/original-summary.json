@@ -1,0 +1,731 @@
+{
+  "schema": "vort.zstd.current-push-architecture-summary.v1",
+  "epoch": "window-width-external-02",
+  "rows": [
+    {
+      "row": 0,
+      "group": "primary-4k",
+      "case": "dickens-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 3.6872582195396726,
+      "paired_ratios": [
+        3.648205536457391,
+        3.6472403483231735,
+        3.6632613064907553,
+        3.7013012451141183,
+        3.778342715065731,
+        3.686837129664944
+      ],
+      "candidate_ref_ratio": 0.2707639720140268,
+      "throughput_mib_s": {
+        "base": 78.61297777626841,
+        "candidate": 289.6494213745922,
+        "ref": 1077.6703998965436
+      },
+      "memory": {
+        "base": {
+          "live": 98252,
+          "peak": 98252,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 98252,
+          "peak": 98252,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 358184,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 1,
+      "group": "primary-4k",
+      "case": "dickens-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096,
+      "visits": 6,
+      "frames_per_role": 18,
+      "paired_ratio": 3.723196281784695,
+      "paired_ratios": [
+        3.7577996632817245,
+        3.7427651872723864,
+        3.62505991985148,
+        3.763198617957298,
+        3.7386145580174106,
+        3.7135251197718135
+      ],
+      "candidate_ref_ratio": 0.2695157092874323,
+      "throughput_mib_s": {
+        "base": 76.63885560060709,
+        "candidate": 286.8981321792645,
+        "ref": 1061.3687483711526
+      },
+      "memory": {
+        "base": {
+          "live": 98252,
+          "peak": 98252,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 98252,
+          "peak": 98252,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 358184,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 2,
+      "group": "64k-control",
+      "case": "dickens-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 65536,
+      "oc": 65536,
+      "visits": 6,
+      "frames_per_role": 18,
+      "paired_ratio": 1.6589286726841153,
+      "paired_ratios": [
+        1.681650731457618,
+        1.6437490851433374,
+        1.6610040333359586,
+        1.6330167081760192,
+        1.6725039195151663,
+        1.6621357738907667
+      ],
+      "candidate_ref_ratio": 0.1692871001366966,
+      "throughput_mib_s": {
+        "base": 109.22488956919364,
+        "candidate": 181.69097569925745,
+        "ref": 1077.797364899371
+      },
+      "memory": {
+        "base": {
+          "live": 119594,
+          "peak": 119594,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 119594,
+          "peak": 119594,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 358184,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 3,
+      "group": "cold",
+      "case": "dickens-1m",
+      "mode": "owned",
+      "life": "cold",
+      "ic": 4096,
+      "oc": 4096,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 3.368485523934419,
+      "paired_ratios": [
+        3.3779059811180576,
+        3.281859358325855,
+        3.3856159374107317,
+        3.4873453740781257,
+        3.3697708610997936,
+        3.3121314707784757
+      ],
+      "candidate_ref_ratio": 0.24378727003472545,
+      "throughput_mib_s": {
+        "base": 78.60184299313303,
+        "candidate": 262.5894921401057,
+        "ref": 1080.5758388645309
+      },
+      "memory": {
+        "base": {
+          "live": 98252,
+          "peak": 98252,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 98252,
+          "peak": 98252,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 358184,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 4,
+      "group": "history-control",
+      "case": "dickens-1m",
+      "mode": "bound",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 1.3139395547834904,
+      "paired_ratios": [
+        1.3082516606097276,
+        1.2997449168093989,
+        1.3558944888447564,
+        1.3252626401961753,
+        1.3210139181509928,
+        1.2748751461376246
+      ],
+      "candidate_ref_ratio": 0.11724786323731906,
+      "throughput_mib_s": {
+        "base": 95.98320370721687,
+        "candidate": 126.41358834830787,
+        "ref": 1084.1512803013507
+      },
+      "memory": {
+        "base": {
+          "live": 32716,
+          "peak": 32716,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 32716,
+          "peak": 32716,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 358184,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 5,
+      "group": "stable-control",
+      "case": "dickens-1m",
+      "mode": "stable",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 1073741824,
+      "visits": 5,
+      "frames_per_role": 35,
+      "paired_ratio": 1.3517759780507355,
+      "paired_ratios": [
+        1.3491772862719036,
+        1.3939436240001588,
+        1.362075033972592,
+        1.2894396958987244,
+        1.3664927217870813
+      ],
+      "candidate_ref_ratio": 0.11716315895725209,
+      "throughput_mib_s": {
+        "base": 98.51601387657165,
+        "candidate": 134.18620294777566,
+        "ref": 1155.9023262534315
+      },
+      "memory": {
+        "base": {
+          "live": 32716,
+          "peak": 32716,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 32716,
+          "peak": 32716,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 161512,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 6,
+      "group": "primary-4k",
+      "case": "ooffice-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096,
+      "visits": 5,
+      "frames_per_role": 35,
+      "paired_ratio": 5.288750281338854,
+      "paired_ratios": [
+        5.241722630096551,
+        5.255729840409763,
+        5.422816046408752,
+        5.19719783017171,
+        5.329225741069166
+      ],
+      "candidate_ref_ratio": 0.2670445833687563,
+      "throughput_mib_s": {
+        "base": 48.47828364381977,
+        "candidate": 254.1097164440496,
+        "ref": 956.1655466780896
+      },
+      "memory": {
+        "base": {
+          "live": 393008,
+          "peak": 393008,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 393008,
+          "peak": 393008,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 751400,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 7,
+      "group": "primary-4k",
+      "case": "ooffice-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096,
+      "visits": 5,
+      "frames_per_role": 15,
+      "paired_ratio": 4.718631748508776,
+      "paired_ratios": [
+        4.632707954299371,
+        4.729621469049566,
+        4.713306756594971,
+        4.762489638627289,
+        4.756191918039772
+      ],
+      "candidate_ref_ratio": 0.21495672110618919,
+      "throughput_mib_s": {
+        "base": 43.77637340550103,
+        "candidate": 207.76993283760288,
+        "ref": 958.9679598563703
+      },
+      "memory": {
+        "base": {
+          "live": 393008,
+          "peak": 393008,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 393008,
+          "peak": 393008,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 751400,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 8,
+      "group": "moderate-shift",
+      "case": "ooffice-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 65536,
+      "oc": 65536,
+      "visits": 5,
+      "frames_per_role": 15,
+      "paired_ratio": 2.223499511700713,
+      "paired_ratios": [
+        2.2648217003331506,
+        2.198728230314432,
+        2.2413030827849947,
+        2.2340335745992097,
+        2.1796629283396953
+      ],
+      "candidate_ref_ratio": 0.20785969171455213,
+      "throughput_mib_s": {
+        "base": 90.87176521877635,
+        "candidate": 203.01057448184307,
+        "ref": 975.7700928290757
+      },
+      "memory": {
+        "base": {
+          "live": 393190,
+          "peak": 393190,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 393190,
+          "peak": 393190,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 751400,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 9,
+      "group": "cold",
+      "case": "ooffice-1m",
+      "mode": "owned",
+      "life": "cold",
+      "ic": 4096,
+      "oc": 4096,
+      "visits": 5,
+      "frames_per_role": 35,
+      "paired_ratio": 4.132544303884881,
+      "paired_ratios": [
+        4.124490878831976,
+        4.069160877511175,
+        4.092244641716766,
+        4.193413810852678,
+        4.184880617192344
+      ],
+      "candidate_ref_ratio": 0.21310766998543051,
+      "throughput_mib_s": {
+        "base": 48.70697828287347,
+        "candidate": 200.9953288685571,
+        "ref": 954.1274599791237
+      },
+      "memory": {
+        "base": {
+          "live": 393008,
+          "peak": 393008,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 393008,
+          "peak": 393008,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 751400,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 10,
+      "group": "history-control",
+      "case": "ooffice-1m",
+      "mode": "bound",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096,
+      "visits": 5,
+      "frames_per_role": 35,
+      "paired_ratio": 1.2716223533077526,
+      "paired_ratios": [
+        1.2684998615152296,
+        1.2644556912396125,
+        1.2631062738580514,
+        1.294910670043742,
+        1.2674096997266495
+      ],
+      "candidate_ref_ratio": 0.12592589564670822,
+      "throughput_mib_s": {
+        "base": 92.9519638193776,
+        "candidate": 119.53372285389155,
+        "ref": 955.6364873478507
+      },
+      "memory": {
+        "base": {
+          "live": 130864,
+          "peak": 130864,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 130864,
+          "peak": 130864,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 751400,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 11,
+      "group": "stable-control",
+      "case": "ooffice-1m",
+      "mode": "stable",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 1073741824,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 1.2963666535079335,
+      "paired_ratios": [
+        1.3008408853587736,
+        1.3170929807741818,
+        1.2851444408300077,
+        1.2969962606300833,
+        1.2950692980587009,
+        1.2833432170232486
+      ],
+      "candidate_ref_ratio": 0.12153554674307541,
+      "throughput_mib_s": {
+        "base": 94.45225695793177,
+        "candidate": 122.33018200590304,
+        "ref": 999.1013083731184
+      },
+      "memory": {
+        "base": {
+          "live": 130864,
+          "peak": 130864,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 130864,
+          "peak": 130864,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 227048,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 12,
+      "group": "additional-control",
+      "case": "mr-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 8192,
+      "visits": 5,
+      "frames_per_role": 35,
+      "paired_ratio": 1.8865761335168114,
+      "paired_ratios": [
+        1.916032203642295,
+        1.8969225172247304,
+        1.874659084396587,
+        1.8952425055722635,
+        1.8506836806010198
+      ],
+      "candidate_ref_ratio": 0.1439298577418468,
+      "throughput_mib_s": {
+        "base": 92.97595483748779,
+        "candidate": 176.06855123401166,
+        "ref": 1213.4169943903732
+      },
+      "memory": {
+        "base": {
+          "live": 196504,
+          "peak": 196504,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 196504,
+          "peak": 196504,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 620328,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 13,
+      "group": "additional-control",
+      "case": "mozilla-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 16384,
+      "oc": 4096,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 11.296697929375636,
+      "paired_ratios": [
+        11.781206160319458,
+        11.632568727932451,
+        10.780584289386246,
+        11.286093514897953,
+        10.988034028060673,
+        11.343257040161877
+      ],
+      "candidate_ref_ratio": 0.30019273784867817,
+      "throughput_mib_s": {
+        "base": 83.12989024568415,
+        "candidate": 943.1279687900093,
+        "ref": 3113.286260445075
+      },
+      "memory": {
+        "base": {
+          "live": 393112,
+          "peak": 393112,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 393112,
+          "peak": 393112,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 751400,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 14,
+      "group": "additional-control",
+      "case": "reymont-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 8192,
+      "oc": 8192,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 2.8458332727920377,
+      "paired_ratios": [
+        2.8395701227796564,
+        2.9088802506441884,
+        2.8124243098468207,
+        2.785860204636229,
+        2.9093195565400505,
+        2.8212832222870765
+      ],
+      "candidate_ref_ratio": 0.23951034172917193,
+      "throughput_mib_s": {
+        "base": 99.68636675292196,
+        "candidate": 285.1557470788289,
+        "ref": 1190.7533241367485
+      },
+      "memory": {
+        "base": {
+          "live": 98278,
+          "peak": 98278,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 98278,
+          "peak": 98278,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 358184,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    },
+    {
+      "row": 15,
+      "group": "additional-control",
+      "case": "samba-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 32768,
+      "oc": 8192,
+      "visits": 6,
+      "frames_per_role": 42,
+      "paired_ratio": 4.0780883694347185,
+      "paired_ratios": [
+        4.069855714452701,
+        4.128943201272487,
+        4.10677880791955,
+        3.9710173363002284,
+        4.051534281176828,
+        4.142850483123326
+      ],
+      "candidate_ref_ratio": 0.21729643990072595,
+      "throughput_mib_s": {
+        "base": 97.64837566931553,
+        "candidate": 397.67922358699104,
+        "ref": 1842.7634449172667
+      },
+      "memory": {
+        "base": {
+          "live": 393216,
+          "peak": 393216,
+          "fixed": 21344
+        },
+        "candidate": {
+          "live": 393216,
+          "peak": 393216,
+          "fixed": 21352
+        },
+        "ref": {
+          "live": 751400,
+          "peak": 0,
+          "fixed": 0
+        }
+      }
+    }
+  ],
+  "groups": {
+    "all": {
+      "geomean": 2.7801788010725117,
+      "bootstrap_95_ci": [
+        2.7709673605799097,
+        2.789413898654652
+      ]
+    },
+    "primary": {
+      "geomean": 4.302265004356314,
+      "bootstrap_95_ci": [
+        4.280389259646294,
+        4.324828248912102
+      ]
+    },
+    "controls": {
+      "geomean": 2.403613220331036,
+      "bootstrap_95_ci": [
+        2.393397540757246,
+        2.4132526909716785
+      ]
+    }
+  },
+  "below_0_98_controls": [],
+  "attempts": 172,
+  "qualified_triplets": 89,
+  "measured_frames": 1605,
+  "retained_rejected_attempts": 83,
+  "complete": false,
+  "isolation": {
+    "verified": true,
+    "scope": "explicit parent barrier plus no detected compiler across 50ms process scans; not proof against sub-scan events or all shared-resource contention",
+    "parent_authorization": "\u7f16\u8bd1\u9636\u6bb5\u5b8c\u6210\uff1b\u5019\u9009\u51bb\u7ed3\u6388\u6743\u5df2\u6536\u5230\uff1b\u7236\u5728\u7b2c\u4e8cepoch\u6574\u4e2a\u91c7\u96c6\u671f\u95f4\u4e0d\u7f16\u8bd1\u4e0d\u4fee\u6539\u751f\u4ea7\u6e90\u7801\uff0c\u6267\u884c16\u884c6\u8f6e\u5f53\u524dHEAD A/B/ref\u5b9e\u6d4b",
+    "monitor": {
+      "events": [],
+      "scans": 2044
+    },
+    "abort_reason": null,
+    "elapsed_seconds": 117.10770264803432
+  },
+  "screen_gate_passed": false,
+  "scope": "fixed 16-row development-host public push screen, not all-corpus leadership or production acceptance",
+  "confirmation_required": [],
+  "raw_ledger_sha256": "19dde736ff9523c379e190f844fc1fb670e24fae3537911293270afe56868fba"
+}

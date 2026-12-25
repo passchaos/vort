@@ -1,0 +1,19 @@
+[
+  {
+    "directory": "block-loop-checksum-01",
+    "phases": [
+      "original"
+    ],
+    "baseline_revision": "c0a11946f69ab714d3efab4ab0ba3128b19b1c7e",
+    "candidate_sha256": "a038a0de5498093caabcbf56e229e458e750577dfd8255e1a869a05096dd404c"
+  },
+  {
+    "directory": "window-width-external-02",
+    "phases": [
+      "original",
+      "supplement-01"
+    ],
+    "baseline_revision": "c0a11946f69ab714d3efab4ab0ba3128b19b1c7e",
+    "candidate_sha256": "958a7be7e81e00a505d9e188280bdc5c80f83af92b1e7bf1b5de0f4fedda7003"
+  }
+]

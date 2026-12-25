@@ -1,0 +1,39 @@
+{
+  "filled_slots": [
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      8,
+      0
+    ],
+    [
+      9,
+      0
+    ],
+    [
+      10,
+      0
+    ],
+    [
+      12,
+      0
+    ]
+  ],
+  "remaining_slots": [],
+  "attempts": 8,
+  "qualified_triplets": 7,
+  "retained_rejected_attempts": 1,
+  "original_raw_unchanged": true,
+  "original_partial_summary_unchanged": true,
+  "complete_after_two_acquisitions": true
+}

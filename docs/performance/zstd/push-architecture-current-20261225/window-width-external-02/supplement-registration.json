@@ -1,0 +1,79 @@
+{
+  "parent_authorization": "\u7f16\u8bd1\u9636\u6bb5\u5b8c\u6210\uff1b\u5019\u9009\u51bb\u7ed3\u4ecd\u4e3a\u539f958a7be7\u5e93\u53ca\u539fmanifest\uff1b\u7236\u6388\u6743\u53ea\u8865\u539fraw\u7f3a\u59317slots\uff0c\u671f\u95f4\u4e0d\u7f16\u8bd1\u4e0d\u6539\u751f\u4ea7\uff0c\u539f172attempts\u548c83rejects\u4e0d\u53ef\u8986\u76d6",
+  "original_ledger_sha256": "19dde736ff9523c379e190f844fc1fb670e24fae3537911293270afe56868fba",
+  "original_summary_sha256": "46cbb9163d5fa924d00b16cc3e66d186ada9f0bdb1604ee42915831244121a0f",
+  "original_plan_sha256": "681a66879f20179958bbf075e513cfc86f98367bb026fa5f7d7aaebf20181254",
+  "candidate_sha256": "958a7be7e81e00a505d9e188280bdc5c80f83af92b1e7bf1b5de0f4fedda7003",
+  "base_sha256": "192fbe85a46d3f6d660afd37794b8755d0ce807c59087e2bc52105b5a2b5821b",
+  "missing_slots": [
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      8,
+      0
+    ],
+    [
+      9,
+      0
+    ],
+    [
+      10,
+      0
+    ],
+    [
+      12,
+      0
+    ]
+  ],
+  "same_original_role_orders": {
+    "5,0": [
+      "ref",
+      "candidate",
+      "base"
+    ],
+    "6,0": [
+      "base",
+      "candidate",
+      "ref"
+    ],
+    "7,0": [
+      "base",
+      "ref",
+      "candidate"
+    ],
+    "8,0": [
+      "candidate",
+      "base",
+      "ref"
+    ],
+    "9,0": [
+      "candidate",
+      "ref",
+      "base"
+    ],
+    "10,0": [
+      "ref",
+      "base",
+      "candidate"
+    ],
+    "12,0": [
+      "base",
+      "candidate",
+      "ref"
+    ]
+  },
+  "maximum_wall_seconds": 900,
+  "maximum_attempts_per_slot": 100,
+  "rule": "Fill exact missing registered slots only, unchanged quality thresholds and frozen images; original 172 attempts remain untouched",
+  "registered_ns": 1798131076729070308
+}

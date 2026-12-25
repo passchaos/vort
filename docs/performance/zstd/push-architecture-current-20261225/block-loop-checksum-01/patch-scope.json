@@ -1,0 +1,9 @@
+{
+  "full_frozen_patch_sha256": "c3e7b2998c8d0c5118b0cf377ac45aad8272251167bf2d2847a91871dc3b201c",
+  "production_patch_sha256": "812f30b21c852d6193fc25abdbdd6dc4d6769e86eb9dd96b9635f1cd1e425718",
+  "uncompiled_incidental_generated_artifacts_excluded_only_from_production_patch": [
+    "a/src/deflate/zlib/fixtures/__pycache__/generate_small_cinfo.cpython-310.pyc b/src/deflate/zlib/fixtures/__pycache__/generate_small_cinfo.cpython-310.pyc"
+  ],
+  "full_frozen_source_manifest_and_patch_unchanged": true,
+  "reason": "Whole workspace src snapshot incidentally contained ignored Python bytecode; not part of Zig compile inputs and must not be staged as user-requested production change"
+}

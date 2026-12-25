@@ -248,7 +248,7 @@ pub fn checkCounting(comptime S: type) !void {
     try testing.expectEqual(fixture.plain.len, size);
 
     var frame = fixture.frame;
-    try testing.expectEqual(size, try S.countBlock(fixture.block, fixture.section, 0, &frame, std.math.maxInt(u64), 0));
+    try testing.expectEqual(size, try S.countBlock(fixture.block, fixture.section, 0, &frame, std.math.maxInt(u64), 0, null));
     try testing.expectEqual(expected.repeated_offsets, frame.repeated_offsets);
     const tables = frame.previous_tables.?;
     inline for (.{ "literal_fse", "offset_fse", "match_fse" }) |name| {
@@ -259,7 +259,7 @@ pub fn checkCounting(comptime S: type) !void {
     }
 
     var limited = fixture.frame;
-    try testing.expectError(error.InvalidMatch, S.countBlock(fixture.block, fixture.section, 0, &limited, 0, 0));
+    try testing.expectError(error.InvalidMatch, S.countBlock(fixture.block, fixture.section, 0, &limited, 0, 0, null));
     try testing.expectEqual(fixture.frame.repeated_offsets, limited.repeated_offsets);
     try testing.expect(limited.previous_tables == null);
 }
@@ -295,4 +295,45 @@ pub fn check(comptime S: type) !void {
         }
     }
     try offsetEdges(S, &fixture);
+}
+
+/// Exercise the actual preflight handoff over retained tables, including the
+/// physical and final sequence boundaries and the state left on an error.
+pub fn checkWindow(comptime S: type) !void {
+    const fixture = try prepare(S);
+    defer fixture.deinit();
+    var frame = fixture.frame;
+    var start: S.WindowStart = undefined;
+    try testing.expectEqual(fixture.plain.len, try S.countBlock(fixture.block, fixture.section, 0, &frame, std.math.maxInt(u64), 0, &start));
+    try testing.expectEqual(@import("builtin").cpu.arch == .x86_64, start.proven_width);
+    const initial = try initialState(S, &fixture, fixture.block[fixture.spec.bitstream_offset..]);
+    const tables = &frame.previous_tables.?;
+    const full_bits = start.cursor.reader.remaining_bits;
+    for ([_]usize{ 0, 1, 63, 64, 65, full_bits }) |bits| {
+        for ([_]usize{ 1, start.cursor.remaining }) |remaining| {
+            var expected = initial;
+            expected.reader.remaining_bits = bits;
+            expected.remaining = remaining;
+            var actual = start.cursor;
+            actual.reader.remaining_bits = bits;
+            actual.remaining = remaining;
+            while (expected.remaining != 0) {
+                const ordinary = S.readReference(&expected);
+                const candidate = if (start.proven_width) S.readWindow(tables, &actual) else S.readWindowReference(tables, &actual);
+                if (ordinary) |sequence| {
+                    try testing.expectEqualDeep(sequence, try candidate);
+                } else |err| {
+                    try testing.expectError(err, candidate);
+                    try expectWindowCursor(expected, actual);
+                    break;
+                }
+                try expectWindowCursor(expected, actual);
+            }
+        }
+    }
+}
+
+fn expectWindowCursor(expected: anytype, actual: anytype) !void {
+    inline for (.{ "reader", "remaining", "ll_state", "ml_state", "of_state", "repeated_offsets" }) |field|
+        try testing.expectEqualDeep(@field(expected, field), @field(actual, field));
 }

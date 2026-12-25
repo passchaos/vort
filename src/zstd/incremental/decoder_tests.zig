@@ -481,3 +481,147 @@ test "zstd native incremental decoder enforces exact output size" {
     try std.testing.expectEqualSlices(u8, "SizeMismatch", too_large.diagnostics().last_error_name);
     try std.testing.expectEqualSlices(u8, "output", too_large.diagnostics().last_error_phase_name);
 }
+
+// Two sequence-bearing blocks. The first moves distance four to the front.
+// The next repeats LL/ML tables and consumes that distance.
+const repeated_table_wire = "\x28\xb5\x2f\xfd\x20\x0c" ++
+    "\x20\x00\x00abcd" ++
+    "\x44\x00\x00\x09X\x01\x54\x01\x01\x00\x02" ++
+    "\x35\x00\x00\x09Y\x01\xdc\x00\x01";
+
+test "Zstd incremental prepared sequence tables retain incoming repeat offsets until block completion" {
+    const wire = repeated_table_wire;
+    const expected = "abcdXbcdYbcd";
+    var decoder = zstd.NativeIncrementalFrameDecoder.init(std.testing.allocator);
+    defer decoder.deinit();
+    var dest: [expected.len]u8 = undefined;
+    var read: usize = 0;
+    var written: usize = 0;
+    var first_in_progress = false;
+    var second_in_progress = false;
+    while (true) {
+        const source = wire[read..][0..@min(1, wire.len - read)];
+        const output = dest[written..][0..@min(1, dest.len - written)];
+        const step = try decoder.step(source, output);
+        read += step.progress.input_read;
+        written += step.progress.output_written;
+        if (decoder.block_stream_sequence_state != null) {
+            if (decoder.streamedSequenceBlockCount() == 1) {
+                try std.testing.expectEqual([3]usize{ 1, 4, 8 }, decoder.direct_sequence_state.repeated_offsets);
+                first_in_progress = true;
+            } else {
+                try std.testing.expectEqual(@as(usize, 4), decoder.direct_sequence_state.repeated_offsets[0]);
+                second_in_progress = true;
+            }
+        }
+        if (step.status == .done) break;
+        try std.testing.expect(step.progress.input_read != 0 or step.progress.output_written != 0);
+    }
+    try decoder.finish();
+    try std.testing.expect(first_in_progress and second_in_progress);
+    try std.testing.expectEqual(wire.len, read);
+    try std.testing.expectEqualStrings(expected, dest[0..written]);
+}
+
+test "Zstd block sequence loop resumes across caller slices and frame boundaries" {
+    const frames = repeated_table_wire ** 2;
+    const expected = "abcdXbcdYbcd" ** 2;
+    for ([_]bool{ false, true }) |bound_history| {
+        var decoder = zstd.NativeIncrementalFrameDecoder.initWithOptions(std.testing.allocator, .{ .max_window_size = 1024 });
+        defer decoder.deinit();
+        var history: [1024]u8 = undefined;
+        if (bound_history) try decoder.bindHistoryWorkspace(&history);
+
+        // Stop inside the final match after this same call has also emitted a
+        // raw block and a complete compressed block.
+        var first = [_]u8{0xa5} ** 12;
+        const partial = try decoder.step(frames, first[1..11]);
+        try std.testing.expectEqual(core.StepResult.Status.need_output, partial.status);
+        try std.testing.expectEqual(@as(usize, 10), partial.progress.output_written);
+        try std.testing.expectEqualStrings(expected[0..10], first[1..11]);
+        try std.testing.expectEqual(@as(u8, 0xa5), first[0]);
+        try std.testing.expectEqual(@as(u8, 0xa5), first[11]);
+
+        // Supply disjoint output storage for the rest of this match and the
+        // entire next frame. Its first raw block precedes two sequence blocks.
+        var second = [_]u8{0x5a} ** 16;
+        const final = try decoder.step(frames[partial.progress.input_read..], second[1..15]);
+        try std.testing.expectEqual(core.StepResult.Status.done, final.status);
+        try std.testing.expectEqual(frames.len, final.progress.input_read + partial.progress.input_read);
+        try std.testing.expectEqual(@as(usize, 14), final.progress.output_written);
+        try std.testing.expectEqualStrings(expected[10..], second[1..15]);
+        try std.testing.expectEqual(@as(u8, 0x5a), second[0]);
+        try std.testing.expectEqual(@as(u8, 0x5a), second[15]);
+        try decoder.finish();
+    }
+}
+
+test "Zstd block sequence checksum covers the exact prefix on every caller return" {
+    const plain = "abcdXbcdYbcd";
+    var wire: [repeated_table_wire.len + 4]u8 = undefined;
+    @memcpy(wire[0..repeated_table_wire.len], repeated_table_wire);
+    wire[4] |= 4;
+    std.mem.writeInt(u32, wire[repeated_table_wire.len..][0..4], @truncate(std.hash.XxHash64.hash(0, plain)), .little);
+
+    for ([_]bool{ false, true }) |stable| {
+        for ([_]bool{ false, true }) |bad_checksum| {
+            var decoder = zstd.NativeIncrementalFrameDecoder.init(std.testing.allocator);
+            defer decoder.deinit();
+            var output: [plain.len]u8 = undefined;
+            if (stable) try decoder.bindStableOutput(&output);
+            var read: usize = 0;
+            var written: usize = 0;
+            while (written < plain.len) {
+                // Withhold the trailer so the final prefix can be inspected
+                // before frame completion resets the checksum state.
+                var fragment = [_]u8{0xa5} ** 5;
+                const input = wire[read..repeated_table_wire.len];
+                const result = if (stable)
+                    try decoder.stepStableLimited(input, 3)
+                else
+                    try decoder.step(input, fragment[1..4]);
+                const n = result.progress.output_written;
+                try std.testing.expect(n > 0 and n <= 3);
+                read += result.progress.input_read;
+                if (!stable) @memcpy(output[written..][0..n], fragment[1..][0..n]);
+                written += n;
+                try std.testing.expectEqualSlices(u8, plain[0..written], output[0..written]);
+                try std.testing.expectEqual(@as(u8, 0xa5), fragment[0]);
+                try std.testing.expectEqual(@as(u8, 0xa5), fragment[4]);
+                var snapshot = decoder.block_stream_content_hasher;
+                try std.testing.expectEqual(std.hash.XxHash64.hash(0, plain[0..written]), snapshot.final());
+            }
+            try std.testing.expectEqual(repeated_table_wire.len, read);
+            var trailer = wire[repeated_table_wire.len..][0..4].*;
+            if (bad_checksum) trailer[0] ^= 1;
+            const completion = if (stable) decoder.stepStableLimited(&trailer, 0) else decoder.step(&trailer, output[0..0]);
+            if (bad_checksum) {
+                try std.testing.expectError(error.ChecksumMismatch, completion);
+                try std.testing.expectError(error.ChecksumMismatch, decoder.finish());
+            } else {
+                try std.testing.expectEqual(core.StepResult.Status.done, (try completion).status);
+                try decoder.finish();
+            }
+        }
+    }
+}
+
+test {
+    _ = @import("window_sequences_tests.zig");
+}
+
+test "Zstd window sequences drain and reuse a warmed owned ring after reset" {
+    const wire = try hexBytes("../testdata/libzstd-window-tail.frame.hex");
+    defer std.testing.allocator.free(wire);
+    const plain = try hexBytes("../testdata/libzstd-window-tail.raw.hex");
+    defer std.testing.allocator.free(plain);
+    try @import("window_sequences_stream_tests.zig").exercise(wire, plain);
+}
+
+test "Zstd window sequences external suffix boundaries survive draining, moving and resetting" {
+    const wire = try hexBytes("../testdata/libzstd-external-prefix.frame.hex");
+    defer std.testing.allocator.free(wire);
+    const plain = try hexBytes("../testdata/libzstd-external-prefix.raw.hex");
+    defer std.testing.allocator.free(plain);
+    try @import("external_prefix_stream_tests.zig").check(wire, plain);
+}

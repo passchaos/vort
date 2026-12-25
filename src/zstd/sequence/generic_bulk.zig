@@ -30,10 +30,16 @@ pub fn fits(comptime S: type, spec: *const S.Spec) bool {
 /// 64-bit reader check. A failing repeat offset still publishes the three
 /// extra-field reads without advancing the sequence or the FSE states.
 pub inline fn readOne(comptime S: type, state: *S.State) S.Error!S.Sequence {
+    return readOneTables(S, state.spec, state);
+}
+
+/// Both callers retain the same validated table entries and initial FSE states.
+/// The stream cursor borrows its tables from the incremental decoder.
+pub inline fn readOneTables(comptime S: type, tables: anytype, state: anytype) S.Error!S.Sequence {
     std.debug.assert(state.remaining > 1 and state.reader.remaining_bits >= 64);
-    const ll = S.symbolUnchecked(&state.spec.literal_fse, state.ll_state);
-    const of = S.symbolUnchecked(&state.spec.offset_fse, state.of_state);
-    const ml = S.symbolUnchecked(&state.spec.match_fse, state.ml_state);
+    const ll = S.symbolUnchecked(&tables.literal_fse, state.ll_state);
+    const of = S.symbolUnchecked(&tables.offset_fse, state.of_state);
+    const ml = S.symbolUnchecked(&tables.match_fse, state.ml_state);
     var group = field_group.Group.initProven(&state.reader);
     const offset_extra = group.read(of.additional_bits);
     const match_len = @as(usize, ml.base) + group.read(ml.additional_bits);

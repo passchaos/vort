@@ -1,0 +1,221 @@
+{
+  "schema": "vort.zstd.current-push-architecture-screen.v1",
+  "rows": [
+    {
+      "group": "primary-4k",
+      "case": "dickens-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "primary-4k",
+      "case": "dickens-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "64k-control",
+      "case": "dickens-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 65536,
+      "oc": 65536
+    },
+    {
+      "group": "cold",
+      "case": "dickens-1m",
+      "mode": "owned",
+      "life": "cold",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "history-control",
+      "case": "dickens-1m",
+      "mode": "bound",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "stable-control",
+      "case": "dickens-1m",
+      "mode": "stable",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 1073741824
+    },
+    {
+      "group": "primary-4k",
+      "case": "ooffice-1m",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "primary-4k",
+      "case": "ooffice-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "moderate-shift",
+      "case": "ooffice-full",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 65536,
+      "oc": 65536
+    },
+    {
+      "group": "cold",
+      "case": "ooffice-1m",
+      "mode": "owned",
+      "life": "cold",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "history-control",
+      "case": "ooffice-1m",
+      "mode": "bound",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 4096
+    },
+    {
+      "group": "stable-control",
+      "case": "ooffice-1m",
+      "mode": "stable",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 1073741824
+    },
+    {
+      "group": "additional-control",
+      "case": "mr-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 4096,
+      "oc": 8192
+    },
+    {
+      "group": "additional-control",
+      "case": "mozilla-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 16384,
+      "oc": 4096
+    },
+    {
+      "group": "additional-control",
+      "case": "reymont-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 8192,
+      "oc": 8192
+    },
+    {
+      "group": "additional-control",
+      "case": "samba-slice",
+      "mode": "owned",
+      "life": "warm",
+      "ic": 32768,
+      "oc": 8192
+    }
+  ],
+  "primary_indices": [
+    0,
+    1,
+    6,
+    7
+  ],
+  "control_indices": [
+    2,
+    3,
+    4,
+    5,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "roles": [
+    "base",
+    "candidate",
+    "ref"
+  ],
+  "orders": [
+    [
+      "base",
+      "candidate",
+      "ref"
+    ],
+    [
+      "base",
+      "ref",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "base",
+      "ref"
+    ],
+    [
+      "candidate",
+      "ref",
+      "base"
+    ],
+    [
+      "ref",
+      "base",
+      "candidate"
+    ],
+    [
+      "ref",
+      "candidate",
+      "base"
+    ]
+  ],
+  "visits_per_row": 6,
+  "frames_per_child": {
+    "full": 3,
+    "other": 7
+  },
+  "cpu": 7,
+  "smt_sibling": 15,
+  "coordinator_cpu": 0,
+  "precheck_seconds": 0.2,
+  "busy_ceiling": 0.01,
+  "minimum_cpu_wall_ratio": 0.95,
+  "maximum_batch_ratio": 1.2,
+  "maximum_attempts_per_slot": 10,
+  "maximum_wall_seconds": 900,
+  "child_timeout_seconds": 45,
+  "bootstrap_seed": 20261224,
+  "bootstrap_resamples": 10000,
+  "acceptance": "primary GM>=1.03 and paired CI lower>1.00; every control>=.98; cliff claim requires1.20; screen alone is not all-corpus leadership",
+  "requires_parent_compilation_complete_and_candidate_frozen": true,
+  "abort_if_compiler_observed_during_epoch": true,
+  "confirmation": "Retain initial flagged controls and request separate 8-visit long-batch confirmation with full9/other21 frames; never replace initial samples",
+  "baseline_expected_revision": "c0a11946f69ab714d3efab4ab0ba3128b19b1c7e",
+  "status": "candidate frozen, timing separately requires parent execution authorization",
+  "epoch": "block-loop-checksum-01",
+  "parent_barrier": "\u7f16\u8bd1\u9636\u6bb5\u5b8c\u6210\uff1b\u5019\u9009\u51bb\u7ed3\u6388\u6743\uff1a\u5f53\u524dworkspace\u63091c\u5230ac6\u516d\u6587\u4ef6\u96c6\u6210\u5e76\u53e0\u52a0ac6\u5230863\u4e24\u6587\u4ef6checksum\uff1b\u7236\u660e\u786e\u5728\u91c7\u96c6\u671f\u95f4\u4e0d\u7f16\u8bd1\u4e14\u4e0d\u6539\u751f\u4ea7\u6e90\u7801",
+  "base_sha256": "192fbe85a46d3f6d660afd37794b8755d0ce807c59087e2bc52105b5a2b5821b",
+  "candidate_sha256": "a038a0de5498093caabcbf56e229e458e750577dfd8255e1a869a05096dd404c",
+  "fixture_info_sha256": "de68fc81ccc3972e51c98c94d081b4f59887c97fbf5aedd6df71a7c5edde6638",
+  "bridge_sha256": "139611bf2277ce96ba6c0ee901aba9501c032a06472881a1527bb333e0d51b9a",
+  "runner_source_sha256": "245fb062481bae0e0a00366b5262b75259f71fa2adf940782e9ace78616bb1b1",
+  "registered_ns": 1798113581848927375
+}

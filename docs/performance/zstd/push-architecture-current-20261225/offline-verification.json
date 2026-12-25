@@ -1,0 +1,81 @@
+{
+  "offline_verified": true,
+  "scope": "arithmetic and recorded identity/quality checks only; no native replay, stack validation or leadership proof",
+  "epochs": [
+    {
+      "epoch": "block-loop-checksum-01",
+      "groups": {
+        "all": {
+          "geomean": 1.9889807949992475,
+          "bootstrap_95_ci": [
+            1.9823387702705162,
+            1.995625542389022
+          ],
+          "candidate_reference_geomean": 0.1391036882154597
+        },
+        "primary": {
+          "geomean": 2.2130476886091768,
+          "bootstrap_95_ci": [
+            2.200820301227685,
+            2.2238162788025635
+          ],
+          "candidate_reference_geomean": 0.1317865201837406
+        },
+        "controls": {
+          "geomean": 1.9194517318101942,
+          "bootstrap_95_ci": [
+            1.911454095601243,
+            1.9275487254215133
+          ],
+          "candidate_reference_geomean": 0.14163193760473006
+        }
+      },
+      "qualified_triplets": 96,
+      "measured_frames": 1728,
+      "all_retained_attempts": 109,
+      "retained_rejections": 13,
+      "acquisition_phases": [
+        "original"
+      ],
+      "below_0_98_controls": []
+    },
+    {
+      "epoch": "window-width-external-02",
+      "groups": {
+        "all": {
+          "geomean": 2.782573505484254,
+          "bootstrap_95_ci": [
+            2.7733771037680524,
+            2.791548081233415
+          ],
+          "candidate_reference_geomean": 0.1931771280314771
+        },
+        "primary": {
+          "geomean": 4.3101959092294315,
+          "bootstrap_95_ci": [
+            4.286536141363848,
+            4.334068525316634
+          ],
+          "candidate_reference_geomean": 0.25487388235303143
+        },
+        "controls": {
+          "geomean": 2.404897240716,
+          "bootstrap_95_ci": [
+            2.395300645411306,
+            2.4144982376645503
+          ],
+          "candidate_reference_geomean": 0.1761296594425076
+        }
+      },
+      "qualified_triplets": 96,
+      "measured_frames": 1728,
+      "all_retained_attempts": 180,
+      "retained_rejections": 84,
+      "acquisition_phases": [
+        "original",
+        "supplement-01"
+      ],
+      "below_0_98_controls": []
+    }
+  ]
+}

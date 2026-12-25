@@ -41,6 +41,7 @@ pub fn bind(owner: anytype, output: []u8) !void {
     try owner.stable_binding.bind(output);
     owner.direct_history.deinit(owner.budget.allocator());
     owner.direct_history = .empty;
+    owner.direct_history_start = 0;
     owner.decoded_scratch.deinit(owner.budget.allocator());
     owner.decoded_scratch = .empty;
     owner.stable_origin = owner.output_written;

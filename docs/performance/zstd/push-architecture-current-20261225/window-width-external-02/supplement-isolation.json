@@ -1,0 +1,11 @@
+{
+  "verified": true,
+  "scope": "new parent compilation barrier, original frozen images and 50ms compiler scans; subscan/shared-resource caveat remains",
+  "monitor": {
+    "events": [],
+    "scans": 145
+  },
+  "elapsed_seconds": 8.260325870011002,
+  "abort_reason": null,
+  "parent_authorization": "\u7f16\u8bd1\u9636\u6bb5\u5b8c\u6210\uff1b\u5019\u9009\u51bb\u7ed3\u4ecd\u4e3a\u539f958a7be7\u5e93\u53ca\u539fmanifest\uff1b\u7236\u6388\u6743\u53ea\u8865\u539fraw\u7f3a\u59317slots\uff0c\u671f\u95f4\u4e0d\u7f16\u8bd1\u4e0d\u6539\u751f\u4ea7\uff0c\u539f172attempts\u548c83rejects\u4e0d\u53ef\u8986\u76d6"
+}

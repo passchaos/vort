@@ -1,0 +1,75 @@
+{
+  "verified": true,
+  "groups": {
+    "all": {
+      "geomean": 2.782573505484254,
+      "bootstrap_95_ci": [
+        2.7733771037680524,
+        2.791548081233415
+      ],
+      "candidate_reference_geomean": 0.1931771280314771
+    },
+    "primary": {
+      "geomean": 4.3101959092294315,
+      "bootstrap_95_ci": [
+        4.286536141363848,
+        4.334068525316634
+      ],
+      "candidate_reference_geomean": 0.25487388235303143
+    },
+    "controls": {
+      "geomean": 2.404897240716,
+      "bootstrap_95_ci": [
+        2.395300645411306,
+        2.4144982376645503
+      ],
+      "candidate_reference_geomean": 0.1761296594425076
+    }
+  },
+  "complete": true,
+  "screen_gate_passed": true,
+  "attempts": 180,
+  "qualified_triplets": 96,
+  "measured_frames": 1728,
+  "retained_rejected_attempts": 84,
+  "supplement_receipt": {
+    "filled_slots": [
+      [
+        5,
+        0
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        9,
+        0
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "remaining_slots": [],
+    "attempts": 8,
+    "qualified_triplets": 7,
+    "retained_rejected_attempts": 1,
+    "original_raw_unchanged": true,
+    "original_partial_summary_unchanged": true,
+    "complete_after_two_acquisitions": true
+  },
+  "original_raw_and_partial_summary_unchanged": true
+}
