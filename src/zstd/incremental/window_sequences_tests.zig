@@ -200,7 +200,8 @@ test "Zstd free-space sequences match the length-directed executor" {
                 section,
                 free[0..][0 .. produced + 8],
                 scratch_literals[0..],
-                case.prefix,
+                @constCast(case.prefix),
+                0,
                 case.sequences,
                 &free_cursor,
                 decodeLiterals,
@@ -222,7 +223,7 @@ test "Zstd free-space sequences decline instead of writing past the free region"
     var cursor = Cursor{ .remaining = sequences.len };
     try testing.expectEqual(
         @as(?usize, null),
-        try kernel.executeIntoFreeSpace("xy", section, storage[0..12], literals[0..], "", sequences, &cursor, decodeLiterals, next),
+        try kernel.executeIntoFreeSpace("xy", section, storage[0..12], literals[0..], "", 0, sequences, &cursor, decodeLiterals, next),
     );
     try testing.expect(std.mem.allEqual(u8, storage[12..], 0x22));
     // A literal buffer smaller than the section's regenerated size is also a decline.
@@ -231,13 +232,13 @@ test "Zstd free-space sequences decline instead of writing past the free region"
     const unused = [_]Sequence{.{ .literal_len = 0, .match_len = 0, .match_offset = 1 }};
     try testing.expectEqual(
         @as(?usize, null),
-        try kernel.executeIntoFreeSpace("xy", section, storage[0..12], short_literals[0..], "", &unused, &c2, decodeLiterals, next),
+        try kernel.executeIntoFreeSpace("xy", section, storage[0..12], short_literals[0..], "", 0, &unused, &c2, decodeLiterals, next),
     );
     // Zero-length blocks are valid and report zero bytes.
     const empty = Section{ .kind = .raw, .literal_payload_offset = 0, .regenerated_size = 0 };
     var c3 = Cursor{ .remaining = 0 };
     try testing.expectEqual(
         @as(?usize, 0),
-        try kernel.executeIntoFreeSpace("", empty, storage[0..12], literals[0..], "", &unused, &c3, decodeLiterals, next),
+        try kernel.executeIntoFreeSpace("", empty, storage[0..12], literals[0..], "", 0, &unused, &c3, decodeLiterals, next),
     );
 }

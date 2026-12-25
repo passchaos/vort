@@ -69,7 +69,8 @@ pub fn executeIntoFreeSpace(
     section: anytype,
     output: []u8,
     literals: []u8,
-    earlier: []const u8,
+    history: []u8,
+    history_oldest: usize,
     tables: anytype,
     cursor: anytype,
     comptime decode_huffman: anytype,
@@ -109,7 +110,11 @@ pub fn executeIntoFreeSpace(
             match_copy.append(output, &written, written - sequence.match_offset, sequence.match_len);
         } else {
             @branchHint(.unlikely);
-            if (!copyFromEarlier(earlier, output, &written, sequence.match_offset, sequence.match_len)) return null;
+            const seeded = if (history_oldest == 0)
+                copyFromEarlier(history, output, &written, sequence.match_offset, sequence.match_len)
+            else
+                copyFromRing(history, history_oldest, output, &written, sequence.match_offset, sequence.match_len);
+            if (!seeded) return null;
         }
     }
     const tail = literal_bytes.len - used;
@@ -117,6 +122,29 @@ pub fn executeIntoFreeSpace(
     @memcpy(output[written..][0..tail], literal_bytes[used..]);
     written += tail;
     return written;
+}
+
+/// A match whose source starts in the live window while that window is held as
+/// a ring: the seed may come from either physical span.
+fn copyFromRing(history: []u8, oldest: usize, output: []u8, written: *usize, distance: usize, length: usize) bool {
+    if (oldest >= history.len) return false;
+    const current = written.*;
+    const available = history.len + current;
+    if (distance == 0 or distance > available) return false;
+    const back = distance - current;
+    if (back > history.len) return false;
+    const ring_pos = (history.len + oldest - (back % history.len)) % history.len;
+    var left = @min(length, back);
+    var at = ring_pos;
+    while (left != 0) {
+        output[written.*] = history[at];
+        written.* += 1;
+        at = if (at + 1 == history.len) 0 else at + 1;
+        left -= 1;
+    }
+    const remaining = length - @min(length, back);
+    if (remaining != 0) match_copy.append(output, written, written.* - distance, remaining);
+    return true;
 }
 
 // A match starts before the contiguous prefix. Copy exactly the portion in
