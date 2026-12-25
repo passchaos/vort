@@ -150,3 +150,94 @@ test "Zstd window sequences span external history and overlap their own match" {
         }
     }
 }
+
+// The free-space executor must produce exactly what the length-directed one
+// produces, because a speculative generation is only useful if its bytes are
+// identical to the checked path's.
+test "Zstd free-space sequences match the length-directed executor" {
+    const FreeCase = struct { prefix: []const u8, literals: []const u8, sequences: []const Sequence };
+    const cases = [_]FreeCase{
+        .{ .prefix = "", .literals = "all literals", .sequences = &.{} },
+        .{ .prefix = "aB", .literals = "", .sequences = &.{.{ .literal_len = 0, .match_len = 97, .match_offset = 1 }} },
+        .{ .prefix = "abcd", .literals = "klmnopQRtail", .sequences = &.{
+            .{ .literal_len = 0, .match_len = 11, .match_offset = 4 }, .{ .literal_len = 4, .match_len = 31, .match_offset = 7 },
+        } },
+        .{ .prefix = "", .literals = "123456789abcdefghijkTAIL", .sequences = &.{
+            .{ .literal_len = 9, .match_len = 3, .match_offset = 8 }, .{ .literal_len = 11, .match_len = 3, .match_offset = 15 },
+        } },
+        .{ .prefix = "prefix", .literals = "raw", .sequences = &.{.{ .literal_len = 3, .match_len = 19, .match_offset = 9 }} },
+    };
+    for (cases) |case| {
+        for ([_]Kind{ .raw, .rle, .compressed, .treeless }) |kind| {
+            var encoded: [66]u8 = @splat(0xeb);
+            var literal_storage: [32]u8 = undefined;
+            const literals = literal_storage[0..case.literals.len];
+            for (literals, case.literals, 0..) |*dst, byte, i| {
+                dst.* = if (kind == .rle) 0x37 else byte;
+                encoded[2 + i] = if (kind == .compressed or kind == .treeless) dst.* ^ 0xa5 else dst.*;
+            }
+            const input_len = if (kind == .rle) @min(1, literals.len) else literals.len;
+            var produced: usize = literals.len;
+            for (case.sequences) |s| produced += s.match_len;
+            const section = Section{ .kind = kind, .literal_payload_offset = 2, .regenerated_size = literals.len };
+            const input = encoded[0 .. 2 + input_len];
+
+            // Length-directed path: output already holds the history prefix.
+            var expected: [192]u8 = @splat(0xd5);
+            var actual = expected;
+            const dest = actual[0..][0 .. case.prefix.len + produced];
+            @memcpy(dest[0..case.prefix.len], case.prefix);
+            reference(expected[0..dest.len], case.prefix, literals, case.sequences);
+            var cursor = Cursor{ .remaining = case.sequences.len };
+            try testing.expect(try kernel.execute(input, section, dest, case.prefix.len, &.{}, case.sequences, &cursor, decodeLiterals, next));
+
+            // Free-space path: history lives before the generated region.
+            var scratch_literals: [32]u8 = @splat(0x77);
+            var free: [192]u8 = @splat(0xd5);
+            var free_cursor = Cursor{ .remaining = case.sequences.len };
+            const written = try kernel.executeIntoFreeSpace(
+                input,
+                section,
+                free[0..][0 .. produced + 8],
+                scratch_literals[0..],
+                case.prefix,
+                case.sequences,
+                &free_cursor,
+                decodeLiterals,
+                next,
+            );
+            try testing.expectEqual(@as(?usize, produced), written);
+            try testing.expectEqual(@as(usize, 0), free_cursor.remaining);
+            try testing.expectEqualSlices(u8, expected[case.prefix.len..][0..produced], free[0..produced]);
+            try testing.expect(std.mem.allEqual(u8, free[produced..], 0xd5));
+        }
+    }
+}
+
+test "Zstd free-space sequences decline instead of writing past the free region" {
+    const section = Section{ .kind = .raw, .literal_payload_offset = 0, .regenerated_size = 2 };
+    const sequences: []const Sequence = &.{.{ .literal_len = 1, .match_len = 40, .match_offset = 1 }};
+    var literals: [8]u8 = @splat(0x11);
+    var storage: [32]u8 = @splat(0x22);
+    var cursor = Cursor{ .remaining = sequences.len };
+    try testing.expectEqual(
+        @as(?usize, null),
+        try kernel.executeIntoFreeSpace("xy", section, storage[0..12], literals[0..], "", sequences, &cursor, decodeLiterals, next),
+    );
+    try testing.expect(std.mem.allEqual(u8, storage[12..], 0x22));
+    // A literal buffer smaller than the section's regenerated size is also a decline.
+    var short_literals: [1]u8 = undefined;
+    var c2 = Cursor{ .remaining = 0 };
+    const unused = [_]Sequence{.{ .literal_len = 0, .match_len = 0, .match_offset = 1 }};
+    try testing.expectEqual(
+        @as(?usize, null),
+        try kernel.executeIntoFreeSpace("xy", section, storage[0..12], short_literals[0..], "", &unused, &c2, decodeLiterals, next),
+    );
+    // Zero-length blocks are valid and report zero bytes.
+    const empty = Section{ .kind = .raw, .literal_payload_offset = 0, .regenerated_size = 0 };
+    var c3 = Cursor{ .remaining = 0 };
+    try testing.expectEqual(
+        @as(?usize, 0),
+        try kernel.executeIntoFreeSpace("", empty, storage[0..12], literals[0..], "", &unused, &c3, decodeLiterals, next),
+    );
+}

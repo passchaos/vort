@@ -56,6 +56,69 @@ pub fn execute(
     return true;
 }
 
+/// Generate a whole sequence block into free space when its decoded length is
+/// not known in advance, which is the case when a speculative generation may
+/// not first run the block preflight. Literals are decoded once into `literals`
+/// (at least `section.regenerated_size` bytes, disjoint from `output`), matches
+/// expand inside `output` or seed from `earlier`, and the loop ends when the
+/// sequence cursor is exhausted rather than at a pre-computed length. Returns
+/// the bytes written, or null when the block does not fit or is malformed, so a
+/// caller can discard the region and re-run its checked path unchanged.
+pub fn executeIntoFreeSpace(
+    block: []const u8,
+    section: anytype,
+    output: []u8,
+    literals: []u8,
+    earlier: []const u8,
+    tables: anytype,
+    cursor: anytype,
+    comptime decode_huffman: anytype,
+    comptime next_sequence: anytype,
+) !?usize {
+    if (section.regenerated_size > literals.len) return null;
+    const literal_bytes = literals[0..section.regenerated_size];
+    switch (section.kind) {
+        .raw => {
+            if (section.literal_payload_offset > block.len or
+                block.len - section.literal_payload_offset < literal_bytes.len) return null;
+            @memcpy(literal_bytes, block[section.literal_payload_offset..][0..literal_bytes.len]);
+        },
+        .rle => {
+            // An empty RLE run has no payload byte at all.
+            if (literal_bytes.len != 0) {
+                if (section.literal_payload_offset >= block.len) return null;
+                @memset(literal_bytes, block[section.literal_payload_offset]);
+            }
+        },
+        .compressed, .treeless => try decode_huffman(block, section, literal_bytes),
+    }
+    var used: usize = 0;
+    var written: usize = 0;
+    while (cursor.remaining != 0) {
+        const sequence = try @call(.always_inline, next_sequence, .{ tables, cursor });
+        if (sequence.literal_len > literal_bytes.len - used) return null;
+        if (sequence.literal_len > output.len - written) return null;
+        if (sequence.literal_len != 0) {
+            @memcpy(output[written..][0..sequence.literal_len], literal_bytes[used..][0..sequence.literal_len]);
+            written += sequence.literal_len;
+            used += sequence.literal_len;
+        }
+        if (sequence.match_offset == 0) return null;
+        if (sequence.match_len > output.len - written) return null;
+        if (sequence.match_offset <= written) {
+            match_copy.append(output, &written, written - sequence.match_offset, sequence.match_len);
+        } else {
+            @branchHint(.unlikely);
+            if (!copyFromEarlier(earlier, output, &written, sequence.match_offset, sequence.match_len)) return null;
+        }
+    }
+    const tail = literal_bytes.len - used;
+    if (tail > output.len - written) return null;
+    @memcpy(output[written..][0..tail], literal_bytes[used..]);
+    written += tail;
+    return written;
+}
+
 // A match starts before the contiguous prefix. Copy exactly the portion in
 // the older span, then let the normal LZ expansion consume the prefix.
 noinline fn copyFromEarlier(earlier: []const u8, output: []u8, written: *usize, distance: usize, length: usize) bool {
