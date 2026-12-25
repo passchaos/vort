@@ -79,8 +79,22 @@ exemption covers only row 5 of this epoch.
 roots at ReleaseFast: **1652 passed, 2 failed**, both failures being the
 `checksum` CRC-32/CRC-32C "runtime dispatch reaches the linked object" tests that
 require the separately linked checksum object and fail identically without this
-change. Cross-ISA window executions and the public/WASM matrix were not re-run for
-this candidate; they remain required before a broader claim.
+change. Cross-ISA window executions and the public/WASM matrix were attempted for this
+candidate and could **not** be executed on this host, so they remain open:
+
+- `zig build check-wasm`: 224/226 steps succeeded; the single failure is
+  `tools/br/deferred_preferred_wasm_gate.js` aborting under the system
+  `node` v12.22.9, which cannot resolve `node:`-prefixed core modules. It never
+  reaches Vort code.
+- The zstd WASM gates (`test-br-zstd-window-wasm`,
+  `test-zstd-prefix-lifecycle-wasm`) fail the same way under v12, and under the
+  available Node v26.10.0 they fail with `wasi.start() has not been called`,
+  because those gate scripts target the older Node WASI API.
+- No AArch64 or i386 execution is possible here: no QEMU binary is installed and
+  the build exposes no cross-ISA execution step.
+
+These are environment gaps, not passing gates, and no cross-ISA claim follows
+from this record.
 
 ## Remaining work
 
