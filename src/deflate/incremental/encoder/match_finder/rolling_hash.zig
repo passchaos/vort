@@ -190,7 +190,7 @@ pub const Matcher = struct {
                 try appendToken(tokens, allocator, .{ .literal = block[pos] });
                 stats.literals += 1;
                 self.dynamic_stats.recordLiteral(block[pos]);
-                self.insertBlockPosition(history, block, pos, anchor_len);
+                self.insertSearchedPosition(block, pos, anchor_len, best);
                 pos += 1;
                 continue;
             }
@@ -200,7 +200,7 @@ pub const Matcher = struct {
                 // Insert before the one-byte probe so distance-1 matches are
                 // available at the next position, matching the existing lazy
                 // planner's ordering and deterministic tie behavior.
-                self.insertBlockPosition(history, block, pos, anchor_len);
+                self.insertSearchedPosition(block, pos, anchor_len, best);
                 current_inserted = true;
                 const next = self.findBest(history, block, pos + 1, options, anchor_len, minimum, maximum_match, max_walks);
                 if (next.length >= best.length + options.lazy_min_gain and
@@ -224,7 +224,7 @@ pub const Matcher = struct {
             self.dynamic_stats.recordMatch(.{ .length = @intCast(best.length), .distance = @intCast(best.distance) });
             const end = @min(block.len, pos + best.length);
             if (lazy) {
-                if (!current_inserted) self.insertBlockPosition(history, block, pos, anchor_len);
+                if (!current_inserted) self.insertSearchedPosition(block, pos, anchor_len, best);
                 // Dense insertion keeps the nearest same-anchor candidate
                 // available after long matches. Sparse tails drift distances
                 // to multiples of the match length on periodic input, which
@@ -236,7 +236,7 @@ pub const Matcher = struct {
                     self.insertBlockPosition(history, block, insert_pos, anchor_len);
                 pos = end;
             } else {
-                self.insertBlockPosition(history, block, pos, anchor_len);
+                self.insertSearchedPosition(block, pos, anchor_len, best);
                 // Fast and lazy parsing both keep a sparse tail for long
                 // matches; lazy additionally inserts before its one-byte probe.
                 const tail_start = if (end > pos + 4) end - 4 else pos + 1;
@@ -278,7 +278,10 @@ pub const Matcher = struct {
             self.insertAbsolute(history, block, block_end, absolute, anchor_len);
     }
 
-    const Candidate = struct { length: usize = 0, distance: usize = 0 };
+    /// One search result. `hash` is the anchor bucket the current position was
+    /// hashed into, so the caller inserts the position it just searched without
+    /// hashing it a second time.
+    const Candidate = struct { length: usize = 0, distance: usize = 0, hash: usize = 0 };
 
     inline fn findBest(
         self: *const Matcher,
@@ -292,11 +295,12 @@ pub const Matcher = struct {
         max_walks: usize,
     ) Candidate {
         if (block.len - pos < anchor_len) return .{};
-        // plan validated the complete block range before mutating the index.
-        const current = count.addLocal(self.absolute_position, pos) catch unreachable;
+        // plan validated the complete block range before mutating the index, so
+        // the logical position cannot overflow here.
+        const current = self.absolute_position + pos;
         const history_start = self.absolute_position - count.fromLocal(history.len);
         const h = hash.block(block, pos, anchor_len);
-        var best: Candidate = .{};
+        var best: Candidate = .{ .hash = h };
         const maximum = @min(maximum_match, block.len - pos);
         if (self.recent_distance != 0 and self.recent_distance <= options.window_len and
             current > count.fromLocal(self.recent_distance))
@@ -305,7 +309,7 @@ pub const Matcher = struct {
             if (hint_candidate >= history_start) {
                 const hint_length = matchLength(history, block, self.absolute_position, hint_candidate, pos, maximum);
                 if (hint_length >= minimum and hint_length > best.length)
-                    best = .{ .length = hint_length, .distance = self.recent_distance };
+                    best = .{ .length = hint_length, .distance = self.recent_distance, .hash = h };
             }
         }
         // A hint that already reaches the maximum cannot be improved; skip the
@@ -329,7 +333,7 @@ pub const Matcher = struct {
                 checked += 1;
                 const length = matchLength(history, block, self.absolute_position, candidate, pos, maximum);
                 if (length > best.length) {
-                    best = .{ .length = length, .distance = distance };
+                    best = .{ .length = length, .distance = distance, .hash = h };
                     if (length >= options.nice_len or length == maximum) break;
                 }
             }
@@ -348,7 +352,16 @@ pub const Matcher = struct {
     fn insertBlockPosition(self: *Matcher, history: []const u8, block: []const u8, pos: usize, anchor_len: usize) void {
         _ = history;
         if (block.len - pos < anchor_len) return;
-        self.insertKnown(count.addLocal(self.absolute_position, pos) catch unreachable, hash.block(block, pos, anchor_len));
+        self.insertKnown(self.absolute_position + pos, hash.block(block, pos, anchor_len));
+    }
+
+    /// Insert the position whose bucket the current search already computed.
+    fn insertSearchedPosition(self: *Matcher, block: []const u8, pos: usize, anchor_len: usize, candidate: Candidate) void {
+        if (block.len - pos < anchor_len) return;
+        // `findBest` only skips the hash when the position has no full anchor,
+        // which is the same condition that returns here.
+        std.debug.assert(candidate.hash == hash.block(block, pos, anchor_len));
+        self.insertKnown(self.absolute_position + pos, candidate.hash);
     }
 
     fn insertAbsolute(self: *Matcher, history: []const u8, block: []const u8, block_end: Count, absolute: Count, anchor_len: usize) void {

@@ -16,6 +16,7 @@ const semantic_borrow_tests = @import("tests/step_borrows/semantic.zig");
 const sync_recovery_tests = @import("tests/sync_recovery.zig");
 const size_preflight_tests = @import("tests/size_preflight.zig");
 const wrapper_continuation_tests = @import("tests/wrapper_continuation.zig");
+const ladder_contract_tests = @import("tests/ladder_contracts.zig");
 const zlib_dictionary_tests = @import("decoder/zlib_dictionary_tests.zig");
 const dictionary_borrow_tests = @import("tests/dictionary_borrows.zig");
 
@@ -50,6 +51,7 @@ test {
     _ = @import("tests/sync_point.zig");
     _ = size_preflight_tests;
     _ = wrapper_continuation_tests;
+    _ = ladder_contract_tests;
     _ = zlib_dictionary_tests;
     _ = @import("../zlib/prepared_dictionary_tests.zig");
     _ = @import("../zlib/prepared_dictionary_set_tests.zig");

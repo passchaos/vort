@@ -7889,6 +7889,25 @@ pub fn build(b: *std.Build) void {
     const level_report_dashboard_step = b.step("run-level-report-dashboard", "Write compression level parser diagnostics dashboard to zig-out");
     level_report_dashboard_step.dependOn(&run_level_report_dashboard.step);
 
+    const deflate_ladder_bench_exe = b.addExecutable(.{
+        .name = "vort-deflate-ladder-bench",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/deflate_ladder_bench/bench.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{
+                .{ .name = "vort", .module = vort_mod },
+            },
+        }),
+    });
+    const run_deflate_ladder_bench = b.addRunArtifact(deflate_ladder_bench_exe);
+    if (b.args) |args| run_deflate_ladder_bench.addArgs(args);
+    const deflate_ladder_bench_step = b.step("run-deflate-ladder-bench", "Report zlib level ladder bytes, digests, timings and repeat determinism");
+    deflate_ladder_bench_step.dependOn(&run_deflate_ladder_bench.step);
+    const install_deflate_ladder_bench = b.addInstallArtifact(deflate_ladder_bench_exe, .{});
+    b.step("install-deflate-ladder-bench", "Install the deflate level ladder harness to zig-out/bin")
+        .dependOn(&install_deflate_ladder_bench.step);
+
     const huffman_length_report_exe = b.addExecutable(.{
         .name = "vort-huffman-length-report",
         .root_module = b.createModule(.{

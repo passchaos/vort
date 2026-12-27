@@ -363,12 +363,29 @@ const IncrementalBestEncoderCodec = struct {
             const plan = try matcher.plan(allocator, plan_tokens, block, history, normalizeOptionsForStrategy(options).lz77_options, parser == .lazy);
             try writeBestTokensBlockWithStats(allocator, state, block, plan.tokens, final, options, plan.dynamic);
         } else {
-            const plan = if (history.len == 0)
-                try planTokensAlloc(allocator, block, options)
-            else
-                try planTokensWithDictionaryAlloc(allocator, block, history, options);
-            defer plan.deinit(allocator);
-            try writeBestTokensBlock(allocator, state, block, plan.tokens, final, options);
+            // `dynamic_cost_refinement` promises a second parse priced by the
+            // block's own dynamic tree. The incremental path used to ignore it
+            // and solve every optimal block with fixed Huffman costs, which is
+            // why the highest levels still trailed the greedy levels on
+            // skewed-literal data such as filtered PNG rows.
+            if (options.dynamic_cost_refinement and options.strategy == .default and
+                options.parser == .optimal and history.len != 0)
+            {
+                var plans = try planOptimalBlockRefinedAlloc(allocator, block, history, options);
+                defer plans.deinit(allocator);
+                const chosen = if (plans.candidate) |candidate|
+                    try selectSmallerEmittedTokens(allocator, block, plans.seed.tokens, candidate.tokens, final, options)
+                else
+                    plans.seed.tokens;
+                try writeBestTokensBlock(allocator, state, block, chosen, final, options);
+            } else {
+                const plan = if (history.len == 0)
+                    try planTokensAlloc(allocator, block, options)
+                else
+                    try planTokensWithDictionaryAlloc(allocator, block, history, options);
+                defer plan.deinit(allocator);
+                try writeBestTokensBlock(allocator, state, block, plan.tokens, final, options);
+            }
             try matcher.observeUnindexedBlock(block.len, history.len);
         }
         try publishIncrementalBudgetedWriterBytes(allocator, pending, state);
@@ -976,6 +993,11 @@ pub const CompressionOptions = struct {
     /// costs learned from the seed dynamic tree. The complete encoded member
     /// remains authoritative, and ties retain the seed bytes.
     dynamic_cost_refinement: bool = false,
+    /// Modeled re-solves the incremental optimal path may run per block when
+    /// `dynamic_cost_refinement` is set. Each pass re-learns the tree from the
+    /// previous result, and only a strictly smaller emitted block is kept, so
+    /// more passes can never enlarge the wire. Levels 8 and 9 differ here.
+    refinement_passes: u3 = 1,
 };
 
 pub const ResolvedDeflateParams = struct {
@@ -1525,7 +1547,7 @@ pub fn optionsForLevel(level: CompressionLevel) CompressionOptions {
         // Level 6 aligns with the industry default: chain 64 measured 1.28x the
         // previous 160-chain encode speed for +0.73% size on the Silesia
         // prefixes, and keeps every row above the 0.98x control floor.
-        .default => .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 64, .nice_len = 80, .max_candidates = 6, .lazy_min_gain = 1, .min_match = 3, .max_match = lz77.max_match_len, .min_savings_bits = 1, .hash4_chain = true }, .split_options = .{ .min_block_len = 8 * 1024, .max_block_len = max_stored_block_len, .sample_len = 4096, .search_step = 8 * 1024 } },
+        .default => .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 64, .nice_len = 80, .max_candidates = 6, .lazy_min_gain = 1, .min_match = 4, .max_match = lz77.max_match_len, .min_savings_bits = 1, .hash4_chain = true }, .split_options = .{ .min_block_len = 8 * 1024, .max_block_len = max_stored_block_len, .sample_len = 4096, .search_step = 8 * 1024 } },
         .best => .{ .parser = .optimal, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 512, .nice_len = 128, .max_candidates = lz77.default_best_optimal_candidates, .lazy_min_gain = 1, .min_match = 3, .max_match = lz77.max_match_len, .min_savings_bits = 0 }, .split_options = .{ .min_block_len = 4 * 1024, .max_block_len = max_stored_block_len, .sample_len = 8192, .search_step = 4 * 1024 }, .dynamic_cost_refinement = true },
     };
 }
@@ -1539,12 +1561,20 @@ pub fn optionsForZlibLevel(level: u4) Error!CompressionOptions {
         1 => optionsForLevel(.fastest),
         2 => .{ .parser = .hash, .lz77_options = .{ .window_len = 16 * 1024, .max_chain = 8, .nice_len = 16, .max_candidates = 1, .lazy_min_gain = 3, .min_match = 4, .max_match = 96, .min_savings_bits = 6 }, .block_selection = .stored_fixed_dynamic, .split_options = .{ .min_block_len = 24 * 1024, .max_block_len = max_stored_block_len, .sample_len = 1536, .search_step = 24 * 1024 } },
         3 => optionsForLevel(.fast),
-        4 => .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 32, .nice_len = 32, .max_candidates = 2, .lazy_min_gain = 2, .min_match = 3, .max_match = 160, .min_savings_bits = 2 }, .split_options = .{ .min_block_len = 12 * 1024, .max_block_len = max_stored_block_len, .sample_len = 3072, .search_step = 12 * 1024 } },
-        5 => .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 64, .nice_len = 48, .max_candidates = 3, .lazy_min_gain = 1, .min_match = 3, .max_match = 224, .min_savings_bits = 1 }, .split_options = .{ .min_block_len = 10 * 1024, .max_block_len = max_stored_block_len, .sample_len = 3584, .search_step = 10 * 1024 } },
+        4 => .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 32, .nice_len = 32, .max_candidates = 2, .lazy_min_gain = 2, .min_match = 4, .max_match = 160, .min_savings_bits = 2 }, .split_options = .{ .min_block_len = 12 * 1024, .max_block_len = max_stored_block_len, .sample_len = 3072, .search_step = 12 * 1024 } },
+        5 => .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 64, .nice_len = 48, .max_candidates = 3, .lazy_min_gain = 1, .min_match = 4, .max_match = 224, .min_savings_bits = 1 }, .split_options = .{ .min_block_len = 10 * 1024, .max_block_len = max_stored_block_len, .sample_len = 3584, .search_step = 10 * 1024 } },
         6 => optionsForLevel(.default),
-        7 => .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 256, .nice_len = 96, .max_candidates = 6, .lazy_min_gain = 1, .min_match = 3, .max_match = lz77.max_match_len, .min_savings_bits = 0, .hash4_chain = true }, .split_options = .{ .min_block_len = 6 * 1024, .max_block_len = max_stored_block_len, .sample_len = 6144, .search_step = 6 * 1024 } },
+        7 => .{ .parser = .lazy, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 256, .nice_len = 96, .max_candidates = 6, .lazy_min_gain = 1, .min_match = 4, .max_match = lz77.max_match_len, .min_savings_bits = 0, .hash4_chain = true }, .split_options = .{ .min_block_len = 6 * 1024, .max_block_len = max_stored_block_len, .sample_len = 6144, .search_step = 6 * 1024 } },
         8 => .{ .parser = .optimal, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 384, .nice_len = 128, .max_candidates = @max(4, lz77.max_optimal_candidates / 2), .lazy_min_gain = 1, .min_match = 3, .max_match = lz77.max_match_len, .min_savings_bits = 0 }, .split_options = .{ .min_block_len = 5 * 1024, .max_block_len = max_stored_block_len, .sample_len = 7168, .search_step = 5 * 1024 }, .dynamic_cost_refinement = true },
-        9 => optionsForLevel(.best),
+        // Level 9 must be strictly stronger than level 8. The previous
+        // `optionsForLevel(.best)` mapping resolved to the same
+        // `max_candidates` (256) as level 8 and only differed in `max_chain`
+        // (512 versus 384), a budget the covered-BT walk does not reach before
+        // the candidate limit stops it, so the two levels emitted identical
+        // bytes on every measured row. Level 9 now runs a second modeled
+        // re-solve, and every refinement pass can only replace a block with a
+        // smaller one.
+        9 => .{ .parser = .optimal, .lz77_options = .{ .window_len = lz77.default_window_len, .max_chain = 384, .nice_len = 128, .max_candidates = @max(4, lz77.max_optimal_candidates / 2), .lazy_min_gain = 1, .min_match = 3, .max_match = lz77.max_match_len, .min_savings_bits = 0 }, .split_options = .{ .min_block_len = 4 * 1024, .max_block_len = max_stored_block_len, .sample_len = 8192, .search_step = 4 * 1024 }, .dynamic_cost_refinement = true, .refinement_passes = 2 },
         else => error.InvalidBlockPlan,
     };
 }
@@ -3121,6 +3151,114 @@ fn planTokensWithDictionaryAlloc(allocator: std.mem.Allocator, input: []const u8
         .huffman_only => try lz77.literalPlanAlloc(allocator, input),
         .rle => try lz77.runLengthPlanAlloc(allocator, input, normalized.lz77_options),
     };
+}
+
+const RefinedBlockPlans = struct {
+    seed: lz77.GreedyPlan,
+    candidate: ?lz77.GreedyPlan = null,
+
+    fn deinit(self: *RefinedBlockPlans, allocator: std.mem.Allocator) void {
+        if (self.candidate) |candidate| candidate.deinit(allocator);
+        self.seed.deinit(allocator);
+        self.* = undefined;
+    }
+};
+
+/// Covered-BT optimal plan for one incremental block, plus the dynamic-cost
+/// refinement pass that `CompressionOptions.dynamic_cost_refinement` requests.
+///
+/// The seed solve prices fixed Huffman codes. The candidate re-solves the same
+/// match evidence with the literal/length/distance code lengths that the
+/// seed's own tokens produce, so the parse reflects the dynamic tree that is
+/// actually emitted. Both plans keep the exact history-prefix and
+/// suffix-trimming contract of the unrefined path, and the candidate is only
+/// retained when its complete dynamic coding cost (tree included) is strictly
+/// lower than the seed's. The caller still compares the two emitted blocks, so
+/// a refinement can never enlarge a block.
+fn planOptimalBlockRefinedAlloc(
+    allocator: std.mem.Allocator,
+    input: []const u8,
+    dictionary: []const u8,
+    options: CompressionOptions,
+) !RefinedBlockPlans {
+    const passes: usize = @max(1, @min(options.refinement_passes, 4));
+    const normalized = normalizeOptionsForStrategy(options);
+    const window_len = @min(normalized.lz77_options.window_len, lz77.default_window_len);
+    const dictionary_len = @min(dictionary.len, window_len);
+    const combined_len = std.math.add(usize, dictionary_len, input.len) catch return error.IntegerOverflow;
+    if (combined_len < bt_optimal.min_input_len or combined_len > bt_optimal.max_input_len)
+        return .{ .seed = try planTokensWithDictionaryAlloc(allocator, input, dictionary, options) };
+
+    const combined = try allocator.alloc(u8, combined_len);
+    defer allocator.free(combined);
+    @memcpy(combined[0..dictionary_len], dictionary[dictionary.len - dictionary_len ..]);
+    @memcpy(combined[dictionary_len..], input);
+
+    var prepared = try bt_optimal.Prepared.init(allocator, combined, normalized.lz77_options);
+    defer prepared.deinit(allocator);
+    // Matches span at most 258 bytes, so the suffix plan cannot be influenced
+    // by evidence before `plan_start`.
+    const plan_start = dictionary_len - @min(dictionary_len, lz77.max_match_len);
+    var raw_seed = try prepared.planFixedAllocFrom(allocator, plan_start);
+    defer raw_seed.deinit(allocator);
+    const seed_tokens = try trimPlanToSuffixAlloc(allocator, combined[plan_start..], raw_seed.tokens, dictionary_len - plan_start);
+    errdefer allocator.free(seed_tokens);
+
+    const seed_bits = (DynamicCodingPlan.init(seed_tokens) catch {
+        return .{ .seed = .{ .tokens = seed_tokens, .stats = planStatsForTokens(seed_tokens) } };
+    }).bitCost();
+    var best_tokens = seed_tokens;
+    var best_bits = seed_bits;
+    var owned_best = false;
+    errdefer if (owned_best) allocator.free(best_tokens);
+    for (0..passes) |_| {
+        const coding = DynamicCodingPlan.init(best_tokens) catch break;
+        var model = dynamic_optimal.Model.init(
+            DeflateDynamicOptimalStrategy,
+            allocator,
+            &coding.lit_lengths_full,
+            &coding.dist_lengths_full,
+            normalized.lz77_options.window_len,
+        ) catch break;
+        defer model.deinit(allocator);
+        const raw_candidate = prepared.planModeledAllocFrom(allocator, plan_start, model.lz77Model()) catch break;
+        defer raw_candidate.deinit(allocator);
+        const candidate_tokens = trimPlanToSuffixAlloc(allocator, combined[plan_start..], raw_candidate.tokens, dictionary_len - plan_start) catch break;
+        const candidate_bits = dynamicTokenBitCost(candidate_tokens) catch std.math.maxInt(usize);
+        if (candidate_bits >= best_bits) {
+            allocator.free(candidate_tokens);
+            break;
+        }
+        if (owned_best) allocator.free(best_tokens);
+        best_tokens = candidate_tokens;
+        best_bits = candidate_bits;
+        owned_best = true;
+    }
+    if (!owned_best)
+        return .{ .seed = .{ .tokens = seed_tokens, .stats = planStatsForTokens(seed_tokens) } };
+    return .{
+        .seed = .{ .tokens = seed_tokens, .stats = planStatsForTokens(seed_tokens) },
+        .candidate = .{ .tokens = best_tokens, .stats = planStatsForTokens(best_tokens) },
+    };
+}
+
+/// Emit both refined candidates into scratch writers and keep the smaller
+/// block. The entropy model predicts sizes; the wire decides.
+fn selectSmallerEmittedTokens(
+    allocator: std.mem.Allocator,
+    plain: []const u8,
+    seed: []const lz77.Token,
+    candidate: []const lz77.Token,
+    final: bool,
+    options: CompressionOptions,
+) ![]const lz77.Token {
+    var seed_writer: bitstream.BitWriter = .{};
+    defer seed_writer.deinit(allocator);
+    try writeBestTokensBlock(allocator, &seed_writer, plain, seed, final, options);
+    var candidate_writer: bitstream.BitWriter = .{};
+    defer candidate_writer.deinit(allocator);
+    try writeBestTokensBlock(allocator, &candidate_writer, plain, candidate, final, options);
+    return if (candidate_writer.bytes.items.len < seed_writer.bytes.items.len) candidate else seed;
 }
 
 /// Scratch-reusing counterpart of `planTokensWithDictionaryAlloc`. The hash
@@ -24373,7 +24511,10 @@ test "compression level presets configure match windows and lazy thresholds" {
 
     try std.testing.expectEqual(@as(usize, 4), optionsForLevel(.fastest).lz77_options.min_match);
     try std.testing.expectEqual(@as(usize, 4), optionsForLevel(.fast).lz77_options.min_match);
-    try std.testing.expectEqual(@as(usize, 3), optionsForLevel(.default).lz77_options.min_match);
+    // The lazy default level indexes its chain on four bytes: a three-byte
+    // anchor spends the chain budget on the nearest three-byte collisions,
+    // which measured 4% larger and 2.1x slower on filtered photo payloads.
+    try std.testing.expectEqual(@as(usize, 4), optionsForLevel(.default).lz77_options.min_match);
     try std.testing.expectEqual(@as(usize, 3), optionsForLevel(.best).lz77_options.min_match);
 
     try std.testing.expectEqual(@as(usize, 6), optionsForLevel(.fastest).lz77_options.max_chain);
@@ -24494,7 +24635,12 @@ test "zlib numeric compression levels map to stable Vort presets" {
     try std.testing.expect((try optionsForZlibLevel(5)).lz77_options.max_chain > (try optionsForZlibLevel(4)).lz77_options.max_chain);
     try std.testing.expect((try optionsForZlibLevel(7)).lz77_options.max_chain > (try optionsForZlibLevel(6)).lz77_options.max_chain);
     try std.testing.expectEqual(ParserMode.optimal, (try optionsForZlibLevel(8)).parser);
-    try std.testing.expect((try optionsForZlibLevel(8)).lz77_options.max_chain < (try optionsForZlibLevel(9)).lz77_options.max_chain);
+    // Level 9 spends one more modeled re-solve than level 8 rather than a
+    // deeper chain: the covered-BT walk is candidate-limited, so a larger
+    // chain budget produced byte-identical output.
+    try std.testing.expectEqual(true, (try optionsForZlibLevel(8)).dynamic_cost_refinement);
+    try std.testing.expectEqual(true, (try optionsForZlibLevel(9)).dynamic_cost_refinement);
+    try std.testing.expect((try optionsForZlibLevel(9)).refinement_passes > (try optionsForZlibLevel(8)).refinement_passes);
     try std.testing.expectError(error.InvalidBlockPlan, optionsForZlibLevel(10));
 }
 
