@@ -154,6 +154,25 @@ Reading:
   +41 % over level 1, because the trained tree is a PNG-*filtered*-byte table.
   The published size envelope in the gate below is therefore stated for
   filtered rows, not for arbitrary input.
+* **The rung is deliberately allowed to be smaller than level 1.** Levels 1's
+  16 KiB window and `min_savings_bits = 6` drop matches the rung keeps, so on
+  text/line-art rows the rung emits fewer bytes. This is a measured property,
+  not a monotonicity bug: do **not** "fix" it by making the rung larger — larger
+  output for the same worker would be strictly worse. The ladder's real
+  contract is time monotonicity (the rung is the fastest rung) plus the 1.16x
+  size *ceiling* on filtered PNG rows.
+* **The size envelope has no slack.** The worst measured row is
+  `la8-lohengrin-up` at **1.158x**, i.e. 0.2 % below the 1.16x cap. Any change
+  to the trained table, the hash shape, the match tail, the profitability rule
+  or the block/store decision must re-run all twelve PNG rows (three images x
+  four filters) before it is accepted; the unit test's synthetic fixture alone
+  is not sufficient evidence.
+* **The gap to fdeflate is "match search vs no match search", not an
+  implementation defect.** fdeflate 0.3.7 runs at 783...1146 MB/s on these
+  payloads because it emits literals plus distance-one zero runs and never
+  searches; the rung runs at 162...259 MB/s and its size is 0.85...1.11x of
+  fdeflate's. Anyone reading "0.17...0.24x of the reference kernel" should read
+  it as a different algorithm, not as a slow implementation.
 
 ## 5. PNG rows: size and throughput against level 1
 
@@ -181,13 +200,43 @@ The three PNG corpus rows, every filter the imx matrix uses, deflate-core only
 (2.87x...3.45x) and every row is within 1.16x of level 1's output
 (1.073...1.158). The tightest size row is `la8-lohengrin-up` at 1.158.
 
-**Stretch target (end-to-end PNG flip at >= 220 MB/s): NOT MET** except for the
-22 MB `la8-lohengrin-adaptive` row (259 MB/s). At the measured 162...202 MB/s
-the `l8-kodim02` row would land near `0.7 ms + 2.0...2.4 ms`, i.e. roughly
-0.90...1.0x of the reference's 2.49 ms instead of the 0.33x it started at. That
-is a large improvement but not a flip; the remaining gap needs either the
-fdeflate shape (no match search) or a faster pipeline, not another match
-search.
+### End-to-end PNG, measured
+
+The imx four-way harness (`imx/tools/png_l8_perf/encode_four_way.py`,
+`[base, ref, cand, ref]` per row, `--aa-control`, `--rounds 3`, CPU 0 pinned,
+`--lifecycle fresh --chunk-bytes 32768`) on the five `fastest` rows of
+`/tmp/png-l8/encode_manifest.json`:
+
+* `base` = imx `HEAD` built against vort `d4de415a5` (level 1),
+* `cand` = the same imx source with `PngCompression.fastest` mapped to the
+  ladder rung (`types.Compression.ladder_fastest` ->
+  `vort.zlibIncrementalBestLadderOptions(.fastest)` in
+  `foundation/payload.zig`; the one-line policy mapping is
+  `.fastest => .ladder_fastest` in `row_writer/options.zig`), built against
+  this tree,
+* `ref` = image-png 0.18 `png-l8-ref --compression fastest` (zlib level 1).
+
+| row | base (level 1) | cand (rung) | ref | cand/ref | base/ref | cand/base | size cand/ref |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| `l8-kodim02-up-fastest` | 6.62 ms | 2.11 ms | 2.22 ms | **1.053** | 0.336 | 3.14x | 1.043 |
+| `l8-kodim02-adaptive-fastest` | 6.69 ms | 2.14 ms | 2.35 ms | **1.097** | 0.350 | 3.13x | 1.048 |
+| `l8-lohengrin-up-fastest` | 188.8 ms | 66.0 ms | 48.8 ms | 0.739 | 0.258 | 2.86x | 1.143 |
+| `l8-lohengrin-adaptive-fastest` | 188.6 ms | 64.3 ms | 53.4 ms | 0.830 | 0.283 | 2.93x | 0.964 |
+| `la8-lohengrin-adaptive-fastest` | 287.9 ms | 85.5 ms | 102.9 ms | **1.203** | 0.357 | 3.37x | 0.926 |
+
+Three of the five measured rows now beat the image-png reference end to end
+(kodim02 x1.05/x1.10, la8-adaptive x1.20) and RSS is 1.000 of the base binary;
+the two lohengrin rows stay behind at 0.74/0.83. The rung is 2.86x...3.37x
+faster than level 1 through the complete PNG encode, and the wire size ratio to
+the reference is 0.93...1.14.
+
+The measurement also corrects the earlier estimate: imx's filter/row pipeline
+adds only ~0.08 ms on the 393 KB row (`base` end to end 6.62 ms against the
+6.63 ms core), not the ~0.7 ms inferred across sessions. **The flip expectation
+therefore holds only for the three measured flipping rows**; the lohengrin rows
+(11 MB, reference 229 MB/s end to end) need >= 229 MB/s from the core and the
+rung delivers 162...170 MB/s there. Do not quote the flip as a promise for the
+lohengrin rows.
 
 Peak process RSS on the 22 MB `la8-lohengrin-adaptive` payload
 (`/usr/bin/time -v`, two encodes each): 33,536 KiB for the rung versus
@@ -229,8 +278,9 @@ Dump with `vort-deflate-ladder-bench --dump DIR --levels 0`, then
   binaries per round when two trees are compared).
 * Repeats: `--warmup 1 --repeat 3`, median of three; `--mode fresh`.
 * Load averages recorded with `/proc/loadavg` before/after each run
-  (`2.25 5.13 10.59` for the PNG matrix, `1.88 3.08 7.46` for the ladder
-  matrix).
+  (`2.25 5.13 10.59` for the PNG core matrix, `1.88 3.08 7.46` for the ladder
+  matrix, `6.33 4.49 5.57` for the imx end-to-end four-way session whose A/A
+  band was 0.9965...1.0035).
 
 ## 8. Tests
 
