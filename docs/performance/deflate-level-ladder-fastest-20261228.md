@@ -207,36 +207,58 @@ The imx four-way harness (`imx/tools/png_l8_perf/encode_four_way.py`,
 `--lifecycle fresh --chunk-bytes 32768`) on the five `fastest` rows of
 `/tmp/png-l8/encode_manifest.json`:
 
-* `base` = imx `HEAD` built against vort `d4de415a5` (level 1),
-* `cand` = the same imx source with `PngCompression.fastest` mapped to the
-  ladder rung (`types.Compression.ladder_fastest` ->
-  `vort.zlibIncrementalBestLadderOptions(.fastest)` in
-  `foundation/payload.zig`; the one-line policy mapping is
-  `.fastest => .ladder_fastest` in `row_writer/options.zig`), built against
-  this tree,
+* `base` = imx `796d2c056` built against vort `d4de415a5` (level 1),
+* `cand` = imx `c4a7905b6`, where the product policy `PngCompression.fastest`
+  resolves to the rung (`row_writer/options.zig`: `.fastest => .ladder_fastest`;
+  `foundation/types.zig`: `Compression.ladder_fastest`;
+  `foundation/payload.zig`: `vort.zlibIncrementalBestLadderOptions(.fastest)`),
+  built against this tree,
 * `ref` = image-png 0.18 `png-l8-ref --compression fastest` (zlib level 1).
 
 | row | base (level 1) | cand (rung) | ref | cand/ref | base/ref | cand/base | size cand/ref |
 | --- | --: | --: | --: | --: | --: | --: | --: |
-| `l8-kodim02-up-fastest` | 6.62 ms | 2.11 ms | 2.22 ms | **1.053** | 0.336 | 3.14x | 1.043 |
-| `l8-kodim02-adaptive-fastest` | 6.69 ms | 2.14 ms | 2.35 ms | **1.097** | 0.350 | 3.13x | 1.048 |
-| `l8-lohengrin-up-fastest` | 188.8 ms | 66.0 ms | 48.8 ms | 0.739 | 0.258 | 2.86x | 1.143 |
-| `l8-lohengrin-adaptive-fastest` | 188.6 ms | 64.3 ms | 53.4 ms | 0.830 | 0.283 | 2.93x | 0.964 |
-| `la8-lohengrin-adaptive-fastest` | 287.9 ms | 85.5 ms | 102.9 ms | **1.203** | 0.357 | 3.37x | 0.926 |
+| `l8-kodim02-up-fastest` | 6.712 ms | 2.121 ms | 2.225 ms | **1.049** | 0.332 | 3.16x | 1.043 |
+| `l8-kodim02-adaptive-fastest` | 6.704 ms | 2.127 ms | 2.346 ms | **1.103** | 0.350 | 3.15x | 1.048 |
+| `l8-lohengrin-up-fastest` | 188.6 ms | 65.8 ms | 48.9 ms | 0.744 | 0.260 | 2.87x | 1.143 |
+| `l8-lohengrin-adaptive-fastest` | 185.0 ms | 64.0 ms | 52.9 ms | 0.827 | 0.286 | 2.89x | 0.964 |
+| `la8-lohengrin-adaptive-fastest` | 286.9 ms | 85.5 ms | 102.8 ms | **1.203** | 0.358 | 3.36x | 0.926 |
 
 Three of the five measured rows now beat the image-png reference end to end
-(kodim02 x1.05/x1.10, la8-adaptive x1.20) and RSS is 1.000 of the base binary;
-the two lohengrin rows stay behind at 0.74/0.83. The rung is 2.86x...3.37x
-faster than level 1 through the complete PNG encode, and the wire size ratio to
-the reference is 0.93...1.14.
+(kodim02 x1.05/x1.10, la8-adaptive x1.20) and peak RSS is 1.011x of the base
+binary; the two lohengrin rows stay behind at 0.74/0.83. The rung is
+2.87x...3.36x faster than level 1 through the complete PNG encode, and the wire
+size ratio to the reference is 0.93...1.14. The size column stays in the table
+on purpose: +4...5 % bytes on the two kodim02 rows is the level-0 trade (speed
+first), while the `lohengrin-adaptive`/`la8` rows are 3...7 % smaller.
+
+The same matrix measured against a temporary build of the same mapping (the
+three imx edits applied, the binary built, the edits reverted) agreed with the
+landed tree inside the A/A band: 1.053/1.097/0.739/0.830/1.203 versus
+1.049/1.103/0.744/0.827/1.203, and every `size cand/ref` column reproduced
+byte-for-byte (1.0429/1.0480/1.1434/0.9640/0.9262 in both sessions).
 
 The measurement also corrects the earlier estimate: imx's filter/row pipeline
-adds only ~0.08 ms on the 393 KB row (`base` end to end 6.62 ms against the
-6.63 ms core), not the ~0.7 ms inferred across sessions. **The flip expectation
-therefore holds only for the three measured flipping rows**; the lohengrin rows
-(11 MB, reference 229 MB/s end to end) need >= 229 MB/s from the core and the
-rung delivers 162...170 MB/s there. Do not quote the flip as a promise for the
-lohengrin rows.
+adds only ~0.08 ms on the 393 KB row (`base` end to end 6.63 ms against the
+6.63 ms core), not the ~0.7 ms that had been inferred across sessions. **The
+flip expectation therefore holds only for the three measured flipping rows**;
+the lohengrin rows (11 MB, reference 229 MB/s end to end) need >= 229 MB/s from
+the core and the rung delivers 162...170 MB/s there. Do not quote the flip as a
+promise for the lohengrin rows.
+
+### Lesson: constants inferred across sessions or binaries
+
+The ~0.7 ms pipeline budget was derived in one session from a different binary
+pair and then multiplied into the conclusion, where it made an already winning
+row look 10 % behind (kodim02-up was in fact 5 % ahead). The rule this leaves
+behind:
+
+> **A constant inferred across sessions or across binaries must not be
+> multiplied into a conclusion. Any constant that was not measured on this
+> machine in this round has to be re-measured in the round that uses it.**
+
+The same failure shape showed up earlier in the WebP work, where a 1.98x
+extrapolated figure came back as 1.00x when measured. Measured on this round's
+tree, with this round's binaries, or marked as an assumption.
 
 Peak process RSS on the 22 MB `la8-lohengrin-adaptive` payload
 (`/usr/bin/time -v`, two encodes each): 33,536 KiB for the rung versus
