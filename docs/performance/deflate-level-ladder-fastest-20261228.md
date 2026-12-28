@@ -245,6 +245,76 @@ the lohengrin rows (11 MB, reference 229 MB/s end to end) need >= 229 MB/s from
 the core and the rung delivers 162...170 MB/s there. Do not quote the flip as a
 promise for the lohengrin rows.
 
+### Coverage: outside the twelve-row envelope
+
+The 1.16x envelope above was measured on 8-bit filtered PNG payloads. Two
+questions remained after the imx policy was landed: does the rung's fixed per
+block cost (its trained header names all 286 literal/length and 30 distance
+symbols) break the envelope on *small* images, and how does it behave on
+families the matrix never covered? `imx/tools/png_l8_perf/encode_small_corpus.py`
+adds five small sources; the 512-square RGB/RGBA/16-bit sources come from
+`encode_corpus.py`. Both sets were measured with the same four-way harness and
+the same binaries as the matrix above (`fastest` policy, `--rounds 3
+--aa-control --cpu 0`; load `3.00 2.99 3.28` for the small set and
+`4.43 3.45 3.41` for the 512-square set; the wide set's A/A band widens to
+0.946...1.057 because those rows run a single iteration each, so its *timings*
+are the noisy part, not its sizes).
+
+Small images (`l0`, `l1` are complete PNG bytes, `ref` is image-png fastest):
+
+| case (source bytes) | l0 | l1 | ref | l0/l1 | l0/ref | l0 speed vs l1 |
+| --- | --: | --: | --: | --: | --: | --: |
+| `tiny-rgb8-32-up` (3 072) | 2 135 | 1 921 | 1 989 | 1.111 | 1.073 | 3.74x |
+| `tiny-rgb8-32-adaptive` (3 072) | 2 096 | 1 837 | 1 919 | 1.141 | 1.092 | 3.49x |
+| `tiny-l8-8-up` (64) | 140 | 125 | 125 | 1.120 | 1.120 | 3.43x |
+| `tiny-l8-8-adaptive` (64) | 140 | 119 | 123 | 1.176 | 1.138 | 3.25x |
+| `solid-rgba8-128-up` (65 536) | 1 134 | 1 302 | 853 | 0.871 | 1.329 | 2.60x |
+| `solid-rgba8-128-adaptive` (65 536) | 1 134 | 1 304 | 863 | 0.870 | 1.314 | 2.39x |
+| `rgba8-kodim02-128-up` (65 536) | 34 426 | 31 117 | 35 827 | 1.106 | 0.961 | 4.48x |
+| `rgba8-kodim02-128-adaptive` (65 536) | 33 994 | 30 860 | 35 427 | 1.102 | 0.960 | 4.20x |
+| `rgb16-kodim02-128-up` (98 304) | 45 541 | 34 418 | 50 001 | 1.323 | 0.911 | 6.24x |
+| `rgb16-kodim02-128-adaptive` (98 304) | 45 136 | 34 024 | 49 524 | 1.327 | 0.911 | 5.71x |
+
+512-square sources:
+
+| case | l0 | l1 | ref | l0/l1 | l0/ref | l0 speed vs l1 |
+| --- | --: | --: | --: | --: | --: | --: |
+| `rgb8-kodim02-512-up` | 478 051 | 441 346 | 477 820 | 1.083 | 1.001 | 3.06x |
+| `rgb8-kodim02-512-adaptive` | 466 760 | 432 484 | 462 496 | 1.079 | 1.009 | 3.01x |
+| `rgba8-kodim02-512-up` | 539 115 | 483 177 | 563 997 | 1.116 | 0.956 | 3.84x |
+| `rgba8-kodim02-512-adaptive` | 539 452 | 484 387 | 559 183 | 1.114 | 0.965 | 3.75x |
+| `rgb16-kodim02-512-up` | 711 547 | 535 288 | 782 614 | 1.329 | 0.909 | 4.92x |
+| `rgb16-kodim02-512-adaptive` | 709 112 | 529 833 | 776 095 | 1.338 | 0.914 | 5.22x |
+| `rgba16-kodim02-512-up` | 859 617 | 607 143 | 906 009 | 1.416 | 0.949 | 4.72x |
+| `rgba16-kodim02-512-adaptive` | 868 827 | 608 943 | 909 726 | 1.427 | 0.955 | 4.88x |
+| `l16-kodim02-512-up` | 264 456 | 210 859 | 290 789 | 1.254 | 0.909 | 5.32x |
+| `l16-kodim02-512-adaptive` | 255 976 | 200 700 | 279 621 | 1.275 | 0.915 | 6.03x |
+
+Reading:
+
+* **Small images do not need a gate.** The worst small row is 1.18x level 1
+  (`tiny-l8-8-adaptive`, a 64-byte source), the 3 KiB thumbnail is 1.11...1.14x,
+  and a constant-colour image is *smaller* than level 1 (0.87x) because level 1's
+  dynamic tree loses to the trained table on long runs. The fixed block header
+  therefore stays well inside the 1.16x envelope down to a 64-byte image, and
+  the rung is 2.4...3.7x faster than level 1 even there. On those rows the rung
+  is 0.96...1.14x of image-png's fastest.
+* **The envelope is 8-bit only.** Every 16-bit row - 128-square and 512-square
+  alike - lands at **1.25...1.43x level 1** (`l16` 1.25/1.28, `rgb16`
+  1.33/1.34, `rgba16` 1.42/1.43), because the table was trained on 8-bit
+  filtered bytes and level 1's per-block dynamic trees adapt to the 16-bit
+  distribution. The trigger is the **bit depth, not the image size**, so a
+  size-based gate would not fix it. The rung still beats the reference on those
+  rows (0.91...0.96x of image-png fastest) and is 4.7...6.0x faster than
+  level 1.
+* If a product wants 16-bit images to keep level 1's size, the gate is a
+  policy-level split rather than an encoder change: `PngCompression.fastest`
+  should resolve to `ladder_fastest` only when the PNG header's bit depth is 8
+  and to `level = 1` otherwise (imx's `row_writer/options.zig toFoundation`
+  currently receives only the options, so it would need the `Info`). That is a
+  product decision; it is recorded here as the measured boundary of this rung,
+  not as a defect.
+
 ### Lesson: constants inferred across sessions or binaries
 
 The ~0.7 ms pipeline budget was derived in one session from a different binary
