@@ -299,37 +299,53 @@ Reading:
   therefore stays well inside the 1.16x envelope down to a 64-byte image, and
   the rung is 2.4...3.7x faster than level 1 even there. On those rows the rung
   is 0.96...1.14x of image-png's fastest.
-* **The envelope is 8-bit only.** Every 16-bit row - 128-square and 512-square
-  alike - lands at **1.25...1.43x level 1** (`l16` 1.25/1.28, `rgb16`
-  1.33/1.34, `rgba16` 1.42/1.43), because the table was trained on 8-bit
-  filtered bytes and level 1's per-block dynamic trees adapt to the 16-bit
-  distribution. The trigger is the **bit depth, not the image size**, so a
-  size-based gate would not fix it. (The 16-bit rows in the two tables above are
-  the **ungated** rung that motivated the gate; the gate below replaces them
-  with level 1's bytes.)
-* **The imx policy now gates on depth, so the shipped envelope is 8-bit and
-  honest.** `row_writer/options.zig toFoundation` takes the PNG `Info`'s
-  `bit_depth` and resolves `.fastest` to `.ladder_fastest` only when
-  `bit_depth == 8`; every other depth keeps `level = 1` (imx `4c97c4575`).
-  Re-measured on the gated tree:
-  - the 16-bit rows are **byte-identical to the level-1 mapping**:
-    `l0/l1 = 1.0000` on all six measured 16-bit rows (128 and 512 square);
-  - their size against the reference improves from 0.91...0.96x to
-    **0.67...0.73x** of image-png fastest (level 1 is 27...33 % smaller than the
-    reference there), and their speed against the reference drops from
-    2.1...2.2x faster to **0.39...0.43x** (2.3...2.6x slower) because level 1 is
-    what now runs. That is the explicit speed-for-size trade the gate buys: the
-    rung's 4.7...6.0x over level 1 is given up on 16-bit input to stay inside the
-    published size envelope;
-  - every 8-bit row reproduces the ungated bytes **exactly** (five-row matrix,
-    small set and 512-square RGB/RGBA rows, identical to the byte), and the
-    five-row end-to-end matrix re-measures 1.047/1.095/0.735/0.818/1.198 against
-    the landed 1.049/1.103/0.744/0.827/1.203, i.e. the same result inside the
-    A/A band (0.9975...1.0025), with cand/base 2.85...3.36x.
-  Gating on image size would have been wrong: the 16-bit ratios at 128 and 512
-  square are the same, and every 8-bit row - including a 64-byte source - is
-  inside the envelope. Per-depth (and sub-8-bit/palette) tables belong to the
-  follow-up in section 9, not to this rung.
+* **The envelope is 8-bit only, and that is the contract.** Every 16-bit row -
+  128-square and 512-square alike - lands at **1.25...1.43x level 1** (`l16`
+  1.25/1.28, `rgb16` 1.33/1.34, `rgba16` 1.42/1.43), because the table was
+  trained on 8-bit filtered bytes and level 1's per-block dynamic trees adapt
+  to the 16-bit distribution. The trigger is the **bit depth, not the image
+  size**, so a size-based gate would be wrong. This excess is **intentional**
+  and does not restrict the policy: see the two-readings bullet below.
+* **The policy is not depth-gated: two readings answer two questions and must
+  not be mixed.** imx's `row_writer/options.zig toFoundation` resolves
+  `PngCompression.fastest` to `.ladder_fastest` for **every bit depth**; the
+  depth is threaded through only so a per-depth table can select on it later.
+  - *Is the rung a coherent step of our own ladder?* Compare with level 1. The
+    1.16x cap holds for 8-bit filtered rows (measured worst 1.158x) and does
+    not hold for 16-bit ones (1.25...1.43x).
+  - *Does it beat the implementation we are chasing?* Compare with image-png's
+    fastest level 1. On every measured family - 8-bit and 16-bit alike - the
+    rung wins **both** axes. Eight-bit core rows: 2.87...3.45x level 1's
+    throughput with 1.073...1.158x its bytes, and 0.93...1.14x of the reference's
+    bytes end to end with three of five rows ahead on speed (1.05/1.10/0.73/
+    0.82/1.20 as speed ratios). The 16-bit families show both readings side by
+    side; they were measured on the reverted tree and are byte-identical to the
+    pre-gate measurement:
+
+| 16-bit row | l0 | l1 | ref | l0/l1 | l0/ref bytes | l0/ref speed |
+| --- | --: | --: | --: | --: | --: | --: |
+| `rgb16-kodim02-128-up` | 45 541 | 34 418 | 50 001 | 1.323 | 0.911 | 2.16x faster |
+| `rgb16-kodim02-128-adaptive` | 45 136 | 34 024 | 49 524 | 1.327 | 0.911 | 2.23x faster |
+| `rgb16-kodim02-512-up` | 711 547 | 535 288 | 782 614 | 1.329 | 0.909 | 2.10x faster |
+| `rgb16-kodim02-512-adaptive` | 709 112 | 529 833 | 776 095 | 1.338 | 0.914 | 2.15x faster |
+| `rgba16-kodim02-512-up` | 859 617 | 607 143 | 906 009 | 1.416 | 0.949 | 2.08x faster |
+| `rgba16-kodim02-512-adaptive` | 868 827 | 608 943 | 909 726 | 1.427 | 0.955 | 2.16x faster |
+| `l16-kodim02-512-up` | 264 456 | 210 859 | 290 789 | 1.254 | 0.909 | 2.17x faster |
+| `l16-kodim02-512-adaptive` | 255 976 | 200 700 | 279 621 | 1.275 | 0.915 | 2.20x faster |
+
+The rung is also 4.66...5.67x faster than level 1 on those rows, which is what
+makes the size excess worth taking.
+* **A review round gated the rung to 8-bit and the measurement reversed that
+  decision; the reversal is the lesson.** With the gate (`imx 4c97c4575`), the
+  16-bit rows became byte-identical to level 1 (`l0/l1 = 1.0000`, 0.67...0.73x
+  of the reference) but **2.2...2.6x slower** than the reference: the gate
+  traded a both-axes win for a size-only win on a policy whose semantic is
+  speed. The rule: **an internal consistency constraint (the ladder's size
+  envelope) must not override a measured two-axis advantage against the
+  reference.** When they conflict, first ask what the tier means. The gate was
+  reverted in `imx 3b41176a3`, which keeps the `bit_depth` parameter for the
+  per-depth table of section 9. With that table, 16-bit input could satisfy the
+  envelope *and* keep its two-axis win.
 
 ### Lesson: constants inferred across sessions or binaries
 
