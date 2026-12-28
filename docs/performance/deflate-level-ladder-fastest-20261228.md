@@ -304,16 +304,30 @@ Reading:
   1.33/1.34, `rgba16` 1.42/1.43), because the table was trained on 8-bit
   filtered bytes and level 1's per-block dynamic trees adapt to the 16-bit
   distribution. The trigger is the **bit depth, not the image size**, so a
-  size-based gate would not fix it. The rung still beats the reference on those
-  rows (0.91...0.96x of image-png fastest) and is 4.7...6.0x faster than
-  level 1.
-* If a product wants 16-bit images to keep level 1's size, the gate is a
-  policy-level split rather than an encoder change: `PngCompression.fastest`
-  should resolve to `ladder_fastest` only when the PNG header's bit depth is 8
-  and to `level = 1` otherwise (imx's `row_writer/options.zig toFoundation`
-  currently receives only the options, so it would need the `Info`). That is a
-  product decision; it is recorded here as the measured boundary of this rung,
-  not as a defect.
+  size-based gate would not fix it. (The 16-bit rows in the two tables above are
+  the **ungated** rung that motivated the gate; the gate below replaces them
+  with level 1's bytes.)
+* **The imx policy now gates on depth, so the shipped envelope is 8-bit and
+  honest.** `row_writer/options.zig toFoundation` takes the PNG `Info`'s
+  `bit_depth` and resolves `.fastest` to `.ladder_fastest` only when
+  `bit_depth == 8`; every other depth keeps `level = 1` (imx `4c97c4575`).
+  Re-measured on the gated tree:
+  - the 16-bit rows are **byte-identical to the level-1 mapping**:
+    `l0/l1 = 1.0000` on all six measured 16-bit rows (128 and 512 square);
+  - their size against the reference improves from 0.91...0.96x to
+    **0.67...0.73x** of image-png fastest (level 1 is 27...33 % smaller than the
+    reference there), and their speed against the reference drops from
+    2.1...2.2x faster to **0.39...0.43x** (2.3...2.6x slower) because level 1 is
+    what now runs. That is the explicit speed-for-size trade the gate buys: the
+    rung's 4.7...6.0x over level 1 is given up on 16-bit input to stay inside the
+    published size envelope;
+  - every 8-bit row reproduces the ungated bytes **exactly** (five-row matrix,
+    small set and 512-square RGB/RGBA rows), and the five-row end-to-end matrix
+    keeps cand/ref 1.049/1.103/0.744/0.827/1.203 with cand/base 2.85...3.36x.
+  Gating on image size would have been wrong: the 16-bit ratios at 128 and 512
+  square are the same, and every 8-bit row - including a 64-byte source - is
+  inside the envelope. Per-depth (and sub-8-bit/palette) tables belong to the
+  follow-up in section 9, not to this rung.
 
 ### Lesson: constants inferred across sessions or binaries
 
@@ -392,7 +406,11 @@ Dump with `vort-deflate-ladder-bench --dump DIR --levels 0`, then
 
 The rung keeps a real match search. The reference's kernel does not: it is
 `no match search + one PNG-trained tree + zero-run RLE + stored fallback`, and
-that is why it wins both axes on filtered PNG bytes. A future rung should:
+that is why it wins both axes on filtered PNG bytes. A second measurement
+points at the same follow-up from the other end: on a constant-colour image the
+reference emits 853 bytes where Vort's level 1 emits 1 302 and the rung emits
+1 134, so our **zero-run** handling - not our match search - is what loses
+there. A future rung should:
 drop the hash index entirely, emit a literal/zero-run token stream with a
 PNG-filtered-byte-trained tree (trained on this repository's corpus, with the
 corpus fingerprints recorded), and keep the stored fallback. Expected effect:
