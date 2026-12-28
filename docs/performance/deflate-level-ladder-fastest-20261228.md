@@ -322,8 +322,10 @@ Reading:
     rung's 4.7...6.0x over level 1 is given up on 16-bit input to stay inside the
     published size envelope;
   - every 8-bit row reproduces the ungated bytes **exactly** (five-row matrix,
-    small set and 512-square RGB/RGBA rows), and the five-row end-to-end matrix
-    keeps cand/ref 1.049/1.103/0.744/0.827/1.203 with cand/base 2.85...3.36x.
+    small set and 512-square RGB/RGBA rows, identical to the byte), and the
+    five-row end-to-end matrix re-measures 1.047/1.095/0.735/0.818/1.198 against
+    the landed 1.049/1.103/0.744/0.827/1.203, i.e. the same result inside the
+    A/A band (0.9975...1.0025), with cand/base 2.85...3.36x.
   Gating on image size would have been wrong: the 16-bit ratios at 128 and 512
   square are the same, and every 8-bit row - including a 64-byte source - is
   inside the envelope. Per-depth (and sub-8-bit/palette) tables belong to the
