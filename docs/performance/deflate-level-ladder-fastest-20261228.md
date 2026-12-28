@@ -1,0 +1,258 @@
+# Deflate ladder rung `fastest` (level 0)
+
+This note records the new lowest rung of Vort's deflate ladder, why it is a
+strategy rather than a faster copy of level 1, what it measures against level 1
+and against the PNG reference, and what it deliberately does **not** claim.
+
+The rung is public API:
+
+```zig
+vort.DeflateLadderLevel.fastest       // numeric rung 0
+vort.optionsForDeflateLadderLevel(.fastest)
+vort.zlibIncrementalBestLadderOptions(.fastest)
+```
+
+`DeflateParams` level zero keeps zlib's meaning (stored-only). The ladder rung
+lives in its own namespace, so `optionsForZlibLevel(0)` still returns
+`error.InvalidBlockPlan` and streaming `level = 0` still emits stored blocks.
+
+## 1. Why a new rung
+
+Measured on this host (13th Gen Intel i9-13900K, Zig 0.16.0, `ReleaseFast`,
+one pinned core):
+
+| kernel | payload | bytes | time | throughput |
+| --- | --- | ---: | ---: | ---: |
+| fdeflate 0.3.7 `compress_to_vec` (image-png's fastest kernel) | `kodim02-adaptive` | 217171 | 344 us min | 1090 MB/s |
+| vort level 1 (`ZlibIncrementalBestEncoder`, 32 KiB blocks) | `kodim02-adaptive` | 222953 | 6776 us | 58 MB/s |
+
+fdeflate does **no match search at all**: it emits literals plus distance-one
+zero runs through one PNG-trained tree, exactly one block per stream. That is
+why it is both faster *and* (on that payload) smaller than Vort's level 1. The
+imx PNG encode at its fastest level therefore ran at 0.282...0.356 of the
+image-png reference for a strategy reason, not a defect in level 1.
+
+Two gates were considered and rejected as arithmetically impossible, not as
+shortfalls:
+
+* **2.5x image-png's fastest PNG encode end to end.** The reference spends
+  ~2.1 of its 2.49 ms for `l8-kodim02-up` inside its own filter/checksum/row
+  pipeline, while Vort spends ~0.7 ms there. 2.5x the reference is ~1.0 ms
+  total, which is below fdeflate's own 0.34 ms literal coding alone once a
+  match search is added.
+* **2.5x fdeflate's kernel (>= ~2.7 GB/s).** No encoder that searches matches
+  reaches that.
+
+The decision gate is therefore **level-relative**: the rung must reach >= 2.5x
+vort level 1's throughput and stay within 1.16x of level 1's output on the PNG
+rows. The stretch target, recorded but not met, was >= 220 MB/s so that
+`0.7 ms pipeline + deflate` would come in under the reference's 2.49 ms.
+
+## 2. What the rung does
+
+`src/deflate/encode/fastest_fixed.zig` (one pass, no token list, no histogram):
+
+* **One-slot match probe** (`match_finder/fast_hash.zig`): each position hashes
+  its four-byte anchor into one 16-bit slot, probes it once and overwrites it.
+  No chain array, no epoch table, no lazy second probe. The window is the full
+  32 KiB. Positions inside an accepted match are not indexed except a four-byte
+  tail, and a match is only emitted when its length and distance codes plus
+  extra bits beat the literals they replace by four bits.
+* **One trained static tree**: literal/length and distance code lengths are
+  compile-time constants (`encode/fastest_static_table.zig`). The block header
+  is also a compile-time bit string, so a block pays three header pushes and
+  never builds or prices a dynamic tree. The tree is a complete length-limited
+  (15-bit) code over all 286 literal/length and all 30 distance symbols, so any
+  legal input stays encodable.
+* **Stored fallback** through the existing shared selector: the one-pass writer
+  reports its exact bit count, `storedBlocksEncodedSizeFromState` prices the
+  stored form from the same starting bit state, and the stored bytes win ties.
+  Incompressible blocks are also short-circuited by the existing
+  `usesStoredFastPath` classifier before any parse runs.
+
+The table is reproducible:
+
+```sh
+zig build install-deflate-fastest-table-probe -Doptimize=ReleaseFast
+python3 tools/deflate_fastest_table/build_table.py \
+  --probe zig-out/bin/vort-deflate-fastest-table-probe \
+  --output src/deflate/encode/fastest_static_table.zig --record training.json \
+  --input TRAIN/kodim17-adaptive.bin --input TRAIN/kodim17-up.bin \
+  --input TRAIN/kodim23-adaptive.bin --input TRAIN/kodim23-up.bin \
+  --input TRAIN/exoplanet1024-adaptive.bin --input TRAIN/exoplanet1024-up.bin \
+  --input TRAIN/icon128-adaptive.bin --input TRAIN/icon32-adaptive.bin \
+  --input TRAIN/icon16-adaptive.bin \
+  --input TRAIN/lorem-adaptive.bin --input TRAIN/lorem-up.bin \
+  --input TRAIN/Fantasy_Digital_Painting-adaptive.bin \
+  --input TRAIN/Fantasy_Digital_Painting-up.bin \
+  --input TRAIN/Exoplanet_Phase_Curve__Diagram-adaptive.bin \
+  --input TRAIN/Exoplanet_Phase_Curve__Diagram-up.bin \
+  --input TRAIN/rgba8-lorem-adaptive.bin --input TRAIN/rgba8-lorem-up.bin
+```
+
+Training corpus: 17 PNG-filtered payloads, 863 blocks of 32 KiB, built with
+`tools/deflate_ladder_bench/filters.py` (`none`/`up`/`sub`/`paeth`/`adaptive`
+variants; `bpp` selects 1...4 channels). The **measured PNG rows are held out**:
+neither `kodim02` nor `lohengrin`/`la8-lohengrin` is in the training set. The
+fingerprints of every training payload are recorded in the header of
+`src/deflate/encode/fastest_static_table.zig`; both alphabets are complete
+codes (Kraft sum `1.000000000000`).
+
+## 3. Levels 1...9 are byte-identical
+
+`tools/deflate_ladder_bench` on the seven ladder payloads, levels 1...9,
+`--repeat 3 --warmup 1 --mode fresh`, before (`HEAD` `d4de415a5`, this change
+reverted) and after:
+
+```
+rows = 63, encoded-byte mismatches = 0, SHA-256 mismatches = 0
+```
+
+The rung is dispatched only when `CompressionOptions.fastest` survives
+`usesFastestRung` (greedy hash parser, `stored_fixed` block policy, no
+dynamic-cost refinement, bounded window, 3...4-byte anchor). Nothing on the
+level 1...9 path reads the new field, and the chain index keeps its own tables.
+
+## 4. Ladder corpus, bytes (after; levels 1...9 equal the before tree)
+
+| case | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| `kodim02-adaptive` | 240820 | 222953 | 222936 | 222920 | 224000 | 222491 | 222482 | 222453 | 224104 | 221935 |
+| `kodim02-none` | 356721 | 253022 | 252971 | 252941 | 251520 | 250551 | 250540 | 250512 | 246156 | 245920 |
+| `lorem-adaptive` | 76892 | 79555 | 79466 | 78126 | 62663 | 61648 | 60853 | 60967 | 54030 | 53815 |
+| `lorem-none` | 81213 | 81769 | 81717 | 80336 | 64512 | 63231 | 62463 | 62456 | 55562 | 55219 |
+| `lineart` | 7831 | 8326 | 8350 | 6794 | 5823 | 4789 | 3782 | 3880 | 2172 | 2172 |
+| `noise` | 393282 | 393282 | 393282 | 393282 | 393282 | 393282 | 393282 | 393282 | 393282 | 393282 |
+| `rle` | 4516 | 3269 | 3269 | 2471 | 2330 | 1730 | 559 | 559 | 576 | 576 |
+
+Median encode time, us (same run):
+
+| case | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| `kodim02-adaptive` | 2060 | 6649 | 6721 | 6726 | 11226 | 12619 | 12612 | 13009 | 83523 | 94178 |
+| `kodim02-none` | 2154 | 6799 | 6904 | 6910 | 10593 | 11861 | 11846 | 12228 | 74550 | 84963 |
+| `lorem-adaptive` | 515 | 2148 | 2197 | 2208 | 2728 | 3185 | 3188 | 5495 | 183420 | 196833 |
+| `lorem-none` | 551 | 2265 | 2323 | 2291 | 2976 | 3340 | 3355 | 5184 | 181230 | 194760 |
+| `lineart` | 76 | 275 | 272 | 258 | 335 | 356 | 349 | 564 | 139700 | 139919 |
+| `noise` | 999 | 990 | 972 | 971 | 973 | 967 | 975 | 969 | 28100 | 33813 |
+| `rle` | 62 | 164 | 163 | 151 | 148 | 139 | 136 | 133 | 17313 | 16951 |
+
+Reading:
+
+* The rung is the fastest rung on every compressible row, by 3.1x...4.3x over
+  level 1.
+* On incompressible `noise` it ties level 1 (999 vs 990 us, inside run noise):
+  both emit the same stored block, and the stored classifier runs before the
+  rung's parse.
+* The rung is **not the largest** rung on `lorem-adaptive`/`lorem-none`/
+  `lineart`: it emits 3.4 %/0.7 %/6.0 % fewer bytes than level 1 because level
+  1's 16 KiB window and `min_savings_bits = 6` discard matches the rung keeps.
+  The size ordering therefore inverts at 0 -> 1 in the rung's favour on those
+  three rows. Time ordering is monotone, and the 3/4 and 4...7 size inversions
+  documented in `deflate-level-ladder-20261228.md` are unchanged.
+* `kodim02-none` (unfiltered photographic bytes) is the rung's weak family:
+  +41 % over level 1, because the trained tree is a PNG-*filtered*-byte table.
+  The published size envelope in the gate below is therefore stated for
+  filtered rows, not for arbitrary input.
+
+## 5. PNG rows: size and throughput against level 1
+
+The three PNG corpus rows, every filter the imx matrix uses, deflate-core only
+(the same filtered payloads the PNG row writer feeds to deflate, built with
+`filters.py`), `--repeat 3 --warmup 1 --mode fresh`, one pinned core
+(CPU 0), load average `2.25 5.13 10.59`:
+
+| row | level 0 bytes | level 1 bytes | size / level 1 | level 0 us | level 1 us | speedup | level 0 MB/s |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| `kodim02-adaptive` | 240820 | 222953 | 1.080 | 2028 | 6633 | 3.27x | 185 |
+| `kodim02-paeth` | 244460 | 226601 | 1.079 | 2100 | 6758 | 3.22x | 179 |
+| `kodim02-sub` | 250838 | 233726 | 1.073 | 2122 | 6804 | 3.21x | 177 |
+| `kodim02-up` | 253855 | 235435 | 1.078 | 2136 | 6670 | 3.12x | 176 |
+| `la8-lohengrin-adaptive` | 10628937 | 9434850 | 1.127 | 82493 | 284557 | 3.45x | 259 |
+| `la8-lohengrin-paeth` | 13092015 | 11316351 | 1.157 | 109679 | 334756 | 3.05x | 195 |
+| `la8-lohengrin-sub` | 12398139 | 10771244 | 1.151 | 105507 | 309122 | 2.93x | 202 |
+| `la8-lohengrin-up` | 13073019 | 11293163 | 1.158 | 107856 | 340337 | 3.16x | 198 |
+| `lohengrin-adaptive` | 8416628 | 7341526 | 1.146 | 62662 | 186151 | 2.97x | 170 |
+| `lohengrin-paeth` | 10176391 | 8869906 | 1.147 | 66567 | 192637 | 2.89x | 160 |
+| `lohengrin-sub` | 9959831 | 8770454 | 1.136 | 65553 | 188201 | 2.87x | 163 |
+| `lohengrin-up` | 10096211 | 8771945 | 1.151 | 65980 | 192845 | 2.92x | 162 |
+
+**Gate verdict (level-relative): PASS.** Every row is >= 2.5x level 1
+(2.87x...3.45x) and every row is within 1.16x of level 1's output
+(1.073...1.158). The tightest size row is `la8-lohengrin-up` at 1.158.
+
+**Stretch target (end-to-end PNG flip at >= 220 MB/s): NOT MET** except for the
+22 MB `la8-lohengrin-adaptive` row (259 MB/s). At the measured 162...202 MB/s
+the `l8-kodim02` row would land near `0.7 ms + 2.0...2.4 ms`, i.e. roughly
+0.90...1.0x of the reference's 2.49 ms instead of the 0.33x it started at. That
+is a large improvement but not a flip; the remaining gap needs either the
+fdeflate shape (no match search) or a faster pipeline, not another match
+search.
+
+Peak process RSS on the 22 MB `la8-lohengrin-adaptive` payload
+(`/usr/bin/time -v`, two encodes each): 33,536 KiB for the rung versus
+33,372 KiB for level 1. The rung's index is 64 KiB (one 16-bit table) where the
+chain index is 768 KiB; both are dwarfed by the harness's input/output buffers.
+
+## 6. Independent decoder evidence
+
+Every dumped rung stream is verified with Python's system `zlib.decompress`
+(exact SHA-256 match against the source payload), not only with Vort's own
+inflate:
+
+| stream | deflate bytes | python zlib |
+| --- | --: | --- |
+| `kodim02-up-l0.zlib` | 253855 | exact |
+| `kodim02-adaptive-l0.zlib` | 240820 | exact |
+| `lohengrin-up-l0.zlib` | 10096211 | exact |
+| `lohengrin-adaptive-l0.zlib` | 8416628 | exact |
+| `la8-lohengrin-up-l0.zlib` | 13073019 | exact |
+| `la8-lohengrin-adaptive-l0.zlib` | 10628937 | exact |
+
+Dump with `vort-deflate-ladder-bench --dump DIR --levels 0`, then
+`python3 -c 'import zlib,sys; ...'` per file. The harness rows also report
+`decoded_ok=ok` (Vort inflate) and `distinct_outputs=1`,
+`matches_reference_lifecycle=ok` (fresh versus reused encoder).
+
+## 7. Measurement metadata
+
+* Host: 13th Gen Intel Core i9-13900K, 32 logical CPUs, Linux; Zig 0.16.0
+  (`/home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig`).
+* Build: `zig build install-deflate-ladder-bench -Doptimize=ReleaseFast`
+  (native target).
+* Tree: `vort` `HEAD` `d4de415a52f75f428877766765b9da726d676147` plus **this
+  change** for the after numbers; the before numbers were measured on that
+  commit with the change reverted.
+* Pinning: `taskset -c 0`; alternating level order per harness (`--levels
+  0,1,...` runs each level in sequence inside one pinned process; the ladder
+  A/B driver `tools/deflate_ladder_bench/compare.py` alternates base/candidate
+  binaries per round when two trees are compared).
+* Repeats: `--warmup 1 --repeat 3`, median of three; `--mode fresh`.
+* Load averages recorded with `/proc/loadavg` before/after each run
+  (`2.25 5.13 10.59` for the PNG matrix, `1.88 3.08 7.46` for the ladder
+  matrix).
+
+## 8. Tests
+
+* `zig build test -Droot-test-filter=deflate` — 901/901 (Debug), including
+  `src/deflate/encode/fastest_rung_tests.zig` (dynamic block with the trained
+  alphabets, stored fallback for 12 KiB of noise, partition independence at a
+  700-byte offer size, determinism, level-1 isolation) and both
+  `ladder_contracts.zig` guards.
+* `zig build test -Droot-test-filter=fastest` — 113/113 (Debug).
+* `zig build test -Droot-test-filter="deflate ladder"` — 91/91 (Debug).
+* `src/deflate/incremental/tests/ladder_contracts.zig` now covers the rung:
+  its resolved strategy, that levels 1...9 keep their mapping, the 1.16x size
+  envelope, independent decode of every rung on the fixture, and the reused
+  versus fresh encoder reset for levels 0...9.
+
+## 9. Follow-up (not in this increment)
+
+The rung keeps a real match search. The reference's kernel does not: it is
+`no match search + one PNG-trained tree + zero-run RLE + stored fallback`, and
+that is why it wins both axes on filtered PNG bytes. A future rung should:
+drop the hash index entirely, emit a literal/zero-run token stream with a
+PNG-filtered-byte-trained tree (trained on this repository's corpus, with the
+corpus fingerprints recorded), and keep the stored fallback. Expected effect:
+fdeflate-class throughput (hundreds of MB/s to ~1 GB/s) with smaller output
+than level 1, which is what would finally flip the PNG fastest row.

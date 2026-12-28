@@ -3643,6 +3643,7 @@ pub const ZlibOrGzipDecodeOptions = deflate.ZlibOrGzipDecodeOptions;
 pub const ZlibOrGzipDecodeResult = deflate.ZlibOrGzipDecodeResult;
 pub const DecodedZlibOrGzip = deflate.DecodedZlibOrGzip;
 pub const zlibIncrementalBestOptionsForLevel = deflate.zlibIncrementalBestOptionsForLevel;
+pub const zlibIncrementalBestLadderOptions = deflate.zlibIncrementalBestLadderOptions;
 pub const gzipIncrementalBestOptionsForLevel = deflate.gzipIncrementalBestOptionsForLevel;
 pub const RawDeflateDecoder = deflate.RawDeflateDecoder;
 pub const DeflateDecodeResult = deflate.DecodeResult;
@@ -3659,6 +3660,8 @@ pub const AdaptiveSplitOptions = deflate.AdaptiveSplitOptions;
 pub const BlockSelection = deflate.BlockSelection;
 pub const CompressionLevel = deflate.CompressionLevel;
 pub const optionsForCompressionLevel = deflate.optionsForLevel;
+pub const DeflateLadderLevel = deflate.DeflateLadderLevel;
+pub const optionsForDeflateLadderLevel = deflate.optionsForDeflateLadderLevel;
 
 test "root gzip incremental fixed encoder exposes member continuation" {
     var encoder = GzipIncrementalFixedEncoder.init(std.testing.allocator);

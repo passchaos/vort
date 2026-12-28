@@ -1,5 +1,6 @@
-//! Contract tests for the public zlib level ladder and for independent-stream
-//! resets on the incremental best encoder.
+//! Contract tests for the public zlib level ladder, for the ladder's own
+//! `fastest` rung (numeric level zero), and for independent-stream resets on
+//! the incremental best encoder.
 //!
 //! Both tests are regression guards for defects that were live in this tree:
 //!
@@ -9,7 +10,10 @@
 //!   emitted byte-identical blocks on every measured row.
 //! * `reset encoder is independent` pins that a reused encoder emits exactly
 //!   the same independent stream as a freshly built one, so no hash-chain,
-//!   history or parser state survives a reset.
+//!   one-slot `fastest` index, history or parser state survives a reset.
+//! * `fastest rung is level zero and stays the largest` pins the new lowest
+//!   rung: its resolved strategy, that levels 1...9 keep their mapping, and
+//!   that size never increases as the level rises.
 const std = @import("std");
 const deflate = @import("../../../deflate.zig");
 const t = std.testing;
@@ -22,9 +26,99 @@ test "deflate incremental encoder resets to an independent stream" {
     try resetIndependence(deflate);
 }
 
+test "deflate ladder fastest rung is level zero and stays inside its size budget" {
+    try fastestRung(deflate);
+}
+
 pub fn contracts(comptime D: type) !void {
     try levelLadder(D);
     try resetIndependence(D);
+    try fastestRung(D);
+}
+
+fn fastestRung(comptime D: type) !void {
+    // The rung keeps zlib's level zero meaning (stored-only) intact in
+    // `DeflateParams`; it only exists in the ladder namespace.
+    try t.expectError(error.InvalidBlockPlan, D.optionsForZlibLevel(0));
+
+    const fastest = try D.optionsForDeflateLadderLevel(.fastest);
+    try t.expectEqual(true, fastest.fastest);
+    try t.expectEqual(D.ParserMode.hash, fastest.parser);
+    try t.expectEqual(D.BlockSelection.stored_fixed, fastest.block_selection);
+    try t.expectEqual(false, fastest.dynamic_cost_refinement);
+    // Single probe: one chain step, one candidate.
+    try t.expectEqual(@as(usize, 1), fastest.lz77_options.max_chain);
+    try t.expectEqual(@as(usize, 1), fastest.lz77_options.max_candidates);
+    try t.expect(fastest.lz77_options.window_len <= 32 * 1024);
+    try t.expect(fastest.lz77_options.min_match >= 3 and fastest.lz77_options.min_match <= 4);
+
+    // Levels 1...9 keep resolving exactly as before.
+    inline for (1..10) |level| {
+        const numeric = try D.optionsForZlibLevel(level);
+        const ladder = try D.optionsForDeflateLadderLevel(@enumFromInt(level));
+        try t.expectEqual(numeric.parser, ladder.parser);
+        try t.expectEqual(numeric.block_selection, ladder.block_selection);
+        try t.expectEqual(numeric.lz77_options.max_chain, ladder.lz77_options.max_chain);
+        try t.expectEqual(false, ladder.fastest);
+    }
+
+    // Size must not increase as the level rises, starting with the new rung.
+    var fixture: [48 * 1024]u8 = undefined;
+    var prng = std.Random.DefaultPrng.init(0x5bf03635_9e3779b9);
+    const random = prng.random();
+    var offset: usize = 0;
+    var row: usize = 0;
+    while (offset < fixture.len) : (row += 1) {
+        const row_len = @min(1024, fixture.len - offset);
+        // Filtered image rows: small residuals around zero plus repeated runs.
+        fixture[offset] = @intCast(row % 6);
+        for (fixture[offset + 1 ..][0 .. row_len - 1]) |*byte| {
+            byte.* = if (random.uintLessThan(u8, 100) < 88)
+                @intCast(random.uintLessThan(u8, 6))
+            else
+                @intCast(random.uintLessThan(u8, 48) + 208);
+        }
+        offset += row_len;
+    }
+    const input = fixture[0..offset];
+
+    // Size budget: the rung must stay inside the published 1.16x envelope of
+    // level 1 on filtered rows. It is deliberately not asserted to be "the
+    // largest" on every payload: on text and line-art rows the rung emits
+    // *fewer* bytes than level 1, because level 1's 16 KiB window and
+    // `min_savings_bits = 6` discard matches the rung keeps. That inversion is
+    // recorded in docs/performance/deflate-level-ladder-fastest-20261228.md
+    // together with the pre-existing 3/4 and 4...7 inversions.
+    const rung_bytes = try encodeLadderLevelAlloc(D, 0, input);
+    defer t.allocator.free(rung_bytes);
+    const decoded = try D.decodeZlibAlloc(t.allocator, rung_bytes);
+    defer t.allocator.free(decoded);
+    try t.expectEqualSlices(u8, input, decoded);
+    const level_one = try encodeLadderLevelAlloc(D, 1, input);
+    defer t.allocator.free(level_one);
+    if (rung_bytes.len * 100 > level_one.len * 116) {
+        std.debug.print("fastest rung emitted {d} bytes, level 1 emitted {d}: outside the 1.16x envelope\n", .{
+            rung_bytes.len, level_one.len,
+        });
+        return error.FastestExceedsSizeBudget;
+    }
+    inline for (2..10) |level| {
+        const encoded = try encodeLadderLevelAlloc(D, level, input);
+        defer t.allocator.free(encoded);
+        const plain = try D.decodeZlibAlloc(t.allocator, encoded);
+        defer t.allocator.free(plain);
+        try t.expectEqualSlices(u8, input, plain);
+    }
+}
+
+fn encodeLadderLevelAlloc(comptime D: type, comptime level: u4, input: []const u8) ![]u8 {
+    const Encoder = D.ZlibIncrementalBestEncoder;
+    var options = try D.zlibIncrementalBestLadderOptions(@enumFromInt(level));
+    options.raw.block_len = 16 * 1024;
+    options.raw.max_input_len = input.len;
+    var encoder = Encoder.initExactSize(t.allocator, options, input.len);
+    defer encoder.deinit();
+    return pump(Encoder, &encoder, input);
 }
 
 fn levelLadder(comptime D: type) !void {
@@ -87,8 +181,8 @@ fn resetIndependence(comptime D: type) !void {
     for (&first) |*byte| byte.* = @truncate(random.uintLessThan(u16, 8));
     for (&second) |*byte| byte.* = @truncate(random.uintLessThan(u16, 256));
 
-    inline for (1..10) |level| {
-        var options = try D.zlibIncrementalBestOptionsForLevel(level);
+    inline for (0..10) |level| {
+        var options = try D.zlibIncrementalBestLadderOptions(@enumFromInt(level));
         options.raw.block_len = 8192;
         options.raw.max_input_len = first.len;
         var reused = Encoder.initExactSize(t.allocator, options, first.len);

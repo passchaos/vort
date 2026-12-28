@@ -43,6 +43,7 @@ const incremental_stored_encoder = @import("deflate/incremental/encoder/stored.z
 const incremental_fixed_encoder = @import("deflate/incremental/encoder/fixed.zig");
 const incremental_block_checkpoint = @import("deflate/incremental/encoder/block_checkpoint.zig");
 const incremental_rolling_hash = @import("deflate/incremental/encoder/match_finder/rolling_hash.zig");
+const fastest_fixed = @import("deflate/encode/fastest_fixed.zig");
 const incremental_dynamic_stats = @import("deflate/incremental/encoder/match_finder/dynamic_stats.zig");
 const incremental_stored_decoder = @import("deflate/incremental/decoder/stored.zig");
 const incremental_fixed_literal_decoder = @import("deflate/incremental/decoder/fixed_literals.zig");
@@ -356,6 +357,13 @@ const IncrementalBestEncoderCodec = struct {
             // forcing a full chain search for unrelated random data.
             try matcher.observeUnindexedBlock(block.len, history.len);
             try writeStoredBlock(allocator, state, block, final);
+            try publishIncrementalBudgetedWriterBytes(allocator, pending, state);
+            return;
+        }
+        if (usesFastestRung(options)) {
+            // Ladder rung `fastest`: one-pass fixed/stored block, no chain.
+            try writeFastestRungBlock(allocator, state, matcher, block, history, final, options);
+            try matcher.observeFastestBlock(block.len, history.len);
             try publishIncrementalBudgetedWriterBytes(allocator, pending, state);
             return;
         }
@@ -803,6 +811,12 @@ pub fn zlibIncrementalBestOptionsForLevel(level: u4) Error!ZlibIncrementalBestEn
     return .{ .raw = .{ .compression = try optionsForZlibLevel(level) } };
 }
 
+/// Incremental best-encoder options for a rung of Vort's own ladder, which
+/// numbers the `fastest` strategy as level zero.
+pub fn zlibIncrementalBestLadderOptions(level: DeflateLadderLevel) Error!ZlibIncrementalBestEncoder.Options {
+    return .{ .raw = .{ .compression = try optionsForDeflateLadderLevel(level) } };
+}
+
 pub fn gzipIncrementalBestOptionsForLevel(level: u4, header: GzipHeaderOptions) Error!GzipIncrementalBestEncoder.Options {
     return .{ .raw = .{ .compression = try optionsForZlibLevel(level) }, .header = header };
 }
@@ -998,6 +1012,12 @@ pub const CompressionOptions = struct {
     /// previous result, and only a strictly smaller emitted block is kept, so
     /// more passes can never enlarge the wire. Levels 8 and 9 differ here.
     refinement_passes: u3 = 1,
+    /// Ladder rung `fastest` (numeric level zero, below zlib level 1): greedy
+    /// single-probe match search through one trained static Huffman table, and
+    /// a stored-block fallback. The block writer never counts symbols and never
+    /// builds or prices a dynamic tree, and the matcher never walks a chain.
+    /// This is a strategy, not a faster copy of level 1's chain search.
+    fastest: bool = false,
 };
 
 pub const ResolvedDeflateParams = struct {
@@ -1008,6 +1028,28 @@ pub const ResolvedDeflateParams = struct {
 };
 
 pub const CompressionLevel = enum { fastest, fast, default, best };
+
+/// Named rungs of Vort's own deflate ladder. Rung zero, `fastest`, sits below
+/// zlib level 1 and is deliberately *not* zlib level zero: `DeflateParams`
+/// keeps zlib's level zero meaning stored-only, while the ladder rung still
+/// compresses with a single-probe greedy parse and a trained static tree.
+pub const DeflateLadderLevel = enum(u4) {
+    fastest = 0,
+    level_1 = 1,
+    level_2 = 2,
+    level_3 = 3,
+    level_4 = 4,
+    level_5 = 5,
+    level_6 = 6,
+    level_7 = 7,
+    level_8 = 8,
+    level_9 = 9,
+
+    /// Numeric rung used by the ladder harness and reports.
+    pub fn number(self: DeflateLadderLevel) u4 {
+        return @intFromEnum(self);
+    }
+};
 
 pub const RawDeflateBlockType = enum(u2) {
     stored = 0,
@@ -1579,9 +1621,46 @@ pub fn optionsForZlibLevel(level: u4) Error!CompressionOptions {
     };
 }
 
+/// Resolve a rung of Vort's own deflate ladder. Rung zero is the `fastest`
+/// strategy: one hash slot per position, one trained static Huffman tree,
+/// stored fallback. Levels 1...9 keep resolving through `optionsForZlibLevel`.
+pub fn optionsForDeflateLadderLevel(level: DeflateLadderLevel) Error!CompressionOptions {
+    return switch (level) {
+        .fastest => .{
+            .parser = .hash,
+            .fastest = true,
+            .lz77_options = .{
+                .window_len = lz77.default_window_len,
+                // One walk per position: a single slot probe, no chain.
+                .max_chain = 1,
+                .nice_len = 16,
+                .max_candidates = 1,
+                .lazy_min_gain = 1,
+                .min_match = 4,
+                .max_match = lz77.max_match_len,
+                // Reject matches whose two codes cannot beat the literals they
+                // replace. The rung prices them with the trained table, whose
+                // mean literal width is six bits.
+                .min_savings_bits = 4,
+            },
+            // One static tree: the writer never builds or prices a dynamic one.
+            .block_selection = .stored_fixed,
+            .split_options = .{
+                .min_block_len = 32 * 1024,
+                .max_block_len = max_stored_block_len,
+                .sample_len = 1024,
+                .search_step = 32 * 1024,
+            },
+        },
+        else => optionsForZlibLevel(level.number()),
+    };
+}
+
 /// Resolve zlib-compatible public parameters to Vort's internal planner
 /// options. Level zero stays outside `optionsForZlibLevel()` so that helper's
-/// established 1...9 contract and error remain unchanged.
+/// established 1...9 contract and error remain unchanged. `DeflateParams`
+/// level zero remains zlib's stored-only mode; the ladder's `fastest` rung is
+/// a separate namespace (`DeflateLadderLevel`).
 pub fn resolveDeflateParams(params: DeflateParams) ParamsError!ResolvedDeflateParams {
     if (params.level > 9) return error.InvalidCompressionLevel;
 
@@ -3048,6 +3127,24 @@ fn rollingParser(options: CompressionOptions) ?ParserMode {
         normalized.lz77_options.min_match < 3 or
         normalized.lz77_options.min_match > 4) return null;
     return normalized.parser;
+}
+
+/// The `fastest` rung is admitted only when the resolved options still describe
+/// its one-pass strategy: greedy hash parser, fixed/stored block policy, no
+/// dynamic-cost refinement, and a bounded window. A caller that overrides one of
+/// those knobs gets the generic planner for its own policy instead of a silent
+/// half-strategy.
+fn usesFastestRung(options: CompressionOptions) bool {
+    if (!options.fastest) return false;
+    const normalized = normalizeOptionsForStrategy(options);
+    return normalized.strategy == .default and
+        normalized.parser == .hash and
+        normalized.block_selection == .stored_fixed and
+        !options.dynamic_cost_refinement and
+        normalized.lz77_options.window_len > 0 and
+        normalized.lz77_options.window_len <= lz77.default_window_len and
+        normalized.lz77_options.min_match >= 3 and
+        normalized.lz77_options.min_match <= 4;
 }
 
 fn useSmallInputScanPlan(input: []const u8, options: CompressionOptions) bool {
@@ -4575,6 +4672,72 @@ fn uniqueByteCount(input: []const u8) usize {
         }
     }
     return count;
+}
+
+/// Snapshot of the parts of a bit writer a single block can change before it
+/// is published.
+const BlockWireState = struct {
+    bytes_len: usize,
+    scratch: u8,
+    bit_index: u3,
+
+    fn init(writer: *const bitstream.BitWriter) BlockWireState {
+        return .{ .bytes_len = writer.bytes.items.len, .scratch = writer.scratch, .bit_index = writer.bit_index };
+    }
+
+    fn restore(self: BlockWireState, writer: *bitstream.BitWriter) void {
+        writer.bytes.items.len = self.bytes_len;
+        writer.scratch = self.scratch;
+        writer.bit_index = self.bit_index;
+    }
+};
+
+/// Emit one block for the `fastest` rung: the one-pass fixed-Huffman writer
+/// runs first, then the same stored-versus-fixed comparison the generic
+/// `stored_fixed` policy uses decides whether its bytes survive. The comparison
+/// reuses the generic cost helpers so the rung cannot drift into a second
+/// definition of "cheaper".
+fn writeFastestRungBlock(
+    allocator: std.mem.Allocator,
+    writer: *bitstream.BitWriter,
+    matcher: *incremental_rolling_hash.Matcher,
+    block: []const u8,
+    history: []const u8,
+    final: bool,
+    options: CompressionOptions,
+) EncodeError!void {
+    const normalized = normalizeOptionsForStrategy(options);
+    const start = BlockWireState.init(writer);
+    const base = @max(matcher.absolute_position, core.stream_count.fromLocal(history.len));
+    const emitted = try fastest_fixed.emitFixedBlock(
+        allocator,
+        writer,
+        &matcher.fast,
+        block,
+        history,
+        base,
+        final,
+        .{
+            .window_len = normalized.lz77_options.window_len,
+            .min_match = normalized.lz77_options.min_match,
+            .max_match = normalized.lz77_options.max_match,
+            .min_savings_bits = normalized.lz77_options.min_savings_bits,
+        },
+    );
+    const shape = bitstream.BitWriter{ .bit_index = start.bit_index };
+    const stored_bytes = storedBlocksEncodedSizeFromState(shape, block.len);
+    const fixed_bytes = encodedBytesForBitsFromState(shape, emitted.bits);
+    if (stored_bytes <= fixed_bytes) {
+        start.restore(writer);
+        try writeStoredBlocks(allocator, writer, block, final);
+        return;
+    }
+    // The one-pass writer reports its own appended bytes; the shared cost
+    // helper prices complete *and* trailing partial bytes, so the two agree
+    // once the still-pending byte is counted.
+    std.debug.assert(start.bytes_len + emitted.bytes == writer.bytes.items.len);
+    std.debug.assert(start.bytes_len + fixed_bytes ==
+        writer.bytes.items.len + @intFromBool(writer.bit_index != 0));
 }
 
 fn writeBestTokensBlock(allocator: std.mem.Allocator, writer: *bitstream.BitWriter, plain: []const u8, tokens: []const lz77.Token, final: bool, options: CompressionOptions) !void {
@@ -26026,4 +26189,8 @@ test "Deflate sync flush descriptor count overflow contracts" {
 
 test "Deflate dynamic tree admission contracts" {
     try @import("deflate/dynamic/admission_tests.zig").contracts(@This());
+}
+
+test "Deflate fastest rung contracts" {
+    try @import("deflate/encode/fastest_rung_tests.zig").contracts(@This());
 }

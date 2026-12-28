@@ -7889,6 +7889,21 @@ pub fn build(b: *std.Build) void {
     const level_report_dashboard_step = b.step("run-level-report-dashboard", "Write compression level parser diagnostics dashboard to zig-out");
     level_report_dashboard_step.dependOn(&run_level_report_dashboard.step);
 
+    const deflate_fastest_probe_exe = b.addExecutable(.{
+        .name = "vort-deflate-fastest-table-probe",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/deflate_fastest_table/probe.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{
+                .{ .name = "vort", .module = vort_mod },
+            },
+        }),
+    });
+    b.installArtifact(deflate_fastest_probe_exe);
+    b.step("install-deflate-fastest-table-probe", "Install the static fastest-table frequency probe to zig-out/bin")
+        .dependOn(&b.addInstallArtifact(deflate_fastest_probe_exe, .{}).step);
+
     const deflate_ladder_bench_exe = b.addExecutable(.{
         .name = "vort-deflate-ladder-bench",
         .root_module = b.createModule(.{

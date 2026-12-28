@@ -158,6 +158,7 @@ implements:
 
 | level | index | parser | refinement |
 | --- | --- | --- | --- |
+| 0 (`fastest`) | one-slot 16-bit table | greedy single probe, fixed trained tree | none |
 | 1...3 | four-byte chain | greedy hash | none |
 | 4...7 | four-byte chain | lazy | none |
 | 8 | four-byte chain over BT evidence | covered-BT optimal, fixed-cost DP | 1 modeled pass |
@@ -223,3 +224,14 @@ error: 'deflate.incremental.tests.ladder_contracts.test.deflate level ladder kee
 
 The reset test passes on that same unfixed tree, which is the negative result
 recorded in section 1: no state-reset defect exists on this path.
+
+## 7. Rung 0: `fastest`
+
+The ladder now starts at rung 0, a strategy rung rather than a faster copy of
+level 1 (one-slot match probe, one trained static Huffman table, stored
+fallback). Its measurements, the PNG-row size/throughput envelope, the
+independent-decoder evidence and the (deliberately unmet) image-png stretch
+target are recorded in
+[`deflate-level-ladder-fastest-20261228.md`](deflate-level-ladder-fastest-20261228.md).
+Levels 1...9 are byte-identical before and after that rung (63 corpus rows,
+zero byte or digest mismatches).

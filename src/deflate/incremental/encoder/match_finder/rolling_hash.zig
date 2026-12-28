@@ -4,6 +4,7 @@ const lz77 = @import("../../../../lz77.zig");
 const hash = @import("hash.zig");
 const profitability = @import("profitability.zig");
 const dynamic_stats = @import("dynamic_stats.zig");
+const fast_hash = @import("fast_hash.zig");
 
 const Count = core.StreamCount;
 const count = core.stream_count;
@@ -23,6 +24,10 @@ pub const Matcher = struct {
     // Keeping it with the matcher avoids copying its 316 counters through the
     // encoder call chain for every block.
     dynamic_stats: dynamic_stats.Stats = .{},
+    /// Ladder rung `fastest`: one-slot index used instead of the chain tables.
+    /// It follows the same logical stream positions as the chain index, so a
+    /// reset or a failed block reseeds it from caller history.
+    fast: fast_hash.Index = .{},
     epoch: u32 = 1,
     absolute_position: Count = 0,
     indexed_positions: Count = 0,
@@ -55,6 +60,7 @@ pub const Matcher = struct {
         cloned.head = try self.head.clone(allocator);
         cloned.head_epoch = try self.head_epoch.clone(allocator);
         cloned.prev = try self.prev.clone(allocator);
+        cloned.fast = try self.fast.clone(allocator);
         return cloned;
     }
 
@@ -62,6 +68,7 @@ pub const Matcher = struct {
         self.head.deinit(allocator);
         self.head_epoch.deinit(allocator);
         self.prev.deinit(allocator);
+        self.fast.deinit(allocator);
         self.* = undefined;
     }
 
@@ -70,6 +77,7 @@ pub const Matcher = struct {
         self.recent_distance = 0;
         self.dynamic_stats.reset();
         self.invalidateIndex();
+        self.fast.reset();
     }
 
     /// A complete plan is still unpublished until its codec wire succeeds.
@@ -89,6 +97,21 @@ pub const Matcher = struct {
         const next = try count.addLocal(@max(self.absolute_position, count.fromLocal(history_len)), block_len);
         self.invalidateIndex();
         self.absolute_position = next;
+        // Skipped bytes carry the same content in the wire, so the one-slot
+        // index only needs to learn that its next unindexed position moved.
+        self.fast.claimUntil(next);
+    }
+
+    /// Advance the logical position for a block emitted by the `fastest` rung,
+    /// which maintains [`fast_hash.Index`] instead of the chain tables.
+    pub fn observeFastestBlock(self: *Matcher, block_len: usize, history_len: usize) !void {
+        const next = try count.addLocal(@max(self.absolute_position, count.fromLocal(history_len)), block_len);
+        self.indexed_positions = 0;
+        self.initialized = false;
+        self.anchor_len = 0;
+        self.lazy_mode = false;
+        self.absolute_position = next;
+        self.fast.claimUntil(next);
     }
 
     /// Codec adapters call this before committing wire bytes for a block that
@@ -102,6 +125,7 @@ pub const Matcher = struct {
         self.initialized = false;
         self.anchor_len = 0;
         self.lazy_mode = false;
+        self.fast.reset();
         self.epoch +%= 1;
         if (self.epoch == 0) {
             @memset(self.head_epoch.items, 0);
@@ -114,7 +138,8 @@ pub const Matcher = struct {
             .initialized = self.initialized,
             .absolute_position = self.absolute_position,
             .indexed_positions = self.indexed_positions,
-            .table_entries = self.head.items.len + self.head_epoch.items.len + self.prev.items.len,
+            .table_entries = self.head.items.len + self.head_epoch.items.len + self.prev.items.len +
+                self.fast.retainedEntries(),
         };
     }
 

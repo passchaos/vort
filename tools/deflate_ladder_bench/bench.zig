@@ -16,9 +16,13 @@
 //! the same independent RFC 1950 stream as a freshly constructed one.
 //!
 //! Usage:
-//!   bench [--input PATH]... [--levels 1,2,...,9] [--repeat N] [--warmup N]
+//!   bench [--input PATH]... [--levels 0,1,...,9] [--repeat N] [--warmup N]
 //!         [--block-bytes N] [--chunk-bytes N] [--csv PATH] [--no-decode]
-//!         [--mode fresh|reuse|both]
+//!         [--dump DIR] [--mode fresh|reuse|both]
+//!
+//! Level zero is the ladder's own `fastest` rung (single-slot match probe,
+//! fixed Huffman codes, stored fallback); levels 1...9 stay zlib-compatible
+//! and resolve through `vort.zlibIncrementalBestLadderOptions`.
 //!
 //! Without `--input` the harness uses three built-in synthetic cases so it
 //! always has a self-contained signal.
@@ -26,16 +30,20 @@ const std = @import("std");
 const vort = @import("vort");
 
 const max_level = 9;
+const level_count = max_level + 1;
 
 const Options = struct {
     block_bytes: usize = 32 * 1024,
     chunk_bytes: usize = 0,
     repeat: usize = 3,
     warmup: usize = 1,
-    levels: [max_level]bool = @splat(true),
+    levels: [level_count]bool = @splat(true),
     mode: Mode = .both,
     decode_check: bool = true,
     csv_path: ?[]const u8 = null,
+    /// Directory that receives one `<case>-l<level>.zlib` stream per fresh
+    /// lifecycle row, so an independent decoder can verify the exact wire.
+    dump_dir: ?[]const u8 = null,
     /// Diagnostic lz77 overrides applied on top of the resolved level options.
     patch: Patch = .{},
 
@@ -54,9 +62,9 @@ const Patch = struct {
     max_candidates: ?usize = null,
     lazy_min_gain: ?usize = null,
     window_len: ?usize = null,
+    selection: ?enum { stored_fixed, stored_fixed_dynamic } = null,
     label: ?[]const u8 = null,
 };
-
 
 const Row = struct {
     name: []const u8,
@@ -116,8 +124,8 @@ pub fn main(init: std.process.Init) !void {
             var it = std.mem.tokenizeScalar(u8, spec, ',');
             while (it.next()) |item| {
                 const level = std.fmt.parseInt(u8, item, 10) catch return error.InvalidLevels;
-                if (level < 1 or level > max_level) return error.InvalidLevels;
-                options.levels[level - 1] = true;
+                if (level > max_level) return error.InvalidLevels;
+                options.levels[level] = true;
             }
             continue;
         }
@@ -139,6 +147,10 @@ pub fn main(init: std.process.Init) !void {
         }
         if (std.mem.eql(u8, arg, "--csv")) {
             options.csv_path = args.next() orelse return error.MissingCsvPath;
+            continue;
+        }
+        if (std.mem.eql(u8, arg, "--dump")) {
+            options.dump_dir = args.next() orelse return error.MissingDumpPath;
             continue;
         }
         if (std.mem.eql(u8, arg, "--mode")) {
@@ -175,7 +187,7 @@ pub fn main(init: std.process.Init) !void {
     defer rows.deinit(init.gpa);
 
     for (cases.items) |case| {
-        for (options.levels, 1..) |enabled, level_index| {
+        for (options.levels, 0..) |enabled, level_index| {
             if (!enabled) continue;
             const level: u8 = @intCast(level_index);
 
@@ -312,6 +324,15 @@ fn measureCase(
     std.mem.sort(u64, timings, {}, comptime std.sort.asc(u64));
     const median = timings[timings.len / 2];
 
+    if (options.dump_dir) |directory| {
+        if (!reuse) {
+            const name = std.fs.path.basename(case.name);
+            const path = try std.fmt.allocPrint(allocator, "{s}/{s}-l{d}.zlib", .{ directory, name, level });
+            defer allocator.free(path);
+            try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = path, .data = encoded[0..sizes[0]] });
+        }
+    }
+
     const observed = digests[0];
     const matches_reference = if (!have_reference.*) blk: {
         have_reference.* = true;
@@ -371,6 +392,13 @@ fn applyPatch(patch: *Patch, spec: []const u8) !void {
             patch.lazy_min_gain = try std.fmt.parseInt(usize, value, 10);
         } else if (std.mem.eql(u8, key, "window_len")) {
             patch.window_len = try std.fmt.parseInt(usize, value, 10);
+        } else if (std.mem.eql(u8, key, "selection")) {
+            patch.selection = if (std.mem.eql(u8, value, "fixed"))
+                .stored_fixed
+            else if (std.mem.eql(u8, value, "dynamic"))
+                .stored_fixed_dynamic
+            else
+                return error.InvalidPatch;
         } else if (std.mem.eql(u8, key, "label")) {
             patch.label = value;
         } else return error.InvalidPatch;
@@ -378,7 +406,7 @@ fn applyPatch(patch: *Patch, spec: []const u8) !void {
 }
 
 fn makeEncoder(allocator: std.mem.Allocator, level: u8, input_len: usize, options: Options) !Encoder {
-    var encoder_options = try vort.zlibIncrementalBestOptionsForLevel(@intCast(level));
+    var encoder_options = try vort.zlibIncrementalBestLadderOptions(@enumFromInt(level));
     encoder_options.raw.block_len = options.block_bytes;
     encoder_options.raw.max_input_len = input_len;
     encoder_options.raw.adaptive_blocks = false;
@@ -398,6 +426,10 @@ fn makeEncoder(allocator: std.mem.Allocator, level: u8, input_len: usize, option
     if (options.patch.max_candidates) |value| compression.lz77_options.max_candidates = value;
     if (options.patch.lazy_min_gain) |value| compression.lz77_options.lazy_min_gain = value;
     if (options.patch.window_len) |value| compression.lz77_options.window_len = value;
+    if (options.patch.selection) |value| compression.block_selection = switch (value) {
+        .stored_fixed => .stored_fixed,
+        .stored_fixed_dynamic => .stored_fixed_dynamic,
+    };
     return Encoder.initExactSize(allocator, encoder_options, input_len);
 }
 
