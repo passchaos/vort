@@ -353,7 +353,7 @@ fn exercise(init: std.process.Init, d: anytype, encoded: []const u8, expected: [
         r.reset_checks += 2;
     }
     if (c.oom and @TypeOf(d.*) == Owned) r.oom_failure_cases = try oomCheck(init.gpa, encoded, expected, c, b);
-    const inner = if (@TypeOf(d.*) == Owned) if (d.progressive) |*value| value.snapshot() else null else d.snapshot();
+    const inner = if (@TypeOf(d.*) == Owned) if (d.progressiveDecoderConst()) |value| value.snapshot() else null else d.snapshot();
     const mlen = if (@TypeOf(d.*) == Owned) if (inner) |s| s.metadata_written else 0 else inner.metadata_written;
     const mblocks = if (@TypeOf(d.*) == Owned) if (inner) |s| s.metadata_blocks_captured else 0 else inner.metadata_blocks_captured;
     const mhex = try init.gpa.alloc(u8, mlen * 2);

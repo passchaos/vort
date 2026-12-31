@@ -123,7 +123,7 @@ fn step(decoder: anytype, input: []const u8, output: []u8, status: core.StepResu
 }
 
 fn metadataCounts(comptime flavor: Flavor, decoder: anytype, bytes: usize, blocks: usize) !void {
-    const snap = if (flavor == .owned) decoder.progressive.?.snapshot() else decoder.snapshot();
+    const snap = if (flavor == .owned) decoder.progressiveDecoderConst().?.snapshot() else decoder.snapshot();
     try eql(@as(core.StreamCount, bytes), snap.metadata_total);
     try eql(@as(core.StreamCount, blocks), snap.metadata_block_count);
     try eql(bytes, snap.metadata_written);

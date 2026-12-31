@@ -39,8 +39,8 @@ fn inspect(decoder: anytype, disabled: bool, last_end: *?u64, stats: *Stats) !vo
     const end: u64 = @intCast(decoder.header.decoded_len);
     if (last_end.* != null and last_end.*.? == end) return;
     last_end.* = end;
-    const header = &decoder.header.compressed;
-    const types: usize = header.literal_block.block_type_count;
+    const header = &decoder.header;
+    const types: usize = header.literalBlockTypeCount();
     try std.testing.expect(types != 0);
     stats.compressed_blocks += 1;
     stats.literal_types += types;
@@ -49,21 +49,25 @@ fn inspect(decoder: anytype, disabled: bool, last_end: *?u64, stats: *Stats) !vo
         stats.disabled_compressed_blocks += 1;
         stats.disabled_max_literal_types = @max(stats.disabled_max_literal_types, types);
     }
+    const lit_cmap = header.literalContextMap();
+    const lit_trees = header.literalTreeCount();
     for (0..types) |index| {
-        const map = header.literal_context_map[index * 64 ..][0..64];
+        const map = lit_cmap[index * 64 ..][0..64];
         var constant = true;
         for (map) |tree| {
-            try std.testing.expect(tree < header.literal_tree_count);
+            try std.testing.expect(tree < lit_trees);
             constant = constant and tree == map[0];
         }
         if (disabled) try std.testing.expect(constant);
         if (!constant) stats.nonconstant_literal_types += 1;
     }
-    stats.max_distance_types = @max(stats.max_distance_types, header.distance_block.block_type_count);
-    stats.max_distance_trees = @max(stats.max_distance_trees, header.distance_tree_count);
-    for (header.distance_context_map[0 .. @as(usize, header.distance_block.block_type_count) * 4]) |tree|
-        try std.testing.expect(tree < header.distance_tree_count);
-    if (header.npostfix != 0 or header.ndirect != 0) stats.distance_parameter_frames += 1;
+    const dist_types = header.distanceBlockTypeCount();
+    const dist_trees = header.distanceTreeCount();
+    stats.max_distance_types = @max(stats.max_distance_types, dist_types);
+    stats.max_distance_trees = @max(stats.max_distance_trees, dist_trees);
+    for (header.distanceContextMap()[0 .. @as(usize, dist_types) * 4]) |tree|
+        try std.testing.expect(tree < dist_trees);
+    if (header.distanceNpostfix() != 0 or header.distanceNdirect() != 0) stats.distance_parameter_frames += 1;
 }
 
 pub fn check(comptime D: type, wire: []const u8, expected: []const u8, disabled: bool, options: D.DecodeOptions) !Stats {

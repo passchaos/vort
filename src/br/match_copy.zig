@@ -3,6 +3,202 @@ const builtin = @import("builtin");
 
 const short_copy_width = 16;
 
+const use_x86_64_rep_ops = builtin.cpu.arch == .x86_64 and builtin.zig_backend == .stage2_llvm;
+
+/// Fast non-overlapping byte fill without calling `compiler_rt.memset` or
+/// triggering LLVM `LoopIdiomRecognize` degradation on medium lengths.
+pub inline fn fillByte(dest: []u8, value: u8) void {
+    const len = dest.len;
+    if (len == 0) return;
+    if (comptime use_x86_64_rep_ops) {
+        if (len >= 64) {
+            var ptr = dest.ptr;
+            var count = len;
+            asm volatile ("rep stosb"
+                : [ptr] "+{rdi}" (ptr),
+                  [count] "+{rcx}" (count),
+                : [val] "{al}" (value),
+                : .{ .memory = true });
+            return;
+        }
+    }
+    if (len >= 32) {
+        const vec: @Vector(32, u8) = @splat(value);
+        var i: usize = 0;
+        while (i + 32 <= len) : (i += 32) dest[i..][0..32].* = vec;
+        dest[len - 32 ..][0..32].* = vec;
+        return;
+    }
+    if (len >= 16) {
+        const vec: @Vector(16, u8) = @splat(value);
+        dest[0..16].* = vec;
+        dest[len - 16 ..][0..16].* = vec;
+        return;
+    }
+    if (len >= 8) {
+        const w = @as(u64, value) *% 0x0101_0101_0101_0101;
+        std.mem.writeInt(u64, dest[0..8], w, .little);
+        std.mem.writeInt(u64, dest[len - 8 ..][0..8], w, .little);
+        return;
+    }
+    if (len >= 4) {
+        const w = @as(u32, value) *% 0x0101_0101;
+        std.mem.writeInt(u32, dest[0..4], w, .little);
+        std.mem.writeInt(u32, dest[len - 4 ..][0..4], w, .little);
+        return;
+    }
+    if (len >= 2) {
+        dest[0] = value;
+        dest[1] = value;
+        dest[len - 1] = value;
+        return;
+    }
+    dest[0] = value;
+}
+
+/// Fast non-overlapping byte copy: inline overlapping vector/scalar moves
+/// for `< 128`, 4x32B SIMD loop for `128..16383`, and ERMSB `rep movsb`
+/// for `>= 16384`. Avoids `compiler_rt.memcpy.memcpyFast` call overhead.
+pub inline fn copyBytesFast(dest: []u8, src: []const u8) void {
+    std.debug.assert(dest.len == src.len);
+    const len = dest.len;
+    if (comptime use_x86_64_rep_ops) {
+        if (len >= 16384) {
+            var d = dest.ptr;
+            var s = src.ptr;
+            var count = len;
+            asm volatile ("rep movsb"
+                : [d] "+{rdi}" (d),
+                  [s] "+{rsi}" (s),
+                  [count] "+{rcx}" (count),
+                :
+                : .{ .memory = true });
+            return;
+        }
+    }
+    if (len >= 128) {
+        var i: usize = 0;
+        while (i + 128 <= len) : (i += 128) {
+            const v0: @Vector(32, u8) = src[i..][0..32].*;
+            const v1: @Vector(32, u8) = src[i + 32 ..][0..32].*;
+            const v2: @Vector(32, u8) = src[i + 64 ..][0..32].*;
+            const v3: @Vector(32, u8) = src[i + 96 ..][0..32].*;
+            dest[i..][0..32].* = v0;
+            dest[i + 32 ..][0..32].* = v1;
+            dest[i + 64 ..][0..32].* = v2;
+            dest[i + 96 ..][0..32].* = v3;
+        }
+        while (i + 32 <= len) : (i += 32) {
+            const v: @Vector(32, u8) = src[i..][0..32].*;
+            dest[i..][0..32].* = v;
+        }
+        const tail: @Vector(32, u8) = src[len - 32 ..][0..32].*;
+        dest[len - 32 ..][0..32].* = tail;
+        return;
+    }
+    if (len >= 32) {
+        if (len >= 64) {
+            const v0: @Vector(32, u8) = src[0..32].*;
+            const v1: @Vector(32, u8) = src[32..64].*;
+            const v2: @Vector(32, u8) = src[len - 64 ..][0..32].*;
+            const v3: @Vector(32, u8) = src[len - 32 ..][0..32].*;
+            dest[0..32].* = v0;
+            dest[32..64].* = v1;
+            dest[len - 64 ..][0..32].* = v2;
+            dest[len - 32 ..][0..32].* = v3;
+        } else {
+            const v0: @Vector(32, u8) = src[0..32].*;
+            const v1: @Vector(32, u8) = src[len - 32 ..][0..32].*;
+            dest[0..32].* = v0;
+            dest[len - 32 ..][0..32].* = v1;
+        }
+        return;
+    }
+    if (len >= 16) {
+        const v0: @Vector(16, u8) = src[0..16].*;
+        const v1: @Vector(16, u8) = src[len - 16 ..][0..16].*;
+        dest[0..16].* = v0;
+        dest[len - 16 ..][0..16].* = v1;
+        return;
+    }
+    if (len >= 8) {
+        const v0 = src[0..8].*;
+        const v1 = src[len - 8 ..][0..8].*;
+        dest[0..8].* = v0;
+        dest[len - 8 ..][0..8].* = v1;
+        return;
+    }
+    if (len >= 4) {
+        const v0 = src[0..4].*;
+        const v1 = src[len - 4 ..][0..4].*;
+        dest[0..4].* = v0;
+        dest[len - 4 ..][0..4].* = v1;
+        return;
+    }
+    if (len >= 2) {
+        const v0 = src[0..2].*;
+        const v1 = src[len - 2 ..][0..2].*;
+        dest[0..2].* = v0;
+        dest[len - 2 ..][0..2].* = v1;
+        return;
+    }
+    if (len == 1) dest[0] = src[0];
+}
+
+/// Fast in-window Brotli match copy. Never writes past `writable_end`.
+pub inline fn appendFast(output: []u8, written: *usize, distance: usize, len: usize, writable_end: usize) void {
+    std.debug.assert(len != 0);
+    const destination = written.*;
+    const source = destination - distance;
+    std.debug.assert(writable_end <= output.len);
+    std.debug.assert(len <= writable_end - destination);
+    written.* = destination + len;
+    const available = writable_end - destination;
+
+    if (distance >= 16) {
+        if (len <= 16 and available >= 16) {
+            const v0: @Vector(16, u8) = output[source..][0..16].*;
+            output[destination..][0..16].* = v0;
+            return;
+        }
+        if (len <= 32 and available >= 32) {
+            const v0: @Vector(16, u8) = output[source..][0..16].*;
+            output[destination..][0..16].* = v0;
+            const v1: @Vector(16, u8) = output[source + 16 ..][0..16].*;
+            output[destination + 16 ..][0..16].* = v1;
+            return;
+        }
+        if (len <= distance) {
+            copyBytesFast(output[destination..][0..len], output[source..][0..len]);
+            return;
+        }
+    } else if (distance >= 8 and len <= 16 and available >= 16) {
+        const w0 = output[source..][0..8].*;
+        output[destination..][0..8].* = w0;
+        const w1 = output[source + 8 ..][0..8].*;
+        output[destination + 8 ..][0..8].* = w1;
+        return;
+    } else if (len <= distance) {
+        copyBytesFast(output[destination..][0..len], output[source..][0..len]);
+        return;
+    }
+    appendOverlapCold(output, destination, source, distance, len);
+}
+
+noinline fn appendOverlapCold(output: []u8, destination: usize, source: usize, distance: usize, len: usize) void {
+    if (distance == 1) {
+        fillByte(output[destination..][0..len], output[source]);
+        return;
+    }
+    copyBytesFast(output[destination..][0..distance], output[source..][0..distance]);
+    var copied = distance;
+    while (copied < len) {
+        const n = @min(copied, len - copied);
+        copyBytesFast(output[destination + copied ..][0..n], output[destination..][0..n]);
+        copied += n;
+    }
+}
+
 /// Replay an in-window Brotli copy into caller-owned output.
 ///
 /// One source period is copied first, then the initialized prefix doubles. This

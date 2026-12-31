@@ -115,7 +115,7 @@ fn Suite(comptime B: type) type {
             try std.testing.expectEqualSlices(u8, plain, output[1 .. output.len - 1]);
             try std.testing.expectEqual(@as(u8, 0xa5), output[0]);
             try std.testing.expectEqual(@as(u8, 0xa5), output[output.len - 1]);
-            const snap = if (owned) decoder.progressive.?.snapshot() else decoder.snapshot();
+            const snap = if (owned) decoder.progressiveDecoderConst().?.snapshot() else decoder.snapshot();
             try std.testing.expectEqual(@as(B.Counter, metadata.len), snap.metadata_total);
             try std.testing.expectEqual(@as(B.Counter, blocks), snap.metadata_block_count);
             try std.testing.expectEqual(metadata.len > captured.len - 2, snap.metadata_truncated);

@@ -89,7 +89,7 @@ test "Brotli stream counters metadata totals pass 4 GiB with bounded owned state
     try std.testing.expectEqual(h.next_metadata.len, first.progress.input_read);
     const second = try decoder.step(&h.next_metadata, &.{});
     try std.testing.expectEqual(h.next_metadata.len, second.progress.input_read);
-    const inner = decoder.progressive.?.snapshot();
+    const inner = decoder.progressiveDecoderConst().?.snapshot();
     try std.testing.expectEqual(boundary + h.pattern.len, inner.metadata_total);
     try std.testing.expectEqual(@as(Counter, @intCast(model.input_bytes + h.next_metadata.len * 2)), decoder.snapshot().compressed_bytes);
     try std.testing.expectEqual(@as(Counter, 0), decoder.snapshot().output_written);

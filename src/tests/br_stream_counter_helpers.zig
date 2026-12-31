@@ -123,8 +123,8 @@ pub fn ownedStoredPrefix(decoder: *br.IncrementalStreamDecoder, blocks: Counter)
     const result = try decoder.step(wire[0 .. pattern.len + 3], &output);
     try std.testing.expectEqualSlices(u8, pattern, &output);
     try std.testing.expectEqual(@as(usize, pattern.len + 3), result.progress.input_read);
-    try std.testing.expectEqual(.trailer, decoder.progressive.?.phase);
-    const model = applyCopyStoredPrefix(&decoder.progressive.?, blocks);
+    try std.testing.expectEqual(.trailer, decoder.progressiveDecoder().?.phase);
+    const model = applyCopyStoredPrefix(decoder.progressiveDecoder().?, blocks);
     decoder.frame_input_read = @intCast(model.input_bytes);
     decoder.frame_output_written = @intCast(model.output_bytes);
     return model;
@@ -178,7 +178,7 @@ pub fn ownedMetadataPrefix(decoder: *br.IncrementalStreamDecoder, blocks: Counte
     const result = try decoder.step(&first_metadata, &.{});
     try std.testing.expectEqual(first_metadata.len, result.progress.input_read);
     try std.testing.expectEqual(@as(usize, 0), result.progress.output_written);
-    const model = try applyMetadataPrefix(&decoder.progressive.?, blocks);
+    const model = try applyMetadataPrefix(decoder.progressiveDecoder().?, blocks);
     decoder.frame_input_read = @intCast(model.input_bytes);
     return model;
 }

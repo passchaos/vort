@@ -34,7 +34,7 @@ pub fn run(comptime Codec: type, comptime Support: type) !void {
     const current = try std.testing.allocator.create(Codec.Header);
     defer std.testing.allocator.destroy(current);
     try std.testing.expect(try compareHeader(Codec, old, current, prefix, bit_len, 1, true, false));
-    try std.testing.expectEqual(@as(u16, 256), current.compressed.command_block.block_type_count);
+    try std.testing.expectEqual(@as(u16, 256), current.legacyConstPtr().command_block.block_type_count);
     const header_bits = old.bits_read;
     try std.testing.expect(!try compareHeader(Codec, old, current, prefix, header_bits - 1, 1, true, false));
     try std.testing.expect(try compareHeader(Codec, old, current, prefix, header_bits, 1, true, false));
@@ -92,7 +92,7 @@ noinline fn compareHeader(comptime Codec: type, old: *Codec.ParsedHeader, curren
         try std.testing.expectEqual(decoded_len, current.decoded_len);
         try std.testing.expectEqual(final, current.final);
         try std.testing.expectEqual(large, current.large_window);
-        try compareActiveCompressed(&old.header.compressed, &current.compressed);
+        try compareActiveCompressed(old.header.legacyConstPtr(), current.legacyConstPtr());
         return true;
     } else |err| {
         try std.testing.expectError(err, into);

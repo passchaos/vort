@@ -99,15 +99,15 @@ pub fn Inspector(comptime Codec: type) type {
                         const header_start = reader.bitPosition();
                         try Codec.readHeader(&reader, header, meta.decoded_len, meta.final);
                         stats.tree_header_bits += @intCast(reader.bitPosition() - header_start);
-                        stats.literal_trees = header.compressed.literal_tree_count;
-                        stats.literal_block_types = header.compressed.literal_block.block_type_count;
-                        stats.distance_trees = header.compressed.distance_tree_count;
-                        stats.npostfix = header.compressed.npostfix;
-                        stats.ndirect = header.compressed.ndirect;
+                        stats.literal_trees = header.literalTreeCount();
+                        stats.literal_block_types = header.literalBlockTypeCount();
+                        stats.distance_trees = header.distanceTreeCount();
+                        stats.npostfix = header.distanceNpostfix();
+                        stats.ndirect = header.distanceNdirect();
                         if (stats.literal_block_types == 1 and stats.literal_trees <= 64) context = .{
-                            .mode = header.compressed.literal_context_modes[0],
+                            .mode = header.literalContextModes()[0],
                             .tree_count = @intCast(stats.literal_trees),
-                            .context_map = header.compressed.literal_context_map[0..64].*,
+                            .context_map = header.literalContextMap()[0..64].*,
                             .savings_bits = 0,
                         };
                         while (cursor < input.len) {
@@ -122,7 +122,7 @@ pub fn Inspector(comptime Codec: type) type {
                                 const previous = if (cursor == 0) 0 else input[cursor - 1];
                                 const second = if (cursor < 2) 0 else input[cursor - 2];
                                 if (try Codec.Copy.readLiteral(header, &reader, previous, second) != input[cursor]) return error.ProbeInputMismatch;
-                                const block_type: u8 = @intCast(header.compressed.literal_block.current_type);
+                                const block_type: u8 = @intCast(header.literalCurrentType());
                                 if (literal_types.items.len == 0 or literal_types.items[literal_types.items.len - 1] != block_type) {
                                     try literal_types.append(allocator, block_type);
                                     try literal_lengths.append(allocator, 1);
@@ -190,8 +190,8 @@ pub fn Inspector(comptime Codec: type) type {
                 joint = try literal_entropy_plan.Plan.initCopy(
                     allocator,
                     block_plan,
-                    header.compressed.literal_context_modes[0..stats.literal_block_types],
-                    header.compressed.literal_context_map[0 .. stats.literal_block_types * 64],
+                    header.literalContextModes()[0..stats.literal_block_types],
+                    header.literalContextMap()[0 .. stats.literal_block_types * 64],
                     @intCast(stats.literal_trees),
                     stats.literals,
                 );

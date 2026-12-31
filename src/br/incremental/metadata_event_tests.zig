@@ -212,7 +212,7 @@ fn Suite(comptime Br: type, comptime flavor: Flavor) type {
         }
 
         fn capture(decoder: *const Decoder, total: usize, blocks: usize, written: usize, lengths: usize) !void {
-            const snap = if (flavor == .owned) decoder.progressive.?.snapshot() else decoder.snapshot();
+            const snap = if (flavor == .owned) decoder.progressiveDecoderConst().?.snapshot() else decoder.snapshot();
             try eql(@as(core.StreamCount, total), snap.metadata_total);
             try eql(@as(core.StreamCount, blocks), snap.metadata_block_count);
             try eql(written, snap.metadata_written);

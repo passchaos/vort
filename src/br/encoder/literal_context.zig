@@ -50,19 +50,19 @@ fn utf8(previous: u8, second_previous: u8) usize {
     return utf8LastByte(previous) | utf8SecondLastByte(second_previous);
 }
 
-const utf8_last_byte_table = blk: {
+pub const utf8_last_byte_table = blk: {
     var table: [256]u8 = undefined;
     for (&table, 0..) |*slot, byte| slot.* = @intCast(utf8LastByte(@intCast(byte)));
     break :blk table;
 };
 
-const utf8_second_last_byte_table = blk: {
+pub const utf8_second_last_byte_table = blk: {
     var table: [256]u8 = undefined;
     for (&table, 0..) |*slot, byte| slot.* = @intCast(utf8SecondLastByte(@intCast(byte)));
     break :blk table;
 };
 
-const signed_bucket_table = blk: {
+pub const signed_bucket_table = blk: {
     var table: [256]u8 = undefined;
     for (&table, 0..) |*slot, byte| slot.* = @intCast(signedBucket(@intCast(byte)));
     break :blk table;

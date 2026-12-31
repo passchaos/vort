@@ -15,6 +15,7 @@ const borrowed_output = @import("borrowed_output.zig");
 const decode_memory = @import("decode_memory.zig");
 const compressed_input = @import("compressed_input.zig");
 const output_admission = @import("output_admission.zig");
+const match_copy = @import("../match_copy.zig");
 
 pub const trailing_capacity = 16;
 const InputLimits = enum { apply, already_applied };
@@ -278,7 +279,84 @@ pub fn Decoder(comptime Codec: type) type {
         }
         /// Caller storage is retained; a reset begins a new operation.
         pub fn resetWithOptions(self: *Self, options: Options) void {
-            self.* = initWithOptions(self.history, options);
+            self.resetInPlace(self.history, options);
+        }
+
+        /// Initialize scalar control state in place without zeroing the
+        /// embedded header scratch or Huffman table union.
+        pub fn resetInPlace(self: *Self, history: []u8, options: Options) void {
+            self.options = options;
+            self.history = history;
+            self.phase = .window;
+            self.window_state = .first;
+            self.window_bits = 16;
+            self.large_window = false;
+            self.header_len = 0;
+            self.header_bit_count = 0;
+            self.header_parse_len = 0;
+            if (comptime @hasDecl(Codec, "HeaderParseProgress")) {
+                self.header_progress = .{};
+            }
+            self.header_parse_attempts = 0;
+            self.header_resumes = 0;
+            self.header_trees = 0;
+            self.header_tree_attempts = 0;
+            self.header_tree_symbol_resumes = 0;
+            if (@hasField(Codec.Header, "fast_active")) {
+                self.header.fast_active = false;
+            }
+            self.staged_bits = 0;
+            self.staged_bit_count = 0;
+            self.trailing_len = 0;
+            self.stream_bits = 0;
+            self.decoded_len = 0;
+            self.final_meta_block = true;
+            self.last_meta_block = null;
+            self.next_header_state = .is_last;
+            self.next_length_width = 0;
+            self.stored_remaining = 0;
+            self.metadata = false;
+            self.metadata_remaining = 0;
+            self.metadata_output = options.metadata_output;
+            self.metadata_written = 0;
+            self.metadata_total = 0;
+            self.current_metadata_len = 0;
+            self.metadata_block_lengths = options.metadata_block_lengths;
+            self.metadata_block_count = 0;
+            self.pending_literals = 0;
+            self.pending_copy = 0;
+            self.copy_distance = 0;
+            self.implicit_last_distance = false;
+            self.update_distance_ring = false;
+            self.shared_dictionary_validated = false;
+            self.shared_dictionary_size = 0;
+            self.attachments = .{};
+            self.dictionary_source = .static;
+            self.dictionary_offset = 0;
+            self.dictionary_len = 0;
+            self.last_distances = .{ 16, 15, 11, 4 };
+            self.previous = .{ 0, 0 };
+            self.total_input = 0;
+            self.total_output = 0;
+            self.finished = false;
+            self.drain_pending = false;
+            self.operation_input = 0;
+            self.operation_output = 0;
+            self.frame_count = 0;
+            self.fatal_error = null;
+            self.output_failure = null;
+            self.compressed_limit_exceeded = false;
+            self.header_storage_exhausted = false;
+            self.history_capacity_exceeded = false;
+            self.error_input_offset = null;
+            self.error_output_offset = null;
+            self.last_step_progress = .{};
+            self.last_error_name = "";
+            self.last_error_phase = .window;
+        }
+
+        pub inline fn compressedHeaderCapacity(self: *const Self) usize {
+            return self.headerStorageConst().len;
         }
         /// Continue an operation without relaxing its total output cap.
         pub fn nextFrame(self: *Self, options: Options) Error!void {
@@ -314,7 +392,7 @@ pub fn Decoder(comptime Codec: type) type {
             const written = try stream_count.add(self.operation_output, self.total_output);
             if (written > next.max_total_output_len) return error.OutputLimitExceeded;
             const count = try stream_count.add(self.frame_count, 1);
-            self.* = initWithOptions(history, next);
+            self.resetInPlace(history, next);
             self.operation_input = read;
             self.operation_output = written;
             self.frame_count = count;
@@ -682,10 +760,20 @@ pub fn Decoder(comptime Codec: type) type {
                         // the common installation. Returned headers must validate
                         // their retained-bit suffix, so legacy codecs retry one
                         // byte at a time and never over-read the header prefix.
-                        const batch_size: usize = if (comptime @hasDecl(Codec, "parseMetaBlockHeaderInto")) 4096 else 1;
-                        const append_end = input_read + @min(available, @min(batch_size, input.len - input_read));
-                        while (input_read < append_end) : (input_read += 1)
-                            try self.appendHeaderByte(input[input_read]);
+                        const batch_size: usize = if (comptime @hasDecl(Codec, "parseMetaBlockHeaderInto")) available else 1;
+                        const to_append = @min(available, @min(batch_size, input.len - input_read));
+                        if (self.header_bit_count % 8 == 0 and to_append > 1) {
+                            const storage = self.headerStorage();
+                            const byte_index = self.header_bit_count / 8;
+                            match_copy.copyBytesFast(storage[byte_index..][0..to_append], input[input_read..][0..to_append]);
+                            self.header_bit_count += to_append * 8;
+                            self.header_len = self.header_bit_count / 8;
+                            input_read += to_append;
+                        } else {
+                            const append_end = input_read + to_append;
+                            while (input_read < append_end) : (input_read += 1)
+                                try self.appendHeaderByte(input[input_read]);
+                        }
                     }
                 },
                 .command => {
@@ -693,6 +781,17 @@ pub fn Decoder(comptime Codec: type) type {
                         self.phase = if (self.final_meta_block) .padding else .trailer;
                         if (comptime stop_at_meta_block) return self.boundaryResult(.compressed, input_read, output_written);
                         continue;
+                    }
+                    if (comptime @hasDecl(Codec, "stepFastBurst")) {
+                        switch (try self.runFastBurst(borrow_output, input, &input_read, output, &output_written, 0)) {
+                            .none => {},
+                            .done_continue => continue,
+                            .need_output_return => return result(input_read, output_written, .need_output),
+                            .meta_block_done => {
+                                if (comptime stop_at_meta_block) return self.boundaryResult(.compressed, input_read, output_written);
+                                continue;
+                            },
+                        }
                     }
                     var reader = progressive_bits.Reader.init(input, &input_read, &self.staged_bits, &self.staged_bit_count, &self.stream_bits);
                     const saved = reader.checkpoint();
@@ -716,6 +815,19 @@ pub fn Decoder(comptime Codec: type) type {
                     self.phase = if (self.pending_literals == 0) .distance else .literals;
                 },
                 .literals => {
+                    if (comptime @hasDecl(Codec, "stepFastBurst")) {
+                        if (self.pending_literals != 0) {
+                            switch (try self.runFastBurst(borrow_output, input, &input_read, output, &output_written, self.pending_literals)) {
+                                .none => {},
+                                .done_continue => continue,
+                                .need_output_return => return result(input_read, output_written, .need_output),
+                                .meta_block_done => {
+                                    if (comptime stop_at_meta_block) return self.boundaryResult(.compressed, input_read, output_written);
+                                    continue;
+                                },
+                            }
+                        }
+                    }
                     // Keep one reader and one ring cursor for the whole run.
                     // The output limit is checked once for the largest run this
                     // buffer can accept instead of once per literal.
@@ -754,12 +866,28 @@ pub fn Decoder(comptime Codec: type) type {
                         self.previous[1] = literal;
                         emitted += 1;
                         self.pending_literals -= 1;
+                        // As soon as sub-byte leftovers from a prior chunk have
+                        // been drained into `input`, hand the remaining literal
+                        // run straight back to the SIMD burst decoder.
+                        if (comptime @hasDecl(Codec, "stepFastBurst")) {
+                            if (Codec.isFastActive(&self.header) and
+                                self.pending_literals != 0 and
+                                self.staged_bit_count <= input_read * 8 and
+                                input.len >= 40 and
+                                ((input_read * 8 - @as(usize, self.staged_bit_count)) >> 3) < input.len - 32)
+                            {
+                                break;
+                            }
+                        }
                     }
                     output_written += emitted;
                     // `cap` was checked against the cumulative limit above, so
                     // this add cannot overflow.
                     self.total_output += emitted;
-                    if (self.pending_literals != 0) return result(input_read, output_written, .need_output);
+                    if (self.pending_literals != 0) {
+                        if (emitted < cap) continue;
+                        return result(input_read, output_written, .need_output);
+                    }
                     if (self.total_output == self.decoded_len) {
                         self.pending_copy = 0;
                         self.phase = if (self.final_meta_block) .padding else .trailer;
@@ -960,10 +1088,24 @@ pub fn Decoder(comptime Codec: type) type {
                         self.stored_remaining -= 1;
                     }
                     const n = @min(self.stored_remaining, @min(input.len - input_read, output.len - output_written));
-                    for (input[input_read..][0..n]) |value| {
-                        try self.emit(borrow_output, output, &output_written, value);
-                        input_read += 1;
-                        self.stored_remaining -= 1;
+                    if (n != 0) {
+                        if (self.outputEnd(n)) |next_output| {
+                            const src = input[input_read..][0..n];
+                            match_copy.copyBytesFast(output[output_written..][0..n], src);
+                            if (!borrow_output) self.commitSpanToHistory(src);
+                            self.updatePreviousFromSpan(src);
+                            output_written += n;
+                            self.total_output = next_output;
+                            input_read += n;
+                            self.stored_remaining -= n;
+                        } else |_| {
+                            var left = n;
+                            while (left != 0) : (left -= 1) {
+                                try self.emit(borrow_output, output, &output_written, input[input_read]);
+                                input_read += 1;
+                                self.stored_remaining -= 1;
+                            }
+                        }
                     }
                     if (self.stored_remaining != 0) return result(input_read, output_written, if (output_written == output.len) .need_output else .need_input);
                     if (self.options.expected_output_len) |expected| if (self.total_output > expected) return self.fail(.stored, error.SizeMismatch);
@@ -1013,9 +1155,21 @@ pub fn Decoder(comptime Codec: type) type {
                     }
                     const remaining = self.dictionary_scratch[self.dictionary_offset..self.dictionary_len];
                     const n = @min(output.len - output_written, remaining.len);
-                    for (remaining[0..n]) |value| {
-                        try self.emit(borrow_output, output, &output_written, value);
-                        self.dictionary_offset += 1;
+                    if (n != 0) {
+                        const span = remaining[0..n];
+                        if (self.outputEnd(n)) |next_output| {
+                            match_copy.copyBytesFast(output[output_written..][0..n], span);
+                            if (!borrow_output) self.commitSpanToHistory(span);
+                            self.updatePreviousFromSpan(span);
+                            output_written += n;
+                            self.total_output = next_output;
+                            self.dictionary_offset += n;
+                        } else |_| {
+                            for (span) |byte| {
+                                try self.emit(borrow_output, output, &output_written, byte);
+                                self.dictionary_offset += 1;
+                            }
+                        }
                     }
                     if (self.dictionary_offset != self.dictionary_len) return result(input_read, output_written, .need_output);
                     self.dictionary_offset = 0;
@@ -1067,6 +1221,130 @@ pub fn Decoder(comptime Codec: type) type {
             if (owned_history) {
                 if (reservation) |storage| self.history = storage.admit(self.total_output, self.stored_remaining) catch |err|
                     return self.fail(.trailer, err);
+            }
+        }
+
+        const FastBurstAction = enum { none, done_continue, need_output_return, meta_block_done };
+
+        inline fn runFastBurst(
+            self: *Self,
+            comptime borrow_output: bool,
+            input: []const u8,
+            input_read: *usize,
+            output: []u8,
+            output_written: *usize,
+            entry_pending_literals: usize,
+        ) Error!FastBurstAction {
+            if (!Codec.isFastActive(&self.header)) return .none;
+            if (self.history.len == 0) return .none;
+            if (self.staged_bit_count > input_read.* * 8) return .none;
+            const start_byte = (input_read.* * 8 - @as(usize, self.staged_bit_count)) >> 3;
+            if (input.len < 40 or start_byte >= input.len - 32) return .none;
+            const output_room = output.len - output_written.*;
+            if (output_room == 0) return .none;
+            const total_room_u64 = self.outputLimit() -| self.total_output;
+            const meta_rem_u64 = self.decoded_len - self.total_output;
+            const rem_op_u64 = std.math.maxInt(u64) - self.operation_output;
+            if (self.total_output >= rem_op_u64) return .none;
+            const op_room_u64 = rem_op_u64 - self.total_output;
+            const ring_pos = stream_count.ringIndex(self.total_output, self.history.len);
+            const ring_room = self.history.len - ring_pos;
+            const cap_u64 = @min(
+                @min(@as(u64, @min(output_room, ring_room)), @min(total_room_u64, meta_rem_u64)),
+                op_room_u64,
+            );
+            if (cap_u64 == 0) return .none;
+            const burst_cap: usize = @intCast(cap_u64);
+            if (borrow_output) {
+                std.debug.assert(output.ptr + output_written.* == self.history.ptr + ring_pos);
+            }
+
+            const window_max_hist: usize = (@as(usize, 1) << self.window_bits) - 16;
+            const eff_dict = self.effectiveDictionary();
+            const has_serialized_static = eff_dict.serialized != null;
+            const single_raw_dict: ?[]const u8 = if (!has_serialized_static and eff_dict.raw_prefixes.len == 1) eff_dict.raw_prefixes[0] else null;
+
+            const maybe_outcome = Codec.stepFastBurst(
+                &self.header,
+                input,
+                input_read,
+                &self.staged_bits,
+                &self.staged_bit_count,
+                &self.stream_bits,
+                self.history,
+                ring_pos,
+                burst_cap,
+                self.total_output,
+                self.decoded_len,
+                window_max_hist,
+                &self.last_distances,
+                &self.previous,
+                self.shared_dictionary_size,
+                single_raw_dict,
+                has_serialized_static,
+                entry_pending_literals,
+                if (entry_pending_literals != 0) self.pending_copy else 0,
+                if (entry_pending_literals != 0) self.implicit_last_distance else false,
+            ) catch |err| return self.fail(self.phase, err);
+
+            const outcome = maybe_outcome orelse return .none;
+            if (outcome.emitted != 0) {
+                if (!borrow_output) {
+                    match_copy.copyBytesFast(output[output_written.*..][0..outcome.emitted], self.history[ring_pos..][0..outcome.emitted]);
+                }
+                output_written.* += outcome.emitted;
+                self.total_output += outcome.emitted;
+            }
+            switch (outcome.status) {
+                .command_boundary => {
+                    if (entry_pending_literals != 0) {
+                        if (outcome.emitted == 0) return .none;
+                        self.pending_literals = 0;
+                        self.pending_copy = 0;
+                    }
+                    if (self.total_output == self.decoded_len) {
+                        self.phase = if (self.final_meta_block) .padding else .trailer;
+                        return .meta_block_done;
+                    }
+                    self.phase = .command;
+                    if (output_written.* == output.len) return .need_output_return;
+                    if (outcome.emitted == 0) return .none;
+                    return .done_continue;
+                },
+                .paused_literals => {
+                    if (outcome.emitted == 0 and entry_pending_literals != 0 and outcome.pending_literals == entry_pending_literals) {
+                        return .none;
+                    }
+                    self.pending_literals = outcome.pending_literals;
+                    self.pending_copy = outcome.pending_copy;
+                    self.implicit_last_distance = outcome.implicit_last_distance;
+                    self.phase = if (outcome.pending_literals != 0) .literals else .distance;
+                    if (output_written.* == output.len) return .need_output_return;
+                    return .done_continue;
+                },
+                .paused_copy => {
+                    self.pending_literals = 0;
+                    self.pending_copy = outcome.pending_copy;
+                    self.copy_distance = outcome.copy_distance;
+                    self.update_distance_ring = false;
+                    self.implicit_last_distance = false;
+                    self.phase = .copy;
+                    if (output_written.* == output.len) return .need_output_return;
+                    return .done_continue;
+                },
+                .handoff_dict => {
+                    self.pending_literals = 0;
+                    self.pending_copy = outcome.pending_copy;
+                    self.copy_distance = outcome.copy_distance;
+                    self.update_distance_ring = outcome.update_ring;
+                    self.implicit_last_distance = false;
+                    try self.beginCopy();
+                    return .done_continue;
+                },
+                .history_capacity_exceeded => {
+                    self.history_capacity_exceeded = true;
+                    return self.fail(.copy, error.InvalidMatch);
+                },
             }
         }
 

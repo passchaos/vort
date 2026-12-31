@@ -197,7 +197,7 @@ fn Suite(comptime Br: type, comptime flavor: Flavor) type {
         }
 
         fn checkCapture(decoder: *const Decoder, fixed: *const Capture, bytes: []const u8, lengths: []const usize) !void {
-            const snap = if (flavor == .owned) decoder.progressive.?.snapshot() else decoder.snapshot();
+            const snap = if (flavor == .owned) decoder.progressiveDecoderConst().?.snapshot() else decoder.snapshot();
             try equal(@as(Count, bytes.len), snap.metadata_total);
             try equal(@as(Count, lengths.len), snap.metadata_block_count);
             try equal(bytes.len, snap.metadata_written);
@@ -332,7 +332,7 @@ fn Suite(comptime Br: type, comptime flavor: Flavor) type {
                             try log.check(1);
                             try checkCapture(&decoder, &fixed, "", &.{0});
                         } else {
-                            const snap = if (flavor == .owned) decoder.progressive.?.snapshot() else decoder.snapshot();
+                            const snap = if (flavor == .owned) decoder.progressiveDecoderConst().?.snapshot() else decoder.snapshot();
                             try equal(@as(Count, 0), snap.metadata_total);
                             try equal(@as(Count, 1), snap.metadata_block_count);
                             try equal(@as(usize, 0), snap.metadata_blocks_captured);

@@ -311,6 +311,59 @@ pub fn transform(address: usize, word_len: usize, out: []u8) ?[]const u8 {
     return transformWord(transform_index, word, out);
 }
 
+pub const DirectError = error{ InvalidMatch, CorruptFrame };
+
+/// Write the transformed RFC 7932 static dictionary word directly into `out`,
+/// avoiding an intermediate scratch buffer and second copy. Returns the number
+/// of bytes written, or `error.InvalidMatch` if the address/word_len is invalid
+/// or `error.CorruptFrame` if the transformed output would exceed `out.len`
+/// (leaving `out` untouched in both error cases).
+pub inline fn transformDirect(address: usize, word_len: usize, out: []u8) DirectError!usize {
+    if (word_len < 4 or word_len > 24) return error.InvalidMatch;
+    const bits = size_bits[word_len];
+    const mask = (@as(usize, 1) << bits) - 1;
+    const word_index = address & mask;
+    const transform_index = address >> bits;
+    if (transform_index >= transforms.len) return error.InvalidMatch;
+    const start = offsets[word_len] + word_index * word_len;
+    if (start > data.len or data.len - start < word_len) return error.InvalidMatch;
+    const word = data[start..][0..word_len];
+    if (transform_index == 0) {
+        if (word_len > out.len) return error.CorruptFrame;
+        @memcpy(out[0..word_len], word);
+        return word_len;
+    }
+    return transformWordDirect(transform_index, word, out);
+}
+
+fn transformWordDirect(transform_index: usize, word: []const u8, out: []u8) DirectError!usize {
+    const spec = transforms[transform_index];
+    const meta = transform_metadata[transform_index];
+    const skip = @min(@as(usize, meta.omit_first), word.len);
+    const kept = (word.len - skip) -| @as(usize, meta.omit_last);
+    const prefix_len: usize = meta.prefix_len;
+    const suffix_len: usize = meta.suffix_len;
+    const total = prefix_len + kept + suffix_len;
+    if (total > out.len) return error.CorruptFrame;
+
+    if (prefix_len != 0) {
+        @memcpy(out[0..prefix_len], prefix_suffix[spec.prefix..][0..prefix_len]);
+    }
+    if (kept != 0) {
+        const dest_word = out[prefix_len..][0..kept];
+        @memcpy(dest_word, word[skip..][0..kept]);
+        if (meta.case_kind == .first) {
+            uppercase(dest_word, false);
+        } else if (meta.case_kind == .all) {
+            uppercase(dest_word, true);
+        }
+    }
+    if (suffix_len != 0) {
+        @memcpy(out[prefix_len + kept ..][0..suffix_len], prefix_suffix[spec.suffix..][0..suffix_len]);
+    }
+    return total;
+}
+
 /// Apply an RFC transform to an already resolved dictionary word. Indexed
 /// encoder search uses this form to avoid decoding the address and locating the
 /// same base word again for every transform candidate in a bucket.

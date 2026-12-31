@@ -196,7 +196,7 @@ noinline fn moveDuringCopy(comptime owned: bool) !void {
         const first = try source.step(&wire, output[0..1]);
         try testing.expectEqual(.need_output, first.status);
         try testing.expectEqual(@as(usize, 1), first.progress.output_written);
-        const phase = if (owned) source.progressive.?.snapshot().phase else source.snapshot().phase;
+        const phase = if (owned) source.progressiveDecoderConst().?.snapshot().phase else source.snapshot().phase;
         try testing.expectEqual(.dictionary, phase);
 
         decoder = source;

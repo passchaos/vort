@@ -128,6 +128,8 @@ const serialized_dictionary_trainer = @import("br/serialized_dictionary_trainer.
 const serialized_dictionary_transform_clusterer = @import("br/serialized_dictionary_transform_clusterer.zig");
 const serialized_dictionary_word_pruner = @import("br/serialized_dictionary_word_pruner.zig");
 const code_length_decoder_mod = @import("br/code_length_decoder.zig");
+const fast_decode = @import("br/fast_decode.zig");
+const fast_stream = @import("br/incremental/fast_stream.zig");
 
 const distanceWithDelta = distance_history.withDelta;
 const pushLastDistance = distance_history.push;
@@ -1814,40 +1816,115 @@ const IncrementalCopyCodec = struct {
     }
     pub const max_stream_header_bytes: usize = default_incremental_compressed_header_bytes;
     pub const Header = struct {
+        const storage_size = @max(@sizeOf(LargeWindowCompressedHeader), @sizeOf(fast_stream.FastStreamTables));
+        const storage_align = @max(@alignOf(LargeWindowCompressedHeader), @alignOf(fast_stream.FastStreamTables));
+
         decoded_len: Counter,
-        compressed: LargeWindowCompressedHeader,
+        // Raw aligned storage avoids Debug-mode stack temporaries and 1.15 MiB
+        // union-tag zeroing/poisoning when switching between legacy and fast headers.
+        storage_bytes: [storage_size]u8 align(storage_align) = undefined,
+        fast_active: bool = false,
         final: bool,
         large_window: bool = false,
+
+        pub inline fn legacyPtr(self: *Header) *LargeWindowCompressedHeader {
+            return @ptrCast(&self.storage_bytes);
+        }
+        pub inline fn legacyConstPtr(self: *const Header) *const LargeWindowCompressedHeader {
+            return @ptrCast(&self.storage_bytes);
+        }
+        pub inline fn fastPtr(self: *Header) *fast_stream.FastStreamTables {
+            return @ptrCast(&self.storage_bytes);
+        }
+        pub inline fn fastConstPtr(self: *const Header) *const fast_stream.FastStreamTables {
+            return @ptrCast(&self.storage_bytes);
+        }
+
+        pub inline fn literalBlockTypeCount(self: *const Header) u16 {
+            return if (self.fast_active) self.fastConstPtr().lit_block.num_types else self.legacyConstPtr().literal_block.block_type_count;
+        }
+        pub inline fn literalTreeCount(self: *const Header) u16 {
+            return if (self.fast_active) self.fastConstPtr().literal_tree_count else self.legacyConstPtr().literal_tree_count;
+        }
+        pub inline fn literalCurrentType(self: *const Header) u16 {
+            return if (self.fast_active) self.fastConstPtr().lit_block.cur_type else self.legacyConstPtr().literal_block.current_type;
+        }
+        pub inline fn literalContextModes(self: *const Header) []const u2 {
+            return if (self.fast_active) &self.fastConstPtr().lit_modes else &self.legacyConstPtr().literal_context_modes;
+        }
+        pub inline fn literalContextMap(self: *const Header) []const u8 {
+            return if (self.fast_active) &self.fastConstPtr().lit_cmap else &self.legacyConstPtr().literal_context_map;
+        }
+        pub inline fn distanceBlockTypeCount(self: *const Header) u16 {
+            return if (self.fast_active) self.fastConstPtr().dist_block.num_types else self.legacyConstPtr().distance_block.block_type_count;
+        }
+        pub inline fn distanceTreeCount(self: *const Header) u16 {
+            return if (self.fast_active) self.fastConstPtr().distance_tree_count else self.legacyConstPtr().distance_tree_count;
+        }
+        pub inline fn distanceContextMap(self: *const Header) []const u8 {
+            return if (self.fast_active) &self.fastConstPtr().dist_cmap else &self.legacyConstPtr().distance_context_map;
+        }
+        pub inline fn distanceNpostfix(self: *const Header) u2 {
+            return if (self.fast_active) self.fastConstPtr().npostfix else self.legacyConstPtr().npostfix;
+        }
+        pub inline fn distanceNdirect(self: *const Header) u16 {
+            return if (self.fast_active) self.fastConstPtr().ndirect else self.legacyConstPtr().ndirect;
+        }
     };
     pub const ParsedHeader = struct { header: Header, bits_read: usize };
     pub const Command = struct { insert_len: usize, copy_len: usize, implicit_last_distance: bool };
+    pub const BurstOutcome = fast_stream.BurstOutcome;
     const BlockState = struct { current_type: u16, previous_type: u16, remaining: usize };
     pub const LiteralState = BlockState;
     pub const CommandState = BlockState;
     pub const DistanceState = BlockState;
 
     pub fn literalState(header: *const Header) LiteralState {
-        return blockState(header.compressed.literal_block);
+        if (header.fast_active) {
+            const s = header.fastConstPtr().literalState();
+            return .{ .current_type = s.current_type, .previous_type = s.previous_type, .remaining = s.remaining };
+        }
+        return blockState(header.legacyConstPtr().literal_block);
     }
 
     pub fn restoreLiteralState(header: *Header, state: LiteralState) void {
-        restoreBlockState(&header.compressed.literal_block, state);
+        if (header.fast_active) {
+            header.fastPtr().restoreLiteralState(.{ .current_type = state.current_type, .previous_type = state.previous_type, .remaining = state.remaining });
+            return;
+        }
+        restoreBlockState(&header.legacyPtr().literal_block, state);
     }
 
     pub fn commandState(header: *const Header) CommandState {
-        return blockState(header.compressed.command_block);
+        if (header.fast_active) {
+            const s = header.fastConstPtr().commandState();
+            return .{ .current_type = s.current_type, .previous_type = s.previous_type, .remaining = s.remaining };
+        }
+        return blockState(header.legacyConstPtr().command_block);
     }
 
     pub fn restoreCommandState(header: *Header, state: CommandState) void {
-        restoreBlockState(&header.compressed.command_block, state);
+        if (header.fast_active) {
+            header.fastPtr().restoreCommandState(.{ .current_type = state.current_type, .previous_type = state.previous_type, .remaining = state.remaining });
+            return;
+        }
+        restoreBlockState(&header.legacyPtr().command_block, state);
     }
 
     pub fn distanceState(header: *const Header) DistanceState {
-        return blockState(header.compressed.distance_block);
+        if (header.fast_active) {
+            const s = header.fastConstPtr().distanceState();
+            return .{ .current_type = s.current_type, .previous_type = s.previous_type, .remaining = s.remaining };
+        }
+        return blockState(header.legacyConstPtr().distance_block);
     }
 
     pub fn restoreDistanceState(header: *Header, state: DistanceState) void {
-        restoreBlockState(&header.compressed.distance_block, state);
+        if (header.fast_active) {
+            header.fastPtr().restoreDistanceState(.{ .current_type = state.current_type, .previous_type = state.previous_type, .remaining = state.remaining });
+            return;
+        }
+        restoreBlockState(&header.legacyPtr().distance_block, state);
     }
 
     fn blockState(block: anytype) BlockState {
@@ -1863,12 +1940,14 @@ const IncrementalCopyCodec = struct {
     /// Every meta-block installs fresh prefix tables. Clear lazy lookup state
     /// for inline trees and the reusable packed-tree slots before decoding.
     pub fn resetLookupStates(header: *Header) void {
-        resetCompressedHeaderLookupStates(&header.compressed);
+        if (header.fast_active) return;
+        resetCompressedHeaderLookupStates(header.legacyPtr());
     }
 
     pub fn parseMetaBlockHeaderInto(prefix: []const u8, bit_len: usize, decoded_len: Counter, final: bool, large_window: bool, out: *Header) IncrementalCopyCodec.Error!usize {
         var reader = bitstream.BitReader.initBitLength(prefix, bit_len);
-        try readMinimalCompressedHeaderIntoWithOptions(&reader, &out.compressed, large_window);
+        out.fast_active = false;
+        try readMinimalCompressedHeaderIntoWithOptions(&reader, out.legacyPtr(), large_window);
         out.decoded_len = decoded_len;
         out.final = final;
         out.large_window = large_window;
@@ -1885,29 +1964,74 @@ const IncrementalCopyCodec = struct {
         out: *Header,
         progress: *HeaderParseProgress,
     ) IncrementalCopyCodec.Error!usize {
-        return parseCompressedHeaderWithProgress(prefix, bit_len, decoded_len, final, large_window, out, progress);
+        if (progress.stage == .switches) {
+            if (!large_window) {
+                out.fast_active = false;
+                var trees: usize = 0;
+                if (out.fastPtr().parseHeader(prefix, bit_len, decoded_len, &trees)) |bits_read| {
+                    out.fast_active = true;
+                    out.decoded_len = decoded_len;
+                    out.final = final;
+                    out.large_window = false;
+                    progress.completed_trees = trees;
+                    progress.tree_attempts = trees;
+                    progress.bit_offset = bits_read;
+                    progress.stage = .done;
+                    return bits_read;
+                } else |err| switch (err) {
+                    error.TruncatedFrame => {
+                        if (bit_len >= 1024 * 8) {
+                            return error.TruncatedFrame;
+                        }
+                    },
+                    error.NeedFallback => {},
+                    else => |e| return e,
+                }
+            } else {
+                out.fast_active = false;
+            }
+        }
+        const bits_read = try parseCompressedHeaderWithProgress(prefix, bit_len, decoded_len, final, large_window, out, progress);
+        if (!large_window) {
+            // Multi-chunk header completed in legacy resumable mode: upgrade to
+            // the fused fast tables so the entire meta-block body runs at full speed.
+            var dummy_trees: usize = 0;
+            if (out.fastPtr().parseHeader(prefix, bits_read, decoded_len, &dummy_trees)) |_| {
+                out.fast_active = true;
+            } else |_| {
+                out.fast_active = false;
+                var re_reader = bitstream.BitReader.initBitLength(prefix, bits_read);
+                try readMinimalCompressedHeaderIntoWithOptions(&re_reader, out.legacyPtr(), false);
+                resetCompressedHeaderLookupStates(out.legacyPtr());
+            }
+        }
+        return bits_read;
     }
 
     pub fn parseMetaBlockHeader(prefix: []const u8, bit_len: usize, decoded_len: Counter, final: bool, large_window: bool) IncrementalCopyCodec.Error!ParsedHeader {
-        var reader = bitstream.BitReader.initBitLength(prefix, bit_len);
-        const compressed = try readMinimalCompressedHeaderWithOptions(&reader, large_window);
-        return .{
-            .header = .{ .decoded_len = decoded_len, .compressed = compressed, .final = final, .large_window = large_window },
-            .bits_read = try bit_count_math.toLocal(reader.bitPosition()),
+        var parsed = ParsedHeader{
+            .header = .{ .decoded_len = decoded_len, .fast_active = false, .final = final, .large_window = large_window },
+            .bits_read = 0,
         };
+        parsed.bits_read = try parseMetaBlockHeaderInto(prefix, bit_len, decoded_len, final, large_window, &parsed.header);
+        return parsed;
     }
 
     pub fn readLiteral(header: *Header, reader: anytype, previous: u8, second_previous: u8) IncrementalCopyCodec.Error!u8 {
-        try ensureLargeLiteralBlockAny(&header.compressed, reader);
-        const block_type = header.compressed.literal_block.current_type;
+        if (header.fast_active) {
+            return header.fastPtr().readLiteralProg(reader, previous, second_previous);
+        }
+        const legacy = header.legacyPtr();
+        try ensureLargeLiteralBlockAny(legacy, reader);
+        const block_type = legacy.literal_block.current_type;
         if (block_type >= max_literal_block_types) return error.UnsupportedBrotliFeature;
-        const context = try literalContextFromMode(header.compressed.literal_context_modes[block_type], previous, second_previous);
-        const tree_index = header.compressed.literal_context_map[@as(usize, block_type) * 64 + context];
+        const context = try literalContextFromMode(legacy.literal_context_modes[block_type], previous, second_previous);
+        const tree_index = legacy.literal_context_map[@as(usize, block_type) * 64 + context];
         if (tree_index >= max_literal_context_trees) return error.UnsupportedBrotliFeature;
-        const tree = try largeLiteralPrefixForDecode(&header.compressed, tree_index);
+        const tree = try largeLiteralPrefixForDecode(legacy, tree_index);
         const symbol = try tree.decodePrepared(reader);
         if (symbol > 0xff) return error.InvalidHuffmanCode;
-        if (header.compressed.literal_block.remaining != 0) header.compressed.literal_block.remaining -= 1;
+        if (legacy.literal_block.remaining != 0) legacy.literal_block.remaining -= 1;
         return @intCast(symbol);
     }
 
@@ -1916,18 +2040,26 @@ const IncrementalCopyCodec = struct {
         previous: u8,
         second_previous: u8,
     ) IncrementalCopyCodec.Error!usize {
-        const block_type = header.compressed.literal_block.current_type;
+        if (header.fast_active) {
+            return header.fastConstPtr().dictionaryContext(previous, second_previous);
+        }
+        const legacy = header.legacyConstPtr();
+        const block_type = legacy.literal_block.current_type;
         if (block_type >= max_literal_block_types)
             return error.UnsupportedBrotliFeature;
         return literalContextFromMode(
-            header.compressed.literal_context_modes[block_type],
+            legacy.literal_context_modes[block_type],
             previous,
             second_previous,
         );
     }
 
     pub fn readCommand(header: *Header, reader: anytype) IncrementalCopyCodec.Error!Command {
-        const symbol = try readLargeCommandSymbolAny(&header.compressed, reader);
+        if (header.fast_active) {
+            const c = try header.fastPtr().readCommandProg(reader);
+            return .{ .insert_len = c.insert_len, .copy_len = c.copy_len, .implicit_last_distance = c.implicit_last_distance };
+        }
+        const symbol = try readLargeCommandSymbolAny(header.legacyPtr(), reader);
         if (symbol >= command_lut.entries.len) return error.InvalidHuffmanCode;
         const entry = command_lut.entries[symbol];
         const insert_extra = if (entry.insert_extra_bits == 0) 0 else try reader.readBits(usize, entry.insert_extra_bits);
@@ -1940,38 +2072,93 @@ const IncrementalCopyCodec = struct {
     }
 
     pub fn readDistance(header: *Header, reader: anytype, copy_len: usize, last_distances: *const [4]usize) IncrementalCopyCodec.Error!struct { distance: usize, update_ring: bool } {
-        try ensureLargeDistanceBlockAny(&header.compressed, reader);
-        const block_type = header.compressed.distance_block.current_type;
+        if (header.fast_active) {
+            const d = try header.fastPtr().readDistanceProg(reader, copy_len, last_distances);
+            return .{ .distance = d.distance, .update_ring = d.update_ring };
+        }
+        const legacy = header.legacyPtr();
+        try ensureLargeDistanceBlockAny(legacy, reader);
+        const block_type = legacy.distance_block.current_type;
         if (block_type >= max_distance_block_types) return error.UnsupportedBrotliFeature;
-        const tree_index = header.compressed.distance_context_map[@as(usize, block_type) * 4 + distanceContext(copy_len)];
+        const tree_index = legacy.distance_context_map[@as(usize, block_type) * 4 + distanceContext(copy_len)];
         if (tree_index >= max_distance_context_trees) return error.UnsupportedBrotliFeature;
-        const tree = try largeDistancePrefixForDecode(&header.compressed, tree_index);
+        const tree = try largeDistancePrefixForDecode(legacy, tree_index);
         const symbol = try tree.decodePrepared(reader);
-        if (header.compressed.distance_block.remaining != 0) header.compressed.distance_block.remaining -= 1;
+        if (legacy.distance_block.remaining != 0) legacy.distance_block.remaining -= 1;
         if (symbol < 16) return .{
             .distance = try resolveShortDistance(symbol, last_distances),
             .update_ring = symbol != 0,
         };
         const direct_index = symbol - 16;
-        if (direct_index < header.compressed.ndirect) return .{ .distance = @as(usize, direct_index) + 1, .update_ring = true };
-        const xcode = @as(usize, symbol) - @as(usize, header.compressed.ndirect) - 16;
-        const npostfix: usize = header.compressed.npostfix;
+        if (direct_index < legacy.ndirect) return .{ .distance = @as(usize, direct_index) + 1, .update_ring = true };
+        const xcode = @as(usize, symbol) - @as(usize, legacy.ndirect) - 16;
+        const npostfix: usize = legacy.npostfix;
         const extra_bits_value = 1 + (xcode >> @intCast(npostfix + 1));
         if (header.large_window) {
             @branchHint(.unlikely);
             if (extra_bits_value > 30) return error.CorruptFrame;
             const extra = try reader.readBits(u32, @intCast(extra_bits_value));
             return .{
-                .distance = try resolveLargeWindowRegularDistanceParts(header.compressed.npostfix, header.compressed.ndirect, xcode, extra_bits_value, extra),
+                .distance = try resolveLargeWindowRegularDistanceParts(legacy.npostfix, legacy.ndirect, xcode, extra_bits_value, extra),
                 .update_ring = true,
             };
         }
         if (extra_bits_value > 24) return error.CorruptFrame;
         const extra = try reader.readBits(u32, @intCast(extra_bits_value));
         return .{
-            .distance = resolveRegularDistanceParts(header.compressed.npostfix, header.compressed.ndirect, xcode, extra_bits_value, extra),
+            .distance = resolveRegularDistanceParts(legacy.npostfix, legacy.ndirect, xcode, extra_bits_value, extra),
             .update_ring = true,
         };
+    }
+
+    pub inline fn isFastActive(header: *const Header) bool {
+        return header.fast_active;
+    }
+
+    pub fn stepFastBurst(
+        header: *Header,
+        input: []const u8,
+        input_read: *usize,
+        staged_bits: *u128,
+        staged_bit_count: *u8,
+        stream_bits: *usize,
+        history: []u8,
+        ring_pos: usize,
+        burst_cap: usize,
+        start_total_output: u64,
+        meta_block_decoded_len: u64,
+        window_max_hist: usize,
+        last_distances: *[4]usize,
+        previous: *[2]u8,
+        dict_total_size: usize,
+        single_raw_dict: ?[]const u8,
+        has_serialized_static: bool,
+        entry_pending_literals: usize,
+        entry_pending_copy: usize,
+        entry_implicit_dist: bool,
+    ) IncrementalCopyCodec.Error!?BurstOutcome {
+        if (!header.fast_active) return null;
+        return try header.fastPtr().stepBurst(
+            input,
+            input_read,
+            staged_bits,
+            staged_bit_count,
+            stream_bits,
+            history,
+            ring_pos,
+            burst_cap,
+            start_total_output,
+            meta_block_decoded_len,
+            window_max_hist,
+            last_distances,
+            previous,
+            dict_total_size,
+            single_raw_dict,
+            has_serialized_static,
+            entry_pending_literals,
+            entry_pending_copy,
+            entry_implicit_dist,
+        );
     }
 
     pub fn dictionaryWord(distance: usize, copy_len: usize, max_backward_distance: usize, scratch: []u8) IncrementalCopyCodec.Error![]const u8 {
@@ -2927,7 +3114,8 @@ pub const BrTestSupport = struct {
         pub const decodeExact = decodeStreamAllocExactSize;
 
         pub fn readHeader(reader: *support_bitstream.BitReader, header: *Copy.Header, len: usize, final: bool) br.Error!void {
-            try readMinimalCompressedHeaderIntoWithOptions(reader, &header.compressed, false);
+            header.fast_active = false;
+            try readMinimalCompressedHeaderIntoWithOptions(reader, header.legacyPtr(), false);
             header.decoded_len = len;
             header.final = final;
             header.large_window = false;
@@ -17593,7 +17781,42 @@ pub fn decodeStreamInto(stream: []const u8, output: []u8) Error!usize {
     return decoded.output_written;
 }
 
+const FastDecodeHooks = if (builtin.is_test) struct {
+    pub fn onMetaBlock(
+        meta_block_len: usize,
+        lit_bt: u16,
+        ntrees_l: u16,
+        cmd_bt: u16,
+        dist_bt: u16,
+        ntrees_d: u16,
+        all_ctx_indep: bool,
+    ) void {
+        if (meta_block_len < external_literal_lookup_meta_block_min) return;
+        test_external_literal_lookup_hits += 1;
+        if (lit_bt == 1 and ntrees_l == 1 and cmd_bt == 1 and dist_bt == 1 and ntrees_d == 1) {
+            test_single_tree_external_lookup_hits += 1;
+            return;
+        }
+        if (ntrees_l <= 128) {
+            if (all_ctx_indep) {
+                test_context_independent_literal_lookup_hits += 1;
+                if (ntrees_l > 64) test_wide9_independent_hits += 1;
+            }
+        } else {
+            test_wide_auxiliary_lookup10_hits += 1;
+        }
+    }
+} else fast_decode.NoopHooks;
+
 pub fn decodeStreamPrefixInto(stream: []const u8, output: []u8) Error!DecodePrefixResult {
+    if (!(builtin.is_test and test_force_dependent_wide9)) {
+        if (fast_decode.decodeStreamPrefix(stream, output, false, null, null, 0, FastDecodeHooks)) |res| {
+            return .{ .input_read = res.input_read, .output_written = res.output_written };
+        } else |err| switch (err) {
+            error.NeedFallback => {},
+            else => |public_err| return public_err,
+        }
+    }
     if (stream.len >= large_stream_decode_threshold) return decodeLargeStreamPrefixInto(stream, output);
     var reader = bitstream.BitReader.init(stream);
     const window_bits = try readWindowBitsValue(&reader);
@@ -17651,6 +17874,16 @@ pub noinline fn decodeStreamPrefixIntoWithOptions(stream: []const u8, output: []
     if (!try decodeOptionsNeedColdPath(options)) return decodeStreamPrefixInto(stream, output);
     var shared = try decodeSharedDictionary(options);
     const dictionary: ?*const DecodeSharedDictionary = if (shared) |*active| active else null;
+    if (!(builtin.is_test and test_force_dependent_wide9)) {
+        const dict_ptr: ?*const SharedDictionary = if (dictionary) |d| &d.dictionary else null;
+        const dict_size: usize = if (dictionary) |d| d.total_size else 0;
+        if (fast_decode.decodeStreamPrefix(stream, output, options.allow_large_window, options.max_window_bits, dict_ptr, dict_size, FastDecodeHooks)) |res| {
+            return .{ .input_read = res.input_read, .output_written = res.output_written };
+        } else |err| switch (err) {
+            error.NeedFallback => {},
+            else => |public_err| return public_err,
+        }
+    }
     if (dictionary == null and stream.len >= large_stream_decode_threshold)
         return decodeLargeStreamPrefixIntoWithOptions(stream, output, options);
     var reader = bitstream.BitReader.init(stream);
@@ -19855,14 +20088,15 @@ pub fn parseCompressedHeaderWithProgress(
     if (progress.bit_offset > bit_len) return error.TruncatedFrame;
     reader.byte_index = progress.bit_offset / 8;
     reader.bit_index = @intCast(progress.bit_offset % 8);
+    const legacy = out.legacyPtr();
     while (true) switch (progress.stage) {
         .switches => {
-            progress.shape = try readLargeCompressedHeaderBlockSwitches(&reader, &out.compressed, large_window);
+            progress.shape = try readLargeCompressedHeaderBlockSwitches(&reader, legacy, large_window);
             progress.bit_offset = @intCast(reader.bitPosition());
             progress.stage = .context_maps;
         },
         .context_maps => {
-            progress.tree_counts = try readLargeCompressedHeaderContextMaps(&reader, &out.compressed, progress.shape);
+            progress.tree_counts = try readLargeCompressedHeaderContextMaps(&reader, legacy, progress.shape);
             progress.bit_offset = @intCast(reader.bitPosition());
             progress.stage = .literal_trees;
         },
@@ -19870,12 +20104,12 @@ pub fn parseCompressedHeaderWithProgress(
             while (progress.literal_tree_index < progress.tree_counts.literal) {
                 progress.bit_offset = @intCast(reader.bitPosition());
                 progress.tree_attempts += 1;
-                try readLargeCompressedHeaderLiteralTreeAt(&reader, &out.compressed, progress.literal_tree_index, &progress.tree);
+                try readLargeCompressedHeaderLiteralTreeAt(&reader, legacy, progress.literal_tree_index, &progress.tree);
                 progress.completed_trees += 1;
                 progress.literal_tree_index += 1;
             }
-            @memset(&out.compressed.packed_literal_cache_indices, std.math.maxInt(u16));
-            out.compressed.packed_literal_cache_next = 0;
+            @memset(&legacy.packed_literal_cache_indices, std.math.maxInt(u16));
+            legacy.packed_literal_cache_next = 0;
             progress.bit_offset = @intCast(reader.bitPosition());
             progress.stage = .command_trees;
         },
@@ -19883,13 +20117,13 @@ pub fn parseCompressedHeaderWithProgress(
             while (progress.command_tree_index < progress.shape.command_block_types) {
                 progress.bit_offset = @intCast(reader.bitPosition());
                 progress.tree_attempts += 1;
-                try readLargeCompressedHeaderCommandTreeAt(&reader, &out.compressed, progress.command_tree_index, &progress.tree);
+                try readLargeCompressedHeaderCommandTreeAt(&reader, legacy, progress.command_tree_index, &progress.tree);
                 progress.completed_trees += 1;
                 progress.command_tree_index += 1;
             }
-            out.compressed.packed_command_cache_active_index = std.math.maxInt(u16);
-            out.compressed.packed_command_cache_next = 0;
-            @memset(&out.compressed.packed_command_cache_indices, std.math.maxInt(u16));
+            legacy.packed_command_cache_active_index = std.math.maxInt(u16);
+            legacy.packed_command_cache_next = 0;
+            @memset(&legacy.packed_command_cache_indices, std.math.maxInt(u16));
             progress.bit_offset = @intCast(reader.bitPosition());
             progress.stage = .distance_trees;
         },
@@ -19901,7 +20135,7 @@ pub fn parseCompressedHeaderWithProgress(
                 try readLargeCompressedHeaderDistanceTreeAt(
                     large_max_distance_alphabet_size,
                     &reader,
-                    &out.compressed,
+                    legacy,
                     progress.distance_tree_index,
                     progress.shape.distance_alphabet_size_max,
                     progress.shape.distance_alphabet_size,
@@ -19910,9 +20144,9 @@ pub fn parseCompressedHeaderWithProgress(
                 progress.completed_trees += 1;
                 progress.distance_tree_index += 1;
             }
-            out.compressed.packed_distance_cache_active_index = std.math.maxInt(u16);
-            out.compressed.packed_distance_cache_next = 0;
-            @memset(&out.compressed.packed_distance_cache_indices, std.math.maxInt(u16));
+            legacy.packed_distance_cache_active_index = std.math.maxInt(u16);
+            legacy.packed_distance_cache_next = 0;
+            @memset(&legacy.packed_distance_cache_indices, std.math.maxInt(u16));
             progress.bit_offset = @intCast(reader.bitPosition());
             progress.stage = .done;
         },
@@ -19922,8 +20156,8 @@ pub fn parseCompressedHeaderWithProgress(
     out.decoded_len = decoded_len;
     out.final = final;
     out.large_window = large_window;
-    finishLargeCompressedHeader(&out.compressed, progress.shape, progress.tree_counts);
-    resetCompressedHeaderLookupStates(&out.compressed);
+    finishLargeCompressedHeader(legacy, progress.shape, progress.tree_counts);
+    resetCompressedHeaderLookupStates(legacy);
     return bit_count_math.toLocal(reader.bitPosition());
 }
 
@@ -38696,4 +38930,36 @@ test "Brotli deferred preferred public wire and error checkpoints" {
 
 test "Brotli deferred preferred context controller ownership" {
     try @import("br/encoder/deferred_preferred_context_tests.zig").run();
+}
+
+test "Brotli fast decode: match_copy primitives" {
+    try @import("br/fast_decode_tests.zig").testMatchCopyPrimitives();
+}
+
+test "Brotli fast decode: static_dictionary transformDirect" {
+    try @import("br/fast_decode_tests.zig").testStaticDictionaryTransformDirect();
+}
+
+test "Brotli fast decode: LitEntry invariant and X2 heuristics" {
+    try @import("br/fast_decode_tests.zig").testLitEntryLowByteAndX2Heuristics();
+}
+
+test "Brotli fast decode: whole and streaming differential" {
+    try @import("br/fast_decode_tests.zig").testWholeAndStreamingDifferential(@This());
+}
+
+test "Brotli fast decode: streaming ring wrap and reset reuse" {
+    try @import("br/fast_decode_tests.zig").testStreamingRingWrapAndResetReuse(@This());
+}
+
+test "Brotli fast decode: raw shared dictionary whole and streaming" {
+    try @import("br/fast_decode_tests.zig").testRawSharedDictionaryWholeAndStreaming(@This());
+}
+
+test "Brotli fast decode: FastStreamTables normal and compact modes" {
+    try @import("br/fast_decode_tests.zig").testCompactStreamTablesMode(@This());
+}
+
+test "Brotli fast decode: hostile truncation and boundary errors" {
+    try @import("br/fast_decode_tests.zig").testHostileAndBoundaryErrors(@This());
 }

@@ -105,7 +105,7 @@ fn decode(init: std.process.Init, config: Config, policy: usize, ledger: *common
         defer decoder.deinit();
         const progress = try drive(config, &decoder, suffix, tail_plain);
         const snapshot = decoder.snapshot();
-        const metadata = decoder.progressive.?.snapshot();
+        const metadata = decoder.progressiveDecoderConst().?.snapshot();
         if (config.operation == .stored_copy and metadata.copy_distance != 2048) return error.UnexpectedTailDistance;
         try checkMetadata(config, metadata.metadata_total, metadata.metadata_block_count, metadata.metadata_written, metadata.metadata_truncated, lengths, captured);
         return .{ .consumer = "owned_general", .progress = progress, .metadata_total = metadata.metadata_total, .metadata_blocks = metadata.metadata_block_count, .metadata_captured = metadata.metadata_written, .metadata_truncated = metadata.metadata_truncated, .captured_lengths = lengths, .compressed_header_capacity = snapshot.compressed_header_capacity, .history_bytes = snapshot.history_bytes, .last_copy_distance = metadata.copy_distance };
