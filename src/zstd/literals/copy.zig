@@ -1,4 +1,6 @@
 const std = @import("std");
+const builtin = @import("builtin");
+const cpu_features = @import("../../cpu_features.zig");
 
 /// Copy a 2--15-byte literal run without entering the dynamic memmove path.
 /// The overlapping first/last stores touch exactly the logical destination.
@@ -132,6 +134,200 @@ pub inline fn appendBulkExact16(
     }
     written.* += literal_len;
     literal_offset.* += literal_len;
+}
+
+/// Fast portable byte fill avoiding scalar `compiler_rt.memset` on large runs
+/// (RLE blocks and offset-1 matches).
+pub inline fn fillByte(dest: []u8, byte: u8) void {
+    const len = dest.len;
+    if (comptime builtin.cpu.arch == .x86_64) {
+        if (len >= 64) {
+            var dst_ptr = dest.ptr;
+            var count = len;
+            asm volatile ("rep stosb"
+                : [dst] "={di}" (dst_ptr),
+                  [cnt] "={cx}" (count),
+                : [dst_in] "0" (dst_ptr),
+                  [cnt_in] "1" (count),
+                  [val] "{al}" (byte),
+                : .{ .memory = true });
+            return;
+        }
+    }
+    if (len >= 64) {
+        const v: @Vector(32, u8) = @splat(byte);
+        var i: usize = 0;
+        while (i + 64 <= len) : (i += 64) {
+            dest[i..][0..32].* = v;
+            dest[i + 32 ..][0..32].* = v;
+            asm volatile ("" ::: .{ .memory = true });
+        }
+        if (i + 32 <= len) {
+            dest[i..][0..32].* = v;
+        }
+        dest[len - 32 ..][0..32].* = v;
+        return;
+    }
+    if (len >= 32) {
+        const v: @Vector(32, u8) = @splat(byte);
+        dest[0..32].* = v;
+        dest[len - 32 ..][0..32].* = v;
+        return;
+    }
+    if (len >= 16) {
+        const v: @Vector(16, u8) = @splat(byte);
+        dest[0..16].* = v;
+        dest[len - 16 ..][0..16].* = v;
+        return;
+    }
+    if (len >= 8) {
+        const w: u64 = @as(u64, byte) *% 0x0101_0101_0101_0101;
+        std.mem.writeInt(u64, dest[0..8], w, .little);
+        std.mem.writeInt(u64, dest[len - 8 ..][0..8], w, .little);
+        return;
+    }
+    if (len >= 4) {
+        const w: u32 = @as(u32, byte) *% 0x0101_0101;
+        std.mem.writeInt(u32, dest[0..4], w, .little);
+        std.mem.writeInt(u32, dest[len - 4 ..][0..4], w, .little);
+        return;
+    }
+    for (dest) |*b| b.* = byte;
+}
+
+/// Fast portable non-overlapping byte copy using ERMSB `rep movsb` for large
+/// spans on x86-64, 4x32-byte vectors for medium spans, and overlapping inline
+/// moves for <128-byte spans to avoid `compiler_rt.memcpy` call overhead.
+pub inline fn copyBytesFast(dest: []u8, src: []const u8) void {
+    std.debug.assert(dest.len == src.len);
+    const len = dest.len;
+    if (len >= 128) {
+        if (comptime builtin.cpu.arch == .x86_64) {
+            if (len >= 16384 and cpu_features.ermsb()) {
+                var dst_ptr = dest.ptr;
+                var src_ptr = src.ptr;
+                var count = len;
+                asm volatile ("rep movsb"
+                    : [dst] "={di}" (dst_ptr),
+                      [src] "={si}" (src_ptr),
+                      [cnt] "={cx}" (count),
+                    : [dst_in] "0" (dst_ptr),
+                      [src_in] "1" (src_ptr),
+                      [cnt_in] "2" (count),
+                    : .{ .memory = true });
+                return;
+            }
+        }
+        var i: usize = 0;
+        while (i + 128 <= len) : (i += 128) {
+            const v0: @Vector(32, u8) = src[i..][0..32].*;
+            const v1: @Vector(32, u8) = src[i + 32 ..][0..32].*;
+            const v2: @Vector(32, u8) = src[i + 64 ..][0..32].*;
+            const v3: @Vector(32, u8) = src[i + 96 ..][0..32].*;
+            dest[i..][0..32].* = v0;
+            dest[i + 32 ..][0..32].* = v1;
+            dest[i + 64 ..][0..32].* = v2;
+            dest[i + 96 ..][0..32].* = v3;
+        }
+        while (i + 32 <= len) : (i += 32) {
+            const v: @Vector(32, u8) = src[i..][0..32].*;
+            dest[i..][0..32].* = v;
+        }
+        const tail: @Vector(32, u8) = src[len - 32 ..][0..32].*;
+        dest[len - 32 ..][0..32].* = tail;
+        return;
+    }
+    if (len >= 32) {
+        if (len >= 64) {
+            const v0: @Vector(32, u8) = src[0..32].*;
+            const v1: @Vector(32, u8) = src[32..64].*;
+            const v2: @Vector(32, u8) = src[len - 64 ..][0..32].*;
+            const v3: @Vector(32, u8) = src[len - 32 ..][0..32].*;
+            dest[0..32].* = v0;
+            dest[32..64].* = v1;
+            dest[len - 64 ..][0..32].* = v2;
+            dest[len - 32 ..][0..32].* = v3;
+        } else {
+            const v0: @Vector(32, u8) = src[0..32].*;
+            const v1: @Vector(32, u8) = src[len - 32 ..][0..32].*;
+            dest[0..32].* = v0;
+            dest[len - 32 ..][0..32].* = v1;
+        }
+        return;
+    }
+    if (len >= 16) {
+        const v0: @Vector(16, u8) = src[0..16].*;
+        const v1: @Vector(16, u8) = src[len - 16 ..][0..16].*;
+        dest[0..16].* = v0;
+        dest[len - 16 ..][0..16].* = v1;
+        return;
+    }
+    if (len >= 8) {
+        const v0 = src[0..8].*;
+        const v1 = src[len - 8 ..][0..8].*;
+        dest[0..8].* = v0;
+        dest[len - 8 ..][0..8].* = v1;
+        return;
+    }
+    if (len >= 4) {
+        const v0 = src[0..4].*;
+        const v1 = src[len - 4 ..][0..4].*;
+        dest[0..4].* = v0;
+        dest[len - 4 ..][0..4].* = v1;
+        return;
+    }
+    if (len >= 2) {
+        const v0 = src[0..2].*;
+        const v1 = src[len - 2 ..][0..2].*;
+        dest[0..2].* = v0;
+        dest[len - 2 ..][0..2].* = v1;
+        return;
+    }
+    if (len == 1) dest[0] = src[0];
+}
+
+test "Zstd fast fillByte and copyBytesFast preserve guards across sizes" {
+    var src_buf: [512]u8 = undefined;
+    for (&src_buf, 0..) |*b, i| b.* = @truncate(i *% 73 +% 19);
+    const sizes = [_]usize{ 0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 31, 32, 33, 63, 64, 65, 95, 96, 127, 128, 129, 255, 256, 300 };
+    for (sizes) |len| {
+        var buf: [512]u8 = @splat(0xa5);
+        fillByte(buf[7..][0..len], 0x3c);
+        for (buf[0..7]) |b| try std.testing.expectEqual(@as(u8, 0xa5), b);
+        for (buf[7..][0..len]) |b| try std.testing.expectEqual(@as(u8, 0x3c), b);
+        for (buf[7 + len ..]) |b| try std.testing.expectEqual(@as(u8, 0xa5), b);
+
+        @memset(&buf, 0x5a);
+        copyBytesFast(buf[5..][0..len], src_buf[3..][0..len]);
+        for (buf[0..5]) |b| try std.testing.expectEqual(@as(u8, 0x5a), b);
+        try std.testing.expectEqualSlices(u8, src_buf[3..][0..len], buf[5..][0..len]);
+        for (buf[5 + len ..]) |b| try std.testing.expectEqual(@as(u8, 0x5a), b);
+    }
+}
+
+test "Zstd fast fillByte and copyBytesFast preserve guards across large vector and ERMSB sizes" {
+    const allocator = std.testing.allocator;
+    const max_len: usize = 32768 + 64;
+    const src = try allocator.alloc(u8, max_len);
+    defer allocator.free(src);
+    const dst = try allocator.alloc(u8, max_len);
+    defer allocator.free(dst);
+    for (src, 0..) |*b, i| b.* = @truncate(i *% 131 +% 7);
+
+    const large_sizes = [_]usize{ 511, 512, 513, 1024, 4095, 4096, 16383, 16384, 16385, 32768 };
+    for (large_sizes) |len| {
+        @memset(dst, 0xa5);
+        fillByte(dst[13..][0..len], 0x4d);
+        for (dst[0..13]) |b| try std.testing.expectEqual(@as(u8, 0xa5), b);
+        for (dst[13..][0..len]) |b| try std.testing.expectEqual(@as(u8, 0x4d), b);
+        for (dst[13 + len .. 13 + len + 19]) |b| try std.testing.expectEqual(@as(u8, 0xa5), b);
+
+        @memset(dst, 0x5a);
+        copyBytesFast(dst[11..][0..len], src[7..][0..len]);
+        for (dst[0..11]) |b| try std.testing.expectEqual(@as(u8, 0x5a), b);
+        try std.testing.expectEqualSlices(u8, src[7..][0..len], dst[11..][0..len]);
+        for (dst[11 + len .. 11 + len + 19]) |b| try std.testing.expectEqual(@as(u8, 0x5a), b);
+    }
 }
 
 test "Zstd exact short literal copy preserves output suffix" {

@@ -19,6 +19,7 @@ const std = @import("std");
 const core = @import("../../core.zig");
 const bit_reader = @import("bit_reader.zig");
 const predefined = @import("predefined.zig");
+const literals_copy = @import("../literals/copy.zig");
 
 pub const Symbol = predefined.Symbol;
 pub const Error = core.Error;
@@ -87,6 +88,35 @@ inline fn wildcopy8(dst_start: [*]u8, src_start: [*]const u8, len: usize) void {
 /// places the unlikely basic block after the hot loop's back-edge.
 inline fn copyShortOffsetWildcopy(o_lit_end: [*]u8, match_offset: usize, match_len: usize) void {
     std.debug.assert(match_offset >= 1 and match_offset < 16);
+    if (match_offset == 1) {
+        const b = (o_lit_end - 1)[0];
+        const v16: @Vector(16, u8) = @splat(b);
+        o_lit_end[0..16].* = v16;
+        if (match_len > 16) {
+            if (comptime builtin.cpu.arch == .x86_64) {
+                if (match_len >= 256) {
+                    var dst_ptr = o_lit_end + 16;
+                    var count = match_len - 16;
+                    asm volatile ("rep stosb"
+                        : [dst] "={di}" (dst_ptr),
+                          [cnt] "={cx}" (count),
+                        : [dst_in] "0" (dst_ptr),
+                          [cnt_in] "1" (count),
+                          [val] "{al}" (b),
+                        : .{ .memory = true });
+                    return;
+                }
+            }
+            const v32: @Vector(32, u8) = @splat(b);
+            var p = o_lit_end + 16;
+            const end = o_lit_end + match_len;
+            while (@intFromPtr(p) < @intFromPtr(end)) : (p += 32) {
+                p[0..32].* = v32;
+                asm volatile ("" ::: .{ .memory = true });
+            }
+        }
+        return;
+    }
     var op = o_lit_end;
     var ip: [*]const u8 = o_lit_end - match_offset;
     if (match_offset < 8) {
@@ -207,7 +237,71 @@ inline fn copyRingMatchCold(
     }
 }
 
-noinline fn executeExactSequence(
+inline fn copyOverlappingExact(output: []u8, dst_start: usize, src_start: usize, match_offset: usize, len: usize) void {
+    if (match_offset >= len) {
+        literals_copy.copyBytesFast(output[dst_start..][0..len], output[src_start..][0..len]);
+    } else if (match_offset == 1) {
+        literals_copy.fillByte(output[dst_start..][0..len], output[src_start]);
+    } else if (match_offset >= 32) {
+        var i: usize = 0;
+        while (i + 32 <= len) : (i += 32) {
+            const v: @Vector(32, u8) = output[src_start + i ..][0..32].*;
+            output[dst_start + i ..][0..32].* = v;
+        }
+        while (i + 8 <= len) : (i += 8) {
+            output[dst_start + i ..][0..8].* = output[src_start + i ..][0..8].*;
+        }
+        while (i < len) : (i += 1) {
+            output[dst_start + i] = output[src_start + i];
+        }
+    } else if (match_offset >= 8) {
+        var i: usize = 0;
+        while (i + 8 <= len) : (i += 8) {
+            output[dst_start + i ..][0..8].* = output[src_start + i ..][0..8].*;
+        }
+        while (i < len) : (i += 1) {
+            output[dst_start + i] = output[src_start + i];
+        }
+    } else {
+        var i: usize = 0;
+        while (i < len) : (i += 1) {
+            output[dst_start + i] = output[src_start + i];
+        }
+    }
+}
+
+noinline fn copyRingExactCold(
+    output: []u8,
+    out_cursor: *usize,
+    window_limit: usize,
+    ring_history: []const u8,
+    ring_oldest: usize,
+    local_avail: usize,
+    match_offset: usize,
+    match_len: usize,
+) Error!void {
+    const back = match_offset - local_avail;
+    if (match_offset == 0 or match_offset > window_limit or back > ring_history.len) return error.InvalidMatch;
+    if (output.len - out_cursor.* < match_len) return error.OutputTooSmall;
+    const ring_pos = if (ring_oldest >= back) ring_oldest - back else ring_oldest + ring_history.len - back;
+    const seed_len = @min(match_len, back);
+    const first_span = @min(seed_len, ring_history.len - ring_pos);
+    literals_copy.copyBytesFast(output[out_cursor.*..][0..first_span], ring_history[ring_pos..][0..first_span]);
+    if (seed_len > first_span) {
+        const second_span = seed_len - first_span;
+        literals_copy.copyBytesFast(output[out_cursor.* + first_span ..][0..second_span], ring_history[0..second_span]);
+    }
+    out_cursor.* += seed_len;
+    const rem = match_len - seed_len;
+    if (rem != 0) {
+        const dst_start = out_cursor.*;
+        const src_start = dst_start - match_offset;
+        copyOverlappingExact(output, dst_start, src_start, match_offset, rem);
+        out_cursor.* = dst_start + rem;
+    }
+}
+
+inline fn executeExactSequence(
     literals_ptr: [*]const u8,
     regenerated_size: usize,
     output: []u8,
@@ -224,57 +318,21 @@ noinline fn executeExactSequence(
     if (literal_len > regenerated_size - lit_offset.*) return error.CorruptFrame;
     if (output.len - out_cursor.* < literal_len) return error.OutputTooSmall;
     if (literal_len != 0) {
-        @memcpy(output[out_cursor.*..][0..literal_len], literals_ptr[lit_offset.*..][0..literal_len]);
+        literals_copy.copyBytesFast(output[out_cursor.*..][0..literal_len], literals_ptr[lit_offset.*..][0..literal_len]);
         out_cursor.* += literal_len;
         lit_offset.* += literal_len;
     }
     const local_avail = out_cursor.* - frame_output_start;
     if (ring_history.len != 0 and match_offset > local_avail) {
-        const back = match_offset - local_avail;
-        if (match_offset == 0 or match_offset > window_limit or back > ring_history.len) return error.InvalidMatch;
-        if (output.len - out_cursor.* < match_len) return error.OutputTooSmall;
-        const ring_pos = if (ring_oldest >= back) ring_oldest - back else ring_oldest + ring_history.len - back;
-        const seed_len = @min(match_len, back);
-        const first_span = @min(seed_len, ring_history.len - ring_pos);
-        @memcpy(output[out_cursor.*..][0..first_span], ring_history[ring_pos..][0..first_span]);
-        if (seed_len > first_span) {
-            const second_span = seed_len - first_span;
-            @memcpy(output[out_cursor.* + first_span ..][0..second_span], ring_history[0..second_span]);
-        }
-        out_cursor.* += seed_len;
-        const rem = match_len - seed_len;
-        if (rem != 0) {
-            const dst_start = out_cursor.*;
-            const src_start = dst_start - match_offset;
-            if (match_offset >= rem) {
-                @memcpy(output[dst_start..][0..rem], output[src_start..][0..rem]);
-            } else if (match_offset == 1) {
-                @memset(output[dst_start..][0..rem], output[src_start]);
-            } else {
-                var i: usize = 0;
-                while (i < rem) : (i += 1) {
-                    output[dst_start + i] = output[src_start + i];
-                }
-            }
-            out_cursor.* = dst_start + rem;
-        }
-        return;
+        @branchHint(.unlikely);
+        return copyRingExactCold(output, out_cursor, window_limit, ring_history, ring_oldest, local_avail, match_offset, match_len);
     }
     const available = @min(local_avail, window_limit);
     if (match_offset == 0 or match_offset > available) return error.InvalidMatch;
     if (output.len - out_cursor.* < match_len) return error.OutputTooSmall;
     const dst_start = out_cursor.*;
     const src_start = dst_start - match_offset;
-    if (match_offset >= match_len) {
-        @memcpy(output[dst_start..][0..match_len], output[src_start..][0..match_len]);
-    } else if (match_offset == 1) {
-        @memset(output[dst_start..][0..match_len], output[src_start]);
-    } else {
-        var i: usize = 0;
-        while (i < match_len) : (i += 1) {
-            output[dst_start + i] = output[src_start + i];
-        }
-    }
+    copyOverlappingExact(output, dst_start, src_start, match_offset, match_len);
     out_cursor.* = dst_start + match_len;
 }
 
@@ -385,7 +443,7 @@ inline fn runFastLoopImpl(
 ) void {
     const end_byte = (ctx.reader.remaining_bits + 7) >> 3;
     const bytes_base = ctx.reader.bytes.ptr;
-    const limit_ptr = bytes_base + 14;
+    const limit_ptr = bytes_base + 8;
     var ptr = bytes_base + (end_byte - 8);
     var bits_left: usize = 64 - (end_byte * 8 - ctx.reader.remaining_bits);
 
@@ -459,6 +517,17 @@ inline fn runFastLoopImpl(
                 };
             } else {
                 @branchHint(.unlikely);
+                if (@intFromPtr(ptr) < @intFromPtr(bytes_base) + 14) {
+                    ctx.written = @intFromPtr(op) - @intFromPtr(output.ptr);
+                    ctx.reader.remaining_bits = (@intFromPtr(ptr) - @intFromPtr(bytes_base)) * 8 + bits_left;
+                    ctx.remaining = fast_rem + 2;
+                    ctx.ll_state = ll_state;
+                    ctx.ml_state = ml_state;
+                    ctx.of_state = of_state;
+                    ctx.repeated_offsets = .{ rep0, rep1, rep2 };
+                    exit_out.* = .{ .lit_offset = @intFromPtr(lit_ptr) - @intFromPtr(literals_ptr), .status = .done };
+                    return;
+                }
                 bits_left -= of_ab;
                 const of_extra = extractBits(bits, bits_left, of_ab);
 
@@ -540,13 +609,17 @@ inline fn runFastLoopImpl(
                 return;
             }
 
-            // Literals — unconditional 16B copy + >16 wildcopy.
+            // Literals — unconditional 16B copy + >16 wildcopy / AVX2 bulk copy.
             if (literal_len <= 16) Hooks.observeShortLiteral();
             Hooks.observeRawWildcopy();
             copy16(op, lit_ptr);
             if (literal_len > 16) {
                 @branchHint(.unlikely);
-                wildcopy16(op + 16, lit_ptr + 16, literal_len - 16);
+                if (literal_len > 64) {
+                    literals_copy.copyBytesFast(op[16..literal_len], lit_ptr[16..literal_len]);
+                } else {
+                    wildcopy16(op + 16, lit_ptr + 16, literal_len - 16);
+                }
             }
             lit_ptr = lit_next;
 
@@ -766,7 +839,7 @@ noinline fn finishExactTail(
         ctx.repeated_offsets = rep;
     }
 
-    while (rem > 0) {
+    while (rem > 0 and reader.remaining_bits > 64) {
         const ll_entry = ll_entries[ll_state];
         const of_entry = of_entries[of_state];
         const ml_entry = ml_entries[ml_state];
@@ -814,11 +887,82 @@ noinline fn finishExactTail(
         );
     }
 
+    if (rem > 0) {
+        var bits_left = reader.remaining_bits;
+        var bits: u64 = 0;
+        if (reader.bytes.len >= 8) {
+            bits = std.mem.readInt(u64, reader.bytes[0..8], .little);
+        } else {
+            const byte_count = (bits_left + 7) >> 3;
+            for (0..byte_count) |i| {
+                bits |= @as(u64, reader.bytes[i]) << @intCast(i * 8);
+            }
+        }
+        while (rem > 0) {
+            const ll_entry = ll_entries[ll_state];
+            const of_entry = of_entries[of_state];
+            const ml_entry = ml_entries[ml_state];
+            rem -= 1;
+
+            const of_ab = of_entry.additional_bits;
+            const ml_ab = ml_entry.additional_bits;
+            const ll_ab = ll_entry.additional_bits;
+            const field_bits = @as(usize, of_ab) + ml_ab + ll_ab;
+            if (field_bits > bits_left) return error.TruncatedFrame;
+            bits_left -= of_ab;
+            const of_extra = extractBits(bits, bits_left, of_ab);
+            bits_left -= ml_ab;
+            const ml_extra = extractBits(bits, bits_left, ml_ab);
+            bits_left -= ll_ab;
+            const ll_extra = extractBits(bits, bits_left, ll_ab);
+            if (rem != 0) {
+                const state_bits = @as(usize, ll_entry.state_bits) + ml_entry.state_bits + of_entry.state_bits;
+                if (state_bits > bits_left) return error.TruncatedFrame;
+                bits_left -= ll_entry.state_bits;
+                const ll_delta = extractBits(bits, bits_left, ll_entry.state_bits);
+                bits_left -= ml_entry.state_bits;
+                const ml_delta = extractBits(bits, bits_left, ml_entry.state_bits);
+                bits_left -= of_entry.state_bits;
+                const of_delta = extractBits(bits, bits_left, of_entry.state_bits);
+                ll_state = @as(usize, ll_entry.next_state) + ll_delta;
+                ml_state = @as(usize, ml_entry.next_state) + ml_delta;
+                of_state = @as(usize, of_entry.next_state) + of_delta;
+            } else if (bits_left != 0) {
+                return error.CorruptFrame;
+            }
+
+            const literal_len = @as(usize, ll_entry.base) + ll_extra;
+            const match_len = @as(usize, ml_entry.base) + ml_extra;
+            const match_offset = try resolveOffset(
+                @as(usize, of_entry.base),
+                of_ab,
+                of_extra,
+                literal_len,
+                &rep,
+            );
+            try executeExactSequence(
+                ctx.literals_ptr,
+                ctx.regenerated_size,
+                ctx.output,
+                &out_cursor,
+                ctx.frame_output_start,
+                ctx.window_limit,
+                ctx.ring_history,
+                ctx.ring_oldest,
+                &lit_offset,
+                literal_len,
+                match_offset,
+                match_len,
+            );
+        }
+        reader.remaining_bits = bits_left;
+    }
+
     if (ctx.regenerated_size < lit_offset) return error.CorruptFrame;
     const last_literals = ctx.regenerated_size - lit_offset;
     if (ctx.output.len - out_cursor < last_literals) return error.OutputTooSmall;
     if (last_literals != 0) {
-        @memcpy(ctx.output[out_cursor..][0..last_literals], ctx.literals_ptr[lit_offset..][0..last_literals]);
+        literals_copy.copyBytesFast(ctx.output[out_cursor..][0..last_literals], ctx.literals_ptr[lit_offset..][0..last_literals]);
         out_cursor += last_literals;
     }
 }
@@ -840,7 +984,7 @@ pub fn executeFromStruct(
     var exit_state: FastLoopExit = .{};
     if (comptime allow_wildcopy) {
         const end_byte = (ctx.reader.remaining_bits + 7) >> 3;
-        if (ctx.has_lit_wildcopy_padding and ctx.remaining > 1 and end_byte >= 22 and ctx.output.len >= 32) {
+        if (ctx.has_lit_wildcopy_padding and ctx.remaining > 1 and end_byte >= 16 and ctx.output.len >= 32) {
             if (ctx.ring_history.len != 0) {
                 if (ctx.window_limit == std.math.maxInt(usize)) {
                     runFastLoopFromStruct(Tables, ll_field, of_field, ml_field, false, true, tables, ctx, &exit_state);
@@ -873,7 +1017,7 @@ pub fn executeSeparate(
     var exit_state: FastLoopExit = .{};
     if (comptime allow_wildcopy) {
         const end_byte = (ctx.reader.remaining_bits + 7) >> 3;
-        if (ctx.has_lit_wildcopy_padding and ctx.remaining > 1 and end_byte >= 22 and ctx.output.len >= 32) {
+        if (ctx.has_lit_wildcopy_padding and ctx.remaining > 1 and end_byte >= 16 and ctx.output.len >= 32) {
             if (ctx.ring_history.len != 0) {
                 if (ctx.window_limit == std.math.maxInt(usize)) {
                     runFastLoopSeparate(false, true, ll_entries, of_entries, ml_entries, ctx, &exit_state);
@@ -1406,4 +1550,105 @@ test "Zstd fast executor ring history handles contiguous, wrapped, and overlappi
         .repeated_offsets = .{ 1, 4, 8 },
     };
     try std.testing.expectError(error.InvalidMatch, executeSeparate(true, &ll_tbl, &of_tbl, &ml_tbl, &ctx_bad));
+}
+
+test "Zstd fast executor handles lowered fast-loop boundary and short single-register tail" {
+    // 1. Test `end_byte` in 16..22 (exercises the lowered `bytes_base + 8` fast-loop entry
+    //    and handoff into `finishExactTail` single-register `<= 64`-bit loop).
+    var lit_buf: [256]u8 = undefined;
+    for (&lit_buf, 0..) |*b, i| b.* = @truncate(i *% 29 +% 3);
+
+    for ([_]usize{ 16, 17, 18, 20, 21, 22 }) |stream_bytes| {
+        var stream: [32]u8 = @splat(0);
+        // Put 1-bit sentinel at bit 0 of the last byte -> (stream_bytes - 1) * 8 bits available.
+        stream[stream_bytes - 1] = 0x01;
+        const total_bits = (stream_bytes - 1) * 8;
+        // Each sequence consumes 8 additional offset bits (of_ab = 8, ll_ab = 0, ml_ab = 0, state_bits = 0).
+        const seq_count = total_bits / 8;
+        const ll_tbl = [_]Symbol{.{ .base = 1, .additional_bits = 0, .next_state = 0, .state_bits = 0 }};
+        const ml_tbl = [_]Symbol{.{ .base = 3, .additional_bits = 0, .next_state = 0, .state_bits = 0 }};
+        const of_tbl = [_]Symbol{.{ .base = 4, .additional_bits = 8, .next_state = 0, .state_bits = 0 }};
+
+        var out: [512]u8 = @splat(0xee);
+        @memcpy(out[0..8], "ABCDEFGH");
+        var ctx: ExecContext = .{
+            .literals_ptr = &lit_buf,
+            .regenerated_size = seq_count,
+            .lit_wildcopy_limit_len = seq_count,
+            .has_lit_wildcopy_padding = false,
+            .output = &out,
+            .written = 8,
+            .frame_output_start = 0,
+            .reader = try bit_reader.Reader.init(stream[0..stream_bytes]),
+            .remaining = seq_count,
+            .ll_state = 0,
+            .ml_state = 0,
+            .of_state = 0,
+            .repeated_offsets = .{ 1, 4, 8 },
+        };
+        try executeSeparate(true, &ll_tbl, &of_tbl, &ml_tbl, &ctx);
+        try std.testing.expectEqual(@as(usize, 8 + seq_count * 4), ctx.written);
+
+        var expected: [512]u8 = @splat(0xee);
+        @memcpy(expected[0..8], "ABCDEFGH");
+        var pos: usize = 8;
+        for (0..seq_count) |s| {
+            expected[pos] = lit_buf[s];
+            pos += 1;
+            for (0..3) |_| {
+                expected[pos] = expected[pos - 4];
+                pos += 1;
+            }
+        }
+        try std.testing.expectEqualSlices(u8, expected[0..pos], out[0..pos]);
+    }
+
+    // 2. Test short streams strictly inside `finishExactTail` single-register `<= 64`-bit loop
+    //    (1..8 sequences consuming 8 bits each = 8..64 bits), plus truncated/extra-bit errors.
+    const ll_tbl = [_]Symbol{.{ .base = 1, .additional_bits = 0, .next_state = 0, .state_bits = 0 }};
+    const ml_tbl = [_]Symbol{.{ .base = 3, .additional_bits = 0, .next_state = 0, .state_bits = 0 }};
+    const of_tbl = [_]Symbol{.{ .base = 4, .additional_bits = 8, .next_state = 0, .state_bits = 0 }};
+    for ([_]usize{ 1, 2, 4, 7, 8 }) |seq_count| {
+        var stream: [10]u8 = @splat(0);
+        stream[seq_count] = 0x01; // exact `seq_count * 8` bits
+        var out: [128]u8 = @splat(0xdd);
+        @memcpy(out[0..8], "12345678");
+        var ctx: ExecContext = .{
+            .literals_ptr = &lit_buf,
+            .regenerated_size = seq_count,
+            .lit_wildcopy_limit_len = seq_count,
+            .has_lit_wildcopy_padding = false,
+            .output = &out,
+            .written = 8,
+            .frame_output_start = 0,
+            .reader = try bit_reader.Reader.init(stream[0 .. seq_count + 1]),
+            .remaining = seq_count,
+            .ll_state = 0,
+            .ml_state = 0,
+            .of_state = 0,
+            .repeated_offsets = .{ 1, 4, 8 },
+        };
+        try executeSeparate(true, &ll_tbl, &of_tbl, &ml_tbl, &ctx);
+        try std.testing.expectEqual(@as(usize, 8 + seq_count * 4), ctx.written);
+
+        // Truncated (one extra sequence requested) -> TruncatedFrame.
+        var ctx_trunc = ctx;
+        ctx_trunc.written = 8;
+        ctx_trunc.regenerated_size = seq_count + 1;
+        ctx_trunc.lit_wildcopy_limit_len = seq_count + 1;
+        ctx_trunc.reader = try bit_reader.Reader.init(stream[0 .. seq_count + 1]);
+        ctx_trunc.remaining = seq_count + 1;
+        try std.testing.expectError(error.TruncatedFrame, executeSeparate(true, &ll_tbl, &of_tbl, &ml_tbl, &ctx_trunc));
+
+        // Leftover trailing bits (one fewer sequence requested) -> CorruptFrame.
+        if (seq_count > 1) {
+            var ctx_extra = ctx;
+            ctx_extra.written = 8;
+            ctx_extra.regenerated_size = seq_count - 1;
+            ctx_extra.lit_wildcopy_limit_len = seq_count - 1;
+            ctx_extra.reader = try bit_reader.Reader.init(stream[0 .. seq_count + 1]);
+            ctx_extra.remaining = seq_count - 1;
+            try std.testing.expectError(error.CorruptFrame, executeSeparate(true, &ll_tbl, &of_tbl, &ml_tbl, &ctx_extra));
+        }
+    }
 }

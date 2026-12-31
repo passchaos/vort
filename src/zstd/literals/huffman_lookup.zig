@@ -153,6 +153,115 @@ pub fn CompleteTable(comptime max_bits: u4) type {
 
         entries: [len]CompleteEntry,
 
+        pub noinline fn buildCompleteDynamic(self: *@This(), tree: anytype) bool {
+            const tree_max_bits = tree.max_bit_count;
+            if (tree_max_bits == 0 or tree_max_bits > max_bits) return false;
+            const table_len = @as(usize, 1) << tree_max_bits;
+            const max_code_bits = @as(u5, tree_max_bits) + 1;
+            var next_start: usize = 0;
+            for (tree.nodes[0 .. @as(usize, tree.symbol_count_minus_one) + 1]) |node| {
+                if (node.weight == 0) continue;
+                if (node.weight > max_code_bits) return false;
+                const bit_count: u4 = @intCast(max_code_bits - node.weight);
+                if (bit_count == 0 or bit_count > tree_max_bits) return false;
+                const suffix_bits = tree_max_bits - bit_count;
+                const start = @as(usize, node.prefix) << suffix_bits;
+                const count = @as(usize, 1) << suffix_bits;
+                if (start != next_start or count > table_len - start) return false;
+                next_start += count;
+                fillCompleteRange(self.entries[start..][0..count], .{
+                    .symbol = node.symbol,
+                    .bit_count = bit_count,
+                });
+            }
+            return next_start == table_len;
+        }
+
+        pub inline fn fillCanonicalDynamic(self: *@This(), table_log: u4, prefix: u16, bit_count: u4, symbol: u8) bool {
+            if (table_log == 0 or table_log > max_bits) return false;
+            if (bit_count == 0 or bit_count > table_log) return false;
+            const table_len = @as(usize, 1) << table_log;
+            const suffix_bits = table_log - bit_count;
+            const start = @as(usize, prefix) << suffix_bits;
+            const count = @as(usize, 1) << suffix_bits;
+            if (start > table_len or count > table_len - start) return false;
+            fillCompleteRange(self.entries[start..][0..count], .{
+                .symbol = symbol,
+                .bit_count = bit_count,
+            });
+            return true;
+        }
+
+        /// Direct zero-jump-table fill from validated Zstandard Huffman weights
+        /// and per-weight counts. Because `weight` is comptime-specialized, each
+        /// slot width (`1, 2, 4, 8, 16, >=32`) compiles to a tight unbranched
+        /// word/SIMD store loop with zero indirect dispatch.
+        pub inline fn fillFromWeightsDynamic(
+            self: *@This(),
+            weights: *const [256]u4,
+            symbol_count: usize,
+            counts: *const [16]u16,
+            max_bit_count: u4,
+        ) void {
+            std.debug.assert(max_bit_count >= 1 and max_bit_count <= max_bits);
+            var starts: [16]u16 = @splat(0);
+            var active: usize = 0;
+            inline for (1..12) |weight| {
+                starts[weight] = @intCast(active);
+                active += counts[weight];
+            }
+            var next = starts;
+            var sorted_syms: [256]u8 = undefined;
+            for (weights[0..symbol_count], 0..) |weight, sym| {
+                if (weight == 0) continue;
+                const slot = next[weight];
+                sorted_syms[slot] = @intCast(sym);
+                next[weight] = slot + 1;
+            }
+            var pos: usize = 0;
+            inline for (1..12) |weight| {
+                const count = counts[weight];
+                if (count != 0) {
+                    const bit_count: u8 = @intCast(@as(u5, max_bit_count) + 1 - weight);
+                    const slot_count = @as(usize, 1) << (weight - 1);
+                    const syms = sorted_syms[starts[weight]..][0..count];
+                    for (syms) |sym| {
+                        const entry: CompleteEntry = .{ .bit_count = bit_count, .symbol = sym };
+                        const raw_u16: u16 = @bitCast(entry);
+                        switch (slot_count) {
+                            1 => self.entries[pos] = entry,
+                            2 => {
+                                const wide: *align(1) u32 = @ptrCast(&self.entries[pos]);
+                                wide.* = @as(u32, raw_u16) | (@as(u32, raw_u16) << 16);
+                            },
+                            4 => {
+                                const wide: *align(1) u64 = @ptrCast(&self.entries[pos]);
+                                wide.* = @as(u64, raw_u16) *% 0x0001_0001_0001_0001;
+                            },
+                            8 => {
+                                const wide: *align(1) @Vector(8, u16) = @ptrCast(&self.entries[pos]);
+                                wide.* = @splat(raw_u16);
+                            },
+                            16 => {
+                                const wide: *align(1) @Vector(16, u16) = @ptrCast(&self.entries[pos]);
+                                wide.* = @splat(raw_u16);
+                            },
+                            else => {
+                                const vec: @Vector(16, u16) = @splat(raw_u16);
+                                var off: usize = 0;
+                                while (off < slot_count) : (off += 16) {
+                                    const wide: *align(1) @Vector(16, u16) = @ptrCast(&self.entries[pos + off]);
+                                    wide.* = vec;
+                                }
+                            },
+                        }
+                        pos += slot_count;
+                    }
+                }
+            }
+            std.debug.assert(pos == (@as(usize, 1) << max_bit_count));
+        }
+
         pub noinline fn buildComplete(self: *@This(), tree: anytype) bool {
             const tree_max_bits = tree.max_bit_count;
             if (tree_max_bits == 0 or tree_max_bits > max_bits) return false;
@@ -491,4 +600,104 @@ test "complete Huffman lookup supports checked incremental fills" {
     try std.testing.expect(!table.fillCanonical(0, 0, 'x'));
     try std.testing.expect(!table.fillCanonical(0, 8, 'x'));
     try std.testing.expect(!table.fillCanonical(2, 1, 'x'));
+}
+
+test "complete Huffman lookup dynamic and weight fills match reference across widths" {
+    const Node = struct { symbol: u8, prefix: u16, weight: u4 };
+    const Tree = struct {
+        max_bit_count: u4,
+        symbol_count_minus_one: u8,
+        nodes: [128]Node,
+    };
+    const Leaf = struct { prefix: u16, depth: u4 };
+
+    var prng = std.Random.DefaultPrng.init(0x5a53_5444_4459_4e31);
+    const random = prng.random();
+    for (0..128) |_| {
+        var leaves: [128]Leaf = undefined;
+        leaves[0] = .{ .prefix = 0, .depth = 0 };
+        var leaf_count: usize = 1;
+        const target_count = random.intRangeAtMost(usize, 2, leaves.len);
+        while (leaf_count < target_count) {
+            var splittable: [128]usize = undefined;
+            var splittable_count: usize = 0;
+            for (leaves[0..leaf_count], 0..) |leaf, index| {
+                if (leaf.depth < 11) {
+                    splittable[splittable_count] = index;
+                    splittable_count += 1;
+                }
+            }
+            if (splittable_count == 0) break;
+            const split_index = splittable[random.uintLessThan(usize, splittable_count)];
+            const split = leaves[split_index];
+            std.mem.copyBackwards(
+                Leaf,
+                leaves[split_index + 2 .. leaf_count + 1],
+                leaves[split_index + 1 .. leaf_count],
+            );
+            leaves[split_index] = .{ .prefix = split.prefix << 1, .depth = split.depth + 1 };
+            leaves[split_index + 1] = .{ .prefix = (split.prefix << 1) | 1, .depth = split.depth + 1 };
+            leaf_count += 1;
+        }
+
+        // Convert leaf depths into canonical Zstd weight order (weight ascending, symbol ascending).
+        var max_depth: u4 = 0;
+        for (leaves[0..leaf_count]) |leaf| max_depth = @max(max_depth, leaf.depth);
+        var weights: [256]u4 = @splat(0);
+        var counts: [16]u16 = @splat(0);
+        for (leaves[0..leaf_count], 0..) |leaf, sym| {
+            const w: u4 = max_depth + 1 - leaf.depth;
+            weights[sym] = w;
+            counts[w] += 1;
+        }
+        var tree: Tree = undefined;
+        tree.max_bit_count = max_depth;
+        tree.symbol_count_minus_one = @intCast(leaf_count - 1);
+        var node_idx: usize = 0;
+        var next_prefix: u16 = 0;
+        var weight_val: u4 = 1;
+        while (weight_val <= max_depth) : (weight_val += 1) {
+            const bits: u4 = max_depth + 1 - weight_val;
+            for (0..leaf_count) |sym| {
+                if (weights[sym] == weight_val) {
+                    tree.nodes[node_idx] = .{
+                        .symbol = @intCast(sym),
+                        .prefix = next_prefix,
+                        .weight = weight_val,
+                    };
+                    node_idx += 1;
+                    next_prefix += 1;
+                }
+            }
+            if (bits > 1) next_prefix >>= 1;
+        }
+        std.debug.assert(node_idx == leaf_count);
+
+        const ref_full = Table(11).build(&tree);
+        var dyn_table: CompleteTable(11) = undefined;
+        var weight_table: CompleteTable(11) = undefined;
+        var manual_table: CompleteTable(11) = undefined;
+        try std.testing.expect(dyn_table.buildCompleteDynamic(&tree));
+        weight_table.fillFromWeightsDynamic(&weights, leaf_count, &counts, max_depth);
+        for (tree.nodes[0..leaf_count]) |node| {
+            const bits: u4 = max_depth + 1 - node.weight;
+            try std.testing.expect(manual_table.fillCanonicalDynamic(max_depth, node.prefix, bits, node.symbol));
+        }
+
+        const dyn_len = @as(usize, 1) << max_depth;
+        const shift: u4 = 11 - max_depth;
+        for (0..dyn_len) |idx| {
+            const ref = ref_full.entries[idx << shift];
+            try std.testing.expectEqual(ref.symbol, dyn_table.entries[idx].symbol);
+            try std.testing.expectEqual(@as(u8, ref.bit_count), dyn_table.entries[idx].bit_count);
+            try std.testing.expectEqual(dyn_table.entries[idx], weight_table.entries[idx]);
+            try std.testing.expectEqual(dyn_table.entries[idx], manual_table.entries[idx]);
+        }
+    }
+
+    var reject_table: CompleteTable(11) = undefined;
+    try std.testing.expect(!reject_table.fillCanonicalDynamic(0, 0, 1, 'a'));
+    try std.testing.expect(!reject_table.fillCanonicalDynamic(12, 0, 1, 'a'));
+    try std.testing.expect(!reject_table.fillCanonicalDynamic(4, 0, 5, 'a'));
+    try std.testing.expect(!reject_table.fillCanonicalDynamic(4, 2, 1, 'a'));
 }

@@ -1,6 +1,7 @@
 const std = @import("std");
 const builtin = @import("builtin");
 const raw_copy = @import("raw_copy.zig");
+const literal_copy = @import("../literals/copy.zig");
 
 const tiny_text_section = switch (builtin.object_format) {
     .elf => ".vort_zstd_tiny_raw",
@@ -58,7 +59,7 @@ pub fn tryDecode(frame: []const u8, output: []u8) Error!?usize {
             input_offset += len;
         } else {
             std.debug.assert(block_type == 1);
-            @memset(
+            literal_copy.fillByte(
                 output[output_offset..][0..len],
                 frame[input_offset],
             );
