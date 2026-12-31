@@ -83,17 +83,19 @@ pub const incremental_syntax = struct {
     pub const length = lengthCode;
 };
 
-fn makeLiteralPairs() [1 << 16]u64 {
+// Two literals use at most 24 code bits and a five-bit count. Packing the
+// count above bit 23 halves this read-only table without changing the wire.
+fn makeLiteralPairs() [1 << 16]u32 {
     @setEvalBranchQuota(1_000_000);
-    var pairs: [1 << 16]u64 = undefined;
+    var pairs: [1 << 16]u32 = undefined;
     for (&pairs, 0..) |*pair, index| {
         const b0: u8 = @truncate(index);
         const b1: u8 = @truncate(index >> 8);
         const n0: u6 = literal_lengths[b0];
         const n1: u6 = literal_lengths[b1];
-        const bits = @as(u64, literal_codes[b0]) |
-            (@as(u64, literal_codes[b1]) << n0);
-        pair.* = bits | (@as(u64, n0 + n1) << 56);
+        const bits = @as(u32, literal_codes[b0]) |
+            (@as(u32, literal_codes[b1]) << n0);
+        pair.* = bits | (@as(u32, n0 + n1) << 24);
     }
     return pairs;
 }
@@ -418,10 +420,10 @@ inline fn writeLiteralPair(
     pair_index: u16,
 ) !void {
     const pair = literal_pairs[pair_index];
-    const count: u6 = @truncate(pair >> 56);
+    const count: u6 = @truncate(pair >> 24);
     try writer.writeBits(
         allocator,
-        pair & 0x00ff_ffff_ffff_ffff,
+        @as(u64, pair & 0x00ff_ffff),
         count,
     );
 }
@@ -434,10 +436,10 @@ inline fn writeLiteralQuad(
 ) !void {
     const pair0 = literal_pairs[pair0_index];
     const pair1 = literal_pairs[pair1_index];
-    const n0: u6 = @truncate(pair0 >> 56);
-    const n1: u6 = @truncate(pair1 >> 56);
-    const bits = (pair0 & 0x00ff_ffff_ffff_ffff) |
-        ((pair1 & 0x00ff_ffff_ffff_ffff) << n0);
+    const n0: u6 = @truncate(pair0 >> 24);
+    const n1: u6 = @truncate(pair1 >> 24);
+    const bits = @as(u64, pair0 & 0x00ff_ffff) |
+        (@as(u64, pair1 & 0x00ff_ffff) << n0);
     try writer.writeBits(allocator, bits, n0 + n1);
 }
 
@@ -448,11 +450,44 @@ inline fn writeLiteralTriple(
     last: u8,
 ) !void {
     const pair = literal_pairs[pair_index];
-    const pair_count: u6 = @truncate(pair >> 56);
+    const pair_count: u6 = @truncate(pair >> 24);
     const last_count: u6 = literal_lengths[last];
-    const bits = (pair & 0x00ff_ffff_ffff_ffff) |
+    const bits = (@as(u64, pair & 0x00ff_ffff)) |
         (@as(u64, literal_codes[last]) << pair_count);
     try writer.writeBits(allocator, bits, pair_count + last_count);
+}
+
+// Emit short runs in one reservoir append. Counts fit five bits; the extra
+// distance bit is zero, exactly as in the scalar symbol-by-symbol stream.
+const ZeroRunBits = packed struct(u32) { bits: u27, count: u5 };
+const short_zero_runs = makeShortZeroRuns();
+
+fn makeShortZeroRuns() [260]ZeroRunBits {
+    @setEvalBranchQuota(100_000);
+    var table: [260]ZeroRunBits = undefined;
+    table[0] = .{ .bits = 0, .count = 0 };
+    for (1..table.len) |run| {
+        var bits: u32 = literal_codes[0];
+        var count: u5 = literal_lengths[0];
+        const remaining = run - 1;
+        if (remaining >= 258) {
+            bits |= @as(u32, literal_codes[285]) << count;
+            count += literal_lengths[285] + 1;
+        } else if (remaining > 4) {
+            const length = lengthCode(remaining);
+            bits |= @as(u32, literal_codes[length.symbol]) << count;
+            count += literal_lengths[length.symbol];
+            bits |= @as(u32, length.extra) << count;
+            count += length.extra_bits + 1;
+        } else {
+            for (0..remaining) |_| {
+                bits |= @as(u32, literal_codes[0]) << count;
+                count += literal_lengths[0];
+            }
+        }
+        table[run] = .{ .bits = @intCast(bits), .count = count };
+    }
+    return table;
 }
 
 fn writeZeroRun(
@@ -461,15 +496,27 @@ fn writeZeroRun(
     run_len: usize,
 ) !void {
     std.debug.assert(run_len > 0);
+    if (run_len < short_zero_runs.len) {
+        const code = short_zero_runs[run_len];
+        try writer.writeBits(allocator, code.bits, code.count);
+        return;
+    }
     try writeSymbol(allocator, writer, 0);
     var remaining = run_len - 1;
-    while (remaining >= 258) : (remaining -= 258) {
-        // Length symbol 285 followed by the one-bit distance-zero code.
-        try writer.writeBits(
-            allocator,
-            literal_codes[285],
-            literal_lengths[285] + 1,
-        );
+    const repeated_count: u6 = literal_lengths[285] + 1;
+    const one = @as(u64, literal_codes[285]);
+    const two = one | (one << repeated_count);
+    const three = two | (one << (2 * repeated_count));
+    const four = three | (one << (3 * repeated_count));
+    const five = four | (one << (4 * repeated_count));
+    while (remaining >= 5 * 258) : (remaining -= 5 * 258) {
+        try writer.writeBits(allocator, five, 5 * repeated_count);
+    }
+    const full_runs = remaining / 258;
+    if (full_runs != 0) {
+        const codes = [_]u64{ 0, one, two, three, four };
+        try writer.writeBits(allocator, codes[full_runs], @as(u6, @intCast(full_runs)) * repeated_count);
+        remaining %= 258;
     }
     if (remaining > 4) {
         const length = lengthCode(remaining);
@@ -758,4 +805,12 @@ test "caller-supplied checksum matches recomputed ultrafast bytes" {
         defer std.testing.allocator.free(actual);
         try std.testing.expectEqualSlices(u8, expected, actual);
     }
+}
+
+test "PNG ultrafast compact literal pairs preserve every pair" {
+    try @import("png/ultrafast_oneshot_tests.zig").checkPairs(literal_pairs, literal_lengths, literal_codes);
+}
+
+test "PNG ultrafast fused zero runs preserve scalar bytes and bit offsets" {
+    try @import("png/ultrafast_oneshot_tests.zig").checkZeroRuns(bitstream.BitWriter, writeZeroRun, literal_lengths, literal_codes, lengthCode);
 }
