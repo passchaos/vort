@@ -7,7 +7,9 @@ const Pass = enum { prime, interrupt, reuse };
 /// The libzstd 1.6.0 fixture uses explicit 1 KiB block delimiters and a 4 KiB
 /// window. Blocks 4 and 5 need one byte before the physical local prefix.
 /// Block 6 takes its entire 1 KiB match from the older span; its output ends
-/// exactly where that span begins. Block 7 would overlap that span by one byte.
+/// exactly where that span begins. Block 7 overlaps the oldest span by one byte
+/// (so the ring-buffered fast path handles it directly in `.owned_window` while
+/// the in-place `canDecodeIntoOwnedWindow` fallback still refuses overlaps).
 pub fn check(wire: []const u8, plain: []const u8) !void {
     const slots = try testing.allocator.alloc(Decoder, 2);
     defer testing.allocator.free(slots);
@@ -25,7 +27,6 @@ pub fn check(wire: []const u8, plain: []const u8) !void {
         var read: usize = 0;
         var written: usize = 0;
         var saw_window = [_]bool{false} ** 10;
-        var saw_refusal = false;
         var moved = false;
         var complete = false;
         var in_storage: [2][128]u8 = undefined;
@@ -73,8 +74,6 @@ pub fn check(wire: []const u8, plain: []const u8) !void {
                         at = next;
                         moved = true;
                     }
-                } else if (block == 7 and decoder.block_stream_stage == .compressed_sequences) {
-                    saw_refusal = true;
                 }
             }
             if (read == wire.len and written == plain.len) {
@@ -89,7 +88,7 @@ pub fn check(wire: []const u8, plain: []const u8) !void {
             try testing.expect(complete);
             if (pass == .reuse) {
                 try testing.expect(saw_window[4] and saw_window[5] and saw_window[6]);
-                try testing.expect(!saw_window[7] and saw_refusal);
+                try testing.expect(saw_window[7]);
                 try testing.expect(saw_window[8] and saw_window[9]);
                 try testing.expect(moved);
             }

@@ -81,6 +81,7 @@ const sequence_match_copy = @import("zstd/sequence/match_copy.zig");
 const sequence_fse_builder = @import("zstd/sequence/fse_builder.zig");
 const sequence_normalized_counts = @import("zstd/sequence/normalized_counts.zig");
 const sequence_decode_cache = @import("zstd/sequence/decode_cache.zig");
+const sequence_fast_executor = @import("zstd/sequence/fast_executor.zig");
 const raw_frame = @import("zstd/frame/raw.zig");
 const known_size_frame = @import("zstd/frame/known_size.zig");
 const count_frame = @import("zstd/frame/count.zig");
@@ -7298,6 +7299,8 @@ pub const NativeIncrementalFrameDecoder = struct {
     direct_dictionary_history: []const u8 = &.{},
     direct_history: std.ArrayList(u8) = .empty,
     direct_history_start: usize = 0,
+    direct_history_rolling: bool = false,
+    direct_history_rolling_end: usize = 0,
     direct_sequence_state: SequenceFrameState = .{},
     direct_next_block_header_offset: usize = 0,
     direct_decoded_len: Count = 0,
@@ -7562,6 +7565,8 @@ pub const NativeIncrementalFrameDecoder = struct {
         self.direct_history.deinit(self.budget.allocator());
         self.direct_history = .empty;
         self.direct_history_start = 0;
+        self.direct_history_rolling = false;
+        self.direct_history_rolling_end = 0;
         binding.resetFrame();
         self.history_workspace_binding = binding;
     }
@@ -7972,6 +7977,8 @@ pub const NativeIncrementalFrameDecoder = struct {
             self.direct_history.deinit(self.budget.allocator());
             self.direct_history = .empty;
             self.direct_history_start = 0;
+            self.direct_history_rolling = false;
+            self.direct_history_rolling_end = 0;
             self.history_workspace_binding = history;
         }
         self.options = next;
@@ -8612,6 +8619,28 @@ pub const NativeIncrementalFrameDecoder = struct {
                 .block_stream => {
                     switch (self.block_stream_stage) {
                         .block_header => {
+                            if (self.blockStreamInput().len == 0 and
+                                input.len - input_read >= 3 and
+                                self.options.max_compressed_buffer_len >= 3)
+                            {
+                                if (frame_block_limit.parseHeader(
+                                    input[input_read..][0..3],
+                                    self.block_stream_block_size_max,
+                                    self.options.max_block_size,
+                                )) |block| {
+                                    const next_received = try stream_count.addLocal(self.input_received, 3);
+                                    input_read += 3;
+                                    self.input_received = next_received;
+                                    self.block_stream_block_remaining = block.declared_len;
+                                    self.block_stream_block_last = block.last;
+                                    self.block_stream_stage = switch (block.kind) {
+                                        .raw => .raw_payload,
+                                        .rle => .rle_payload,
+                                        .compressed => .compressed_payload,
+                                    };
+                                    continue;
+                                } else |_| {}
+                            }
                             if (self.blockStreamInput().len < 3 and input_read < input.len)
                                 try self.appendBlockStreamInput(input, &input_read, 3);
                             if (self.blockStreamInput().len < 3) {
@@ -8649,13 +8678,28 @@ pub const NativeIncrementalFrameDecoder = struct {
                                     .status = .need_output,
                                 };
                             }
-                            if (self.blockStreamInput().len == 0 and input_read < input.len)
-                                try self.appendBlockStreamInput(input, &input_read, @min(self.block_stream_block_remaining, output.len - output_written_step));
                             if (self.blockStreamInput().len == 0) {
-                                return .{
-                                    .progress = .{ .input_read = input_read, .output_written = output_written_step },
-                                    .status = .need_input,
-                                };
+                                if (input_read == input.len) {
+                                    return .{
+                                        .progress = .{ .input_read = input_read, .output_written = output_written_step },
+                                        .status = .need_input,
+                                    };
+                                }
+                                const n = @min(self.block_stream_block_remaining, @min(input.len - input_read, output.len - output_written_step));
+                                try self.ensureBlockStreamOutputFits(n);
+                                const next_received = try stream_count.addLocal(self.input_received, n);
+                                try self.reserveDirectOutputHistory(n);
+                                const dest = output[output_written_step..][0..n];
+                                @memcpy(dest, input[input_read..][0..n]);
+                                if (self.block_stream_content_checksum) self.block_stream_content_hasher.update(dest);
+                                try self.rememberDirectOutput(dest);
+                                input_read += n;
+                                self.input_received = next_received;
+                                self.block_stream_block_remaining -= n;
+                                self.block_stream_frame_decoded_len += n;
+                                output_written_step += n;
+                                self.output_written += n;
+                                continue;
                             }
                             const n = @min(self.block_stream_block_remaining, @min(self.blockStreamInput().len, output.len - output_written_step));
                             try self.ensureBlockStreamOutputFits(n);
@@ -8706,6 +8750,36 @@ pub const NativeIncrementalFrameDecoder = struct {
                             self.output_written += n;
                         },
                         .compressed_payload => {
+                            if (comptime !decode_coverage.enabled) {
+                                const block_len = self.block_stream_block_remaining;
+                                if (output_written_step == output.len and output_written_step != 0 and
+                                    block_len > 4 and
+                                    (self.block_stream_frame_expected_len == null or
+                                        self.block_stream_frame_decoded_len < self.block_stream_frame_expected_len.?))
+                                {
+                                    return .{
+                                        .progress = .{ .input_read = input_read, .output_written = output_written_step },
+                                        .status = .need_output,
+                                    };
+                                }
+                                if (output_written_step < output.len and
+                                    self.blockStreamInput().len == 0 and
+                                    input.len - input_read >= block_len and
+                                    block_len <= self.options.max_compressed_buffer_len)
+                                {
+                                    const block = input[input_read..][0..block_len];
+                                    const next_received = try stream_count.addLocal(self.input_received, block_len);
+                                    const handled = if (self.stable_binding.buffer != null)
+                                        try self.tryDecodeStableCompressedBlockFast(block, output, &output_written_step, false)
+                                    else
+                                        try self.tryDecodeOwnedWindowCompressedBlockFast(block, output, &output_written_step, false);
+                                    if (handled) {
+                                        input_read += block_len;
+                                        self.input_received = next_received;
+                                        continue;
+                                    }
+                                }
+                            }
                             if (self.blockStreamInput().len < self.block_stream_block_remaining and input_read < input.len)
                                 try self.appendBlockStreamInput(input, &input_read, self.block_stream_block_remaining);
                             if (self.blockStreamInput().len < self.block_stream_block_remaining) {
@@ -8719,6 +8793,16 @@ pub const NativeIncrementalFrameDecoder = struct {
                                 };
                             }
                             const block = self.blockStreamInput()[0..self.block_stream_block_remaining];
+                            if (comptime !decode_coverage.enabled) {
+                                if (output_written_step < output.len) {
+                                    if (self.stable_binding.buffer != null) {
+                                        if (try self.tryDecodeStableCompressedBlockFast(block, output, &output_written_step, true)) continue;
+                                    } else {
+                                        if (try self.tryDecodeOwnedWindowCompressedBlockFast(block, output, &output_written_step, true)) continue;
+                                    }
+                                }
+                            }
+                            self.normalizeRollingHistoryToRing();
                             var literal_state = self.direct_sequence_state;
                             const literal_section = parseLiteralsSection(block, &literal_state) catch |err| {
                                 self.recordError(.block_stream, err);
@@ -8869,13 +8953,30 @@ pub const NativeIncrementalFrameDecoder = struct {
                             self.output_written += n;
                         },
                         .owned_window => {
-                            const n = @min(self.block_stream_decoded_block_remaining, output.len - output_written_step);
-                            try self.ensureBlockStreamOutputFits(n);
+                            if (output_written_step == output.len) {
+                                return .{
+                                    .progress = .{ .input_read = input_read, .output_written = output_written_step },
+                                    .status = .need_output,
+                                };
+                            }
                             const start = self.ownedWindowPosition();
+                            const contiguous = if (!self.direct_history_rolling and self.direct_history.items.len == self.direct_history_window_len)
+                                stream_count.bounded(self.direct_history_window_len - stream_count.fromLocal(start), std.math.maxInt(usize))
+                            else
+                                self.block_stream_decoded_block_remaining;
+                            const n = @min(@min(self.block_stream_decoded_block_remaining, contiguous), output.len - output_written_step);
+                            try self.ensureBlockStreamOutputFits(n);
                             const dest = output[output_written_step..][0..n];
                             @memcpy(dest, self.direct_history.allocatedSlice()[start..][0..n]);
-                            if (self.block_stream_content_checksum) self.block_stream_content_hasher.update(dest);
-                            if (self.direct_history.items.len < self.direct_history_window_len) {
+                            if (self.block_stream_content_checksum) {
+                                self.block_stream_content_hasher.update(dest);
+                            }
+                            if (self.direct_history_rolling) {
+                                self.direct_history.items.len = start + n;
+                                if (self.direct_history_rolling_end != 0 and self.direct_history.items.len >= self.direct_history_window_len) {
+                                    self.direct_history_rolling_end = 0;
+                                }
+                            } else if (self.direct_history.items.len < self.direct_history_window_len) {
                                 self.direct_history.items.len = start + n;
                             } else {
                                 const next = start + n;
@@ -8885,12 +8986,17 @@ pub const NativeIncrementalFrameDecoder = struct {
                             self.block_stream_frame_decoded_len += n;
                             self.output_written += n;
                             output_written_step += n;
-                            if (self.block_stream_decoded_block_remaining != 0) return .{
-                                .progress = .{ .input_read = input_read, .output_written = output_written_step },
-                                .status = .need_output,
-                            };
-                            if (!self.block_stream_block_last)
-                                self.direct_sequence_state.repeated_offsets = self.block_stream_sequence_state.?.repeated_offsets;
+                            if (self.block_stream_decoded_block_remaining != 0) {
+                                if (output_written_step < output.len) continue;
+                                return .{
+                                    .progress = .{ .input_read = input_read, .output_written = output_written_step },
+                                    .status = .need_output,
+                                };
+                            }
+                            if (!self.block_stream_block_last) {
+                                if (self.block_stream_sequence_state) |seq_state|
+                                    self.direct_sequence_state.repeated_offsets = seq_state.repeated_offsets;
+                            }
                             self.block_stream_sequence_state = null;
                             self.block_stream_literal_offset = 0;
                             self.consumeBlockStreamInput(self.block_stream_block_remaining);
@@ -9055,7 +9161,526 @@ pub const NativeIncrementalFrameDecoder = struct {
         self.direct_frame_len = 0;
     }
 
+    fn decodeFastCompressedBlockIntoSlice(
+        block: []const u8,
+        output: []u8,
+        written: *usize,
+        block_cap: usize,
+        frame_output_start: usize,
+        window_limit: usize,
+        ring_history: []const u8,
+        ring_oldest: usize,
+        frame_state: *SequenceFrameState,
+        continuation: sequence_continuation.Context,
+        is_literal_only: *bool,
+    ) Error!void {
+        const fast_section = try parseFastLiteralsSection(block, frame_state);
+        if (fast_section.regenerated_size > block_cap) return error.CorruptFrame;
+        try validateSupportedFastLiteralSection(&fast_section, frame_state.previous_huffman_tree != null);
+        if (fast_section.sequence_count == 0) {
+            is_literal_only.* = true;
+            try expectConsumedBlock(fast_section.sequence_payload_offset, block.len);
+            if (output.len - written.* < fast_section.regenerated_size) return error.OutputTooSmall;
+            const dest = output[written.*..][0..fast_section.regenerated_size];
+            switch (fast_section.kind) {
+                .raw => {
+                    if (dest.len != 0) @memcpy(dest, block[fast_section.literal_payload_offset..][0..dest.len]);
+                    written.* += dest.len;
+                    return;
+                },
+                .rle => {
+                    if (dest.len != 0) @memset(dest, block[fast_section.literal_payload_offset]);
+                    written.* += dest.len;
+                    return;
+                },
+                .compressed, .treeless => {
+                    const huffman_tree = &(frame_state.previous_huffman_tree orelse return error.CorruptFrame);
+                    const decoded = switch (fast_section.huffman_streams) {
+                        .four => try decodeLargeFourStreamHuffmanCached(&fast_section, huffman_tree, dest, &frame_state.previous_huffman_lookup),
+                        .one => try decodeOneStreamHuffmanCached(block, &fast_section, huffman_tree, dest, &frame_state.previous_huffman_lookup),
+                        .none => return error.CorruptFrame,
+                    };
+                    if (!decoded) return error.CorruptFrame;
+                    written.* += dest.len;
+                    return;
+                },
+            }
+        }
+        is_literal_only.* = false;
+        if (fast_section.kind != .raw and
+            (fast_section.regenerated_size > split_wide_huffman_literal_capacity or
+                (fast_section.kind != .rle and fast_section.huffman_streams != .four and fast_section.huffman_streams != .one)))
+        {
+            return error.CorruptFrame;
+        }
+        try decodeUnifiedFastBlockWithWindowLimit(
+            block,
+            &fast_section,
+            output,
+            written,
+            frame_output_start,
+            window_limit,
+            ring_history,
+            ring_oldest,
+            frame_state,
+            continuation,
+            true,
+        );
+    }
+
+    noinline fn tryDecodeStableCompressedBlockFast(
+        self: *NativeIncrementalFrameDecoder,
+        block: []const u8,
+        output: []u8,
+        output_written_step: *usize,
+        consume_from_scratch: bool,
+    ) Error!bool {
+        if (self.direct_dictionary_history.len != 0) return false;
+        const stable_buf = self.stable_binding.buffer orelse return false;
+        const expected = self.block_stream_frame_expected_len orelse return false;
+        const cur_pos = self.stable_binding.produced;
+        const frame_start = self.stable_binding.frame_start;
+        if (cur_pos < frame_start or cur_pos > stable_buf.len) return false;
+        const frame_decoded = cur_pos - frame_start;
+        if (frame_decoded != self.block_stream_frame_decoded_len) return false;
+        if (expected < frame_decoded) return false;
+        const step_avail = output.len - output_written_step.*;
+        if (step_avail == 0) return false;
+        if (@intFromPtr(output.ptr + output_written_step.*) != @intFromPtr(stable_buf.ptr + cur_pos)) return false;
+
+        const remaining_expected = stream_count.bounded(expected - frame_decoded, std.math.maxInt(usize));
+        const block_cap = @min(self.block_stream_block_size_max, self.options.max_block_size);
+        const max_allowed = @min(block_cap, remaining_expected);
+        if (max_allowed == 0 or step_avail < max_allowed or stable_buf.len - cur_pos < max_allowed) return false;
+
+        // Require all caller output limits to accommodate `max_allowed` up front
+        // so speculative execution never dirties `stable_buf` before an
+        // OutputLimitExceeded / SizeMismatch error.
+        if (self.options.max_output_len < self.output_written or
+            self.options.max_output_len - self.output_written < max_allowed) return false;
+        if (self.options.max_decoded_buffer_len < self.block_stream_frame_decoded_len or
+            self.options.max_decoded_buffer_len - self.block_stream_frame_decoded_len < max_allowed) return false;
+        if (self.options.expected_output_len) |exp_out| {
+            if (exp_out < self.output_written or exp_out - self.output_written < max_allowed) return false;
+        }
+
+        const window_limit: usize = if (stream_count.fromLocal(frame_decoded) + stream_count.fromLocal(max_allowed) <= self.direct_history_window_len)
+            std.math.maxInt(usize)
+        else
+            stream_count.bounded(self.direct_history_window_len, std.math.maxInt(usize));
+
+        const checkpoint = SequenceStateCheckpoint.save(&self.direct_sequence_state);
+        var written = cur_pos;
+        var is_literal_only = false;
+        const continuation = sequence_continuation.forLastBlock(self.block_stream_block_last);
+        decodeFastCompressedBlockIntoSlice(
+            block,
+            stable_buf[0 .. cur_pos + max_allowed],
+            &written,
+            block_cap,
+            frame_start,
+            window_limit,
+            &.{},
+            0,
+            &self.direct_sequence_state,
+            continuation,
+            &is_literal_only,
+        ) catch {
+            checkpoint.restore(&self.direct_sequence_state);
+            return false;
+        };
+
+        const decoded_len = written - cur_pos;
+        if (decoded_len > max_allowed) {
+            checkpoint.restore(&self.direct_sequence_state);
+            return false;
+        }
+        if (self.block_stream_content_checksum and decoded_len != 0) {
+            self.block_stream_content_hasher.update(stable_buf[cur_pos..][0..decoded_len]);
+        }
+        try self.stable_binding.advanceProduced(decoded_len);
+        self.block_stream_frame_decoded_len += decoded_len;
+        self.output_written += decoded_len;
+        output_written_step.* += decoded_len;
+        if (is_literal_only) {
+            self.streamed_literal_block_count = try stream_count.add(self.streamed_literal_block_count, 1);
+        } else {
+            self.streamed_sequence_block_count = try stream_count.add(self.streamed_sequence_block_count, 1);
+        }
+        if (consume_from_scratch) self.consumeBlockStreamInput(self.block_stream_block_remaining);
+        self.block_stream_block_remaining = 0;
+        try self.finishBlockStreamBlock();
+        return true;
+    }
+
+    noinline fn tryDecodeOwnedRingCompressedBlockFast(
+        self: *NativeIncrementalFrameDecoder,
+        block: []const u8,
+        output: []u8,
+        output_written_step: *usize,
+        consume_from_scratch: bool,
+        block_cap: usize,
+        max_allowed: usize,
+    ) Error!bool {
+        if (max_allowed > split_wide_huffman_literal_capacity) return false;
+        const window_len = self.direct_history.items.len;
+        if (window_len < max_allowed) return false;
+        var block_out: [split_wide_huffman_literal_capacity + 32]u8 = undefined;
+        const checkpoint = SequenceStateCheckpoint.save(&self.direct_sequence_state);
+        var written: usize = 0;
+        var is_literal_only = false;
+        const continuation = sequence_continuation.forLastBlock(self.block_stream_block_last);
+        decodeFastCompressedBlockIntoSlice(
+            block,
+            block_out[0..max_allowed],
+            &written,
+            block_cap,
+            0,
+            std.math.maxInt(usize),
+            self.direct_history.items,
+            self.direct_history_start,
+            &self.direct_sequence_state,
+            continuation,
+            &is_literal_only,
+        ) catch {
+            checkpoint.restore(&self.direct_sequence_state);
+            return false;
+        };
+
+        const decoded_len = written;
+        if (decoded_len > max_allowed) {
+            checkpoint.restore(&self.direct_sequence_state);
+            return false;
+        }
+        if (is_literal_only) {
+            self.streamed_literal_block_count = try stream_count.add(self.streamed_literal_block_count, 1);
+        } else {
+            self.streamed_sequence_block_count = try stream_count.add(self.streamed_sequence_block_count, 1);
+        }
+        if (consume_from_scratch) self.consumeBlockStreamInput(self.block_stream_block_remaining);
+        self.block_stream_block_remaining = 0;
+        if (decoded_len == 0) {
+            self.block_stream_sequence_state = null;
+            self.block_stream_literal_offset = 0;
+            try self.finishBlockStreamBlock();
+            return true;
+        }
+
+        // Deliver the first output slice straight from the hot L2 stack buffer
+        // and hash only the delivered prefix so `block_stream_content_hasher`
+        // always matches the exact prefix returned to the caller on every step.
+        const deliver = @min(decoded_len, output.len - output_written_step.*);
+        if (deliver != 0) {
+            @memcpy(output[output_written_step.*..][0..deliver], block_out[0..deliver]);
+            if (self.block_stream_content_checksum) {
+                self.block_stream_content_hasher.update(block_out[0..deliver]);
+            }
+            self.block_stream_frame_decoded_len += deliver;
+            self.output_written += deliver;
+            output_written_step.* += deliver;
+        }
+
+        const start = self.direct_history_start;
+        const ring = self.direct_history.allocatedSlice()[0..window_len];
+        const next_start_raw = start + deliver;
+        const next_start = if (next_start_raw >= window_len) next_start_raw - window_len else next_start_raw;
+
+        if (!self.block_stream_block_last) {
+            const first = @min(decoded_len, window_len - start);
+            @memcpy(ring[start..][0..first], block_out[0..first]);
+            if (decoded_len > first) {
+                @memcpy(ring[0 .. decoded_len - first], block_out[first..decoded_len]);
+            }
+        } else if (deliver < decoded_len) {
+            const rem = decoded_len - deliver;
+            const first = @min(rem, window_len - next_start);
+            @memcpy(ring[next_start..][0..first], block_out[deliver..][0..first]);
+            if (rem > first) {
+                @memcpy(ring[0 .. rem - first], block_out[deliver + first .. decoded_len]);
+            }
+        }
+        self.direct_history_start = next_start;
+
+        if (deliver == decoded_len) {
+            self.block_stream_sequence_state = null;
+            self.block_stream_literal_offset = 0;
+            try self.finishBlockStreamBlock();
+            return true;
+        }
+
+        if (!is_literal_only) {
+            const outgoing_rep = self.direct_sequence_state.repeated_offsets;
+            self.direct_sequence_state.repeated_offsets = checkpoint.repeated_offsets;
+            self.block_stream_sequence_state = .{
+                .reader = .{ .bytes = &.{}, .remaining_bits = 0 },
+                .repeated_offsets = outgoing_rep,
+                .remaining = 0,
+            };
+        } else {
+            self.block_stream_sequence_state = null;
+        }
+        self.block_stream_decoded_block_remaining = decoded_len - deliver;
+        self.block_stream_literal_offset = 0;
+        self.block_stream_stage = .owned_window;
+        return true;
+    }
+
+    noinline fn tryDecodeOwnedRollingCompressedBlockFast(
+        self: *NativeIncrementalFrameDecoder,
+        block: []const u8,
+        output: []u8,
+        output_written_step: *usize,
+        consume_from_scratch: bool,
+        block_cap: usize,
+        max_allowed: usize,
+    ) Error!bool {
+        const window_len: usize = @intCast(self.direct_history_window_len);
+        const buf = self.direct_history.allocatedSlice();
+        if (self.direct_history.items.len + max_allowed + 32 > buf.len) {
+            if (self.direct_history.items.len < window_len + block_cap) {
+                self.normalizeRollingHistoryToRing();
+                return false;
+            }
+            self.direct_history_rolling_end = self.direct_history.items.len;
+            self.direct_history.items.len = 0;
+        }
+
+        const start = self.direct_history.items.len;
+        const ring_slice: []const u8 = if (self.direct_history_rolling_end != 0)
+            buf[self.direct_history_rolling_end - window_len .. self.direct_history_rolling_end]
+        else
+            &.{};
+        const ring_oldest: usize = if (ring_slice.len != 0) window_len else 0;
+        const window_limit: usize = if (ring_slice.len != 0 or start + max_allowed > window_len)
+            window_len
+        else
+            std.math.maxInt(usize);
+
+        const checkpoint = SequenceStateCheckpoint.save(&self.direct_sequence_state);
+        var written = start;
+        var is_literal_only = false;
+        const continuation = sequence_continuation.forLastBlock(self.block_stream_block_last);
+        decodeFastCompressedBlockIntoSlice(
+            block,
+            buf[0 .. start + max_allowed],
+            &written,
+            block_cap,
+            0,
+            window_limit,
+            ring_slice,
+            ring_oldest,
+            &self.direct_sequence_state,
+            continuation,
+            &is_literal_only,
+        ) catch {
+            checkpoint.restore(&self.direct_sequence_state);
+            self.normalizeRollingHistoryToRing();
+            return false;
+        };
+
+        const decoded_len = written - start;
+        if (decoded_len > max_allowed) {
+            checkpoint.restore(&self.direct_sequence_state);
+            self.normalizeRollingHistoryToRing();
+            return false;
+        }
+        if (is_literal_only) {
+            self.streamed_literal_block_count = try stream_count.add(self.streamed_literal_block_count, 1);
+        } else {
+            self.streamed_sequence_block_count = try stream_count.add(self.streamed_sequence_block_count, 1);
+        }
+        if (consume_from_scratch) self.consumeBlockStreamInput(self.block_stream_block_remaining);
+        self.block_stream_block_remaining = 0;
+        if (decoded_len == 0) {
+            self.block_stream_sequence_state = null;
+            self.block_stream_literal_offset = 0;
+            try self.finishBlockStreamBlock();
+            return true;
+        }
+
+        const deliver = @min(decoded_len, output.len - output_written_step.*);
+        if (deliver != 0) {
+            @memcpy(output[output_written_step.*..][0..deliver], buf[start..][0..deliver]);
+            if (self.block_stream_content_checksum) {
+                self.block_stream_content_hasher.update(buf[start..][0..deliver]);
+            }
+            self.direct_history.items.len = start + deliver;
+            if (self.direct_history_rolling_end != 0 and self.direct_history.items.len >= window_len) {
+                self.direct_history_rolling_end = 0;
+            }
+            self.block_stream_frame_decoded_len += deliver;
+            self.output_written += deliver;
+            output_written_step.* += deliver;
+        }
+        if (deliver == decoded_len) {
+            self.block_stream_sequence_state = null;
+            self.block_stream_literal_offset = 0;
+            try self.finishBlockStreamBlock();
+            return true;
+        }
+
+        if (!is_literal_only) {
+            const outgoing_rep = self.direct_sequence_state.repeated_offsets;
+            self.direct_sequence_state.repeated_offsets = checkpoint.repeated_offsets;
+            self.block_stream_sequence_state = .{
+                .reader = .{ .bytes = &.{}, .remaining_bits = 0 },
+                .repeated_offsets = outgoing_rep,
+                .remaining = 0,
+            };
+        } else {
+            self.block_stream_sequence_state = null;
+        }
+        self.block_stream_decoded_block_remaining = decoded_len - deliver;
+        self.block_stream_literal_offset = 0;
+        self.block_stream_stage = .owned_window;
+        return true;
+    }
+
+    noinline fn tryDecodeOwnedWindowCompressedBlockFast(
+        self: *NativeIncrementalFrameDecoder,
+        block: []const u8,
+        output: []u8,
+        output_written_step: *usize,
+        consume_from_scratch: bool,
+    ) Error!bool {
+        if (self.stable_binding.buffer != null or self.history_workspace_binding.active() or
+            self.compressed_workspace_binding.active() or self.direct_dictionary_history.len != 0)
+            return false;
+
+        const block_cap = @min(self.block_stream_block_size_max, self.options.max_block_size);
+        var max_allowed = block_cap;
+        if (self.block_stream_frame_expected_len) |expected| {
+            if (expected < self.block_stream_frame_decoded_len) return false;
+            max_allowed = @min(max_allowed, stream_count.bounded(expected - self.block_stream_frame_decoded_len, std.math.maxInt(usize)));
+        }
+        if (self.options.max_decoded_buffer_len < self.block_stream_frame_decoded_len) return false;
+        max_allowed = @min(max_allowed, stream_count.bounded(self.options.max_decoded_buffer_len - self.block_stream_frame_decoded_len, std.math.maxInt(usize)));
+        if (self.options.max_output_len < self.output_written) return false;
+        max_allowed = @min(max_allowed, stream_count.bounded(self.options.max_output_len - self.output_written, std.math.maxInt(usize)));
+        if (self.options.expected_output_len) |exp_out| {
+            if (exp_out < self.output_written) return false;
+            max_allowed = @min(max_allowed, stream_count.bounded(exp_out - self.output_written, std.math.maxInt(usize)));
+        }
+        if (max_allowed == 0) return false;
+
+        // Rolling-linear owned history for large windows (>= 512 KiB):
+        // allocates `window_len + 2 * block_cap + 64` once so blocks decode
+        // directly in-place without a 128 KiB stack copy or per-block ring wrap.
+        const can_roll = self.direct_history_window_len >= 512 * 1024 and
+            self.direct_history_window_len <= std.math.maxInt(usize) and
+            self.direct_history_start == 0;
+        if (can_roll and (self.direct_history_rolling or blk: {
+            const window_len: usize = @intCast(self.direct_history_window_len);
+            const needs_roll = if (self.block_stream_frame_expected_len) |exp|
+                exp > self.direct_history_window_len
+            else
+                self.direct_history.items.len + max_allowed > window_len;
+            if (!needs_roll) break :blk false;
+            const rolling_cap = std.math.add(usize, window_len, block_cap * 2 + 64) catch break :blk false;
+            if (self.direct_history.capacity < rolling_cap) {
+                self.direct_history.ensureTotalCapacityPrecise(self.budget.allocator(), rolling_cap) catch break :blk false;
+            }
+            self.direct_history_rolling = true;
+            break :blk true;
+        })) {
+            return self.tryDecodeOwnedRollingCompressedBlockFast(block, output, output_written_step, consume_from_scratch, block_cap, max_allowed);
+        }
+
+        if (self.direct_history.items.len == self.direct_history_window_len) {
+            return self.tryDecodeOwnedRingCompressedBlockFast(block, output, output_written_step, consume_from_scratch, block_cap, max_allowed);
+        }
+        if (self.direct_history_start != 0) return false;
+
+        const start = self.direct_history.items.len;
+        const window_rem = stream_count.bounded(self.direct_history_window_len - stream_count.fromLocal(start), std.math.maxInt(usize));
+        max_allowed = @min(max_allowed, window_rem);
+        if (max_allowed == 0) return false;
+
+        if (start + max_allowed > self.direct_history.capacity) {
+            // Avoid speculatively inflating peak working memory for tiny unknown-size frames.
+            if (self.block_stream_frame_expected_len == null and block.len < 1024) return false;
+            self.reserveDirectOutputHistory(max_allowed) catch return false;
+        }
+        if (start + max_allowed > self.direct_history.capacity) return false;
+
+        const checkpoint = SequenceStateCheckpoint.save(&self.direct_sequence_state);
+        var written = start;
+        var is_literal_only = false;
+        const continuation = sequence_continuation.forLastBlock(self.block_stream_block_last);
+        const hist_slice = self.direct_history.allocatedSlice();
+        decodeFastCompressedBlockIntoSlice(
+            block,
+            hist_slice[0 .. start + max_allowed],
+            &written,
+            block_cap,
+            0,
+            std.math.maxInt(usize),
+            &.{},
+            0,
+            &self.direct_sequence_state,
+            continuation,
+            &is_literal_only,
+        ) catch {
+            checkpoint.restore(&self.direct_sequence_state);
+            return false;
+        };
+
+        const decoded_len = written - start;
+        if (decoded_len > max_allowed) {
+            checkpoint.restore(&self.direct_sequence_state);
+            return false;
+        }
+        if (is_literal_only) {
+            self.streamed_literal_block_count = try stream_count.add(self.streamed_literal_block_count, 1);
+        } else {
+            self.streamed_sequence_block_count = try stream_count.add(self.streamed_sequence_block_count, 1);
+        }
+        if (consume_from_scratch) self.consumeBlockStreamInput(self.block_stream_block_remaining);
+        self.block_stream_block_remaining = 0;
+        if (decoded_len == 0) {
+            self.block_stream_sequence_state = null;
+            self.block_stream_literal_offset = 0;
+            try self.finishBlockStreamBlock();
+            return true;
+        }
+
+        const deliver = @min(decoded_len, output.len - output_written_step.*);
+        if (deliver != 0) {
+            @memcpy(output[output_written_step.*..][0..deliver], hist_slice[start..][0..deliver]);
+            if (self.block_stream_content_checksum) {
+                self.block_stream_content_hasher.update(hist_slice[start..][0..deliver]);
+            }
+            self.direct_history.items.len = start + deliver;
+            self.block_stream_frame_decoded_len += deliver;
+            self.output_written += deliver;
+            output_written_step.* += deliver;
+        }
+        if (deliver == decoded_len) {
+            self.block_stream_sequence_state = null;
+            self.block_stream_literal_offset = 0;
+            try self.finishBlockStreamBlock();
+            return true;
+        }
+
+        if (!is_literal_only) {
+            const outgoing_rep = self.direct_sequence_state.repeated_offsets;
+            self.direct_sequence_state.repeated_offsets = checkpoint.repeated_offsets;
+            self.block_stream_sequence_state = .{
+                .reader = .{ .bytes = &.{}, .remaining_bits = 0 },
+                .repeated_offsets = outgoing_rep,
+                .remaining = 0,
+            };
+        } else {
+            self.block_stream_sequence_state = null;
+        }
+        self.block_stream_decoded_block_remaining = decoded_len - deliver;
+        self.block_stream_literal_offset = 0;
+        self.block_stream_stage = .owned_window;
+        return true;
+    }
+
     fn ownedWindowPosition(self: *const NativeIncrementalFrameDecoder) usize {
+        if (self.direct_history_rolling) return self.direct_history.items.len;
         return if (self.direct_history.items.len == self.direct_history_window_len)
             self.direct_history_start
         else
@@ -9550,10 +10175,50 @@ pub const NativeIncrementalFrameDecoder = struct {
         }
     }
 
+    fn normalizeRollingHistoryToRing(self: *NativeIncrementalFrameDecoder) void {
+        if (!self.direct_history_rolling) return;
+        const window_len = stream_count.bounded(self.direct_history_window_len, std.math.maxInt(usize));
+        const write_pos = self.direct_history.items.len;
+        const buf = self.direct_history.allocatedSlice();
+        if (write_pos >= window_len) {
+            std.mem.copyForwards(u8, buf[0..window_len], buf[write_pos - window_len .. write_pos]);
+            self.direct_history.items.len = window_len;
+            self.direct_history_start = 0;
+        } else if (self.direct_history_rolling_end >= window_len) {
+            const older_len = window_len - write_pos;
+            const src_start = self.direct_history_rolling_end - older_len;
+            std.mem.copyForwards(u8, buf[write_pos..window_len], buf[src_start..self.direct_history_rolling_end]);
+            self.direct_history.items.len = window_len;
+            self.direct_history_start = write_pos;
+        }
+        self.direct_history_rolling = false;
+        self.direct_history_rolling_end = 0;
+    }
+
     fn rememberDirectOutput(self: *NativeIncrementalFrameDecoder, bytes: []const u8) Error!void {
         if (self.stable_binding.buffer != null) return stable_driver.remember(self, bytes);
         if (self.history_workspace_binding.active()) {
             self.history_workspace_binding.append(bytes);
+            return;
+        }
+        if (self.direct_history_rolling) {
+            if (bytes.len == 0) return;
+            const window_len = stream_count.bounded(self.direct_history_window_len, std.math.maxInt(usize));
+            const buf = self.direct_history.allocatedSlice();
+            if (self.direct_history.items.len + bytes.len + 32 > buf.len) {
+                if (self.direct_history.items.len >= window_len + bytes.len + 32 and bytes.len + 32 <= buf.len) {
+                    self.direct_history_rolling_end = self.direct_history.items.len;
+                    self.direct_history.items.len = 0;
+                } else {
+                    self.normalizeRollingHistoryToRing();
+                    return owned_history.append(&self.direct_history, &self.direct_history_start, self.direct_history_window_len, bytes);
+                }
+            }
+            @memcpy(buf[self.direct_history.items.len..][0..bytes.len], bytes);
+            self.direct_history.items.len += bytes.len;
+            if (self.direct_history_rolling_end != 0 and self.direct_history.items.len >= window_len) {
+                self.direct_history_rolling_end = 0;
+            }
             return;
         }
         return owned_history.append(&self.direct_history, &self.direct_history_start, self.direct_history_window_len, bytes);
@@ -9562,6 +10227,8 @@ pub const NativeIncrementalFrameDecoder = struct {
     fn clearDirectHistory(self: *NativeIncrementalFrameDecoder) void {
         self.direct_history.clearRetainingCapacity();
         self.direct_history_start = 0;
+        self.direct_history_rolling = false;
+        self.direct_history_rolling_end = 0;
     }
 
     fn copyOwnedHistoryMatch(
@@ -13579,6 +14246,8 @@ noinline fn decodeParsedOwnedMember(
     if (member_size) |size| try out.ensureUnusedCapacity(allocator, size);
     var frame_state = try initialSequenceFrameState(dictionary);
     const first_block_offset = offset.*;
+    const compute_checksum = header.has_checksum and !ignore_content_checksum;
+    var content_hasher: StreamingXxHash64 = if (compute_checksum) StreamingXxHash64.init(0) else undefined;
 
     while (true) {
         const block_offset = offset.*;
@@ -13587,6 +14256,7 @@ noinline fn decodeParsedOwnedMember(
         offset.* += 3;
         if (frame.len - offset.* < block.wire_len) return error.TruncatedFrame;
         const payload = frame[offset.*..][0..block.wire_len];
+        const block_out_start = out.items.len;
 
         switch (block.kind) {
             .raw => try out.appendSlice(allocator, payload),
@@ -13607,6 +14277,7 @@ noinline fn decodeParsedOwnedMember(
                 try decodeLiteralOnlyCompressedBlockInto(allocator, out, payload, header.block_size_max, frame_out_start, dictionary_history, &frame_state, continuation, use_sized_output);
             },
         }
+        if (compute_checksum) content_hasher.update(out.items[block_out_start..]);
 
         offset.* += block.wire_len;
         if (block.last) break;
@@ -13617,7 +14288,12 @@ noinline fn decodeParsedOwnedMember(
         if (try checkedUsizeToU64(decoded.len) != size) return error.SizeMismatch;
     }
 
-    if (header.has_checksum) try frame_checksum.consumeFooter(frame, offset, decoded, ignore_content_checksum);
+    if (header.has_checksum) try frame_checksum.consumeFooterHashed(
+        frame,
+        offset,
+        if (compute_checksum) @truncate(content_hasher.final()) else 0,
+        ignore_content_checksum,
+    );
 }
 
 fn tryDecodeReservedBlock(
@@ -13674,6 +14350,8 @@ fn decodeRawOrRleZstandardFrameIntoBuffer(
         break :blk output[0..frame_end];
     } else output;
     var frame_state = try initialSequenceFrameState(dictionary);
+    const compute_checksum = header.has_checksum and !ignore_content_checksum;
+    var content_hasher: StreamingXxHash64 = if (compute_checksum) StreamingXxHash64.init(0) else undefined;
 
     while (true) {
         const block = try frame_block.parse(frame[offset.*..]);
@@ -13687,6 +14365,7 @@ fn decodeRawOrRleZstandardFrameIntoBuffer(
             if (written.* > boundary) return error.OutputTooSmall;
             break :blk frame_output[0..@min(frame_output.len, boundary)];
         } else if (block.kind == .compressed) frame_output else output;
+        const block_out_start = written.*;
 
         switch (block.kind) {
             .raw => {
@@ -13721,6 +14400,7 @@ fn decodeRawOrRleZstandardFrameIntoBuffer(
                 };
             },
         }
+        if (compute_checksum) content_hasher.update(output[block_out_start..written.*]);
 
         offset.* = payload_end;
         if (block.last) break;
@@ -13731,7 +14411,12 @@ fn decodeRawOrRleZstandardFrameIntoBuffer(
         if (try checkedUsizeToU64(decoded.len) != size) return error.SizeMismatch;
     }
 
-    if (header.has_checksum) try frame_checksum.consumeFooter(frame, offset, decoded, ignore_content_checksum);
+    if (header.has_checksum) try frame_checksum.consumeFooterHashed(
+        frame,
+        offset,
+        if (compute_checksum) @truncate(content_hasher.final()) else 0,
+        ignore_content_checksum,
+    );
 }
 
 noinline fn decodeRawOrRleZstandardFrameIntoBufferWithSequenceWorkspace(
@@ -13755,6 +14440,8 @@ noinline fn decodeRawOrRleZstandardFrameIntoBufferWithSequenceWorkspace(
     var frame_state: SequenceFrameState = .{};
     const use_sequence_cache = sequence_decode_policy.preferReusableDecodeCache(header.content_size);
     var sequence_workspace: ?*SequenceDecodeWorkspace = null;
+    const compute_checksum = header.has_checksum and !decoder.options.ignore_content_checksum;
+    var content_hasher: StreamingXxHash64 = if (compute_checksum) StreamingXxHash64.init(0) else undefined;
 
     while (true) {
         if (frame.len - offset.* < 3) return error.TruncatedFrame;
@@ -13764,6 +14451,7 @@ noinline fn decodeRawOrRleZstandardFrameIntoBufferWithSequenceWorkspace(
         const block_type = (block_header >> 1) & 0x3;
         const block_len: usize = @intCast(block_header >> 3);
         try validateBlockSize(header, block_type, block_len);
+        const block_out_start = written.*;
 
         switch (block_type) {
             0 => {
@@ -13823,6 +14511,7 @@ noinline fn decodeRawOrRleZstandardFrameIntoBufferWithSequenceWorkspace(
             },
             else => return error.CorruptFrame,
         }
+        if (compute_checksum) content_hasher.update(output[block_out_start..written.*]);
 
         if (last) break;
     }
@@ -13831,7 +14520,12 @@ noinline fn decodeRawOrRleZstandardFrameIntoBufferWithSequenceWorkspace(
     if (header.content_size) |size| {
         if (try checkedUsizeToU64(decoded.len) != size) return error.SizeMismatch;
     }
-    if (header.has_checksum) try frame_checksum.consumeFooter(frame, offset, decoded, decoder.options.ignore_content_checksum);
+    if (header.has_checksum) try frame_checksum.consumeFooterHashed(
+        frame,
+        offset,
+        if (compute_checksum) @truncate(content_hasher.final()) else 0,
+        decoder.options.ignore_content_checksum,
+    );
 }
 
 fn decodeLiteralOnlyCompressedBlockInto(
@@ -13906,6 +14600,64 @@ fn decodeLiteralOnlyCompressedBlockIntoBuffer(
     continuation: sequence_continuation.Context,
     comptime allow_wildcopy: bool,
 ) Error!void {
+    if (comptime !builtin.is_test and !decode_coverage.enabled) {
+        if (dictionary_history.len == 0) {
+            const fast_section = try parseFastLiteralsSection(block, frame_state);
+            if (fast_section.regenerated_size > block_size_max) return error.CorruptFrame;
+            try validateSupportedFastLiteralSection(&fast_section, frame_state.previous_huffman_tree != null);
+            if (fast_section.sequence_count != 0) {
+                if (fast_section.kind == .raw or
+                    (fast_section.regenerated_size <= split_wide_huffman_literal_capacity and
+                        (fast_section.kind == .rle or fast_section.huffman_streams == .four or fast_section.huffman_streams == .one)))
+                {
+                    if (frame_output_start > written.*) return error.CorruptFrame;
+                    return decodeUnifiedFastBlock(
+                        block,
+                        &fast_section,
+                        output,
+                        written,
+                        frame_output_start,
+                        frame_state,
+                        continuation,
+                        allow_wildcopy,
+                    );
+                }
+            } else {
+                try expectConsumedBlock(fast_section.sequence_payload_offset, block.len);
+                if (output.len - written.* < fast_section.regenerated_size) return error.OutputTooSmall;
+                const dest = output[written.*..][0..fast_section.regenerated_size];
+                switch (fast_section.kind) {
+                    .raw => {
+                        if (dest.len != 0) @memcpy(dest, block[fast_section.literal_payload_offset..][0..dest.len]);
+                        written.* += dest.len;
+                        return;
+                    },
+                    .rle => {
+                        if (dest.len != 0) @memset(dest, block[fast_section.literal_payload_offset]);
+                        written.* += dest.len;
+                        return;
+                    },
+                    .compressed, .treeless => {
+                        const huffman_tree = &(frame_state.previous_huffman_tree orelse return error.CorruptFrame);
+                        const decoded = switch (fast_section.huffman_streams) {
+                            .four => try decodeLargeFourStreamHuffmanCached(&fast_section, huffman_tree, dest, &frame_state.previous_huffman_lookup),
+                            .one => try decodeOneStreamHuffmanCached(block, &fast_section, huffman_tree, dest, &frame_state.previous_huffman_lookup),
+                            .none => return error.CorruptFrame,
+                        };
+                        if (decoded) {
+                            written.* += dest.len;
+                            return;
+                        }
+                    },
+                }
+                const section = fast_section.toLiteralOnlySection(frame_state.previous_huffman_tree);
+                try copyLiteralsFromSection(block, section, 0, output, written, section.regenerated_size);
+                return;
+            }
+            const section = fast_section.toLiteralOnlySection(frame_state.previous_huffman_tree);
+            return try decodeRleSequencesCompressedBlockIntoBuffer(block, section, output, written, frame_output_start, dictionary_history, frame_state, continuation, allow_wildcopy);
+        }
+    }
     const section = try parseLiteralsSection(block, frame_state);
     if (section.regenerated_size > block_size_max) return error.CorruptFrame;
     try validateSupportedLiteralSection(section);
@@ -13953,6 +14705,21 @@ fn decodeLiteralOnlyCompressedBlockIntoBufferWithSequenceWorkspace(
     const prepare_narrow = block.len <= 4096 and
         block.len != 0 and (block[0] & 0x03) == 2 and
         !continuation.retainsState() and dictionary_history.len == 0;
+    if (comptime !builtin.is_test and !decode_coverage.enabled) {
+        if (!prepare_narrow and dictionary_history.len == 0) {
+            return decodeLiteralOnlyCompressedBlockIntoBuffer(
+                block,
+                output,
+                written,
+                block_size_max,
+                frame_output_start,
+                dictionary_history,
+                frame_state,
+                continuation,
+                allow_wildcopy,
+            );
+        }
+    }
     if (prepare_narrow) {
         if (try tryDecodeCachedSmallHuffmanBlock(
             block,
@@ -13971,6 +14738,7 @@ fn decodeLiteralOnlyCompressedBlockIntoBufferWithSequenceWorkspace(
         &workspace.huffman,
         if (prepare_narrow) &prepared_narrow else null,
     );
+    if (section.kind == .compressed) frame_state.previous_huffman_lookup.valid = false;
     if (section.regenerated_size > block_size_max) return error.CorruptFrame;
     try validateSupportedLiteralSection(section);
     if (section.sequence_count >= 2 and section.sequence_count <= 256 and
@@ -14170,14 +14938,57 @@ noinline fn decodeLargeFourStreamHuffmanNative(
     section: LiteralOnlySection,
     dest: []u8,
 ) align(64) linksection(huffman_only_decode_text_section) Error!bool {
-    return decodeLargeFourStreamHuffmanImpl(section, dest, false);
+    return decodeLargeFourStreamHuffmanImpl(section, dest, null, false);
 }
 
 noinline fn decodeLargeFourStreamHuffmanPortable(
     section: LiteralOnlySection,
     dest: []u8,
 ) Error!bool {
-    return decodeLargeFourStreamHuffmanImpl(section, dest, false);
+    return decodeLargeFourStreamHuffmanImpl(section, dest, null, false);
+}
+
+const decodeLargeFourStreamHuffmanCached = if (builtin.target.ofmt == .wasm)
+    decodeLargeFourStreamHuffmanCachedPortable
+else
+    decodeLargeFourStreamHuffmanCachedNative;
+
+noinline fn decodeLargeFourStreamHuffmanCachedNative(
+    section: *const FastLiteralSection,
+    huffman_tree: *const StdZstdHuffmanTree,
+    dest: []u8,
+    cached_lookup: *CachedHuffmanLookup,
+) align(64) linksection(huffman_only_decode_text_section) Error!bool {
+    return decodeLargeFourStreamHuffmanPtrImpl(section, huffman_tree, dest, cached_lookup, true);
+}
+
+noinline fn decodeLargeFourStreamHuffmanCachedPortable(
+    section: *const FastLiteralSection,
+    huffman_tree: *const StdZstdHuffmanTree,
+    dest: []u8,
+    cached_lookup: *CachedHuffmanLookup,
+) Error!bool {
+    return decodeLargeFourStreamHuffmanPtrImpl(section, huffman_tree, dest, cached_lookup, true);
+}
+
+noinline fn decodeOneStreamHuffmanCached(
+    block: []const u8,
+    section: *const FastLiteralSection,
+    huffman_tree: *const StdZstdHuffmanTree,
+    dest: []u8,
+    cached_lookup: *CachedHuffmanLookup,
+) Error!bool {
+    if (section.huffman_streams != .one) return false;
+    if (dest.len != section.regenerated_size) return error.CorruptFrame;
+    const stream_end = std.math.add(usize, section.literal_payload_offset, section.compressed_size) catch return error.IntegerOverflow;
+    if (section.huffman_stream_offset > stream_end or stream_end > block.len) return error.CorruptFrame;
+    const reader = try ReverseBitReader.init(block[section.huffman_stream_offset..stream_end]);
+    if (!cached_lookup.valid) {
+        if (!cached_lookup.table.buildComplete(huffman_tree)) return false;
+        cached_lookup.valid = true;
+    }
+    try finishCompleteHuffmanStream(reader, huffman_tree, &cached_lookup.table, dest, true);
+    return true;
 }
 
 /// Same kernels, separate code section, and an exact stream-end requirement.
@@ -14187,15 +14998,37 @@ noinline fn decodeOwnedFourStreamHuffman(
     section: LiteralOnlySection,
     dest: []u8,
 ) linksection(owned_literal_decode_text_section) Error!bool {
-    return decodeLargeFourStreamHuffmanImpl(section, dest, true);
+    return decodeLargeFourStreamHuffmanImpl(section, dest, null, true);
 }
 
 inline fn decodeLargeFourStreamHuffmanImpl(
     section: LiteralOnlySection,
     dest: []u8,
+    cached_lookup: ?*CachedHuffmanLookup,
     comptime require_end: bool,
 ) Error!bool {
-    const huffman_tree = section.huffman_tree orelse return false;
+    const huffman_tree = &(section.huffman_tree orelse return false);
+    const fast_section: FastLiteralSection = .{
+        .kind = section.kind,
+        .size_format = section.size_format,
+        .regenerated_size = section.regenerated_size,
+        .literal_payload_offset = section.literal_payload_offset,
+        .huffman_stream_offset = section.huffman_stream_offset,
+        .huffman_streams = section.huffman_streams,
+        .compressed_size = section.compressed_size,
+        .sequence_count = section.sequence_count,
+        .sequence_payload_offset = section.sequence_payload_offset,
+    };
+    return decodeLargeFourStreamHuffmanPtrImpl(&fast_section, huffman_tree, dest, cached_lookup, require_end);
+}
+
+inline fn decodeLargeFourStreamHuffmanPtrImpl(
+    section: *const FastLiteralSection,
+    huffman_tree: *const StdZstdHuffmanTree,
+    dest: []u8,
+    cached_lookup: ?*CachedHuffmanLookup,
+    comptime require_end: bool,
+) Error!bool {
     const streams = switch (section.huffman_streams) {
         .four => |four| four,
         else => return false,
@@ -14223,7 +15056,7 @@ inline fn decodeLargeFourStreamHuffmanImpl(
             use_sparse_x2))
     {
         const request: huffman_x2_abi.Request = .{
-            .tree = &huffman_tree,
+            .tree = huffman_tree,
             .stream_ptrs = .{ streams[0].ptr, streams[1].ptr, streams[2].ptr, streams[3].ptr },
             .stream_lens = .{ streams[0].len, streams[1].len, streams[2].len, streams[3].len },
             .dest_ptr = dest.ptr,
@@ -14249,13 +15082,25 @@ inline fn decodeLargeFourStreamHuffmanImpl(
             .corrupt => return error.CorruptFrame,
         }
     }
-    var lookup: CompleteHuffmanLiteralLookup = undefined;
-    if (!lookup.buildComplete(&huffman_tree)) {
-        if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .complete = .declined });
-        return false;
-    }
     if (dest.len != section.regenerated_size) return error.CorruptFrame;
-    try decodeCompleteFourStreamHuffman(streams, &huffman_tree, &lookup, dest, require_end);
+    var local_lookup: CompleteHuffmanLiteralLookup = undefined;
+    const lookup: *const CompleteHuffmanLiteralLookup = if (cached_lookup) |cache| blk: {
+        if (!cache.valid) {
+            if (!cache.table.buildComplete(huffman_tree)) {
+                if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .complete = .declined });
+                return false;
+            }
+            cache.valid = true;
+        }
+        break :blk &cache.table;
+    } else blk: {
+        if (!local_lookup.buildComplete(huffman_tree)) {
+            if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .complete = .declined });
+            return false;
+        }
+        break :blk &local_lookup;
+    };
+    try decodeCompleteFourStreamHuffman(streams, huffman_tree, lookup, dest, require_end);
     if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .complete = .x1 });
     return true;
 }
@@ -14865,6 +15710,98 @@ const LiteralOnlySection = struct {
     huffman_tree: ?StdZstdHuffmanTree = null,
 };
 
+/// Lightweight literal section metadata without an embedded 1.5 KiB
+/// `StdZstdHuffmanTree` copy. The active Huffman tree lives exclusively inside
+/// `SequenceFrameState.previous_huffman_tree`, eliminating ~9 KiB of redundant
+/// struct copies per compressed block.
+const FastLiteralSection = struct {
+    kind: LiteralsKind,
+    size_format: u2,
+    regenerated_size: usize,
+    literal_payload_offset: usize,
+    huffman_stream_offset: usize,
+    huffman_streams: HuffmanLiteralStreams,
+    compressed_size: usize = 0,
+    sequence_count: usize,
+    sequence_payload_offset: usize,
+
+    inline fn toLiteralOnlySection(self: FastLiteralSection, huffman_tree: ?StdZstdHuffmanTree) LiteralOnlySection {
+        return .{
+            .kind = self.kind,
+            .size_format = self.size_format,
+            .regenerated_size = self.regenerated_size,
+            .literal_payload_offset = self.literal_payload_offset,
+            .huffman_stream_offset = self.huffman_stream_offset,
+            .huffman_streams = self.huffman_streams,
+            .compressed_size = self.compressed_size,
+            .sequence_count = self.sequence_count,
+            .sequence_payload_offset = self.sequence_payload_offset,
+            .huffman_tree = if (self.kind == .compressed or self.kind == .treeless) huffman_tree else null,
+        };
+    }
+};
+
+inline fn validateSupportedFastLiteralSection(section: *const FastLiteralSection, has_tree: bool) Error!void {
+    switch (section.kind) {
+        .raw, .rle => {},
+        .compressed, .treeless => {
+            if (!has_tree or section.huffman_streams == .none) return error.CorruptFrame;
+            if (section.huffman_streams == .four and section.regenerated_size < 6) return error.CorruptFrame;
+        },
+    }
+}
+
+fn parseFastLiteralsSection(
+    block: []const u8,
+    frame_state: *SequenceFrameState,
+) Error!FastLiteralSection {
+    var offset: usize = 0;
+    const literal_header = try parseLiteralsHeader(block, &offset);
+    const literal_payload_offset = offset;
+    const literal_payload_len: usize = switch (literal_header.kind) {
+        .raw => literal_header.regenerated_size,
+        .rle => 1,
+        .compressed, .treeless => literal_header.compressed_size,
+    };
+    if (block.len - offset < literal_payload_len) return error.TruncatedFrame;
+    offset += literal_payload_len;
+    if (literal_header.kind == .treeless and frame_state.previous_huffman_tree == null) {
+        return error.CorruptFrame;
+    }
+    var huffman_stream_offset = literal_payload_offset;
+    var huffman_streams: HuffmanLiteralStreams = .none;
+    switch (literal_header.kind) {
+        .compressed => {
+            const payload = block[literal_payload_offset..][0..literal_payload_len];
+            var reader: std.Io.Reader = .fixed(payload);
+            var remaining: std.Io.Limit = .limited(payload.len);
+            frame_state.previous_huffman_tree = decodeFrameHuffmanTree(payload, &reader, &remaining, null) catch |err| switch (err) {
+                error.EndOfStream => return error.TruncatedFrame,
+                else => return error.CorruptFrame,
+            };
+            frame_state.previous_huffman_lookup.valid = false;
+            huffman_stream_offset += reader.seek;
+            huffman_streams = try parseHuffmanLiteralStreams(block, literal_header.size_format, literal_payload_offset, huffman_stream_offset, literal_header.compressed_size);
+        },
+        .treeless => {
+            huffman_streams = try parseHuffmanLiteralStreams(block, literal_header.size_format, literal_payload_offset, huffman_stream_offset, literal_header.compressed_size);
+        },
+        .raw, .rle => {},
+    }
+    const sequence_count = try parseSequenceCount(block, &offset);
+    return .{
+        .kind = literal_header.kind,
+        .size_format = literal_header.size_format,
+        .regenerated_size = literal_header.regenerated_size,
+        .literal_payload_offset = literal_payload_offset,
+        .huffman_stream_offset = huffman_stream_offset,
+        .huffman_streams = huffman_streams,
+        .compressed_size = literal_header.compressed_size,
+        .sequence_count = sequence_count,
+        .sequence_payload_offset = offset,
+    };
+}
+
 /// Metadata needed by the small Huffman/sequence executor after its tree and
 /// lookup have already been prepared. Keeping the owned tree out of this view
 /// avoids zeroing another full `StdZstdHuffmanTree` in the one-shot fast path.
@@ -14886,7 +15823,9 @@ const HuffmanLiteralStreams = union(enum) {
 };
 
 fn parseLiteralsSection(block: []const u8, frame_state: *SequenceFrameState) Error!LiteralOnlySection {
-    return parseLiteralsSectionWithPreviousTreeAndCache(block, &frame_state.previous_huffman_tree, null, null);
+    const section = try parseLiteralsSectionWithPreviousTreeAndCache(block, &frame_state.previous_huffman_tree, null, null);
+    if (section.kind == .compressed) frame_state.previous_huffman_lookup.valid = false;
+    return section;
 }
 
 inline fn parseLiteralsSectionWithPreviousTree(
@@ -15749,6 +16688,11 @@ const SequenceTables = struct {
     match_fse: SequenceFseTable = .{},
 };
 
+const CachedHuffmanLookup = struct {
+    table: CompleteHuffmanLiteralLookup = undefined,
+    valid: bool = false,
+};
+
 const SequenceFrameState = struct {
     // Zstandard repeats sequence tables, recent offsets, and Huffman literal
     // trees across compressed blocks in a frame. Raw/RLE blocks are
@@ -15758,7 +16702,59 @@ const SequenceFrameState = struct {
     previous_tables: ?SequenceTables = null,
     repeated_offsets: [3]usize = initial_repeated_offsets,
     previous_huffman_tree: ?StdZstdHuffmanTree = null,
+    previous_huffman_lookup: CachedHuffmanLookup = .{},
     retain_sequence_tables: bool = true,
+};
+
+/// Compact rollback metadata for speculative single-pass streaming block
+/// decode. Because compressed Huffman/FSE tables only overwrite storage when
+/// the current block is NOT repeating them (and repeating modes never mutate
+/// the repeated table), restoring these ~48 bytes lets the exact slow fallback
+/// re-parse a corrupt block without copying an 18 KiB `SequenceFrameState` on
+/// every valid block.
+const SequenceStateCheckpoint = struct {
+    repeated_offsets: [3]usize,
+    had_huffman_tree: bool,
+    had_tables: bool,
+    ll_mode: SymbolMode = .predefined,
+    of_mode: SymbolMode = .predefined,
+    ml_mode: SymbolMode = .predefined,
+    literal_rle: ?sequence_predefined.Symbol = null,
+    offset_rle: ?sequence_predefined.Symbol = null,
+    match_rle: ?sequence_predefined.Symbol = null,
+
+    inline fn save(state: *const SequenceFrameState) SequenceStateCheckpoint {
+        var cp: SequenceStateCheckpoint = .{
+            .repeated_offsets = state.repeated_offsets,
+            .had_huffman_tree = state.previous_huffman_tree != null,
+            .had_tables = state.previous_tables != null,
+        };
+        if (state.previous_tables) |*t| {
+            cp.ll_mode = t.ll_mode;
+            cp.of_mode = t.of_mode;
+            cp.ml_mode = t.ml_mode;
+            cp.literal_rle = t.literal_rle;
+            cp.offset_rle = t.offset_rle;
+            cp.match_rle = t.match_rle;
+        }
+        return cp;
+    }
+
+    inline fn restore(self: SequenceStateCheckpoint, state: *SequenceFrameState) void {
+        state.repeated_offsets = self.repeated_offsets;
+        state.previous_huffman_lookup.valid = false;
+        if (!self.had_huffman_tree) state.previous_huffman_tree = null;
+        if (!self.had_tables) {
+            state.previous_tables = null;
+        } else if (state.previous_tables) |*t| {
+            t.ll_mode = self.ll_mode;
+            t.of_mode = self.of_mode;
+            t.ml_mode = self.ml_mode;
+            t.literal_rle = self.literal_rle;
+            t.offset_rle = self.offset_rle;
+            t.match_rle = self.match_rle;
+        }
+    }
 };
 
 // Four entries retain every compressed block in the common 512 KiB frame. The
@@ -16511,6 +17507,479 @@ const ForwardBitReader = struct {
     }
 };
 
+const ResolvedFastTables = struct {
+    ll: [*]const SequenceSymbol,
+    of: [*]const SequenceSymbol,
+    ml: [*]const SequenceSymbol,
+    contiguous: ?*const SequenceTables = null,
+    ll_bits: u4,
+    of_bits: u4,
+    ml_bits: u4,
+    ll_rle: SequenceSymbol = undefined,
+    of_rle: SequenceSymbol = undefined,
+    ml_rle: SequenceSymbol = undefined,
+    bitstream_offset: usize,
+};
+
+const FastTableRef = struct {
+    ptr: [*]const SequenceSymbol,
+    bits: u4,
+};
+
+inline fn resolveExistingFastTable(
+    mode: SymbolMode,
+    fse: *const SequenceFseTable,
+    rle: ?SequenceSymbol,
+    rle_slot: *SequenceSymbol,
+    comptime predefined_symbols: []const SequenceSymbol,
+    comptime predefined_log: u4,
+) Error!FastTableRef {
+    return switch (mode) {
+        .compressed => blk: {
+            const bits = std.math.cast(u4, fse.accuracy_log) orelse return error.CorruptFrame;
+            if (bits > 9 or fse.len < (@as(usize, 1) << bits)) return error.CorruptFrame;
+            break :blk .{ .ptr = &fse.entries, .bits = bits };
+        },
+        .predefined => .{ .ptr = predefined_symbols.ptr, .bits = predefined_log },
+        .rle => blk: {
+            rle_slot.* = rle orelse return error.CorruptFrame;
+            break :blk .{ .ptr = @as(*const [1]SequenceSymbol, rle_slot), .bits = 0 };
+        },
+        .repeat => return error.CorruptFrame,
+    };
+}
+
+inline fn parseOneFastTableZeroCopy(
+    raw_mode: SymbolMode,
+    dst_mode: ?*SymbolMode,
+    dst_rle: ?*?SequenceSymbol,
+    dst_fse: *SequenceFseTable,
+    prev_mode: SymbolMode,
+    prev_rle: ?SequenceSymbol,
+    prev_fse: ?*const SequenceFseTable,
+    rle_slot: *SequenceSymbol,
+    block: []const u8,
+    offset: *usize,
+    base_table: []const usize,
+    bits_table: []const u8,
+    comptime symbol_count_max: usize,
+    comptime accuracy_log_max: u4,
+    comptime predefined_symbols: []const SequenceSymbol,
+    comptime predefined_log: u4,
+) Error!FastTableRef {
+    switch (raw_mode) {
+        .repeat => {
+            const prev = prev_fse orelse return error.CorruptFrame;
+            return resolveExistingFastTable(prev_mode, prev, prev_rle, rle_slot, predefined_symbols, predefined_log);
+        },
+        .predefined => {
+            if (dst_mode) |m| m.* = .predefined;
+            if (dst_rle) |r| r.* = null;
+            if (dst_mode != null) {
+                dst_fse.len = 0;
+                dst_fse.accuracy_log = 0;
+            }
+            return .{ .ptr = predefined_symbols.ptr, .bits = predefined_log };
+        },
+        .rle => {
+            const sym = try readRleSymbolCode(block, offset, base_table, bits_table);
+            if (dst_mode) |m| m.* = .rle;
+            if (dst_rle) |r| r.* = sym;
+            if (dst_mode != null) {
+                dst_fse.len = 0;
+                dst_fse.accuracy_log = 0;
+            }
+            rle_slot.* = sym;
+            return .{ .ptr = @as(*const [1]SequenceSymbol, rle_slot), .bits = 0 };
+        },
+        .compressed => {
+            try readFseSequenceTableInto(dst_fse, block, offset, base_table, bits_table, symbol_count_max, accuracy_log_max);
+            if (dst_mode) |m| m.* = .compressed;
+            if (dst_rle) |r| r.* = null;
+            const bits = std.math.cast(u4, dst_fse.accuracy_log) orelse return error.CorruptFrame;
+            if (bits > 9 or dst_fse.len < (@as(usize, 1) << bits)) return error.CorruptFrame;
+            return .{ .ptr = &dst_fse.entries, .bits = bits };
+        },
+    }
+}
+
+/// Parse and resolve sequence tables directly in-place inside `previous_tables`
+/// when `retain` is true, or into `local_tables` without touching `previous_tables`
+/// when `retain` is false. Eliminates both `resolveSequenceModeSpecInPlace` and
+/// `snapshotSequenceTables` 4–12 KiB memcpys per block.
+inline fn parseFastTablesZeroCopy(
+    out: *ResolvedFastTables,
+    local_tables: *SequenceTables,
+    previous_tables: *?SequenceTables,
+    retain: bool,
+    block: []const u8,
+    offset: *usize,
+    sequence_count: usize,
+) Error!void {
+    if (sequence_count == 0) return error.CorruptFrame;
+    if (block.len - offset.* < 1) return error.TruncatedFrame;
+    const mode = block[offset.*];
+    offset.* += 1;
+    if ((mode & 0x03) != 0) return error.CorruptFrame;
+    const ll_raw: SymbolMode = @enumFromInt(mode >> 6);
+    const of_raw: SymbolMode = @enumFromInt((mode >> 4) & 0x03);
+    const ml_raw: SymbolMode = @enumFromInt((mode >> 2) & 0x03);
+    if ((ll_raw == .repeat or of_raw == .repeat or ml_raw == .repeat) and previous_tables.* == null) {
+        return error.CorruptFrame;
+    }
+
+    if (retain) {
+        const created_prev = previous_tables.* == null;
+        if (created_prev) previous_tables.* = @as(SequenceTables, undefined);
+        errdefer if (created_prev) {
+            previous_tables.* = null;
+        };
+        const dst = &(previous_tables.*.?);
+        const ll = try parseOneFastTableZeroCopy(
+            ll_raw,
+            &dst.ll_mode,
+            &dst.literal_rle,
+            &dst.literal_fse,
+            if (!created_prev) dst.ll_mode else .predefined,
+            if (!created_prev) dst.literal_rle else null,
+            if (!created_prev) &dst.literal_fse else null,
+            &out.ll_rle,
+            block,
+            offset,
+            &ll_base,
+            &ll_bits,
+            sequence_table_symbol_count_max.literal,
+            sequence_table_accuracy_log_max.literal,
+            &sequence_predefined.literal_symbols,
+            6,
+        );
+        const of = try parseOneFastTableZeroCopy(
+            of_raw,
+            &dst.of_mode,
+            &dst.offset_rle,
+            &dst.offset_fse,
+            if (!created_prev) dst.of_mode else .predefined,
+            if (!created_prev) dst.offset_rle else null,
+            if (!created_prev) &dst.offset_fse else null,
+            &out.of_rle,
+            block,
+            offset,
+            &of_base,
+            &of_bits,
+            sequence_table_symbol_count_max.offset,
+            sequence_table_accuracy_log_max.offset,
+            &sequence_predefined.offset_symbols,
+            5,
+        );
+        const ml = try parseOneFastTableZeroCopy(
+            ml_raw,
+            &dst.ml_mode,
+            &dst.match_rle,
+            &dst.match_fse,
+            if (!created_prev) dst.ml_mode else .predefined,
+            if (!created_prev) dst.match_rle else null,
+            if (!created_prev) &dst.match_fse else null,
+            &out.ml_rle,
+            block,
+            offset,
+            &ml_base,
+            &ml_bits,
+            sequence_table_symbol_count_max.match,
+            sequence_table_accuracy_log_max.match,
+            &sequence_predefined.match_symbols,
+            6,
+        );
+        out.ll = ll.ptr;
+        out.ll_bits = ll.bits;
+        out.of = of.ptr;
+        out.of_bits = of.bits;
+        out.ml = ml.ptr;
+        out.ml_bits = ml.bits;
+        out.contiguous = if (dst.ll_mode == .compressed and dst.of_mode == .compressed and dst.ml_mode == .compressed)
+            dst
+        else
+            null;
+    } else {
+        const prev: ?*const SequenceTables = if (previous_tables.*) |*tables| tables else null;
+        const ll = try parseOneFastTableZeroCopy(
+            ll_raw,
+            null,
+            null,
+            &local_tables.literal_fse,
+            if (prev) |p| p.ll_mode else .predefined,
+            if (prev) |p| p.literal_rle else null,
+            if (prev) |p| &p.literal_fse else null,
+            &out.ll_rle,
+            block,
+            offset,
+            &ll_base,
+            &ll_bits,
+            sequence_table_symbol_count_max.literal,
+            sequence_table_accuracy_log_max.literal,
+            &sequence_predefined.literal_symbols,
+            6,
+        );
+        const of = try parseOneFastTableZeroCopy(
+            of_raw,
+            null,
+            null,
+            &local_tables.offset_fse,
+            if (prev) |p| p.of_mode else .predefined,
+            if (prev) |p| p.offset_rle else null,
+            if (prev) |p| &p.offset_fse else null,
+            &out.of_rle,
+            block,
+            offset,
+            &of_base,
+            &of_bits,
+            sequence_table_symbol_count_max.offset,
+            sequence_table_accuracy_log_max.offset,
+            &sequence_predefined.offset_symbols,
+            5,
+        );
+        const ml = try parseOneFastTableZeroCopy(
+            ml_raw,
+            null,
+            null,
+            &local_tables.match_fse,
+            if (prev) |p| p.ml_mode else .predefined,
+            if (prev) |p| p.match_rle else null,
+            if (prev) |p| &p.match_fse else null,
+            &out.ml_rle,
+            block,
+            offset,
+            &ml_base,
+            &ml_bits,
+            sequence_table_symbol_count_max.match,
+            sequence_table_accuracy_log_max.match,
+            &sequence_predefined.match_symbols,
+            6,
+        );
+        out.ll = ll.ptr;
+        out.ll_bits = ll.bits;
+        out.of = of.ptr;
+        out.of_bits = of.bits;
+        out.ml = ml.ptr;
+        out.ml_bits = ml.bits;
+        out.contiguous = if (ll_raw == .compressed and of_raw == .compressed and ml_raw == .compressed)
+            local_tables
+        else if (ll_raw == .repeat and of_raw == .repeat and ml_raw == .repeat and prev != null and
+            prev.?.ll_mode == .compressed and prev.?.of_mode == .compressed and prev.?.ml_mode == .compressed)
+            prev.?
+        else
+            null;
+    }
+
+    const bitstream_offset = offset.*;
+    if (bitstream_offset >= block.len) return error.TruncatedFrame;
+    offset.* = block.len;
+    out.bitstream_offset = bitstream_offset;
+}
+
+inline fn dispatchFastExecutor(
+    comptime allow_wildcopy: bool,
+    tables: *const ResolvedFastTables,
+    ctx: *sequence_fast_executor.ExecContext,
+) Error!void {
+    if (tables.contiguous) |contiguous| {
+        return sequence_fast_executor.executeFromStruct(
+            SequenceTables,
+            "literal_fse",
+            "offset_fse",
+            "match_fse",
+            allow_wildcopy,
+            contiguous,
+            ctx,
+        );
+    }
+    return sequence_fast_executor.executeSeparate(
+        allow_wildcopy,
+        tables.ll,
+        tables.of,
+        tables.ml,
+        ctx,
+    );
+}
+
+noinline fn executeFastStackLiterals(
+    comptime lit_capacity: usize,
+    comptime allow_wildcopy: bool,
+    block: []const u8,
+    section: *const FastLiteralSection,
+    tables: *const ResolvedFastTables,
+    ctx: *sequence_fast_executor.ExecContext,
+    frame_state: *SequenceFrameState,
+    continuation: sequence_continuation.Context,
+) Error!void {
+    var literals: [lit_capacity + 32]u8 = undefined;
+    switch (section.kind) {
+        .rle => {
+            if (section.regenerated_size != 0) {
+                @memset(literals[0..section.regenerated_size], block[section.literal_payload_offset]);
+            }
+        },
+        .compressed, .treeless => {
+            const huffman_tree = &(frame_state.previous_huffman_tree orelse return error.CorruptFrame);
+            const decoded = switch (section.huffman_streams) {
+                .four => try decodeLargeFourStreamHuffmanCached(
+                    section,
+                    huffman_tree,
+                    literals[0..section.regenerated_size],
+                    &frame_state.previous_huffman_lookup,
+                ),
+                .one => try decodeOneStreamHuffmanCached(
+                    block,
+                    section,
+                    huffman_tree,
+                    literals[0..section.regenerated_size],
+                    &frame_state.previous_huffman_lookup,
+                ),
+                .none => return error.CorruptFrame,
+            };
+            if (!decoded) {
+                var lit_written: usize = 0;
+                const legacy_section = section.toLiteralOnlySection(frame_state.previous_huffman_tree);
+                try copyLiteralsFromSection(block, legacy_section, 0, literals[0..section.regenerated_size], &lit_written, section.regenerated_size);
+            }
+        },
+        .raw => unreachable,
+    }
+    @memset(literals[section.regenerated_size..][0..32], 0);
+    ctx.literals_ptr = &literals;
+    ctx.lit_wildcopy_limit_len = section.regenerated_size;
+    ctx.has_lit_wildcopy_padding = true;
+    try dispatchFastExecutor(allow_wildcopy, tables, ctx);
+    if (continuation.retainsState()) {
+        frame_state.repeated_offsets = ctx.repeated_offsets;
+    }
+}
+
+inline fn decodeUnifiedFastBlock(
+    block: []const u8,
+    section: *const FastLiteralSection,
+    output: []u8,
+    written: *usize,
+    frame_output_start: usize,
+    frame_state: *SequenceFrameState,
+    continuation: sequence_continuation.Context,
+    comptime allow_wildcopy: bool,
+) Error!void {
+    return decodeUnifiedFastBlockWithWindowLimit(
+        block,
+        section,
+        output,
+        written,
+        frame_output_start,
+        std.math.maxInt(usize),
+        &.{},
+        0,
+        frame_state,
+        continuation,
+        allow_wildcopy,
+    );
+}
+
+noinline fn decodeUnifiedFastBlockWithWindowLimit(
+    block: []const u8,
+    section: *const FastLiteralSection,
+    output: []u8,
+    written: *usize,
+    frame_output_start: usize,
+    window_limit: usize,
+    ring_history: []const u8,
+    ring_oldest: usize,
+    frame_state: *SequenceFrameState,
+    continuation: sequence_continuation.Context,
+    comptime allow_wildcopy: bool,
+) Error!void {
+    var offset = section.sequence_payload_offset;
+    var tables: ResolvedFastTables = undefined;
+    var local_tables: SequenceTables = undefined;
+    const retain = continuation.retainsState() and frame_state.retain_sequence_tables;
+    try parseFastTablesZeroCopy(
+        &tables,
+        &local_tables,
+        &frame_state.previous_tables,
+        retain,
+        block,
+        &offset,
+        section.sequence_count,
+    );
+    try expectConsumedBlock(offset, block.len);
+
+    var reader = try ReverseBitReader.init(block[tables.bitstream_offset..]);
+    const ll_state: usize = if (tables.ll_bits != 0) try reader.readSmall(tables.ll_bits) else 0;
+    const of_state: usize = if (tables.of_bits != 0) try reader.readSmall(tables.of_bits) else 0;
+    const ml_state: usize = if (tables.ml_bits != 0) try reader.readSmall(tables.ml_bits) else 0;
+    var ctx: sequence_fast_executor.ExecContext = .{
+        .literals_ptr = undefined,
+        .regenerated_size = section.regenerated_size,
+        .lit_wildcopy_limit_len = 0,
+        .has_lit_wildcopy_padding = false,
+        .output = output,
+        .written = written.*,
+        .frame_output_start = frame_output_start,
+        .window_limit = window_limit,
+        .ring_history = ring_history,
+        .ring_oldest = ring_oldest,
+        .reader = reader,
+        .remaining = section.sequence_count,
+        .ll_state = ll_state,
+        .ml_state = ml_state,
+        .of_state = of_state,
+        .repeated_offsets = frame_state.repeated_offsets,
+    };
+    defer written.* = ctx.written;
+
+    if (section.kind == .raw) {
+        const block_tail = block.len - section.literal_payload_offset;
+        const has_pad = block_tail >= 32;
+        ctx.literals_ptr = block[section.literal_payload_offset..].ptr;
+        ctx.lit_wildcopy_limit_len = if (has_pad) @min(section.regenerated_size, block_tail - 32) else 0;
+        ctx.has_lit_wildcopy_padding = has_pad;
+        try dispatchFastExecutor(allow_wildcopy, &tables, &ctx);
+        if (continuation.retainsState()) {
+            frame_state.repeated_offsets = ctx.repeated_offsets;
+        }
+        return;
+    }
+
+    if (section.regenerated_size <= sequence_decode_policy.medium_split_literal_max) {
+        return executeFastStackLiterals(
+            sequence_decode_policy.medium_split_literal_max,
+            allow_wildcopy,
+            block,
+            section,
+            &tables,
+            &ctx,
+            frame_state,
+            continuation,
+        );
+    }
+    if (section.regenerated_size <= split_huffman_literal_capacity) {
+        return executeFastStackLiterals(
+            split_huffman_literal_capacity,
+            allow_wildcopy,
+            block,
+            section,
+            &tables,
+            &ctx,
+            frame_state,
+            continuation,
+        );
+    }
+    return executeFastStackLiterals(
+        split_wide_huffman_literal_capacity,
+        allow_wildcopy,
+        block,
+        section,
+        &tables,
+        &ctx,
+        frame_state,
+        continuation,
+    );
+}
+
 fn decodeRleSequencesCompressedBlockIntoBuffer(
     block: []const u8,
     section: LiteralOnlySection,
@@ -16539,6 +18008,35 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
             frame_state,
             continuation,
         );
+    }
+    if (comptime !builtin.is_test and !decode_coverage.enabled) {
+        if (dictionary_history.len == 0 and section.sequence_count >= 1 and
+            (section.kind == .raw or
+                (section.regenerated_size <= split_wide_huffman_literal_capacity and
+                    (section.kind == .rle or section.huffman_streams == .four or section.huffman_streams == .one))))
+        {
+            const fast_section: FastLiteralSection = .{
+                .kind = section.kind,
+                .size_format = section.size_format,
+                .regenerated_size = section.regenerated_size,
+                .literal_payload_offset = section.literal_payload_offset,
+                .huffman_stream_offset = section.huffman_stream_offset,
+                .huffman_streams = section.huffman_streams,
+                .compressed_size = section.compressed_size,
+                .sequence_count = section.sequence_count,
+                .sequence_payload_offset = section.sequence_payload_offset,
+            };
+            return decodeUnifiedFastBlock(
+                block,
+                &fast_section,
+                output,
+                written,
+                frame_output_start,
+                frame_state,
+                continuation,
+                allow_wildcopy,
+            );
+        }
     }
     var spec: SequenceModeSpec = undefined;
     try parseSequenceModeSpecInto(&spec, block, &offset, section.sequence_count);
@@ -16638,6 +18136,7 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
             continuation,
             &state,
             fresh_full_fse,
+            allow_wildcopy,
         )) return;
     }
     var huffman_storage: HuffmanLiteralDecodeState = undefined;
@@ -16732,7 +18231,22 @@ fn decodeRleSequencesCompressedBlockIntoBuffer(
     if (section.kind == .raw and spec.ll_mode == .predefined and
         spec.of_mode == .compressed and spec.ml_mode == .predefined)
     {
+        if (dictionary_history.len == 0) {
+            if (builtin.is_test) test_atomic_counter.add(&test_raw_mixed_sequence_blocks, 1);
+            return decodeUnifiedRawFastSequences(block, section, &spec, output, written, frame_output_start, frame_state, continuation, &state, allow_wildcopy);
+        }
         return decodePredefinedOffsetFsePredefinedRaw(block, section, output, written, frame_output_start, dictionary_history, frame_state, continuation, &state);
+    }
+    if (dictionary_history.len == 0 and section.sequence_count >= 1) {
+        if (section.kind == .raw) {
+            return decodeUnifiedRawFastSequences(block, section, &spec, output, written, frame_output_start, frame_state, continuation, &state, allow_wildcopy);
+        }
+        if ((section.kind == .compressed or section.kind == .treeless) and
+            section.huffman_streams == .four and
+            section.regenerated_size <= split_wide_huffman_literal_capacity)
+        {
+            if (try tryDecodeUnifiedSplitHuffmanFast(section, output, written, frame_output_start, frame_state, continuation, &state, allow_wildcopy)) return;
+        }
     }
     while (state.remaining != 0) {
         const sequence = try readModeSequence(&state);
@@ -16903,6 +18417,7 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
             continuation,
             &state,
             fresh_full_fse,
+            allow_wildcopy,
         )) return;
     }
     var huffman_storage: HuffmanLiteralDecodeState = undefined;
@@ -16996,7 +18511,22 @@ noinline fn decodeRleSequencesCompressedBlockIntoBufferWithSequenceWorkspace(
     if (section.kind == .raw and spec.ll_mode == .predefined and
         spec.of_mode == .compressed and spec.ml_mode == .predefined)
     {
+        if (dictionary_history.len == 0) {
+            if (builtin.is_test) test_atomic_counter.add(&test_raw_mixed_sequence_blocks, 1);
+            return decodeUnifiedRawFastSequences(block, section, &spec, output, written, frame_output_start, frame_state, continuation, &state, allow_wildcopy);
+        }
         return decodePredefinedOffsetFsePredefinedRaw(block, section, output, written, frame_output_start, dictionary_history, frame_state, continuation, &state);
+    }
+    if (dictionary_history.len == 0 and section.sequence_count >= 1) {
+        if (section.kind == .raw) {
+            return decodeUnifiedRawFastSequences(block, section, &spec, output, written, frame_output_start, frame_state, continuation, &state, allow_wildcopy);
+        }
+        if ((section.kind == .compressed or section.kind == .treeless) and
+            section.huffman_streams == .four and
+            section.regenerated_size <= split_wide_huffman_literal_capacity)
+        {
+            if (try tryDecodeUnifiedSplitHuffmanFast(section, output, written, frame_output_start, frame_state, continuation, &state, allow_wildcopy)) return;
+        }
     }
     while (state.remaining != 0) {
         const sequence = try readModeSequence(&state);
@@ -17247,6 +18777,37 @@ noinline fn decodeAllFseRawSequences(
     comptime dense_short_pairs: bool,
 ) linksection(raw_fse_decode_text_section) Error!void {
     std.debug.assert(section.kind == .raw);
+    if (comptime !dense_short_pairs) {
+        if (frame_output_start > written.*) return error.CorruptFrame;
+        const block_tail = block.len - section.literal_payload_offset;
+        const has_pad = block_tail >= 32;
+        const lit_wildcopy_limit = if (has_pad) @min(section.regenerated_size, block_tail - 32) else 0;
+        try sequence_fast_executor.execute(
+            RawFastHooks,
+            allow_wildcopy,
+            &spec.literal_fse.entries,
+            &spec.offset_fse.entries,
+            &spec.match_fse.entries,
+            block[section.literal_payload_offset..].ptr,
+            section.regenerated_size,
+            lit_wildcopy_limit,
+            has_pad,
+            output,
+            written,
+            frame_output_start,
+            &state.reader,
+            &state.remaining,
+            &state.ll_state,
+            &state.ml_state,
+            &state.of_state,
+            &state.repeated_offsets,
+        );
+        if (continuation.retainsState()) {
+            if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, spec);
+            frame_state.repeated_offsets = state.repeated_offsets;
+        }
+        return;
+    }
     const literals = block[section.literal_payload_offset..][0..section.regenerated_size];
     var output_cursor = written.*;
     if (frame_output_start > output_cursor) return error.CorruptFrame;
@@ -17812,190 +19373,35 @@ inline fn tryDecodeMediumSplitHuffmanSequencesImpl(
         return false;
     if (frame_output_start > written.*) return error.CorruptFrame;
 
-    var literals: [sequence_decode_policy.medium_split_literal_max + 16]u8 = undefined;
+    var literals: [sequence_decode_policy.medium_split_literal_max + 32]u8 = undefined;
     if (!try decodeLargeFourStreamHuffman(section, literals[0..section.regenerated_size])) return false;
     if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .sequence = .medium });
-    @memset(literals[section.regenerated_size..][0..16], 0);
+    @memset(literals[section.regenerated_size..][0..32], 0);
 
     const spec = state.spec;
-    var repeated_offsets = state.repeated_offsets;
-    var reader = state.reader;
-    var remaining = state.remaining;
-    // Match and literal copies can alias caller memory, but not these scalar
-    // states. Keep them local so each sequence does not reload through `state`.
-    var ll_state = state.ll_state;
-    var ml_state = state.ml_state;
-    var of_state = state.of_state;
-    // Keep the caller-owned pointer out of the copy loop's alias set. Commit
-    // through `defer` so error paths retain their existing partial progress.
-    var output_cursor = written.*;
-    defer written.* = output_cursor;
-    var literal_offset: usize = 0;
-    const output_limit = output.len -| 15;
-    while (remaining > 1) {
-        const ll_word = spec.literal_fse.symbolWordUnchecked(ll_state);
-        const of_word = spec.offset_fse.symbolWordUnchecked(of_state);
-        const ml_word = spec.match_fse.symbolWordUnchecked(ml_state);
-        const literal_base_value = sequenceSymbolBase(ll_word);
-        const offset_base_value = sequenceSymbolBase(of_word);
-        const match_base_value = sequenceSymbolBase(ml_word);
-        const ll_additional_bits = sequenceSymbolAdditionalBits(ll_word);
-        const of_additional_bits = sequenceSymbolAdditionalBits(of_word);
-        const ml_additional_bits = sequenceSymbolAdditionalBits(ml_word);
-        const ll_state_bits = sequenceSymbolStateBits(ll_word);
-        const of_state_bits = sequenceSymbolStateBits(of_word);
-        const ml_state_bits = sequenceSymbolStateBits(ml_word);
-        const ll_next_state = sequenceSymbolNextState(ll_word);
-        const of_next_state = sequenceSymbolNextState(of_word);
-        const ml_next_state = sequenceSymbolNextState(ml_word);
-        remaining -= 1;
-        const transition_bits: u8 = ll_state_bits + ml_state_bits + of_state_bits;
-        const total_bits: u8 = of_additional_bits + ml_additional_bits +
-            ll_additional_bits + transition_bits;
-        var field_group: ?sequence_field_group.ShiftingGroup = if (total_bits <= 56 and reader.remaining_bits >= 64) blk: {
-            const group = sequence_field_group.ShiftingGroup.initProven(&reader);
-            reader.remaining_bits -= total_bits;
-            break :blk group;
-        } else null;
-        // Keep the grouped and ungrouped reads in one branch each. Testing the
-        // optional per field keeps the 64-bit group word in stack memory for
-        // every extraction instead of one register-resident word. The rare
-        // ungrouped path lives out of line so the hot loop stays compact.
-        var offset_extra: usize = undefined;
-        var match_extra: usize = undefined;
-        var literal_extra: usize = undefined;
-        if (field_group) |*group| {
-            offset_extra = group.read(of_additional_bits);
-            match_extra = group.read(ml_additional_bits);
-            literal_extra = group.read(ll_additional_bits);
-            const transitions = sequence_transition_group.read(group, ll_state_bits, ml_state_bits, of_state_bits);
-            ll_state = ll_next_state + transitions[0];
-            ml_state = ml_next_state + transitions[1];
-            of_state = of_next_state + transitions[2];
-        } else {
-            @branchHint(.unlikely);
-            const ungrouped = try readUngroupedSequenceFields(
-                &reader,
-                of_additional_bits,
-                ml_additional_bits,
-                ll_additional_bits,
-                ll_state_bits,
-                ml_state_bits,
-                of_state_bits,
-                true,
-            );
-            offset_extra = ungrouped.offset_extra;
-            match_extra = ungrouped.match_extra;
-            literal_extra = ungrouped.literal_extra;
-            ll_state = ll_next_state + ungrouped.ll_state_delta;
-            ml_state = ml_next_state + ungrouped.ml_state_delta;
-            of_state = of_next_state + ungrouped.of_state_delta;
-        }
-        const match_len = match_base_value + match_extra;
-        const literal_len = literal_base_value + literal_extra;
-        const match_offset = try resolveSequenceOffset(
-            offset_base_value,
-            of_additional_bits,
-            offset_extra,
-            literal_len,
-            &repeated_offsets,
-        );
-
-        // Short matches stay on the wildcopy path: a 16-byte source window is
-        // fully initialized whenever the offset is at least 16, and the
-        // capacity check already covers the rounded copy. This keeps the
-        // dense short-match shape (level 19) out of the exact-copy tail.
-        const output_after_literals = output_cursor + literal_len;
-        if (literal_len <= section.regenerated_size - literal_offset and
-            match_offset >= 16 and
-            match_offset <= output_after_literals - frame_output_start and
-            output_after_literals + match_len <= output_limit)
-        {
-            if (literal_len <= 16)
-                literal_copy.appendUpTo16Wildcopy16(
-                    output,
-                    &output_cursor,
-                    &literals,
-                    &literal_offset,
-                    literal_len,
-                )
-            else {
-                @branchHint(.unlikely);
-                literal_copy.appendBulkWildcopy16(
-                    output,
-                    &output_cursor,
-                    &literals,
-                    &literal_offset,
-                    literal_len,
-                );
-            }
-            if (match_len <= 16)
-                sequence_match_copy.appendForwardWildcopy16Once(
-                    output,
-                    &output_cursor,
-                    output_cursor - match_offset,
-                    match_len,
-                )
-            else if (match_len <= 63 and match_offset >= match_len) {
-                if (match_len <= 31)
-                    sequence_match_copy.appendNonOverlapping16To31(output, &output_cursor, output_cursor - match_offset, match_len)
-                else
-                    sequence_match_copy.appendNonOverlapping32To63(output, &output_cursor, output_cursor - match_offset, match_len);
-            } else _ = sequence_match_copy.appendForwardWildcopy(
-                output,
-                &output_cursor,
-                output_cursor - match_offset,
-                match_len,
-            );
-            continue;
-        }
-
-        try executeMediumSplitHuffmanSequenceCold(
-            &literals,
-            section.regenerated_size,
-            output,
-            &output_cursor,
-            frame_output_start,
-            &literal_offset,
-            literal_len,
-            match_offset,
-            match_len,
-        );
-    }
-    if (remaining == 1) {
-        const last_states = try executeMediumSplitLastSequence(
-            &literals,
-            section.regenerated_size,
-            output,
-            &output_cursor,
-            frame_output_start,
-            &literal_offset,
-            &reader,
-            spec,
-            &repeated_offsets,
-            ll_state,
-            ml_state,
-            of_state,
-        );
-        ll_state = last_states.ll;
-        ml_state = last_states.ml;
-        of_state = last_states.of;
-        remaining = 0;
-    }
-    if (section.regenerated_size < literal_offset) return error.CorruptFrame;
-    const last_literals = section.regenerated_size - literal_offset;
-    if (output.len - output_cursor < last_literals) return error.OutputTooSmall;
-    @memcpy(output[output_cursor..][0..last_literals], literals[literal_offset..][0..last_literals]);
-    output_cursor += last_literals;
-    state.remaining = remaining;
-    state.reader = reader;
-    state.ll_state = ll_state;
-    state.ml_state = ml_state;
-    state.of_state = of_state;
-    state.repeated_offsets = repeated_offsets;
+    try sequence_fast_executor.execute(
+        sequence_fast_executor.NoopHooks,
+        true,
+        &spec.literal_fse.entries,
+        &spec.offset_fse.entries,
+        &spec.match_fse.entries,
+        &literals,
+        section.regenerated_size,
+        section.regenerated_size,
+        true,
+        output,
+        written,
+        frame_output_start,
+        &state.reader,
+        &state.remaining,
+        &state.ll_state,
+        &state.ml_state,
+        &state.of_state,
+        &state.repeated_offsets,
+    );
     if (continuation.retainsState()) {
         if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, spec);
-        frame_state.repeated_offsets = repeated_offsets;
+        frame_state.repeated_offsets = state.repeated_offsets;
     }
     return true;
 }
@@ -18111,6 +19517,82 @@ const DenseSequenceCodec = struct {
     }
 };
 
+const DenseFastHooks = struct {
+    pub inline fn observeFastStep() void {
+        if (builtin.is_test) test_atomic_counter.add(&test_split_huffman_field_group_hits, 1);
+    }
+    pub inline fn observeDirectOffset(_: usize, _: usize) void {}
+    pub inline fn observeShortLiteral() void {}
+    pub inline fn observeRawWildcopy() void {}
+};
+
+const WideFastHooks = struct {
+    pub inline fn observeFastStep() void {
+        if (builtin.is_test) test_atomic_counter.add(&test_split_huffman_field_group_hits, 1);
+    }
+    pub inline fn observeDirectOffset(literal_len: usize, match_len: usize) void {
+        if (builtin.is_test) {
+            test_atomic_counter.add(&test_split_huffman_direct_offset_hits, 1);
+            test_atomic_counter.add(&test_split_huffman_direct_offset_single_literal_hits, @intFromBool(literal_len == 1));
+            test_atomic_counter.add(&test_split_huffman_direct_offset_match_68_71_hits, @intFromBool(match_len >= 68 and match_len <= 71));
+        }
+    }
+    pub inline fn observeShortLiteral() void {
+        if (builtin.is_test) test_atomic_counter.add(&test_split_huffman_short_literal_hits, 1);
+    }
+    pub inline fn observeRawWildcopy() void {}
+};
+
+const RawFastHooks = struct {
+    pub inline fn observeFastStep() void {
+        if (builtin.is_test) test_atomic_counter.add(&test_all_fse_raw_field_group_hits, 1);
+    }
+    pub inline fn observeDirectOffset(_: usize, _: usize) void {}
+    pub inline fn observeShortLiteral() void {}
+    pub inline fn observeRawWildcopy() void {
+        if (builtin.is_test) test_atomic_counter.add(&test_all_fse_raw_wildcopy_hits, 1);
+    }
+};
+
+const UnifiedSequenceTables = struct {
+    ll: [*]const SequenceSymbol,
+    of: [*]const SequenceSymbol,
+    ml: [*]const SequenceSymbol,
+    ll_rle: SequenceSymbol = undefined,
+    of_rle: SequenceSymbol = undefined,
+    ml_rle: SequenceSymbol = undefined,
+
+    inline fn init(self: *UnifiedSequenceTables, spec: *const SequenceModeSpec) Error!void {
+        self.ll = switch (spec.ll_mode) {
+            .compressed => &spec.literal_fse.entries,
+            .predefined => &sequence_predefined.literal_symbols,
+            .rle => blk: {
+                self.ll_rle = spec.literal_rle orelse return error.CorruptFrame;
+                break :blk (&self.ll_rle)[0..1].ptr;
+            },
+            .repeat => return error.CorruptFrame,
+        };
+        self.of = switch (spec.of_mode) {
+            .compressed => &spec.offset_fse.entries,
+            .predefined => &sequence_predefined.offset_symbols,
+            .rle => blk: {
+                self.of_rle = spec.offset_rle orelse return error.CorruptFrame;
+                break :blk (&self.of_rle)[0..1].ptr;
+            },
+            .repeat => return error.CorruptFrame,
+        };
+        self.ml = switch (spec.ml_mode) {
+            .compressed => &spec.match_fse.entries,
+            .predefined => &sequence_predefined.match_symbols,
+            .rle => blk: {
+                self.ml_rle = spec.match_rle orelse return error.CorruptFrame;
+                break :blk (&self.ml_rle)[0..1].ptr;
+            },
+            .repeat => return error.CorruptFrame,
+        };
+    }
+};
+
 inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
     section: LiteralOnlySection,
     output: []u8,
@@ -18126,23 +19608,34 @@ inline fn tryDecodeAllFseSplitDenseHuffmanSequencesImpl(
         return false;
     if (frame_output_start > written.*) return error.CorruptFrame;
 
-    var literals: [split_huffman_literal_capacity + 16]u8 = undefined;
+    var literals: [split_huffman_literal_capacity + 32]u8 = undefined;
     if (!try decodeLargeFourStreamHuffman(section, literals[0..section.regenerated_size])) return false;
     if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .sequence = .dense });
-    @memset(literals[section.regenerated_size..][0..16], 0);
+    @memset(literals[section.regenerated_size..][0..32], 0);
     if (builtin.is_test) test_atomic_counter.add(&test_split_huffman_decode_hits, 1);
 
-    try @import("zstd/sequence/dense_executor.zig").execute(
-        DenseSequenceCodec,
+    const spec = state.spec;
+    try sequence_fast_executor.execute(
+        DenseFastHooks,
+        allow_wildcopy,
+        &spec.literal_fse.entries,
+        &spec.offset_fse.entries,
+        &spec.match_fse.entries,
         &literals,
         section.regenerated_size,
+        section.regenerated_size,
+        true,
         output,
         written,
         frame_output_start,
-        if (continuation.retainsState()) &frame_state.repeated_offsets else null,
-        state,
-        allow_wildcopy,
+        &state.reader,
+        &state.remaining,
+        &state.ll_state,
+        &state.ml_state,
+        &state.of_state,
+        &state.repeated_offsets,
     );
+    if (continuation.retainsState()) frame_state.repeated_offsets = state.repeated_offsets;
     return true;
 }
 
@@ -18156,20 +19649,40 @@ noinline fn tryDecodeAllFseSplitWideHuffmanSequences(
     state: *SequenceDecodeState,
     comptime allow_wildcopy: bool,
 ) linksection(split_wide_literal_decode_text_section) Error!bool {
-    return try decodeAllFseSplitHuffmanSequences(
-        split_wide_huffman_literal_capacity,
+    if (section.regenerated_size > split_wide_huffman_literal_capacity or
+        section.huffman_streams != .four)
+        return false;
+    if (frame_output_start > written.*) return error.CorruptFrame;
+
+    var literals: [split_wide_huffman_literal_capacity + 32]u8 = undefined;
+    if (!try decodeLargeFourStreamHuffman(section, literals[0..section.regenerated_size])) return false;
+    if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .sequence = .wide });
+    @memset(literals[section.regenerated_size..][0..32], 0);
+    if (builtin.is_test) test_atomic_counter.add(&test_split_huffman_decode_hits, 1);
+
+    const spec = state.spec;
+    try sequence_fast_executor.execute(
+        WideFastHooks,
+        allow_wildcopy,
+        &spec.literal_fse.entries,
+        &spec.offset_fse.entries,
+        &spec.match_fse.entries,
+        &literals,
+        section.regenerated_size,
+        section.regenerated_size,
         true,
-        true,
-        false,
-        section,
         output,
         written,
         frame_output_start,
-        frame_state,
-        continuation,
-        state,
-        allow_wildcopy,
+        &state.reader,
+        &state.remaining,
+        &state.ll_state,
+        &state.ml_state,
+        &state.of_state,
+        &state.repeated_offsets,
     );
+    if (continuation.retainsState()) frame_state.repeated_offsets = state.repeated_offsets;
+    return true;
 }
 
 inline fn decodeAllFseSplitHuffmanSequences(
@@ -18880,6 +20393,100 @@ inline fn allCompressedFse(spec: *const SequenceModeSpec) bool {
     return spec.ll_mode == .compressed and spec.of_mode == .compressed and spec.ml_mode == .compressed;
 }
 
+noinline fn tryDecodeUnifiedSplitHuffmanFast(
+    section: LiteralOnlySection,
+    output: []u8,
+    written: *usize,
+    frame_output_start: usize,
+    frame_state: *SequenceFrameState,
+    continuation: sequence_continuation.Context,
+    state: *SequenceDecodeState,
+    comptime allow_wildcopy: bool,
+) linksection(split_generic_literal_decode_text_section) Error!bool {
+    if (section.regenerated_size > split_wide_huffman_literal_capacity or
+        section.huffman_streams != .four)
+        return false;
+    if (frame_output_start > written.*) return error.CorruptFrame;
+
+    var tables: UnifiedSequenceTables = undefined;
+    try tables.init(state.spec);
+
+    var literals: [split_wide_huffman_literal_capacity + 32]u8 = undefined;
+    if (!try decodeLargeFourStreamHuffman(section, literals[0..section.regenerated_size])) return false;
+    if (comptime decode_coverage.enabled) decode_coverage.emit(.{ .sequence = .generic });
+    @memset(literals[section.regenerated_size..][0..32], 0);
+
+    try sequence_fast_executor.execute(
+        sequence_fast_executor.NoopHooks,
+        allow_wildcopy,
+        tables.ll,
+        tables.of,
+        tables.ml,
+        &literals,
+        section.regenerated_size,
+        section.regenerated_size,
+        true,
+        output,
+        written,
+        frame_output_start,
+        &state.reader,
+        &state.remaining,
+        &state.ll_state,
+        &state.ml_state,
+        &state.of_state,
+        &state.repeated_offsets,
+    );
+    if (continuation.retainsState()) {
+        if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, state.spec);
+        frame_state.repeated_offsets = state.repeated_offsets;
+    }
+    return true;
+}
+
+noinline fn decodeUnifiedRawFastSequences(
+    block: []const u8,
+    section: LiteralOnlySection,
+    spec: *const SequenceModeSpec,
+    output: []u8,
+    written: *usize,
+    frame_output_start: usize,
+    frame_state: *SequenceFrameState,
+    continuation: sequence_continuation.Context,
+    state: *SequenceDecodeState,
+    comptime allow_wildcopy: bool,
+) linksection(raw_fse_decode_text_section) Error!void {
+    if (frame_output_start > written.*) return error.CorruptFrame;
+    var tables: UnifiedSequenceTables = undefined;
+    try tables.init(spec);
+    const block_tail = block.len - section.literal_payload_offset;
+    const has_pad = block_tail >= 32;
+    const lit_wildcopy_limit = if (has_pad) @min(section.regenerated_size, block_tail - 32) else 0;
+    try sequence_fast_executor.execute(
+        sequence_fast_executor.NoopHooks,
+        allow_wildcopy,
+        tables.ll,
+        tables.of,
+        tables.ml,
+        block[section.literal_payload_offset..].ptr,
+        section.regenerated_size,
+        lit_wildcopy_limit,
+        has_pad,
+        output,
+        written,
+        frame_output_start,
+        &state.reader,
+        &state.remaining,
+        &state.ll_state,
+        &state.ml_state,
+        &state.of_state,
+        &state.repeated_offsets,
+    );
+    if (continuation.retainsState()) {
+        if (frame_state.retain_sequence_tables) snapshotSequenceTables(&frame_state.previous_tables, spec);
+        frame_state.repeated_offsets = state.repeated_offsets;
+    }
+}
+
 inline fn tryDecodeGenericSplitWithBulkProof(
     section: LiteralOnlySection,
     output: []u8,
@@ -18889,12 +20496,10 @@ inline fn tryDecodeGenericSplitWithBulkProof(
     continuation: sequence_continuation.Context,
     state: *SequenceDecodeState,
     fresh_full_fse: bool,
+    comptime allow_wildcopy: bool,
 ) Error!bool {
-    if (builtin.cpu.arch == .x86_64 and fresh_full_fse and
-        state.remaining > 1 and state.reader.remaining_bits >= 64 and
-        section.huffman_streams == .four and generic_bulk.fits(GenericBulkCodec, state.spec))
-        return tryDecodeProvenGenericBulk(section, output, written, frame_output_start, frame_state, continuation, state);
-    return tryDecodeGenericSplitHuffmanSequences(section, output, written, frame_output_start, frame_state, continuation, state);
+    _ = fresh_full_fse;
+    return tryDecodeUnifiedSplitHuffmanFast(section, output, written, frame_output_start, frame_state, continuation, state, allow_wildcopy);
 }
 
 noinline fn tryDecodeProvenGenericBulk(
@@ -52257,6 +53862,264 @@ noinline fn compressedSequencePlanStrictlyDominatesPredefinedCodeSlice(
 
 test "Zstd dense transition extraction kernel contracts" {
     _ = @import("zstd/sequence/transition_group.zig");
+}
+
+test "Zstd fast sequence executor wildcopy, bounded window, and ring history contracts" {
+    _ = sequence_fast_executor;
+}
+
+test "Zstd unified fast block decode, treeless cache, and streaming ring paths match reference" {
+    const alloc = std.testing.allocator;
+    // Build a 96 KiB structured payload with a 16 KiB window so multi-block
+    // frames exercise raw/RLE/1-stream/4-stream/treeless Huffman, FSE repeat,
+    // full ring wrap-around, and direct-input zero-copy streaming.
+    const plain = try alloc.alloc(u8, 96 * 1024);
+    defer alloc.free(plain);
+    var prng = std.Random.DefaultPrng.init(0x5a57_d00d);
+    const rng = prng.random();
+    const phrases = [_][]const u8{
+        "alpha-beta-gamma-delta-epsilon-zeta-theta-lambda-0123456789\n",
+        "{\"id\":42,\"kind\":\"telemetry\",\"tags\":[\"zstd\",\"fast\",\"ring\"]}\n",
+        "repeated-window-prefix-match-spanning-across-multiple-blocks!\n",
+        "short\twords\twith\tvaried\tfrequencies\tand\tliterals\tXYZ\n",
+    };
+    var pos: usize = 0;
+    while (pos < plain.len) {
+        if (rng.intRangeLessThan(u8, 0, 5) == 0) {
+            const lit_len = @min(plain.len - pos, rng.intRangeAtMost(usize, 8, 48));
+            for (plain[pos..][0..lit_len]) |*b| b.* = @intCast(32 + rng.intRangeLessThan(u8, 0, 95));
+            pos += lit_len;
+        } else {
+            const phrase = phrases[rng.intRangeLessThan(usize, 0, phrases.len)];
+            const take = @min(plain.len - pos, phrase.len);
+            @memcpy(plain[pos..][0..take], phrase[0..take]);
+            pos += take;
+        }
+    }
+
+    for ([_]bool{ false, true }) |checksum| {
+        const frame = try encodeNativeFrameWithOptionsAlloc(alloc, plain, .{
+            .strategy = .fast,
+            .window_log = 14, // 16 KiB window -> 6x window wrap-around
+            .block_size_max = 8 * 1024,
+            .content_checksum = checksum,
+        });
+        defer alloc.free(frame.frame);
+
+        // 1. Direct whole-frame decode via NativeFrameDecoder.
+        var whole_dec = NativeFrameDecoder.init(alloc);
+        defer whole_dec.deinit();
+        const whole_out = try alloc.alloc(u8, plain.len);
+        defer alloc.free(whole_out);
+        try std.testing.expectEqual(plain.len, try whole_dec.decodeIntoSlice(frame.frame, whole_out));
+        try std.testing.expectEqualSlices(u8, plain, whole_out);
+
+        // 2. Direct block-by-block decode via `decodeFastCompressedBlockIntoSlice`
+        //    (explicitly exercising `FastLiteralSection`, `decodeUnifiedFastBlock`,
+        //    and `.treeless` Huffman lookup caching even under `builtin.is_test`).
+        const hdr = try inspectNativeFrameHeader(frame.frame);
+        var blk_off = hdr.payload_offset;
+        var fast_out = try alloc.alloc(u8, plain.len);
+        defer alloc.free(fast_out);
+        var fast_written: usize = 0;
+        var fast_state: SequenceFrameState = .{};
+        while (true) {
+            const blk = try frame_block_limit.parseHeader(frame.frame[blk_off..], hdr.block_size_max, std.math.maxInt(usize));
+            blk_off += 3;
+            switch (blk.kind) {
+                .raw => {
+                    @memcpy(fast_out[fast_written..][0..blk.declared_len], frame.frame[blk_off..][0..blk.declared_len]);
+                    fast_written += blk.declared_len;
+                    blk_off += blk.declared_len;
+                },
+                .rle => {
+                    @memset(fast_out[fast_written..][0..blk.declared_len], frame.frame[blk_off]);
+                    fast_written += blk.declared_len;
+                    blk_off += 1;
+                },
+                .compressed => {
+                    var is_lit_only = false;
+                    try NativeIncrementalFrameDecoder.decodeFastCompressedBlockIntoSlice(
+                        frame.frame[blk_off..][0..blk.declared_len],
+                        fast_out,
+                        &fast_written,
+                        hdr.block_size_max,
+                        0,
+                        @intCast(hdr.window_size),
+                        &.{},
+                        0,
+                        &fast_state,
+                        sequence_continuation.forLastBlock(blk.last),
+                        &is_lit_only,
+                    );
+                    blk_off += blk.declared_len;
+                },
+            }
+            if (blk.last) break;
+        }
+        try std.testing.expectEqual(plain.len, fast_written);
+        try std.testing.expectEqualSlices(u8, plain, fast_out);
+
+        // 3. Streaming decode across chunk sizes exercising direct input,
+        //    hot-L2 delivery, full ring wrap-around, and stable output.
+        for ([_]usize{ 4096, 65536 }) |chunk| {
+            var stream_dec = NativeIncrementalFrameDecoder.init(alloc);
+            defer stream_dec.deinit();
+            var collected: std.ArrayList(u8) = .empty;
+            defer collected.deinit(alloc);
+            const out_chunk = try alloc.alloc(u8, chunk);
+            defer alloc.free(out_chunk);
+            var in_pos: usize = 0;
+            while (true) {
+                const in_end = @min(frame.frame.len, in_pos + chunk);
+                const step = try stream_dec.step(frame.frame[in_pos..in_end], out_chunk);
+                in_pos += step.progress.input_read;
+                try collected.appendSlice(alloc, out_chunk[0..step.progress.output_written]);
+                if (step.status == .done) break;
+            }
+            try stream_dec.finish();
+            try std.testing.expectEqualSlices(u8, plain, collected.items);
+        }
+
+        // 4. Stable-output streaming with 4 KiB input chunks and bounded window.
+        var stable_dec = NativeIncrementalFrameDecoder.init(alloc);
+        defer stable_dec.deinit();
+        const stable_buf = try alloc.alloc(u8, plain.len);
+        defer alloc.free(stable_buf);
+        try stable_dec.bindStableOutput(stable_buf);
+        var s_in: usize = 0;
+        var s_out: usize = 0;
+        while (true) {
+            const s_end = @min(frame.frame.len, s_in + 4096);
+            const step = try stable_dec.stepStable(frame.frame[s_in..s_end]);
+            s_in += step.progress.input_read;
+            s_out += step.progress.output_written;
+            if (step.status == .done) break;
+        }
+        try stable_dec.finish();
+        try std.testing.expectEqual(plain.len, s_out);
+        try std.testing.expectEqualSlices(u8, plain, stable_buf);
+    }
+}
+
+test "Zstd SequenceStateCheckpoint rolls back state cleanly after speculative failure" {
+    var state: SequenceFrameState = .{
+        .repeated_offsets = .{ 11, 22, 33 },
+    };
+    state.previous_huffman_lookup.valid = true;
+    const cp = SequenceStateCheckpoint.save(&state);
+
+    // Mutate state as a failing speculative fast block would.
+    state.repeated_offsets = .{ 99, 88, 77 };
+    state.previous_huffman_tree = std.mem.zeroes(StdZstdHuffmanTree);
+    state.previous_tables = .{
+        .ll_mode = .rle,
+        .of_mode = .compressed,
+        .ml_mode = .predefined,
+        .literal_rle = .{ .base = 5, .additional_bits = 0, .next_state = 0, .state_bits = 0 },
+        .offset_rle = null,
+        .match_rle = null,
+    };
+
+    cp.restore(&state);
+    try std.testing.expectEqual([3]usize{ 11, 22, 33 }, state.repeated_offsets);
+    try std.testing.expect(!state.previous_huffman_lookup.valid);
+    try std.testing.expect(state.previous_huffman_tree == null);
+    try std.testing.expect(state.previous_tables == null);
+}
+
+test "Zstd rolling-linear owned history wraps, handles raw blocks, and normalizes cleanly" {
+    const alloc = std.testing.allocator;
+    const total_len: usize = 1600 * 1024; // > 2x (512 KiB + 256 KiB) rolling capacity
+    const plain = try alloc.alloc(u8, total_len);
+    defer alloc.free(plain);
+
+    // Mix compressible structured blocks (referencing near and ~500 KiB far history)
+    // with an incompressible slice so both compressed and raw blocks exercise rolling mode.
+    var prng = std.Random.DefaultPrng.init(0x5e71_cafe_1234_99ab);
+    const rng = prng.random();
+    const vocab = [_][]const u8{
+        "vort-rolling-linear-window-history-record-",
+        "{\"offset\":500000,\"window\":524288,\"mode\":\"stream\"}\n",
+        "abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()\n",
+    };
+    var pos: usize = 0;
+    while (pos < total_len) {
+        if (pos >= 768 * 1024 and pos < 900 * 1024) {
+            const n = @min(total_len - pos, 900 * 1024 - pos);
+            rng.bytes(plain[pos..][0..n]);
+            pos += n;
+            continue;
+        }
+        const phrase = vocab[(pos / 37) % vocab.len];
+        const copy_len = @min(phrase.len, total_len - pos);
+        @memcpy(plain[pos..][0..copy_len], phrase[0..copy_len]);
+        pos += copy_len;
+        if (pos < total_len) {
+            plain[pos] = @truncate((pos >> 8) ^ (pos *% 31));
+            pos += 1;
+        }
+    }
+
+    const encoded = try encodeNativeFrameWithOptionsAlloc(alloc, plain, .{
+        .strategy = .fast,
+        .window_log = 19, // 512 KiB window -> enters rolling-linear owned history
+        .block_size_max = 128 * 1024,
+        .content_checksum = true,
+    });
+    defer alloc.free(encoded.frame);
+
+    for ([_]usize{ 65536, 4096 }) |chunk| {
+        var dec = NativeIncrementalFrameDecoder.init(alloc);
+        defer dec.deinit();
+        const out_chunk = try alloc.alloc(u8, chunk);
+        defer alloc.free(out_chunk);
+
+        for (0..2) |_| {
+            var collected: std.ArrayList(u8) = .empty;
+            defer collected.deinit(alloc);
+            var in_pos: usize = 0;
+            var saw_rolling = false;
+            while (true) {
+                const in_end = @min(encoded.frame.len, in_pos + chunk);
+                const step = try dec.step(encoded.frame[in_pos..in_end], out_chunk);
+                if (dec.direct_history_rolling) saw_rolling = true;
+                in_pos += step.progress.input_read;
+                try collected.appendSlice(alloc, out_chunk[0..step.progress.output_written]);
+                if (step.status == .done) break;
+            }
+            try dec.finish();
+            try std.testing.expect(saw_rolling);
+            try std.testing.expectEqualSlices(u8, plain, collected.items);
+            dec.reset();
+        }
+    }
+
+    // Verify `normalizeRollingHistoryToRing` preserves exact chronological history
+    // both when `write_pos >= window_len` and post-wrap (`write_pos < window_len`).
+    {
+        var dec = NativeIncrementalFrameDecoder.init(alloc);
+        defer dec.deinit();
+        const w: usize = 16;
+        dec.direct_history_window_len = w;
+        try dec.direct_history.ensureTotalCapacityPrecise(dec.budget.allocator(), 32);
+        const buf = dec.direct_history.allocatedSlice();
+        // Post-wrap state: older bytes at buf[14..24] (len 10), newer bytes at buf[0..6] (len 6).
+        for (0..6) |i| buf[i] = @intCast(100 + i);
+        for (14..24) |i| buf[i] = @intCast(i - 14);
+        dec.direct_history.items.len = 6;
+        dec.direct_history_rolling = true;
+        dec.direct_history_rolling_end = 24;
+
+        dec.normalizeRollingHistoryToRing();
+        try std.testing.expect(!dec.direct_history_rolling);
+        try std.testing.expectEqual(@as(usize, 0), dec.direct_history_rolling_end);
+        try std.testing.expectEqual(@as(usize, w), dec.direct_history.items.len);
+        try std.testing.expectEqual(@as(usize, 6), dec.direct_history_start);
+        // Logical chronological order in circular ring: [start..w] then [0..start].
+        for (0..10) |i| try std.testing.expectEqual(@as(u8, @intCast(i)), dec.direct_history.items[6 + i]);
+        for (0..6) |i| try std.testing.expectEqual(@as(u8, @intCast(100 + i)), dec.direct_history.items[i]);
+    }
 }
 
 test "Zstd incremental finish is recoverable until tiny output drains" {
